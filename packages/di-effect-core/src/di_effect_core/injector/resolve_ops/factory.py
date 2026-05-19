@@ -10,18 +10,14 @@ Boundary: No registry mutations.
 # ============================================================================
 
 import inspect
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Awaitable
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
-from typing import Type
 from typing import cast
 
 import di_effect_core.markers.kinds as kinds
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.markers.spec import parse_param_annotation
@@ -29,6 +25,7 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.typing.type_hints import get_type_hints_cached
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Type Checking
@@ -62,8 +59,8 @@ def create_instance(_injector: 'InjectorContext', _key: DepKey, reg: Registratio
 
 def build_ctor_factory(
     injector: 'InjectorContext',
-    cls: Type[Any],
-) -> Tuple[Callable[[], object], Mapping[str, object]]:
+    cls: type[Any],
+) -> tuple[Callable[[], object], Mapping[str, object]]:
     """Build a constructor factory that resolves DI parameters."""
     dep = _collect_dep_map(cls.__init__)
 
@@ -77,7 +74,7 @@ def build_ctor_factory(
 def build_provider_factory(
     injector: 'InjectorContext',
     provider: Callable[..., object],
-) -> Tuple[Callable[[], object], Mapping[str, object]]:
+) -> tuple[Callable[[], object], Mapping[str, object]]:
     """Build a provider factory that resolves DI parameters."""
     if is_async_callable(provider):
         raise ContractError('Async factories are not supported in Injector')
@@ -93,8 +90,8 @@ def build_provider_factory(
 
 def build_ctor_factory_async(
     injector: 'AsyncInjectorContext',
-    cls: Type[Any],
-) -> Tuple[Callable[..., object], Mapping[str, object]]:
+    cls: type[Any],
+) -> tuple[Callable[..., object], Mapping[str, object]]:
     """Build an async constructor factory that resolves DI parameters."""
     dep = _collect_dep_map(cls.__init__)
 
@@ -108,7 +105,7 @@ def build_ctor_factory_async(
 def build_provider_factory_async(
     injector: 'AsyncInjectorContext',
     provider: Callable[..., object],
-) -> Tuple[Callable[..., object], Mapping[str, object]]:
+) -> tuple[Callable[..., object], Mapping[str, object]]:
     """Build an async provider factory that resolves DI parameters."""
     dep = _collect_dep_map(provider)
     is_async = is_async_callable(provider)
@@ -128,12 +125,12 @@ def build_provider_factory_async(
 # ============================================================================
 
 
-def _collect_dep_map(fn: Callable[..., object]) -> Dict[str, object]:
+def _collect_dep_map(fn: Callable[..., object]) -> dict[str, object]:
     """Collect injectable dependencies from annotated parameters."""
     sig = inspect.signature(fn)
     hints = get_type_hints_cached(fn)
 
-    dep: Dict[str, object] = {}
+    dep: dict[str, object] = {}
     for name, param in sig.parameters.items():
         if name in ('self', 'cls'):
             continue
@@ -158,7 +155,7 @@ def _collect_dep_map(fn: Callable[..., object]) -> Dict[str, object]:
 def _resolve_params(
     injector: 'InjectorContext',
     dep: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Resolve dependency mapping for a sync factory."""
     from di_effect_core.injector.resolve_ops.resolve import resolve_dependency
 
@@ -168,9 +165,9 @@ def _resolve_params(
 async def _resolve_params_async(
     injector: 'AsyncInjectorContext',
     dep: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Resolve dependency mapping for an async factory."""
-    resolved: Dict[str, object] = {}
+    resolved: dict[str, object] = {}
     for name, dep_type in dep.items():
         resolved[name] = await injector._resolve_dependency(dep_type)
     return resolved

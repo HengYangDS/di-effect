@@ -9,10 +9,7 @@ Boundary: No filesystem IO.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
@@ -30,9 +27,9 @@ class ResourceUri:
     type: str
     scope: str
     name: str
-    domain: Tuple[str, ...] = ()
-    version: Optional[str] = None
-    dialect: Optional[str] = None
+    domain: tuple[str, ...] = ()
+    version: str | None = None
+    dialect: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize parsed URI components."""

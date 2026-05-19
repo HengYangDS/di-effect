@@ -4,13 +4,12 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Union
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -64,7 +63,7 @@ def _root_artifact_cache_path(repo_root: Path, *, cache_relative: Path) -> Path:
     return repo_root / cache_relative
 
 
-def _current_time_value(now: Union[float, Callable[[], float]]) -> float:
+def _current_time_value(now: float | Callable[[], float]) -> float:
     """Return a concrete timestamp from an eager value or zero-argument clock."""
     if isinstance(now, (int, float)):
         return float(now)
@@ -76,7 +75,7 @@ def _is_root_artifact_check_fresh(
     *,
     cache_relative: Path,
     ttl_seconds: float,
-    now: Union[float, Callable[[], float]],
+    now: float | Callable[[], float],
 ) -> bool:
     """Return whether one cached root-artifact check is still fresh."""
     cache_path = _root_artifact_cache_path(repo_root, cache_relative=cache_relative)
@@ -92,7 +91,7 @@ def _mark_root_artifact_check_success(
     repo_root: Path,
     *,
     cache_relative: Path,
-    now: Union[float, Callable[[], float]],
+    now: float | Callable[[], float],
     open_text: Callable[..., Any],
 ) -> None:
     """Write or update the cache marker for one successful root-artifact check."""

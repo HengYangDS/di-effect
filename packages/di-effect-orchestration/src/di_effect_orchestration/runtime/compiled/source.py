@@ -9,15 +9,14 @@ Boundary: immutable compiled-source contract only; authoring-spec state is compi
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from types import MappingProxyType
-from typing import Callable
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationPlan
 
 # ============================================================================
@@ -79,6 +78,6 @@ class CompiledOrchestrationSource:
 # ============================================================================
 
 
-def _plan_task_names(plan: CompiledOrchestrationPlan) -> Tuple[str, ...]:
+def _plan_task_names(plan: CompiledOrchestrationPlan) -> tuple[str, ...]:
     """Return canonical task names for one compiled plan."""
     return tuple(task.name for task in plan.ordered_tasks())

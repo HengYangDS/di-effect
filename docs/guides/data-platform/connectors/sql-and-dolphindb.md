@@ -49,7 +49,7 @@
 - **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 from di_effect_adapters.database.sql.execution.protocols import SqlExecutor
@@ -858,7 +858,7 @@ Minimal DSL:
 
 ```python
 from typing import Mapping
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_core.runtime.di import di
 from di_effect_core.markers.injection import Inject
 

@@ -91,10 +91,10 @@ Baseline boundaries (apply to all extension packages unless noted):
 
 ### Foundation (Compat + Stdlib)
 
-| Package                                                          | Loop Scope         | Status   | Boundary                                    |
-| ---------------------------------------------------------------- | ------------------ | -------- | ------------------------------------------- |
-| [di-effect-compat](../../../packages/di-effect-compat/README.md) | Compatibility base | Complete | Backports only; no re-exports               |
-| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md) | Utilities          | Complete | Utilities plus text and validation adapters |
+| Package                                                                  | Loop Scope         | Status   | Boundary                                    |
+| ------------------------------------------------------------------------ | ------------------ | -------- | ------------------------------------------- |
+| [di-effect-foundation](../../../packages/di-effect-foundation/README.md) | Compatibility base | Complete | Backports only; no re-exports               |
+| [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)         | Utilities          | Complete | Utilities plus text and validation adapters |
 
 ### Tier 1 - Core
 

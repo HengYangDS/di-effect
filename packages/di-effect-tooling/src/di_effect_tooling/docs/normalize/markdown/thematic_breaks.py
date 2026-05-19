@@ -7,10 +7,7 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
@@ -59,10 +56,10 @@ PATHS_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     check: bool = check_option(help_text='Check only; no files are modified.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize thematic breaks for the requested markdown files."""
     return run_local_prepared_command(
@@ -76,7 +73,7 @@ def run(
 # ============================================================================
 
 
-def _iter_markdown_files(paths: List[Path]) -> List[Path]:
+def _iter_markdown_files(paths: list[Path]) -> list[Path]:
     return resolve_doc_paths(
         ROOT,
         paths=paths or [ROOT],
@@ -86,7 +83,7 @@ def _iter_markdown_files(paths: List[Path]) -> List[Path]:
     )
 
 
-def _normalize_line(line: str) -> Tuple[str, bool, bool]:
+def _normalize_line(line: str) -> tuple[str, bool, bool]:
     stripped = line.strip()
     if not stripped:
         return line, False, False
@@ -115,8 +112,8 @@ def _normalize_content_line(
     *,
     seen_first_h2: bool,
     prev_non_empty_break: bool,
-) -> Tuple[List[str], bool, bool, bool]:
-    updated_lines: List[str] = []
+) -> tuple[list[str], bool, bool, bool]:
+    updated_lines: list[str] = []
     changed = False
     if _is_h2_heading(line):
         if seen_first_h2 and not prev_non_empty_break:
@@ -137,10 +134,10 @@ def _normalize_content_line(
     return updated_lines, changed or updated_flag, seen_first_h2, prev_non_empty_break
 
 
-def _normalize(text: str) -> Tuple[str, bool]:
+def _normalize(text: str) -> tuple[str, bool]:
     lines = text.splitlines()
     changed = False
-    normalized: List[str] = []
+    normalized: list[str] = []
     in_frontmatter = False
     fence = None
     fence_len = 0
@@ -184,7 +181,7 @@ def _normalize(text: str) -> Tuple[str, bool]:
 
 
 def _run(args: DynamicValue) -> int:
-    changed: List[Path] = []
+    changed: list[Path] = []
     for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')
         normalized, updated = _normalize(text)

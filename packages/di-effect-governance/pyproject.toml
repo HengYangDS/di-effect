@@ -13,7 +13,7 @@ name = "di-effect-governance"
 version = "0.4.0"
 description = "Governance helpers for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.6,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -25,7 +25,7 @@ dependencies = [
   # Internal Dependencies
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
-  "di-effect-compat>=0.4.0",
+  "di-effect-foundation>=0.4.0",
   "di-effect-stdlib>=0.4.0",
   "di-effect-contracts>=0.4.0",
 
@@ -44,15 +44,15 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 datahub = [
-  "acryl-datahub>=1.5.0.18; python_version >= '3.10'",
+  "acryl-datahub>=1.5.0.18",
 ]
 
 openlineage = [
-  "openlineage-python>=1.46.0; python_version >= '3.10'",
+  "openlineage-python>=1.46.0",
 ]
 
 openmetadata = [
-  "openmetadata-ingestion>=1.12.6.4; python_version >= '3.9'",
+  "openmetadata-ingestion>=1.12.6.4",
 ]
 
 # ---------------------------------------------------------------------------

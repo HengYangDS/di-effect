@@ -45,7 +45,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
   [`di-effect-security`](../../../packages/di-effect-security/README.md),
   [`di-effect-test`](../../../packages/di-effect-test/README.md),
   [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md),
-  [`di-effect-compat`](../../../packages/di-effect-compat/README.md), and
+  [`di-effect-foundation`](../../../packages/di-effect-foundation/README.md), and
   [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md): release metadata and
   internal dependency floors are aligned to the same `0.4.0` train.
 
@@ -169,7 +169,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 - [`di-effect-core`](../../../packages/di-effect-core/README.md): the runtime, DI, computation, and
   graph foundation was reset around the new package structure and explicit binding model.
-- [`di-effect-compat`](../../../packages/di-effect-compat/README.md) and
+- [`di-effect-foundation`](../../../packages/di-effect-foundation/README.md) and
   [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md): compatibility/backport and
   optional utility surfaces were narrowed into explicit capability modules.
 - [`di-effect-data`](../../../packages/di-effect-data/README.md): pipeline DSL, runtime IO, data
@@ -265,7 +265,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Changed
 
 - Web/stream/db scope helpers now use `context_builder`.
-- Persistent map conversion is centralized via `di_effect_compat.runtime.map_backend`.
+- Persistent map conversion is centralized via `di_effect_foundation.runtime.map_backend`.
 - Airflow adapter export now uses shared orchestration helpers.
 - Airflow adapter now uses the shared orchestration optional loader.
 - Optional dependency import error handling is centralized via
@@ -385,7 +385,8 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 ### Changed
 
-- Package dependency graph aligned to direct imports from di-effect-compat (no re-export layers).
+- Package dependency graph aligned to direct imports from di-effect-foundation (no re-export
+  layers).
 - Policy registry JSON and Policy DSL - Metadata Keys are generated from a single SSOT source.
 
 ### Fixed

@@ -11,9 +11,8 @@ mutation, OpenSpec mutation, or generated artifact writes.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
 from di_effect_tooling.repo.autonomy.promotion_readiness_gates import artifact_graph_entries
@@ -125,7 +124,7 @@ def tao_convergence_summary_line(payload: Mapping[str, object]) -> str:
 # ============================================================================
 
 
-def _anchors_payload() -> Tuple[Mapping[str, object], ...]:
+def _anchors_payload() -> tuple[Mapping[str, object], ...]:
     return (
         {
             'anchor': 'tao',
@@ -180,7 +179,7 @@ def _subject_closure_rows(
     design_prep_deferred_packs: Mapping[str, object],
     promotion_readiness: Mapping[str, object],
     latest_promotion_proof: Mapping[str, object],
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     rows = [
         _readiness_subject_row(
             governance_readiness,
@@ -351,7 +350,7 @@ def _openspec_upgrade_payload() -> Mapping[str, object]:
             'archive layout compatibility',
             'strict validation semantics',
             'taxonomy projection drift',
-            'py36+ LTS compatibility boundary',
+            'Python 3.12 epoch boundary',
         ],
         'suggested_task_branch': 'task/openspec-version-upgrade-evaluation',
     }
@@ -405,7 +404,7 @@ def _promotion_evidence_state(latest_promotion_proof: Mapping[str, object]) -> s
     return 'proof-missing'
 
 
-def _tokens(value: object) -> Tuple[str, ...]:
+def _tokens(value: object) -> tuple[str, ...]:
     return tuple(str(row).strip() for row in _sequence(value) if str(row).strip())
 
 

@@ -11,10 +11,9 @@ Boundary: path resolution only; assumption IO and session lifecycle stay elsewhe
 
 import os
 from pathlib import Path
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_DIR_ENV
 from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_LOG_ENV
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
@@ -64,7 +63,7 @@ def evidence_tag_option(
     return as_dynamic(typer.Option(default, '--evidence-tag', help=help_text))
 
 
-def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optional[str]) -> None:
+def validate_evidence_options(evidence_dir: str | None, evidence_tag: str | None) -> None:
     """Validate that evidence directory options do not conflict."""
     if evidence_dir and evidence_tag:
         raise typer.BadParameter('--evidence-dir and --evidence-tag are mutually exclusive')
@@ -72,9 +71,9 @@ def validate_evidence_options(evidence_dir: Optional[str], evidence_tag: Optiona
 
 def resolve_evidence_dir(
     root: Path,
-    evidence_dir: Optional[str],
-    evidence_tag: Optional[str],
-) -> Optional[Path]:
+    evidence_dir: str | None,
+    evidence_tag: str | None,
+) -> Path | None:
     """Resolve the evidence directory from args or environment."""
     if evidence_tag:
         return resolve_repo_evidence_dir(root) / evidence_tag
@@ -89,7 +88,7 @@ def resolve_evidence_dir(
     return path if (evidence_dir or env_dir) else path.parent
 
 
-def assumptions_path(evidence_dir: Optional[Path]) -> Optional[Path]:
+def assumptions_path(evidence_dir: Path | None) -> Path | None:
     """Return the assumptions file path under the evidence directory."""
     if not evidence_dir:
         return None

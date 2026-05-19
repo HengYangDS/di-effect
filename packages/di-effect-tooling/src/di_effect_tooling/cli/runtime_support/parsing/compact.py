@@ -9,12 +9,10 @@ Boundary: data models only; token parsing stays in arguments.py.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -25,16 +23,16 @@ from di_effect_compat.runtime.attrs import frozen
 class CompactCliArgs:
     """Parsed compact CLI argument payload."""
 
-    values: Dict[str, object] = field(factory=dict)
+    values: dict[str, object] = field(factory=dict)
     positionals: Sequence[str] = field(factory=tuple, converter=tuple)
     help_requested: bool = False
-    error: Optional[str] = None
+    error: str | None = None
 
 
 @frozen
 class CompactCliArgsWithIntegerOptions:
     """Parsed compact CLI arguments plus normalized integer option values."""
 
-    values: Dict[str, object] = field(factory=dict)
-    integer_values: Dict[str, int] = field(factory=dict)
+    values: dict[str, object] = field(factory=dict)
+    integer_values: dict[str, int] = field(factory=dict)
     positionals: Sequence[str] = field(factory=tuple, converter=tuple)

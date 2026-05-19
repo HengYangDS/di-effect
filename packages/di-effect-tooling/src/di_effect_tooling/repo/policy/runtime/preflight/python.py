@@ -9,17 +9,12 @@ Boundary: Probe Python caches only; evidence emission stays outside this module.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 import di_effect_tooling.repo.python.targets as python_targets
-import di_effect_tooling.repo.python_portability.py36_cache as py36_cache
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.cli.runtime_support.parsing.arguments import parse_compact_cli_args
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_strings
@@ -29,7 +24,6 @@ from di_effect_tooling.workflow.caching.scoped_batch_cache import can_cache_file
 from .cache_hits.core import bound_cache_entry_matches
 from .cache_hits.core import env_mapping_enabled
 from .cache_hits.core import resolve_bound_cache_entries
-from .cache_hits.entrypoints import entrypoint_cache_hit
 from .cache_hits.entrypoints import resolve_probe_payload
 from .cache_hits.model import PreflightCacheBindingSpec
 from .cache_hits.model import PythonEntryPointProbeSpec
@@ -47,14 +41,13 @@ _TARGETS_FILE_FLAG = '--targets-file'
 _PYDOCLINT_MODULE = 'di_effect_tooling.python.cli.pydoclint'
 _MYPY_MODULE = 'di_effect_tooling.python.cli.mypy.control'
 _DOCSTRING_COVERAGE_MODULE = 'di_effect_tooling.python.cli.docstr_coverage'
-_PY36_COMPAT_MODULE = 'di_effect_tooling.repo.policy.checks.cli.portability.py36'
-_COMMON_FLAG_OPTIONS: Dict[str, Tuple[str, object]] = {'--log-json': ('log_json', True)}
-_COMMON_VALUE_OPTIONS: Dict[str, str] = {
+_COMMON_FLAG_OPTIONS: dict[str, tuple[str, object]] = {'--log-json': ('log_json', True)}
+_COMMON_VALUE_OPTIONS: dict[str, str] = {
     '--config': 'config_path',
     '--config-section': 'config_section',
     _TARGETS_FILE_FLAG: 'targets_file',
 }
-_MYPY_FLAG_OPTIONS: Dict[str, Tuple[str, object]] = {
+_MYPY_FLAG_OPTIONS: dict[str, tuple[str, object]] = {
     '--daemon': ('daemon', True),
     '--no-daemon': ('daemon', False),
     **_COMMON_FLAG_OPTIONS,
@@ -65,7 +58,7 @@ _MYPY_FLAG_OPTIONS: Dict[str, Tuple[str, object]] = {
 # ============================================================================
 
 
-def pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+def pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether pydoclint cache can skip this step before spawning a process."""
     import di_effect_tooling.python.cli.pydoclint as run_pydoclint
 
@@ -84,7 +77,7 @@ def pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, st
         value_options=_COMMON_VALUE_OPTIONS,
     )
 
-    def fingerprint_for_targets(items: Sequence[str]) -> Optional[str]:
+    def fingerprint_for_targets(items: Sequence[str]) -> str | None:
         """Return the scoped pydoclint fingerprint for one candidate batch."""
         return run_pydoclint._compute_fingerprint(root, list(items))
 
@@ -97,7 +90,7 @@ def pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, st
     )
 
 
-def mypy_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+def mypy_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether mypy cache can skip this step before spawning a process."""
     import di_effect_tooling.python.cli.mypy.control as run_mypy
 
@@ -140,10 +133,10 @@ def mypy_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -
     run_mypy._add_warning_filter(env, 'ignore::DeprecationWarning')
     run_mypy._ensure_mypy_path(env)
 
-    def fingerprint_for_targets(items: Sequence[str]) -> Optional[str]:
+    def fingerprint_for_targets(items: Sequence[str]) -> str | None:
         """Return the scoped mypy fingerprint for one candidate batch."""
         return cast(
-            Optional[str],
+            str | None,
             run_mypy._compute_fingerprint(
                 root,
                 list(items),
@@ -165,7 +158,7 @@ def mypy_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -
 def docstring_coverage_preflight_cache_hit(
     root: Path,
     step: dict,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
 ) -> bool:
     """Return whether docstring-coverage cache can skip this step before spawning a process."""
     import di_effect_tooling.python.cli.docstr_coverage as run_docstr_coverage
@@ -217,23 +210,6 @@ def docstring_coverage_preflight_cache_hit(
     )
 
 
-def py36_compat_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, str]) -> bool:
-    """Return whether Python 3.6 compatibility cache can skip this step before spawn."""
-    probe_spec = PythonEntryPointProbeSpec.from_authority(
-        py36_cache,
-        module=_PY36_COMPAT_MODULE,
-    )
-    return entrypoint_cache_hit(
-        root,
-        step,
-        step_env,
-        spec=probe_spec,
-        load_entries=load_cache_entries,
-        key=py36_cache.CACHE_KEY,
-        fingerprint=py36_cache.compute_py36_compat_fingerprint,
-    )
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -241,11 +217,11 @@ def py36_compat_preflight_cache_hit(root: Path, step: dict, step_env: Dict[str, 
 
 def _python_batch_cache_hit(
     root: Path,
-    step_env: Dict[str, str],
-    targets: List[str],
+    step_env: dict[str, str],
+    targets: list[str],
     *,
     binding: PreflightCacheBindingSpec,
-    fingerprint_for_targets: Callable[[Sequence[str]], Optional[str]],
+    fingerprint_for_targets: Callable[[Sequence[str]], str | None],
 ) -> bool:
     if not can_cache_file_targets(root, targets, suffixes=_PYTHON_TARGET_SUFFIXES):
         return False
@@ -265,12 +241,12 @@ def _python_batch_cache_hit(
 
 def _resolve_command_targets(
     root: Path,
-    parts: List[str],
+    parts: list[str],
     *,
-    default_targets: Optional[List[str]] = None,
-    flag_options: Optional[Dict[str, Tuple[str, object]]] = None,
-    value_options: Optional[Dict[str, str]] = None,
-) -> List[str]:
+    default_targets: list[str] | None = None,
+    flag_options: dict[str, tuple[str, object]] | None = None,
+    value_options: dict[str, str] | None = None,
+) -> list[str]:
     parsed = parse_compact_cli_args(
         parts,
         flag_options=flag_options,
@@ -280,7 +256,7 @@ def _resolve_command_targets(
     if parsed.error is not None:
         return []
     targets_file_value = parsed.values.get('targets_file')
-    targets_file: Optional[Path] = None
+    targets_file: Path | None = None
     if targets_file_value is not None:
         candidate = Path(str(targets_file_value))
         targets_file = candidate if candidate.is_absolute() else root / candidate
@@ -296,11 +272,11 @@ def _resolve_command_targets(
     )
 
 
-def _python_target_batches(targets: Sequence[str]) -> List[List[str]]:
+def _python_target_batches(targets: Sequence[str]) -> list[list[str]]:
     return python_targets.batch_python_targets_by_package(list(targets)) or [list(targets)]
 
 
-def _mypy_preflight_env_is_stable(step_env: Dict[str, str], run_mypy: object) -> bool:
+def _mypy_preflight_env_is_stable(step_env: dict[str, str], run_mypy: object) -> bool:
     env_override = str(getattr(run_mypy, 'MYPY_ENV_OVERRIDE', '') or '')
     if env_override and env_override in step_env:
         return False

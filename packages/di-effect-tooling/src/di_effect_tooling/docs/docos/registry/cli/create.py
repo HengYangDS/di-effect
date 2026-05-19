@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -34,17 +32,17 @@ def command(
     ctx: typer.Context,
     title: str = typer.Option(..., '--title', help='Document title.'),
     domain: str = typer.Option('GUIDE', '--domain', help='Taxonomy domain code.'),
-    doc_type: Optional[str] = typer.Option(None, '--doc-type', help='Document type.'),
-    owner: Optional[str] = typer.Option(None, '--owner', help='Document owner.'),
+    doc_type: str | None = typer.Option(None, '--doc-type', help='Document type.'),
+    owner: str | None = typer.Option(None, '--owner', help='Document owner.'),
     status: str = typer.Option('Draft', '--status', help='Initial document status.'),
-    rel_path: Optional[str] = typer.Option(None, '--path', help='Repo-relative target path.'),
+    rel_path: str | None = typer.Option(None, '--path', help='Repo-relative target path.'),
     ssot_root: str = typer.Option(DEFAULT_SSOT_ROOT, '--ssot-root', help='Docs root.'),
     taxonomy: str = typer.Option(DEFAULT_TAXONOMY, '--taxonomy', help='Taxonomy TOML path.'),
     registry: str = typer.Option(DEFAULT_REGISTRY, '--registry', help='Registry TOML path.'),
     dry_run: bool = dry_run_option(help_text='Preview without writing.'),
     force: bool = typer.Option(False, '--force', help='Overwrite an existing target.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Dispatch document creation through the local command runtime."""

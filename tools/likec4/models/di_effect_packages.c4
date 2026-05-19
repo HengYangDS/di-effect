@@ -3,7 +3,7 @@ specification {
 }
 
 model {
-  pkg_compat = pkg 'di-effect-compat'
+  pkg_compat = pkg 'di-effect-foundation'
   pkg_core = pkg 'di-effect-core'
   pkg_stdlib = pkg 'di-effect-stdlib'
   pkg_contracts = pkg 'di-effect-contracts'

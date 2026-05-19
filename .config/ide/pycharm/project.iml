@@ -3,7 +3,7 @@
   <component name="NewModuleRootManager">
     <content url="file://$MODULE_DIR$">
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-core/src" isTestSource="false" />
-      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-compat/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-foundation/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-stdlib/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-contracts/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/packages/di-effect-surface/src" isTestSource="false" />
@@ -32,7 +32,7 @@
       <excludeFolder url="file://$MODULE_DIR$/var" />
       <excludeFolder url="file://$MODULE_DIR$/venv" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-core/dist" />
-      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-compat/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-foundation/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-stdlib/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-contracts/dist" />
       <excludeFolder url="file://$MODULE_DIR$/packages/di-effect-surface/dist" />

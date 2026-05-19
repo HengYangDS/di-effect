@@ -9,12 +9,10 @@ Boundary: data model only; token parsing stays in arguments.py.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -25,13 +23,13 @@ from di_effect_compat.runtime.attrs import frozen
 class ChangedScopeCliArgs:
     """Parsed changed-scope CLI argument payload."""
 
-    values: Dict[str, object] = field(factory=dict)
+    values: dict[str, object] = field(factory=dict)
     changed_only: bool = False
-    base: Optional[str] = None
-    head: Optional[str] = None
+    base: str | None = None
+    head: str | None = None
     paths: Sequence[str] = field(factory=tuple, converter=tuple)
     help_requested: bool = False
-    error: Optional[str] = None
+    error: str | None = None
 
     def __getattr__(self, name: str) -> object:
         """Resolve command-owned extra option values by attribute name."""

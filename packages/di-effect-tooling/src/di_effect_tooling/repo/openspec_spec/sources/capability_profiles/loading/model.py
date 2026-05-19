@@ -4,10 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -23,8 +20,8 @@ class CapabilityProfile:
     owner_object: str
     primary_invariant: str
     routing_question: str
-    decision_axes: Tuple[str, ...]
-    recommended_facets: Dict[str, Tuple[str, ...]]
+    decision_axes: tuple[str, ...]
+    recommended_facets: dict[str, tuple[str, ...]]
     profile_path: str = ''
 
 

@@ -10,10 +10,11 @@ Boundary: local projection JSON writing only; no provider publishing, mutation, 
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
+from pathlib import Path
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
+from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir
@@ -34,7 +35,7 @@ OUTCOME_PROJECTION_SCHEMA_VERSION = 'di-effect.governance.filesystem.outcome-pro
 class FilesystemProjectionPublisher:
     """Publish compact transition outcome projections as local JSON files."""
 
-    root: object
+    root: str | Path
     sink_ref: str = 'var/projections/governance'
 
     def publish_projection(self, outcome: TransitionOutcome) -> str:

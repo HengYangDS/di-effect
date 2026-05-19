@@ -10,16 +10,11 @@ Boundary: No runtime behavior beyond definitions.
 # ============================================================================
 
 from collections import Counter
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 from typing import Optional
-from typing import Tuple
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.stdlib.graphlib import CycleError
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.computation.core import Computation
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.normalize.sequence import normalize_str_sequence
@@ -46,6 +41,9 @@ from di_effect_data.pipeline.spec.normalization import _topological_order
 from di_effect_data.pipeline.spec.normalization import _unique_edges
 from di_effect_data.pipeline.spec.schedule import infer_schedule_granularity
 from di_effect_data.runtime.context import RunContext
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.stdlib.graphlib import CycleError
 
 # ============================================================================
 # Public API
@@ -62,17 +60,17 @@ class StepSpec:
         default=None,
         converter=_to_deps,
     )
-    inputs: Tuple[str, ...] = attrs.field(
+    inputs: tuple[str, ...] = attrs.field(
         default=(),
         converter=_to_tuple,
     )
-    outputs: Tuple[str, ...] = attrs.field(
+    outputs: tuple[str, ...] = attrs.field(
         default=(),
         converter=_to_tuple,
     )
     retries: int = 0
-    timeout_s: Optional[int] = None
-    tags: Tuple[str, ...] = attrs.field(
+    timeout_s: int | None = None
+    tags: tuple[str, ...] = attrs.field(
         default=(),
         converter=_to_tuple,
     )
@@ -80,7 +78,7 @@ class StepSpec:
         factory=map_backend,
         converter=map_backend,
     )
-    run_context: Optional[RunContext] = None
+    run_context: RunContext | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize and validate StepSpec fields after attrs init."""
@@ -110,43 +108,43 @@ class PipelineSpec:
     """Orchestrator-neutral pipeline specification."""
 
     name: str
-    steps: Tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
-    edges: Tuple[Edge, ...] = attrs.field(
+    steps: tuple[StepSpec, ...] = attrs.field(converter=_to_tuple)
+    edges: tuple[Edge, ...] = attrs.field(
         default=(),
         converter=_to_edges,
     )
-    _explicit_edges: Tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
-    _step_names: Tuple[str, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
+    _explicit_edges: tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
+    _step_names: tuple[str, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
     _step_map: 'MapBackend' = attrs.field(factory=map_backend, init=False, repr=False, eq=False)
-    _deterministic_edges: Tuple[Edge, ...] = attrs.field(
+    _deterministic_edges: tuple[Edge, ...] = attrs.field(
         default=(),
         init=False,
         repr=False,
         eq=False,
     )
-    _ordered_step_names: Tuple[str, ...] = attrs.field(
+    _ordered_step_names: tuple[str, ...] = attrs.field(
         default=(),
         init=False,
         repr=False,
         eq=False,
     )
-    _root_step_names: Tuple[str, ...] = attrs.field(
+    _root_step_names: tuple[str, ...] = attrs.field(
         default=(),
         init=False,
         repr=False,
         eq=False,
     )
-    _graph_cycle_error: Optional[BaseException] = attrs.field(
+    _graph_cycle_error: BaseException | None = attrs.field(
         default=None,
         init=False,
         repr=False,
         eq=False,
     )
-    run_context: Optional[RunContext] = None
-    schedule: Optional[str] = None
+    run_context: RunContext | None = None
+    schedule: str | None = None
     mode: str = 'batch'
-    owner: Optional[str] = None
-    tags: Tuple[str, ...] = attrs.field(
+    owner: str | None = None
+    tags: tuple[str, ...] = attrs.field(
         default=(),
         converter=_to_tuple,
     )
@@ -180,8 +178,8 @@ class PipelineSpec:
         step_names = tuple(step.name for step in self.steps)
         step_map = map_backend({step.name: step for step in self.steps})
         deterministic_edges = _unique_edges(self.edges)
-        ordered_step_names: Tuple[str, ...] = ()
-        root_step_names: Tuple[str, ...] = ()
+        ordered_step_names: tuple[str, ...] = ()
+        root_step_names: tuple[str, ...] = ()
         graph_cycle_error = None
         try:
             ordered_step_names = _topological_order(step_names, deterministic_edges)
@@ -199,11 +197,11 @@ class PipelineSpec:
         object.__setattr__(self, '_graph_cycle_error', graph_cycle_error)
 
     # Accessors
-    def step_names(self) -> Tuple[str, ...]:
+    def step_names(self) -> tuple[str, ...]:
         """Return step names in the current order."""
         return self._step_names
 
-    def step_map(self) -> Dict[str, StepSpec]:
+    def step_map(self) -> dict[str, StepSpec]:
         """Return a mapping of step name to StepSpec."""
         return dict(self._step_map.items())
 
@@ -211,14 +209,14 @@ class PipelineSpec:
         """Return the StepSpec for a named step."""
         return self._step_map[name]
 
-    def run_context_for_step(self, step: StepSpec) -> Optional[RunContext]:
+    def run_context_for_step(self, step: StepSpec) -> RunContext | None:
         """Return the effective RunContext for a step."""
         if step.run_context is not None:
             return step.run_context
         return self.run_context
 
     # Ordering
-    def deterministic_edges(self) -> Tuple[Edge, ...]:
+    def deterministic_edges(self) -> tuple[Edge, ...]:
         """Return edges in deterministic order."""
         return self._deterministic_edges
 
@@ -227,7 +225,7 @@ class PipelineSpec:
         if self._graph_cycle_error is not None:
             raise CycleError(*self._graph_cycle_error.args)
 
-    def graph_projection(self) -> Dict[str, Tuple[object, ...]]:
+    def graph_projection(self) -> dict[str, tuple[object, ...]]:
         """Return the canonical graph projection for orchestration and IR."""
         self._raise_graph_cycle_error()
         return {
@@ -236,20 +234,20 @@ class PipelineSpec:
             'roots': self._root_step_names,
         }
 
-    def ordered_step_names(self) -> Tuple[str, ...]:
+    def ordered_step_names(self) -> tuple[str, ...]:
         """Return topologically ordered step names."""
-        return cast(Tuple[str, ...], self.graph_projection()['order'])
+        return cast(tuple[str, ...], self.graph_projection()['order'])
 
-    def root_step_names(self) -> Tuple[str, ...]:
+    def root_step_names(self) -> tuple[str, ...]:
         """Return root step names in deterministic order."""
-        return cast(Tuple[str, ...], self.graph_projection()['roots'])
+        return cast(tuple[str, ...], self.graph_projection()['roots'])
 
-    def ordered_steps(self) -> Tuple[StepSpec, ...]:
+    def ordered_steps(self) -> tuple[StepSpec, ...]:
         """Return topologically ordered StepSpec instances."""
         self._raise_graph_cycle_error()
         return tuple(self._step_map[name] for name in self._ordered_step_names)
 
-    def root_steps(self) -> Tuple[StepSpec, ...]:
+    def root_steps(self) -> tuple[StepSpec, ...]:
         """Return root StepSpec instances in deterministic order."""
         self._raise_graph_cycle_error()
         return tuple(self._step_map[name] for name in self._root_step_names)
@@ -259,7 +257,7 @@ class PipelineSpec:
         self,
         step: StepSpec,
         *,
-        defaults: Optional[Mapping[str, object]] = None,
+        defaults: Mapping[str, object] | None = None,
     ) -> 'MapBackend':
         """Merge pipeline and step metadata for execution."""
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
@@ -268,10 +266,10 @@ class PipelineSpec:
     def validate(  # noqa: C901, PLR0912
         self,
         *,
-        registry: Optional[MetadataRegistry] = None,
+        registry: MetadataRegistry | None = None,
         strict: bool = False,
-        profile: Optional[str] = 'base',
-        policy_engine: Optional[PolicyEngine] = None,
+        profile: str | None = 'base',
+        policy_engine: PolicyEngine | None = None,
     ) -> list:
         """Validate pipeline structure and metadata."""
         issues = []
@@ -437,10 +435,10 @@ class PipelineSpec:
     def assert_valid(
         self,
         *,
-        registry: Optional[MetadataRegistry] = None,
+        registry: MetadataRegistry | None = None,
         strict: bool = False,
-        profile: Optional[str] = 'base',
-        policy_engine: Optional[PolicyEngine] = None,
+        profile: str | None = 'base',
+        policy_engine: PolicyEngine | None = None,
     ) -> None:
         """Raise when validation detects errors."""
         issues = self.validate(

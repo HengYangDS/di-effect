@@ -9,13 +9,12 @@ Boundary: Does not run metrics servers.
 # Imports
 # ============================================================================
 
-from typing import Dict
 from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional_available
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.manifest import PluginManifest
 from di_effect_observability.runtime.integrations.dependencies import (
     observability_optional_dependency,
@@ -47,15 +46,15 @@ class MetricsCollector:
 
     def __init__(self) -> None:
         """Initialize metric collectors and optional Prometheus backend."""
-        self.counters: Dict[str, DynamicValue] = {}
-        self.histograms: Dict[str, DynamicValue] = {}
+        self.counters: dict[str, DynamicValue] = {}
+        self.histograms: dict[str, DynamicValue] = {}
         available = optional_available(_PROMETHEUS)
         self._available = available
-        self._prometheus: Optional[DynamicValue] = (
+        self._prometheus: DynamicValue | None = (
             _PROMETHEUS.require('MetricsCollector') if available else None
         )
 
-    def _get_counter(self, name: str, documentation: str = '') -> Optional[DynamicValue]:
+    def _get_counter(self, name: str, documentation: str = '') -> DynamicValue | None:
         """Return counter."""
         if not self._available or self._prometheus is None:
             return None
@@ -68,7 +67,7 @@ class MetricsCollector:
             )
         return self.counters[name]
 
-    def _get_histogram(self, name: str, documentation: str = '') -> Optional[DynamicValue]:
+    def _get_histogram(self, name: str, documentation: str = '') -> DynamicValue | None:
         """Return histogram."""
         if not self._available or self._prometheus is None:
             return None
@@ -82,7 +81,7 @@ class MetricsCollector:
         return self.histograms[name]
 
     def increment(
-        self, metric_name: str, tags: Optional[dict] = None, documentation: str = ''
+        self, metric_name: str, tags: dict | None = None, documentation: str = ''
     ) -> None:
         """Increment a counter metric."""
         counter = self._get_counter(metric_name, documentation)
@@ -93,7 +92,7 @@ class MetricsCollector:
         self,
         metric_name: str,
         duration_ms: float,
-        tags: Optional[dict] = None,
+        tags: dict | None = None,
         documentation: str = '',
     ) -> None:
         """Record a duration in a histogram metric."""
@@ -114,10 +113,10 @@ def get_metrics_collector() -> MetricsCollector:
 class MetricsPlugin:
     """Hook plugin emitting Prometheus metrics."""
 
-    def __init__(self, collector: Optional[MetricsCollector] = None, enabled: bool = True) -> None:
+    def __init__(self, collector: MetricsCollector | None = None, enabled: bool = True) -> None:
         """Initialize the metrics plugin."""
         self.enabled = bool(enabled)
-        self.collector: Optional[MetricsCollector] = None
+        self.collector: MetricsCollector | None = None
         if self.enabled:
             self.collector = collector or get_metrics_collector()
             self.enabled = optional_available(_PROMETHEUS)

@@ -9,17 +9,12 @@ Boundary: local artifact reading and Markdown block rendering only.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 from xml.etree import ElementTree as StdlibElementTree
 
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_stdlib.io.text import read_text
@@ -65,7 +60,7 @@ def _render_package_inventory(root: Path, *, doc_path: Path) -> str:
     package_root = root / 'packages'
     active = _active_package_names(root)
     headers = ('Package', 'Location')
-    rows: List[Tuple[str, str]] = []
+    rows: list[tuple[str, str]] = []
     if not package_root.is_dir():
         return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
     for package in sorted(path for path in package_root.iterdir() if path.is_dir()):
@@ -80,10 +75,10 @@ def _render_package_inventory(root: Path, *, doc_path: Path) -> str:
 def _format_markdown_table(
     headers: Sequence[str],
     rows: Sequence[Sequence[str]],
-) -> List[str]:
+) -> list[str]:
     widths = [len(value) for value in headers]
     for row in rows:
-        widths = [max(width, len(value)) for width, value in zip(widths, row)]
+        widths = [max(width, len(value)) for width, value in zip(widths, row, strict=False)]
     lines = [_format_markdown_row(headers, widths)]
     lines.append(_format_markdown_row(tuple('-' * width for width in widths), widths))
     lines.extend(_format_markdown_row(row, widths) for row in rows)
@@ -91,10 +86,14 @@ def _format_markdown_table(
 
 
 def _format_markdown_row(values: Sequence[str], widths: Sequence[int]) -> str:
-    return '| ' + ' | '.join(value.ljust(width) for value, width in zip(values, widths)) + ' |'
+    return (
+        '| '
+        + ' | '.join(value.ljust(width) for value, width in zip(values, widths, strict=False))
+        + ' |'
+    )
 
 
-def _active_package_names(root: Path) -> Optional[Set[str]]:
+def _active_package_names(root: Path) -> set[str] | None:
     path = root / '.config/tooling/repo/package_metadata.toml'
     try:
         payload = load_optional_toml_mapping(path)
@@ -119,7 +118,7 @@ def _relative_link(doc_path: Path, target: Path, *, is_dir: bool) -> str:
     return rel
 
 
-def _read_junit(report: Path) -> Dict[str, str]:
+def _read_junit(report: Path) -> dict[str, str]:
     if not report.exists():
         return {}
     root = _SafeElementTree.fromstring(read_text(report, encoding='utf-8'))
@@ -132,7 +131,7 @@ def _read_junit(report: Path) -> Dict[str, str]:
     }
 
 
-def _read_coverage(path: Path) -> Optional[float]:
+def _read_coverage(path: Path) -> float | None:
     if not path.exists():
         return None
     try:
@@ -148,7 +147,7 @@ def _read_coverage(path: Path) -> Optional[float]:
     return numeric / 100 if numeric > 1 else numeric
 
 
-def _read_coverage_fail_under(pyproject: Path) -> Optional[float]:
+def _read_coverage_fail_under(pyproject: Path) -> float | None:
     if not pyproject.exists():
         return None
     try:
@@ -166,7 +165,7 @@ def _read_coverage_fail_under(pyproject: Path) -> Optional[float]:
     return numeric / 100 if numeric > 1 else numeric
 
 
-def _read_python_policy(pyproject: Path) -> Dict[str, str]:
+def _read_python_policy(pyproject: Path) -> dict[str, str]:
     if not pyproject.exists():
         return {}
     try:
@@ -179,7 +178,7 @@ def _read_python_policy(pyproject: Path) -> Dict[str, str]:
     return {key: str(policy.get(key, '')) for key in ('min', 'max', 'default') if key in policy}
 
 
-def _read_summary(summary: Path) -> Dict[str, str]:
+def _read_summary(summary: Path) -> dict[str, str]:
     if not summary.exists():
         return {}
     try:
@@ -202,11 +201,11 @@ def _read_summary(summary: Path) -> Dict[str, str]:
     }
 
 
-def _read_adr_counts(_path: Path) -> Dict[str, int]:
+def _read_adr_counts(_path: Path) -> dict[str, int]:
     return {'total': 0}
 
 
-def _format_test_collection(summary: Dict[str, str], junit: Dict[str, str]) -> str:
+def _format_test_collection(summary: dict[str, str], junit: dict[str, str]) -> str:
     try:
         selected = int(summary.get('selected', '0'))
         deselected = int(summary.get('deselected', '0'))
@@ -219,12 +218,12 @@ def _format_test_collection(summary: Dict[str, str], junit: Dict[str, str]) -> s
     return f'selected {selected}, deselected {deselected}, collection total {total}'
 
 
-def _format_test_scope(summary: Dict[str, str]) -> str:
+def _format_test_scope(summary: dict[str, str]) -> str:
     targets = summary.get('targets', '').strip()
     return f'explicit targets: {targets}' if targets else 'scope unavailable'
 
 
-def _format_test_evidence(summary: Dict[str, str], _checkout_head: str) -> str:
+def _format_test_evidence(summary: dict[str, str], _checkout_head: str) -> str:
     parts = []
     if summary.get('status'):
         parts.append(summary['status'])

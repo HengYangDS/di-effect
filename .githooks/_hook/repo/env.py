@@ -5,15 +5,12 @@
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
 import _hook.repo.loading as repo_loading
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -110,15 +107,15 @@ def _fallback_read_hook_text_lines(
     path: Path,
     *,
     encoding: str,
-    errors: Optional[str],
-) -> List[str]:
+    errors: str | None,
+) -> list[str]:
     """Read text lines locally when canonical text helpers cannot be imported."""
     payload = path.read_bytes()
     text = payload.decode(encoding, errors or 'strict')
     return text.splitlines()
 
 
-def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
+def _string_env_map(raw: Mapping[str, str] | None) -> dict[str, str]:
     """Normalize one env mapping to string keys and values."""
     env = {}  # type: Dict[str, str]
     if raw is None:
@@ -130,10 +127,10 @@ def _string_env_map(raw: Optional[Mapping[str, str]]) -> Dict[str, str]:
 
 def _fallback_merge_process_env(
     *,
-    overrides: Optional[Mapping[str, str]] = None,
-    defaults: Optional[Mapping[str, str]] = None,
-    source_env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, str]:
+    overrides: Mapping[str, str] | None = None,
+    defaults: Mapping[str, str] | None = None,
+    source_env: Mapping[str, str] | None = None,
+) -> dict[str, str]:
     """Merge one process-env mapping without importing repo tooling at runtime."""
     env = _string_env_map(source_env if source_env is not None else os.environ)
     if overrides:
@@ -144,7 +141,7 @@ def _fallback_merge_process_env(
     return env
 
 
-def _fallback_load_env_file(path: Path) -> Dict[str, str]:
+def _fallback_load_env_file(path: Path) -> dict[str, str]:
     """Parse one dotenv-like file without third-party dependencies."""
     values = {}  # type: Dict[str, str]
     if not path.exists():
@@ -168,8 +165,8 @@ def _fallback_resolve_tools_env_file(
     *,
     tools_env_local_relative: Path,
     tools_env_example_relative: Path,
-    env_file: Optional[str] = None,
-) -> Optional[Path]:
+    env_file: str | None = None,
+) -> Path | None:
     """Resolve the canonical tools env file with local-first fallback."""
     if env_file:
         candidate = Path(str(env_file)).expanduser()
@@ -183,24 +180,24 @@ def _fallback_resolve_tools_env_file(
     return None
 
 
-def _load_env_file(path: Path) -> Dict[str, str]:
+def _load_env_file(path: Path) -> dict[str, str]:
     """Load one dotenv-like file through canonical helpers with safe fallbacks."""
     loader = getattr(_ENV_RUNTIME.env_files, '_load_env_file', None)
     result = loader(path) if callable(loader) else _fallback_load_env_file(path)
-    return cast(Dict[str, str], result)
+    return cast(dict[str, str], result)
 
 
 def _merge_process_env(
-    overrides: Optional[Mapping[str, str]] = None,
+    overrides: Mapping[str, str] | None = None,
     *,
-    defaults: Optional[Mapping[str, str]] = None,
-    source_env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, str]:
+    defaults: Mapping[str, str] | None = None,
+    source_env: Mapping[str, str] | None = None,
+) -> dict[str, str]:
     """Merge process env through canonical repo helpers with hook-local fallback."""
     merger = getattr(_ENV_RUNTIME.env_files, '_merge_process_env', None)
     if callable(merger):
         return cast(
-            Dict[str, str],
+            dict[str, str],
             merger(overrides, defaults=defaults, source_env=source_env),
         )
     return _fallback_merge_process_env(
@@ -210,11 +207,11 @@ def _merge_process_env(
     )
 
 
-def _resolve_tools_env_file(root: Path, env_file: Optional[str] = None) -> Optional[Path]:
+def _resolve_tools_env_file(root: Path, env_file: str | None = None) -> Path | None:
     """Resolve the canonical tools env file through repo helpers with fallbacks."""
     resolver = getattr(_ENV_RUNTIME.env_resolution, '_resolve_tools_env_file', None)
     if callable(resolver):
-        return cast(Optional[Path], resolver(root, env_file))
+        return cast(Path | None, resolver(root, env_file))
     return _fallback_resolve_tools_env_file(
         root,
         tools_env_local_relative=_ENV_RUNTIME.tools_env_local_relative,
@@ -227,8 +224,8 @@ def _read_hook_text_lines(
     path: Path,
     *,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
-) -> List[str]:
+    errors: str | None = None,
+) -> list[str]:
     """Read text lines for hooks via canonical helpers with local fallback."""
     kwargs = {'encoding': encoding}
     if errors is not None:

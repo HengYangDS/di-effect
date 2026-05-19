@@ -9,11 +9,10 @@ Boundary: Typer declaration objects only; command behavior and output rendering 
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.typing.typer import TyperOptionFactory
 
@@ -47,7 +46,7 @@ STRICT_OPTION: DynamicValue = as_dynamic(
 def check_option(
     *,
     default: bool = False,
-    help_text: Optional[str] = 'Check without writing changes.',
+    help_text: str | None = 'Check without writing changes.',
     typer_module: TyperOptionFactory = _TYPER_OPTION_FACTORY,
 ) -> DynamicValue:
     """Build the shared check-only Typer option."""
@@ -57,7 +56,7 @@ def check_option(
 def dry_run_option(
     *,
     default: bool = False,
-    help_text: Optional[str] = 'Preview without mutating.',
+    help_text: str | None = 'Preview without mutating.',
     typer_module: TyperOptionFactory = _TYPER_OPTION_FACTORY,
 ) -> DynamicValue:
     """Build the shared dry-run Typer option."""
@@ -67,7 +66,7 @@ def dry_run_option(
 def json_option(
     *,
     default: bool = False,
-    help_text: Optional[str] = 'Emit JSON output.',
+    help_text: str | None = 'Emit JSON output.',
     typer_module: TyperOptionFactory = _TYPER_OPTION_FACTORY,
 ) -> DynamicValue:
     """Build the shared JSON-output Typer option."""
@@ -77,7 +76,7 @@ def json_option(
 def json_lines_option(
     *,
     default: bool = False,
-    help_text: Optional[str] = 'Emit JSON Lines output.',
+    help_text: str | None = 'Emit JSON Lines output.',
     typer_module: TyperOptionFactory = _TYPER_OPTION_FACTORY,
 ) -> DynamicValue:
     """Build the shared JSON Lines Typer option."""
@@ -88,7 +87,7 @@ def quiet_option(
     *,
     default: bool = False,
     flags: str = '--quiet',
-    help_text: Optional[str] = 'Suppress non-essential output.',
+    help_text: str | None = 'Suppress non-essential output.',
     typer_module: TyperOptionFactory = _TYPER_OPTION_FACTORY,
 ) -> DynamicValue:
     """Build the shared quiet-output Typer option."""
@@ -99,7 +98,7 @@ def strict_option(
     *,
     default: bool = False,
     flags: Sequence[str] = ('--strict',),
-    help_text: Optional[str] = 'Fail on policy violations.',
+    help_text: str | None = 'Fail on policy violations.',
     typer_module: TyperOptionFactory = _TYPER_OPTION_FACTORY,
 ) -> DynamicValue:
     """Build the shared strict-mode Typer option."""

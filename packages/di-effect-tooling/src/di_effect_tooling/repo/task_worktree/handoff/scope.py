@@ -10,10 +10,8 @@ Boundary: scope capture only; branch resolution and file transfer stay in siblin
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stdout
@@ -30,8 +28,8 @@ class DirtyWorktreeScope:
 
     staged_patch: str
     unstaged_patch: str
-    tracked_paths: Tuple[str, ...]
-    untracked_paths: Tuple[str, ...]
+    tracked_paths: tuple[str, ...]
+    untracked_paths: tuple[str, ...]
 
     @property
     def has_changes(self) -> bool:
@@ -63,7 +61,7 @@ def collect_dirty_worktree_scope(root: Path) -> DirtyWorktreeScope:
 # ============================================================================
 
 
-def _git_text(root: Path, args: List[str]) -> str:
+def _git_text(root: Path, args: list[str]) -> str:
     result = run_command(
         ['git', *args],
         cwd=root,
@@ -81,11 +79,11 @@ def _git_text(root: Path, args: List[str]) -> str:
     )
 
 
-def _git_lines(root: Path, args: List[str]) -> Tuple[str, ...]:
+def _git_lines(root: Path, args: list[str]) -> tuple[str, ...]:
     return tuple(line.strip() for line in _git_text(root, args).splitlines() if line.strip())
 
 
-def _combine_paths(*groups: Tuple[str, ...]) -> Tuple[str, ...]:
+def _combine_paths(*groups: tuple[str, ...]) -> tuple[str, ...]:
     combined = []
     seen = set()
     for group in groups:

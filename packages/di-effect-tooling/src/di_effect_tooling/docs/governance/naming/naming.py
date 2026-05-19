@@ -11,10 +11,8 @@ Boundary: naming validation plus report emission only; CLI parsing stays in the 
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Set
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.docs.runtime.paths import is_translation_backup
@@ -118,9 +116,9 @@ def _live_doc_rel_paths(
     *,
     repo: Path,
     include_exempt_dirs: bool = False,
-) -> List[Path]:
+) -> list[Path]:
     files = resolve_doc_paths(root, repo_root=repo)
-    rel_paths: List[Path] = []
+    rel_paths: list[Path] = []
     for path in files:
         try:
             rel = path.relative_to(root)
@@ -136,7 +134,7 @@ def _live_doc_rel_paths(
     return rel_paths
 
 
-def _validate_convention_inventory(root: Path, *, repo: Path) -> List[str]:
+def _validate_convention_inventory(root: Path, *, repo: Path) -> list[str]:
     live = _live_convention_files(root, repo=repo)
     return [
         f'Configured docs convention filename not found under {root.as_posix()}: {name}'
@@ -145,8 +143,8 @@ def _validate_convention_inventory(root: Path, *, repo: Path) -> List[str]:
     ]
 
 
-def _validate_ordered_dir_inventory(root: Path, *, repo: Path) -> List[str]:
-    live_dirs: Set[str] = set()
+def _validate_ordered_dir_inventory(root: Path, *, repo: Path) -> list[str]:
+    live_dirs: set[str] = set()
     for rel in _live_doc_rel_paths(root, repo=repo):
         if not ORDERED_RE.match(rel.name):
             continue
@@ -158,8 +156,8 @@ def _validate_ordered_dir_inventory(root: Path, *, repo: Path) -> List[str]:
     ]
 
 
-def _validate_exempt_dir_inventory(root: Path, *, repo: Path) -> List[str]:
-    live_dirs: Set[str] = set()
+def _validate_exempt_dir_inventory(root: Path, *, repo: Path) -> list[str]:
+    live_dirs: set[str] = set()
     for rel in _live_doc_rel_paths(root, repo=repo, include_exempt_dirs=True):
         live_dirs.update(rel.parts[:-1])
     return [
@@ -169,7 +167,7 @@ def _validate_exempt_dir_inventory(root: Path, *, repo: Path) -> List[str]:
     ]
 
 
-def _validate_naming(path: Path, root: Path) -> List[str]:
+def _validate_naming(path: Path, root: Path) -> list[str]:
     name = path.name
     rel = path.relative_to(root).as_posix()
     in_adr_dir = _is_in_adr_dir(path, root)

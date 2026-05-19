@@ -93,8 +93,8 @@ def test_normalize_text_merges_plain_reference_list_item_continuations() -> None
 def test_normalize_text_moves_standalone_long_inline_links_to_reference_definitions() -> None:
     original = (
         '# Guide\n\n'
-        '- [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/'
-        'di_effect_compat/runtime/attrs.py)\n'
+        '- [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/'
+        'di_effect_foundation/runtime/attrs.py)\n'
     )
 
     normalized, changed = module._normalize_text(  # noqa: SLF001
@@ -106,8 +106,8 @@ def test_normalize_text_moves_standalone_long_inline_links_to_reference_definiti
     assert changed is True
     assert normalized == (
         '# Guide\n\n'
-        '- [`di_effect_compat.runtime.attrs.frozen`][ref-1]\n\n'
-        '[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py\n'
+        '- [`di_effect_foundation.runtime.attrs.frozen`][ref-1]\n\n'
+        '[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py\n'
     )
 
 

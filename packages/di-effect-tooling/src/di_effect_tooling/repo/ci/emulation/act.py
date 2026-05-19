@@ -12,12 +12,8 @@ Boundary: CLI binding plus act-specific command normalization and execution only
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -113,10 +109,10 @@ def command(
         '--job',
         help='Optional job id passed to act -j.',
     ),
-    runtime: Optional[List[str]] = RUNTIME_OPTION,
-    extra_args: Optional[List[str]] = EXTRA_ARGS_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    runtime: list[str] | None = RUNTIME_OPTION,
+    extra_args: list[str] | None = EXTRA_ARGS_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run act with repository defaults."""
@@ -150,7 +146,7 @@ def run(args: RuntimeNamespace) -> int:
         cleanup_local_changed_scope_files(root=root, paths=cleanup_paths)
 
 
-def build_command(*, executable: str, root: Path, args: RuntimeNamespace) -> List[str]:
+def build_command(*, executable: str, root: Path, args: RuntimeNamespace) -> list[str]:
     """Build one act command argv payload."""
     command = [executable, str(getattr(args, 'event', '')).strip() or str(DEFAULTS.event)]
     workflow = Path(str(getattr(args, 'workflow', '')).strip() or str(DEFAULTS.workflow))
@@ -197,7 +193,7 @@ def _with_local_changed_scope_env(
     args: RuntimeNamespace,
     *,
     root: Path,
-) -> Tuple[RuntimeNamespace, Tuple[Path, ...]]:
+) -> tuple[RuntimeNamespace, tuple[Path, ...]]:
     namespace = require_runtime_namespace(args)
     if bool(getattr(namespace, 'dry_run', False)):
         return namespace, ()
@@ -216,8 +212,8 @@ def _with_local_changed_scope_env(
 def _local_changed_scope_env_args(
     *,
     root: Path,
-    existing_args: List[str],
-) -> Tuple[List[str], Tuple[Path, ...]]:
+    existing_args: list[str],
+) -> tuple[list[str], tuple[Path, ...]]:
     if _has_act_env_arg(existing_args, _LOCAL_SCOPE_PAYLOAD_ENV) or _has_act_env_arg(
         existing_args, local_changed_scope_manifest_env_key()
     ):
@@ -235,7 +231,7 @@ def _local_changed_scope_env_args(
         *env_bindings,
         (_LOCAL_REQUIRED_MCP_SERVICES_ENV, ' '.join(facts.required_mcp_services)),
     )
-    args: List[str] = _act_manifest_container_args(
+    args: list[str] = _act_manifest_container_args(
         existing_args=existing_args,
         manifest_path=manifest_path,
     )
@@ -248,16 +244,16 @@ def _local_changed_scope_env_args(
 
 def _act_manifest_container_args(
     *,
-    existing_args: List[str],
+    existing_args: list[str],
     manifest_path: Path,
-) -> List[str]:
+) -> list[str]:
     mount = local_changed_scope_manifest_mount(manifest_path)
     if _has_act_container_mount(existing_args, mount):
         return []
     return [_ACT_CONTAINER_OPTIONS, f'-v {mount}']
 
 
-def _has_act_container_mount(args: List[str], mount: str) -> bool:
+def _has_act_container_mount(args: list[str], mount: str) -> bool:
     for index, arg in enumerate(args):
         token = str(arg)
         if (
@@ -272,7 +268,7 @@ def _has_act_container_mount(args: List[str], mount: str) -> bool:
     return False
 
 
-def _has_act_env_arg(args: List[str], key: str) -> bool:
+def _has_act_env_arg(args: list[str], key: str) -> bool:
     for index, arg in enumerate(args):
         if (
             arg == '--env'
@@ -305,14 +301,14 @@ def _normalize_runtime_args(args: object) -> object:
 
 
 def _parse_runtime_settings(raw: object) -> _ActRuntimeSettings:
-    state: Dict[str, object] = {
+    state: dict[str, object] = {
         'dry_run': bool(DEFAULTS.dry_run),
         'verbose': bool(DEFAULTS.verbose),
         'actor': str(DEFAULTS.actor),
         'pull': bool(DEFAULTS.pull),
         'platform_image': str(DEFAULTS.platform_image),
     }
-    seen: Dict[str, object] = {}
+    seen: dict[str, object] = {}
     for token in _iter_setting_tokens(raw):
         name, value = _split_setting_token(token)
         if name in {'dry-run', 'pull', 'verbose'}:
@@ -356,8 +352,8 @@ def _parse_runtime_settings(raw: object) -> _ActRuntimeSettings:
     )
 
 
-def _iter_setting_tokens(raw: object) -> List[str]:
-    tokens: List[str] = []
+def _iter_setting_tokens(raw: object) -> list[str]:
+    tokens: list[str] = []
     for item in string_sequence(raw):
         for part in str(item).replace(';', ',').split(','):
             token = part.strip()
@@ -366,7 +362,7 @@ def _iter_setting_tokens(raw: object) -> List[str]:
     return tokens
 
 
-def _split_setting_token(token: str) -> Tuple[str, Optional[str]]:
+def _split_setting_token(token: str) -> tuple[str, str | None]:
     name, separator, value = token.partition('=')
     normalized_name = name.strip().lower()
     if not normalized_name:
@@ -376,7 +372,7 @@ def _split_setting_token(token: str) -> Tuple[str, Optional[str]]:
     return normalized_name, value.strip()
 
 
-def _parse_optional_bool(*, name: str, raw: Optional[str]) -> bool:
+def _parse_optional_bool(*, name: str, raw: str | None) -> bool:
     if raw is None:
         return True
     normalized = raw.strip().lower()
@@ -387,7 +383,7 @@ def _parse_optional_bool(*, name: str, raw: Optional[str]) -> bool:
     raise ValueError(f'{name}=<value> must use a boolean token')
 
 
-def _require_setting_value(*, name: str, raw: Optional[str]) -> str:
+def _require_setting_value(*, name: str, raw: str | None) -> str:
     value = str(raw or '').strip()
     if value:
         return value
@@ -395,8 +391,8 @@ def _require_setting_value(*, name: str, raw: Optional[str]) -> str:
 
 
 def _set_setting_value(
-    state: Dict[str, object],
-    seen: Dict[str, object],
+    state: dict[str, object],
+    seen: dict[str, object],
     *,
     field: str,
     value: object,

@@ -9,15 +9,13 @@ Boundary: cache metadata and fingerprints only; check-specific validation stays 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 
 # ============================================================================
@@ -50,12 +48,12 @@ class _MarkdownCheckCacheSpec:
 # ============================================================================
 
 
-def cache_spec_for_key(key: str) -> Optional[_MarkdownCheckCacheSpec]:
+def cache_spec_for_key(key: str) -> _MarkdownCheckCacheSpec | None:
     """Return the declared cache binding for one Markdown check key."""
     return _CACHE_SPECS.get(str(key))
 
 
-def cache_key_for_simple_scan(title: str, args: object) -> Optional[str]:
+def cache_key_for_simple_scan(title: str, args: object) -> str | None:
     """Return the Markdown cache key for a simple-scan check."""
     if title == 'Markdown conventions':
         return (
@@ -74,7 +72,7 @@ def compute_markdown_check_fingerprint(
     raw_paths: Sequence[object] = (),
     option_tokens: Sequence[str] = (),
     extra_input_paths: Sequence[Path] = (),
-) -> Optional[str]:
+) -> str | None:
     """Return a stat fingerprint for one Markdown check input scope."""
     tokens = [
         f'key:{key}',
@@ -98,7 +96,7 @@ def compute_markdown_check_fingerprint(
     return fingerprint_tokens(tokens)
 
 
-def option_tokens_for_args(args: object) -> Tuple[str, ...]:
+def option_tokens_for_args(args: object) -> tuple[str, ...]:
     """Return stable cache option tokens for a prepared Markdown check namespace."""
     tokens = []
     for name in (

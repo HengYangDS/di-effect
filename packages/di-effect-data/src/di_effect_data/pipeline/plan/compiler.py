@@ -9,12 +9,9 @@ Boundary: Compilation and validation only; execution behavior lives in sibling m
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import map_backend
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.compiler.spec_plan import SpecCompiler
 from di_effect_core.compiler.spec_plan import compile_spec as core_compile_spec
 from di_effect_core.policy.engine import PolicyEngine
@@ -22,6 +19,7 @@ from di_effect_data.ir.execution.emit import emit_pipeline_ir
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
 from di_effect_data.pipeline.plan.compiled import PipelinePlan
 from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Types and Constants
@@ -42,10 +40,10 @@ class PipelineCompiler:
         self,
         spec: PipelineSpec,
         *,
-        registry: Optional[MetadataRegistry] = None,
+        registry: MetadataRegistry | None = None,
         strict: bool = False,
-        profile: Optional[str] = 'base',
-        policy_engine: Optional[PolicyEngine] = None,
+        profile: str | None = 'base',
+        policy_engine: PolicyEngine | None = None,
         **_kwargs: object,
     ) -> PipelinePlan:
         """Compile a pipeline spec into a plan."""
@@ -65,8 +63,8 @@ class PipelineCompiler:
             raise RuntimeError('IR emission failed') from exc
         computations = map_backend({step.name: step.to_computation() for step in spec.steps})
         graph_projection = spec.graph_projection()
-        order = cast(Tuple[str, ...], graph_projection['order'])
-        edges = cast(Tuple[Tuple[str, str], ...], graph_projection['edges'])
+        order = cast(tuple[str, ...], graph_projection['order'])
+        edges = cast(tuple[tuple[str, str], ...], graph_projection['edges'])
         return PipelinePlan(
             spec=spec,
             computations=computations,
@@ -79,10 +77,10 @@ class PipelineCompiler:
 def compile_pipeline(
     spec: PipelineSpec,
     *,
-    registry: Optional[MetadataRegistry] = None,
+    registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: Optional[str] = 'base',
-    policy_engine: Optional[PolicyEngine] = None,
+    profile: str | None = 'base',
+    policy_engine: PolicyEngine | None = None,
 ) -> PipelinePlan:
     """Compile a pipeline spec using the default compiler."""
     return core_compile_spec(
@@ -98,11 +96,11 @@ def compile_pipeline(
 def validate_spec(
     spec: PipelineSpec,
     *,
-    registry: Optional[MetadataRegistry] = None,
+    registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: Optional[str] = 'base',
-    policy_engine: Optional[PolicyEngine] = None,
-) -> Tuple[str, ...]:
+    profile: str | None = 'base',
+    policy_engine: PolicyEngine | None = None,
+) -> tuple[str, ...]:
     """Validate a pipeline spec and return deterministic order."""
     plan = compile_pipeline(
         spec,

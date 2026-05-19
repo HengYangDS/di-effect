@@ -10,17 +10,14 @@ Boundary: Does not configure telemetry backends.
 # ============================================================================
 
 import time
-from typing import Awaitable
-from typing import Callable
-from typing import List
-from typing import Optional
+from collections.abc import Awaitable
+from collections.abc import Callable
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Protocol
-
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.metrics import get_metrics_collector
 
 # ============================================================================
@@ -44,16 +41,16 @@ class _MetricsRecorder(Protocol):
 def timed(
     metric_name: str,
     *,
-    collector: Optional[_MetricsRecorder] = None,
-    logger: Optional[DynamicValue] = None,
+    collector: _MetricsRecorder | None = None,
+    logger: DynamicValue | None = None,
     level: str = 'info',
 ) -> Callable[[Callable[..., object]], Callable[..., object]]:
     """Measure execution duration and emit metrics/logs."""
 
     def decorator(func: Callable[..., object]) -> Callable[..., object]:
         metrics = collector or get_metrics_collector()
-        sync_wrapper_box: List[Optional[Callable[..., object]]] = [None]
-        async_wrapper_box: List[Optional[Callable[..., Awaitable[object]]]] = [None]
+        sync_wrapper_box: list[Callable[..., object] | None] = [None]
+        async_wrapper_box: list[Callable[..., Awaitable[object]] | None] = [None]
 
         def _get_sync_wrapper() -> Callable[..., object]:
             wrapper = sync_wrapper_box[0]
@@ -104,7 +101,7 @@ def timed(
 
 def _emit_metrics(
     metrics: _MetricsRecorder,
-    logger: Optional[DynamicValue],
+    logger: DynamicValue | None,
     level: str,
     metric_name: str,
     duration_ms: float,
@@ -121,7 +118,7 @@ def _wrap_sync(
     *,
     metric_name: str,
     metrics: _MetricsRecorder,
-    logger: Optional[DynamicValue],
+    logger: DynamicValue | None,
     level: str,
 ) -> Callable[..., object]:
     """Wrap a synchronous callable with timing instrumentation."""
@@ -143,7 +140,7 @@ def _wrap_async(
     *,
     metric_name: str,
     metrics: _MetricsRecorder,
-    logger: Optional[DynamicValue],
+    logger: DynamicValue | None,
     level: str,
 ) -> Callable[..., Awaitable[object]]:
     """Wrap an asynchronous callable with timing instrumentation."""

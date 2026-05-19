@@ -1247,7 +1247,7 @@ worktree.
 - THEN the command MUST write a read-only extraction ledger with per-path classification counts
 - AND it MUST compare dirty design-prep paths with current `dev` to identify already absorbed
   material
-- AND it MUST classify post-LTS/P312 target material separately from current py36-compatible
+- AND it MUST classify post-LTS/P312 target material separately from current epoch-compatible
   candidates
 - AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
 
@@ -1257,7 +1257,7 @@ worktree.
 - WHEN an agent invokes `di-effect repo task-branch design-prep-terminal`
 - THEN the command MUST write a read-only terminal account with disposition counts for all ledger
   classifications
-- AND it MUST separate already absorbed, useful design fact, py36 candidate, post-LTS deferred, and
+- AND it MUST separate already absorbed, useful design fact, epoch candidate, post-LTS deferred, and
   rejected material
 - AND it MUST report whether the retained dirty worktree is ready for deletion
 - AND it MUST NOT mutate worktrees, branches, OpenSpec files, or design-prep files
@@ -1442,7 +1442,7 @@ CLI, or module-boundary policy.
 #### Scenario: stale command-policy config paths close through exact decisions
 
 - GIVEN retained design-prep terminal entries for command-policy config files
-- AND current `dev` owns newer command-plane, py36 LTS, provider, lint, CLI, and module-boundary
+- AND current `dev` owns newer command-plane, Python epoch, provider, lint, CLI, and module-boundary
   policy for those subjects
 - WHEN tracked exact-path resolutions classify the stale retained variants with decision `rejected`
 - THEN terminal accounting MUST convert those paths to `closed_rejected`
@@ -1482,10 +1482,10 @@ closing implementation candidate slices.
 - AND live specs, rules, and skills MUST remain the current authority
 - AND the retained design-prep worktree MUST NOT be mutated
 
-#### Scenario: py36 implementation candidates remain queued
+#### Scenario: epoch implementation candidates remain queued
 
 - GIVEN retained design-prep terminal entries under `packages/` or `tests/`
-- AND those entries are classified as `py36_compatible_candidate`
+- AND those entries are classified as `python_epoch_candidate`
 - WHEN design-fact owner-surface resolutions are applied
 - THEN those implementation candidate entries MUST NOT match the design-fact resolutions
 - AND the slice queue MUST keep them visible for later proofed implementation work
@@ -1496,16 +1496,16 @@ Retained design-prep terminal queues MUST close current-LTS candidates through t
 rules with explicit evidence, without mutating the retained worktree or restoring retired executable
 surfaces.
 
-#### Scenario: py36 candidate rules require scoped filters
+#### Scenario: epoch candidate rules require scoped filters
 
-- GIVEN a design-prep terminal entry is classified as a py36-compatible candidate
+- GIVEN a design-prep terminal entry is classified as a epoch-compatible candidate
 - WHEN a tracked resolution rule closes that entry through a path prefix
 - THEN the rule MUST include classification, top-level, and OpenSpec-requirement filters
 - AND the rule MUST include an explicit reason, evidence refs, resolver id, and date
 
 #### Scenario: stale retained topology closes without copying code
 
-- GIVEN retained design-prep py36 candidates point at retired agents, scripts, DocOS, flat repo
+- GIVEN retained design-prep epoch candidates point at retired agents, scripts, DocOS, flat repo
   helpers, or pre-convergence work-tracking layouts
 - WHEN current `dev` already owns the behavior through canonical package-owned modules and specs
 - THEN terminal accounting MUST close those retained paths as absorbed or rejected with evidence

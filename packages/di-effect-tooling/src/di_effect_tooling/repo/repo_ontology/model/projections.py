@@ -9,9 +9,7 @@ Boundary: frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -24,7 +22,7 @@ class RepoProjectionContract:
 
     name: str
     owner: str
-    canonical_inputs: Tuple[str, ...]
-    outputs: Tuple[str, ...]
+    canonical_inputs: tuple[str, ...]
+    outputs: tuple[str, ...]
     authority: str
     rule: str

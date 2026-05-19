@@ -11,19 +11,15 @@ Boundary: protocol only; scanner-specific behavior stays in each semantic owner 
 from importlib import import_module
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Dict
-from typing import List
 from typing import NoReturn
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 import pytest
 
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
-from di_effect_compat.runtime.attrs import evolve
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import evolve
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
@@ -47,8 +43,8 @@ class RootIssueCliCase:
     name: str
     module_path: str
     check_attr: str = 'main'
-    issues: Tuple[str, ...] = ('sample root issue',)
-    argv: Tuple[str, ...] = ()
+    issues: tuple[str, ...] = ('sample root issue',)
+    argv: tuple[str, ...] = ()
     require_sections: bool = True
 
 
@@ -67,8 +63,8 @@ class ScopedIssueCliCase:
 class ScopedIssueCliResult:
     """Minimal result shape consumed by the scoped issue CLI contract."""
 
-    issues: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    scope_notice: Optional[str] = None
+    issues: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    scope_notice: str | None = None
 
 
 _CLI_ROOT = 'di_effect_tooling.repo.policy.checks.cli'
@@ -174,7 +170,7 @@ def _expected_title(check: RootIssueCheck) -> str:
     return check.title
 
 
-def _expected_hint(check: RootIssueCheck) -> Optional[str]:
+def _expected_hint(check: RootIssueCheck) -> str | None:
     if check.hint is not None:
         return check.hint
     if check.hint_provider is None:
@@ -182,7 +178,7 @@ def _expected_hint(check: RootIssueCheck) -> Optional[str]:
     return check.hint_provider()
 
 
-def _expected_rows(check: RootIssueCheck, root: Path) -> Tuple[Tuple[str, object], ...]:
+def _expected_rows(check: RootIssueCheck, root: Path) -> tuple[tuple[str, object], ...]:
     if check.rows_provider is not None:
         return tuple(check.rows_provider(root))
     return tuple(check.rows)
@@ -193,7 +189,7 @@ def _patch_check_runtime(
     module: object,
     check_attr: str,
     tmp_path: Path,
-    issues: Optional[List[str]],
+    issues: list[str] | None,
 ) -> None:
     check = _declared_check(module, check_attr)
     if issues is None:
@@ -216,7 +212,7 @@ def _patch_check_runtime(
     monkeypatch.setattr(module, check_attr, patched)
 
 
-def _run_declared_check(module: object, check_attr: str, argv: Tuple[str, ...]) -> int:
+def _run_declared_check(module: object, check_attr: str, argv: tuple[str, ...]) -> int:
     """Invoke a declared root-issue check through its declaration."""
     check = _declared_check(module, check_attr)
     return check.run(list(argv))
@@ -232,7 +228,7 @@ def _patch_scoped_runtime(
     tmp_path: Path,
     result: ScopedIssueCliResult,
     *,
-    captured: Optional[Dict[str, object]] = None,
+    captured: dict[str, object] | None = None,
 ) -> ScopedIssueCheck:
     """Patch one scoped issue CLI declaration while preserving the public module surface."""
     check = vars(module)['main']
@@ -458,7 +454,7 @@ def test_scoped_issue_check_persists_cache_extra_on_success(
     payload = load_json_mapping_file(cache_path)
     entries = payload['entries']
     assert isinstance(entries, dict)
-    typed_entries = cast(Dict[str, object], entries)
+    typed_entries = cast(dict[str, object], entries)
     assert typed_entries['demo'] == {'fingerprint': 'fresh', 'repo_state': repo_state}
 
 
@@ -470,7 +466,7 @@ def test_declared_scoped_issue_cli_binds_changed_scope_arguments(
 ) -> None:
     """A declared scoped issue check receives the standard changed-scope arguments once."""
     module = import_module(case.module_path)
-    captured: Dict[str, object] = {}
+    captured: dict[str, object] = {}
     _patch_scoped_runtime(
         monkeypatch,
         module,

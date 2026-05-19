@@ -10,13 +10,14 @@ projection publishing, mutation, or rollback behavior.
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
+from pathlib import Path
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
+from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir
@@ -37,7 +38,7 @@ EVIDENCE_BUNDLE_SCHEMA_VERSION = 'di-effect.governance.filesystem.evidence-bundl
 class FilesystemEvidencePublisher:
     """Publish evidence bundles as local JSON files."""
 
-    root: object
+    root: str | Path
     sink_ref: str = 'var/evidence'
 
     def publish_evidence(self, evidence_bundle: EvidenceBundle) -> str:

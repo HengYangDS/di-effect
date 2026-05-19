@@ -9,14 +9,8 @@ Boundary: profile projection only; no project scanning, command execution, proof
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.governance.external.evidence import EvidenceSink
 from di_effect_contracts.repo.governance.external.policy import PolicyProfile
 from di_effect_contracts.repo.governance.external.project import ProjectProfile
@@ -27,6 +21,10 @@ from di_effect_contracts.repo.transitions.runtime.context.profiles import build_
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -48,11 +46,11 @@ class ExternalGovernanceProfile:
 def build_external_governance_profile(
     *,
     project: ProjectProfile,
-    subjects: Optional[SubjectMap] = None,
-    policy: Optional[PolicyProfile] = None,
-    proof: Optional[ProofProfile] = None,
-    evidence_sink: Optional[EvidenceSink] = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    subjects: SubjectMap | None = None,
+    policy: PolicyProfile | None = None,
+    proof: ProofProfile | None = None,
+    evidence_sink: EvidenceSink | None = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> ExternalGovernanceProfile:
     """Build one composite external governance profile."""
     return ExternalGovernanceProfile(
@@ -68,7 +66,7 @@ def build_external_governance_profile(
 def build_external_transition_profile(
     profile: ExternalGovernanceProfile,
     *,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionProfile:
     """Project an external governance profile into a transition runtime profile."""
     merged_metadata = _transition_profile_metadata(profile)
@@ -109,12 +107,12 @@ def _transition_profile_metadata(profile: ExternalGovernanceProfile) -> dict:
     return payload
 
 
-def _evidence_sink_refs(sink: EvidenceSink) -> Tuple[str, ...]:
+def _evidence_sink_refs(sink: EvidenceSink) -> tuple[str, ...]:
     refs = normalize_transition_runtime_tokens(sink.refs)
     return refs or (sink.sink_id,)
 
 
-def _merge_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_tokens(*rows: object) -> tuple[str, ...]:
     values = []
     seen = set()
     for row in rows:

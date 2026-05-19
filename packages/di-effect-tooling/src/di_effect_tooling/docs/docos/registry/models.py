@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -19,10 +17,10 @@ class RegistryScaffoldRequest:
 
     title: str
     domain: str = 'GUIDE'
-    doc_type: Optional[str] = None
-    owner: Optional[str] = None
+    doc_type: str | None = None
+    owner: str | None = None
     status: str = 'Draft'
-    rel_path: Optional[str] = None
+    rel_path: str | None = None
     ssot_root: str = 'docs'
     taxonomy: str = 'docs/_meta/taxonomy.toml'
     registry: str = 'docs/_meta/registry.toml'

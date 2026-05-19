@@ -8,17 +8,12 @@ import json
 import re
 import time
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 from typing_extensions import TypedDict
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.io.text import read_lines
@@ -81,12 +76,12 @@ def command(  # noqa: PLR0913
     checks: bool = typer.Option(True, '--checks/--no-checks'),
     fail_on_pending: bool = typer.Option(False, '--fail-on-pending/--allow-pending'),
     max_warnings: int = typer.Option(0, '--max-warnings', min=0),
-    max_workflow_seconds: Optional[float] = typer.Option(None, '--max-workflow-seconds', min=0.0),
-    compare_cache: Optional[bool] = typer.Option(None, '--compare-cache/--no-compare-cache'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    max_workflow_seconds: float | None = typer.Option(None, '--max-workflow-seconds', min=0.0),
+    compare_cache: bool | None = typer.Option(None, '--compare-cache/--no-compare-cache'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run agentic Mermaid optimization pipeline."""
     return run_local_prepared_command(locals(), runner=run)
@@ -188,26 +183,26 @@ class _MermaidBlock(TypedDict):
     index: int
     start_line: int
     end_line: int
-    content_lines: List[str]
+    content_lines: list[str]
 
 
 class _ApplyFileResult(TypedDict):
     file: str
     changed: bool
     blocks_changed: int
-    warnings: List[str]
+    warnings: list[str]
 
 
 class _ApplyPlanResult(TypedDict):
-    changed_files: List[str]
+    changed_files: list[str]
     blocks_changed: int
-    warnings: List[str]
+    warnings: list[str]
 
 
 def _build_override_plan(
-    *, manifest: Dict[str, object], global_renderer: str, repo: Path, scope: Sequence[Path]
-) -> Tuple[Dict[str, Dict[int, str]], Dict[str, int]]:
-    plan: Dict[str, Dict[int, str]] = {}
+    *, manifest: dict[str, object], global_renderer: str, repo: Path, scope: Sequence[Path]
+) -> tuple[dict[str, dict[int, str]], dict[str, int]]:
+    plan: dict[str, dict[int, str]] = {}
     summary = {
         'entries_total': 0,
         'entries_skipped': 0,
@@ -239,9 +234,9 @@ def _build_override_plan(
 
 
 def _build_layout_boost_plan(
-    *, manifest: Dict[str, object], repo: Path, scope: Sequence[Path]
-) -> Tuple[Dict[str, Set[int]], Dict[str, int]]:
-    plan: Dict[str, Set[int]] = {}
+    *, manifest: dict[str, object], repo: Path, scope: Sequence[Path]
+) -> tuple[dict[str, set[int]], dict[str, int]]:
+    plan: dict[str, set[int]] = {}
     summary = {
         'entries_hotspots': 0,
         'entries_skipped': 0,
@@ -274,13 +269,13 @@ def _build_layout_boost_plan(
     return plan, summary
 
 
-def _extract_mermaid_blocks(lines: List[str]) -> List[_MermaidBlock]:
-    blocks: List[_MermaidBlock] = []
+def _extract_mermaid_blocks(lines: list[str]) -> list[_MermaidBlock]:
+    blocks: list[_MermaidBlock] = []
     in_mermaid = False
     fence_char = ''
     fence_len = 0
     start_line = 0
-    current: List[str] = []
+    current: list[str] = []
     for line_no, line in enumerate(lines, 1):
         stripped = line.strip()
         if not in_mermaid:
@@ -313,15 +308,15 @@ def _extract_mermaid_blocks(lines: List[str]) -> List[_MermaidBlock]:
 
 def _update_block_renderer(
     *,
-    content_lines: List[str],
+    content_lines: list[str],
     desired_override: str,
     global_renderer: str,
     apply_layout_boost: bool = False,
-) -> Tuple[List[str], bool, str]:
+) -> tuple[list[str], bool, str]:
     _ = global_renderer
     lines = list(content_lines)
     init_index = next((idx for idx, line in enumerate(lines) if _INIT_RE.match(line.strip())), None)
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     if init_index is not None:
         match = _INIT_RE.match(lines[init_index].strip())
         try:
@@ -358,15 +353,15 @@ def _apply_file_overrides(
     *,
     path: Path,
     rel_path: str,
-    block_plan: Dict[int, str],
+    block_plan: dict[int, str],
     apply: bool,
     global_renderer: str,
-    layout_boost_blocks: Optional[Set[int]] = None,
+    layout_boost_blocks: set[int] | None = None,
 ) -> _ApplyFileResult:
     lines = read_lines(path, encoding='utf-8')
     blocks = _extract_mermaid_blocks(lines)
-    replacements: Dict[int, List[str]] = {}
-    warnings: List[str] = []
+    replacements: dict[int, list[str]] = {}
+    warnings: list[str] = []
     blocks_changed = 0
     layout_boost_blocks = layout_boost_blocks or set()
     for block in blocks:
@@ -416,11 +411,11 @@ def _evaluate_quality_gate(
     apply: bool,
     fail_on_pending: bool,
     max_warnings: int,
-    max_workflow_seconds: Optional[float],
+    max_workflow_seconds: float | None,
     workflow_seconds: float,
     apply_result: _ApplyPlanResult,
-) -> Tuple[int, Dict[str, object]]:
-    failed_rules: List[str] = []
+) -> tuple[int, dict[str, object]]:
+    failed_rules: list[str] = []
     warnings = len(apply_result['warnings'])
     pending_blocks = 0 if apply else apply_result['blocks_changed']
     pending_files = 0 if apply else len(apply_result['changed_files'])
@@ -446,10 +441,10 @@ def _build_workflow_command(
     compare_root: Path,
     manifest_path: Path,
     workflow_report_path: Path,
-    compare_cache: Optional[bool],
+    compare_cache: bool | None,
     workflow_skip_likec4: bool,
     scope: Sequence[Path],
-) -> List[str]:
+) -> list[str]:
     command = [
         'di-effect',
         'docs',
@@ -476,13 +471,13 @@ def _round_seconds(value: float) -> float:
 def _apply_plan(
     *,
     repo: Path,
-    plan: Dict[str, Dict[int, str]],
-    layout_boost_plan: Dict[str, Set[int]],
+    plan: dict[str, dict[int, str]],
+    layout_boost_plan: dict[str, set[int]],
     apply: bool,
     global_renderer: str,
 ) -> _ApplyPlanResult:
-    changed_files: List[str] = []
-    warnings: List[str] = []
+    changed_files: list[str] = []
+    warnings: list[str] = []
     blocks_changed = 0
     for rel_path in sorted(set(plan) | set(layout_boost_plan)):
         result = _apply_file_overrides(
@@ -500,7 +495,7 @@ def _apply_plan(
     return {'changed_files': changed_files, 'blocks_changed': blocks_changed, 'warnings': warnings}
 
 
-def _normalize_scope(*, scope: Sequence[Path], repo: Path) -> List[Path]:
+def _normalize_scope(*, scope: Sequence[Path], repo: Path) -> list[Path]:
     return [path if path.is_absolute() else repo / path for path in scope]
 
 
@@ -518,15 +513,15 @@ def _in_scope(path: Path, *, repo: Path, scope: Sequence[Path]) -> bool:
     return False
 
 
-def _read_json(path: Path) -> Dict[str, object]:
+def _read_json(path: Path) -> dict[str, object]:
     return load_json_mapping(path, encoding='utf-8')
 
 
-def _manifest_entries(manifest: Dict[str, object]) -> List[Dict[str, object]]:
+def _manifest_entries(manifest: dict[str, object]) -> list[dict[str, object]]:
     return mapping_values(manifest.get('entries'))
 
 
-def _format_init_line(payload: Dict[str, object]) -> str:
+def _format_init_line(payload: dict[str, object]) -> str:
     return '%%{init: ' + json.dumps(payload, ensure_ascii=True, sort_keys=True) + '}%%'
 
 

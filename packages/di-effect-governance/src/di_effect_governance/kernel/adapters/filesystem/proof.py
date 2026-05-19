@@ -9,13 +9,9 @@ Boundary: explicit command execution only; no mutation orchestration, rollback, 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Tuple
-from typing import Union
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
@@ -24,6 +20,8 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_core.result.base import Result
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir
@@ -36,7 +34,7 @@ from .process import run_filesystem_process_command
 
 DEFAULT_CAPTURE_CHARS = 20000
 COMMAND_PROOF_SCHEMA_VERSION = 'di-effect.governance.filesystem.proof-command.v1'
-PathRef = Union[str, Path]
+PathRef = str | Path
 
 # ============================================================================
 # Public API
@@ -49,7 +47,7 @@ class CommandProofRunner:
 
     root: PathRef
     sink_ref: str = 'var/evidence/proofs'
-    commands: Tuple[str, ...] = field(
+    commands: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -60,7 +58,7 @@ class CommandProofRunner:
         self,
         plan: TransitionPlan,
         evidence_bundle: EvidenceBundle,
-    ) -> Result[GovernanceError, Tuple[str, ...]]:
+    ) -> Result[GovernanceError, tuple[str, ...]]:
         """Run explicit proof commands and return JSON evidence refs."""
         selected_commands = self.commands or evidence_bundle.replay_commands
         refs = []

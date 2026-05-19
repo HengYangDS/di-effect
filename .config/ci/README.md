@@ -109,13 +109,13 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
   di-effect ci emulation --mode gitlab
   ```
 
-- Local GitHub emulator portability matrix lane (py36-py313):
+- Local GitHub emulator portability matrix lane (py312-py313):
 
   ```bash
   di-effect ci emulation --mode github --act-workflow .config/ci/act.local.matrix.yml
   ```
 
-- Local GitLab emulator portability matrix lane (py36-py313):
+- Local GitLab emulator portability matrix lane (py312-py313):
 
   ```bash
   di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
@@ -239,10 +239,10 @@ first failing gate has already been classified and fixed.
    di-effect docs normalize markdown reference-breaks --check <changed-markdown-files>
    ```
 
-1. Verify Python 3.6 compatibility for changed governed paths:
+1. Verify Python 3.12 epoch for changed governed paths:
 
    ```bash
-   di-effect repo check portability py36 --changed-only
+   di-effect repo epoch python312-readiness --output summary
    ```
 
 1. Run changed tests against the working-tree scope:
@@ -294,8 +294,8 @@ instead of pushing a task branch.
   `var/artifacts/skills/` and can optionally sync control-plane tasks via `--auto-sync-skill-tasks`.
 - Policy includes `check_ci_template_consistency`, so GitHub/GitLab templates must keep shared
   policy/pre-commit/docs/test/benchmark command tokens aligned.
-- Policy type gates run `mypy` plus supplemental `ty` (the `ty` tool lane requires Python 3.8+;
-  repository portability is still enforced as py36-py313 via matrix lanes + py36 policy gate).
+- Policy type gates run `mypy` plus supplemental `ty`; repository portability is enforced as
+  py312-py313 via matrix lanes plus the Python 3.12 epoch readiness gate.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
 - Fast Mermaid gate performance cap can be tuned with `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
   Threshold source priority is: `--max-workflow-seconds` CLI >
@@ -376,7 +376,7 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 
 ## Notes
 
-- Matrix jobs (py36-py313) run a fast test pass to enforce Python-version support.
+- Matrix jobs (py312-py313) run a fast test pass to enforce Python-version support.
 - Local matrix emulator templates ([`act.local.matrix.yml`](act.local.matrix.yml),
   [`gitlab-ci.local.matrix.yml`](gitlab-ci.local.matrix.yml)) execute
   `di-effect test run --fast --no-coverage --no-cov-fail` per Python version to align with hosted

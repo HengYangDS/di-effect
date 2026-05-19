@@ -10,9 +10,6 @@ Boundary: structural contracts only; no command construction, scope discovery, o
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from typing_extensions import TypedDict
 
@@ -20,8 +17,8 @@ from typing_extensions import TypedDict
 # Types and Constants
 # ============================================================================
 
-PolicyStep = Dict[str, object]
-PolicyCommand = List[str]
+PolicyStep = dict[str, object]
+PolicyCommand = list[str]
 
 # ============================================================================
 # Public API
@@ -34,8 +31,7 @@ class PolicyStepContext(TypedDict, total=False):
     root: Path
     include_cli_checks: bool
     doc_checks_enabled: bool
-    py36_step: Optional[PolicyStep]
-    cli_targets: List[str]
+    cli_targets: list[str]
     governed_python_command: PolicyCommand
     python_blank_lines_command: PolicyCommand
     module_layout_command: PolicyCommand
@@ -43,23 +39,23 @@ class PolicyStepContext(TypedDict, total=False):
     package_init_boundaries_command: PolicyCommand
     visibility_command: PolicyCommand
     private_symbol_access_command: PolicyCommand
-    module_layout_env: Optional[Dict[str, str]]
+    module_layout_env: dict[str, str] | None
     mermaid_command: PolicyCommand
-    target_files: Optional[List[str]]
-    markdown_targets_for_checks: List[str]
-    markdown_targets_file: Optional[str]
-    docs_targets_file: Optional[str]
+    target_files: list[str] | None
+    markdown_targets_for_checks: list[str]
+    markdown_targets_file: str | None
+    docs_targets_file: str | None
     docs_root_value: str
-    doc_naming_targets: List[str]
+    doc_naming_targets: list[str]
     doc_path_guidance_command: PolicyCommand
     command_module_surfaces_command: PolicyCommand
     doc_registry_sync_command: PolicyCommand
-    ssot_scan_targets: List[str]
-    ssot_scan_targets_file: Optional[str]
-    adr_targets: List[str]
-    adr_targets_file: Optional[str]
-    dec_targets: List[str]
-    dec_targets_file: Optional[str]
+    ssot_scan_targets: list[str]
+    ssot_scan_targets_file: str | None
+    adr_targets: list[str]
+    adr_targets_file: str | None
+    dec_targets: list[str]
+    dec_targets_file: str | None
     cli_smoke_command: PolicyCommand
     cli_completions_command: PolicyCommand
     portability_imports_command: PolicyCommand

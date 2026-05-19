@@ -9,14 +9,12 @@ Boundary: run value construction only; no backend execution or IO.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .evidence import EvidenceBundle
 from .fields import DEFAULT_RUN_STATUS
@@ -37,11 +35,11 @@ class TransitionRun:
     run_id: str
     plan: TransitionPlan
     status: str = DEFAULT_RUN_STATUS
-    backend_refs: Tuple[str, ...] = field(
+    backend_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    evidence_bundle: Optional[EvidenceBundle] = None
+    evidence_bundle: EvidenceBundle | None = None
     started_at: str = ''
     finished_at: str = ''
     metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
@@ -64,10 +62,10 @@ def build_transition_run(
     plan: TransitionPlan,
     status: str = DEFAULT_RUN_STATUS,
     backend_refs: object = None,
-    evidence_bundle: Optional[EvidenceBundle] = None,
+    evidence_bundle: EvidenceBundle | None = None,
     started_at: str = '',
     finished_at: str = '',
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionRun:
     """Build one normalized transition run."""
     return TransitionRun(

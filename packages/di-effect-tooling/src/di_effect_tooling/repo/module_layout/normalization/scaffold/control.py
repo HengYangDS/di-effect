@@ -10,12 +10,9 @@ Boundary: scaffold control only; classification and node predicates stay in sibl
 # ============================================================================
 
 import ast
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.module_layout.context.sections import helper_section_for_context
 from di_effect_tooling.repo.module_layout.normalization.scaffold.classification import (
     classify_scaffold_node,
@@ -36,13 +33,13 @@ from di_effect_tooling.repo.python_ast.patterns import top_level_statement_spans
 
 
 def scaffold_sections(
-    lines: List[str],
+    lines: list[str],
     tree: ast.Module,
     schema: dict,
     context: str,
     *,
     allowed_calls: Sequence[str] = (),
-) -> Optional[Tuple[List[str], List[Tuple[str, List[str]]], List[str]]]:
+) -> tuple[list[str], list[tuple[str, list[str]]], list[str]] | None:
     """Return bootstrapped sections for one divider-free or rebuilt module when possible."""
     body = _body_nodes(tree)
     if not body:
@@ -59,7 +56,7 @@ def scaffold_sections(
     first_body_line = min(getattr(node, 'lineno', 1) for node in body)
     prefix = strip_divider_artifacts(lines[: first_body_line - 1])
 
-    sections: List[Tuple[str, List[str]]] = []
+    sections: list[tuple[str, list[str]]] = []
     cursor = first_body_line - 1
     for node, start_index, end_index in top_level_statement_spans(
         body,
@@ -97,20 +94,20 @@ def scaffold_sections(
 
 @frozen
 class _ScaffoldContext:
-    order: Tuple[str, ...]
+    order: tuple[str, ...]
     helper_section: str
-    first_def_line: Optional[int]
-    main_guard_start: Optional[int]
-    bootstrap_end_line: Optional[int]
-    allowed_call_names: Tuple[str, ...]
-    definition_time_private_names: Tuple[str, ...]
+    first_def_line: int | None
+    main_guard_start: int | None
+    bootstrap_end_line: int | None
+    allowed_call_names: tuple[str, ...]
+    definition_time_private_names: tuple[str, ...]
 
 
-def _body_nodes(tree: ast.Module) -> List[ast.stmt]:
+def _body_nodes(tree: ast.Module) -> list[ast.stmt]:
     return [node for node in tree.body if not is_docstring(node)]
 
 
-def _first_definition_line(body: List[ast.stmt]) -> Optional[int]:
+def _first_definition_line(body: list[ast.stmt]) -> int | None:
     return min(
         (
             getattr(node, 'lineno', 0)
@@ -125,9 +122,9 @@ def _scaffold_context(
     *,
     schema: dict,
     context: str,
-    body: List[ast.stmt],
+    body: list[ast.stmt],
     allowed_calls: Sequence[str],
-) -> Optional[_ScaffoldContext]:
+) -> _ScaffoldContext | None:
     resolved_context = context_spec(schema, context)
     if resolved_context is None:
         return None
@@ -149,9 +146,9 @@ def _scaffold_context(
 
 
 def _append_scaffolded_section(
-    sections: List[Tuple[str, List[str]]],
+    sections: list[tuple[str, list[str]]],
     name: str,
-    content: List[str],
+    content: list[str],
 ) -> None:
     if not content:
         return
@@ -161,7 +158,7 @@ def _append_scaffolded_section(
     sections.append((name, list(content)))
 
 
-def _bootstrap_end_line(body: List[ast.stmt], *, allowed_calls: Sequence[str]) -> Optional[int]:
+def _bootstrap_end_line(body: list[ast.stmt], *, allowed_calls: Sequence[str]) -> int | None:
     first_def_line = _first_definition_line(body)
     lines = [
         int(getattr(node, 'end_lineno', getattr(node, 'lineno', 0)) or 0)

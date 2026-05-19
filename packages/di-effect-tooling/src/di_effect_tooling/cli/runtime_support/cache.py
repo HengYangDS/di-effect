@@ -10,15 +10,13 @@ Boundary: Handles cache metadata IO only; does not compute fingerprints.
 # ============================================================================
 
 import os
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
@@ -46,13 +44,13 @@ CACHE_PATH_OPTION: DynamicValue = as_dynamic(
 class FingerprintCacheState:
     """Resolved cache state for one fingerprint-backed check run."""
 
-    path: Optional[Path]
-    entries: Optional[Dict[str, object]]
-    fingerprint: Optional[str]
+    path: Path | None
+    entries: dict[str, object] | None
+    fingerprint: str | None
     hit: bool
 
 
-def cache_option(help_text: str, *, default: Optional[bool] = None) -> DynamicValue:
+def cache_option(help_text: str, *, default: bool | None = None) -> DynamicValue:
     """Build the shared cache enable/disable CLI option with command-specific help."""
     return as_dynamic(
         typer.Option(
@@ -63,7 +61,7 @@ def cache_option(help_text: str, *, default: Optional[bool] = None) -> DynamicVa
     )
 
 
-def resolve_cache_enabled(*, value: Optional[bool], env_name: str, default: bool = False) -> bool:
+def resolve_cache_enabled(*, value: bool | None, env_name: str, default: bool = False) -> bool:
     """Resolve cache enablement from CLI and environment values."""
     if value is not None:
         return bool(value)
@@ -73,7 +71,7 @@ def resolve_cache_enabled(*, value: Optional[bool], env_name: str, default: bool
 def resolve_cache_path(
     *,
     root: Path,
-    value: Optional[str],
+    value: str | None,
     env_name: str,
     default_path: Path,
 ) -> Path:
@@ -87,8 +85,8 @@ def resolve_cache_path(
 
 
 def load_cache_entries(
-    path: Optional[Path], *, expected_version: Optional[int] = None
-) -> Dict[str, object]:
+    path: Path | None, *, expected_version: int | None = None
+) -> dict[str, object]:
     """Load cache entries from a cache payload."""
     if path is None:
         return {}
@@ -110,9 +108,9 @@ def resolve_fingerprint_cache_state(
     default_path: Path,
     version: int,
     key: str,
-    fingerprint_provider: Callable[[], Optional[str]],
-    value: Optional[bool] = None,
-    path_value: Optional[str] = None,
+    fingerprint_provider: Callable[[], str | None],
+    value: bool | None = None,
+    path_value: str | None = None,
     check_version: bool = True,
 ) -> FingerprintCacheState:
     """Resolve cache path, entries, fingerprint, and hit state for one check run."""
@@ -140,7 +138,7 @@ def resolve_fingerprint_cache_state(
 def cache_entry_matches_fingerprint(
     entries: Mapping[str, object],
     key: str,
-    fingerprint: Optional[str],
+    fingerprint: str | None,
 ) -> bool:
     """Return whether one cache entry stores the current fingerprint."""
     cached = entries.get(key) if fingerprint else None
@@ -151,8 +149,8 @@ def cache_entry_matches_fingerprint(
 
 def save_cache_entries(
     *,
-    path: Optional[Path],
-    entries: Dict[str, object],
+    path: Path | None,
+    entries: dict[str, object],
     version: int,
 ) -> None:
     """Persist cache entries in the standard payload schema."""
@@ -172,17 +170,17 @@ def save_cache_entries(
 
 def save_cache_fingerprint(
     *,
-    path: Optional[Path],
-    entries: Optional[Dict[str, object]],
+    path: Path | None,
+    entries: dict[str, object] | None,
     key: str,
-    fingerprint: Optional[str],
+    fingerprint: str | None,
     version: int,
-    extra: Optional[Mapping[str, object]] = None,
+    extra: Mapping[str, object] | None = None,
 ) -> None:
     """Persist one successful fingerprint cache entry."""
     if path is None or entries is None or not fingerprint:
         return
-    entry: Dict[str, object] = {'fingerprint': fingerprint}
+    entry: dict[str, object] = {'fingerprint': fingerprint}
     if extra:
         entry.update(dict(extra))
     entries[key] = entry
@@ -194,7 +192,7 @@ def save_cache_fingerprint(
 # ============================================================================
 
 
-def _cache_env_value_enabled(raw: Optional[str], *, default: bool = False) -> bool:
+def _cache_env_value_enabled(raw: str | None, *, default: bool = False) -> bool:
     if raw is None:
         return default
     normalized = raw.strip().lower()

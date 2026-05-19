@@ -9,13 +9,11 @@ Boundary: Does not implement bootstrap logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -44,7 +42,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 
     @env_app.command('apply')
     def apply_command(
-        ctx: typer.Context,  # type: ignore[name-defined]
+        ctx: typer.Context,
         repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
         host_env_manager: str = typer.Option(
             '',
@@ -59,8 +57,8 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             help='Workspace interaction plane: auto, none, pycharm, or vscode.',
         ),
         dry_run: bool = dry_run_option(typer_module=typer, help_text='Print commands only.'),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Apply the canonical local workspace bootstrap sequence."""
@@ -74,7 +72,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 
     @env_app.command('doctor')
     def doctor_command(
-        ctx: typer.Context,  # type: ignore[name-defined]
+        ctx: typer.Context,
         repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
         host_env_manager: str = typer.Option(
             '',
@@ -89,8 +87,8 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             help='Workspace interaction plane: auto, none, pycharm, or vscode.',
         ),
         dry_run: bool = dry_run_option(typer_module=typer, help_text='Print commands only.'),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Run the canonical workspace doctor sequence."""
@@ -104,7 +102,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 
     @env_app.command('python')
     def python_command(
-        ctx: typer.Context,  # type: ignore[name-defined]
+        ctx: typer.Context,
         repo_root: str = typer.Option('', '--repo-root', help='Repository root override.'),
         host_env_manager: str = typer.Option(
             '',
@@ -116,8 +114,8 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             '--ensure',
             help='Ensure the canonical env interpreter and locked requirements before printing the path.',
         ),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Print the canonical host-environment Python path."""
@@ -128,7 +126,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 
     @env_app.command('install')
     def install_command(
-        ctx: typer.Context,  # type: ignore[name-defined]
+        ctx: typer.Context,
         group: str = typer.Option('dev', '--group', help='Requirements group to resolve/install.'),
         repo_root: str = typer.Option(
             '',
@@ -160,8 +158,8 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
             typer_module=typer,
             help_text='Print the commands that would run without executing them.',
         ),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Resolve and install one requirements group."""
@@ -179,7 +177,7 @@ def build_env_command_group(typer: TyperModule) -> TyperApp:  # noqa: C901
 
 
 def _dispatch_bootstrap_command(
-    command_locals: Dict[str, object],
+    command_locals: dict[str, object],
     *,
     runner: Callable[..., int],
     runner_args: Sequence[object] = (),

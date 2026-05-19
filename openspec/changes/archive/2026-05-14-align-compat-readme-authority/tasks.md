@@ -24,7 +24,7 @@
 - [x] 1.1 Tighten architecture registration and dependency-edge wording.
 - [x] 1.2 Point architecture compatibility boundary prose at the tracked portability authority
   policy and package README mirror.
-- [x] 1.3 Update `di-effect-compat` README canonical module list to mirror current policy entries.
+- [x] 1.3 Update `di-effect-foundation` README canonical module list to mirror current policy entries.
 
 ---
 

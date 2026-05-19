@@ -10,11 +10,8 @@ Boundary: Reads local remote-tracking refs only; does not fetch, prune, or delet
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stdout
@@ -45,7 +42,7 @@ class ForbiddenRemoteBranchAuditEntry:
     branch_name: str
     branch_head: str
     branch_role: str
-    issues: Tuple[str, ...]
+    issues: tuple[str, ...]
     recommended_delete_command: str
 
 
@@ -53,16 +50,16 @@ class ForbiddenRemoteBranchAuditEntry:
 class ForbiddenRemoteBranchAuditResult:
     """Structured audit result for forbidden published remote-tracking branches."""
 
-    remote_name: Optional[str]
-    scanned_remote_names: Tuple[str, ...]
+    remote_name: str | None
+    scanned_remote_names: tuple[str, ...]
     scanned_remote_ref_count: int
-    entries: Tuple[ForbiddenRemoteBranchAuditEntry, ...]
+    entries: tuple[ForbiddenRemoteBranchAuditEntry, ...]
 
 
 def audit_forbidden_remote_branches(
     root: Path,
     *,
-    remote_name: Optional[str] = None,
+    remote_name: str | None = None,
 ) -> ForbiddenRemoteBranchAuditResult:
     """Audit local remote-tracking refs for forbidden published branch roles."""
     normalized_remote_name = _normalize_remote_name(remote_name)
@@ -97,7 +94,7 @@ class _RemoteTrackingRef:
     branch_head: str
 
 
-def _normalize_remote_name(value: Optional[str]) -> Optional[str]:
+def _normalize_remote_name(value: str | None) -> str | None:
     token = str(value or '').strip()
     return token or None
 
@@ -105,8 +102,8 @@ def _normalize_remote_name(value: Optional[str]) -> Optional[str]:
 def _list_remote_tracking_refs(
     root: Path,
     *,
-    remote_name: Optional[str],
-) -> Tuple[_RemoteTrackingRef, ...]:
+    remote_name: str | None,
+) -> tuple[_RemoteTrackingRef, ...]:
     scope = _REMOTE_REF_PREFIX.rstrip('/')
     if remote_name:
         scope = f'{scope}/{remote_name}'
@@ -120,7 +117,7 @@ def _list_remote_tracking_refs(
         detail = command_failure_detail(result)
         message = f'Unable to list remote-tracking refs for {scope}: {detail}'
         raise RuntimeError(message)
-    items: List[_RemoteTrackingRef] = []
+    items: list[_RemoteTrackingRef] = []
     for raw_line in command_stdout(result).splitlines():
         item = _parse_remote_tracking_ref(raw_line)
         if item is None:
@@ -129,7 +126,7 @@ def _list_remote_tracking_refs(
     return tuple(items)
 
 
-def _parse_remote_tracking_ref(payload: str) -> Optional[_RemoteTrackingRef]:
+def _parse_remote_tracking_ref(payload: str) -> _RemoteTrackingRef | None:
     raw_line = str(payload or '').strip()
     if not raw_line:
         return None
@@ -178,7 +175,7 @@ def _build_entry(item: _RemoteTrackingRef) -> ForbiddenRemoteBranchAuditEntry:
     )
 
 
-def _classify_branch_role(branch_name: str) -> Optional[str]:
+def _classify_branch_role(branch_name: str) -> str | None:
     if has_branch_prefix(branch_name, BRANCH_PROMOTION_TASK_BRANCH_PREFIX):
         return 'task'
     if has_branch_prefix(branch_name, BRANCH_PROMOTION_PROOF_BRANCH_PREFIX):

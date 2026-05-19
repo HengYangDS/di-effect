@@ -9,17 +9,15 @@ Boundary: Parse policy file with strict validation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
@@ -43,7 +41,7 @@ EXECUTION_SURFACE_PRIVATE_ACCESS_POLICY_DEFAULT_PATH = Path(
 EXECUTION_SURFACE_PRIVATE_ACCESS_POLICY_PATH = (
     EXECUTION_SURFACE_PRIVATE_ACCESS_POLICY_DEFAULT_PATH.as_posix()
 )
-EXECUTION_SURFACE_PRIVATE_ACCESS_EXTENSIONLESS_PATHS: Tuple[str, ...] = (
+EXECUTION_SURFACE_PRIVATE_ACCESS_EXTENSIONLESS_PATHS: tuple[str, ...] = (
     GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 )
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
@@ -72,15 +70,15 @@ class ExecutionSurfacePrivateAccessException:
 
 
 if TYPE_CHECKING:
-    EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_ROOTS: Tuple[str, ...]
-    EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_SUFFIXES: Tuple[str, ...]
-    EXECUTION_SURFACE_PRIVATE_ACCESS_EXCLUDE_PATHS: Tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_ROOTS: tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_SCAN_SUFFIXES: tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_EXCLUDE_PATHS: tuple[str, ...]
     EXECUTION_SURFACE_PRIVATE_ACCESS_EXCEPTION_REVIEW_WINDOW_DAYS: int
-    EXECUTION_SURFACE_PRIVATE_ACCESS_ALLOWED_PAIR_EXCEPTIONS: Tuple[
+    EXECUTION_SURFACE_PRIVATE_ACCESS_ALLOWED_PAIR_EXCEPTIONS: tuple[
         ExecutionSurfacePrivateAccessException,
         ...,
     ]
-    EXECUTION_SURFACE_PRIVATE_ACCESS_ALLOWED_PAIRS: Tuple[str, ...]
+    EXECUTION_SURFACE_PRIVATE_ACCESS_ALLOWED_PAIRS: tuple[str, ...]
     EXECUTION_SURFACE_PRIVATE_ACCESS_FAIL_ON_STALE_ALLOWLIST: bool
 
 # ============================================================================
@@ -131,7 +129,7 @@ def _parse_allowed_pairs(
     raw: object,
     *,
     review_window_days: int,
-) -> Tuple[ExecutionSurfacePrivateAccessException, ...]:
+) -> tuple[ExecutionSurfacePrivateAccessException, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected allowed_pairs list, got {type(raw).__name__}')
     pairs = []
@@ -167,11 +165,11 @@ def _parse_allowed_pairs(
     return tuple(pairs)
 
 
-def _flatten_pairs(entries: Tuple[ExecutionSurfacePrivateAccessException, ...]) -> Tuple[str, ...]:
+def _flatten_pairs(entries: tuple[ExecutionSurfacePrivateAccessException, ...]) -> tuple[str, ...]:
     return tuple(entry.pair for entry in entries)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
     scan = payload['scan']
     bind_path_tuple_fields(

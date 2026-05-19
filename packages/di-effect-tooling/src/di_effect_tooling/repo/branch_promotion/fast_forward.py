@@ -10,12 +10,10 @@ Boundary: executes local git fetch/push commands only; no merge commits.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.graph import git_is_ancestor
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.git.commands.refs import resolve_remote_default_branch
@@ -51,10 +49,10 @@ class FastForwardSyncResult:
 def fast_forward_managed_branch(
     root: Path,
     *,
-    source_ref: Optional[str] = None,
-    target_ref: Optional[str] = None,
+    source_ref: str | None = None,
+    target_ref: str | None = None,
     push: bool = True,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> FastForwardSyncResult:
     """Fast-forward one managed target branch from one managed source ref."""
     fetch_result = _run_git(root, ['fetch', '--prune', 'origin'], capture_output=True)
@@ -136,7 +134,7 @@ def fast_forward_managed_branch(
     )
 
 
-def resolve_default_source_ref(root: Path) -> Optional[str]:
+def resolve_default_source_ref(root: Path) -> str | None:
     """Return the first tracked integration source ref that exists locally."""
     for candidate in _DEFAULT_SOURCE_CANDIDATES:
         if git_ref_exists(root, candidate):
@@ -144,7 +142,7 @@ def resolve_default_source_ref(root: Path) -> Optional[str]:
     return None
 
 
-def resolve_default_target_ref(root: Path) -> Optional[str]:
+def resolve_default_target_ref(root: Path) -> str | None:
     """Return the tracked remote default branch ref when it exists locally."""
     remote_default = resolve_remote_default_branch(root)
     if remote_default and git_ref_exists(root, remote_default):
@@ -152,7 +150,7 @@ def resolve_default_target_ref(root: Path) -> Optional[str]:
     return None
 
 
-def resolve_push_url(env: Optional[Mapping[str, str]] = None) -> Optional[str]:
+def resolve_push_url(env: Mapping[str, str] | None = None) -> str | None:
     """Resolve the authenticated push URL from CI environment variables."""
     env_map = env or os.environ
     repo_url = str(env_map.get('CI_REPOSITORY_URL') or '').strip()
@@ -188,12 +186,12 @@ def strip_remote_ref(ref: str) -> str:
 # ============================================================================
 
 
-def _normalize_ref(value: Optional[str]) -> Optional[str]:
+def _normalize_ref(value: str | None) -> str | None:
     token = str(value or '').strip()
     return token or None
 
 
-def _run_git(root: Path, args: List[str], *, capture_output: bool = False) -> object:
+def _run_git(root: Path, args: list[str], *, capture_output: bool = False) -> object:
     return run_command(
         ['git', *args],
         cwd=root,
@@ -202,7 +200,7 @@ def _run_git(root: Path, args: List[str], *, capture_output: bool = False) -> ob
     )
 
 
-def _rev_parse(root: Path, ref: str) -> Optional[str]:
+def _rev_parse(root: Path, ref: str) -> str | None:
     result = _run_git(root, ['rev-parse', ref], capture_output=True)
     if not command_ok(result):
         return None

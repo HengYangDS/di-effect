@@ -11,7 +11,7 @@ Boundary: orphan detection plus report emission only; CLI parsing stays in the f
 
 from pathlib import Path
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report

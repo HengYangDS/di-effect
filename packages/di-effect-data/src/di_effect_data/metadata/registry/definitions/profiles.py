@@ -9,9 +9,7 @@ Boundary: profile-definition semantics only; no registry loading or parsing beha
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -23,4 +21,4 @@ class RegistryRequirements:
     """Required-key contract for one registry profile."""
 
     name: str
-    required: Tuple[str, ...] = ()
+    required: tuple[str, ...] = ()

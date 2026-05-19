@@ -9,12 +9,10 @@ Boundary: changed-surface ownership only; aggregate and workspace-consistency ow
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.openspec_spec.validation.paths import OPEN_SPEC_CONTROL_NAMES
 from di_effect_tooling.repo.openspec_spec.validation.paths import is_archive_openspec_path
 from di_effect_tooling.repo.paths.strings import normalize_rel_path
@@ -40,13 +38,13 @@ _MINIMUM_CHANGE_PART_COUNT = 3
 class ChangedRepoSurface:
     """Derived change-surface classification for one changed path set."""
 
-    normalized_paths: Tuple[str, ...]
+    normalized_paths: tuple[str, ...]
     spec_touched: bool
     code_touched: bool
-    active_change_dirs: Tuple[Path, ...]
+    active_change_dirs: tuple[Path, ...]
 
 
-def active_change_dirs(root: Path) -> Tuple[Path, ...]:
+def active_change_dirs(root: Path) -> tuple[Path, ...]:
     """Return active OpenSpec change directories."""
     changes_root = root / _CHANGES_ROOT
     if not changes_root.is_dir():
@@ -58,7 +56,7 @@ def active_change_dirs(root: Path) -> Tuple[Path, ...]:
     return tuple(folders)
 
 
-def archived_change_dirs(root: Path) -> Tuple[Path, ...]:
+def archived_change_dirs(root: Path) -> tuple[Path, ...]:
     """Return archived OpenSpec change directories."""
     archive_root = root / _CHANGES_ROOT / _ARCHIVE_DIRNAME
     if not archive_root.is_dir():
@@ -66,7 +64,7 @@ def archived_change_dirs(root: Path) -> Tuple[Path, ...]:
     return tuple(child for child in sorted(archive_root.iterdir()) if child.is_dir())
 
 
-def active_change_dir_for_path(root: Path, path: str) -> Optional[Path]:
+def active_change_dir_for_path(root: Path, path: str) -> Path | None:
     """Return the active change folder owning one repo-relative path."""
     normalized = normalize_rel_path(path)
     if not normalized.startswith(_ACTIVE_CHANGE_PREFIX):
@@ -89,12 +87,12 @@ def infer_repo_root_from_change_dir(folder: Path) -> Path:
     return folder.parent
 
 
-def normalize_changed_paths(paths: Iterable[str]) -> Tuple[str, ...]:
+def normalize_changed_paths(paths: Iterable[str]) -> tuple[str, ...]:
     """Return normalized repo-relative paths with stable slash separators."""
     return normalize_repo_paths(paths, dedupe=False)
 
 
-def changed_active_change_dirs(root: Path, paths: Iterable[str]) -> Tuple[Path, ...]:
+def changed_active_change_dirs(root: Path, paths: Iterable[str]) -> tuple[Path, ...]:
     """Return active change folders referenced by the changed path set."""
     folders = []
     seen = set()

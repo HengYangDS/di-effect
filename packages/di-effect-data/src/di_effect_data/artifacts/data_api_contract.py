@@ -9,16 +9,14 @@ Boundary: Does not publish APIs or validate runtime SLAs.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
+from collections.abc import Mapping
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -31,15 +29,15 @@ class DataApiContract:
 
     name: str
     schema_name: str
-    classification: Optional[str] = None
-    ownership_team: Optional[str] = None
-    ownership_contact: Optional[str] = None
-    sla_max_duration_s: Optional[int] = None
-    freshness_sla_s: Optional[int] = None
+    classification: str | None = None
+    ownership_team: str | None = None
+    ownership_contact: str | None = None
+    sla_max_duration_s: int | None = None
+    freshness_sla_s: int | None = None
 
-    def to_dict(self) -> Dict[str, object]:
+    def to_dict(self) -> dict[str, object]:
         """Convert the contract to a serializable dictionary."""
-        payload: Dict[str, object] = {
+        payload: dict[str, object] = {
             'name': self.name,
             'schema_name': self.schema_name,
         }
@@ -108,7 +106,7 @@ def data_api_contract_from_spec(spec: PipelineSpec) -> DataApiContract:
 def _schema_name_from_steps(
     metadata: Mapping[str, object],
     steps: Sequence[StepSpec],
-) -> Optional[str]:
+) -> str | None:
     """Return schema name from steps."""
     dataset_id = _optional_str(metadata, 'dataset.id')
     if dataset_id:
@@ -118,7 +116,7 @@ def _schema_name_from_steps(
     return _unique_schema_name_from_steps(steps)
 
 
-def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Optional[str]:
+def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> str | None:
     """Return schema name for dataset."""
     for step in steps:
         if dataset_id not in step.outputs:
@@ -133,7 +131,7 @@ def _schema_name_for_dataset(dataset_id: str, steps: Sequence[StepSpec]) -> Opti
     return None
 
 
-def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> Optional[str]:
+def _unique_schema_name_from_steps(steps: Sequence[StepSpec]) -> str | None:
     """Return unique schema name from steps."""
     candidates = []
     for step in steps:
@@ -158,7 +156,7 @@ def _required_str(metadata: Mapping[str, object], key: str) -> str:
     return normalize_non_empty_str(value, field=key)
 
 
-def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
+def _optional_str(metadata: Mapping[str, object], key: str) -> str | None:
     """Return optional str."""
     value = metadata.get(key)
     if value is None:
@@ -166,7 +164,7 @@ def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
     return normalize_non_empty_str(value, field=key)
 
 
-def _optional_int(metadata: Mapping[str, object], key: str) -> Optional[int]:
+def _optional_int(metadata: Mapping[str, object], key: str) -> int | None:
     """Return optional int."""
     value = metadata.get(key)
     if value is None:
@@ -176,7 +174,7 @@ def _optional_int(metadata: Mapping[str, object], key: str) -> Optional[int]:
     return value
 
 
-def _maybe_set(payload: Dict[str, object], key: str, value: Optional[object]) -> None:
+def _maybe_set(payload: dict[str, object], key: str, value: object | None) -> None:
     """Return maybe set."""
     if value is not None:
         payload[key] = value

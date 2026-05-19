@@ -10,18 +10,14 @@ Boundary: control-plane HTTP only; does not compile specs or construct provider 
 # ============================================================================
 
 import json
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
+from typing import Protocol
 from urllib import error
 from urllib import parse
 from urllib import request
 
-from typing_extensions import Protocol
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.projection.mapping import mapping_list
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -72,7 +68,7 @@ class DolphinSchedulerControlClient:
         definition: Mapping[str, object],
         process_name: str,
         auto_start: bool = True,
-    ) -> Dict[str, object]:
+    ) -> dict[str, object]:
         """Register, release, and optionally start one compiled process definition."""
         normalized_process_name = normalize_non_empty_str(process_name, field='process_name')
         session_id = _login(self.base_url, self.username, self.password)
@@ -130,7 +126,7 @@ def normalize_definition_task_defaults(
     *,
     project_code: int,
     user_id: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one DolphinScheduler definition with normalized task runtime defaults."""
     normalized_definition = mapping_payload(definition)
     raw_tasks = parse_json_document(str(normalized_definition.get('taskDefinitionJson') or '[]'))
@@ -190,7 +186,7 @@ def _response_text(response: _ReadableResponse) -> str:
     return str(body)
 
 
-def _parse_json_response(text: str) -> Dict[str, object]:
+def _parse_json_response(text: str) -> dict[str, object]:
     """Return a mapping-shaped JSON payload from one response body."""
     try:
         payload = parse_json_document(text)
@@ -203,11 +199,11 @@ def _parse_json_response(text: str) -> Dict[str, object]:
 
 def _post_form(
     url: str,
-    payload: Dict[str, object],
-    headers: Optional[Dict[str, str]] = None,
+    payload: dict[str, object],
+    headers: dict[str, str] | None = None,
     *,
     method: str = 'POST',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one JSON mapping from a form-encoded POST or PUT request."""
     data = parse.urlencode(payload).encode('utf-8')
     req = request.Request(url, data=data, headers=headers or {}, method=method)  # noqa: S310
@@ -222,10 +218,10 @@ def _post_form(
 
 def _request_json(
     url: str,
-    headers: Optional[Dict[str, str]] = None,
+    headers: dict[str, str] | None = None,
     *,
-    method: Optional[str] = None,
-) -> Dict[str, object]:
+    method: str | None = None,
+) -> dict[str, object]:
     """Return one JSON mapping from a request without a form body."""
     req = request.Request(url, headers=headers or {}, method=method)  # noqa: S310
     try:
@@ -237,7 +233,7 @@ def _request_json(
         return payload
 
 
-def _session_headers(session_id: str) -> Dict[str, str]:
+def _session_headers(session_id: str) -> dict[str, str]:
     """Return authenticated session headers."""
     return {'sessionId': session_id}
 
@@ -285,7 +281,7 @@ def _find_process_definition(
     session_id: str,
     project_code: int,
     name: str,
-) -> Optional[int]:
+) -> int | None:
     """Return the code for one named process definition when present."""
     headers = _session_headers(session_id)
     query = parse.urlencode({'name': name})
@@ -311,7 +307,7 @@ def _find_process_definition(
     return None
 
 
-def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
+def _get_user_info(base_url: str, session_id: str) -> dict[str, object]:
     """Return the current user payload."""
     headers = _session_headers(session_id)
     response = _request_json(f'{base_url}/users/get-user-info', headers=headers)
@@ -322,7 +318,7 @@ def _get_user_info(base_url: str, session_id: str) -> Dict[str, object]:
     raise RuntimeError(msg)
 
 
-def _fetch_start_params(base_url: str) -> Optional[List[Dict[str, object]]]:
+def _fetch_start_params(base_url: str) -> list[dict[str, object]] | None:
     """Return executor start parameter metadata when the OpenAPI surface is reachable."""
     try:
         spec = _request_json(f'{base_url}/v3/api-docs/v1')
@@ -340,7 +336,7 @@ def _fetch_start_params(base_url: str) -> Optional[List[Dict[str, object]]]:
     return None
 
 
-def _default_param_value(param: Dict[str, object]) -> object:
+def _default_param_value(param: dict[str, object]) -> object:
     """Return a best-effort default value for one OpenAPI parameter."""
     schema = mapping_payload(param.get('schema'))
     if 'default' in schema:
@@ -358,10 +354,10 @@ def _default_param_value(param: Dict[str, object]) -> object:
 
 def _build_start_payload(
     process_code: int,
-    params: Optional[List[Dict[str, object]]],
-) -> Dict[str, object]:
+    params: list[dict[str, object]] | None,
+) -> dict[str, object]:
     """Return one best-effort executor start payload."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     if not params:
         payload['processDefinitionCode'] = process_code
         payload['failureStrategy'] = 'CONTINUE'
@@ -396,7 +392,7 @@ def _start_process_instance(
     session_id: str,
     project_code: int,
     process_code: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Start one released process definition."""
     response = _post_form(
         f'{base_url}/projects/{project_code}/executors/start-process-instance',
@@ -415,12 +411,12 @@ def _create_or_update_definition(
     project_code: int,
     definition: Mapping[str, object],
     *,
-    code: Optional[int],
+    code: int | None,
 ) -> int:
     """Create or update one process definition and return its code."""
     headers = _session_headers(session_id)
     definition_name = normalize_non_empty_str(definition.get('name'), field='definition.name')
-    params: Dict[str, object] = {
+    params: dict[str, object] = {
         'name': definition_name,
         'description': definition.get('description', ''),
         'globalParams': definition['globalParams'],

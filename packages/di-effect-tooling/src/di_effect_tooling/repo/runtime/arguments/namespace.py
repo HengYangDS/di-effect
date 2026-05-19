@@ -9,10 +9,10 @@ Boundary: attribute storage and namespace coercion only; no CLI, config-file, or
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 from typing import cast
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API

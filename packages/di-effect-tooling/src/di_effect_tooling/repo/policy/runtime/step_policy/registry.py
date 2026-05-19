@@ -9,12 +9,9 @@ Boundary: registry data and resolution only; model classes live in sibling modul
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.model.step_identity.contracts.imports as policy_step_identity_contracts
 import di_effect_tooling.repo.policy.model.step_identity.repo.artifacts as policy_step_identity_artifacts
@@ -108,7 +105,6 @@ from di_effect_tooling.repo.policy.runtime.preflight.python import (
     docstring_coverage_preflight_cache_hit,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.python import mypy_preflight_cache_hit
-from di_effect_tooling.repo.policy.runtime.preflight.python import py36_compat_preflight_cache_hit
 from di_effect_tooling.repo.policy.runtime.preflight.python import pydoclint_preflight_cache_hit
 from di_effect_tooling.repo.policy.runtime.preflight.quality.checks import (
     deptry_preflight_cache_hit,
@@ -133,23 +129,23 @@ from di_effect_tooling.repo.policy.runtime.step_policy.step import PolicyRuntime
 # Types and Constants
 # ============================================================================
 
-_PreflightCacheChecker = Callable[[Path, dict, Dict[str, str]], bool]
+_PreflightCacheChecker = Callable[[Path, dict, dict[str, str]], bool]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def iter_policy_runtime_step_policies() -> Tuple[PolicyRuntimeStepPolicy, ...]:
+def iter_policy_runtime_step_policies() -> tuple[PolicyRuntimeStepPolicy, ...]:
     """Return the declared repo-policy runtime step policies."""
     return _POLICY_RUNTIME_STEP_POLICIES
 
 
 def resolve_policy_runtime_step_policy(
-    step: Optional[Mapping[str, object]] = None,
+    step: Mapping[str, object] | None = None,
     *,
-    step_id: Optional[str] = None,
-) -> Optional[PolicyRuntimeStepPolicy]:
+    step_id: str | None = None,
+) -> PolicyRuntimeStepPolicy | None:
     """Return the declared runtime policy for one step identity when present."""
     token = str(step_id or resolve_policy_step_id(step)).strip()
     if not token:
@@ -158,10 +154,10 @@ def resolve_policy_runtime_step_policy(
 
 
 def resolve_policy_runtime_preflight_policy(
-    step: Optional[Mapping[str, object]] = None,
+    step: Mapping[str, object] | None = None,
     *,
-    step_id: Optional[str] = None,
-) -> Optional[PolicyRuntimePreflightPolicy]:
+    step_id: str | None = None,
+) -> PolicyRuntimePreflightPolicy | None:
     """Return the declared preflight cache semantics for one step identity."""
     runtime_policy = resolve_policy_runtime_step_policy(step, step_id=step_id)
     if runtime_policy is None:
@@ -170,9 +166,9 @@ def resolve_policy_runtime_preflight_policy(
 
 
 def resolve_policy_runtime_result_contract(
-    step: Optional[Mapping[str, object]] = None,
+    step: Mapping[str, object] | None = None,
     *,
-    step_id: Optional[str] = None,
+    step_id: str | None = None,
 ) -> PolicyRuntimeResultContract:
     """Return the declared result contract for one step identity."""
     runtime_policy = resolve_policy_runtime_step_policy(step, step_id=step_id)
@@ -181,7 +177,12 @@ def resolve_policy_runtime_result_contract(
     return runtime_policy.result
 
 
-def _enabled_env(name: str) -> Tuple[Tuple[str, str], ...]:
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _enabled_env(name: str) -> tuple[tuple[str, str], ...]:
     return ((name, '1'),)
 
 
@@ -195,11 +196,11 @@ def _cache_hit_preflight(
 def _step_policy(
     step_id: str,
     *,
-    cache_env: Optional[str] = None,
-    fast_env: Tuple[Tuple[str, str], ...] = (),
-    checker: Optional[_PreflightCacheChecker] = None,
-    message: Optional[str] = None,
-    extra_messages: Tuple[str, ...] = (),
+    cache_env: str | None = None,
+    fast_env: tuple[tuple[str, str], ...] = (),
+    checker: _PreflightCacheChecker | None = None,
+    message: str | None = None,
+    extra_messages: tuple[str, ...] = (),
     parallel_resource: str = 'standard',
     clear_pythonpath: bool = False,
 ) -> PolicyRuntimeStepPolicy:
@@ -217,7 +218,7 @@ def _step_policy(
 # Module State
 # ============================================================================
 
-_POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
+_POLICY_RUNTIME_STEP_POLICIES: tuple[PolicyRuntimeStepPolicy, ...] = (
     _step_policy(
         policy_step_identity_governance.STEP_ID_COMPLIANCE_REPORT,
         cache_env='DI_EFFECT_COMPLIANCE_REPORT_CACHE',
@@ -468,12 +469,6 @@ _POLICY_RUNTIME_STEP_POLICIES: Tuple[PolicyRuntimeStepPolicy, ...] = (
         checker=docstring_coverage_preflight_cache_hit,
         message='Docstring coverage skipped: cache hit.',
         extra_messages=('Output: var/reports/quality/docstr-coverage.txt',),
-    ),
-    _step_policy(
-        policy_step_identity_python.STEP_ID_PY36_COMPAT,
-        cache_env='DI_EFFECT_PY36_COMPAT_CACHE',
-        checker=py36_compat_preflight_cache_hit,
-        message='Python 3.6 compatibility skipped: cache hit.',
     ),
     _step_policy(
         policy_step_identity_python.STEP_ID_PYTHON_PORTABILITY_AUTHORITY,

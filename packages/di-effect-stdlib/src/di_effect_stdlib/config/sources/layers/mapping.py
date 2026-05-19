@@ -9,13 +9,10 @@ Boundary: No registry state.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Type
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
 # ============================================================================
@@ -33,9 +30,9 @@ class MappingSource:
     def get(
         self,
         name: str,
-        _owner: Type[Any],
-        _overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
+        _owner: type[Any],
+        _overrides: dict[str, Any],
+    ) -> ConfigCandidate | None:
         """Resolve a config candidate from a mapping layer."""
         if name in self.mapping:
             return ConfigCandidate(self.mapping[name], self.source)

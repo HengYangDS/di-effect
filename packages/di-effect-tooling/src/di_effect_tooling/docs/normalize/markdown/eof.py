@@ -7,9 +7,7 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
@@ -54,10 +52,10 @@ PATHS_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     check: bool = check_option(help_text='Check only; no files are modified.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run the command."""
     return run_local_prepared_command(
@@ -71,7 +69,7 @@ def run(
 # ============================================================================
 
 
-def _iter_markdown_files(paths: List[Path]) -> List[Path]:
+def _iter_markdown_files(paths: list[Path]) -> list[Path]:
     return resolve_doc_paths(
         ROOT,
         paths=paths or [ROOT],
@@ -91,7 +89,7 @@ def _normalize(text: str) -> str:
 
 
 def _run(args: DynamicValue) -> int:
-    changed: List[Path] = []
+    changed: list[Path] = []
     for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')
         normalized = _normalize(text)

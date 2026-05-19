@@ -6,13 +6,11 @@
 
 import subprocess
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -25,12 +23,12 @@ class _PreCommitAutofixRuntime:
 
     max_rounds: int
     unstaged_files: Callable[[Path], Sequence[str]]
-    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], List[str]]
+    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], list[str]]
     has_unstaged_overlap: Callable[[Sequence[str], Sequence[str]], bool]
     run_pre_commit_for_scope: Callable[..., subprocess.CompletedProcess]
     stage_paths: Callable[[Path, Sequence[str]], int]
     can_scope_autofix_retry: Callable[[str], bool]
-    refresh_governance_manifest: Callable[[Path, Sequence[str]], Optional[str]]
+    refresh_governance_manifest: Callable[[Path, Sequence[str]], str | None]
 
 
 class _PreCommitAutofixState:
@@ -49,7 +47,7 @@ class _PreCommitAutofixState:
         *,
         baseline_unstaged: Sequence[str],
         target_paths: Sequence[str],
-        governance_manifest_rel_path: Optional[str],
+        governance_manifest_rel_path: str | None,
         reuse_shadow_root: bool,
     ) -> None:
         self.baseline_unstaged = {
@@ -65,12 +63,12 @@ def _build_pre_commit_autofix_runtime(
     *,
     autofix_retry_limit: int,
     unstaged_files: Callable[[Path], Sequence[str]],
-    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], List[str]],
+    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], list[str]],
     has_unstaged_overlap: Callable[[Sequence[str], Sequence[str]], bool],
     run_pre_commit_for_scope: Callable[..., subprocess.CompletedProcess],
     stage_paths: Callable[[Path, Sequence[str]], int],
     can_scope_autofix_retry: Callable[[str], bool],
-    refresh_governance_manifest: Callable[[Path, Sequence[str]], Optional[str]],
+    refresh_governance_manifest: Callable[[Path, Sequence[str]], str | None],
 ) -> _PreCommitAutofixRuntime:
     """Return bounded autofix rerun dependencies."""
     return _PreCommitAutofixRuntime(
@@ -89,7 +87,7 @@ def _build_pre_commit_autofix_state(
     repo_root: Path,
     *,
     staged_paths: Sequence[str],
-    governance_manifest_rel_path: Optional[str],
+    governance_manifest_rel_path: str | None,
     reuse_shadow_root: bool,
     runtime: _PreCommitAutofixRuntime,
 ) -> _PreCommitAutofixState:
@@ -105,7 +103,7 @@ def _build_pre_commit_autofix_state(
 def _autofix_scoped_paths(
     runtime: _PreCommitAutofixRuntime,
     state: _PreCommitAutofixState,
-) -> List[str]:
+) -> list[str]:
     """Return the effective scoped rerun paths for one autofix round."""
     if not state.target_paths or runtime.has_unstaged_overlap(
         state.target_paths,
@@ -138,7 +136,7 @@ def _run_pre_commit_autofix_round(
     repo_root: Path,
     *,
     host_mode: bool,
-    shadow_root: Optional[str],
+    shadow_root: str | None,
     runtime: _PreCommitAutofixRuntime,
     state: _PreCommitAutofixState,
 ) -> subprocess.CompletedProcess:
@@ -163,7 +161,7 @@ def _autofix_modified_paths(
     *,
     runtime: _PreCommitAutofixRuntime,
     state: _PreCommitAutofixState,
-) -> List[str]:
+) -> list[str]:
     """Return newly modified unstaged files relative to the current baseline."""
     current_unstaged = set(runtime.unstaged_files(repo_root))
     return sorted(current_unstaged - state.baseline_unstaged)
@@ -207,7 +205,7 @@ def _resolve_pre_commit_autofix_retry(
     max_rounds: int,
     runtime: _PreCommitAutofixRuntime,
     state: _PreCommitAutofixState,
-) -> Optional[int]:
+) -> int | None:
     """Return an exit code when autofix retry should stop, else advance state."""
     if hook_code == 0 or state.round_index >= max_rounds:
         return int(hook_code)
@@ -237,8 +235,8 @@ def _run_pre_commit_with_autofix(
     *,
     host_mode: bool,
     staged_paths: Sequence[str],
-    governance_manifest_rel_path: Optional[str],
-    shadow_root: Optional[str],
+    governance_manifest_rel_path: str | None,
+    shadow_root: str | None,
     reuse_shadow_root: bool,
     runtime: _PreCommitAutofixRuntime,
 ) -> int:

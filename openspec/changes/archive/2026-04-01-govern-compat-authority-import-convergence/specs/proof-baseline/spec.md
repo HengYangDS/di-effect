@@ -21,7 +21,7 @@ no longer describe the same canonical raw-import bans for governed compatibility
 #### Scenario: stdlib same-name authority is missing the shim ban
 
 - GIVEN a `stdlib_same_name` authority records one canonical stdlib module that MUST NOT grow a
-  same-name `di_effect_compat` shim
+  same-name `di_effect_foundation` shim
 - WHEN the compat import proof gate evaluates policy convergence
 - THEN the proof baseline MUST fail if `compat_imports` no longer bans that same-name compat module
 - AND maintainers MUST restore the converged ban before merge

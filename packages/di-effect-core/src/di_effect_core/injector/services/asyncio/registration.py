@@ -9,14 +9,11 @@ Boundary: No resolution or plan execution logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import Any
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Type
 
 import di_effect_core.keys.core as keys
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.injector.resolve_ops.factory import build_ctor_factory_async
@@ -25,6 +22,7 @@ from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import current_scope_name
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -56,8 +54,8 @@ class AsyncRegistryOps:
 
     def register(
         self,
-        dep_key: Optional[object] = None,
-        factory: Optional[Callable[..., object]] = None,
+        dep_key: object | None = None,
+        factory: Callable[..., object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -65,13 +63,13 @@ class AsyncRegistryOps:
         """Register a dependency or use as a class decorator."""
         if dep_key is None:
 
-            def decorator(cls: Type[Any]) -> object:
+            def decorator(cls: type[Any]) -> object:
                 return self.register(cls, scope=scope, override=override)
 
             return decorator
 
         key = normalize_dep_key(dep_key)
-        dep_map: Optional[Mapping[str, object]] = None
+        dep_map: Mapping[str, object] | None = None
 
         if factory is None:
             if isinstance(key, keys.TypeKey):

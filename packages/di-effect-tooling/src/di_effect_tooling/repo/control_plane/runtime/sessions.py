@@ -12,17 +12,13 @@ Boundary: local process inspection only; no control-plane mutation.
 import os
 import shutil
 import time
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -48,9 +44,9 @@ _MAX_COMMAND_PREVIEW_LENGTH = 80
 _TRUNCATED_COMMAND_PREVIEW_LENGTH = _MAX_COMMAND_PREVIEW_LENGTH - 3
 _PROCESS_PARENT_COLUMN_COUNT = 2
 _DEFAULT_WRITER_LEASE_TTL_MIN = 120
-_ProcessSnapshot = Sequence[Tuple[int, str]]
+_ProcessSnapshot = Sequence[tuple[int, str]]
 _LeaseSnapshot = Sequence[Mapping[str, Any]]
-_CwdResolver = Callable[[int], Optional[Path]]
+_CwdResolver = Callable[[int], Path | None]
 
 # ============================================================================
 # Public API
@@ -82,15 +78,15 @@ class ActiveWriterLease:
 
 def list_active_agent_sessions(
     *,
-    process_snapshot: Optional[_ProcessSnapshot] = None,
-    cwd_resolver: Optional[_CwdResolver] = None,
-    current_ancestor_pids: Optional[Sequence[int]] = None,
-) -> List[ActiveAgentSession]:
+    process_snapshot: _ProcessSnapshot | None = None,
+    cwd_resolver: _CwdResolver | None = None,
+    current_ancestor_pids: Sequence[int] | None = None,
+) -> list[ActiveAgentSession]:
     """Return active local agent sessions discoverable from the host process table."""
     snapshot = process_snapshot if process_snapshot is not None else list_process_snapshot()
     resolve_cwd = cwd_resolver if cwd_resolver is not None else resolve_process_cwd
     ancestry = set(current_ancestor_pids or _current_process_ancestry())
-    sessions: List[ActiveAgentSession] = []
+    sessions: list[ActiveAgentSession] = []
     seen_pids = set()
     for pid, command in snapshot:
         if pid in seen_pids or not _looks_like_agent_session(command):
@@ -116,13 +112,13 @@ def list_active_agent_sessions(
 def list_checkout_writer_leases(
     checkout_root: Path,
     *,
-    lease_snapshot: Optional[_LeaseSnapshot] = None,
-    runtime_dir: Optional[Path] = None,
-    current_time: Optional[float] = None,
-) -> List[ActiveWriterLease]:
+    lease_snapshot: _LeaseSnapshot | None = None,
+    runtime_dir: Path | None = None,
+    current_time: float | None = None,
+) -> list[ActiveWriterLease]:
     """Return local writer leases bound to the requested checkout root."""
     root = _normalize_path(checkout_root)
-    leases: List[ActiveWriterLease] = []
+    leases: list[ActiveWriterLease] = []
     for path, payload in _writer_lease_payloads(
         root,
         lease_snapshot=lease_snapshot,
@@ -140,10 +136,10 @@ def shared_checkout_writer_lease_conflicts(
     checkout_root: Path,
     *,
     current_agent_id: str = '',
-    lease_snapshot: Optional[_LeaseSnapshot] = None,
-    runtime_dir: Optional[Path] = None,
-    current_time: Optional[float] = None,
-) -> List[ActiveWriterLease]:
+    lease_snapshot: _LeaseSnapshot | None = None,
+    runtime_dir: Path | None = None,
+    current_time: float | None = None,
+) -> list[ActiveWriterLease]:
     """Return blocking active writer leases for one checkout root."""
     leases = list_checkout_writer_leases(
         checkout_root,
@@ -163,10 +159,10 @@ def shared_checkout_writer_lease_conflicts(
 def shared_checkout_session_conflicts(
     checkout_root: Path,
     *,
-    process_snapshot: Optional[_ProcessSnapshot] = None,
-    cwd_resolver: Optional[_CwdResolver] = None,
-    current_ancestor_pids: Optional[Sequence[int]] = None,
-) -> List[ActiveAgentSession]:
+    process_snapshot: _ProcessSnapshot | None = None,
+    cwd_resolver: _CwdResolver | None = None,
+    current_ancestor_pids: Sequence[int] | None = None,
+) -> list[ActiveAgentSession]:
     """Return active agent sessions that currently share the requested checkout root."""
     root = _normalize_path(checkout_root)
     return [
@@ -184,12 +180,12 @@ def describe_shared_checkout_writer_conflict(
     checkout_root: Path,
     *,
     current_agent_id: str = '',
-    lease_snapshot: Optional[_LeaseSnapshot] = None,
-    runtime_dir: Optional[Path] = None,
-    current_time: Optional[float] = None,
-    process_snapshot: Optional[_ProcessSnapshot] = None,
-    cwd_resolver: Optional[_CwdResolver] = None,
-    current_ancestor_pids: Optional[Sequence[int]] = None,
+    lease_snapshot: _LeaseSnapshot | None = None,
+    runtime_dir: Path | None = None,
+    current_time: float | None = None,
+    process_snapshot: _ProcessSnapshot | None = None,
+    cwd_resolver: _CwdResolver | None = None,
+    current_ancestor_pids: Sequence[int] | None = None,
 ) -> str:
     """Return a non-destructive writer-lease conflict for one checkout root."""
     leases = list_checkout_writer_leases(
@@ -228,9 +224,9 @@ def describe_shared_checkout_writer_conflict(
 def describe_shared_checkout_session_diagnostics(
     checkout_root: Path,
     *,
-    process_snapshot: Optional[_ProcessSnapshot] = None,
-    cwd_resolver: Optional[_CwdResolver] = None,
-    current_ancestor_pids: Optional[Sequence[int]] = None,
+    process_snapshot: _ProcessSnapshot | None = None,
+    cwd_resolver: _CwdResolver | None = None,
+    current_ancestor_pids: Sequence[int] | None = None,
 ) -> str:
     """Return non-blocking process diagnostics for agent sessions sharing one checkout."""
     sessions = shared_checkout_session_conflicts(
@@ -258,12 +254,12 @@ def describe_shared_checkout_session_conflict(
     checkout_root: Path,
     *,
     current_agent_id: str = '',
-    lease_snapshot: Optional[_LeaseSnapshot] = None,
-    runtime_dir: Optional[Path] = None,
-    current_time: Optional[float] = None,
-    process_snapshot: Optional[_ProcessSnapshot] = None,
-    cwd_resolver: Optional[_CwdResolver] = None,
-    current_ancestor_pids: Optional[Sequence[int]] = None,
+    lease_snapshot: _LeaseSnapshot | None = None,
+    runtime_dir: Path | None = None,
+    current_time: float | None = None,
+    process_snapshot: _ProcessSnapshot | None = None,
+    cwd_resolver: _CwdResolver | None = None,
+    current_ancestor_pids: Sequence[int] | None = None,
 ) -> str:
     """Return a writer conflict for compatibility with older session-guard callers."""
     return describe_shared_checkout_writer_conflict(
@@ -286,9 +282,9 @@ def describe_shared_checkout_session_conflict(
 def _writer_lease_payloads(
     checkout_root: Path,
     *,
-    lease_snapshot: Optional[_LeaseSnapshot],
-    runtime_dir: Optional[Path],
-) -> List[Tuple[Path, Mapping[str, Any]]]:
+    lease_snapshot: _LeaseSnapshot | None,
+    runtime_dir: Path | None,
+) -> list[tuple[Path, Mapping[str, Any]]]:
     if lease_snapshot is not None:
         return [
             (
@@ -308,7 +304,7 @@ def _writer_lease_payloads(
     leases_dir = base_dir / 'leases'
     if not leases_dir.is_dir():
         return []
-    payloads: List[Tuple[Path, Mapping[str, Any]]] = []
+    payloads: list[tuple[Path, Mapping[str, Any]]] = []
     for path in sorted(leases_dir.glob('*.lock')):
         try:
             payload = load_json_mapping(path, encoding='utf-8')
@@ -322,8 +318,8 @@ def _writer_lease_from_payload(
     path: Path,
     payload: Mapping[str, Any],
     *,
-    current_time: Optional[float],
-) -> Optional[ActiveWriterLease]:
+    current_time: float | None,
+) -> ActiveWriterLease | None:
     checkout_root = str(payload.get('checkout_root') or '').strip()
     if not checkout_root:
         return None
@@ -347,7 +343,7 @@ def _lease_age_seconds(
     path: Path,
     payload: Mapping[str, Any],
     *,
-    current_time: Optional[float],
+    current_time: float | None,
 ) -> int:
     if 'age_seconds' in payload:
         return max(0, _positive_int(payload.get('age_seconds'), default=0))
@@ -396,7 +392,7 @@ def _session_role(pid: int, cwd: Path, current_ancestor_pids: set) -> str:
     return 'active'
 
 
-def _current_process_ancestry() -> Tuple[int, ...]:
+def _current_process_ancestry() -> tuple[int, ...]:
     parent_by_pid = _parent_process_map()
     ancestry = []
     pid = os.getpid()
@@ -408,7 +404,7 @@ def _current_process_ancestry() -> Tuple[int, ...]:
     return tuple(ancestry)
 
 
-def _parent_process_map() -> Dict[int, int]:
+def _parent_process_map() -> dict[int, int]:
     ps_executable = shutil.which('ps')
     if ps_executable is None:
         return {}
@@ -422,7 +418,7 @@ def _parent_process_map() -> Dict[int, int]:
         return {}
     if not command_ok(result):
         return {}
-    parents: Dict[int, int] = {}
+    parents: dict[int, int] = {}
     for raw_line in command_stdout(result).splitlines():
         tokens = raw_line.split()
         if len(tokens) < _PROCESS_PARENT_COLUMN_COUNT:

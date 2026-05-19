@@ -14,13 +14,10 @@ Boundary: Executes local repo commands only; no network access or remote publica
 import re
 import sys
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from typing_extensions import TypedDict
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.command_plane_projection import canonicalize_command_plane_tokens
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -78,10 +75,10 @@ VERSION_ARGUMENT = typer.Argument(..., help='Semantic version, for example 0.3.1
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     version: str = VERSION_ARGUMENT,
-    release_date: Optional[str] = typer.Option(
+    release_date: str | None = typer.Option(
         None, '--release-date', help='Pass through release date in YYYY-MM-DD format to scaffold.'
     ),
-    last_updated: Optional[str] = typer.Option(
+    last_updated: str | None = typer.Option(
         None, '--last-updated', help='Pass through last-updated date in YYYY-MM-DD format.'
     ),
     status: str = typer.Option('Draft', '--status', help='Pass through status label to scaffold.'),
@@ -113,8 +110,8 @@ def run(  # noqa: PLR0913
     dry_run: bool = dry_run_option(
         help_text='Print the planned release-preparation commands without running.'
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the release preparation workflow."""
@@ -131,7 +128,7 @@ def run(  # noqa: PLR0913
 
 class _ReleasePrepareStep(TypedDict):
     label: str
-    command: List[str]
+    command: list[str]
 
 
 def _run(args: DynamicValue) -> int:
@@ -193,7 +190,7 @@ def _validate_dry_run_preconditions(
     *,
     args: DynamicValue,
     version: str,
-) -> Optional[Tuple[int, str]]:
+) -> tuple[int, str] | None:
     if bool(args.scaffold):
         failure = _validate_scaffold_preconditions(root, version=version, force=bool(args.force))
         if failure is not None:
@@ -217,7 +214,7 @@ def _validate_scaffold_preconditions(
     *,
     version: str,
     force: bool,
-) -> Optional[Tuple[int, str]]:
+) -> tuple[int, str] | None:
     changelog_path = root / CHANGELOG_REL_PATH
     if not changelog_path.is_file():
         return (2, f'missing changelog: {CHANGELOG_REL_PATH.as_posix()}')
@@ -246,7 +243,7 @@ def _validate_scaffold_preconditions(
     return None
 
 
-def _validate_contract_preconditions(root: Path, *, version: str) -> Optional[Tuple[int, str]]:
+def _validate_contract_preconditions(root: Path, *, version: str) -> tuple[int, str] | None:
     try:
         issues = collect_release_prepare_preflight_issues(root, version=version)
     except (OSError, TypeError, ValueError, RuntimeError) as exc:
@@ -256,8 +253,8 @@ def _validate_contract_preconditions(root: Path, *, version: str) -> Optional[Tu
     return (1, issues[0])
 
 
-def _build_steps(args: DynamicValue, *, version: str) -> List[_ReleasePrepareStep]:
-    steps: List[_ReleasePrepareStep] = []
+def _build_steps(args: DynamicValue, *, version: str) -> list[_ReleasePrepareStep]:
+    steps: list[_ReleasePrepareStep] = []
     if bool(args.scaffold):
         steps.append(
             {
@@ -289,7 +286,7 @@ def _build_steps(args: DynamicValue, *, version: str) -> List[_ReleasePrepareSte
     return steps
 
 
-def _build_scaffold_command(args: DynamicValue, *, version: str) -> List[str]:
+def _build_scaffold_command(args: DynamicValue, *, version: str) -> list[str]:
     command = build_required_command_plane_module_command(
         'di_effect_tooling.docs.release.scaffold',
         version,
@@ -309,7 +306,7 @@ def _build_scaffold_command(args: DynamicValue, *, version: str) -> List[str]:
     return command
 
 
-def _build_markdown_lint_command(*, version: str) -> List[str]:
+def _build_markdown_lint_command(*, version: str) -> list[str]:
     return _require_tool_command(
         'docs.check.quality',
         'markdown-lint',
@@ -320,7 +317,7 @@ def _build_markdown_lint_command(*, version: str) -> List[str]:
     )
 
 
-def _require_tool_command(tool_id: str, *args: str) -> List[str]:
+def _require_tool_command(tool_id: str, *args: str) -> list[str]:
     return build_required_command_plane_tool_command(
         tool_id,
         *args,
@@ -328,7 +325,7 @@ def _require_tool_command(tool_id: str, *args: str) -> List[str]:
     )
 
 
-def _format_display_command(command: List[str]) -> str:
+def _format_display_command(command: list[str]) -> str:
     return format_command(canonicalize_command_plane_tokens(command))
 
 

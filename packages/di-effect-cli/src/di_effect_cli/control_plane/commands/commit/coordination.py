@@ -11,15 +11,12 @@ Boundary: Reads control-plane and git metadata only; no commit or push side effe
 
 from datetime import datetime
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.control_plane.core.time import parse_ts
 from di_effect_cli.control_plane.core.worktree import checkout_single_writer_error
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_contracts.repo.events.rows import event_text
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.runtime.time import utc_datetime
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 from di_effect_tooling.repo.control_plane.checkout import same_worktree_root
@@ -32,7 +29,7 @@ from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary
 # ============================================================================
 
 
-def expected_task_branch(task_id: str, task_data: Dict[str, object]) -> str:
+def expected_task_branch(task_id: str, task_data: dict[str, object]) -> str:
     """Return the canonical task branch for one task payload."""
     token = str(task_data.get('task_branch') or task_id or '').strip()
     return normalize_task_branch_name(token)
@@ -41,11 +38,11 @@ def expected_task_branch(task_id: str, task_data: Dict[str, object]) -> str:
 def task_worktree_coordination_error(
     *,
     task_id: str,
-    task_data: Dict[str, object],
-    lease: Optional[Dict[str, object]],
-    current_branch: Optional[str],
-    target_branch: Optional[str],
-    current_root: Optional[object] = None,
+    task_data: dict[str, object],
+    lease: dict[str, object] | None,
+    current_branch: str | None,
+    target_branch: str | None,
+    current_root: object | None = None,
 ) -> str:
     """Validate that commit execution stays inside the correct task worktree."""
     current_root_path = _resolve_checkout_root(current_root)
@@ -107,9 +104,9 @@ def shared_worktree_branch_switch_error(
     task_id: str,
     current_branch: object,
     target_branch: str,
-    leases: Dict[str, Dict[str, object]],
+    leases: dict[str, dict[str, object]],
     enabled: bool,
-    current_root: Optional[object] = None,
+    current_root: object | None = None,
 ) -> str:
     """Reject branch switches inside a checkout shared by foreign active leases."""
     if not enabled:
@@ -145,7 +142,7 @@ def shared_worktree_branch_switch_error(
 
 def push_cooldown_reason(
     *,
-    events: List[Dict[str, object]],
+    events: list[dict[str, object]],
     task_id: str,
     agent_id: str,
     cooldown_seconds: int,
@@ -177,16 +174,16 @@ def push_cooldown_reason(
 # ============================================================================
 
 
-def _resolve_checkout_root(current_root: Optional[object]) -> Path:
+def _resolve_checkout_root(current_root: object | None) -> Path:
     """Resolve the current checkout root for coordination helpers."""
     if current_root is None:
         return Path.cwd().resolve()
     return Path(str(current_root)).resolve()
 
 
-def _latest_push_event(events: List[Dict[str, object]]) -> Dict[str, object]:
-    latest: Dict[str, object] = {}
-    latest_ts: Optional[datetime] = None
+def _latest_push_event(events: list[dict[str, object]]) -> dict[str, object]:
+    latest: dict[str, object] = {}
+    latest_ts: datetime | None = None
     for event in events:
         event_type = event_text(event, 'type').strip()
         task_id = event_text(event, 'task_id').strip()

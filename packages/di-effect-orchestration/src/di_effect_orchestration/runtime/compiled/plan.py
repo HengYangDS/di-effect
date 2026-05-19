@@ -9,18 +9,16 @@ Boundary: plan normalization only; source wrappers and provider projection assem
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledAssetBinding
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledOrchestrationTrigger
 from di_effect_orchestration.runtime.providers.policies import provider_policy
@@ -43,19 +41,19 @@ class CompiledOrchestrationTask:
 
     name: str
     callable: str
-    inputs: Tuple[str, ...] = field(factory=tuple)
-    outputs: Tuple[str, ...] = field(factory=tuple)
-    upstream_tasks: Tuple[str, ...] = field(factory=tuple)
-    downstream_tasks: Tuple[str, ...] = field(factory=tuple)
+    inputs: tuple[str, ...] = field(factory=tuple)
+    outputs: tuple[str, ...] = field(factory=tuple)
+    upstream_tasks: tuple[str, ...] = field(factory=tuple)
+    downstream_tasks: tuple[str, ...] = field(factory=tuple)
     retries: int = 0
-    timeout_s: Optional[int] = None
-    tags: Tuple[str, ...] = field(factory=tuple)
+    timeout_s: int | None = None
+    tags: tuple[str, ...] = field(factory=tuple)
     metadata: Mapping[str, object] = field(factory=dict)
     provider_policies: Mapping[str, Mapping[str, object]] = field(factory=dict)
-    run_context: Optional[Mapping[str, object]] = None
+    run_context: Mapping[str, object] | None = None
     io_kind: str = 'compute'
-    asset_inputs: Tuple[CompiledAssetBinding, ...] = field(factory=tuple)
-    asset_outputs: Tuple[CompiledAssetBinding, ...] = field(factory=tuple)
+    asset_inputs: tuple[CompiledAssetBinding, ...] = field(factory=tuple)
+    asset_outputs: tuple[CompiledAssetBinding, ...] = field(factory=tuple)
 
     def __attrs_post_init__(self) -> None:
         """Normalize task-plan fields."""
@@ -138,19 +136,19 @@ class CompiledOrchestrationPlan:
     """Canonical adapter-facing compilation result for one pipeline."""
 
     name: str
-    description: Optional[str] = None
-    schedule: Optional[str] = None
-    order: Tuple[str, ...] = field(factory=tuple)
-    edges: Tuple[Tuple[str, str], ...] = field(factory=tuple)
-    roots: Tuple[str, ...] = field(factory=tuple)
+    description: str | None = None
+    schedule: str | None = None
+    order: tuple[str, ...] = field(factory=tuple)
+    edges: tuple[tuple[str, str], ...] = field(factory=tuple)
+    roots: tuple[str, ...] = field(factory=tuple)
     metadata: Mapping[str, object] = field(factory=dict)
     provider_policies: Mapping[str, Mapping[str, object]] = field(factory=dict)
     trigger: CompiledOrchestrationTrigger = field(factory=CompiledOrchestrationTrigger)
     governance: Mapping[str, object] = field(factory=dict)
     context: Mapping[str, object] = field(factory=dict)
-    run_context: Optional[Mapping[str, object]] = None
-    tasks: Tuple[CompiledOrchestrationTask, ...] = field(factory=tuple)
-    issues: Tuple[object, ...] = field(factory=tuple)
+    run_context: Mapping[str, object] | None = None
+    tasks: tuple[CompiledOrchestrationTask, ...] = field(factory=tuple)
+    issues: tuple[object, ...] = field(factory=tuple)
     ir: Mapping[str, object] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
@@ -217,7 +215,7 @@ class CompiledOrchestrationPlan:
                 return task
         raise KeyError(task_name)
 
-    def ordered_tasks(self) -> Tuple[CompiledOrchestrationTask, ...]:
+    def ordered_tasks(self) -> tuple[CompiledOrchestrationTask, ...]:
         """Return compiled tasks in deterministic execution order."""
         return tuple(self.task(name) for name in self.order)
 
@@ -284,7 +282,7 @@ def _normalize_provider_policies(
     return normalized
 
 
-def _normalized_edges(edges: Sequence[Tuple[str, str]]) -> Tuple[Tuple[str, str], ...]:
+def _normalized_edges(edges: Sequence[tuple[str, str]]) -> tuple[tuple[str, str], ...]:
     """Normalize compiled graph edges and reject invalid pairs."""
     normalized = []
     seen = set()
@@ -305,7 +303,7 @@ def _normalized_edges(edges: Sequence[Tuple[str, str]]) -> Tuple[Tuple[str, str]
 def _normalized_task_order(
     order: Sequence[str],
     tasks: Sequence[CompiledOrchestrationTask],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return one deterministic order aligned with compiled task names."""
     task_names = tuple(task.name for task in tasks)
     if not order:
@@ -323,7 +321,7 @@ def _normalized_task_order(
 
 def _validate_order_topology(
     order: Sequence[str],
-    edges: Sequence[Tuple[str, str]],
+    edges: Sequence[tuple[str, str]],
 ) -> None:
     """Reject orders that violate edge topology."""
     positions = {name: index for index, name in enumerate(order)}
@@ -336,7 +334,7 @@ def _validate_order_topology(
 
 def _validate_task_graph(
     tasks: Sequence[CompiledOrchestrationTask],
-    edges: Sequence[Tuple[str, str]],
+    edges: Sequence[tuple[str, str]],
 ) -> None:
     """Reject graph topology that drifts from compiled task topology."""
     task_names = tuple(task.name for task in tasks)
@@ -362,8 +360,8 @@ def _validate_task_graph(
 def _normalized_roots(
     roots: Sequence[str],
     order: Sequence[str],
-    edges: Sequence[Tuple[str, str]],
-) -> Tuple[str, ...]:
+    edges: Sequence[tuple[str, str]],
+) -> tuple[str, ...]:
     """Return one deterministic root set aligned with compiled edges."""
     downstream_targets = {downstream for _, downstream in edges}
     expected_roots = tuple(name for name in order if name not in downstream_targets)

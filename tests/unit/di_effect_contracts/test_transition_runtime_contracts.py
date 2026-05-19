@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from typing import Any
-from typing import Mapping
 from typing import cast
 
 import pytest
@@ -290,7 +290,7 @@ def test_capability_pack_contract_projects_authoring_boundary() -> None:
     ]
     assert payload['unsupported_actions'] == ['provider_execution', 'mutation']
     assert 'target-data-engine' in payload['downstream_boundaries']
-    assert payload['metadata']['support.epoch'] == 'py36+ LTS'
+    assert payload['metadata']['support.epoch'] == 'python-312'
     assert payload['metadata']['capability.kind'] == 'data-pipeline'
 
 

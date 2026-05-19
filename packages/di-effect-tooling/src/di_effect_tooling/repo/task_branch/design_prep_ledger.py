@@ -9,14 +9,10 @@ Boundary: read-only path classification only; no worktree, branch, or file mutat
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_tooling.process.commands.execution.timed import run_timed_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -83,8 +79,8 @@ _OPENSPEC_TOP_LEVELS = (
 def build_design_prep_extraction_ledger(
     primary_root: Path,
     *,
-    design_prep_root: Optional[Path] = None,
-    max_entries: Optional[int] = None,
+    design_prep_root: Path | None = None,
+    max_entries: int | None = None,
 ) -> Mapping[str, object]:
     """Build a read-only extraction ledger for the retained design-prep worktree."""
     resolved_primary = Path(primary_root).resolve()
@@ -130,7 +126,7 @@ def build_design_prep_extraction_ledger(
 # ============================================================================
 
 
-def _empty_ledger(primary_root: Path, design_prep_root: Optional[Path]) -> Mapping[str, object]:
+def _empty_ledger(primary_root: Path, design_prep_root: Path | None) -> Mapping[str, object]:
     return {
         'schema_version': _CLASSIFICATION_RULES_VERSION,
         'primary_root': primary_root.as_posix(),
@@ -152,7 +148,7 @@ def _empty_ledger(primary_root: Path, design_prep_root: Optional[Path]) -> Mappi
     }
 
 
-def _find_design_prep_root(primary_root: Path) -> Optional[Path]:
+def _find_design_prep_root(primary_root: Path) -> Path | None:
     rows = _parse_worktree_porcelain(
         _git_command(primary_root, ('worktree', 'list', '--porcelain'))
     )
@@ -162,7 +158,7 @@ def _find_design_prep_root(primary_root: Path) -> Optional[Path]:
     return None
 
 
-def _status_rows(root: Path) -> Tuple[str, ...]:
+def _status_rows(root: Path) -> tuple[str, ...]:
     output = _git_command(root, ('status', '--short'))
     return tuple(line for line in output.splitlines() if line.strip())
 
@@ -207,7 +203,7 @@ def _classification(
     if _top_level(path_text) in _DESIGN_TOP_LEVELS:
         return 'useful_design_fact'
     if _top_level(path_text) in _CODE_TOP_LEVELS or _extension(path_text) in _CODE_EXTENSIONS:
-        return 'py36_compatible_candidate'
+        return 'python_epoch_candidate'
     return 'requires_review'
 
 
@@ -223,7 +219,7 @@ def _summary(entries: Sequence[Mapping[str, object]]) -> Mapping[str, object]:
     }
 
 
-def _parse_status_row(row: str) -> Tuple[str, str]:
+def _parse_status_row(row: str) -> tuple[str, str]:
     text = str(row or '').rstrip()
     if len(text) < _MIN_STATUS_ROW_LENGTH:
         return text.strip(), ''
@@ -301,7 +297,7 @@ def _extension(path_text: str) -> str:
     return basename.rsplit('.', 1)[1].lower()
 
 
-def _entry_limit(value: Optional[int]) -> Optional[int]:
+def _entry_limit(value: int | None) -> int | None:
     if value is None:
         return None
     parsed = int(value)
@@ -311,16 +307,16 @@ def _entry_limit(value: Optional[int]) -> Optional[int]:
 
 
 def _counts(values: Iterable[str]) -> Mapping[str, int]:
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for value in values:
         key = value or 'unknown'
         counts[key] = counts.get(key, 0) + 1
     return {key: counts[key] for key in sorted(counts)}
 
 
-def _parse_worktree_porcelain(output: str) -> Tuple[Mapping[str, str], ...]:
-    rows: List[Dict[str, str]] = []
-    current: Dict[str, str] = {}
+def _parse_worktree_porcelain(output: str) -> tuple[Mapping[str, str], ...]:
+    rows: list[dict[str, str]] = []
+    current: dict[str, str] = {}
     for raw_line in str(output or '').splitlines():
         line = raw_line.strip()
         if not line:

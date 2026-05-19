@@ -9,20 +9,17 @@ Boundary: pure candidate projection and report assembly; does not mutate leases 
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.payload.coercion import object_list
 from di_effect_cli.control_plane.state.analysis.closeout.plan import closeout_plan_summary_lines
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def start_contract_gap_fields(candidate: Dict[str, object]) -> List[str]:
+def start_contract_gap_fields(candidate: dict[str, object]) -> list[str]:
     """Return normalized start-contract gaps for one runtime candidate."""
     return [
         str(field).strip()
@@ -31,7 +28,7 @@ def start_contract_gap_fields(candidate: Dict[str, object]) -> List[str]:
     ]
 
 
-def owner_wip_blocking_task_ids(candidate: Dict[str, object]) -> List[str]:
+def owner_wip_blocking_task_ids(candidate: dict[str, object]) -> list[str]:
     """Return normalized owner-surface WIP blockers for one runtime candidate."""
     owner_surface_wip = _owner_surface_wip(candidate)
     blocking_task_ids = owner_surface_wip.get('wip_blocking_task_ids')
@@ -40,7 +37,7 @@ def owner_wip_blocking_task_ids(candidate: Dict[str, object]) -> List[str]:
     return [str(task_id).strip() for task_id in blocking_task_ids if str(task_id).strip()]
 
 
-def owner_wip_blocking_entries(candidate: Dict[str, object]) -> List[Dict[str, object]]:
+def owner_wip_blocking_entries(candidate: dict[str, object]) -> list[dict[str, object]]:
     """Return normalized owner-surface blocker entries for one runtime candidate."""
     entries = _owner_surface_wip(candidate).get('wip_blocking_entries')
     if not isinstance(entries, list):
@@ -48,7 +45,7 @@ def owner_wip_blocking_entries(candidate: Dict[str, object]) -> List[Dict[str, o
     return [object_dict(entry) for entry in entries if isinstance(entry, dict)]
 
 
-def start_contract_file_manifest(candidate: Dict[str, object]) -> List[str]:
+def start_contract_file_manifest(candidate: dict[str, object]) -> list[str]:
     """Return normalized file-manifest entries from one candidate start contract."""
     start_contract = object_dict(candidate.get('start_contract'))
     return [
@@ -59,10 +56,10 @@ def start_contract_file_manifest(candidate: Dict[str, object]) -> List[str]:
 
 
 def emit_start_gate_report(
-    candidate: Dict[str, object],
+    candidate: dict[str, object],
     *,
     title: str,
-    start_gap_fields: List[str],
+    start_gap_fields: list[str],
     deps: DynamicValue,
 ) -> None:
     """Emit one quiet-mode start gate report for runtime lease attempts."""
@@ -80,10 +77,10 @@ def emit_start_gate_report(
 
 
 def emit_owner_wip_gate_report(
-    candidate: Dict[str, object],
+    candidate: dict[str, object],
     *,
     title: str,
-    owner_wip_blocking_task_ids: List[str],
+    owner_wip_blocking_task_ids: list[str],
     deps: DynamicValue,
 ) -> None:
     """Emit one quiet-mode owner-surface WIP gate report for runtime lease attempts."""
@@ -105,7 +102,7 @@ def emit_owner_wip_gate_report(
     deps.emit_runtime_report(title, rows=rows, body=body)
 
 
-def owner_wip_close_first_required(entries: List[Dict[str, object]]) -> bool:
+def owner_wip_close_first_required(entries: list[dict[str, object]]) -> bool:
     """Return whether any owner-WIP blocker must be closed before new scope starts."""
     return any(str(entry.get('state') or '').strip() != 'live-unreplayed' for entry in entries)
 
@@ -115,17 +112,17 @@ def owner_wip_close_first_required(entries: List[Dict[str, object]]) -> bool:
 # ============================================================================
 
 
-def _owner_surface_wip(candidate: Dict[str, object]) -> Dict[str, object]:
+def _owner_surface_wip(candidate: dict[str, object]) -> dict[str, object]:
     return object_dict(candidate.get('owner_surface_wip'))
 
 
-def _owner_wip_blocking_lines(entries: List[Dict[str, object]]) -> List[str]:
+def _owner_wip_blocking_lines(entries: list[dict[str, object]]) -> list[str]:
     if not entries:
         return []
     entry = entries[0]
     task_id = str(entry.get('task_id') or '').strip()
     label = str(entry.get('label') or '').strip()
-    lines: List[str] = []
+    lines: list[str] = []
     if task_id:
         summary = f'{task_id} ({label})' if label else task_id
         lines.append(f'close-first: {summary}')

@@ -10,11 +10,10 @@ Boundary: Creates only local `integration/*` refs; does not publish or mutate th
 # ============================================================================
 
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -199,9 +198,9 @@ def _run_git_checked(
     root: Path,
     args: Sequence[str],
     *,
-    env: Optional[dict] = None,
+    env: dict | None = None,
     label: str,
-    input_text: Optional[str] = None,
+    input_text: str | None = None,
 ) -> str:
     result = run_command(
         ['git', *list(args)],

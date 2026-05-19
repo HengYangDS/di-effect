@@ -9,15 +9,8 @@ Boundary: contract projection only; no provider execution, proof IO, persistence
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.runtime.context.profiles import (
     coerce_transition_pack_manifest,
 )
@@ -27,6 +20,10 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Types and Constants
@@ -76,67 +73,67 @@ class CapabilityPackContract:
     contract_id: str
     pack_id: str
     rail: str = CAPABILITY_RAIL
-    subject_kinds: Tuple[str, ...] = field(
+    subject_kinds: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    contract_ids: Tuple[str, ...] = field(
+    contract_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    owner_surfaces: Tuple[str, ...] = field(
+    owner_surfaces: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    entrypoint_refs: Tuple[str, ...] = field(
+    entrypoint_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    effect_levels: Tuple[str, ...] = field(
+    effect_levels: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    supported_modes: Tuple[str, ...] = field(
+    supported_modes: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    required_profile_fields: Tuple[str, ...] = field(
+    required_profile_fields: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    optional_profile_fields: Tuple[str, ...] = field(
+    optional_profile_fields: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    proof_set_ids: Tuple[str, ...] = field(
+    proof_set_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    evidence_sink_refs: Tuple[str, ...] = field(
+    evidence_sink_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    authoring_stages: Tuple[str, ...] = field(
+    authoring_stages: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    composition_refs: Tuple[str, ...] = field(
+    composition_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    validation_refs: Tuple[str, ...] = field(
+    validation_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    runtime_plan_lowering_refs: Tuple[str, ...] = field(
+    runtime_plan_lowering_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    unsupported_actions: Tuple[str, ...] = field(
+    unsupported_actions: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    downstream_boundaries: Tuple[str, ...] = field(
+    downstream_boundaries: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -233,7 +230,7 @@ def build_capability_pack_contract(
     *,
     contract_id: str = '',
     downstream_boundaries: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> CapabilityPackContract:
     """Build one capability pack contract from a transition pack manifest."""
     manifest = coerce_transition_pack_manifest(pack_manifest)
@@ -241,9 +238,9 @@ def build_capability_pack_contract(
     if rail != CAPABILITY_RAIL:
         message = 'capability pack contract requires capability rail: {}'.format(rail or '-')
         raise ValueError(message)
-    merged_metadata: Dict[str, object] = {
+    merged_metadata: dict[str, object] = {
         'source.pack_id': manifest.pack_id,
-        'support.epoch': 'py36+ LTS',
+        'support.epoch': 'python-312',
         'support.claim': 'profile-driven planning plus local proof/evidence closure',
     }
     merged_metadata.update(manifest.metadata.to_dict())
@@ -348,7 +345,7 @@ def capability_pack_composition_graph(value: object) -> Mapping[str, object]:
     }
 
 
-def capability_pack_runtime_plan_lowering_refs(pack_manifest: object) -> Tuple[str, ...]:
+def capability_pack_runtime_plan_lowering_refs(pack_manifest: object) -> tuple[str, ...]:
     """Return compact refs that lower one capability pack into runtime-plan space."""
     manifest = coerce_transition_pack_manifest(pack_manifest)
     refs = []

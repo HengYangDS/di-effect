@@ -11,12 +11,11 @@ Boundary: CLI binding plus evidence lifecycle and package dispatch only.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintCacheState
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
@@ -81,10 +80,10 @@ def command(
     ctx: typer.Context,
     output: Path = OUTPUT_OPTION,
     check: bool = CHECK_OPTION,
-    evidence_dir: Optional[str] = evidence_dir_option(help_text='Evidence directory override.'),
-    evidence_tag: Optional[str] = evidence_tag_option(help_text='Evidence tag override.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    evidence_dir: str | None = evidence_dir_option(help_text='Evidence directory override.'),
+    evidence_tag: str | None = evidence_tag_option(help_text='Evidence tag override.'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate or verify the compliance report."""
@@ -99,7 +98,7 @@ def command(
 # ============================================================================
 
 
-def run(args: DynamicValue, *, root: Optional[Path] = None) -> int:
+def run(args: DynamicValue, *, root: Path | None = None) -> int:
     """Execute the compliance report workflow for one prepared argument object."""
     validate_evidence_options(optional_text(args.evidence_dir), optional_text(args.evidence_tag))
     base_root = root or repo_root()

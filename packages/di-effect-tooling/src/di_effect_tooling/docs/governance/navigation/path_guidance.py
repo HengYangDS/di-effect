@@ -10,14 +10,11 @@ Boundary: document scanning plus report emission only; CLI parsing stays in the 
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Match
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from re import Match
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.repo.policy.contracts.root_guidance import ROOT_GUIDANCE_DOC_TARGETS
@@ -28,7 +25,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 # Types and Constants
 # ============================================================================
 
-LINK_TARGETS: Tuple[str, ...] = tuple(
+LINK_TARGETS: tuple[str, ...] = tuple(
     dict.fromkeys(
         (
             *ROOT_GUIDANCE_DOC_TARGETS,
@@ -54,12 +51,12 @@ LINK_TARGETS: Tuple[str, ...] = tuple(
         )
     )
 )
-STALE_PATH_TARGETS: Tuple[str, ...] = (
+STALE_PATH_TARGETS: tuple[str, ...] = (
     *LINK_TARGETS,
     'docs/_generated/quality_tooling_inventory.md',
     'openspec/specs/document-lifecycle/spec.md',
 )
-HOST_PATH_TARGETS: Tuple[str, ...] = (
+HOST_PATH_TARGETS: tuple[str, ...] = (
     *STALE_PATH_TARGETS,
     'docs/guides/reference/documentation-style-guide.md',
 )
@@ -152,8 +149,8 @@ def run(args: DynamicValue) -> int:
 # ============================================================================
 
 
-def _scan_targets(root: Path, *, targets: Sequence[str]) -> List[Path]:
-    paths: List[Path] = []
+def _scan_targets(root: Path, *, targets: Sequence[str]) -> list[Path]:
+    paths: list[Path] = []
     seen = set()
     for pattern in tuple(targets):
         for path in root.glob(pattern):
@@ -170,12 +167,12 @@ def _scan_targets(root: Path, *, targets: Sequence[str]) -> List[Path]:
 def _collect_path_guidance_issues(
     root: Path,
     *,
-    targets: Optional[Sequence[str]] = None,
-    link_targets: Optional[Sequence[str]] = None,
-    stale_path_targets: Optional[Sequence[str]] = None,
-    host_path_targets: Optional[Sequence[str]] = None,
-) -> List[str]:
-    issues: List[str] = []
+    targets: Sequence[str] | None = None,
+    link_targets: Sequence[str] | None = None,
+    stale_path_targets: Sequence[str] | None = None,
+    host_path_targets: Sequence[str] | None = None,
+) -> list[str]:
+    issues: list[str] = []
     active_link_targets = (
         tuple(targets) if targets is not None else tuple(link_targets or LINK_TARGETS)
     )
@@ -200,8 +197,8 @@ def _collect_path_guidance_issues(
     return issues
 
 
-def _collect_link_issues(root: Path, path: Path, rel: str) -> List[str]:
-    issues: List[str] = []
+def _collect_link_issues(root: Path, path: Path, rel: str) -> list[str]:
+    issues: list[str] = []
     in_fence = False
     for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
@@ -224,8 +221,8 @@ def _collect_link_issues(root: Path, path: Path, rel: str) -> List[str]:
     return issues
 
 
-def _collect_inline_path_issues(root: Path, path: Path, rel: str) -> List[str]:
-    issues: List[str] = []
+def _collect_inline_path_issues(root: Path, path: Path, rel: str) -> list[str]:
+    issues: list[str] = []
     in_fence = False
     for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
@@ -255,7 +252,7 @@ def _inline_path_issue(
     line_no: int,
     line: str,
     match: Match[str],
-) -> Optional[str]:
+) -> str | None:
     token = str(match.group(1)).strip()
     if _is_linked_code_span(line, match) or not _looks_like_guidance_path(token, line):
         return None
@@ -268,8 +265,8 @@ def _inline_path_issue(
     return None
 
 
-def _collect_stale_path_issues(path: Path, rel: str) -> List[str]:
-    issues: List[str] = []
+def _collect_stale_path_issues(path: Path, rel: str) -> list[str]:
+    issues: list[str] = []
     in_fence = False
     for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
@@ -286,8 +283,8 @@ def _collect_stale_path_issues(path: Path, rel: str) -> List[str]:
     return issues
 
 
-def _collect_host_path_issues(path: Path, rel: str) -> List[str]:
-    issues: List[str] = []
+def _collect_host_path_issues(path: Path, rel: str) -> list[str]:
+    issues: list[str] = []
     in_fence = False
     for line_no, line in enumerate(read_lines(path, encoding='utf-8'), 1):
         if line.startswith('```'):
@@ -343,7 +340,7 @@ def _looks_like_guidance_path(token: str, line: str) -> bool:
     }
 
 
-def _resolve_existing_path(root: Path, doc_path: Path, candidate: str) -> Optional[Path]:
+def _resolve_existing_path(root: Path, doc_path: Path, candidate: str) -> Path | None:
     root_resolved = root.resolve()
     for probe in (doc_path.parent / candidate, root / candidate):
         try:
@@ -395,9 +392,9 @@ def _allows_historical_context(line: str) -> bool:
     return any(token in lower_line for token in _ALLOWED_HISTORICAL_CONTEXT_TOKENS)
 
 
-def _resolve_cli_targets(root: Path, paths: Sequence[str]) -> List[str]:
+def _resolve_cli_targets(root: Path, paths: Sequence[str]) -> list[str]:
     root_resolved = root.resolve()
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for raw_path in paths:
         candidate = Path(raw_path)
@@ -420,13 +417,13 @@ def _resolve_cli_targets(root: Path, paths: Sequence[str]) -> List[str]:
     return targets
 
 
-def _collect_scoped_path_guidance_issues(root: Path, targets: Sequence[str]) -> List[str]:
+def _collect_scoped_path_guidance_issues(root: Path, targets: Sequence[str]) -> list[str]:
     link_defaults = frozenset(LINK_TARGETS)
     stale_path_defaults = frozenset(STALE_PATH_TARGETS)
     host_defaults = frozenset(HOST_PATH_TARGETS)
-    link_targets: List[str] = []
-    stale_path_targets: List[str] = []
-    host_targets: List[str] = []
+    link_targets: list[str] = []
+    stale_path_targets: list[str] = []
+    host_targets: list[str] = []
     for target in targets:
         if target in link_defaults:
             link_targets.append(target)

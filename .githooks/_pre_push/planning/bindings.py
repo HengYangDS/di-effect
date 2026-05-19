@@ -4,21 +4,17 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import _hook.planning.steps as hook_steps
 import _hook.runtime.changed_scope as hook_changed_scope
 from _hook.planning.steps import _HookStep
 
 from _pre_push.planning.step_builders.assembly import _build_pre_push_steps
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -36,19 +32,19 @@ _MCP_EVENT_LOG_RELATIVE = 'var/tools/mcp/events.jsonl'
 class _PrePushPlanningRuntimeBindings:
     """Bound pre-push planning helpers for one runtime assembly."""
 
-    build_shared_env: Callable[..., Dict[str, str]]
-    build_pre_push_steps: Callable[..., List[_HookStep]]
+    build_shared_env: Callable[..., dict[str, str]]
+    build_pre_push_steps: Callable[..., list[_HookStep]]
     resolve_docker_gate_requirement: Callable[..., bool]
-    materialize_group_steps: Callable[..., List[_HookStep]]
-    parallel_named_commands: Callable[..., List[Tuple[str, Sequence[str]]]]
+    materialize_group_steps: Callable[..., list[_HookStep]]
+    parallel_named_commands: Callable[..., list[tuple[str, Sequence[str]]]]
 
 
 def _build_shared_env(
     root: Path,
     *,
-    governance_manifest_rel_path: Optional[str] = None,
-    governance_manifest_env: Optional[str] = None,
-) -> Dict[str, str]:
+    governance_manifest_rel_path: str | None = None,
+    governance_manifest_env: str | None = None,
+) -> dict[str, str]:
     """Build shared child-process env from one governance-facts manifest."""
     env = hook_changed_scope._build_control_plane_runtime_env(
         root=root,
@@ -68,9 +64,9 @@ def _materialize_group_steps(
     *,
     default_host_mode: bool,
     force_docker_mode: bool = False,
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Project planned group steps into executable runtime payloads."""
-    runtime_steps: List[_HookStep] = []
+    runtime_steps: list[_HookStep] = []
     for step in group_steps:
         step_host_mode = default_host_mode or (
             not force_docker_mode and bool(step.get('host_safe'))
@@ -95,7 +91,7 @@ def _parallel_named_commands(
     steps: Sequence[_HookStep],
     *,
     host_mode: bool,
-) -> List[Tuple[str, Sequence[str]]]:
+) -> list[tuple[str, Sequence[str]]]:
     """Return label-command pairs for parallel execution helpers."""
     return [
         (

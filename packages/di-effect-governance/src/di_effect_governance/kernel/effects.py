@@ -12,13 +12,10 @@ and projection publishing.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import GovernanceIntent
@@ -33,6 +30,7 @@ from di_effect_contracts.repo.transitions.contract.normalization import (
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -55,17 +53,17 @@ class GovernanceEffectEnv:
     """Runtime capabilities injected into governance ``Effect`` programs."""
 
     subject_resolver: object
-    reuse_decider: Optional[object] = None
-    proof_selector: Optional[object] = None
-    plan_validator: Optional[object] = None
+    reuse_decider: object | None = None
+    proof_selector: object | None = None
+    plan_validator: object | None = None
 
 
 def resolve_subjects(
     intent: GovernanceIntent,
-) -> Effect[GovernanceEffectEnv, GovernanceError, Tuple[GovernanceSubject, ...]]:
+) -> Effect[GovernanceEffectEnv, GovernanceError, tuple[GovernanceSubject, ...]]:
     """Return an effect that resolves governed subjects through the injected resolver."""
 
-    def _run(env: GovernanceEffectEnv) -> Result[GovernanceError, Tuple[GovernanceSubject, ...]]:
+    def _run(env: GovernanceEffectEnv) -> Result[GovernanceError, tuple[GovernanceSubject, ...]]:
         return _invoke_runtime_capability(
             env.subject_resolver,
             ('resolve_subjects', 'resolve'),
@@ -111,11 +109,11 @@ def select_proofs(
     intent: GovernanceIntent,
     subjects: Iterable[GovernanceSubject],
     reuse_decision: str,
-) -> Effect[GovernanceEffectEnv, GovernanceError, Tuple[str, ...]]:
+) -> Effect[GovernanceEffectEnv, GovernanceError, tuple[str, ...]]:
     """Return an effect that selects proof ids for a governed transition plan."""
     subject_rows = tuple(subjects)
 
-    def _run(env: GovernanceEffectEnv) -> Result[GovernanceError, Tuple[str, ...]]:
+    def _run(env: GovernanceEffectEnv) -> Result[GovernanceError, tuple[str, ...]]:
         if env.proof_selector is None:
             return Result.success(_subject_proof_ids(subject_rows))
         return _invoke_runtime_capability(
@@ -207,7 +205,7 @@ def plan_governance_transition(
 
 def _invoke_runtime_capability(
     capability: object,
-    method_names: Tuple[str, ...],
+    method_names: tuple[str, ...],
     *args: object,
     stage: str,
 ) -> Result[GovernanceError, object]:
@@ -240,8 +238,8 @@ def _invoke_runtime_capability(
 
 def _resolve_runtime_method(
     capability: object,
-    method_names: Tuple[str, ...],
-) -> Optional[Callable[..., object]]:
+    method_names: tuple[str, ...],
+) -> Callable[..., object] | None:
     if capability is None:
         return None
     for method_name in method_names:
@@ -256,7 +254,7 @@ def _resolve_runtime_method(
 def _subjects_result(
     value: object,
     intent: GovernanceIntent,
-) -> Result[GovernanceError, Tuple[GovernanceSubject, ...]]:
+) -> Result[GovernanceError, tuple[GovernanceSubject, ...]]:
     try:
         subjects = normalize_governance_subjects(value)
     except Exception as exc:  # noqa: BLE001
@@ -318,7 +316,7 @@ def _validated_plan_result(
     return Result.success(plan)
 
 
-def _subject_proof_ids(subjects: Iterable[GovernanceSubject]) -> Tuple[str, ...]:
+def _subject_proof_ids(subjects: Iterable[GovernanceSubject]) -> tuple[str, ...]:
     rows = []
     seen = set()
     for subject in subjects:

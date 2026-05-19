@@ -6,18 +6,15 @@
 
 import sys
 import time
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from _pre_push.runtime.step_runners.parallel_capture import _docker_shadow_process_env
 from _pre_push.runtime.step_runners.parallel_capture import _emit_captured_output
 from _pre_push.runtime.step_runners.parallel_shadow import _cleanup_parallel_shadow_root
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -73,10 +70,10 @@ def _run_parallel_worker(
 
 def _collect_parallel_worker_results(
     *,
-    steps: Sequence[Tuple[str, Sequence[str]]],
+    steps: Sequence[tuple[str, Sequence[str]]],
     workers: int,
     worker_context: dict,
-) -> List[_ParallelWorkerResult]:
+) -> list[_ParallelWorkerResult]:
     """Run parallel workers and return captured results in completion order."""
     results = []  # type: List[_ParallelWorkerResult]
     with ThreadPoolExecutor(max_workers=workers) as pool:
@@ -111,8 +108,8 @@ def _parallel_worker_context(
     root: Path,
     host_mode: bool,
     runtime: object,
-    shared_env: Optional[dict],
-    shared_shadow_root: Optional[str],
+    shared_env: dict | None,
+    shared_shadow_root: str | None,
 ) -> dict:
     """Return worker execution context for one parallel stage batch."""
     return {
@@ -126,7 +123,7 @@ def _parallel_worker_context(
     }
 
 
-def _parallel_worker_count(runtime: object, steps: Sequence[Tuple[str, Sequence[str]]]) -> int:
+def _parallel_worker_count(runtime: object, steps: Sequence[tuple[str, Sequence[str]]]) -> int:
     """Return the bounded worker count for one parallel step batch."""
     return min(int(runtime.worker_cap), len(steps))
 
@@ -135,12 +132,12 @@ def _run_parallel_batch(
     root: Path,
     *,
     host_mode: bool,
-    steps: Sequence[Tuple[str, Sequence[str]]],
+    steps: Sequence[tuple[str, Sequence[str]]],
     workers: int,
     runtime: object,
-    shared_env: Optional[dict],
-    shared_shadow_root: Optional[str],
-) -> List[_ParallelWorkerResult]:
+    shared_env: dict | None,
+    shared_shadow_root: str | None,
+) -> list[_ParallelWorkerResult]:
     """Run one prepared parallel worker batch and always clean up its shadow root."""
     try:
         return _collect_parallel_worker_results(

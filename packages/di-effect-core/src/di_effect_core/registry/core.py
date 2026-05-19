@@ -10,17 +10,16 @@ Boundary: No injector execution or dependency resolution.
 # ============================================================================
 
 import threading
-from typing import Callable
-from typing import Optional
+from collections.abc import Callable
 
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import MapBackendFactory
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import MapBackendFactory
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -33,7 +32,7 @@ class Registry:
     def __init__(
         self,
         *,
-        map_backend_factory: Optional[MapBackendFactory] = None,
+        map_backend_factory: MapBackendFactory | None = None,
     ) -> None:
         """Initialize the registry."""
         backend_factory = map_backend_factory or map_backend
@@ -88,7 +87,7 @@ class Registry:
             key = self._aliases[key]
         return key
 
-    def get(self, dep_key: DepKey, *, resolve_alias: bool = True) -> Optional[Registration]:
+    def get(self, dep_key: DepKey, *, resolve_alias: bool = True) -> Registration | None:
         """Return a registration for the given dependency key."""
         key = ensure_dep_key(dep_key)
         if resolve_alias:

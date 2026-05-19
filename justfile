@@ -98,9 +98,9 @@ section-scaffold-changed:
     just docker-gate-up
     just docker-gate-exec args="di-effect repo check governance sections --fix --init-missing-sections --changed-only"
 
-py36-fast:
+python312-portability-fast:
     just docker-gate-up
-    just docker-gate-exec args="di-effect repo check portability py36 --changed-only"
+    just docker-gate-exec args="di-effect repo check portability cross-platform --changed-only"
 
 precommit-fast:
     just docker-gate-up
@@ -698,7 +698,7 @@ rollout-autonomy-format-governance:
     just docker-gate-exec args="di-effect repo check governance residue-boundary --full-scope"
 
 rollout-autonomy-ci-parity-hardening:
-    just py36-fast
+    just python312-portability-fast
     just ci-strict
     just ci-emulators-matrix
 

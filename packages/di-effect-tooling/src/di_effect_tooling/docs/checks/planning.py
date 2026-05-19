@@ -10,13 +10,9 @@ Boundary: in-memory planning only; no CLI parsing, filesystem mutation, or comma
 # ============================================================================
 
 from collections.abc import Sequence
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_ENABLED
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS
@@ -44,13 +40,13 @@ from .scope import make_step
 # ============================================================================
 
 
-def _normalize_rel_paths(raw: object, *, field_name: str) -> Tuple[str, ...]:
+def _normalize_rel_paths(raw: object, *, field_name: str) -> tuple[str, ...]:
     if raw is None:
         return ()
     if isinstance(raw, str) or not isinstance(raw, Sequence):
         raise TypeError(f'doc check request.{field_name} must be a sequence of strings')
 
-    normalized: List[str] = []
+    normalized: list[str] = []
     for item in raw:
         if not isinstance(item, str):
             raise TypeError(f'doc check request.{field_name} entries must be strings')
@@ -61,7 +57,7 @@ def _normalize_rel_paths(raw: object, *, field_name: str) -> Tuple[str, ...]:
     return tuple(normalized)
 
 
-def _optional_int(raw: object, *, field_name: str) -> Optional[int]:
+def _optional_int(raw: object, *, field_name: str) -> int | None:
     if raw is None:
         return None
     if isinstance(raw, bool) or not isinstance(raw, int):
@@ -69,7 +65,7 @@ def _optional_int(raw: object, *, field_name: str) -> Optional[int]:
     return raw
 
 
-def _optional_bool(raw: object, *, field_name: str) -> Optional[bool]:
+def _optional_bool(raw: object, *, field_name: str) -> bool | None:
     if raw is None:
         return None
     if not isinstance(raw, bool):
@@ -83,7 +79,7 @@ def _require_bool(raw: object, *, field_name: str) -> bool:
     return raw
 
 
-def _optional_string(raw: object, *, field_name: str) -> Optional[str]:
+def _optional_string(raw: object, *, field_name: str) -> str | None:
     if raw is None:
         return None
     if not isinstance(raw, str):
@@ -110,13 +106,13 @@ def _normalize_ssot_mode(raw: object) -> str:
 class DocCheckPlanRequest:
     """Canonical request carrier for one doc-check planning pass."""
 
-    rel_all: Tuple[str, ...] = field(
+    rel_all: tuple[str, ...] = field(
         converter=lambda raw: _normalize_rel_paths(raw, field_name='rel_all')
     )
-    rel_docs: Tuple[str, ...] = field(
+    rel_docs: tuple[str, ...] = field(
         converter=lambda raw: _normalize_rel_paths(raw, field_name='rel_docs')
     )
-    rel_ssot: Tuple[str, ...] = field(
+    rel_ssot: tuple[str, ...] = field(
         converter=lambda raw: _normalize_rel_paths(raw, field_name='rel_ssot')
     )
     doc_jobs: OptionalInt = field(
@@ -159,9 +155,9 @@ class DocCheckPlanRequest:
 
 
 def build_doc_check_steps(
-    request: Optional[DocCheckPlanRequest] = None,
+    request: DocCheckPlanRequest | None = None,
     **request_kwargs: object,
-) -> List[Step]:
+) -> list[Step]:
     """Build the ordered doc-check command plan."""
     resolved_request = _resolve_request(request, request_kwargs)
     steps = build_markdown_steps(resolved_request.rel_all)
@@ -238,7 +234,7 @@ def build_doc_check_steps(
 # ============================================================================
 
 
-def _build_linkcheck_command(output_dir: str) -> List[str]:
+def _build_linkcheck_command(output_dir: str) -> list[str]:
     return build_module_command(
         _DOCS_LINKCHECK,
         '--builder',
@@ -250,8 +246,8 @@ def _build_linkcheck_command(output_dir: str) -> List[str]:
 
 
 def _resolve_request(
-    request: Optional[DocCheckPlanRequest],
-    request_kwargs: Dict[str, object],
+    request: DocCheckPlanRequest | None,
+    request_kwargs: dict[str, object],
 ) -> DocCheckPlanRequest:
     if request is None:
         return DocCheckPlanRequest(**request_kwargs)

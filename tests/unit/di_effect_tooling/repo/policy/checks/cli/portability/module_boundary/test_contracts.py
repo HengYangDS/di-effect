@@ -19,7 +19,7 @@ from tests._policy_check_cli_reporting_support import capture_reports
 
 
 def test_iter_actual_modules_skips_package_init(tmp_path: Path) -> None:
-    compat_src = tmp_path / 'packages' / 'di-effect-compat' / 'src' / 'di_effect_compat'
+    compat_src = tmp_path / 'packages' / 'di-effect-foundation' / 'src' / 'di_effect_foundation'
     (compat_src / 'runtime').mkdir(parents=True, exist_ok=True)
     (compat_src / 'packaging').mkdir(parents=True, exist_ok=True)
     (compat_src / '__init__.py').write_text('', encoding='utf-8')

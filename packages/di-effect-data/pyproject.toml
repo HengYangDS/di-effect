@@ -13,7 +13,7 @@ name = "di-effect-data"
 version = "0.4.0"
 description = "Pipeline DSL, canonical data contracts, runtime IO, and dataframe/lakehouse helpers for di-effect."
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.6,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -25,7 +25,7 @@ dependencies = [
   # Internal Dependencies
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
-  "di-effect-compat>=0.4.0",
+  "di-effect-foundation>=0.4.0",
   "di-effect-stdlib>=0.4.0",
   "di-effect-contracts>=0.4.0",
   "di-effect-adapters>=0.4.0",
@@ -45,12 +45,11 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 api = [
-  "httpx>=0.28.1; python_version >= '3.8'",
+  "httpx>=0.28.1",
 ]
 
 croniter = [
-  "croniter>=1.0; python_version < '3.9'",
-  "croniter>=6.2.2; python_version >= '3.9'",
+  "croniter>=6.2.2",
 ]
 
 kafka = [
@@ -58,61 +57,51 @@ kafka = [
 ]
 
 memmap = [
-  "numpy>=1.19; python_version < '3.8'",
-  "numpy>=1.21; python_version >= '3.8' and python_version < '3.11'",
-  "numpy>=2.4.4; python_version >= '3.11'",
+  "numpy>=2.4.4",
 ]
 
 pandas = [
-  "pandas>=1.1; python_full_version >= '3.6.1' and python_version < '3.8'",
-  "pandas>=1.5; python_version >= '3.8' and python_version < '3.11'",
-  "pandas>=3.0.2; python_version >= '3.11'",
+  "pandas>=3.0.2",
 ]
 
 great_expectations = [
-  "great-expectations>=1.17.1; python_version >= '3.10'",
+  "great-expectations>=1.17.1",
 ]
 
 dbt = [
-  "dbt-core>=1.11.8; python_version >= '3.10'",
+  "dbt-core>=1.11.8",
 ]
 
 polars = [
-  "polars>=0.18.0; python_version >= '3.8' and python_version < '3.10'",
-  "polars>=1.40.1; python_version >= '3.10'",
+  "polars>=1.40.1",
 ]
 
 pyarrow = [
-  "pyarrow>=6.0.0; python_version >= '3.7' and python_version < '3.10'",
-  "pyarrow>=24.0.0; python_version >= '3.10'",
+  "pyarrow>=24.0.0",
 ]
 
 fsspec = [
-  "fsspec>=2023.10.0; python_version >= '3.8' and python_version < '3.10'",
-  "fsspec>=2026.4.0; python_version >= '3.10'",
+  "fsspec>=2026.4.0",
 ]
 
 delta = [
-  "deltalake>=0.16.0; python_version >= '3.8' and python_version < '3.10'",
-  "deltalake>=1.5.1; python_version >= '3.10'",
+  "deltalake>=1.5.1",
 ]
 
 dask = [
-  "dask[distributed]>=2022.1.0; python_version >= '3.7' and python_version < '3.10'",
-  "dask[distributed]==2023.7.1; python_version >= '3.10'",
+  "dask[distributed]==2023.7.1",
 ]
 
 ray = [
-  "ray>=2.0.0; python_version >= '3.7' and python_version < '3.10'",
-  "ray>=2.55.1; python_version >= '3.10'",
+  "ray>=2.55.1",
 ]
 
 sftp = [
-  "paramiko>=4.0.0; python_version >= '3.9'",
+  "paramiko>=4.0.0",
 ]
 
 soda = [
-  "soda-core-pandas-dask>=3.5.6; python_version >= '3.9' and python_version < '3.12'",
+  "soda-core-pandas-dask>=3.5.6",
 ]
 
 # ---------------------------------------------------------------------------

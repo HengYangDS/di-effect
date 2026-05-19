@@ -10,16 +10,13 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # ============================================================================
 
 import csv
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import MutableMapping
+from collections.abc import Sequence
+from typing import Literal
 
-from typing_extensions import Literal
-
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.chars import normalize_optional_char
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -51,18 +48,18 @@ class CSVOptions:
 
     delimiter: str = ','
     quotechar: str = '"'
-    escapechar: Optional[str] = None
+    escapechar: str | None = None
     quoting: str = 'none'
     doublequote: bool = True
     skipinitialspace: bool = False
     lineterminator: str = '\n'
     strict: bool = False
-    fieldnames: Optional[Sequence[str]] = None
-    extrasaction: Optional[_CSVExtrasAction] = 'raise'
-    restval: Optional[object] = ''
+    fieldnames: Sequence[str] | None = None
+    extrasaction: _CSVExtrasAction | None = 'raise'
+    restval: object | None = ''
 
 
-def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOptions:
+def resolve_csv_options(params: Mapping[str, object] | None = None) -> CSVOptions:
     """Normalize generic CSV options from parameter mapping."""
     active = _ensure_params(params)
     quoting = _resolve_csv_quoting(active.get('csv.quoting'))
@@ -100,7 +97,7 @@ def resolve_csv_options(params: Optional[Mapping[str, object]] = None) -> CSVOpt
 
 
 def resolve_csv_reader_options(
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> MutableMapping[str, object]:
     """Resolve stdlib CSV reader options from parameters."""
     options = resolve_csv_options(params)
@@ -112,8 +109,8 @@ def resolve_csv_reader_options(
 
 
 def resolve_csv_writer_options(
-    params: Optional[Mapping[str, object]] = None,
-) -> Tuple[MutableMapping[str, object], Optional[Sequence[str]]]:
+    params: Mapping[str, object] | None = None,
+) -> tuple[MutableMapping[str, object], Sequence[str] | None]:
     """Resolve stdlib CSV writer options and fieldnames."""
     options = resolve_csv_options(params)
     resolved = _resolve_common_stdlib_options(options)
@@ -126,7 +123,7 @@ def resolve_csv_writer_options(
 
 
 def resolve_csv_pandas_options(
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> MutableMapping[str, object]:
     """Resolve pandas CSV options from parameters."""
     options = resolve_csv_options(params)
@@ -144,7 +141,7 @@ def resolve_csv_pandas_options(
 
 
 def resolve_csv_polars_options(
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> MutableMapping[str, object]:
     """Resolve Polars CSV options from parameters."""
     options = resolve_csv_options(params)
@@ -170,7 +167,7 @@ def csv_quoting_value(quoting: str) -> _CSVQuotingValue:
 # ============================================================================
 
 
-def _ensure_params(params: Optional[Mapping[str, object]]) -> MutableMapping[str, object]:
+def _ensure_params(params: Mapping[str, object] | None) -> MutableMapping[str, object]:
     """Ensure params."""
     if params is None:
         return {}
@@ -203,14 +200,14 @@ def _resolve_csv_char(params: Mapping[str, object], key: str, default: str) -> s
     return default
 
 
-def _resolve_csv_optional_char(params: Mapping[str, object], key: str) -> Optional[str]:
+def _resolve_csv_optional_char(params: Mapping[str, object], key: str) -> str | None:
     """Resolve an optional single-character CSV option."""
     if key not in params:
         return None
     return normalize_optional_char(params.get(key), field=key)
 
 
-def _resolve_csv_fieldnames(value: object) -> Optional[Sequence[str]]:
+def _resolve_csv_fieldnames(value: object) -> Sequence[str] | None:
     """Resolve optional CSV field names."""
     if value is None:
         return None

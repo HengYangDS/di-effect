@@ -9,16 +9,12 @@ Boundary: Does not define pipeline semantics.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import require_callable
 from di_effect_data.io.connectors.semantics import CONNECTOR_MEMMAP
 from di_effect_data.io.connectors.semantics import SINK_PATH_KEY
@@ -35,6 +31,7 @@ from di_effect_data.memmap.spec.metadata import MEMMAP_SHAPE_KEY
 from di_effect_data.memmap.spec.metadata import MEMMAP_SHARD_ROWS_KEY
 from di_effect_data.memmap.spec.payload import memmap_dir_spec_from_metadata
 from di_effect_data.memmap.spec.payload import memmap_spec_from_metadata
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 
@@ -43,7 +40,7 @@ from di_effect_stdlib.config.loaders.formats.json.write import write_json_docume
 # ============================================================================
 
 
-def open_memmap(spec: MemmapSpec, *, module: Optional[object] = None) -> DynamicValue:
+def open_memmap(spec: MemmapSpec, *, module: object | None = None) -> DynamicValue:
     """Open a numpy memmap for a spec."""
     np = require_numpy(module)
     return np.memmap(
@@ -56,7 +53,7 @@ def open_memmap(spec: MemmapSpec, *, module: Optional[object] = None) -> Dynamic
     )
 
 
-def open_memmap_dir(spec: MemmapDirSpec, *, module: Optional[object] = None) -> MemmapDir:
+def open_memmap_dir(spec: MemmapDirSpec, *, module: object | None = None) -> MemmapDir:
     """Open a directory-based memmap dataset."""
     np = require_numpy(module)
     base_dir = Path(spec.path)
@@ -96,7 +93,7 @@ def open_memmap_dir(spec: MemmapDirSpec, *, module: Optional[object] = None) -> 
 def read_memmap_source(
     metadata: Mapping[str, object],
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> object:
     """Read a memmap source described by metadata."""
     layout = normalize_layout_value(metadata.get(MEMMAP_LAYOUT_KEY))
@@ -119,7 +116,7 @@ def write_memmap_sink(
     metadata: Mapping[str, object],
     data: object,
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> object:
     """Write data to a memmap sink described by metadata."""
     layout = normalize_layout_value(metadata.get(MEMMAP_LAYOUT_KEY))
@@ -141,7 +138,7 @@ def write_memmap_sink(
         if len(files) != len(chunks):
             message = f'{MEMMAP_FILES_KEY} length must match chunk count'
             raise ValueError(message)
-        for chunk, filename in zip(chunks, files):
+        for chunk, filename in zip(chunks, files, strict=False):
             chunk_shape = _shape_from_chunk(chunk)
             if chunk_shape != dir_spec.shape:
                 message = f'memmap chunk shape must match {MEMMAP_SHAPE_KEY}'
@@ -183,7 +180,7 @@ def write_memmap_sink(
         return data
 
 
-def register_memmap_io(io_manager: object, *, module: Optional[object] = None) -> None:
+def register_memmap_io(io_manager: object, *, module: object | None = None) -> None:
     """Register memmap IO handlers on an IO manager."""
     source_message = 'io_manager must support register_source'
     sink_message = 'io_manager must support register_sink'
@@ -229,7 +226,7 @@ def _load_manifest(path: Path) -> Mapping[str, object]:
     return load_json_mapping(path)
 
 
-def _manifest_files(value: Sequence[object]) -> List[str]:
+def _manifest_files(value: Sequence[object]) -> list[str]:
     """Return normalized file names from a memmap manifest."""
     files = []
     for item in value:
@@ -243,7 +240,7 @@ def _build_manifest(
     spec: MemmapDirSpec,
     files: Sequence[str],
     *,
-    rows_total: Optional[int] = None,
+    rows_total: int | None = None,
 ) -> Mapping[str, object]:
     """Build manifest."""
     if rows_total is None:
@@ -262,7 +259,7 @@ def _build_manifest(
     }
 
 
-def _shape_from_chunk(chunk: object) -> Tuple[int, ...]:
+def _shape_from_chunk(chunk: object) -> tuple[int, ...]:
     """Return shape from chunk."""
     if hasattr(chunk, 'shape'):
         shape = chunk.shape
@@ -280,7 +277,7 @@ def _shape_from_chunk(chunk: object) -> Tuple[int, ...]:
     raise TypeError('memmap chunk must be array-like')
 
 
-def _int_tuple(values: Iterable[object]) -> Tuple[int, ...]:
+def _int_tuple(values: Iterable[object]) -> tuple[int, ...]:
     """Return one tuple of integer dimensions from an array shape payload."""
     return tuple(dim if isinstance(dim, int) else int(str(dim)) for dim in values)
 

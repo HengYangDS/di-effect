@@ -11,18 +11,12 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 
 import ast
 import re
+from collections.abc import Set
 from functools import lru_cache
 from pathlib import Path
-from typing import AbstractSet
-from typing import Dict
-from typing import FrozenSet
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Set
-from typing import Tuple
+from re import Pattern
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
@@ -49,7 +43,7 @@ def get_check_hint() -> str:
     return _load_module_state().check_hint
 
 
-def collect_governance_fact_access_issues(root: Path) -> List[str]:
+def collect_governance_fact_access_issues(root: Path) -> list[str]:
     """Collect control-plane transport references outside sanctioned paths."""
     state = _load_module_state()
     existing_allowed_paths, issues = collect_existing_allowlist_entries(
@@ -58,7 +52,7 @@ def collect_governance_fact_access_issues(root: Path) -> List[str]:
         resolve_entry_path=_entry_path,
         missing_issue=_render_missing_allowlist_issue,
     )
-    allowlist_hits: Set[str] = set()
+    allowlist_hits: set[str] = set()
     for path in _collect_scope_paths(
         root,
         scope_roots=state.scope_roots,
@@ -116,21 +110,21 @@ def collect_governance_fact_access_issues(root: Path) -> List[str]:
 @frozen
 class _GovernanceFactAccessModuleState:
     check_hint: str
-    scope_roots: Tuple[Path, ...]
-    supported_suffixes: Tuple[str, ...]
-    allowed_paths: FrozenSet[str]
-    reader_allowed_paths: FrozenSet[str]
-    writer_allowed_paths: FrozenSet[str]
-    materializer_allowed_paths: FrozenSet[str]
-    manifest_env_names: FrozenSet[str]
-    manifest_env_identifiers: FrozenSet[str]
-    raw_reader_tokens: FrozenSet[str]
-    transport_writer_tokens: FrozenSet[str]
-    raw_materializer_tokens: FrozenSet[str]
-    weak_field_tokens: FrozenSet[str]
+    scope_roots: tuple[Path, ...]
+    supported_suffixes: tuple[str, ...]
+    allowed_paths: frozenset[str]
+    reader_allowed_paths: frozenset[str]
+    writer_allowed_paths: frozenset[str]
+    materializer_allowed_paths: frozenset[str]
+    manifest_env_names: frozenset[str]
+    manifest_env_identifiers: frozenset[str]
+    raw_reader_tokens: frozenset[str]
+    transport_writer_tokens: frozenset[str]
+    raw_materializer_tokens: frozenset[str]
+    weak_field_tokens: frozenset[str]
     fail_on_stale_allowlist: bool
-    scannable_hint_tokens: Tuple[str, ...]
-    retired_transport_patterns: Tuple[Tuple[str, Pattern[str]], ...]
+    scannable_hint_tokens: tuple[str, ...]
+    retired_transport_patterns: tuple[tuple[str, Pattern[str]], ...]
 
 
 @lru_cache(maxsize=1)
@@ -200,11 +194,11 @@ def _entry_path(entry: str) -> str:
 def _collect_reference_issues_for_path(
     rel: str,
     *,
-    references: Tuple['_Reference', ...],
+    references: tuple['_Reference', ...],
     state: _GovernanceFactAccessModuleState,
-    existing_allowed_paths: AbstractSet[str],
-    allowlist_hits: Set[str],
-    issues: List[str],
+    existing_allowed_paths: Set[str],
+    allowlist_hits: set[str],
+    issues: list[str],
 ) -> None:
     access_references = tuple(
         reference for reference in references if not _is_owner_only_reference_kind(reference.kind)
@@ -251,10 +245,10 @@ def _collect_reference_issues_for_path(
 def _append_reference_issues(
     rel: str,
     *,
-    references: Tuple['_Reference', ...],
-    allowed_paths: AbstractSet[str],
-    allowlist_hits: Set[str],
-    issues: List[str],
+    references: tuple['_Reference', ...],
+    allowed_paths: Set[str],
+    allowlist_hits: set[str],
+    issues: list[str],
 ) -> None:
     if not references:
         return
@@ -267,10 +261,10 @@ def _append_reference_issues(
 def _collect_scope_paths(
     root: Path,
     *,
-    scope_roots: Tuple[Path, ...],
-    supported_suffixes: Tuple[str, ...],
-) -> List[Path]:
-    found: Dict[str, Path] = {}
+    scope_roots: tuple[Path, ...],
+    supported_suffixes: tuple[str, ...],
+) -> list[Path]:
+    found: dict[str, Path] = {}
     for rel_root in scope_roots:
         base = root / rel_root
         if not base.exists():
@@ -291,7 +285,7 @@ def _render_stale_allowlist_issue(rel: str) -> str:
     return f'allowlisted path no longer references governance-fact transport or weak-field tokens: {rel}'
 
 
-def _may_contain_scannable_token(text: str, *, tokens: Tuple[str, ...]) -> bool:
+def _may_contain_scannable_token(text: str, *, tokens: tuple[str, ...]) -> bool:
     return any(token in text for token in tokens)
 
 
@@ -311,7 +305,7 @@ def _collect_references(
     rel: str,
     *,
     state: _GovernanceFactAccessModuleState,
-) -> Tuple[Tuple[_Reference, ...], Optional[str]]:
+) -> tuple[tuple[_Reference, ...], str | None]:
     try:
         tree = ast.parse(text)
     except SyntaxError as exc:
@@ -327,8 +321,8 @@ def _collect_references(
 
 class _ReferenceVisitor(ast.NodeVisitor):
     def __init__(self, *, state: _GovernanceFactAccessModuleState) -> None:
-        self.references: List[_Reference] = []
-        self._seen: Set[Tuple[int, str, str]] = set()
+        self.references: list[_Reference] = []
+        self._seen: set[tuple[int, str, str]] = set()
         self._state = state
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
@@ -394,10 +388,10 @@ class _ReferenceVisitor(ast.NodeVisitor):
 def _collect_retired_transport_references(
     text: str,
     *,
-    patterns: Tuple[Tuple[str, Pattern[str]], ...],
-) -> Tuple[_Reference, ...]:
-    references: List[_Reference] = []
-    seen: Set[Tuple[int, str, str]] = set()
+    patterns: tuple[tuple[str, Pattern[str]], ...],
+) -> tuple[_Reference, ...]:
+    references: list[_Reference] = []
+    seen: set[tuple[int, str, str]] = set()
     if not patterns:
         return ()
     for line_number, line in enumerate(text.splitlines(), start=1):

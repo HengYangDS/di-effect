@@ -10,18 +10,13 @@ Boundary: Config parsing and in-memory payload mutation only.
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from copy import deepcopy
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_path
 from di_effect_tooling.mcp.runtime.configuration.schema.normalization import normalize_aliases
@@ -80,8 +75,8 @@ class McpTargetRules:
 
     schema_version: int
     default_target: str
-    aliases: Dict[str, str]
-    targets: Dict[str, Dict[str, object]]
+    aliases: dict[str, str]
+    targets: dict[str, dict[str, object]]
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpTargetRules':
@@ -120,7 +115,7 @@ class McpTargetRules:
             targets=targets,
         )
 
-    def has_target(self, target: Optional[str]) -> bool:
+    def has_target(self, target: str | None) -> bool:
         """Return whether a target or alias exists in tracked rules."""
         if target is None:
             return False
@@ -130,7 +125,7 @@ class McpTargetRules:
         canonical = self.aliases.get(normalized, normalized)
         return canonical in self.targets
 
-    def canonical_target(self, target: Optional[str]) -> str:
+    def canonical_target(self, target: str | None) -> str:
         """Resolve a target alias or fallback to the tracked default target."""
         normalized = (target or self.default_target).strip().lower()
         if not normalized:
@@ -146,7 +141,7 @@ class McpTargetRules:
             )
         return canonical
 
-    def available_targets(self) -> Tuple[str, ...]:
+    def available_targets(self) -> tuple[str, ...]:
         """Return canonical targets plus accepted aliases."""
         canonical = tuple(sorted(self.targets.keys()))
         aliases = tuple(sorted(self.aliases.keys()))
@@ -154,10 +149,10 @@ class McpTargetRules:
 
     def apply(
         self,
-        payload: Optional[Dict[str, object]],
+        payload: dict[str, object] | None,
         *,
-        target: Optional[str] = None,
-    ) -> Optional[Dict[str, object]]:
+        target: str | None = None,
+    ) -> dict[str, object] | None:
         """Apply one canonical target rule-set to an MCP payload."""
         if payload is None:
             return None
@@ -167,26 +162,26 @@ class McpTargetRules:
         servers = adapted.get('mcpServers')
         if not isinstance(servers, dict):
             return adapted
-        server_map = cast(Dict[str, object], servers)
-        replace_rules = cast(Tuple[Dict[str, object], ...], rules['replace_servers'])
+        server_map = cast(dict[str, object], servers)
+        replace_rules = cast(tuple[dict[str, object], ...], rules['replace_servers'])
         for rule in replace_rules:
             server_name = cast(str, rule['name'])
             if not _replacement_matches(server_map.get(server_name), rule):
                 continue
             server_map[server_name] = _build_replacement_payload(server_map, rule)
-        remove_servers = cast(Tuple[str, ...], rules['remove_servers'])
+        remove_servers = cast(tuple[str, ...], rules['remove_servers'])
         for server_name in remove_servers:
             server_map.pop(server_name, None)
-        remove_server_keys = cast(Tuple[str, ...], rules['remove_server_keys'])
+        remove_server_keys = cast(tuple[str, ...], rules['remove_server_keys'])
         if remove_server_keys:
             _remove_server_payload_keys(server_map, remove_server_keys)
         return adapted
 
 
 def resolve_targets_config_path(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     env_key: str = DEFAULT_TARGETS_CONFIG_ENV,
     default_rel: Path = DEFAULT_TARGETS_CONFIG_REL,
 ) -> Path:
@@ -207,9 +202,9 @@ def resolve_targets_config_path(
 
 
 def load_mcp_target_rules(
-    path: Optional[Union[str, Path]] = None,
+    path: str | Path | None = None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> McpTargetRules:
     """Load and validate tracked MCP target rules."""
     config_path = resolve_targets_config_path(path, root=root)
@@ -218,12 +213,12 @@ def load_mcp_target_rules(
 
 
 def apply_mcp_target_payload(
-    payload: Optional[Dict[str, object]],
+    payload: dict[str, object] | None,
     *,
-    target: Optional[str] = None,
-    rules: Optional[McpTargetRules] = None,
-    root: Optional[Path] = None,
-) -> Optional[Dict[str, object]]:
+    target: str | None = None,
+    rules: McpTargetRules | None = None,
+    root: Path | None = None,
+) -> dict[str, object] | None:
     """Return a payload adapted for one tracked MCP target."""
     model = rules or load_mcp_target_rules(root=root)
     return model.apply(payload, target=target)
@@ -234,9 +229,9 @@ def apply_mcp_target_payload(
 # ============================================================================
 
 
-def _normalize_targets(value: object) -> Dict[str, Dict[str, object]]:
+def _normalize_targets(value: object) -> dict[str, dict[str, object]]:
     payload = require_mapping(value, key='targets')
-    targets: Dict[str, Dict[str, object]] = {}
+    targets: dict[str, dict[str, object]] = {}
     for raw_name, raw_target in payload.items():
         target_name = require_non_empty_str(raw_name, key='targets').lower()
         target_mapping = require_mapping(raw_target, key='targets')
@@ -272,7 +267,7 @@ def _normalize_replace_rules(
     value: object,
     *,
     target: str,
-) -> Tuple[Dict[str, object], ...]:
+) -> tuple[dict[str, object], ...]:
     if value is None:
         return ()
     if not isinstance(value, list):
@@ -281,7 +276,7 @@ def _normalize_replace_rules(
             key='targets.replace_servers',
             target=target,
         )
-    rules: List[Dict[str, object]] = []
+    rules: list[dict[str, object]] = []
     for raw_rule in value:
         rule = require_mapping(raw_rule, key='targets.replace_servers')
         for key in rule:
@@ -337,11 +332,11 @@ def _normalize_meta_mapping(
     *,
     target: str,
     name: str,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     if value is None:
         return {}
     payload = require_mapping(value, key='set_meta')
-    meta: Dict[str, str] = {}
+    meta: dict[str, str] = {}
     for raw_key, raw_value in payload.items():
         key = require_non_empty_str(raw_key, key='set_meta')
         meta[key] = require_non_empty_str(raw_value, key='set_meta')
@@ -359,7 +354,7 @@ def _replacement_matches(server: object, rule: Mapping[str, object]) -> bool:
     if not isinstance(server, dict):
         return False
     server_payload = cast(Mapping[str, object], server)
-    match_tokens = cast(Tuple[str, ...], rule['if_args_contain'])
+    match_tokens = cast(tuple[str, ...], rule['if_args_contain'])
     if not match_tokens:
         return True
     args = server_payload.get('args')
@@ -374,9 +369,9 @@ def _replacement_matches(server: object, rule: Mapping[str, object]) -> bool:
 def _build_replacement_payload(
     servers: Mapping[str, object],
     rule: Mapping[str, object],
-) -> Dict[str, object]:
-    source_server_name = cast(Optional[str], rule['replace_with_server'])
-    replacement: Dict[str, object]
+) -> dict[str, object]:
+    source_server_name = cast(str | None, rule['replace_with_server'])
+    replacement: dict[str, object]
     if source_server_name is not None:
         source_server = servers.get(source_server_name)
         if isinstance(source_server, dict):
@@ -385,9 +380,9 @@ def _build_replacement_payload(
             replacement = _build_fallback_payload(rule)
     else:
         replacement = _build_fallback_payload(rule)
-    for key in cast(Tuple[str, ...], rule['remove_keys']):
+    for key in cast(tuple[str, ...], rule['remove_keys']):
         replacement.pop(key, None)
-    set_meta = cast(Dict[str, str], rule['set_meta'])
+    set_meta = cast(dict[str, str], rule['set_meta'])
     if set_meta:
         meta = replacement.get('_meta')
         meta_payload = dict(meta) if isinstance(meta, dict) else {}
@@ -398,18 +393,18 @@ def _build_replacement_payload(
 
 def _remove_server_payload_keys(
     servers: Mapping[str, object],
-    keys: Tuple[str, ...],
+    keys: tuple[str, ...],
 ) -> None:
     for raw_server in servers.values():
         if not isinstance(raw_server, dict):
             continue
-        server = cast(Dict[str, object], raw_server)
+        server = cast(dict[str, object], raw_server)
         for key in keys:
             server.pop(key, None)
 
 
-def _build_fallback_payload(rule: Mapping[str, object]) -> Dict[str, object]:
-    command = cast(Optional[str], rule['fallback_command'])
+def _build_fallback_payload(rule: Mapping[str, object]) -> dict[str, object]:
+    command = cast(str | None, rule['fallback_command'])
     if command is None:
         raise ConfigError(
             'Target replacement could not resolve fallback payload',
@@ -417,8 +412,8 @@ def _build_fallback_payload(rule: Mapping[str, object]) -> Dict[str, object]:
             target=cast(str, rule['target']),
             name=cast(str, rule['name']),
         )
-    payload: Dict[str, object] = {'command': command}
-    fallback_args = cast(Tuple[str, ...], rule['fallback_args'])
+    payload: dict[str, object] = {'command': command}
+    fallback_args = cast(tuple[str, ...], rule['fallback_args'])
     if fallback_args:
         payload['args'] = list(fallback_args)
     return payload

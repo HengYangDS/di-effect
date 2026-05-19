@@ -4,10 +4,9 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_orchestration.workers.temporal.scheduling.payloads.identity import ScheduleIdentity
 from di_effect_orchestration.workers.temporal.scheduling.payloads.identity import ScheduleRoute
 from di_effect_orchestration.workers.temporal.scheduling.payloads.timing import ScheduleCadence
@@ -30,4 +29,4 @@ class SchedulePayloadPlan:
     job_metadata: Mapping[str, object]
     trigger_policy: Mapping[str, object]
     temporal_contract: Mapping[str, object]
-    invocation_context: Optional[Mapping[str, object]]
+    invocation_context: Mapping[str, object] | None

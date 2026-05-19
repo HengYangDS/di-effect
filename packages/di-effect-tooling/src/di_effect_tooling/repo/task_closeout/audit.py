@@ -9,15 +9,11 @@ Boundary: reads git/worktree/execution state only; no git mutation or execution-
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.graph import git_ref_is_landed
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.git.commands.refs import git_ref_exists
@@ -58,23 +54,23 @@ class TaskCloseoutAuditEntry:
     """Structured task-closeout classification row for one task branch."""
 
     branch_name: str
-    branch_head: Optional[str]
+    branch_head: str | None
     has_active_worktree: bool
-    worktree_path: Optional[Path]
-    worktree_dirty: Optional[bool]
+    worktree_path: Path | None
+    worktree_dirty: bool | None
     landed_in_primary: bool
     classification: str
     branch_to_primary_unique_count: int
     primary_to_branch_unique_count: int
-    reason_codes: Tuple[str, ...]
-    recommended_command: Optional[str]
+    reason_codes: tuple[str, ...]
+    recommended_command: str | None
     task_id: str = ''
     execution_id: str = ''
     execution_task_branch: str = ''
     execution_disposition: str = ''
     replay_status: str = ''
-    replay_conflict_paths: Tuple[str, ...] = ()
-    replay_failure_detail: Optional[str] = None
+    replay_conflict_paths: tuple[str, ...] = ()
+    replay_failure_detail: str | None = None
     worktree_locked: bool = False
     worktree_lock_reason: str = ''
 
@@ -84,14 +80,14 @@ class TaskCloseoutAuditResult:
     """Structured audit result for the current local task-closeout backlog."""
 
     primary_status: PrimaryWorktreeStatus
-    entries: Tuple[TaskCloseoutAuditEntry, ...]
+    entries: tuple[TaskCloseoutAuditEntry, ...]
 
 
 def audit_task_closeout(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    expected_primary_branch: str | None = None,
 ) -> TaskCloseoutAuditResult:
     """Audit local task-closeout backlog."""
     status = evaluate_primary_worktree_branch(
@@ -136,12 +132,12 @@ def build_audit_entry(
     *,
     branch_name: str,
     primary_branch: str,
-    worktree_path: Optional[Path],
+    worktree_path: Path | None,
     worktree_locked: bool = False,
     worktree_lock_reason: str = '',
     worktree_prunable: bool = False,
-    current_root: Optional[Path] = None,
-    executions: Optional[Dict[str, Dict[str, Any]]] = None,
+    current_root: Path | None = None,
+    executions: dict[str, dict[str, Any]] | None = None,
 ) -> TaskCloseoutAuditEntry:
     """Build one task-closeout audit row."""
     branch_exists = git_ref_exists(root, f'refs/heads/{branch_name}')
@@ -263,7 +259,7 @@ def _manual_closeout_review_reason_codes(
     branch_to_primary_unique_count: int,
     primary_to_branch_unique_count: int,
     active_change_count: int,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     reason_codes = []
     if active_change_count > _MAX_AUTO_CLOSEOUT_ACTIVE_CHANGES:
         reason_codes.extend(('multiple_active_changes', 'manual_scope_review_required'))
@@ -277,23 +273,23 @@ def _manual_closeout_review_reason_codes(
     return tuple(dict.fromkeys(reason_codes))
 
 
-def _worktree_path(worktree: Optional[WorktreeInfo]) -> Optional[Path]:
+def _worktree_path(worktree: WorktreeInfo | None) -> Path | None:
     if worktree is None:
         return None
     return worktree.path.resolve()
 
 
-def _worktree_locked(worktree: Optional[WorktreeInfo]) -> bool:
+def _worktree_locked(worktree: WorktreeInfo | None) -> bool:
     return bool(worktree is not None and worktree.is_locked)
 
 
-def _worktree_lock_reason(worktree: Optional[WorktreeInfo]) -> str:
+def _worktree_lock_reason(worktree: WorktreeInfo | None) -> str:
     if worktree is None:
         return ''
     return str(worktree.lock_reason or '').strip()
 
 
-def _resolve_worktree_state(worktree_path: Optional[Path]) -> Tuple[bool, Optional[bool]]:
+def _resolve_worktree_state(worktree_path: Path | None) -> tuple[bool, bool | None]:
     if worktree_path is None:
         return False, None
     if not worktree_path.exists():
@@ -339,8 +335,8 @@ def _merge_base(root: Path, *, branch_name: str, primary_branch: str) -> str:
     return command_stdout(result).strip() or primary_branch
 
 
-def _active_openspec_change_names(paths: Sequence[str]) -> Set[str]:
-    names: Set[str] = set()
+def _active_openspec_change_names(paths: Sequence[str]) -> set[str]:
+    names: set[str] = set()
     for raw in paths:
         path = str(raw or '').strip().replace('\\', '/')
         parts = path.split('/')
@@ -361,7 +357,7 @@ def _branch_divergence_counts(
     branch_exists: bool,
     branch_name: str,
     primary_branch: str,
-) -> Tuple[int, int]:
+) -> tuple[int, int]:
     if not branch_exists:
         return 0, 0
     return (
@@ -370,7 +366,7 @@ def _branch_divergence_counts(
     )
 
 
-def _list_local_task_refs(root: Path) -> Tuple[str, ...]:
+def _list_local_task_refs(root: Path) -> tuple[str, ...]:
     result = run_command(
         ['git', 'for-each-ref', '--format=%(refname:short)', 'refs/heads/task'],
         cwd=root,
@@ -414,9 +410,9 @@ def _resolve_replay_probe(
     branch_name: str,
     primary_branch: str,
     landed_in_primary: bool,
-    worktree_dirty: Optional[bool],
-    current_root: Optional[Path] = None,
-) -> Tuple[str, Tuple[str, ...], Optional[str]]:
+    worktree_dirty: bool | None,
+    current_root: Path | None = None,
+) -> tuple[str, tuple[str, ...], str | None]:
     if not branch_exists or worktree_dirty is True or landed_in_primary:
         return '', (), None
     try:
@@ -435,7 +431,7 @@ def _resolve_replay_probe(
     )
 
 
-def _dedupe_reason_codes(*groups: Tuple[str, ...]) -> Tuple[str, ...]:
+def _dedupe_reason_codes(*groups: tuple[str, ...]) -> tuple[str, ...]:
     items = []
     for group in groups:
         for raw in group:

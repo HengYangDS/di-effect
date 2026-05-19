@@ -10,20 +10,13 @@ Boundary: batch-level cache lifecycle only; target collection and command execut
 # ============================================================================
 
 import hashlib
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import FrozenSet
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
-from typing import Union
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -39,7 +32,7 @@ class ScopedBatchCacheSpec:
     cache_path_env: str
     default_path: Path
     version: int
-    suffixes: FrozenSet[str] = frozenset()
+    suffixes: frozenset[str] = frozenset()
 
 
 def compute_target_cache_key(targets: Sequence[str]) -> str:
@@ -70,7 +63,7 @@ def all_batches_cached(
     cache_entries: Mapping[str, object],
     *,
     batch_builder: Callable[[Sequence[str]], Sequence[Sequence[str]]],
-    fingerprint_for_targets: Callable[[Sequence[str]], Optional[str]],
+    fingerprint_for_targets: Callable[[Sequence[str]], str | None],
 ) -> bool:
     """Return whether every resolved batch or the whole target set is cached."""
     batches = [list(batch) for batch in batch_builder(list(targets))]
@@ -91,10 +84,10 @@ def all_batches_cached(
 
 
 def can_cache_file_targets(
-    root_or_targets: Union[Path, Sequence[str]],
-    targets: Optional[Sequence[str]] = None,
+    root_or_targets: Path | Sequence[str],
+    targets: Sequence[str] | None = None,
     *,
-    suffixes: Optional[Set[str]] = None,
+    suffixes: set[str] | None = None,
 ) -> bool:
     """Return whether target strings are concrete cacheable file paths."""
     if targets is None:
@@ -124,11 +117,11 @@ def resolve_missing_batches(
     batches: Sequence[Sequence[str]],
     cache_entries: Mapping[str, object],
     *,
-    fingerprint_for_targets: Callable[[Sequence[str]], Optional[str]],
-) -> Tuple[List[List[str]], Dict[str, str]]:
+    fingerprint_for_targets: Callable[[Sequence[str]], str | None],
+) -> tuple[list[list[str]], dict[str, str]]:
     """Return uncached batches and fingerprints computed for all batches."""
-    missing: List[List[str]] = []
-    fingerprints: Dict[str, str] = {}
+    missing: list[list[str]] = []
+    fingerprints: dict[str, str] = {}
     for batch in batches:
         items = [str(item) for item in batch]
         key = compute_target_cache_key(items)
@@ -146,9 +139,9 @@ def run_cached_batches(
     targets: Sequence[str],
     cache_entries: Mapping[str, object],
     batch_builder: Callable[[Sequence[str]], Sequence[Sequence[str]]],
-    fingerprint_for_targets: Callable[[Sequence[str]], Optional[str]],
-    run_batches: Callable[[List[List[str]]], int],
-    save_batches: Callable[[List[List[str]], Dict[str, str]], None],
+    fingerprint_for_targets: Callable[[Sequence[str]], str | None],
+    run_batches: Callable[[list[list[str]]], int],
+    save_batches: Callable[[list[list[str]], dict[str, str]], None],
     emit_cache_hit: Callable[[], None],
 ) -> int:
     """Run only uncached target batches and persist fingerprints after success."""
@@ -174,8 +167,8 @@ def run_cached_batches(
 
 def update_batch_cache_entries(
     *,
-    path: Optional[Path],
-    entries: Dict[str, object],
+    path: Path | None,
+    entries: dict[str, object],
     version: int,
     batches: Sequence[Sequence[str]],
     fingerprints: Mapping[str, str],
@@ -197,13 +190,13 @@ def run_scoped_batch_cache_if_possible(
     targets: Sequence[str],
     spec: ScopedBatchCacheSpec,
     batch_builder: Callable[[Sequence[str]], Sequence[Sequence[str]]],
-    fingerprint_for_targets: Callable[[Sequence[str]], Optional[str]],
-    run_batches: Callable[[List[List[str]]], int],
+    fingerprint_for_targets: Callable[[Sequence[str]], str | None],
+    run_batches: Callable[[list[list[str]]], int],
     emit_cache_hit: Callable[[], None],
-    cache_enabled_value: Optional[bool] = None,
-    cache_path_value: Optional[str] = None,
-    can_cache_context: Optional[Callable[[], bool]] = None,
-) -> Optional[int]:
+    cache_enabled_value: bool | None = None,
+    cache_path_value: str | None = None,
+    can_cache_context: Callable[[], bool] | None = None,
+) -> int | None:
     """Run one scoped batch cache lifecycle when enabled and target-safe."""
     if not workflow_cache.resolve_cache_enabled(
         value=cache_enabled_value,
@@ -249,8 +242,8 @@ def _fingerprint_paths(
     *,
     targets: Sequence[str],
     static_paths: Sequence[Path],
-) -> List[Path]:
-    paths: List[Path] = []
+) -> list[Path]:
+    paths: list[Path] = []
     for path in static_paths:
         paths.append(Path(path))
     for target in targets:
@@ -258,7 +251,7 @@ def _fingerprint_paths(
     return paths
 
 
-def _normalize_suffixes(suffixes: Optional[Set[str]]) -> Set[str]:
+def _normalize_suffixes(suffixes: set[str] | None) -> set[str]:
     if not suffixes:
         return set()
     normalized = set()
@@ -277,7 +270,7 @@ def _whole_target_cache_hit(
     targets: Sequence[str],
     cache_entries: Mapping[str, object],
     *,
-    fingerprint_for_targets: Callable[[Sequence[str]], Optional[str]],
+    fingerprint_for_targets: Callable[[Sequence[str]], str | None],
 ) -> bool:
     whole_key = compute_target_cache_key(list(targets))
     whole_entry = cache_entries.get(whole_key)
@@ -288,7 +281,7 @@ def _whole_target_cache_hit(
     )
 
 
-def _cache_entry_matches(entry: Mapping[str, object], fingerprint: Optional[str]) -> bool:
+def _cache_entry_matches(entry: Mapping[str, object], fingerprint: str | None) -> bool:
     return bool(fingerprint) and str(entry.get('fingerprint') or '') == fingerprint
 
 

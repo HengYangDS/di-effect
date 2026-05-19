@@ -11,18 +11,13 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 import ast
+from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import FrozenSet
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.runtime.time import utc_today
@@ -51,10 +46,10 @@ def get_check_hint() -> str:
     return _load_module_state().check_hint
 
 
-def collect_tooling_core_authority_issues(root: Path) -> List[str]:
+def collect_tooling_core_authority_issues(root: Path) -> list[str]:
     """Collect tooling core-authority drift issues for one repository root."""
     state = _load_module_state()
-    issues: List[str] = []
+    issues: list[str] = []
     discovered_lane_paths = _discover_candidate_lane_paths(
         root,
         authority_roots=state.authority_roots,
@@ -85,13 +80,13 @@ def collect_tooling_core_authority_issues(root: Path) -> List[str]:
 @frozen
 class _ToolingCoreAuthorityModuleState:
     check_hint: str
-    supported_suffixes: Tuple[str, ...]
+    supported_suffixes: tuple[str, ...]
     minimum_python_files: int
     migration_inventory_review_window_days: int
-    authority_roots: Tuple[ToolingCoreAuthorityLaneRoot, ...]
-    declared_lanes: Tuple[ToolingCoreAuthorityLane, ...]
+    authority_roots: tuple[ToolingCoreAuthorityLaneRoot, ...]
+    declared_lanes: tuple[ToolingCoreAuthorityLane, ...]
     declared_lanes_by_path: Mapping[str, ToolingCoreAuthorityLane]
-    core_family_prefixes: Mapping[str, Tuple[str, ...]]
+    core_family_prefixes: Mapping[str, tuple[str, ...]]
 
 
 @lru_cache(maxsize=1)
@@ -114,11 +109,11 @@ def _load_module_state() -> _ToolingCoreAuthorityModuleState:
 def _discover_candidate_lane_paths(
     root: Path,
     *,
-    authority_roots: Tuple[ToolingCoreAuthorityLaneRoot, ...],
+    authority_roots: tuple[ToolingCoreAuthorityLaneRoot, ...],
     minimum_python_files: int,
-    supported_suffixes: Tuple[str, ...],
-) -> FrozenSet[str]:
-    discovered: Set[str] = set()
+    supported_suffixes: tuple[str, ...],
+) -> frozenset[str]:
+    discovered: set[str] = set()
     for authority_root in authority_roots:
         base = root / authority_root.path
         if authority_root.discovery == _DISCOVERY_ROOT_ONLY:
@@ -146,9 +141,9 @@ def _collect_declared_lane_issues(
     root: Path,
     *,
     state: _ToolingCoreAuthorityModuleState,
-    discovered_lane_paths: FrozenSet[str],
-) -> List[str]:
-    issues: List[str] = []
+    discovered_lane_paths: frozenset[str],
+) -> list[str]:
+    issues: list[str] = []
     today = utc_today()
     for lane_path in sorted(state.declared_lanes_by_path):
         lane = state.declared_lanes_by_path[lane_path]
@@ -186,7 +181,7 @@ def _collect_migration_inventory_review_issues(
     *,
     today: date,
     review_window_days: int,
-) -> List[str]:
+) -> list[str]:
     review_by = lane.review_by
     if review_by is None:
         return [f'migration-inventory tooling lane is missing review_by: {lane.path.as_posix()}']
@@ -204,9 +199,9 @@ def _collect_migration_inventory_review_issues(
     return []
 
 
-def _collect_converged_lane_issues(root: Path) -> List[str]:
+def _collect_converged_lane_issues(root: Path) -> list[str]:
     state = _load_module_state()
-    issues: List[str] = []
+    issues: list[str] = []
     for lane_path in sorted(state.declared_lanes_by_path):
         lane = state.declared_lanes_by_path[lane_path]
         if lane.status != _STATUS_CONVERGED:
@@ -233,14 +228,14 @@ def _collect_observed_core_families(
     root: Path,
     lane_path: Path,
     *,
-    supported_suffixes: Tuple[str, ...],
-    core_family_prefixes: Mapping[str, Tuple[str, ...]],
-) -> Tuple[FrozenSet[str], Tuple[str, ...]]:
+    supported_suffixes: tuple[str, ...],
+    core_family_prefixes: Mapping[str, tuple[str, ...]],
+) -> tuple[frozenset[str], tuple[str, ...]]:
     base = root / lane_path
     if not base.is_dir():
         return frozenset(), ()
-    issues: List[str] = []
-    observed: Set[str] = set()
+    issues: list[str] = []
+    observed: set[str] = set()
     for path in iter_repo_paths_by_suffix(base, suffixes=supported_suffixes):
         rel_path = path.relative_to(root).as_posix()
         modules, parse_issue = _collect_import_modules(path, rel_path)
@@ -260,7 +255,7 @@ def _collect_observed_core_families(
 def _collect_import_modules(
     path: Path,
     rel_path: str,
-) -> Tuple[Tuple[str, ...], Optional[str]]:
+) -> tuple[tuple[str, ...], str | None]:
     text = read_text(path, encoding='utf-8')
     try:
         tree = ast.parse(text, filename=rel_path)
@@ -273,7 +268,7 @@ def _collect_import_modules(
                 str(exc.msg or 'syntax error'),
             ),
         )
-    modules: Set[str] = set()
+    modules: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules.update(alias.name for alias in node.names if alias.name)
@@ -286,8 +281,8 @@ def _collect_import_modules(
 def _module_core_families(
     module_name: str,
     *,
-    core_family_prefixes: Mapping[str, Tuple[str, ...]],
-) -> Tuple[str, ...]:
+    core_family_prefixes: Mapping[str, tuple[str, ...]],
+) -> tuple[str, ...]:
     matches = []
     for family_name, prefixes in core_family_prefixes.items():
         if any(_module_matches_prefix(module_name, prefix) for prefix in prefixes):
@@ -301,11 +296,11 @@ def _module_matches_prefix(module_name: str, prefix: str) -> bool:
     return bool(token and boundary) and (token == boundary or token.startswith(boundary + '.'))
 
 
-def _python_file_count(path: Path, *, supported_suffixes: Tuple[str, ...]) -> int:
+def _python_file_count(path: Path, *, supported_suffixes: tuple[str, ...]) -> int:
     if not path.is_dir():
         return 0
     return sum(1 for _ in iter_repo_paths_by_suffix(path, suffixes=supported_suffixes))
 
 
-def _render_family_names(names: Tuple[str, ...]) -> str:
+def _render_family_names(names: tuple[str, ...]) -> str:
     return ', '.join(names) if names else 'none'

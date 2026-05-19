@@ -10,10 +10,9 @@ Boundary: Settings resolution only; client creation and data access live in sibl
 # ============================================================================
 
 import os
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -37,9 +36,9 @@ class RedisSettings:
 
 def resolve_redis_settings(
     *,
-    host: Optional[str] = None,
-    port: Optional[int] = None,
-    db: Optional[int] = None,
+    host: str | None = None,
+    port: int | None = None,
+    db: int | None = None,
     env_prefix: str = 'DI_EFFECT_REDIS_',
 ) -> RedisSettings:
     """Resolve Redis settings from overrides and environment variables."""
@@ -65,7 +64,7 @@ def resolve_redis_settings(
 # ============================================================================
 
 
-def _env_int(key: str) -> Optional[int]:
+def _env_int(key: str) -> int | None:
     raw = os.getenv(key)
     if raw is None or raw == '':
         return None

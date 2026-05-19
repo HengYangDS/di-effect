@@ -11,11 +11,9 @@ Boundary: Parse and normalize policy only; AST enforcement stays in calling chec
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_guidance_hint
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_rel_path_tuple
@@ -38,23 +36,23 @@ TEXT_BOUNDARY_USAGE_POLICY_PATH = TEXT_BOUNDARY_USAGE_POLICY_DEFAULT_PATH.as_pos
 class TextBoundaryUsagePolicy:
     """One loaded text-boundary usage policy."""
 
-    python_scan_roots: Tuple[Path, ...] = ()
-    example_python_scan_roots: Tuple[Path, ...] = ()
-    githook_python_scan_roots: Tuple[Path, ...] = ()
-    repo_python_scan_roots: Tuple[Path, ...] = ()
-    test_python_scan_roots: Tuple[Path, ...] = ()
-    json_file_write_scan_roots: Tuple[Path, ...] = ()
-    direct_toml_parser_allowed_paths: Tuple[Path, ...] = ()
-    direct_line_read_allowed_paths: Tuple[Path, ...] = ()
-    direct_text_io_allowed_paths: Tuple[Path, ...] = ()
-    direct_text_handle_allowed_paths: Tuple[Path, ...] = ()
-    test_boundary_attribute_chains: Tuple[str, ...] = ()
-    direct_toml_write_allow_markers: Tuple[str, ...] = ()
-    canonical_private_writer_helpers: Tuple[str, ...] = ()
-    retired_modules: Tuple[str, ...] = ()
+    python_scan_roots: tuple[Path, ...] = ()
+    example_python_scan_roots: tuple[Path, ...] = ()
+    githook_python_scan_roots: tuple[Path, ...] = ()
+    repo_python_scan_roots: tuple[Path, ...] = ()
+    test_python_scan_roots: tuple[Path, ...] = ()
+    json_file_write_scan_roots: tuple[Path, ...] = ()
+    direct_toml_parser_allowed_paths: tuple[Path, ...] = ()
+    direct_line_read_allowed_paths: tuple[Path, ...] = ()
+    direct_text_io_allowed_paths: tuple[Path, ...] = ()
+    direct_text_handle_allowed_paths: tuple[Path, ...] = ()
+    test_boundary_attribute_chains: tuple[str, ...] = ()
+    direct_toml_write_allow_markers: tuple[str, ...] = ()
+    canonical_private_writer_helpers: tuple[str, ...] = ()
+    retired_modules: tuple[str, ...] = ()
     guidance_hint: str = ''
-    text_handle_open_text_keywords: Tuple[str, ...] = ()
-    text_handle_open_ignored_bases: Tuple[str, ...] = ()
+    text_handle_open_text_keywords: tuple[str, ...] = ()
+    text_handle_open_ignored_bases: tuple[str, ...] = ()
 
 
 @lru_cache(maxsize=1)
@@ -73,14 +71,14 @@ def load_text_boundary_usage_policy() -> TextBoundaryUsagePolicy:
 
 
 def _apply_payload(payload: dict) -> TextBoundaryUsagePolicy:
-    scan = cast(Dict[str, object], payload['scan'])
-    allow = cast(Dict[str, object], payload['allow'])
-    test_boundary = cast(Dict[str, object], payload['test_boundary'])
-    toml_write = cast(Dict[str, object], payload['toml_write'])
-    writers = cast(Dict[str, object], payload['writers'])
-    retired = cast(Dict[str, object], payload.get('retired', {}))
-    guidance = cast(Dict[str, object], payload['guidance'])
-    text_handle_open = cast(Dict[str, object], payload['text_handle_open'])
+    scan = cast(dict[str, object], payload['scan'])
+    allow = cast(dict[str, object], payload['allow'])
+    test_boundary = cast(dict[str, object], payload['test_boundary'])
+    toml_write = cast(dict[str, object], payload['toml_write'])
+    writers = cast(dict[str, object], payload['writers'])
+    retired = cast(dict[str, object], payload.get('retired', {}))
+    guidance = cast(dict[str, object], payload['guidance'])
+    text_handle_open = cast(dict[str, object], payload['text_handle_open'])
 
     python_scan_roots = require_rel_path_tuple(scan['python_roots'], label='scan.python_roots')
     example_python_scan_roots = require_rel_path_tuple(

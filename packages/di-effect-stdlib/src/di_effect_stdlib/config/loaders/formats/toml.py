@@ -9,18 +9,15 @@ Boundary: TOML mapping semantics only.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Union
 
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional.core import OptionalDependency
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
 from di_effect_stdlib.io.text import read_text as read_text_path
 from di_effect_stdlib.registry import DEPENDENCY_TOMLI_W
@@ -33,7 +30,7 @@ from di_effect_stdlib.registry import DEPENDENCY_TOMLI_W
 def dump_toml_mapping(
     payload: Mapping[str, object],
     *,
-    tomli_w_dependency: Optional[OptionalDependency] = None,
+    tomli_w_dependency: OptionalDependency | None = None,
 ) -> str:
     """Serialize one top-level TOML mapping with canonical defaults."""
     active_tomli_w = _TOMLI_W if tomli_w_dependency is None else tomli_w_dependency
@@ -42,14 +39,14 @@ def dump_toml_mapping(
 
 
 def write_toml_mapping(
-    path: Union[str, Path],
+    path: str | Path,
     payload: Mapping[str, object],
     *,
     encoding: str = DEFAULT_ENCODING,
     newline: str = '\n',
     mode: str = 'w',
     ensure_parent: bool = False,
-    dump_toml_mapping_fn: Optional[Callable[..., str]] = None,
+    dump_toml_mapping_fn: Callable[..., str] | None = None,
 ) -> None:
     """Write one top-level TOML mapping with canonical file defaults."""
     render_mapping = dump_toml_mapping if dump_toml_mapping_fn is None else dump_toml_mapping_fn
@@ -67,7 +64,7 @@ def write_toml_mapping(
 
 
 def write_toml_text(
-    path: Union[str, Path],
+    path: str | Path,
     content: str,
     *,
     encoding: str = DEFAULT_ENCODING,
@@ -86,7 +83,7 @@ def write_toml_text(
     )
 
 
-def parse_toml_mapping(content: str, *, tomllib_module: DynamicValue = None) -> Dict[str, object]:
+def parse_toml_mapping(content: str, *, tomllib_module: DynamicValue = None) -> dict[str, object]:
     """Parse TOML text into one top-level mapping."""
     active_tomllib = _TOMLLIB if tomllib_module is None else tomllib_module
     data = active_tomllib.loads(content)
@@ -97,10 +94,10 @@ def load_toml_mapping(
     path: object,
     *,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
-    parse_toml_mapping_fn: Optional[Callable[..., Dict[str, object]]] = None,
-    read_text_fn: Optional[Callable[..., str]] = None,
-) -> Dict[str, object]:
+    errors: str | None = None,
+    parse_toml_mapping_fn: Callable[..., dict[str, object]] | None = None,
+    read_text_fn: Callable[..., str] | None = None,
+) -> dict[str, object]:
     """Load one TOML file into a top-level mapping."""
     parse_mapping = parse_toml_mapping if parse_toml_mapping_fn is None else parse_toml_mapping_fn
     read_text = read_text_path if read_text_fn is None else read_text_fn
@@ -109,12 +106,12 @@ def load_toml_mapping(
 
 
 def load_optional_toml_mapping(
-    path: Union[str, Path],
+    path: str | Path,
     *,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
-    load_toml_mapping_fn: Callable[..., Dict[str, object]] = load_toml_mapping,
-) -> Dict[str, object]:
+    errors: str | None = None,
+    load_toml_mapping_fn: Callable[..., dict[str, object]] = load_toml_mapping,
+) -> dict[str, object]:
     """Load one TOML mapping file when present, otherwise return an empty mapping."""
     if not Path(path).is_file():
         return {}
@@ -128,11 +125,13 @@ def load_optional_toml_mapping(
 
 def _load_tomllib() -> DynamicValue:
     """Load the TOML parser through the python portability module at runtime."""
-    compat_module = as_dynamic(__import__('di_effect_compat.packaging.toml', fromlist=['tomllib']))
+    compat_module = as_dynamic(
+        __import__('di_effect_foundation.packaging.toml', fromlist=['tomllib'])
+    )
     return compat_module.tomllib
 
 
-def _require_mapping(payload: object, *, label: str) -> Dict[str, object]:
+def _require_mapping(payload: object, *, label: str) -> dict[str, object]:
     """Return one mapping payload as a concrete dictionary."""
     if not isinstance(payload, MappingABC):
         raise TypeError(f'{label} must be a top-level table.')
@@ -140,7 +139,7 @@ def _require_mapping(payload: object, *, label: str) -> Dict[str, object]:
 
 
 def _write_toml_text_file(
-    path: Union[str, Path],
+    path: str | Path,
     content: str,
     *,
     encoding: str,

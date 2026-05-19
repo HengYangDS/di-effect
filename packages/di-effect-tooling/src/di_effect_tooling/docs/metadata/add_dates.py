@@ -14,8 +14,7 @@ Boundary: repository-local doc reads/writes plus shared git-history lookup; no n
 import re
 import sys
 from pathlib import Path
-from typing import Optional
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -58,11 +57,11 @@ app = typer.Typer(help='Add missing date fields to SSOT docs.', add_completion=F
 def run(
     ctx: typer.Context,
     check: bool = CHECK_OPTION,
-    file: Optional[Path] = FILE_OPTION,
+    file: Path | None = FILE_OPTION,
     include_archive: bool = INCLUDE_ARCHIVE_OPTION,
     verbose: bool = VERBOSE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Main entry point."""

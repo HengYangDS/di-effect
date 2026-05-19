@@ -11,13 +11,9 @@ Boundary: Read-only continuity resolution; no mutation of state or registry.
 
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.io.paths import handoff_json_path
 from di_effect_cli.control_plane.io.paths import path_ref
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.transitions.capsule.normalization import (
     resolve_handoff_json_ref_fields,
 )
@@ -25,6 +21,7 @@ from di_effect_contracts.repo.transitions.capsule.normalization import (
     resolve_transition_capsule_snapshot,
 )
 from di_effect_contracts.repo.transitions.capsule.queries import transition_capsule_has_handoff
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 
@@ -37,16 +34,16 @@ from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_met
 class TaskContinuitySnapshot:
     """Resolved continuity projection for one task read surface."""
 
-    transition_capsule: Dict[str, object]
+    transition_capsule: dict[str, object]
     handoff_json_ref: str = ''
 
 
 def resolve_task_continuity_snapshot(
-    task: Dict[str, Any],
+    task: dict[str, Any],
     *,
     root: Path,
-    handoffs_dir: Optional[Path] = None,
-    execution: Optional[Dict[str, Any]] = None,
+    handoffs_dir: Path | None = None,
+    execution: dict[str, Any] | None = None,
 ) -> TaskContinuitySnapshot:
     """Return the resolved continuity projection for one task."""
     resolved_execution = _resolved_task_execution(execution=execution)
@@ -73,17 +70,17 @@ def resolve_task_continuity_snapshot(
 # ============================================================================
 
 
-def _resolved_task_execution(*, execution: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+def _resolved_task_execution(*, execution: dict[str, Any] | None) -> dict[str, Any]:
     return execution or {}
 
 
 def _resolved_task_transition_capsule(
-    task: Dict[str, Any],
+    task: dict[str, Any],
     *,
     root: Path,
-    handoffs_dir: Optional[Path],
-    execution: Dict[str, Any],
-) -> Dict[str, object]:
+    handoffs_dir: Path | None,
+    execution: dict[str, Any],
+) -> dict[str, object]:
     """Return the resolved task continuity capsule."""
     if isinstance(task.get('transition_capsule'), dict) and task.get('transition_capsule'):
         return resolve_transition_capsule_snapshot(task)
@@ -110,12 +107,12 @@ def _resolved_task_transition_capsule(
 
 
 def _load_task_transition_capsule_payload(
-    task: Dict[str, Any],
-    execution: Dict[str, Any],
+    task: dict[str, Any],
+    execution: dict[str, Any],
     *,
     root: Path,
     handoff_json_ref: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the resolved transition capsule for one handoff JSON ref."""
     path = Path(handoff_json_ref)
     if not path.is_absolute():
@@ -134,9 +131,9 @@ def _load_task_transition_capsule_payload(
 
 
 def _synthesized_task_transition_capsule(
-    task: Dict[str, Any],
-    execution: Dict[str, Any],
-) -> Dict[str, object]:
+    task: dict[str, Any],
+    execution: dict[str, Any],
+) -> dict[str, object]:
     """Return one synthesized transition capsule from current task continuity state."""
     task_capsule = resolve_transition_capsule_snapshot(task)
     execution_capsule = resolve_transition_capsule_snapshot(execution)
@@ -176,12 +173,12 @@ def _synthesized_task_transition_capsule(
 
 
 def _resolve_task_handoff_json_ref(
-    task: Dict[str, Any],
-    execution: Dict[str, Any],
+    task: dict[str, Any],
+    execution: dict[str, Any],
     *,
     root: Path,
-    handoffs_dir: Optional[Path],
-    transition_capsule: Optional[Dict[str, object]] = None,
+    handoffs_dir: Path | None,
+    transition_capsule: dict[str, object] | None = None,
 ) -> str:
     """Return the canonical handoff JSON ref for one task continuity read."""
     task_id = str(task.get('id') or execution.get('task_id') or '').strip()
@@ -200,18 +197,18 @@ def _resolve_task_handoff_json_ref(
 
 
 def _derived_task_handoff_json_ref(
-    task: Dict[str, Any],
-    execution: Dict[str, Any],
+    task: dict[str, Any],
+    execution: dict[str, Any],
     *,
     task_id: str,
     root: Path,
-    handoffs_dir: Optional[Path],
-    transition_capsule: Optional[Dict[str, object]],
+    handoffs_dir: Path | None,
+    transition_capsule: dict[str, object] | None,
 ) -> str:
     """Return the implied handoff JSON ref when continuity semantics are present."""
     if not task_id:
         return ''
-    sources: Tuple[object, ...] = (task, execution)
+    sources: tuple[object, ...] = (task, execution)
     if isinstance(transition_capsule, dict) and transition_capsule:
         sources = ({'transition_capsule': transition_capsule}, *sources)
     for source in sources:

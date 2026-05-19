@@ -9,9 +9,9 @@ Boundary: data model only; no validation execution or policy loading.
 # Imports
 # ============================================================================
 
-from typing import Sequence
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

@@ -59,8 +59,8 @@ Evidence-first optimization: profile before optimizing.
 ## Runtime Contracts
 
 ```text
-Python 3.6-3.13 supported; no `from __future__ import annotations`.
-Use typing.List/Dict/Tuple forms for parsed Python 3.6 code.
+Python 3.12-3.13 supported; use native 3.12 syntax where it improves clarity.
+Use modern generic forms for new code unless a local API contract requires legacy spelling.
 Result[E, T] is the business failure channel.
 Effect/Injector handlers return Result.
 DI markers are explicit: Inject, Param, Value, ConfigKey.

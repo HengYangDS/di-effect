@@ -11,7 +11,7 @@ Boundary: registry-completeness validation plus report emission only; CLI parsin
 
 from pathlib import Path
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.repo.docs.governance.registry.completeness import check_registry_completeness
 from di_effect_tooling.repo.docs.governance.registry.completeness import (

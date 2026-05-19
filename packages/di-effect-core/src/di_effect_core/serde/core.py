@@ -17,38 +17,32 @@ import pathlib
 import sys
 import threading
 import uuid
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sized
 from contextlib import suppress
 from functools import singledispatch
-from typing import Callable
-from typing import Dict
-from typing import FrozenSet
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Sized
-from typing import Tuple
+from typing import Final
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Final
-from typing_extensions import Protocol
-from typing_extensions import TypeAlias
 from typing_extensions import runtime_checkable
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.typing.dynamic import DynamicValue
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.serde.exceptions import SerializedExceptionDict
 from di_effect_core.serde.exceptions import serialize_exception
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_EncoderFunc: TypeAlias = Callable[[object], object]
-_TypeEncoderMap: TypeAlias = Dict[type, _EncoderFunc]
+type _EncoderFunc = Callable[[object], object]
+type _TypeEncoderMap = dict[type, _EncoderFunc]
 SAFE_ENCODE_EXCEPTIONS = (
     AttributeError,
     KeyError,
@@ -62,7 +56,7 @@ _ENCODER_CALL_EXCEPTIONS = (TypeError, ValueError, AttributeError, KeyError)
 _ACCESS_EXCEPTIONS = (AttributeError, TypeError)
 _FALLBACK_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 _EXTERNAL_ENCODE_EXCEPTIONS = (TypeError, ValueError, AttributeError)
-_NUMPY_SCALAR_TYPES: Final[FrozenSet[str]] = frozenset(
+_NUMPY_SCALAR_TYPES: Final[frozenset[str]] = frozenset(
     ['integer', 'floating', 'bool_', 'complexfloating']
 )
 _PANDAS_TYPE_CONFIGS: Final[tuple] = (
@@ -89,7 +83,7 @@ class Shapeable(Protocol):
 
 def safe_encode(
     obj: object,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> object:
@@ -139,7 +133,7 @@ class _IsoFormattable(Protocol):
 @singledispatch
 def _safe_encode_dispatcher(
     obj: object,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> object:
@@ -183,7 +177,7 @@ def _safe_fallback(obj: object) -> object:
 @_safe_encode_dispatcher.register(type(None))
 def _encode_primitive(
     obj: object,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> object:
@@ -198,7 +192,7 @@ def _encode_primitive(
 @_safe_encode_dispatcher.register(dict)
 def _encode_collection_type(
     obj: object,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> object:
@@ -215,7 +209,7 @@ def _encode_collection_type(
 @_safe_encode_dispatcher.register(datetime.time)
 def _encode_temporal(
     obj: object,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
@@ -230,7 +224,7 @@ def _encode_temporal(
 @_safe_encode_dispatcher.register(decimal.Decimal)
 def _encode_str_convertible(
     obj: object,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
@@ -241,7 +235,7 @@ def _encode_str_convertible(
 @_safe_encode_dispatcher.register(bytes)
 def _encode_bytes(
     obj: bytes,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> str:
@@ -255,7 +249,7 @@ def _encode_bytes(
 @_safe_encode_dispatcher.register(enum.Enum)
 def _encode_enum(
     obj: enum.Enum,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> object:
@@ -268,7 +262,7 @@ def _encode_enum(
 @_safe_encode_dispatcher.register(Exception)
 def _encode_exception(
     obj: Exception,
-    _seen: Optional[Set[int]] = None,
+    _seen: set[int] | None = None,
     _max_collection_size: int = DEFAULT_MAX_COLLECTION_SIZE,
     _depth: int = 0,
 ) -> SerializedExceptionDict:
@@ -276,7 +270,7 @@ def _encode_exception(
     return serialize_exception(obj, recursive=False, seen=_seen)
 
 
-def _get_encoder(obj_type: type) -> Optional[_EncoderFunc]:
+def _get_encoder(obj_type: type) -> _EncoderFunc | None:
     """Resolve encoder for a type with caching and subclass matching."""
     if obj_type in _RESOLVED_ENCODERS_CACHE:
         return _RESOLVED_ENCODERS_CACHE[obj_type]
@@ -295,7 +289,7 @@ def _get_encoder(obj_type: type) -> Optional[_EncoderFunc]:
         return None
 
 
-def _encode_collection(obj: object, seen: Set[int], max_size: int, depth: int = 0) -> object:
+def _encode_collection(obj: object, seen: set[int], max_size: int, depth: int = 0) -> object:
     """Encode a collection with size limits, cycle detection, and depth guard."""
     seen.add(id(obj))
     next_depth = depth + 1
@@ -352,7 +346,7 @@ def _get_external_lib_type(
     lib_name: str,
     type_name: str,
     lib: object,
-) -> Optional[type]:
+) -> type | None:
     """Get and cache a type from an optional external library."""
     cache = _EXTERNAL_LIB_TYPES[lib_name]
     if type_name not in cache:
@@ -380,7 +374,7 @@ def _try_encode_numpy(obj: object, np: object) -> object:
             )
         )
 
-    scalars = cast(Tuple[type, ...], cache['_scalars'])
+    scalars = cast(tuple[type, ...], cache['_scalars'])
     if scalars and isinstance(obj, scalars):
         with suppress(*_EXTERNAL_ENCODE_EXCEPTIONS):
             return cast(DynamicValue, obj).item()
@@ -430,7 +424,7 @@ def _try_encode_xarray(obj: object, xr: object) -> object:
     return obj
 
 
-def _load_serde_core() -> Optional[DynamicValue]:
+def _load_serde_core() -> DynamicValue | None:
     """Return the loaded serde core module."""
     module = sys.modules.get(__name__)
     if module is None:
@@ -439,7 +433,7 @@ def _load_serde_core() -> Optional[DynamicValue]:
 
 
 def _cache_resolved_encoder(
-    serde_core: Optional[DynamicValue],
+    serde_core: DynamicValue | None,
     target_type: type,
     encoder_func: Callable[[object, object], object],
     lib: object,
@@ -468,7 +462,7 @@ def _bind_external_encoder(
     return encode
 
 
-def _encode_shapeable(obj: object) -> Optional[str]:
+def _encode_shapeable(obj: object) -> str | None:
     """Encode objects that expose a shape attribute."""
     if not isinstance(obj, Shapeable):
         return None
@@ -483,8 +477,8 @@ def _encode_shapeable(obj: object) -> Optional[str]:
 def _encode_external_libs(
     obj: object,
     target_type: type,
-    serde_core: Optional[DynamicValue],
-) -> Optional[object]:
+    serde_core: DynamicValue | None,
+) -> object | None:
     """Try external library encoders."""
     loaded_modules = sys.modules
     for lib_name, encoder_func in _EXTERNAL_ENCODERS.items():
@@ -514,7 +508,7 @@ def _fallback_repr(obj: object) -> object:
         return f'<Unrepresentable {type_name} at {hex(obj_id)}>'
 
 
-def _encode_external(obj: object, obj_type: Optional[type] = None) -> object:
+def _encode_external(obj: object, obj_type: type | None = None) -> object:
     """Attempt to encode an object from optional external libraries with caching."""
     target_type = obj_type or type(obj)
     serde_core = _load_serde_core()
@@ -535,13 +529,13 @@ def _encode_external(obj: object, obj_type: Optional[type] = None) -> object:
 # ============================================================================
 
 # External library types cache (lazy-loaded for performance)
-_EXTERNAL_LIB_TYPES: Final[Dict[str, Dict[str, object]]] = {
+_EXTERNAL_LIB_TYPES: Final[dict[str, dict[str, object]]] = {
     'numpy': {},
     'pandas': {},
     'xarray': {},
 }
 # External library encoder registry (Dict for O(1) lookup in the hot path)
-_EXTERNAL_ENCODERS: Final[Dict[str, Callable[[object, object], object]]] = {
+_EXTERNAL_ENCODERS: Final[dict[str, Callable[[object, object], object]]] = {
     'numpy': _try_encode_numpy,
     'pandas': _try_encode_pandas,
     'xarray': _try_encode_xarray,
@@ -549,7 +543,7 @@ _EXTERNAL_ENCODERS: Final[Dict[str, Callable[[object, object], object]]] = {
 # Custom type encoders registry (thread-safe mutable state)
 _CUSTOM_ENCODERS: Final[_TypeEncoderMap] = {}
 # Resolved encoder cache for performance (thread-safe mutable state)
-_RESOLVED_ENCODERS_CACHE: Final[Dict[type, Optional[_EncoderFunc]]] = {}
+_RESOLVED_ENCODERS_CACHE: Final[dict[type, _EncoderFunc | None]] = {}
 # Thread-safety lock for registry and cache
 _ENCODER_LOCK: Final = threading.RLock()
 _SAFE_ENCODE_DYNAMIC = cast(DynamicValue, safe_encode)

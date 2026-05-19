@@ -12,19 +12,15 @@ Boundary: No command registration or side effects on import.
 import importlib
 import os
 import sys
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
+from typing import Protocol
 from typing import cast
 
 from lazy_object_proxy import Proxy
-from typing_extensions import Protocol
 
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.reporting.output import emit
 from di_effect_tooling.cli.reporting.output import is_log_json
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
@@ -74,7 +70,7 @@ _REPORTED_RUNTIME_EXCEPTIONS = (
 class CLIError(Exception):
     """User-facing CLI error with optional hint and exit code."""
 
-    def __init__(self, message: str, *, exit_code: int = 1, hint: Optional[str] = None) -> None:
+    def __init__(self, message: str, *, exit_code: int = 1, hint: str | None = None) -> None:
         """Initialize CLI error."""
         super().__init__(message)
         self.message = message
@@ -90,7 +86,7 @@ class CLIError(Exception):
 class TyperMain(Protocol):
     """Callable shape returned by ``typer_app_main``."""
 
-    def __call__(self, argv: Optional[Sequence[str]] = None) -> int:
+    def __call__(self, argv: Sequence[str] | None = None) -> int:
         """Run one Typer app."""
         ...
 
@@ -105,7 +101,7 @@ def debug_enabled() -> bool:
     return _parse_env_bool(os.environ.get(DEBUG_ENV), default=False)
 
 
-def evidence_pointer() -> Optional[str]:
+def evidence_pointer() -> str | None:
     """Return evidence path from environment, if available."""
     return os.environ.get(EVIDENCE_LOG_ENV) or os.environ.get(EVIDENCE_DIR_ENV)
 
@@ -114,8 +110,8 @@ def report_cli_error(
     message: str,
     *,
     exit_code: int = 1,
-    hint: Optional[str] = None,
-    evidence: Optional[str] = None,
+    hint: str | None = None,
+    evidence: str | None = None,
 ) -> int:
     """Report a CLI error and return the intended exit code."""
     evidence = evidence or evidence_pointer()
@@ -129,7 +125,7 @@ def report_cli_error(
             evidence=evidence,
         )
         return exit_code
-    summary_rows: List[Tuple[str, object]] = [('Message', message)]
+    summary_rows: list[tuple[str, object]] = [('Message', message)]
     if exit_code != 1:
         summary_rows.append(('Exit code', exit_code))
     sections = [section_payload('Summary', rows=summary_rows)]
@@ -141,7 +137,7 @@ def report_cli_error(
     return exit_code
 
 
-def run_app(app: object, *, prog_name: Optional[str] = None) -> int:
+def run_app(app: object, *, prog_name: str | None = None) -> int:
     """Run a typer app and normalize exit codes."""
     try:
         return _run_app_once(app, prog_name=prog_name)
@@ -157,9 +153,9 @@ def run_app(app: object, *, prog_name: Optional[str] = None) -> int:
 
 def run_typer_app(
     app: object,
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    prog_name: Optional[str] = None,
+    prog_name: str | None = None,
 ) -> int:
     """Run a Typer app after projecting an optional test argv onto ``sys.argv``."""
     previous_argv = list(sys.argv)
@@ -175,11 +171,11 @@ def run_typer_app(
 def typer_app_main(
     app: object,
     *,
-    prog_name: Optional[str] = None,
+    prog_name: str | None = None,
 ) -> TyperMain:
     """Return the standard ``main(argv=None)`` callable for one Typer app."""
 
-    def main(argv: Optional[Sequence[str]] = None) -> int:
+    def main(argv: Sequence[str] | None = None) -> int:
         """CLI entrypoint."""
         return run_typer_app(app, argv, prog_name=prog_name)
 
@@ -200,8 +196,8 @@ def get_typer_command(app: object) -> object:
 # ============================================================================
 
 
-def _run_app_once(app: object, *, prog_name: Optional[str]) -> int:
-    kwargs: Dict[str, object] = {'standalone_mode': False}
+def _run_app_once(app: object, *, prog_name: str | None) -> int:
+    kwargs: dict[str, object] = {'standalone_mode': False}
     if prog_name is not None:
         kwargs['prog_name'] = prog_name
     return _normalize_exit_code(call_sdk(app, **kwargs))
@@ -228,7 +224,7 @@ def _handle_runtime_exception(exc: Exception) -> int:
     return report_cli_error(str(exc))
 
 
-def _import_optional_module(name: str) -> Optional[object]:
+def _import_optional_module(name: str) -> object | None:
     try:
         return importlib.import_module(name)
     except ImportError:
@@ -242,7 +238,7 @@ def _require_module(name: str, *, missing_message: str) -> object:
     return module
 
 
-def _click_exception_types() -> Tuple[Optional[object], Optional[object]]:
+def _click_exception_types() -> tuple[object | None, object | None]:
     click_module = _import_optional_module('click')
     if click_module is None:
         return None, None
@@ -250,7 +246,7 @@ def _click_exception_types() -> Tuple[Optional[object], Optional[object]]:
     return getattr(click_module, 'ClickException', None), getattr(click_exceptions, 'Exit', None)
 
 
-def _click_exception_exit_code(exc: Exception) -> Optional[int]:
+def _click_exception_exit_code(exc: Exception) -> int | None:
     click_exception, click_exit = _click_exception_types()
     if isinstance(click_exception, type) and isinstance(exc, click_exception):
         show = getattr(exc, 'show', None)
@@ -262,7 +258,7 @@ def _click_exception_exit_code(exc: Exception) -> Optional[int]:
     return None
 
 
-def _parse_env_bool(value: Optional[str], *, default: bool) -> bool:
+def _parse_env_bool(value: str | None, *, default: bool) -> bool:
     if value is None:
         return default
     normalized = value.strip().lower()

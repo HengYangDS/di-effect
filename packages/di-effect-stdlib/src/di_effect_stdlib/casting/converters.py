@@ -10,23 +10,15 @@ Boundary: No config or IO policy.
 # ============================================================================
 
 import datetime
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 from decimal import Decimal
 from functools import lru_cache
-from typing import Callable
-from typing import Dict
-from typing import FrozenSet
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
+from typing import Final
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Final
-from typing_extensions import Protocol
-
-from di_effect_compat.stdlib.datetime import parse_isoformat
 from di_effect_core.config.parse import parse_json_safe
 from di_effect_core.config.parse import parse_list_from_str
 from di_effect_core.config.parse import strip_or_none
@@ -35,6 +27,7 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import JSON_MAX_SIZE
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.optional.core import optional_available
+from di_effect_foundation.stdlib.datetime import parse_isoformat
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_stdlib.constants.limits import DEFAULT_LRU_CACHE_SIZE
 from di_effect_stdlib.constants.strings import DECIMAL_POINT
@@ -60,14 +53,14 @@ from di_effect_stdlib.typeguards.typing import is_none_value
 
 _DATEUTIL = stdlib_optional_dependency(DEPENDENCY_DATEUTIL)
 _Converter = Callable[..., object]
-_ConverterMap = Dict[type, _Converter]
+_ConverterMap = dict[type, _Converter]
 _IsoParser = Callable[[str], object]
 _PAIR_LEN: Final[int] = 2
 _TZ_SUFFIX_LEN: Final[int] = 6
 _TZ_SUFFIX_LEN_COMPACT: Final[int] = 5
 _TZ_COLON_INDEX: Final[int] = 3
 _TZ_DEFAULT_SUFFIX: Final[str] = '+00:00'
-_ISO_PARSE_FORMATS: Final[Tuple[str, ...]] = (
+_ISO_PARSE_FORMATS: Final[tuple[str, ...]] = (
     '%Y-%m-%dT%H:%M:%S.%f',
     '%Y-%m-%dT%H:%M:%S',
     '%Y-%m-%d',
@@ -78,7 +71,7 @@ _ISO_PARSE_FORMATS: Final[Tuple[str, ...]] = (
 # ============================================================================
 
 
-def to_dict_value(value: object) -> Dict[object, object]:
+def to_dict_value(value: object) -> dict[object, object]:
     """Convert to dict."""
     if is_none_value(value):
         return {}
@@ -88,7 +81,7 @@ def to_dict_value(value: object) -> Dict[object, object]:
         items = list(value)
         if not items:
             return {}
-        result: Dict[object, object] = {}
+        result: dict[object, object] = {}
         for item in items:
             if not isinstance(item, (tuple, list)) or len(item) != _PAIR_LEN:
                 break
@@ -100,11 +93,11 @@ def to_dict_value(value: object) -> Dict[object, object]:
         v = strip_or_none(value)
         if v is None:
             return {}
-        return cast(Dict[object, object], parse_json_safe(v, dict, JSON_MAX_SIZE))
+        return cast(dict[object, object], parse_json_safe(v, dict, JSON_MAX_SIZE))
     raise make_cast_type_error(value, 'dict')
 
 
-def to_list_value(value: object, delim: str) -> List[object]:
+def to_list_value(value: object, delim: str) -> list[object]:
     """Convert to list."""
     if isinstance(value, str):
         return parse_list_from_str(value, delim, JSON_MAX_SIZE)
@@ -113,7 +106,7 @@ def to_list_value(value: object, delim: str) -> List[object]:
     return [value]
 
 
-def build_collection(factory: Callable[[Iterable[object]], object], items: List[object]) -> object:
+def build_collection(factory: Callable[[Iterable[object]], object], items: list[object]) -> object:
     """Build collection."""
     if factory is list:
         return items
@@ -150,7 +143,7 @@ def _normalize_iso(value: str) -> str:
     return value
 
 
-def _split_iso_tz(value: str) -> Tuple[str, Optional[str]]:
+def _split_iso_tz(value: str) -> tuple[str, str | None]:
     """Split ISO value into base and timezone suffix when present."""
     if (
         len(value) >= _TZ_SUFFIX_LEN
@@ -172,14 +165,14 @@ def _normalize_tz_suffix(value: str) -> str:
     return value
 
 
-def _strptime_tz_suffix_variants(value: str) -> Tuple[str, ...]:
+def _strptime_tz_suffix_variants(value: str) -> tuple[str, ...]:
     """Return timezone suffix variants accepted across supported Python versions."""
     if len(value) == _TZ_SUFFIX_LEN and value[_TZ_COLON_INDEX] == ':':
         return (value, value[:_TZ_COLON_INDEX] + value[_TZ_COLON_INDEX + 1 :])
     return (value,)
 
 
-def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> Optional[object]:
+def _parse_iso_with_format(base: str, tz_suffix: str, fmt: str) -> object | None:
     """Parse ISO value with a single format."""
     for suffix in _strptime_tz_suffix_variants(tz_suffix):
         value = f'{base}{suffix}'
@@ -307,15 +300,15 @@ def _to_decimal(value: object) -> Decimal:
         return Decimal(value)
     if isinstance(value, str):
         return Decimal(strip_or_raise(value, 'Decimal'))
-    return Decimal(cast(Tuple[int, Sequence[int], int], value))
+    return Decimal(cast(tuple[int, Sequence[int], int], value))
 
 
-def _to_datetime(value: object, opts: Dict[str, object]) -> datetime.datetime:
+def _to_datetime(value: object, opts: dict[str, object]) -> datetime.datetime:
     """Convert to datetime."""
     if isinstance(value, datetime.datetime):
         return value
     if is_numeric(value):
-        raw_tz = opts.get('tz', datetime.timezone.utc)
+        raw_tz = opts.get('tz', datetime.UTC)
         if raw_tz is not None and not isinstance(raw_tz, datetime.tzinfo):
             raise make_cast_type_error(raw_tz, 'tzinfo')
         tz = raw_tz
@@ -363,19 +356,19 @@ def _to_time(value: object) -> datetime.time:
     raise make_cast_type_error(value, 'time')
 
 
-def _to_tuple(value: object, delim: str) -> Tuple[object, ...]:
+def _to_tuple(value: object, delim: str) -> tuple[object, ...]:
     """Convert to tuple."""
-    return cast(Tuple[object, ...], build_collection(tuple, to_list_value(value, delim)))
+    return cast(tuple[object, ...], build_collection(tuple, to_list_value(value, delim)))
 
 
-def _to_set(value: object, delim: str) -> Set[object]:
+def _to_set(value: object, delim: str) -> set[object]:
     """Convert to set."""
-    return cast(Set[object], build_collection(set, to_list_value(value, delim)))
+    return cast(set[object], build_collection(set, to_list_value(value, delim)))
 
 
-def _to_frozenset(value: object, delim: str) -> FrozenSet[object]:
+def _to_frozenset(value: object, delim: str) -> frozenset[object]:
     """Convert to frozenset."""
-    return cast(FrozenSet[object], build_collection(frozenset, to_list_value(value, delim)))
+    return cast(frozenset[object], build_collection(frozenset, to_list_value(value, delim)))
 
 
 def _to_bytes(value: object) -> bytes:
@@ -412,7 +405,7 @@ def _make_delim_converter(fn: Callable[[object, str], object]) -> _Converter:
     return lambda v, delim=DEFAULT_DELIMITER, **_: fn(v, delim)
 
 
-def _make_opts_converter(fn: Callable[[object, Dict[str, object]], object]) -> _Converter:
+def _make_opts_converter(fn: Callable[[object, dict[str, object]], object]) -> _Converter:
     """Build opts converter."""
     return lambda v, opts=None, **_: fn(v, opts or {})
 

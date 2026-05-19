@@ -15,7 +15,7 @@ helpers.
 ## Decisions
 
 - Treat the portability authority policy as the canonical compatibility module source.
-- Treat `packages/di-effect-compat/README.md` as a mirror of that source, not as an independent
+- Treat `packages/di-effect-foundation/README.md` as a mirror of that source, not as an independent
   approval list.
 - Keep the architecture docs derived: they point to the policy and package README instead of
   maintaining another exhaustive module list.

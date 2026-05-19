@@ -9,12 +9,11 @@ Boundary: No engine creation, executor logic, or DI provider wiring.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sqlalchemy.driver import resolve_sessionmaker
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -35,7 +34,7 @@ class SqlAlchemySessionmakerConfig:
 def create_sqlalchemy_sessionmaker(
     engine: object,
     *,
-    module: Optional[object] = None,
+    module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a SQLAlchemy sessionmaker bound to one engine."""

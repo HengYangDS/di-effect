@@ -10,14 +10,11 @@ Boundary: contract validation plus report emission only; CLI parsing stays in th
 # ============================================================================
 
 import re
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
@@ -96,7 +93,7 @@ def _findings_report_sections(
     findings: Sequence[str],
     contracts_label: str,
     warn_only: bool,
-) -> List[dict]:
+) -> list[dict]:
     status = 'warning' if warn_only else 'failed'
     sections = [
         section_payload(
@@ -129,8 +126,8 @@ def _collect_findings(
     root: Path,
     docs: Sequence[Path],
     contracts: Sequence[Mapping[str, object]],
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     for path in docs:
         rel = path.relative_to(root).as_posix()
         text = read_text(path, encoding='utf-8')
@@ -148,9 +145,9 @@ def _matches(rel_path: str, patterns: Sequence[str]) -> bool:
 def _select_contract(
     rel_path: str,
     contracts: Sequence[Mapping[str, object]],
-) -> Optional[Mapping[str, object]]:
-    best: Optional[Mapping[str, object]] = None
-    best_score: Optional[Tuple[int, int, int]] = None
+) -> Mapping[str, object] | None:
+    best: Mapping[str, object] | None = None
+    best_score: tuple[int, int, int] | None = None
     for contract in contracts:
         patterns = string_sequence(contract.get('patterns'))
         if not _matches(rel_path, patterns):
@@ -162,20 +159,20 @@ def _select_contract(
     return best
 
 
-def _contract_specificity(patterns: Sequence[str]) -> Tuple[int, int, int]:
+def _contract_specificity(patterns: Sequence[str]) -> tuple[int, int, int]:
     if not patterns:
         return (-1, 0, 0)
     return max(_pattern_specificity(str(pattern)) for pattern in patterns)
 
 
-def _pattern_specificity(pattern: str) -> Tuple[int, int, int]:
+def _pattern_specificity(pattern: str) -> tuple[int, int, int]:
     wildcard_count = pattern.count('*') + pattern.count('?')
     literal_chars = len(pattern.replace('*', '').replace('?', ''))
     return (-wildcard_count, literal_chars, pattern.count('/'))
 
 
-def _check_document(rel: str, text: str, contract: Mapping[str, object]) -> List[str]:
-    findings: List[str] = []
+def _check_document(rel: str, text: str, contract: Mapping[str, object]) -> list[str]:
+    findings: list[str] = []
     required = string_sequence(contract.get('required_fields'))
     required_headings = string_sequence(contract.get('required_headings'))
     heading_order = string_sequence(contract.get('heading_order'))
@@ -208,8 +205,8 @@ def _check_document(rel: str, text: str, contract: Mapping[str, object]) -> List
     return findings
 
 
-def _extract_fields(text: str) -> List[str]:
-    fields: List[str] = []
+def _extract_fields(text: str) -> list[str]:
+    fields: list[str] = []
     for _, line in iter_visible_markdown_lines(text):
         match = FIELD_RE.match(line)
         if match:
@@ -231,8 +228,8 @@ def _heading_stats(text: str) -> tuple:
     return h1_count, max_level
 
 
-def _extract_headings(text: str) -> List[str]:
-    headings: List[str] = []
+def _extract_headings(text: str) -> list[str]:
+    headings: list[str] = []
     for _, line in iter_visible_markdown_lines(text):
         match = HEADING_RE.match(line)
         if not match:

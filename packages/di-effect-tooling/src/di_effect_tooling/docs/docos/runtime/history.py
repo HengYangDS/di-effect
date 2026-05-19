@@ -6,12 +6,11 @@
 
 import shutil
 import subprocess
+from collections.abc import Callable
 from datetime import date
 from pathlib import Path
-from typing import Callable
-from typing import Optional
 
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stdout
@@ -20,14 +19,14 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 # Types and Constants
 # ============================================================================
 
-LastModifiedResolver = Callable[[str, Path], Optional[date]]
+LastModifiedResolver = Callable[[str, Path], date | None]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def resolve_git_last_modified_date(path: str, root: Path) -> Optional[date]:
+def resolve_git_last_modified_date(path: str, root: Path) -> date | None:
     """Return the last committed modification date for one repo-relative path."""
     if shutil.which('git') is None:
         return None
@@ -53,7 +52,7 @@ def resolve_git_last_modified_date(path: str, root: Path) -> Optional[date]:
 
 
 def resolve_last_modified_resolver(
-    resolver: Optional[LastModifiedResolver],
+    resolver: LastModifiedResolver | None,
 ) -> LastModifiedResolver:
     """Return an explicit resolver or the default git-history resolver."""
     if resolver is not None:

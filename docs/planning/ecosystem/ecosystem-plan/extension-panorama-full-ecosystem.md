@@ -21,10 +21,10 @@ package), **Planned** (not delivered).
 
 ### Foundation Coverage
 
-| Package          | Role               | Status      | Notes                                               |
-| ---------------- | ------------------ | ----------- | --------------------------------------------------- |
-| di-effect-compat | Compatibility base | Implemented | Backports + map_backend                             |
-| di-effect-stdlib | Utilities          | Implemented | Config, logging, casting, text, validation adapters |
+| Package              | Role               | Status      | Notes                                               |
+| -------------------- | ------------------ | ----------- | --------------------------------------------------- |
+| di-effect-foundation | Compatibility base | Implemented | Backports + map_backend                             |
+| di-effect-stdlib     | Utilities          | Implemented | Config, logging, casting, text, validation adapters |
 
 #### Tier Summary
 

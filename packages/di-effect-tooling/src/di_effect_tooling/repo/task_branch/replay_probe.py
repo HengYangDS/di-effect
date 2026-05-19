@@ -10,10 +10,8 @@ Boundary: read-only Git diagnostics only; no branch mutation or worktree creatio
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.graph import git_unique_patch_commits
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -36,16 +34,16 @@ class TaskBranchReplayProbeResult:
 
     source_branch: str
     status: str
-    conflict_paths: Tuple[str, ...]
-    failure_detail: Optional[str]
+    conflict_paths: tuple[str, ...]
+    failure_detail: str | None
 
 
 def probe_task_branch_replay(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    expected_primary_branch: str | None = None,
 ) -> TaskBranchReplayProbeResult:
     """Return whether one task branch can replay cleanly onto the primary branch."""
     status = evaluate_primary_worktree_branch(
@@ -111,7 +109,7 @@ def probe_task_branch_replay(
 # ============================================================================
 
 
-def _parse_conflict_paths(output: str) -> Tuple[str, ...]:
+def _parse_conflict_paths(output: str) -> tuple[str, ...]:
     paths = []
     for raw_line in output.splitlines():
         token = raw_line.strip()

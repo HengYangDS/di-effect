@@ -12,9 +12,6 @@ is available.
 
 import sys
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     resolve_agent_awareness,
@@ -47,12 +44,12 @@ from di_effect_cli.control_plane.state.views.coordination.awareness.views import
 from di_effect_cli.control_plane.state.views.coordination.sync_state.payload import (
     sync_state_payload,
 )
-from di_effect_compat.runtime.attrs import evolve
-from di_effect_compat.runtime.attrs import has
 from di_effect_contracts.repo.metadata.task_kernel import normalize_task_kernel_metadata_snapshot
 from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
 from di_effect_core.normalize.tokens.text import text_token
+from di_effect_foundation.runtime.attrs import evolve
+from di_effect_foundation.runtime.attrs import has
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 from di_effect_tooling.repo.control_plane.convergence import convergence_remediation
@@ -71,7 +68,7 @@ def run_status(args: RuntimeNamespace) -> int:
     json_output = bool(getattr(args, 'json', False) or json_lines)
     agent_id = str(get_agent_id(args) or '').strip()
     snapshot = resolve_control_plane_snapshot(paths=paths)
-    presence_warnings: List[str] = []
+    presence_warnings: list[str] = []
     if agent_id:
         try:
             refresh_agent_presence(agent_id, snapshot, enforce_single_writer=False)
@@ -153,15 +150,15 @@ def _resolve_control_plane_snapshot_after_presence(
 
 
 def _status_task_payload(
-    task: Dict[str, object],
-    lease: Optional[Dict[str, object]],
-    projected: Optional[Dict[str, object]],
-    coordination: Optional[Dict[str, object]],
-    execution: Optional[Dict[str, object]],
+    task: dict[str, object],
+    lease: dict[str, object] | None,
+    projected: dict[str, object] | None,
+    coordination: dict[str, object] | None,
+    execution: dict[str, object] | None,
     *,
     root: Path,
-    handoffs_dir: Optional[Path],
-) -> Dict[str, object]:
+    handoffs_dir: Path | None,
+) -> dict[str, object]:
     continuity = resolve_task_continuity_snapshot(
         task,
         root=root,
@@ -225,7 +222,7 @@ def _status_task_payload(
     return payload
 
 
-def _push_pending(task: Dict[str, object]) -> bool:
+def _push_pending(task: dict[str, object]) -> bool:
     """Return whether task commit state is ahead of the last push marker."""
     last_commit = parse_ts(text_token(task.get('last_commit_ts')) or None)
     if not last_commit:
@@ -236,7 +233,7 @@ def _push_pending(task: Dict[str, object]) -> bool:
     return last_commit > last_push
 
 
-def _output_awareness(snapshot: ControlPlaneSnapshot, *, agent_id: str) -> Dict[str, object]:
+def _output_awareness(snapshot: ControlPlaneSnapshot, *, agent_id: str) -> dict[str, object]:
     return resolve_agent_awareness(
         snapshot,
         agent_id,
@@ -247,9 +244,9 @@ def _output_awareness(snapshot: ControlPlaneSnapshot, *, agent_id: str) -> Dict[
 def _status_warnings(
     snapshot: ControlPlaneSnapshot,
     *,
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     agent_id: str,
-) -> List[str]:
+) -> list[str]:
     warnings = text_tokens(
         [
             *text_tokens(snapshot.coordination.get('warnings')),
@@ -269,7 +266,7 @@ def _status_warnings(
     return warnings
 
 
-def _snapshot_with_awareness(snapshot: object, awareness: Dict[str, object]) -> object:
+def _snapshot_with_awareness(snapshot: object, awareness: dict[str, object]) -> object:
     replace = getattr(snapshot, '_replace', None)
     if callable(replace):
         return replace(awareness=awareness)
@@ -284,7 +281,7 @@ def _snapshot_with_awareness(snapshot: object, awareness: Dict[str, object]) -> 
     return RuntimeNamespace(**payload)
 
 
-def _execution_mode_warnings(execution_mode: Dict[str, object]) -> List[str]:
+def _execution_mode_warnings(execution_mode: dict[str, object]) -> list[str]:
     raw = execution_mode.get('warnings')
     if not isinstance(raw, list):
         return []

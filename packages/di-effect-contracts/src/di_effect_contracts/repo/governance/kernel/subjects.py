@@ -9,15 +9,13 @@ Boundary: subject row construction and coercion only; no planning, proof selecti
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .normalization import first_source_value
 from .normalization import metadata_mapping
@@ -34,8 +32,8 @@ class GovernanceSubject:
 
     subject_id: str
     owner_surface: str
-    contract_ids: Tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
-    proof_set_ids: Tuple[str, ...] = field(
+    contract_ids: tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
+    proof_set_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_token_tuple,
     )
@@ -56,7 +54,7 @@ def build_governance_subject(
     owner_surface: str = '',
     contract_ids: object = None,
     proof_set_ids: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> GovernanceSubject:
     """Build a normalized governed subject row."""
     return GovernanceSubject(
@@ -68,7 +66,7 @@ def build_governance_subject(
     )
 
 
-def normalize_governance_subjects(rows: object) -> Tuple[GovernanceSubject, ...]:
+def normalize_governance_subjects(rows: object) -> tuple[GovernanceSubject, ...]:
     """Return normalized governed subjects from objects or mapping rows."""
     if not isinstance(rows, (list, tuple)):
         return ()
@@ -90,6 +88,6 @@ def coerce_governance_subject(value: object) -> GovernanceSubject:
 
 def coerce_governance_subjects(
     value: Iterable[object],
-) -> Tuple[GovernanceSubject, ...]:
+) -> tuple[GovernanceSubject, ...]:
     """Return normalized governed subjects from an iterable subject source."""
     return tuple(coerce_governance_subject(row) for row in value)

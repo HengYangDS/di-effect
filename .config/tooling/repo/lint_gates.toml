@@ -41,7 +41,12 @@ default_paths = [
   "tools",
 ]
 local_prefixes = ["di_effect_", "examples."]
-extra_surface_filenames = [".gitlab-ci.yml", ".pre-commit-config.yaml", ".pre-commit-fast.yaml", "justfile"]
+extra_surface_filenames = [
+  ".gitlab-ci.yml",
+  ".pre-commit-config.yaml",
+  ".pre-commit-fast.yaml",
+  "justfile",
+]
 extra_surface_extensions = [".template", ".toml", ".xml", ".yaml", ".yml"]
 exclude_prefixes = [
   "docs/_generated/",
@@ -104,7 +109,6 @@ docstring_target_dirs = [
 ]
 docstring_coverage_target_dirs = ["packages"]
 changed_package_roots = ["packages"]
-py36_extra_roots = [".githooks", "examples", "tests"]
 
 [policy_gates]
 import_linter_modes = ["local", "full", "scheduled"]

@@ -10,10 +10,8 @@ Boundary: CLI/reporting only; file scanning and graph generation live in sibling
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -97,7 +95,7 @@ _EXCLUDE_OPTION = typer.Option(
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    targets: List[Path] = _TARGETS_ARG,
+    targets: list[Path] = _TARGETS_ARG,
     output: Path = _OUTPUT_OPTION,
     output_format: str = _FORMAT_OPTION,
     uses: bool = _USES_OPTION,
@@ -105,9 +103,9 @@ def run_command(
     grouped: bool = _GROUPED_OPTION,
     colored: bool = _COLORED_OPTION,
     annotated: bool = _ANNOTATED_OPTION,
-    exclude: Optional[List[str]] = _EXCLUDE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    exclude: list[str] | None = _EXCLUDE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""

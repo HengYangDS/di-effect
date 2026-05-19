@@ -11,7 +11,7 @@ Boundary: typing only; no command registration or runtime policy.
 
 from typing import TYPE_CHECKING
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 # ============================================================================

@@ -9,34 +9,33 @@ Boundary: Pure parsing/clamping logic with no file or process side effects.
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
-from typing import Optional
 
-from di_effect_compat.stdlib.datetime import datetime_fromisoformat
+from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def parse_utc_timestamp(raw: str) -> Optional[datetime]:
+def parse_utc_timestamp(raw: str) -> datetime | None:
     """Parse an ISO8601/UTC timestamp and normalize to UTC."""
     value = raw.strip()
     if not value:
         return None
     try:
         if value.endswith('Z'):
-            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=UTC)
         parsed = datetime_fromisoformat(value)
         if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
+            return parsed.replace(tzinfo=UTC)
+        return parsed.astimezone(UTC)
     except ValueError:
         return None
 
 
-def parse_float(raw: object) -> Optional[float]:
+def parse_float(raw: object) -> float | None:
     """Parse a floating-point value safely."""
     if not isinstance(raw, (int, float, str, bytes, bytearray)):
         return None
@@ -52,7 +51,7 @@ def parse_float_or_default(raw: object, *, default: float) -> float:
     return parsed if parsed is not None else default
 
 
-def parse_int(raw: object) -> Optional[int]:
+def parse_int(raw: object) -> int | None:
     """Parse an integer value safely."""
     if not isinstance(raw, (int, float, str, bytes, bytearray)):
         return None

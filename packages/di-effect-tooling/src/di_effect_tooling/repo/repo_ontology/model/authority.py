@@ -9,9 +9,7 @@ Boundary: Frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -25,7 +23,7 @@ class RepoAuthorityContract:
     name: str
     owner: str
     owner_path: str
-    realization_paths: Tuple[str, ...]
-    derived_paths: Tuple[str, ...]
+    realization_paths: tuple[str, ...]
+    derived_paths: tuple[str, ...]
     exception_policy: str
     notes: str

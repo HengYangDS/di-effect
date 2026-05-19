@@ -11,17 +11,10 @@ Boundary: No provider-specific client integrations.
 
 import asyncio
 import time
-from typing import Awaitable
-from typing import Callable
-from typing import Optional
-from typing import Tuple
-from typing import Type
-from typing import Union
+from collections.abc import Awaitable
+from collections.abc import Callable
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.attrs import mutable
 from di_effect_core.concurrency.asyncio import bulkhead
 from di_effect_core.optional.probes import core_optional_dependency
 from di_effect_core.optional.registry import DEPENDENCY_TENACITY
@@ -31,6 +24,9 @@ from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.wrapping import wraps_async_only
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Types and Constants
@@ -55,10 +51,10 @@ class RetryStrategy:
     wait_min: float = 1.0
     wait_max: float = 10.0
     wait_multiplier: float = 1.0
-    retry_on: Tuple[Type[Exception], ...] = field(
+    retry_on: tuple[type[Exception], ...] = field(
         default=(Exception,),
         converter=lambda value: (
-            (Exception,) if value is None else tuple(cast(Tuple[Type[Exception], ...], value))
+            (Exception,) if value is None else tuple(cast(tuple[type[Exception], ...], value))
         ),
     )
 
@@ -87,10 +83,10 @@ class CircuitBreaker:
 
     failure_threshold: int = 5
     recovery_timeout: float = 60.0
-    expected_exception: Type[Exception] = Exception
+    expected_exception: type[Exception] = Exception
     state: str = field(default=_CIRCUIT_BREAKER_CLOSED, init=False)
     failure_count: int = field(default=0, init=False)
-    last_failure_time: Optional[float] = field(default=None, init=False)
+    last_failure_time: float | None = field(default=None, init=False)
 
     def _should_allow_request(self) -> bool:
         """Check if a request should be allowed."""
@@ -161,7 +157,7 @@ def retry(
     wait_min: float = 1.0,
     wait_max: float = 10.0,
     wait_multiplier: float = 1.0,
-    retry_on: Optional[Tuple[Type[Exception], ...]] = None,
+    retry_on: tuple[type[Exception], ...] | None = None,
 ) -> Callable:
     """Build a retry decorator for callables or Effect values."""
     retry_on_types = (Exception,) if retry_on is None else retry_on
@@ -175,8 +171,8 @@ def retry(
     )
 
     def decorator(
-        func: Union[Callable[..., object], Effect],
-    ) -> Union[Callable[..., object], Effect]:
+        func: Callable[..., object] | Effect,
+    ) -> Callable[..., object] | Effect:
         if isinstance(func, Effect):
             return _wrap_effect(func, strategy)
         callable_func = _require_retry_callable(func)
@@ -215,7 +211,7 @@ def with_timeout(seconds: float) -> Callable:
         async def async_handler(*args: object, **kwargs: object) -> object:
             try:
                 return await asyncio.wait_for(async_func(*args, **kwargs), timeout=seconds)
-            except asyncio.TimeoutError as exc:
+            except TimeoutError as exc:
                 msg = f'Operation timed out after {seconds} seconds'
                 raise TimeoutError(msg) from exc
 
@@ -230,10 +226,10 @@ def with_timeout(seconds: float) -> Callable:
 
 def guard(
     *,
-    retry: Optional[RetryStrategy] = None,
-    timeout_s: Optional[float] = None,
-    bulkhead_max: Optional[int] = None,
-    circuit_breaker: Optional[CircuitBreaker] = None,
+    retry: RetryStrategy | None = None,
+    timeout_s: float | None = None,
+    bulkhead_max: int | None = None,
+    circuit_breaker: CircuitBreaker | None = None,
 ) -> Callable[[object], object]:
     """Apply a composed resilience guard chain."""
 
@@ -297,10 +293,10 @@ def _wrap_effect(effect: Effect, strategy: RetryStrategy) -> Effect:
 
 def _apply_callable_guards(
     func: Callable[..., object],
-    retry_policy: Optional[RetryStrategy],
-    timeout_s: Optional[float],
-    bulkhead_max: Optional[int],
-    circuit_breaker: Optional[CircuitBreaker],
+    retry_policy: RetryStrategy | None,
+    timeout_s: float | None,
+    bulkhead_max: int | None,
+    circuit_breaker: CircuitBreaker | None,
 ) -> Callable[..., object]:
     wrapped = func
     if timeout_s is not None:
@@ -316,9 +312,9 @@ def _apply_callable_guards(
 
 def _apply_effect_guards(
     effect: Effect,
-    retry_policy: Optional[RetryStrategy],
-    bulkhead_max: Optional[int],
-    circuit_breaker: Optional[CircuitBreaker],
+    retry_policy: RetryStrategy | None,
+    bulkhead_max: int | None,
+    circuit_breaker: CircuitBreaker | None,
 ) -> Effect:
     wrapped = effect
     if retry_policy is not None:

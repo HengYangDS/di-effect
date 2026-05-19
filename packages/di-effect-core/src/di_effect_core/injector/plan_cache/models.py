@@ -9,9 +9,7 @@ Boundary: data contracts only; no cache state, policy normalization, or shared-i
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.compiler.core import ExecutionPlan
 
 # ============================================================================
@@ -47,5 +45,5 @@ class PlanCacheEntry:
     plan: ExecutionPlan
     compile_ms: float
     compiled_at: float
-    last_used_at: Optional[float]
+    last_used_at: float | None
     uses: int = 0

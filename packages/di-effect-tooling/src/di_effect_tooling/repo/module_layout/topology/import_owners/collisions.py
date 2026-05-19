@@ -10,17 +10,15 @@ Boundary: import-owner collisions only; no AST, size, import-order, or export an
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def module_package_collision_violations(root: Path, path: Path) -> List[str]:
+def module_package_collision_violations(root: Path, path: Path) -> list[str]:
     """Return violations for sibling ``name.py`` and ``name/__init__.py`` owners."""
     collision = _module_package_collision(root, path)
     if collision is None:
@@ -39,7 +37,7 @@ class _ModulePackageCollision:
     package_init_path: Path
 
 
-def _module_package_collision(root: Path, path: Path) -> Optional[_ModulePackageCollision]:
+def _module_package_collision(root: Path, path: Path) -> _ModulePackageCollision | None:
     absolute_root = root.resolve()
     collision = _candidate_module_package_collision(path.resolve())
     if collision is None or not _collision_exists_inside_root(collision, absolute_root):
@@ -47,7 +45,7 @@ def _module_package_collision(root: Path, path: Path) -> Optional[_ModulePackage
     return collision
 
 
-def _candidate_module_package_collision(path: Path) -> Optional[_ModulePackageCollision]:
+def _candidate_module_package_collision(path: Path) -> _ModulePackageCollision | None:
     if path.name == '__init__.py':
         return _ModulePackageCollision(
             module_path=path.parent.with_suffix('.py'),

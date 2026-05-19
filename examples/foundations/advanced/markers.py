@@ -16,12 +16,12 @@ Run: di-effect repo workflow examples --example examples.foundations.advanced.ma
 from di_effect_adapters.database.sql.builders.clauses import append_where_clause
 from di_effect_adapters.database.sql.builders.clauses import build_where_equal
 from di_effect_adapters.database.sql.builders.statements import build_select_sql
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.keys import ConfigKey
 from di_effect_core.markers.keys import Param
 from di_effect_core.markers.keys import Value
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.defaults import resolve_default_host
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_int

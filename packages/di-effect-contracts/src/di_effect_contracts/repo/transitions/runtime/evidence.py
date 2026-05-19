@@ -10,14 +10,12 @@ Boundary: evidence value construction only; no proof execution or file IO.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .fields import DEFAULT_EVIDENCE_STATUS
 from .normalization import normalize_transition_runtime_status
@@ -36,19 +34,19 @@ class EvidenceBundle:
     bundle_id: str
     transition_id: str
     status: str = DEFAULT_EVIDENCE_STATUS
-    proof_set_ids: Tuple[str, ...] = field(
+    proof_set_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    artifact_refs: Tuple[str, ...] = field(
+    artifact_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    evidence_refs: Tuple[str, ...] = field(
+    evidence_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    replay_commands: Tuple[str, ...] = field(
+    replay_commands: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -81,7 +79,7 @@ def build_evidence_bundle(
     evidence_refs: object = None,
     replay_commands: object = None,
     summary: str = '',
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> EvidenceBundle:
     """Build one normalized evidence bundle."""
     return EvidenceBundle(

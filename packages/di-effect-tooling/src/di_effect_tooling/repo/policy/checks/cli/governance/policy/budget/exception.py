@@ -10,16 +10,13 @@ Boundary: diff-level exception growth only; individual policy semantics stay wit
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.stdlib.strings import removeprefix
+from di_effect_foundation.stdlib.strings import removeprefix
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -71,11 +68,11 @@ ALLOW_OPTION = typer.Option(False, '--allow-increase', help='Allow new exception
 def run(
     ctx: typer.Context,
     policy: str = POLICY_OPTION,
-    base: Optional[str] = BASE_OPTION,
-    head: Optional[str] = HEAD_OPTION,
+    base: str | None = BASE_OPTION,
+    head: str | None = HEAD_OPTION,
     allow_increase: bool = ALLOW_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the exception-budget growth check."""
@@ -144,7 +141,7 @@ def _resolve_policy_path(root: Path, raw_path: str) -> Path:
     return (root / path).resolve()
 
 
-def _protected_patterns(policy: Mapping[str, object]) -> Tuple[str, ...]:
+def _protected_patterns(policy: Mapping[str, object]) -> tuple[str, ...]:
     rules = policy.get('rules')
     if not isinstance(rules, MappingABC):
         return ()
@@ -166,7 +163,7 @@ def _collect_exception_budget_additions(
     protected_patterns: Sequence[str],
     base: str,
     head: str,
-) -> List[Tuple[str, int, str]]:
+) -> list[tuple[str, int, str]]:
     if not protected_patterns:
         return []
     diff_args = ['git', 'diff', '--unified=0', '--no-ext-diff', base]
@@ -180,7 +177,7 @@ def _collect_worktree_exception_budget_additions(
     root: Path,
     *,
     protected_patterns: Sequence[str],
-) -> List[Tuple[str, int, str]]:
+) -> list[tuple[str, int, str]]:
     if not protected_patterns:
         return []
     additions = []
@@ -225,7 +222,7 @@ def _collect_diff_additions(
     diff_args: Sequence[str],
     *,
     protected_patterns: Sequence[str],
-) -> List[Tuple[str, int, str]]:
+) -> list[tuple[str, int, str]]:
     result = run_command(
         list(diff_args),
         cwd=root,
@@ -239,7 +236,7 @@ def _collect_diff_additions(
     return _parse_added_lines(result.stdout, protected_patterns=protected_patterns)
 
 
-def _git_pathspec_args(protected_patterns: Sequence[str]) -> Tuple[str, ...]:
+def _git_pathspec_args(protected_patterns: Sequence[str]) -> tuple[str, ...]:
     pathspecs = []
     for pattern in protected_patterns:
         token = str(pattern or '').strip().lstrip('/')
@@ -254,7 +251,7 @@ def _collect_untracked_budget_lines(
     root: Path,
     *,
     protected_patterns: Sequence[str],
-) -> List[Tuple[str, int, str]]:
+) -> list[tuple[str, int, str]]:
     result = run_command(
         [
             'git',
@@ -280,7 +277,7 @@ def _collect_untracked_budget_lines(
     return additions
 
 
-def _collect_budget_file_lines(root: Path, path: str) -> List[Tuple[str, int, str]]:
+def _collect_budget_file_lines(root: Path, path: str) -> list[tuple[str, int, str]]:
     full_path = root / path
     if not full_path.is_file():
         return []
@@ -297,8 +294,8 @@ def _collect_budget_file_lines(root: Path, path: str) -> List[Tuple[str, int, st
 
 
 def _dedupe_additions(
-    additions: Sequence[Tuple[str, int, str]],
-) -> List[Tuple[str, int, str]]:
+    additions: Sequence[tuple[str, int, str]],
+) -> list[tuple[str, int, str]]:
     seen = set()
     deduped = []
     for item in additions:
@@ -313,7 +310,7 @@ def _parse_added_lines(
     diff_text: str,
     *,
     protected_patterns: Sequence[str],
-) -> List[Tuple[str, int, str]]:
+) -> list[tuple[str, int, str]]:
     additions = []
     current_path = ''
     new_line = 0

@@ -9,15 +9,12 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -30,10 +27,10 @@ class PluginManifest:
 
     name: str
     plugin_type: str
-    capabilities: Tuple[str, ...] = field(factory=tuple)
-    events: Tuple[str, ...] = field(factory=tuple)
+    capabilities: tuple[str, ...] = field(factory=tuple)
+    events: tuple[str, ...] = field(factory=tuple)
     schema_version: int = EVENT_SCHEMA_VERSION
-    version: Optional[str] = None
+    version: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize fields after initialization."""

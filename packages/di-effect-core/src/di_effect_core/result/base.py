@@ -9,26 +9,19 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
 from importlib import import_module
-from typing import Callable
 from typing import ClassVar
-from typing import Generic
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
 from typing import TypeVar
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.typing.dynamic import DynamicValue
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
-from di_effect_core.types import E
-from di_effect_core.types import T
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -45,7 +38,7 @@ _U = TypeVar('_U')
 class UnwrapError(RuntimeError):
     """Raised when unwrapping a Failure."""
 
-    def __init__(self, result: 'Result', message: Optional[str] = None) -> None:
+    def __init__(self, result: 'Result', message: str | None = None) -> None:
         """Initialize an unwrap error."""
         self.result = result
         detail = message or 'Attempted to unwrap Failure'
@@ -58,7 +51,7 @@ class UnwrapError(RuntimeError):
 
 
 @attrs.frozen
-class Result(Generic[E, T]):
+class Result[E, T]:
     """Result base type with tracing and audit metadata."""
 
     _sealed: ClassVar[bool] = False
@@ -95,7 +88,7 @@ class Result(Generic[E, T]):
         return isinstance(self, failure_type)
 
     @property
-    def error_chain(self) -> List[Exception]:
+    def error_chain(self) -> list[Exception]:
         """Return a list of chained exceptions for failures."""
         _, failure_type = _resolve_outcomes()
         if not isinstance(self, failure_type):
@@ -103,9 +96,9 @@ class Result(Generic[E, T]):
         error = self.error
         if not isinstance(error, Exception):
             return []
-        chain: List[Exception] = []
-        seen: Set[int] = set()
-        current: Optional[Exception] = error
+        chain: list[Exception] = []
+        seen: set[int] = set()
+        current: Exception | None = error
         depth = 0
         while (
             current is not None and id(current) not in seen and depth < DEFAULT_MAX_RECURSION_DEPTH
@@ -212,10 +205,10 @@ class Result(Generic[E, T]):
         raise UnwrapError(self, message=message)
 
     @staticmethod
-    def sequence(results: Iterable['Result[E, T]']) -> 'Result[E, List[T]]':
+    def sequence(results: Iterable['Result[E, T]']) -> 'Result[E, list[T]]':
         """Sequence an iterable of Results into a Result of list."""
         success_type, failure_type = _resolve_outcomes()
-        values: List[T] = []
+        values: list[T] = []
         tracing = map_backend()
         audit = map_backend()
         for result in results:
@@ -234,7 +227,7 @@ class Result(Generic[E, T]):
     def traverse(
         items: Iterable[_U],
         f: Callable[[_U], 'Result[E, T]'],
-    ) -> 'Result[E, List[T]]':
+    ) -> 'Result[E, list[T]]':
         """Map items to Results and sequence them."""
         return Result.sequence(f(item) for item in items)
 
@@ -243,8 +236,8 @@ class Result(Generic[E, T]):
         cls,
         value: T,
         *,
-        tracing: Optional[Mapping[str, object]] = None,
-        audit: Optional[Mapping[str, object]] = None,
+        tracing: Mapping[str, object] | None = None,
+        audit: Mapping[str, object] | None = None,
     ) -> 'Result[E, T]':
         """Construct a Success Result with metadata."""
         success_type, _ = _resolve_outcomes()
@@ -259,8 +252,8 @@ class Result(Generic[E, T]):
         cls,
         error: E,
         *,
-        tracing: Optional[Mapping[str, object]] = None,
-        audit: Optional[Mapping[str, object]] = None,
+        tracing: Mapping[str, object] | None = None,
+        audit: Mapping[str, object] | None = None,
     ) -> 'Result[E, T]':
         """Construct a Failure Result with metadata."""
         _, failure_type = _resolve_outcomes()
@@ -276,7 +269,7 @@ class Result(Generic[E, T]):
 # ============================================================================
 
 
-def _resolve_outcomes() -> Tuple[DynamicValue, DynamicValue]:
+def _resolve_outcomes() -> tuple[DynamicValue, DynamicValue]:
     """Resolve Success and Failure types with first-call caching."""
     global _cached_outcomes  # noqa: PLW0603
     cached = _cached_outcomes
@@ -297,7 +290,7 @@ def _merge(left: 'MapBackend', right: 'MapBackend') -> 'MapBackend':
     return left.update(right)
 
 
-def _next_error(error: Exception) -> Optional[Exception]:
+def _next_error(error: Exception) -> Exception | None:
     """Return next error."""
     cause = error.__cause__
     if isinstance(cause, Exception):
@@ -314,4 +307,4 @@ def _next_error(error: Exception) -> Optional[Exception]:
 # Module State
 # ============================================================================
 
-_cached_outcomes = None  # type: Optional[Tuple[DynamicValue, DynamicValue]]
+_cached_outcomes: tuple[DynamicValue, DynamicValue] | None = None

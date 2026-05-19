@@ -9,19 +9,16 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from typing import Any
-from typing import Callable
-from typing import Generic
 from typing import TypeVar
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.types import E
-from di_effect_core.types import T
 
 # ============================================================================
 # Types and Constants
@@ -35,7 +32,7 @@ _U = TypeVar('_U')
 
 
 @attrs.frozen
-class IO(Generic[E, T]):
+class IO[E, T]:
     """IO wrapper that can compile to Effect."""
 
     _fn: Callable[[], Result[E, T]] = attrs.field(repr=False)

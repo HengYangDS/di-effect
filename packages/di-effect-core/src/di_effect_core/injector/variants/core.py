@@ -9,20 +9,12 @@ Boundary: Not async or thread-safe; use variants as needed.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import overload
 
 import di_effect_core.injector.config as injector_config
 import di_effect_core.injector.plan_cache.core as plan_cache_core
-from di_effect_compat.runtime.map_backend import MapBackendSelection
-from di_effect_compat.runtime.map_backend import map_backend_info_for
-from di_effect_compat.runtime.map_backend import select_map_backend
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.graph.core import DependencyGraph
@@ -39,6 +31,9 @@ from di_effect_core.registry.core import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import ScopeManager
+from di_effect_foundation.runtime.map_backend import MapBackendSelection
+from di_effect_foundation.runtime.map_backend import map_backend_info_for
+from di_effect_foundation.runtime.map_backend import select_map_backend
 
 # ============================================================================
 # Public API
@@ -51,11 +46,11 @@ class Injector:
     # Initialization
     def __init__(
         self,
-        registry: Optional[Registry] = None,
-        graph: Optional[DependencyGraph] = None,
-        hooks: Optional[HookManager] = None,
-        config: Optional[injector_config.DIConfig] = None,
-        map_backend_selection: Optional[MapBackendSelection] = None,
+        registry: Registry | None = None,
+        graph: DependencyGraph | None = None,
+        hooks: HookManager | None = None,
+        config: injector_config.DIConfig | None = None,
+        map_backend_selection: MapBackendSelection | None = None,
     ) -> None:
         """Initialize the injector and its collaborators."""
         self._config = config or injector_config.DIConfig()
@@ -117,7 +112,7 @@ class Injector:
             share=self._config.share_plan_cache,
         )
         self._plan_cache_facade = PlanCacheFacade(self)
-        self._call_counts: Dict[object, int] = {}
+        self._call_counts: dict[object, int] = {}
         self._registry_ops = RegistryOps(self)
         self._resolver = Resolver(self)
         self._executor = Executor(self)
@@ -154,7 +149,7 @@ class Injector:
     def register(
         self,
         dep_key: DepKey,
-        factory: Optional[Callable[..., object]] = ...,
+        factory: Callable[..., object] | None = ...,
         *,
         scope: Scope = ...,
         override: bool = ...,
@@ -163,8 +158,8 @@ class Injector:
 
     def register(
         self,
-        dep_key: Optional[DepKey] = None,
-        factory: Optional[Callable[..., object]] = None,
+        dep_key: DepKey | None = None,
+        factory: Callable[..., object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -188,7 +183,7 @@ class Injector:
         dep_key: DepKey,
         factory: Callable[[], object],
         *,
-        cache_key: Optional[Callable[[], object]] = None,
+        cache_key: Callable[[], object] | None = None,
         override: bool = False,
     ) -> DepKey:
         """Register a transient dependency with global cache reuse."""
@@ -211,30 +206,28 @@ class Injector:
     def resolve_with_metrics(
         self,
         dep_key: DepKey,
-    ) -> Tuple[object, ResolutionMetrics]:
+    ) -> tuple[object, ResolutionMetrics]:
         """Resolve a dependency and return resolution metrics."""
         return self._resolver.resolve_with_metrics(dep_key)
 
     def resolve_all(
         self,
         dep: Mapping[str, object],
-        overrides: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        overrides: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         """Resolve a dependency mapping with optional overrides."""
         return self._resolver.resolve_all(dep, overrides)
 
     # Execution
-    def run(
-        self, computation: Union[Computation, Callable[..., object]], **overrides: object
-    ) -> Result:
+    def run(self, computation: Computation | Callable[..., object], **overrides: object) -> Result:
         """Run a computation with dependency resolution."""
         return self._executor.run(computation, overrides)
 
     def run_with_metrics(
         self,
-        computation: Union[Computation, Callable[..., object]],
+        computation: Computation | Callable[..., object],
         **overrides: object,
-    ) -> Tuple[Result, ResolutionMetrics]:
+    ) -> tuple[Result, ResolutionMetrics]:
         """Run a computation and capture resolution metrics."""
         return self._executor.run_with_metrics(computation, overrides)
 
@@ -256,14 +249,14 @@ class Injector:
         self._scopes.shutdown()
 
     # Plans
-    def compile_spec(self, computation: Union[Computation, Callable[..., object]]) -> ExecutionPlan:
+    def compile_spec(self, computation: Computation | Callable[..., object]) -> ExecutionPlan:
         """Compile a computation into an execution plan."""
         return self._executor.compile_spec(computation)
 
     def run_plan(
         self,
         plan: ExecutionPlan,
-        overrides: Optional[Mapping[str, object]] = None,
+        overrides: Mapping[str, object] | None = None,
         *,
         strict: bool = True,
     ) -> Result:
@@ -279,11 +272,11 @@ class Injector:
         """Clear the plan cache."""
         self._plan_cache_facade.clear()
 
-    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+    def plan_cache_prune(self, *, strict: bool | None = None) -> dict:
         """Prune the plan cache based on policy."""
         return self._plan_cache_facade.prune(strict=strict)
 
-    def plan_cache_entries(self) -> List[dict]:
+    def plan_cache_entries(self) -> list[dict]:
         """Return a list of plan cache entries."""
         return self._plan_cache_facade.entries()
 

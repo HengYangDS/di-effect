@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -104,16 +102,16 @@ _SURFACE_GROUP_RULE_ROWS = (
 @frozen
 class _SurfaceGroupRule:
     group: str
-    canonical_prefixes: Tuple[str, ...] = ()
+    canonical_prefixes: tuple[str, ...] = ()
 
 
-def _tooling_prefixes(*suffixes: str) -> Tuple[str, ...]:
+def _tooling_prefixes(*suffixes: str) -> tuple[str, ...]:
     return tuple(_TOOLING_SOURCE_ROOT + suffix for suffix in suffixes)
 
 
 def _surface_group_rule(
     group: str,
-    canonical_suffixes: Tuple[str, ...] = (),
+    canonical_suffixes: tuple[str, ...] = (),
 ) -> _SurfaceGroupRule:
     return _SurfaceGroupRule(group, _tooling_prefixes(*canonical_suffixes))
 

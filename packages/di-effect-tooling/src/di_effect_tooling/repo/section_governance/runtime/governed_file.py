@@ -9,14 +9,11 @@ Boundary: filesystem reads and optional writes for one target file only; no proc
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.section_governance.model.results import FileResult
@@ -38,7 +35,7 @@ from di_effect_tooling.repo.section_governance.runtime.structure import _scan_se
 # ============================================================================
 
 
-def collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> List[str]:
+def collect_issues(lines: Sequence[str], rules: RuleSet, profile: Profile) -> list[str]:
     """Collect string-rendered issues for one in-memory file payload."""
     audit = _audit_lines(lines, rules, profile)
     return [issue.render() for issue in audit.issues]
@@ -50,7 +47,7 @@ def normalize_lines(
     profile: Profile,
     *,
     init_missing_sections: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Normalize lines according to the section-governance policy."""
     normalized = list(lines)
     if rules.trim_trailing_whitespace:
@@ -190,14 +187,14 @@ def analyze_file(
 @frozen
 class _SectionAudit:
     section_blocks: int
-    issues: Tuple[IssueRecord, ...]
+    issues: tuple[IssueRecord, ...]
 
 
 def _collect_profile_issue_records(
     blocks: Sequence[SectionBlock],
     profile: Profile,
-) -> List[IssueRecord]:
-    issues: List[IssueRecord] = []
+) -> list[IssueRecord]:
+    issues: list[IssueRecord] = []
     if profile.min_section_blocks > 0 and len(blocks) < profile.min_section_blocks:
         issues.append(
             IssueRecord(
@@ -219,7 +216,7 @@ def _collect_profile_issue_records(
             )
 
     if profile.section_order:
-        order_index: Dict[str, int] = {
+        order_index: dict[str, int] = {
             title.lower(): idx for idx, title in enumerate(profile.section_order)
         }
         last_seen = -1
@@ -240,8 +237,8 @@ def _collect_profile_issue_records(
     return issues
 
 
-def _dedupe_issue_records(issues: Iterable[IssueRecord]) -> Tuple[IssueRecord, ...]:
-    unique: List[IssueRecord] = []
+def _dedupe_issue_records(issues: Iterable[IssueRecord]) -> tuple[IssueRecord, ...]:
+    unique: list[IssueRecord] = []
     seen = set()
     for issue in issues:
         key = (issue.line, issue.code, issue.message)
@@ -253,7 +250,7 @@ def _dedupe_issue_records(issues: Iterable[IssueRecord]) -> Tuple[IssueRecord, .
 
 
 def _audit_lines(lines: Sequence[str], rules: RuleSet, profile: Profile) -> _SectionAudit:
-    issues: List[IssueRecord] = []
+    issues: list[IssueRecord] = []
     if rules.trim_trailing_whitespace:
         for index, line in enumerate(lines):
             if line != line.rstrip(' \t'):
@@ -322,12 +319,12 @@ def _inject_bootstrap_sections(
     lines: Sequence[str],
     rules: RuleSet,
     profile: Profile,
-) -> List[str]:
+) -> list[str]:
     if not profile.bootstrap_sections:
         return list(lines)
     prefix = _choose_comment_prefix(lines)
     divider = f'{prefix} {_bootstrap_divider_char(profile, rules) * _bootstrap_divider_length(profile, rules)}'
-    generated: List[str] = []
+    generated: list[str] = []
     for index, title in enumerate(profile.bootstrap_sections):
         generated.extend([divider, f'{prefix} {title}', divider])
         if index + 1 < len(profile.bootstrap_sections):

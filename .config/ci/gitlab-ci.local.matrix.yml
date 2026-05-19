@@ -6,12 +6,6 @@ python_portability_matrix:
   image: python:${PYTHON_VERSION}
   parallel:
     matrix:
-    - PYTHON_VERSION: "3.6"
-    - PYTHON_VERSION: "3.7"
-    - PYTHON_VERSION: "3.8"
-    - PYTHON_VERSION: "3.9"
-    - PYTHON_VERSION: "3.10"
-    - PYTHON_VERSION: "3.11"
     - PYTHON_VERSION: "3.12"
     - PYTHON_VERSION: "3.13"
   variables:
@@ -66,34 +60,12 @@ python_portability_matrix:
       fi
       return "${pip_status}"
     }
-    if [ "${PYTHON_VERSION}" = "3.6" ] || [ "${PYTHON_VERSION}" = "3.7" ]; then
-      di_effect_ci_pip_install --upgrade "pip<24"
-    else
-      di_effect_ci_pip_install --upgrade pip uv
-    fi
+    di_effect_ci_pip_install --upgrade pip uv
   - |
-    compat_constraints=""
-    case "$(uname -m)" in
-      aarch64|arm64)
-        case "${PYTHON_VERSION:-}" in
-          3.7|3.8)
-            compat_constraints=".config/requirements/requirements-gitlab-python-compat-aarch64.txt"
-            ;;
-        esac
-        ;;
-    esac
     if command -v uv >/dev/null 2>&1; then
-      if [ -n "${compat_constraints}" ]; then
-        uv pip install --system -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
-      else
-        uv pip install --system -r .config/requirements/requirements-dev.txt
-      fi
+      uv pip install --system -r .config/requirements/requirements-dev.txt
     else
-      if [ -n "${compat_constraints}" ]; then
-        di_effect_ci_pip_install -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
-      else
-        di_effect_ci_pip_install -r .config/requirements/requirements-dev.txt
-      fi
+      di_effect_ci_pip_install -r .config/requirements/requirements-dev.txt
     fi
   - |
     ci_bin_dir="var/tools/ci/bin"

@@ -13,13 +13,9 @@ rendering stays in sibling owner modules.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.loading.discovery import (
     live_capability_dirs,
@@ -52,14 +48,14 @@ class CapabilityOverview:
 
     capability: str
     purpose: str
-    family: Optional[str] = None
-    family_description: Optional[str] = None
-    owner_object: Optional[str] = None
-    primary_invariant: Optional[str] = None
-    routing_question: Optional[str] = None
-    decision_axes: Tuple[str, ...] = ()
-    recommended_facets: Dict[str, Tuple[str, ...]] = field(factory=dict)
-    profile_path: Optional[str] = None
+    family: str | None = None
+    family_description: str | None = None
+    owner_object: str | None = None
+    primary_invariant: str | None = None
+    routing_question: str | None = None
+    decision_axes: tuple[str, ...] = ()
+    recommended_facets: dict[str, tuple[str, ...]] = field(factory=dict)
+    profile_path: str | None = None
 
 
 def extract_capability_purpose(text: str) -> str:
@@ -67,9 +63,9 @@ def extract_capability_purpose(text: str) -> str:
     return extract_purpose_section_text(text)
 
 
-def read_live_capability_catalog(root: Path) -> Dict[str, str]:
+def read_live_capability_catalog(root: Path) -> dict[str, str]:
     """Read live capability to purpose mapping from current-truth specs."""
-    catalog: Dict[str, str] = {}
+    catalog: dict[str, str] = {}
     for capability_dir in live_capability_dirs(root):
         spec_path = capability_dir / 'spec.md'
         text = read_text(spec_path, encoding='utf-8')
@@ -86,7 +82,7 @@ def read_live_capability_overview(
     root: Path,
     *,
     require_profile_alignment: bool = True,
-) -> Tuple[CapabilityOverview, ...]:
+) -> tuple[CapabilityOverview, ...]:
     """Return derived live capability overview rows from specs and local profiles."""
     catalog = read_live_capability_catalog(root)
     profiles = load_openspec_capability_profiles(root)
@@ -101,7 +97,7 @@ def read_live_capability_overview(
         if issues:
             message = '; '.join(sorted(issues))
             raise ValueError(message)
-    rows: List[CapabilityOverview] = []
+    rows: list[CapabilityOverview] = []
     for capability, purpose in catalog.items():
         profile = profiles.get(capability)
         family_name = None if profile is None else str(profile.family).strip() or None
@@ -126,8 +122,8 @@ def _build_capability_overview(
     *,
     capability: str,
     purpose: str,
-    family: Optional[CapabilityFamily],
-    profile: Optional[CapabilityProfile],
+    family: CapabilityFamily | None,
+    profile: CapabilityProfile | None,
 ) -> CapabilityOverview:
     if profile is None:
         return CapabilityOverview(

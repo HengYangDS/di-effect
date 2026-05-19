@@ -10,10 +10,9 @@ Boundary: Unary data models only; source nodes, joins, aggregates, and plan cont
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import List
 from typing import Union
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Type Checking
@@ -46,7 +45,7 @@ class ProjectNodeIR:
     """Logical Project operation (Select/Map)."""
 
     input_node: '_RelationalNodeIR'
-    expressions: List[str]
+    expressions: list[str]
 
 
 @attrs.frozen(slots=True)

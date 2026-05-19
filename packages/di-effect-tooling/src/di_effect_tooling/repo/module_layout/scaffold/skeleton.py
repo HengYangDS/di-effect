@@ -9,13 +9,10 @@ Boundary: skeleton rendering only; filesystem writes and CLI reporting stay in c
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.layout.package_boundary import package_boundary_title
 from di_effect_tooling.repo.layout.package_boundary import render_package_boundary_text
 from di_effect_tooling.repo.module_layout.normalization.sections.ordering import reorder_sections
@@ -45,7 +42,7 @@ class ModuleScaffoldSpec:
     kind: str
     context: str
     title: str
-    public_symbols: Tuple[str, ...]
+    public_symbols: tuple[str, ...]
 
 
 def module_scaffold_context(kind: str) -> str:
@@ -54,7 +51,7 @@ def module_scaffold_context(kind: str) -> str:
     return _KIND_CONTEXTS[normalized]
 
 
-def normalize_module_scaffold_kind(raw_kind: object, path: Optional[Path] = None) -> str:
+def normalize_module_scaffold_kind(raw_kind: object, path: Path | None = None) -> str:
     """Return a supported scaffold kind."""
     if path is not None and path.name == '__init__.py':
         return 'package-boundary'
@@ -64,9 +61,9 @@ def normalize_module_scaffold_kind(raw_kind: object, path: Optional[Path] = None
     return 'library'
 
 
-def normalize_public_symbols(values: Sequence[object]) -> Tuple[str, ...]:
+def normalize_public_symbols(values: Sequence[object]) -> tuple[str, ...]:
     """Return stable public symbol names."""
-    symbols: List[str] = []
+    symbols: list[str] = []
     for value in values:
         token = str(value or '').strip()
         if not token or token.startswith('_') or token in symbols:
@@ -119,8 +116,8 @@ def _resolve_spec(
     )
 
 
-def _section_content(spec: ModuleScaffoldSpec) -> List[Tuple[str, List[str]]]:
-    sections: List[Tuple[str, List[str]]] = [('Imports', [])]
+def _section_content(spec: ModuleScaffoldSpec) -> list[tuple[str, list[str]]]:
+    sections: list[tuple[str, list[str]]] = [('Imports', [])]
     if spec.kind == 'cli':
         sections.append(('CLI', []))
     if spec.public_symbols:
@@ -136,9 +133,9 @@ def _section_content(spec: ModuleScaffoldSpec) -> List[Tuple[str, List[str]]]:
 
 
 def _render_skeleton_sections(
-    prefix: List[str],
-    sections: List[Tuple[str, List[str]]],
-) -> List[str]:
+    prefix: list[str],
+    sections: list[tuple[str, list[str]]],
+) -> list[str]:
     output = _strip_blank_edges(prefix)
     for name, lines in sections:
         if output:
@@ -153,7 +150,7 @@ def _render_skeleton_sections(
     return output
 
 
-def _strip_blank_edges(lines: Sequence[str]) -> List[str]:
+def _strip_blank_edges(lines: Sequence[str]) -> list[str]:
     output = [str(line).rstrip() for line in lines]
     while output and not output[0].strip():
         output.pop(0)
@@ -172,8 +169,8 @@ def _docstring(title: str) -> str:
     )
 
 
-def _public_symbol_lines(public_symbols: Tuple[str, ...]) -> List[str]:
-    lines: List[str] = []
+def _public_symbol_lines(public_symbols: tuple[str, ...]) -> list[str]:
+    lines: list[str] = []
     for index, symbol in enumerate(public_symbols):
         if index:
             lines.extend(['', ''])
@@ -187,7 +184,7 @@ def _public_symbol_lines(public_symbols: Tuple[str, ...]) -> List[str]:
     return lines
 
 
-def _main_lines() -> List[str]:
+def _main_lines() -> list[str]:
     return [
         'def main() -> int:',
         '    """Run the command."""',
@@ -195,7 +192,7 @@ def _main_lines() -> List[str]:
     ]
 
 
-def _entrypoint_lines() -> List[str]:
+def _entrypoint_lines() -> list[str]:
     return [
         "if __name__ == '__main__':",
         '    raise SystemExit(main())',

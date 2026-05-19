@@ -5,19 +5,16 @@
 # ============================================================================
 
 import time
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import _hook.runtime.shadow as hook_shadow_module
 import _hook.runtime.timing as hook_timing
 from _hook.planning.steps import _HookStep
 
-from di_effect_compat.runtime.attrs import mutable
+from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Private Helpers
@@ -28,8 +25,8 @@ from di_effect_compat.runtime.attrs import mutable
 class _SerialShadowState:
     """Mutable reusable shadow-root state for serial pre-push execution."""
 
-    root: Optional[str] = None
-    stage_key: Optional[str] = None
+    root: str | None = None
+    stage_key: str | None = None
 
 
 def _uses_shared_shadow(step: Mapping[str, object]) -> bool:
@@ -61,8 +58,8 @@ def _prepare_serial_shadow(
     *,
     step: Mapping[str, object],
     runtime: object,
-    shared_env: Optional[dict],
-    stage_seconds: Dict[str, float],
+    shared_env: dict | None,
+    stage_seconds: dict[str, float],
     shadow: _SerialShadowState,
 ) -> int:
     """Prepare one reusable serial shadow root and record lifecycle time."""
@@ -87,7 +84,7 @@ def _cleanup_serial_shadow(
     root: Path,
     *,
     runtime: object,
-    stage_seconds: Dict[str, float],
+    stage_seconds: dict[str, float],
     shadow: _SerialShadowState,
 ) -> None:
     """Clean up one reusable serial shadow root and record lifecycle time."""
@@ -113,8 +110,8 @@ def _run_serial_step(
     step: _HookStep,
     runtime: object,
     run_named_step: Callable[..., int],
-    shared_env: Optional[dict],
-    stage_seconds: Dict[str, float],
+    shared_env: dict | None,
+    stage_seconds: dict[str, float],
     shadow: _SerialShadowState,
 ) -> int:
     """Run one serial step and record its execution time."""
@@ -148,10 +145,10 @@ def _run_serial_step_iteration(
     index: int,
     runtime: object,
     run_named_step: Callable[..., int],
-    shared_env: Optional[dict],
-    stage_seconds: Dict[str, float],
+    shared_env: dict | None,
+    stage_seconds: dict[str, float],
     shadow: _SerialShadowState,
-) -> Optional[int]:
+) -> int | None:
     """Run one serial step iteration including shadow lifecycle decisions."""
     step = steps[index]
     if _should_prepare_serial_shadow(steps, index, shadow=shadow):
@@ -192,8 +189,8 @@ def _run_serial_named_steps(
     steps: Sequence[_HookStep],
     runtime: object,
     run_named_step: Callable[..., int],
-    shared_env: Optional[dict] = None,
-) -> Tuple[int, Dict[str, float]]:
+    shared_env: dict | None = None,
+) -> tuple[int, dict[str, float]]:
     """Run named steps serially and reuse one shared shadow root for eligible segments."""
     stage_seconds = {}  # type: Dict[str, float]
     if not steps:

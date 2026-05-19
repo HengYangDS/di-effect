@@ -22,7 +22,7 @@
       "python -c \"print('external-runtime-profile')\""
     ],
     "language_constraints": [
-      "py36+"
+      "py312+"
     ],
     "profile_id": "quant-external-runtime",
     "repo_kind": "python",

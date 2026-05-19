@@ -10,13 +10,11 @@ Boundary: No registry mutation or plan execution logic.
 # ============================================================================
 
 import time
-from typing import AsyncIterator
-from typing import Callable
-from typing import ContextManager
-from typing import Mapping
+from collections.abc import AsyncIterator
+from collections.abc import Callable
+from collections.abc import Mapping
+from contextlib import AbstractContextManager
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.stdlib.contextlib import asynccontextmanager
 from di_effect_core.events.context import event_context
 from di_effect_core.events.context import new_scope_id
 from di_effect_core.events.payloads import scope_event
@@ -24,6 +22,8 @@ from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.injector.scopes import build_scope_stats
 from di_effect_core.scope.manager import ScopeManager
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.stdlib.contextlib import asynccontextmanager
 
 # ============================================================================
 # Public API
@@ -69,7 +69,7 @@ async def _scope_context_async(
     injector: AsyncInjectorContext,
     *,
     scope_name: str,
-    enter_scope: Callable[..., ContextManager[object]],
+    enter_scope: Callable[..., AbstractContextManager[object]],
     bindings: Mapping[str, object],
 ) -> AsyncIterator[AsyncInjectorContext]:
     """Return scope context async."""

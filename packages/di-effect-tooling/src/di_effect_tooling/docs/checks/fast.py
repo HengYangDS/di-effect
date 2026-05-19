@@ -9,13 +9,11 @@ Boundary: reads git diff state and executes subprocess steps, but does not defin
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -56,7 +54,7 @@ _DOCOS_ARTIFACTS_MODULE = 'di_effect_tooling.docs.artifacts.control'
 # ============================================================================
 
 
-def run_fast_doc_checks(args: DynamicValue, *, root: Optional[Path] = None) -> int:
+def run_fast_doc_checks(args: DynamicValue, *, root: Path | None = None) -> int:
     """Execute fast documentation checks for changed markdown scope."""
     base_root = root or repo_root()
     md_paths = _resolve_markdown_paths(args, base_root)
@@ -138,9 +136,9 @@ def _is_excluded(path: Path) -> bool:
 def _collect_changed_markdown(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[Path]]:
+    base: str | None,
+    head: str | None,
+) -> list[Path] | None:
     changed = git_changed_files(root, base, head)
     if changed is None:
         return None
@@ -162,9 +160,9 @@ def _collect_changed_markdown(
 def _collect_changed_markdown_rel_paths(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[str]]:
+    base: str | None,
+    head: str | None,
+) -> list[str] | None:
     changed = git_changed_files(root, base, head)
     if changed is None:
         return None
@@ -184,7 +182,7 @@ def _collect_changed_markdown_rel_paths(
     return sorted(files)
 
 
-def _resolve_markdown_paths(args: DynamicValue, root: Path) -> Optional[List[Path]]:
+def _resolve_markdown_paths(args: DynamicValue, root: Path) -> list[Path] | None:
     raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
         return sorted(resolve_doc_paths(root, paths=raw_paths, repo_root=root))
@@ -194,8 +192,8 @@ def _resolve_markdown_paths(args: DynamicValue, root: Path) -> Optional[List[Pat
 def _resolve_changed_markdown_rel_paths(
     args: DynamicValue,
     root: Path,
-    md_paths: Optional[Sequence[Path]],
-) -> Optional[List[str]]:
+    md_paths: Sequence[Path] | None,
+) -> list[str] | None:
     raw_paths = [Path(item) for item in (args.paths or [])]
     if raw_paths:
         return rel_paths(root, md_paths or [])
@@ -210,7 +208,7 @@ def _requires_doc_registry_sync_check(changed_markdown_rel_paths: Sequence[str])
     return False
 
 
-def _resolve_step_workers(requested: Optional[int]) -> Optional[int]:
+def _resolve_step_workers(requested: int | None) -> int | None:
     if requested is not None:
         return requested
     if get_env_bool('DI_EFFECT_IN_DOCKER_GATE', default=False):
@@ -232,7 +230,7 @@ def _run_doc_registry_sync_check(
     )
 
 
-def _build_doc_registry_sync_command(changed_markdown_rel_paths: Sequence[str]) -> List[str]:
+def _build_doc_registry_sync_command(changed_markdown_rel_paths: Sequence[str]) -> list[str]:
     command = build_module_command(_DOC_REGISTRY_SYNC_MODULE, '--check')
     for path in changed_markdown_rel_paths:
         normalized = normalize_repo_path(path)
@@ -254,7 +252,7 @@ def _run_docos_artifacts_check(
     )
 
 
-def _build_auto_optimize_command(rel_paths_input: List[str]) -> List[str]:
+def _build_auto_optimize_command(rel_paths_input: list[str]) -> list[str]:
     command = build_docs_automation_command(
         apply=False,
         checks=False,

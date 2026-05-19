@@ -20,7 +20,7 @@ is needed.
 **Goals:**
 
 - Make hosted portability lanes prove package/test compatibility instead of host-only dev tooling.
-- Keep startup imports py36+ safe through the approved `di-effect-compat` boundary.
+- Keep startup imports py36+ safe through the approved `di-effect-foundation` boundary.
 - Prevent pure command planning from requiring unavailable external executables.
 - Add tests that reproduce the hosted drift locally before remote publication.
 
@@ -57,7 +57,7 @@ is needed.
   constructing commands.
 - Extend runtime readiness: `dev-toolchain` checks will evaluate only tools that the active
   interpreter can install from the SSOT requirements markers.
-- Keep compatibility fixes in `di-effect-compat`: py36 `dataclass_transform` and py37/py38
+- Keep compatibility fixes in `di-effect-foundation`: py36 `dataclass_transform` and py37/py38
   `collections.abc` generic behavior are compatibility-boundary concerns, not caller shims.
 - Make command builders pure where possible: a command-planning test should not exit because Node is
   absent; executable absence remains a runtime failure for the docs proof lane.

@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -30,8 +28,8 @@ app = typer.Typer(help='Check DocOS impacted documents.', add_completion=False)
 def command(
     ctx: typer.Context,
     changes_dir: str = typer.Option('openspec/changes', '--changes-dir'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Dispatch impact checking through the local command runtime."""

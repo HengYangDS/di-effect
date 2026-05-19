@@ -6,12 +6,8 @@
 
 from pathlib import Path
 
-import pytest
-
 import di_effect_tooling.python.cli.docstr_coverage as run_docstr_coverage
 import di_effect_tooling.repo.policy.runtime.preflight.python as module
-import di_effect_tooling.repo.python_portability.py36_cache as py36_cache
-from tests._policy_preflight_cache_support import preflight_cache_env
 from tests._policy_preflight_cache_support import write_preflight_cache_hit
 
 # ============================================================================
@@ -101,37 +97,4 @@ def test_docstring_coverage_preflight_uses_config_paths(tmp_path: Path) -> None:
             ],
         },
         {run_docstr_coverage.CACHE_ENV: '1'},
-    )
-
-
-def test_py36_compat_preflight_cache_hit(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    cache_path = tmp_path / 'py36_compat.json'
-    write_preflight_cache_hit(
-        cache_path,
-        version=py36_cache.CACHE_VERSION,
-        key=py36_cache.CACHE_KEY,
-    )
-    monkeypatch.setattr(
-        py36_cache,
-        'compute_py36_compat_fingerprint',
-        lambda _root: 'fresh',
-    )
-
-    assert module.py36_compat_preflight_cache_hit(
-        tmp_path,
-        {
-            'command': [
-                'python',
-                '-m',
-                'di_effect_tooling.repo.policy.checks.cli.portability.py36',
-            ],
-        },
-        preflight_cache_env(
-            cache_path,
-            enabled_env=py36_cache.CACHE_ENV,
-            path_env=py36_cache.CACHE_PATH_ENV,
-        ),
     )

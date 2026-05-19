@@ -16,9 +16,6 @@ import di_effect_tooling.repo.policy.scope.text_targets as policy_text_targets
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_command,
 )
-from di_effect_tooling.repo.runtime.commands.checks.repo.portability import (
-    build_repo_portability_check_command,
-)
 from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
@@ -30,38 +27,6 @@ def test_should_inline_targets_rejects_large_argument_vectors() -> None:
     targets = ['packages/' + ('x' * 1000) + '.py' for _ in range(7)]
 
     assert policy_text_targets.should_inline_targets(targets) is False
-
-
-def test_build_py36_step_writes_targets_file_when_targets_are_too_long(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    emitted = capture_emit_lines(monkeypatch, step_commands)
-    monkeypatch.setattr(
-        policy_targets,
-        '_collect_py36_targets',
-        lambda _root, _changed_files: (
-            ['packages/di-effect-tooling/src/di_effect_tooling/repo/commands/demo.py'] * 250
-        ),
-    )
-    monkeypatch.setattr(policy_text_targets, 'should_inline_targets', lambda _targets: False)
-
-    step = module._build_py36_step(  # noqa: SLF001
-        tmp_path,
-        changed_only=True,
-        changed_files=['packages/di-effect-tooling/src/di_effect_tooling/repo/commands/demo.py'],
-        base='origin/main',
-        head='HEAD',
-    )
-
-    assert step is not None
-    expected_prefix = build_repo_portability_check_command(
-        'py36',
-        '--targets-file',
-    )
-    assert step['command'][: len(expected_prefix)] == expected_prefix
-    assert step['command'][len(expected_prefix)].startswith('var/cache/policy/scoped_targets/')
-    assert any('Python 3.6 compatibility targets too long' in line for line in emitted)
 
 
 def test_append_mypy_step_writes_targets_file_when_targets_are_too_long(
@@ -190,15 +155,12 @@ def test_python_policy_steps_skip_docstring_gates_when_collectors_have_no_target
         'docs/guide.md',
         python_executable=sys.executable,
     )
-    if sys.version_info < (3, 8):
-        assert ty_steps == []
-    else:
-        assert ty_steps[0]['command'] == build_command_plane_tool_command(
-            'repo.check.quality.ty',
-            'packages/demo/src/demo.py',
-            python_executable=sys.executable,
-        )
-        assert ty_steps[0]['step_id'] == 'python.ty'
+    assert ty_steps[0]['command'] == build_command_plane_tool_command(
+        'repo.check.quality.ty',
+        'packages/demo/src/demo.py',
+        python_executable=sys.executable,
+    )
+    assert ty_steps[0]['step_id'] == 'python.ty'
 
 
 def test_docstring_scope_collectors_split_signature_and_coverage_targets(tmp_path: Path) -> None:

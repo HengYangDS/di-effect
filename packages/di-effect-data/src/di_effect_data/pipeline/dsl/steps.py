@@ -9,15 +9,13 @@ Boundary: Does not execute steps.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_adapters.database.sql.keys import SQL_DIALECT
 from di_effect_adapters.database.sql.keys import SQL_MODE
 from di_effect_adapters.database.sql.keys import SQL_PARAMS
@@ -57,17 +55,17 @@ _METADATA_NAMESPACE_SEPARATOR = '.'
 
 
 def step(
-    _fn: Optional[Callable[..., object]] = None,
+    _fn: Callable[..., object] | None = None,
     *,
-    name: Optional[str] = None,
-    deps: Optional[Mapping[str, object]] = None,
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
+    name: str | None = None,
+    deps: Mapping[str, object] | None = None,
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
     retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
 ) -> Callable[..., object]:
     """Decorate a function as a pipeline step."""
     from di_effect_data.pipeline.spec.core import StepSpec
@@ -101,13 +99,13 @@ def extract_step(
     *,
     name: str,
     source: Mapping[str, object],
-    outputs: Optional[Sequence[str]] = None,
-    inputs: Optional[Sequence[str]] = None,
+    outputs: Sequence[str] | None = None,
+    inputs: Sequence[str] | None = None,
     retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
 ) -> 'StepSpec':
     """Create a metadata-driven extract step."""
     from di_effect_data.pipeline.spec.core import StepSpec
@@ -138,13 +136,13 @@ def load_step(
     *,
     name: str,
     sink: Mapping[str, object],
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
     retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
 ) -> 'StepSpec':
     """Create a metadata-driven load step."""
     from di_effect_data.pipeline.spec.core import StepSpec
@@ -175,16 +173,16 @@ def sql_step(  # noqa: PLR0913
     *,
     name: str,
     resource_uri: str,
-    dialect: Optional[str] = None,
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
-    mode: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
+    dialect: str | None = None,
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
+    mode: str | None = None,
+    params: Mapping[str, object] | None = None,
     retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
 ) -> 'StepSpec':
     """Create a SQL step with resource metadata."""
     from di_effect_data.pipeline.spec.core import StepSpec
@@ -234,16 +232,16 @@ def dolphindb_step(  # noqa: PLR0913
     *,
     name: str,
     resource_uri: str,
-    inputs: Optional[Sequence[str]] = None,
-    outputs: Optional[Sequence[str]] = None,
-    database: Optional[str] = None,
-    target_table: Optional[str] = None,
-    params: Optional[Mapping[str, object]] = None,
+    inputs: Sequence[str] | None = None,
+    outputs: Sequence[str] | None = None,
+    database: str | None = None,
+    target_table: str | None = None,
+    params: Mapping[str, object] | None = None,
     retries: int = 0,
-    timeout_s: Optional[int] = None,
-    tags: Optional[Sequence[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
+    timeout_s: int | None = None,
+    tags: Sequence[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
 ) -> 'StepSpec':
     """Create a DolphinDB in-db transform step."""
     from di_effect_data.pipeline.spec.core import StepSpec
@@ -282,8 +280,8 @@ def dolphindb_step(  # noqa: PLR0913
 def pipeline(
     name: str,
     *,
-    metadata: Optional[Mapping[str, object]] = None,
-    run_context: Optional[RunContext] = None,
+    metadata: Mapping[str, object] | None = None,
+    run_context: RunContext | None = None,
     require_run_context: bool = False,
 ) -> 'PipelineBuilder':
     """Create a pipeline builder."""
@@ -306,8 +304,8 @@ def pipeline(
 
 def _apply_defaults(
     step: 'StepSpec',
-    default_retries: Optional[int],
-    default_timeout_s: Optional[int],
+    default_retries: int | None,
+    default_timeout_s: int | None,
 ) -> 'StepSpec':
     """Apply defaults."""
     retries = step.retries
@@ -354,14 +352,14 @@ def _noop_step() -> None:
     return None
 
 
-def _normalize_optional_names(values: Optional[Sequence[str]], *, field: str) -> Tuple[str, ...]:
+def _normalize_optional_names(values: Sequence[str] | None, *, field: str) -> tuple[str, ...]:
     """Return normalized string values as a tuple."""
     return normalize_str_sequence(values or (), field=field)
 
 
 def _validate_namespaced_keys(
     values: Mapping[str, object],
-) -> Tuple[Mapping[str, object], Sequence[str]]:
+) -> tuple[Mapping[str, object], Sequence[str]]:
     """Return normalized metadata and any un-namespaced keys."""
     mapped = dict(values)
     invalid = [
@@ -381,7 +379,7 @@ def _format_namespaced_key_error(context: str, invalid: Sequence[str]) -> str:
 
 def _merge_step_metadata(
     base: Mapping[str, object],
-    metadata: Optional[Mapping[str, object]],
+    metadata: Mapping[str, object] | None,
 ) -> Mapping[str, object]:
     """Merge step metadata."""
     merged = dict(metadata or {})
@@ -390,10 +388,10 @@ def _merge_step_metadata(
 
 
 def _fanout_edges_from_steps(
-    steps: Tuple['StepSpec', ...],
+    steps: tuple['StepSpec', ...],
     upstream: str,
     downstreams: Sequence[str],
-) -> Tuple['Edge', ...]:
+) -> tuple['Edge', ...]:
     """Return fanout edges from steps."""
     upstream = normalize_non_empty_str(upstream, field='fanout upstream')
     downstreams = normalize_str_sequence(downstreams, field='fanout downstreams')

@@ -5,9 +5,8 @@
 # ============================================================================
 
 from datetime import date
-from typing import List
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -26,7 +25,7 @@ class FactorConfig:
     """
 
     universe: str
-    factors: List[str]
+    factors: list[str]
     lookback_days: int
     target_date: date
 

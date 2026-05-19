@@ -5,9 +5,8 @@
 # ============================================================================
 
 from typing import Any
-from typing import Dict
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -20,4 +19,4 @@ class ResolvedCommitMessage:
 
     subject: str
     body: str
-    json_context: Dict[str, Any]
+    json_context: dict[str, Any]

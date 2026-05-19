@@ -9,19 +9,17 @@ Boundary: No orchestration or lifecycle management beyond transport adaptation.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Iterator
+from collections.abc import Mapping
 from contextlib import contextmanager
 from typing import Any
-from typing import Dict
-from typing import Iterable
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_surface.context.invocation import InvocationContext
 from di_effect_surface.context.invocation import invocation_context_from_mapping
 from di_effect_surface.context.invocation import invocation_context_scope
@@ -47,8 +45,8 @@ class GrpcContext:
     """Captured gRPC request context."""
 
     invocation: InvocationContext = field(factory=InvocationContext)
-    method: Optional[str] = None
-    peer: Optional[str] = None
+    method: str | None = None
+    peer: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize fields after initialization."""
@@ -92,7 +90,7 @@ def grpc_context_scope(
     call: object,
     *,
     key: str = DEFAULT_GRPC_CONTEXT_KEY,
-    bindings: Optional[Mapping[str, object]] = None,
+    bindings: Mapping[str, object] | None = None,
 ) -> Iterator[GrpcContext]:
     """Bind gRPC context into the request scope."""
     context = grpc_context_from_call(call)
@@ -106,8 +104,8 @@ def create_grpc_channel(
     target: str,
     *,
     secure: bool = False,
-    credentials: Optional[object] = None,
-    grpc_module: Optional[object] = None,
+    credentials: object | None = None,
+    grpc_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a gRPC channel using optional grpcio."""
@@ -132,7 +130,7 @@ def create_grpc_channel(
 # ============================================================================
 
 
-def _as_metadata(value: object) -> Dict[str, str]:
+def _as_metadata(value: object) -> dict[str, str]:
     """Normalize metadata input into a string mapping."""
     if value is None:
         return {}
@@ -141,7 +139,7 @@ def _as_metadata(value: object) -> Dict[str, str]:
     if isinstance(value, (str, bytes)):
         raise TypeError('metadata must be a mapping or iterable of pairs')
     if isinstance(value, Iterable):
-        metadata: Dict[str, str] = {}
+        metadata: dict[str, str] = {}
         for item in value:
             if not isinstance(item, (list, tuple)) or len(item) != METADATA_PAIR_SIZE:
                 raise TypeError('metadata iterable items must be key/value pairs')
@@ -164,7 +162,7 @@ def _ensure_grpc() -> object:
     return require_transport_dependency(TRANSPORT_GRPC, feature='grpcio', label='grpcio')
 
 
-def _as_optional_str(value: object) -> Optional[str]:
+def _as_optional_str(value: object) -> str | None:
     """Return a string value when present."""
     if value is None:
         return None

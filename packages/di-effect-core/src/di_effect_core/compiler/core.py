@@ -11,12 +11,8 @@ Boundary: No execution or resolution.
 
 import json
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
@@ -44,11 +40,11 @@ class ExecutionPlan:
 
     plan_id: str
     computation: Computation
-    dependencies: Tuple['_PlanDependency', ...]
-    precompiled: Tuple[Tuple[str, DepKey, Registration], ...]
-    lazy: Tuple[Tuple[str, DepKey], ...]
-    dynamic: Tuple[Tuple[str, Any], ...]
-    dep_snapshot: Tuple['_DependencySnapshot', ...]
+    dependencies: tuple['_PlanDependency', ...]
+    precompiled: tuple[tuple[str, DepKey, Registration], ...]
+    lazy: tuple[tuple[str, DepKey], ...]
+    dynamic: tuple[tuple[str, Any], ...]
+    dep_snapshot: tuple['_DependencySnapshot', ...]
     registry_version: int
     graph_version: int
 
@@ -74,7 +70,7 @@ class ExecutionPlan:
         """Serialize the execution plan to formatted JSON."""
         return json.dumps(self.to_dict(), indent=2, sort_keys=True)
 
-    def _snapshot_mismatch_counts(self, registry: Registry) -> Tuple[int, int]:
+    def _snapshot_mismatch_counts(self, registry: Registry) -> tuple[int, int]:
         """Return snapshot mismatch counts."""
         alias_mismatches = 0
         registration_mismatches = 0
@@ -95,12 +91,12 @@ class ExecutionPlan:
         registry: Registry,
         *,
         limit: int = 5,
-    ) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """Return snapshot mismatch samples."""
         if limit <= 0:
             return [], []
-        alias_samples: List[Dict[str, Any]] = []
-        registration_samples: List[Dict[str, Any]] = []
+        alias_samples: list[dict[str, Any]] = []
+        registration_samples: list[dict[str, Any]] = []
         for snapshot in self.dep_snapshot:
             current_key = registry.resolve_alias(snapshot.requested)
             if current_key != snapshot.resolved:
@@ -292,11 +288,11 @@ def compile_execution_plan(
 
 def _fingerprint_payload(
     computation: Computation,
-    dependencies: Tuple['_PlanDependency', ...],
-    dep_snapshot: Tuple['_DependencySnapshot', ...],
+    dependencies: tuple['_PlanDependency', ...],
+    dep_snapshot: tuple['_DependencySnapshot', ...],
     registry_version: int,
     graph_version: int,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build fingerprint payload."""
     return {
         'schema_version': PLAN_SCHEMA_VERSION,
@@ -312,10 +308,10 @@ def _fingerprint_payload(
 class _PlanDependency:
     name: str
     dep_type: Any
-    requested_key: Optional[DepKey]
-    dep_key: Optional[DepKey]
-    reg: Optional[Registration]
-    reg_version: Optional[int]
+    requested_key: DepKey | None
+    dep_key: DepKey | None
+    reg: Registration | None
+    reg_version: int | None
     is_lazy: bool = False
 
 
@@ -323,10 +319,10 @@ class _PlanDependency:
 class _DependencySnapshot:
     requested: DepKey
     resolved: DepKey
-    version: Optional[int]
+    version: int | None
 
 
-def _computation_identity(computation: Computation) -> Dict[str, Optional[object]]:
+def _computation_identity(computation: Computation) -> dict[str, object | None]:
     """Return computation identity."""
     fn = getattr(computation, '_fn', computation)
     name = getattr(fn, '__name__', None)
@@ -344,7 +340,7 @@ def _computation_identity(computation: Computation) -> Dict[str, Optional[object
     }
 
 
-def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
+def _dependency_identity(dep: _PlanDependency) -> dict[str, object | None]:
     """Return dependency identity."""
     return {
         'name': dep.name,
@@ -355,7 +351,7 @@ def _dependency_identity(dep: _PlanDependency) -> Dict[str, Optional[object]]:
     }
 
 
-def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[object]]:
+def _snapshot_identity(snapshot: _DependencySnapshot) -> dict[str, object | None]:
     """Return snapshot identity."""
     return {
         'requested_key': key_id(snapshot.requested),
@@ -365,15 +361,15 @@ def _snapshot_identity(snapshot: _DependencySnapshot) -> Dict[str, Optional[obje
 
 
 def _sorted_dependency_identities(
-    dependencies: Tuple[_PlanDependency, ...],
-) -> List[Dict[str, Optional[object]]]:
+    dependencies: tuple[_PlanDependency, ...],
+) -> list[dict[str, object | None]]:
     """Return dependency identities in plan order."""
     return [_dependency_identity(dep) for dep in dependencies]
 
 
 def _sorted_snapshot_identities(
-    snapshots: Tuple[_DependencySnapshot, ...],
-) -> List[Dict[str, Optional[object]]]:
+    snapshots: tuple[_DependencySnapshot, ...],
+) -> list[dict[str, object | None]]:
     """Return snapshot identities sorted by requested and resolved key."""
     entries = [_snapshot_identity(snapshot) for snapshot in snapshots]
     return sorted(
@@ -385,7 +381,7 @@ def _sorted_snapshot_identities(
     )
 
 
-def _plan_fingerprint(payload: Dict[str, object]) -> str:
+def _plan_fingerprint(payload: dict[str, object]) -> str:
     """Return a deterministic plan fingerprint for a JSON-safe payload."""
     data = json.dumps(payload, sort_keys=True, separators=(',', ':'))
     return digest_text(data)

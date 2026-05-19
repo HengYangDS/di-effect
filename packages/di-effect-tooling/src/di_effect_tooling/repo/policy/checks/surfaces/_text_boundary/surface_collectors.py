@@ -10,20 +10,14 @@ Boundary: internal pattern-rule composition only; no CLI or report emission.
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
+from typing import Protocol
 
-from typing_extensions import Protocol
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.python_ast.collectors import bind_governed_issue_collector
 from di_effect_tooling.repo.python_ast.collectors import collect_governed_python_issues
 from di_effect_tooling.repo.python_ast.collectors import collect_pattern_rule_issues
@@ -64,8 +58,8 @@ class _SourceFilter(Protocol):
 def collect_canonical_surface_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect canonical surface drift issues."""
     state = _load_module_state()
     allowed_helpers = set(state.canonical_private_writer_helpers)
@@ -92,8 +86,8 @@ def collect_canonical_surface_issues(
 def collect_retired_module_surface_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect retired module import and call usage issues."""
     state = _load_module_state()
     retired_modules = frozenset(state.retired_modules)
@@ -120,11 +114,11 @@ def collect_retired_module_surface_issues(
 
 @frozen
 class _SurfaceCollectorsModuleState:
-    repo_python_scope_roots: Tuple[Path, ...]
-    githook_python_scope_roots: Tuple[Path, ...]
-    test_python_scope_roots: Tuple[Path, ...]
-    canonical_private_writer_helpers: Tuple[str, ...]
-    retired_modules: Tuple[str, ...]
+    repo_python_scope_roots: tuple[Path, ...]
+    githook_python_scope_roots: tuple[Path, ...]
+    test_python_scope_roots: tuple[Path, ...]
+    canonical_private_writer_helpers: tuple[str, ...]
+    retired_modules: tuple[str, ...]
 
 
 @lru_cache(maxsize=1)
@@ -139,8 +133,8 @@ def _load_module_state() -> _SurfaceCollectorsModuleState:
     )
 
 
-def _retired_module_source_tokens(retired_modules: Iterable[str]) -> Tuple[str, ...]:
-    tokens: List[str] = []
+def _retired_module_source_tokens(retired_modules: Iterable[str]) -> tuple[str, ...]:
+    tokens: list[str] = []
     for module_name in retired_modules:
         parts = tuple(part for part in str(module_name or '').split('.') if part)
         if not parts:
@@ -165,8 +159,8 @@ def _retired_module_call_issue_label(module_name: str) -> str:
     return f'retired loader helper module call via {module_name}'
 
 
-def _canonical_writer_module_alias_set(tree: ast.AST) -> Set[str]:
-    aliases: Set[str] = set()
+def _canonical_writer_module_alias_set(tree: ast.AST) -> set[str]:
+    aliases: set[str] = set()
     for resolver in (
         _json_writer_module_aliases,
         _jsonl_writer_module_aliases,
@@ -179,9 +173,9 @@ def _canonical_writer_module_alias_set(tree: ast.AST) -> Set[str]:
 def _canonical_writer_function_alias_map(
     tree: ast.AST,
     *,
-    allowed_helpers: Set[str],
-) -> Dict[str, str]:
-    aliases: Dict[str, str] = {}
+    allowed_helpers: set[str],
+) -> dict[str, str]:
+    aliases: dict[str, str] = {}
     for resolver in (
         _json_writer_function_aliases,
         _jsonl_writer_function_aliases,
@@ -199,10 +193,10 @@ def _canonical_writer_function_alias_map(
 def _canonical_surface_issue_rules(
     _module: ParsedPythonModule,
     *,
-    workflow_jsonio_aliases: Set[str],
-    writer_module_aliases: Set[str],
-    writer_function_aliases: Dict[str, str],
-    allowed_helpers: Set[str],
+    workflow_jsonio_aliases: set[str],
+    writer_module_aliases: set[str],
+    writer_function_aliases: dict[str, str],
+    allowed_helpers: set[str],
 ) -> object:
     return [
         *build_import_attribute_issue_rules(
@@ -233,13 +227,13 @@ def _canonical_surface_issue_rules(
     ]
 
 
-def _retired_module_parts(module_name: str) -> Tuple[str, ...]:
+def _retired_module_parts(module_name: str) -> tuple[str, ...]:
     return tuple(part for part in module_name.split('.') if part)
 
 
 def _bind_retired_module_projected_alias_resolver(
     module_name: str,
-) -> Callable[[ast.AST], Set[str]]:
+) -> Callable[[ast.AST], set[str]]:
     parts = _retired_module_parts(module_name)
     import_projections = {
         '.'.join(parts[:index]): '.{}'.format('.'.join(parts[index:]))
@@ -260,8 +254,8 @@ def _bound_retired_module(
     *,
     source_module: str,
     imported_name: str,
-    retired_modules: Set[str],
-) -> Optional[str]:
+    retired_modules: set[str],
+) -> str | None:
     if not source_module or not imported_name or imported_name == '*':
         return None
     candidate = f'{source_module}.{imported_name}'
@@ -272,18 +266,18 @@ def _collect_retired_module_surface_issues_impl(  # noqa: C901, PLR0913
     root: Path,
     *,
     rel_roots: Iterable[Path],
-    retired_modules: Set[str],
-    retired_module_alias_resolvers: Mapping[str, Callable[[ast.AST], Set[str]]],
+    retired_modules: set[str],
+    retired_module_alias_resolvers: Mapping[str, Callable[[ast.AST], set[str]]],
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-    module_filter: Optional[_ParsedPythonFilter] = None,
-    source_filter: Optional[_SourceFilter] = None,
+    module_cache: ParsedPythonModuleCache | None = None,
+    module_filter: _ParsedPythonFilter | None = None,
+    source_filter: _SourceFilter | None = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
-) -> List[str]:
+) -> list[str]:
     def _collect_one(module: ParsedPythonModule) -> Iterable[str]:  # noqa: C901
-        issues: List[str] = []
+        issues: list[str] = []
         projected_aliases_by_module = {
             module_name: resolver(module.tree)
             for module_name, resolver in retired_module_alias_resolvers.items()

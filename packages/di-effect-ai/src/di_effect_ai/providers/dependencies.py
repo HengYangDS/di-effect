@@ -9,11 +9,8 @@ Boundary: lazy dependency probing only; no provider SDK imports or invocation be
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 from di_effect_ai.providers.registry import provider_descriptor
 from di_effect_ai.providers.registry import provider_ids
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
@@ -21,6 +18,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
     build_optional_dependency_probe_mapping_from_records,
 )
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -38,7 +36,7 @@ def ai_provider_optional_dependency(provider: str) -> OptionalDependency:
     return ai_provider_dependency_probe(provider).optional_dependency
 
 
-def ai_provider_available(provider: str, override: Optional[bool] = None) -> bool:
+def ai_provider_available(provider: str, override: bool | None = None) -> bool:
     """Return whether one AI provider optional dependency is available."""
     return optional_available(ai_provider_optional_dependency(provider), override)
 
@@ -46,9 +44,9 @@ def ai_provider_available(provider: str, override: Optional[bool] = None) -> boo
 def require_ai_provider_dependency(
     provider: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
-    module: Optional[object] = None,
+    feature: str | None = None,
+    label: str | None = None,
+    module: object | None = None,
 ) -> DynamicValue:
     """Resolve one AI provider optional dependency with normalized errors."""
     descriptor = provider_descriptor(provider)

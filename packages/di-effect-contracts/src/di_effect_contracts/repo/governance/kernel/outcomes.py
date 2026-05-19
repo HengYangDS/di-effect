@@ -9,13 +9,12 @@ Boundary: outcome construction only; no planning, proof execution, IO, or Chroni
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .plans import GovernancePlan
 
@@ -44,9 +43,9 @@ def build_governance_outcome(
     plan: GovernancePlan,
     *,
     status: str,
-    chronicle_event: Optional[Mapping[str, object]] = None,
+    chronicle_event: Mapping[str, object] | None = None,
     notes: str = '',
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> GovernanceOutcome:
     """Build a normalized governed transition outcome."""
     return GovernanceOutcome(

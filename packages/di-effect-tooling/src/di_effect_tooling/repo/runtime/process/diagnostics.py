@@ -9,13 +9,11 @@ Boundary: generic report-outcome mechanics only; domain-specific diagnostics sta
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 
 # ============================================================================
@@ -27,11 +25,11 @@ from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 class DiagnosticReport:
     """Normalized outcome for one diagnostic report payload."""
 
-    payload: Dict[str, object]
+    payload: dict[str, object]
     status: str
     issue_count: int
     exit_code: int
-    output_path: Optional[Path] = None
+    output_path: Path | None = None
 
 
 def resolve_diagnostic_report(
@@ -40,7 +38,7 @@ def resolve_diagnostic_report(
     issues: Sequence[object],
     ok_status: str = 'pass',
     blocked_status: str = 'blocked',
-    output_path: Optional[Path] = None,
+    output_path: Path | None = None,
 ) -> DiagnosticReport:
     """Resolve one normalized diagnostic report result."""
     issue_count = len(list(issues))

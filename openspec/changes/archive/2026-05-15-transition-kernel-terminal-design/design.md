@@ -71,7 +71,7 @@ Current code is asymmetric:
 | IR            | pipeline/query IR and CAS envelope emission exist                             | current reference for capability artifact lowering       |
 | Orchestration | adapter-facing compiled orchestration source exists                           | backend projection pattern exists                        |
 | Coordination  | bounded carrier/preflight design exists and implementation branch is retained | mutation-capable governance must wait for closeout       |
-| Python        | py36+ compatibility remains active under `di-effect-compat`                   | destructive P312 refactor must be gated                  |
+| Python        | py36+ compatibility remains active under `di-effect-foundation`                   | destructive P312 refactor must be gated                  |
 
 The honest verdict:
 
@@ -318,7 +318,7 @@ Under py36+ LTS, keep the current package array and strengthen ownership in plac
 | Package                   | LTS role                                                                    |
 | ------------------------- | --------------------------------------------------------------------------- |
 | `di-effect-core`          | `Result`, `Effect`, `Computation`, injector, graph, keys, policy primitives |
-| `di-effect-compat`        | only Python portability boundary                                            |
+| `di-effect-foundation`        | only Python portability boundary                                            |
 | `di-effect-stdlib`        | reusable generic support                                                    |
 | `di-effect-contracts`     | provider-neutral contracts and transition shapes                            |
 | `di-effect-governance`    | governance semantics and transition runtime composition                     |

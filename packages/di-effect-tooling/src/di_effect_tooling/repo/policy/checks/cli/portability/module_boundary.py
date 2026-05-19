@@ -1,6 +1,6 @@
 """Python portability module boundary check.
 
-Responsibility: ensure `di_effect_compat` contains only canonical Python-portability modules.
+Responsibility: ensure `di_effect_foundation` contains only canonical Python-portability modules.
 Usage: invoke via `di-effect repo check portability module-boundary`.
 Boundary: validates tracked module layout against Python-portability authority policy only.
 """
@@ -9,10 +9,8 @@ Boundary: validates tracked module layout against Python-portability authority p
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Tuple
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.layout.packages import COMPAT_PACKAGE
@@ -31,10 +29,10 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 CHECK_TITLE = 'Python portability module boundary'
 CHECK_HINT = (
-    'register canonical py36 python portability modules in authority policy; temporary '
+    'register canonical Python 3.12 foundation modules in authority policy; temporary '
     'modules are forbidden'
 )
-CHECK_DESCRIPTION = 'Ensure `di_effect_compat` contains only canonical py36 compatibility modules.'
+CHECK_DESCRIPTION = 'Ensure `di_effect_foundation` contains only canonical foundation modules.'
 DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.portability.module-boundary')
 CANONICAL_MODULES = set(PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES)
 
@@ -59,28 +57,28 @@ def _module_relpath(module_name: str) -> str:
     return '{}.py'.format(module_name.replace('.', '/'))
 
 
-def _missing_canonical_modules(actual_modules: Iterable[str]) -> List[str]:
+def _missing_canonical_modules(actual_modules: Iterable[str]) -> list[str]:
     actual = set(actual_modules)
     return sorted(_canonical_modules() - actual)
 
 
-def _unexpected_modules(actual_modules: Iterable[str]) -> List[str]:
+def _unexpected_modules(actual_modules: Iterable[str]) -> list[str]:
     actual = set(actual_modules)
     return sorted(actual - _canonical_modules())
 
 
-def _actual_modules(root: Path) -> Tuple[str, ...]:
+def _actual_modules(root: Path) -> tuple[str, ...]:
     return tuple(_iter_actual_modules(root))
 
 
-def _summary_rows(root: Path) -> Tuple[Tuple[str, int], ...]:
+def _summary_rows(root: Path) -> tuple[tuple[str, int], ...]:
     return (
         ('Canonical modules', len(_canonical_modules())),
         ('Actual modules', len(_actual_modules(root))),
     )
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _collect_issues(root: Path) -> list[str]:
     actual_modules = _actual_modules(root)
     issues = []
 

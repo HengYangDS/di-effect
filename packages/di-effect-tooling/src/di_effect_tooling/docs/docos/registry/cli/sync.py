@@ -5,10 +5,8 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -41,7 +39,7 @@ PATHS_ARGUMENT = typer.Argument(None, help='Optional docs to sync.')
 @app.command(name='run', help='Synchronize the DocOS registry.')
 def command(
     ctx: typer.Context,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
+    paths: list[Path] | None = PATHS_ARGUMENT,
     ssot_root: str = typer.Option(DEFAULT_SSOT_ROOT, '--ssot-root', help='Docs root.'),
     taxonomy: str = typer.Option(DEFAULT_TAXONOMY, '--taxonomy', help='Taxonomy TOML path.'),
     registry: str = typer.Option(DEFAULT_REGISTRY, '--registry', help='Registry TOML path.'),
@@ -54,9 +52,9 @@ def command(
     source: str = typer.Option(DEFAULT_SOURCE, '--source', help='Existing registry source.'),
     prune: bool = typer.Option(True, '--prune/--no-prune', help='Prune missing docs.'),
     check: bool = check_option(help_text='Check for drift without writing.'),
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """CLI-callable registry sync command."""

@@ -9,20 +9,18 @@ Boundary: policy normalization only; no runtime authorization, mutation, or IO.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_mode,
 )
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -34,7 +32,7 @@ class PolicyProfile:
     """External project governance mode and intervention policy."""
 
     mode: str = 'observe'
-    allowed_interventions: Tuple[str, ...] = field(
+    allowed_interventions: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -54,7 +52,7 @@ def build_policy_profile(
     *,
     mode: str = 'observe',
     allowed_interventions: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> PolicyProfile:
     """Build one external governance policy profile."""
     return PolicyProfile(

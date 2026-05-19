@@ -6,8 +6,8 @@
 
 import ast
 import warnings
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 from typing import NoReturn
 
 import pytest
@@ -51,7 +51,7 @@ def _defaults() -> RuntimeNamespace:
 # ============================================================================
 
 
-def test_scan_file_flags_typing_symbol_import_from_typing(tmp_path: Path) -> None:
+def test_scan_file_accepts_typing_symbol_import_from_typing(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from typing import Protocol\n\nclass Demo(Protocol):\n    pass\n',
@@ -60,10 +60,10 @@ def test_scan_file_flags_typing_symbol_import_from_typing(tmp_path: Path) -> Non
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from typing import Protocol')]
+    assert hits == []
 
 
-def test_scan_file_flags_typing_symbol_via_alias_attribute(tmp_path: Path) -> None:
+def test_scan_file_accepts_typing_symbol_via_alias_attribute(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'import typing as t\n\nVALUE = t.Protocol\n',
@@ -72,7 +72,7 @@ def test_scan_file_flags_typing_symbol_via_alias_attribute(tmp_path: Path) -> No
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(3, 'VALUE = t.Protocol')]
+    assert hits == []
 
 
 def test_scan_file_accepts_typing_extensions_import(tmp_path: Path) -> None:
@@ -84,7 +84,7 @@ def test_scan_file_accepts_typing_extensions_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert hits == []
-    assert uses_typing_extensions is True
+    assert uses_typing_extensions is False
 
 
 def test_scan_file_flags_direct_attrs_import(tmp_path: Path) -> None:
@@ -126,13 +126,13 @@ def test_scan_file_flags_dataclasses_field_import(tmp_path: Path) -> None:
 def test_scan_file_flags_disallowed_graphlib_compat_wrapper(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        'from di_effect_compat.graphlib import TopologicalSorter\n',
+        'from di_effect_foundation.graphlib import TopologicalSorter\n',
     )
 
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from di_effect_compat.graphlib import TopologicalSorter')]
+    assert hits == [(1, 'from di_effect_foundation.graphlib import TopologicalSorter')]
 
 
 def test_scan_file_flags_direct_graphlib_import(tmp_path: Path) -> None:
@@ -150,7 +150,7 @@ def test_scan_file_flags_direct_graphlib_import(tmp_path: Path) -> None:
 def test_scan_file_accepts_canonical_graphlib_wrapper(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        'from di_effect_compat.stdlib.graphlib import TopologicalSorter\n',
+        'from di_effect_foundation.stdlib.graphlib import TopologicalSorter\n',
     )
 
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
@@ -164,13 +164,18 @@ def test_find_disallowed_portability_modules_detects_graphlib_wrapper(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     wrapper = write_text_fixture(
-        tmp_path / 'packages' / 'di-effect-compat' / 'src' / 'di_effect_compat' / 'graphlib.py',
+        tmp_path
+        / 'packages'
+        / 'di-effect-foundation'
+        / 'src'
+        / 'di_effect_foundation'
+        / 'graphlib.py',
         'from graphlib import TopologicalSorter\n',
     )
     monkeypatch.setattr(
         scan_module,
         'package_src_paths',
-        lambda _root: [tmp_path / 'packages' / 'di-effect-compat' / 'src'],
+        lambda _root: [tmp_path / 'packages' / 'di-effect-foundation' / 'src'],
     )
 
     matches = scan_module.find_disallowed_portability_modules(tmp_path)
@@ -441,7 +446,7 @@ def test_scan_file_skips_parse_for_symbol_only_hint_text(
         tmp_path / 'demo.py',
         '\n'.join(
             [
-                'HELP = "typing_extensions Protocol attrs tomllib di_effect_compat"',
+                'HELP = "typing_extensions Protocol attrs tomllib di_effect_foundation"',
                 '',
                 'def describe() -> str:',
                 '    return HELP',
@@ -602,18 +607,16 @@ def test_derived_policy_includes_authority_owned_raw_import_bans() -> None:
     assert 'graphlib' in defaults.disallowed_modules
 
 
-def test_derived_policy_uses_py36_typing_backport_authority() -> None:
+def test_derived_policy_retired_typing_backport_authority() -> None:
     defaults = _defaults()
 
-    assert defaults.typing_backport_canonical_module == 'typing_extensions'
-    assert defaults.required_typing_backport_dependency == 'typing-extensions'
-    assert 'Protocol' in defaults.disallowed_typing_symbols
+    assert defaults.typing_backport_canonical_module == ''
+    assert defaults.required_typing_backport_dependency == ''
+    assert defaults.disallowed_typing_symbols == set()
 
 
-def test_default_compat_scan_targets_all_repo_python_except_docs_conf() -> None:
+def test_default_scan_targets_configured_portability_roots() -> None:
     root = repo_root()
-    all_python = {path.resolve() for path in iter_repo_paths_by_suffix(root, suffixes=['.py'])}
-
     targets = list(scan_module.package_src_paths(root))
     for extra in _defaults().extra_paths:
         extra_path = root / extra
@@ -621,10 +624,12 @@ def test_default_compat_scan_targets_all_repo_python_except_docs_conf() -> None:
             targets.append(extra_path)
 
     covered = set()
+    expected = set()
     for target in targets:
         for path in scan_module.iter_python_files(root, target):
             covered.add(path.resolve())
+        for path in iter_repo_paths_by_suffix(root, paths=[target], suffixes=['.py']):
+            expected.add(path.resolve())
 
-    uncovered = {path.relative_to(root).as_posix() for path in sorted(all_python - covered)}
-
-    assert uncovered == {'docs/conf.py'}
+    assert covered == expected
+    assert any(path.relative_to(root).as_posix().startswith('packages/') for path in covered)

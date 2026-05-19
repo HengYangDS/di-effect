@@ -12,12 +12,10 @@ Boundary: parse and normalize policy only; repository scanning lives in sibling 
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import Pattern
-from typing import Tuple
+from re import Pattern
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
 )
@@ -49,9 +47,9 @@ _PUBLIC_COMMAND_PREFIX_REGEX = (
 class ChangedScopeGuidancePolicy:
     """One loaded changed-scope guidance policy."""
 
-    scan_targets: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    ignore_blocks: Tuple[Tuple[str, str], ...] = field(factory=tuple, converter=tuple)
-    patterns: Tuple[Tuple[str, Pattern[str]], ...] = field(factory=tuple, converter=tuple)
+    scan_targets: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    ignore_blocks: tuple[tuple[str, str], ...] = field(factory=tuple, converter=tuple)
+    patterns: tuple[tuple[str, Pattern[str]], ...] = field(factory=tuple, converter=tuple)
     guidance_hint: str = ''
 
 
@@ -70,7 +68,7 @@ def load_changed_scope_guidance_policy() -> ChangedScopeGuidancePolicy:
 # ============================================================================
 
 
-def _compile_patterns(raw: object, *, label: str) -> Tuple[Tuple[str, Pattern[str]], ...]:
+def _compile_patterns(raw: object, *, label: str) -> tuple[tuple[str, Pattern[str]], ...]:
     if raw is None:
         return ()
     if not isinstance(raw, list):
@@ -88,7 +86,7 @@ def _compile_patterns(raw: object, *, label: str) -> Tuple[Tuple[str, Pattern[st
     return tuple(compiled)
 
 
-def _compile_command_plane_patterns() -> Tuple[Tuple[str, Pattern[str]], ...]:
+def _compile_command_plane_patterns() -> tuple[tuple[str, Pattern[str]], ...]:
     compiled = []
     seen = set()
     for spec in iter_command_plane_command_specs():
@@ -120,7 +118,7 @@ def _compile_command_plane_patterns() -> Tuple[Tuple[str, Pattern[str]], ...]:
     return tuple(compiled)
 
 
-def _parse_ignore_blocks(raw: object, *, label: str) -> Tuple[Tuple[str, str], ...]:
+def _parse_ignore_blocks(raw: object, *, label: str) -> tuple[tuple[str, str], ...]:
     if raw is None:
         return ()
     if not isinstance(raw, list):
@@ -138,7 +136,7 @@ def _parse_ignore_blocks(raw: object, *, label: str) -> Tuple[Tuple[str, str], .
     return tuple(blocks)
 
 
-def _apply_payload(payload: Dict[str, object]) -> ChangedScopeGuidancePolicy:
+def _apply_payload(payload: dict[str, object]) -> ChangedScopeGuidancePolicy:
     scan = mapping_or_empty(payload.get('scan'))
     ignore = mapping_or_empty(payload.get('ignore'))
     guidance = mapping_or_empty(payload.get('guidance'))

@@ -9,9 +9,9 @@ Boundary: No registry mutation or IO.
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================

@@ -9,10 +9,8 @@ Boundary: CLI/reporting orchestration only; drill planning and execution stay in
 # Imports
 # ============================================================================
 
-from typing import Optional
-
 import di_effect_tooling.openspec.runtime.drill as drill
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -72,8 +70,8 @@ def run_command(
         '--continue-on-failure/--fail-fast',
         help='Continue running steps after one required failure.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the retained OpenSpec full-chain drill."""

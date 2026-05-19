@@ -6,7 +6,7 @@
 
 import pytest
 
-from di_effect_compat.runtime.cache import cache
+from di_effect_foundation.runtime.cache import cache
 from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_URI
 from tests._allure import attach_json
 from tests._allure import attach_markdown

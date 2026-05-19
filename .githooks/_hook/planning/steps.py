@@ -5,22 +5,19 @@
 # ============================================================================
 
 from collections import OrderedDict
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 
 from typing_extensions import TypedDict
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_HOOK_GROUP_ORDER: Tuple[str, ...] = (
+_HOOK_GROUP_ORDER: tuple[str, ...] = (
     'fix',
     'structural',
     'semantic',
@@ -79,8 +76,8 @@ def _build_hook_step(
     detail: str,
     parallel_safe: bool = False,
     stage_key: str = 'serial_steps',
-    runtime: Optional[_HookStepRuntime] = None,
-    commands: Optional[_HookStepCommands] = None,
+    runtime: _HookStepRuntime | None = None,
+    commands: _HookStepCommands | None = None,
 ) -> _HookStep:
     """Build one hook-step payload."""
     runtime_fields = runtime or _HookStepRuntime()
@@ -116,9 +113,9 @@ def _group_sort_index(group: str) -> int:
     return len(_HOOK_GROUP_ORDER)
 
 
-def _group_steps(steps: Iterable[_HookStep]) -> 'OrderedDict[str, List[_HookStep]]':
+def _group_steps(steps: Iterable[_HookStep]) -> 'OrderedDict[str, list[_HookStep]]':
     """Return steps grouped in stable execution order."""
-    ordered: OrderedDict[str, List[_HookStep]] = OrderedDict(
+    ordered: OrderedDict[str, list[_HookStep]] = OrderedDict(
         (group, []) for group in _HOOK_GROUP_ORDER
     )
     for step in steps:
@@ -153,10 +150,10 @@ def _emit_execution_plan(hook_name: str, steps: Iterable[_HookStep], *, emit: ob
             emit(f'[{hook_name}][{group}] {step["label"]}: {status}.\n')
 
 
-def _runnable_group_steps(steps: Iterable[_HookStep]) -> 'OrderedDict[str, List[_HookStep]]':
+def _runnable_group_steps(steps: Iterable[_HookStep]) -> 'OrderedDict[str, list[_HookStep]]':
     """Return only enabled steps grouped in stable execution order."""
     grouped = _group_steps(steps)
-    filtered: OrderedDict[str, List[_HookStep]] = OrderedDict()
+    filtered: OrderedDict[str, list[_HookStep]] = OrderedDict()
     for group, group_steps_rows in grouped.items():
         enabled = [step for step in group_steps_rows if bool(step.get('enabled'))]
         filtered[group] = enabled

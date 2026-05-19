@@ -10,11 +10,10 @@ Boundary: Model declaration plus canonical binding constructors only; no store a
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -36,7 +35,7 @@ class TaskExecutionBinding:
 
 
 def normalize_task_execution_binding(
-    binding: Optional[TaskExecutionBinding] = None,
+    binding: TaskExecutionBinding | None = None,
 ) -> TaskExecutionBinding:
     """Return the normalized execution binding stored in the registry."""
     candidate = binding or TaskExecutionBinding()
@@ -56,7 +55,7 @@ def task_execution_binding_from_checkout_metadata(
     *,
     task_branch: object = '',
     agent_id: object = '',
-    checkout_metadata: Optional[Mapping[str, object]] = None,
+    checkout_metadata: Mapping[str, object] | None = None,
 ) -> TaskExecutionBinding:
     """Return one execution binding from canonical checkout metadata."""
     metadata = checkout_metadata or {}
@@ -77,7 +76,7 @@ def task_worktree_execution_binding(
     task_branch: object,
     primary_root: object,
     primary_expected_branch: object,
-    worktree_path: Optional[object] = None,
+    worktree_path: object | None = None,
     agent_id: object = '',
 ) -> TaskExecutionBinding:
     """Return one execution binding for a task branch and optional linked worktree."""
@@ -114,7 +113,7 @@ def _path_token(value: object) -> str:
     return str(value).strip()
 
 
-def _resolved_path_token(value: Optional[object]) -> str:
+def _resolved_path_token(value: object | None) -> str:
     if value is None:
         return ''
     if isinstance(value, Path):

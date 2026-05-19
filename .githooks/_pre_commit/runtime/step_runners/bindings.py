@@ -5,13 +5,10 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
 
 from _pre_commit.runtime.step_runners.autofix import _build_pre_commit_autofix_runtime
@@ -24,7 +21,7 @@ from _pre_commit.runtime.step_runners.root_artifact import _run_root_artifact_he
 from _pre_commit.runtime.step_runners.root_artifact import _run_root_artifact_policy
 from _pre_commit.runtime.step_runners.semantic import _build_semantic_action_runtime
 from _pre_commit.runtime.step_runners.semantic import _run_skill_activation_routing
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -49,14 +46,14 @@ class _PreCommitActionRuntimeConfig:
     """Configuration for one pre-commit action binding set."""
 
     docker_gate_service: str
-    build_semantic_gate_env: Callable[..., Dict[str, str]]
+    build_semantic_gate_env: Callable[..., dict[str, str]]
     run_command: Callable[..., subprocess.CompletedProcess]
     run_docker_shadow_result: Callable[..., subprocess.CompletedProcess]
     resolve_pre_commit_config_path: Callable[[Path], Path]
     completed_process: Callable[..., subprocess.CompletedProcess]
     build_pre_commit_env: Callable[..., dict]
     use_scoped_pre_commit_runner: Callable[[Path], bool]
-    pre_commit_command: Callable[[], Optional[List[str]]]
+    pre_commit_command: Callable[[], list[str] | None]
     docker_pre_commit_config_arg: Callable[[Path, Path], str]
     run_with_index_lock_retry_result: Callable[..., subprocess.CompletedProcess]
     run_with_index_lock_retry: Callable[..., int]
@@ -66,10 +63,10 @@ class _PreCommitActionRuntimeConfig:
     chunk_size: int
     autofix_retry_limit: int
     unstaged_files: Callable[[Path], Sequence[str]]
-    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], List[str]]
+    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], list[str]]
     has_unstaged_overlap: Callable[[Sequence[str], Sequence[str]], bool]
     can_scope_autofix_retry: Callable[[str], bool]
-    refresh_governance_manifest: Callable[[Path, Sequence[str]], Optional[str]]
+    refresh_governance_manifest: Callable[[Path, Sequence[str]], str | None]
     mark_root_artifact_check_success: Callable[[Path], None]
 
 

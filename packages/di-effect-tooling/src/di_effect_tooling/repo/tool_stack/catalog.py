@@ -10,12 +10,8 @@ Boundary: Parse tracked policy only; no repository scanning here.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
@@ -51,9 +47,9 @@ class ToolStackLauncherProfile:
 
     variant: str
     target: str
-    actions: Tuple[str, ...]
-    default_args: Tuple[str, ...]
-    example_actions: Tuple[str, ...]
+    actions: tuple[str, ...]
+    default_args: tuple[str, ...]
+    example_actions: tuple[str, ...]
     passthrough_actions: bool
 
 
@@ -67,14 +63,14 @@ class ToolStackRegistryEntry:
     proof_lane: str
     default_enabled: bool
     readme: str
-    compose: Tuple[str, ...]
+    compose: tuple[str, ...]
     launcher: str
-    launcher_profiles: Tuple[ToolStackLauncherProfile, ...]
+    launcher_profiles: tuple[ToolStackLauncherProfile, ...]
 
 
 def validate_tool_stack_registry(
-    entries: Tuple[ToolStackRegistryEntry, ...],
-) -> Tuple[str, ...]:
+    entries: tuple[ToolStackRegistryEntry, ...],
+) -> tuple[str, ...]:
     """Return semantic posture issues for registry entries."""
     issues = []
     compose_owners = {}
@@ -110,10 +106,10 @@ def _as_launcher_profiles(
     *,
     launcher: str,
     field: str,
-) -> Tuple[ToolStackLauncherProfile, ...]:
+) -> tuple[ToolStackLauncherProfile, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {field} list[dict], got {type(raw).__name__}')
-    profiles: List[ToolStackLauncherProfile] = []
+    profiles: list[ToolStackLauncherProfile] = []
     for index, item in enumerate(raw):
         profile_field = f'{field}[{index}]'
         payload = _as_string_keyed_dict(item, field=profile_field)
@@ -157,7 +153,7 @@ def _as_launcher_profiles(
     return tuple(profiles)
 
 
-def _validate_tool_stack_entry(entry: ToolStackRegistryEntry) -> Tuple[str, ...]:
+def _validate_tool_stack_entry(entry: ToolStackRegistryEntry) -> tuple[str, ...]:
     issues = []
     if not entry.readme:
         issues.append(f'stack `{entry.name}` must declare a readme path')
@@ -166,7 +162,7 @@ def _validate_tool_stack_entry(entry: ToolStackRegistryEntry) -> Tuple[str, ...]
     return tuple(issues)
 
 
-def _validate_tool_stack_launcher(entry: ToolStackRegistryEntry) -> Tuple[str, ...]:
+def _validate_tool_stack_launcher(entry: ToolStackRegistryEntry) -> tuple[str, ...]:
     if entry.launcher not in TOOL_STACK_POLICY_ALLOWED_LAUNCHERS:
         allowed = ', '.join(TOOL_STACK_POLICY_ALLOWED_LAUNCHERS)
         return (f'stack `{entry.name}` launcher must be one of: {allowed}',)
@@ -193,7 +189,7 @@ def _validate_tool_stack_launcher(entry: ToolStackRegistryEntry) -> Tuple[str, .
     return tuple(issues)
 
 
-def _validate_launcher_profiles(entry: ToolStackRegistryEntry) -> Tuple[str, ...]:
+def _validate_launcher_profiles(entry: ToolStackRegistryEntry) -> tuple[str, ...]:
     profiles = entry.launcher_profiles
     if not profiles:
         return ()
@@ -221,7 +217,7 @@ def _validate_launcher_profile(
     multiple_profiles: bool,
     seen_targets: set,
     seen_variants: set,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     issues = []
     issues.extend(
         _validate_launcher_profile_identity(
@@ -243,7 +239,7 @@ def _validate_launcher_profile_identity(
     multiple_profiles: bool,
     seen_targets: set,
     seen_variants: set,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     issues = []
     target_key = profile.target
     if target_key in seen_targets:
@@ -268,7 +264,7 @@ def _validate_launcher_profile_identity(
 def _validate_launcher_profile_actions(
     entry: ToolStackRegistryEntry,
     profile: ToolStackLauncherProfile,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     issues = []
     if profile.passthrough_actions and profile.actions:
         issues.append(
@@ -281,7 +277,7 @@ def _validate_launcher_profile_actions(
     return tuple(issues)
 
 
-def _validate_tool_stack_posture(entry: ToolStackRegistryEntry) -> Tuple[str, ...]:
+def _validate_tool_stack_posture(entry: ToolStackRegistryEntry) -> tuple[str, ...]:
     issues = []
     if entry.tier == 'primary' and not entry.default_enabled:
         issues.append(f'primary stack `{entry.name}` must be default_enabled')
@@ -296,11 +292,11 @@ def _validate_tool_stack_posture(entry: ToolStackRegistryEntry) -> Tuple[str, ..
     return tuple(issues)
 
 
-def _as_entries(raw: object) -> Tuple[ToolStackRegistryEntry, ...]:
+def _as_entries(raw: object) -> tuple[ToolStackRegistryEntry, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected stack list, got {type(raw).__name__}')
-    entries: List[ToolStackRegistryEntry] = []
-    seen_names: Set[str] = set()
+    entries: list[ToolStackRegistryEntry] = []
+    seen_names: set[str] = set()
     for item in raw:
         payload = _as_string_keyed_dict(item, field='stack item')
         name = require_string(payload.get('name', ''), field='stack.name')
@@ -359,10 +355,10 @@ def _as_entries(raw: object) -> Tuple[ToolStackRegistryEntry, ...]:
     return tuple(entries)
 
 
-def _as_string_keyed_dict(raw: object, *, field: str) -> Dict[str, object]:
+def _as_string_keyed_dict(raw: object, *, field: str) -> dict[str, object]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected {field} dict, got {type(raw).__name__}')
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     for key, value in raw.items():
         if not isinstance(key, str):
             raise TypeError(f'Expected {field} string keys, got {type(key).__name__}')

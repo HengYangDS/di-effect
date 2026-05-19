@@ -10,11 +10,10 @@ already landed or explicitly selected for preservation-only cleanup.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.graph import git_ref_is_landed
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -46,9 +45,9 @@ def retire_task_worktree(
     root: Path,
     *,
     branch_name: object,
-    current_root: Optional[Path] = None,
-    archive_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    archive_root: Path | None = None,
+    expected_primary_branch: str | None = None,
     preserve_unlanded: bool = False,
     delete: bool = False,
 ) -> TaskWorktreeRetirementResult:

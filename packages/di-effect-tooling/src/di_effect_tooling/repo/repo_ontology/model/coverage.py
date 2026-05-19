@@ -9,9 +9,7 @@ Boundary: frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -22,7 +20,7 @@ from di_effect_compat.runtime.attrs import frozen
 class RepoCoverageTaxonomy:
     """Canonical surface-coverage taxonomy record."""
 
-    contract_kinds: Tuple[str, ...]
-    evidence_kinds: Tuple[str, ...]
-    transition_kinds: Tuple[str, ...]
-    stop_kinds: Tuple[str, ...]
+    contract_kinds: tuple[str, ...]
+    evidence_kinds: tuple[str, ...]
+    transition_kinds: tuple[str, ...]
+    stop_kinds: tuple[str, ...]

@@ -11,17 +11,12 @@ Boundary: AST inspection and package dependency inspection only; no CLI or cache
 
 import ast
 import re
-from functools import lru_cache
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_policy
+from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_stdlib.io.text import read_text
@@ -70,10 +65,10 @@ def package_declares_dependency(package_dir: Path, requirement_name: str) -> boo
     return required in declared
 
 
-def scan_file(path: Path, *, is_script: bool) -> Tuple[List[Tuple[int, str]], bool]:
+def scan_file(path: Path, *, is_script: bool) -> tuple[list[tuple[int, str]], bool]:
     """Scan one file for disallowed portability or backport imports."""
-    hits: List[Tuple[int, str]] = []
-    if 'di_effect_compat' in path.parts:
+    hits: list[tuple[int, str]] = []
+    if 'di_effect_foundation' in path.parts:
         return hits, False
     content = _read_source_text(path)
     if not _may_need_portability_scan(content):
@@ -88,12 +83,12 @@ def scan_file(path: Path, *, is_script: bool) -> Tuple[List[Tuple[int, str]], bo
     return _scan_ast(tree, content, is_script=is_script)
 
 
-def find_disallowed_portability_modules(root: Path) -> List[Path]:
+def find_disallowed_portability_modules(root: Path) -> list[Path]:
     """Return forbidden python portability module definitions present in the repository."""
-    matches: List[Path] = []
-    seen: Set[Path] = set()
+    matches: list[Path] = []
+    seen: set[Path] = set()
     for src in package_src_paths(root):
-        portability_package_dir = src / 'di_effect_compat'
+        portability_package_dir = src / 'di_effect_foundation'
         if not portability_package_dir.is_dir():
             continue
         for name in PORTABILITY_IMPORT_DEFAULTS.disallowed_modules:
@@ -115,11 +110,11 @@ def find_disallowed_portability_modules(root: Path) -> List[Path]:
 def collect_scan_violations(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
-) -> Tuple[List[Tuple[Path, int, str]], Set[Path]]:
+    package_targets: Sequence[tuple[Path, Path]],
+) -> tuple[list[tuple[Path, int, str]], set[Path]]:
     """Collect import violations plus packages using typing-extensions."""
-    violations: List[Tuple[Path, int, str]] = []
-    packages_using_typing_extensions: Set[Path] = set()
+    violations: list[tuple[Path, int, str]] = []
+    packages_using_typing_extensions: set[Path] = set()
     for base in targets:
         base_is_script = _is_script_path(base, root)
         for path in _iter_scan_targets(root, base):
@@ -145,23 +140,23 @@ def _defaults() -> RuntimeNamespace:
     return defaults
 
 
-@lru_cache(maxsize=None)
-def _module_matches(module: str, candidates: Tuple[str, ...]) -> bool:
+@cache
+def _module_matches(module: str, candidates: tuple[str, ...]) -> bool:
     return any(
         module == candidate or module.startswith(candidate + '.') for candidate in candidates
     )
 
 
-@lru_cache(maxsize=None)
-def _module_disallowed_symbols(module: str) -> Tuple[str, ...]:
+@cache
+def _module_disallowed_symbols(module: str) -> tuple[str, ...]:
     return PORTABILITY_IMPORT_DEFAULTS.disallowed_stdlib_symbol_map.get(module, ())
 
 
-@lru_cache(maxsize=None)
+@cache
 def _is_disallowed_portability_path(module: str) -> bool:
-    if not module.startswith('di_effect_compat.'):
+    if not module.startswith('di_effect_foundation.'):
         return False
-    suffix = module[len('di_effect_compat.') :]
+    suffix = module[len('di_effect_foundation.') :]
     head = suffix.split('.', 1)[0]
     return head in PORTABILITY_IMPORT_DEFAULTS.disallowed_modules
 
@@ -170,10 +165,10 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
     def __init__(self, text: str, *, is_script: bool) -> None:
         self.text = text
         self.is_script = is_script
-        self.hits: List[Tuple[int, str]] = []
-        self.seen: Set[Tuple[int, str]] = set()
-        self.typing_aliases: Set[str] = set()
-        self.stdlib_symbol_aliases: Dict[str, Tuple[str, ...]] = {}
+        self.hits: list[tuple[int, str]] = []
+        self.seen: set[tuple[int, str]] = set()
+        self.typing_aliases: set[str] = set()
+        self.stdlib_symbol_aliases: dict[str, tuple[str, ...]] = {}
         self.uses_typing_extensions = False
         self.has_inline_python_command = False
 
@@ -203,8 +198,8 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
     def _record_if_module_or_targets_match(
         self,
         module: str,
-        combined_targets: Tuple[str, ...],
-        candidates: Tuple[str, ...],
+        combined_targets: tuple[str, ...],
+        candidates: tuple[str, ...],
         *,
         lineno: int,
     ) -> bool:
@@ -244,7 +239,7 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
             if any(alias.name in disallowed_symbols for alias in node.names):
                 self._record_hit(lineno=lineno)
             return True
-        if module != 'di_effect_compat':
+        if module != 'di_effect_foundation':
             return False
         if any(
             alias.name in PORTABILITY_IMPORT_DEFAULTS.disallowed_modules for alias in node.names
@@ -255,7 +250,7 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
     def _record_if_portability_path_import_from(
         self,
         module: str,
-        combined_targets: Tuple[str, ...],
+        combined_targets: tuple[str, ...],
         *,
         lineno: int,
     ) -> bool:
@@ -270,7 +265,7 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
     def _record_if_script_toml_import_from(
         self,
         module: str,
-        combined_targets: Tuple[str, ...],
+        combined_targets: tuple[str, ...],
         *,
         lineno: int,
     ) -> bool:
@@ -350,7 +345,7 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
             return
         self._record_if_script_toml_import_from(module, combined_targets, lineno=lineno)
 
-    def finish(self) -> Tuple[List[Tuple[int, str]], bool]:
+    def finish(self) -> tuple[list[tuple[int, str]], bool]:
         """Return collected direct-import scan results."""
         return self.hits, self.uses_typing_extensions
 
@@ -363,7 +358,7 @@ def _iter_scan_targets(root: Path, target: Path) -> Iterable[Path]:
     yield from iter_python_files(root, target)
 
 
-def _combined_import_targets(module: str, node: ast.ImportFrom) -> Tuple[str, ...]:
+def _combined_import_targets(module: str, node: ast.ImportFrom) -> tuple[str, ...]:
     targets = []
     for alias in node.names:
         name = str(alias.name or '').strip()
@@ -399,7 +394,7 @@ def _may_need_portability_scan(text: str) -> bool:
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _may_contain_inline_python_command(text: str) -> bool:
     return any(hint in text for hint in _INLINE_PYTHON_COMMAND_HINTS)
 
@@ -412,8 +407,8 @@ def _source_line(text: str, lineno: int) -> str:
 
 
 def _record_hit(
-    hits: List[Tuple[int, str]],
-    seen: Set[Tuple[int, str]],
+    hits: list[tuple[int, str]],
+    seen: set[tuple[int, str]],
     *,
     lineno: int,
     text: str,
@@ -430,9 +425,9 @@ def _node_lineno(node: ast.AST) -> int:
     return int(getattr(node, 'lineno', 1))
 
 
-def _scan_inline_python_commands(tree: ast.AST, *, is_script: bool) -> Tuple[int, ...]:
-    violations: List[int] = []
-    seen: Set[int] = set()
+def _scan_inline_python_commands(tree: ast.AST, *, is_script: bool) -> tuple[int, ...]:
+    violations: list[int] = []
+    seen: set[int] = set()
     for command in iter_inline_python_commands(tree):
         try:
             inline_tree = ast.parse(command.script_text, filename='<inline-python>')
@@ -461,10 +456,10 @@ def _scan_alias_attribute_violations(
     tree: ast.AST,
     *,
     text: str,
-    typing_aliases: Set[str],
-    stdlib_symbol_aliases: Dict[str, Tuple[str, ...]],
-    hits: List[Tuple[int, str]],
-    seen: Set[Tuple[int, str]],
+    typing_aliases: set[str],
+    stdlib_symbol_aliases: dict[str, tuple[str, ...]],
+    hits: list[tuple[int, str]],
+    seen: set[tuple[int, str]],
 ) -> None:
     if not typing_aliases and not stdlib_symbol_aliases:
         return
@@ -493,7 +488,7 @@ def _scan_ast(
     *,
     is_script: bool,
     scan_inline_scripts: bool = True,
-) -> Tuple[List[Tuple[int, str]], bool]:
+) -> tuple[list[tuple[int, str]], bool]:
     visitor = _PortabilityImportVisitor(text, is_script=is_script)
     visitor.visit(tree)
     hits, uses_typing_extensions = visitor.finish()
@@ -520,8 +515,8 @@ def _normalize_requirement_name(requirement: str) -> str:
 
 def _package_dir_for_path(
     path: Path,
-    package_targets: Sequence[Tuple[Path, Path]],
-) -> Optional[Path]:
+    package_targets: Sequence[tuple[Path, Path]],
+) -> Path | None:
     resolved = safe_resolve(path)
     for candidate_src, candidate_package_dir in package_targets:
         try:

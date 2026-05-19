@@ -12,15 +12,11 @@ in caller modules.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.paths.strings import relative_posix_path
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_output
 
@@ -30,8 +26,8 @@ from .loading import load_artifact_mapping
 # Types and Constants
 # ============================================================================
 
-ManifestPathResolver = Callable[[Path, Optional[Mapping[str, str]]], Optional[Path]]
-ManifestPayloadNormalizer = Callable[[Mapping[str, object]], Dict[str, object]]
+ManifestPathResolver = Callable[[Path, Mapping[str, str] | None], Path | None]
+ManifestPayloadNormalizer = Callable[[Mapping[str, object]], dict[str, object]]
 
 # ============================================================================
 # Public API
@@ -44,7 +40,7 @@ class ManifestBindingSpec:
 
     resolve_default_path: ManifestPathResolver
     normalize_payload: ManifestPayloadNormalizer
-    indent: Optional[int] = 2
+    indent: int | None = 2
     ensure_ascii: bool = True
     sort_keys: bool = True
     ensure_parent: bool = True
@@ -54,9 +50,9 @@ def resolve_bound_manifest_path(
     root: Path,
     *,
     spec: ManifestBindingSpec,
-    manifest_path: Optional[Union[str, Path]] = None,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Path]:
+    manifest_path: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> Path | None:
     """Resolve one optional bound manifest path from explicit input or one declared default."""
     if manifest_path is None:
         return spec.resolve_default_path(root, env)
@@ -71,9 +67,9 @@ def load_bound_manifest_payload(
     root: Path,
     *,
     spec: ManifestBindingSpec,
-    manifest_path: Optional[Union[str, Path]] = None,
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[Dict[str, object]]:
+    manifest_path: str | Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object] | None:
     """Load one optional bound manifest payload through one declared spec."""
     resolved_path = resolve_bound_manifest_path(
         root,
@@ -97,8 +93,8 @@ def materialize_bound_manifest_payload(
     *,
     spec: ManifestBindingSpec,
     payload: Mapping[str, object],
-    output_path: Union[str, Path],
-) -> Tuple[Dict[str, object], str]:
+    output_path: str | Path,
+) -> tuple[dict[str, object], str]:
     """Persist one canonical bound manifest payload through one declared spec."""
     normalized_payload = dict(payload)
     manifest_path = write_json_mapping_output(

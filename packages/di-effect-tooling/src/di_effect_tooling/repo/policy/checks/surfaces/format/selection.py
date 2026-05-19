@@ -9,14 +9,11 @@ Boundary: repository inspection logic only; no CLI bootstrap or terminal report 
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.format.policy.checks import collect_extension_violations
 from di_effect_tooling.format.policy.checks import collect_json_allowlist_violations
 from di_effect_tooling.format.policy.checks import collect_json_violations
@@ -33,15 +30,15 @@ from di_effect_tooling.repo.paths.strings import normalize_repo_paths
 class FormatSelectionCheckResult:
     """Resolved format-selection check data for one CLI run."""
 
-    scope_paths: Optional[Tuple[str, ...]]
-    scope_error: Optional[str]
-    violations: Tuple[Tuple[str, str], ...] = field(factory=tuple, converter=tuple)
-    json_violations: Tuple[Tuple[str, str], ...] = field(factory=tuple, converter=tuple)
-    json_allowlist_violations: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    exception_issues: Tuple[str, ...] = field(factory=tuple, converter=tuple)
+    scope_paths: tuple[str, ...] | None
+    scope_error: str | None
+    violations: tuple[tuple[str, str], ...] = field(factory=tuple, converter=tuple)
+    json_violations: tuple[tuple[str, str], ...] = field(factory=tuple, converter=tuple)
+    json_allowlist_violations: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    exception_issues: tuple[str, ...] = field(factory=tuple, converter=tuple)
 
 
-def normalize_format_selection_scope_paths(paths: Sequence[str]) -> List[str]:
+def normalize_format_selection_scope_paths(paths: Sequence[str]) -> list[str]:
     """Normalize raw scope paths to stable repo-relative POSIX strings."""
     return list(normalize_repo_paths(paths))
 
@@ -50,9 +47,9 @@ def resolve_format_selection_scope_paths(
     root: Path,
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Tuple[Optional[Tuple[str, ...]], Optional[str]]:
+    base: str | None,
+    head: str | None,
+) -> tuple[tuple[str, ...] | None, str | None]:
     """Resolve changed-file scope paths for format-selection checks."""
     if not changed_only:
         return None, None
@@ -66,8 +63,8 @@ def collect_format_selection_check_result(
     root: Path,
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
 ) -> FormatSelectionCheckResult:
     """Collect one full format-selection check result."""
     scope_paths, scope_error = resolve_format_selection_scope_paths(
@@ -113,7 +110,7 @@ def has_format_selection_issues(result: FormatSelectionCheckResult) -> bool:
 # ============================================================================
 
 
-def _format_exception_issues(registry_report: dict) -> List[str]:
+def _format_exception_issues(registry_report: dict) -> list[str]:
     issues = [str(issue) for issue in registry_report.get('issues', [])]
     for entry in registry_report.get('expired', []):
         if not isinstance(entry, dict):

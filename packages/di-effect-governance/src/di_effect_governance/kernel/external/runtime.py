@@ -11,13 +11,9 @@ execution, evidence persistence, or rollback behavior.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile
 from di_effect_contracts.repo.governance.external.composition import (
     build_external_transition_profile,
@@ -32,6 +28,8 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
 from di_effect_core.result.base import Result
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.effects import GovernanceEffectEnv
 from di_effect_governance.kernel.runtime import GovernanceTransitionRuntime
@@ -55,12 +53,12 @@ class ExternalGovernanceSubjectResolver:
     """Profile-backed subject resolver for external project governance planning."""
 
     profile: ExternalGovernanceProfile
-    default_contract_ids: Tuple[str, ...] = field(
+    default_contract_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
 
-    def resolve_subjects(self, intent: GovernanceIntent) -> Tuple[GovernanceSubject, ...]:
+    def resolve_subjects(self, intent: GovernanceIntent) -> tuple[GovernanceSubject, ...]:
         """Return external subjects that match the intent subject filter."""
         requested_ids = set(intent.subject_ids)
         rows = []
@@ -89,11 +87,11 @@ def build_external_governance_intent(
     subject_ids: object = None,
     requested_verbs: object = None,
     reuse_decision: str = _DEFAULT_EXTERNAL_REUSE_DECISION,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> GovernanceIntent:
     """Build a governance intent from an external project profile."""
     selected_subject_ids = subject_ids or profile.subjects.subject_ids
-    merged_metadata = {
+    merged_metadata: dict[str, object] = {
         'external.profile_id': profile.project.profile_id,
         'external.repo_kind': profile.project.repo_kind,
         'external.root_refs': profile.project.root_refs,
@@ -128,7 +126,7 @@ def build_external_governance_runtime(
     profile: ExternalGovernanceProfile,
     *,
     contract_ids: object = None,
-    runtime_adapters: Optional[GovernanceRuntimeAdapters] = None,
+    runtime_adapters: GovernanceRuntimeAdapters | None = None,
     replay_commands: object = None,
 ) -> GovernanceTransitionRuntime:
     """Build an observe/advise runtime for one external governance profile."""
@@ -152,9 +150,9 @@ def run_external_governance_profile(
     stage: str = _DEFAULT_EXTERNAL_STAGE,
     subject_ids: object = None,
     contract_ids: object = None,
-    runtime_adapters: Optional[GovernanceRuntimeAdapters] = None,
+    runtime_adapters: GovernanceRuntimeAdapters | None = None,
     replay_commands: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> Result[GovernanceError, TransitionOutcome]:
     """Run the current observe/advise planning envelope for an external project profile."""
     intent = build_external_governance_intent(

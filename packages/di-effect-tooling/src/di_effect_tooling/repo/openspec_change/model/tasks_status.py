@@ -11,10 +11,9 @@ Boundary: one semantic owner for tasks-status behavior; downstream governance su
 
 import re
 from pathlib import Path
-from typing import Match
-from typing import Optional
+from re import Match
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import reject_utf8_bom
 
@@ -42,12 +41,12 @@ class OpenSpecTasksStatus:
     has_last_updated: bool = False
     checked_count: int = 0
     total_count: int = 0
-    state: Optional[str] = None
-    progress_done: Optional[int] = None
-    progress_total: Optional[int] = None
+    state: str | None = None
+    progress_done: int | None = None
+    progress_total: int | None = None
 
     @property
-    def state_normalized(self) -> Optional[str]:
+    def state_normalized(self) -> str | None:
         """Return normalized lowercase state text when present."""
         if self.state is None:
             return None
@@ -119,14 +118,14 @@ def read_openspec_tasks_status(tasks_path: Path) -> OpenSpecTasksStatus:
 # ============================================================================
 
 
-def _optional_group(match: Optional[Match[str]], group: str) -> Optional[str]:
+def _optional_group(match: Match[str] | None, group: str) -> str | None:
     if match is None:
         return None
     text = str(match.group(group) or '').strip()
     return text or None
 
 
-def _optional_int(match: Optional[Match[str]], group: str) -> Optional[int]:
+def _optional_int(match: Match[str] | None, group: str) -> int | None:
     text = _optional_group(match, group)
     if text is None:
         return None

@@ -6,12 +6,9 @@
 
 from datetime import date
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy.checks.surfaces.governance.authority._tooling_core.policy.constants import (
     _STATUS_MIGRATION_INVENTORY,
 )
@@ -38,14 +35,14 @@ from di_effect_tooling.repo.runtime.policy.require_sequence import require_strin
 # ============================================================================
 
 
-def strict_rel_path_tuple(raw: object, *, label: str) -> Tuple[Path, ...]:
+def strict_rel_path_tuple(raw: object, *, label: str) -> tuple[Path, ...]:
     """Return strict repo-relative paths from one list field."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     return tuple(_strict_rel_path(item, label=label) for item in raw)
 
 
-def strict_string_tuple(raw: object, *, label: str, lower: bool = False) -> Tuple[str, ...]:
+def strict_string_tuple(raw: object, *, label: str, lower: bool = False) -> tuple[str, ...]:
     """Return a non-empty string tuple policy field."""
     values = require_string_tuple(raw, field=label, lower=lower, dedupe=True)
     if not values:
@@ -58,7 +55,7 @@ def as_guidance_hint(raw: object, *, label: str) -> str:
     return '; '.join(strict_string_tuple(raw, label=label))
 
 
-def parse_authority_roots(raw: object) -> Tuple[ToolingCoreAuthorityLaneRoot, ...]:
+def parse_authority_roots(raw: object) -> tuple[ToolingCoreAuthorityLaneRoot, ...]:
     """Parse governed authority roots."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected authority_roots list, got {type(raw).__name__}')
@@ -67,7 +64,7 @@ def parse_authority_roots(raw: object) -> Tuple[ToolingCoreAuthorityLaneRoot, ..
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise TypeError(f'Expected authority_roots[{index}] table, got {type(item).__name__}')
-        row = cast(Dict[str, object], item)
+        row = cast(dict[str, object], item)
         path = _strict_rel_path(row.get('path'), label='authority_roots.path')
         normalized = path.as_posix()
         if normalized in seen:
@@ -86,7 +83,7 @@ def parse_authority_roots(raw: object) -> Tuple[ToolingCoreAuthorityLaneRoot, ..
     return tuple(roots)
 
 
-def parse_core_families(raw: object) -> Tuple[ToolingCoreFamily, ...]:
+def parse_core_families(raw: object) -> tuple[ToolingCoreFamily, ...]:
     """Parse canonical di-effect-core family rows."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected core_families list, got {type(raw).__name__}')
@@ -95,7 +92,7 @@ def parse_core_families(raw: object) -> Tuple[ToolingCoreFamily, ...]:
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise TypeError(f'Expected core_families[{index}] table, got {type(item).__name__}')
-        row = cast(Dict[str, object], item)
+        row = cast(dict[str, object], item)
         name = require_string(row.get('name'), field='core_families.name').lower()
         if name in seen:
             raise ValueError(f'Duplicate core family name: {name}')
@@ -108,7 +105,7 @@ def parse_core_families(raw: object) -> Tuple[ToolingCoreFamily, ...]:
     return tuple(families)
 
 
-def parse_lanes(raw: object) -> Tuple[ToolingCoreAuthorityLane, ...]:
+def parse_lanes(raw: object) -> tuple[ToolingCoreAuthorityLane, ...]:
     """Parse governed tooling runtime lanes."""
     if not isinstance(raw, list):
         raise TypeError(f'Expected lanes list, got {type(raw).__name__}')
@@ -117,7 +114,7 @@ def parse_lanes(raw: object) -> Tuple[ToolingCoreAuthorityLane, ...]:
     for index, item in enumerate(raw):
         if not isinstance(item, dict):
             raise TypeError(f'Expected lanes[{index}] table, got {type(item).__name__}')
-        row = cast(Dict[str, object], item)
+        row = cast(dict[str, object], item)
         path = _strict_rel_path(row.get('path'), label='lanes.path')
         normalized = path.as_posix()
         if normalized in seen:
@@ -159,7 +156,7 @@ def _strict_rel_path(raw: object, *, label: str) -> Path:
     return Path(token)
 
 
-def _optional_date(raw: object, *, label: str) -> Optional[date]:
+def _optional_date(raw: object, *, label: str) -> date | None:
     if raw is None:
         return None
     token = require_string(raw, field=label)
@@ -171,11 +168,11 @@ def _optional_date(raw: object, *, label: str) -> Optional[date]:
 
 def _build_lane(
     *,
-    row: Dict[str, object],
+    row: dict[str, object],
     path: Path,
     normalized: str,
     status: str,
-    review_by: Optional[date],
+    review_by: date | None,
 ) -> ToolingCoreAuthorityLane:
     return ToolingCoreAuthorityLane(
         path=path,

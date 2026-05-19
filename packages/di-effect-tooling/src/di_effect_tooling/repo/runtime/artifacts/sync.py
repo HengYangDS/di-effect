@@ -11,17 +11,14 @@ Boundary: artifact lifecycle mechanics only; payload collection and rendering st
 
 import json
 import sys
+from collections.abc import Callable
+from collections.abc import Iterable
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Union
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_tooling.repo.runtime.artifacts.writing.json_document import write_json_document_path
@@ -55,7 +52,7 @@ class ArtifactProjection:
     write: ArtifactWriter
     normalize: ArtifactNormalizer = normalize_exact_artifact_text
     encoding: str = 'utf-8'
-    label: Optional[str] = None
+    label: str | None = None
 
     def is_mismatched(self) -> bool:
         """Return whether the current artifact differs from the expected projection."""
@@ -66,15 +63,15 @@ class ArtifactProjection:
 class ArtifactCheckReport:
     """Human-facing check report messages for artifact synchronization."""
 
-    success_message: Optional[str] = None
-    failure_header: Optional[str] = None
-    failure_footer: Optional[str] = None
+    success_message: str | None = None
+    failure_header: str | None = None
+    failure_footer: str | None = None
     failure_message: str = '{path} is out of date.'
-    match_message: Optional[str] = None
-    failure_file: Optional[TextIO] = None
+    match_message: str | None = None
+    failure_file: TextIO | None = None
 
 
-def resolve_artifact_path(root: Path, path: Union[str, Path]) -> Path:
+def resolve_artifact_path(root: Path, path: str | Path) -> Path:
     """Resolve one artifact path against a repo root."""
     candidate = Path(path)
     return candidate if candidate.is_absolute() else root / candidate
@@ -82,14 +79,14 @@ def resolve_artifact_path(root: Path, path: Union[str, Path]) -> Path:
 
 def text_artifact_projection(
     root: Path,
-    path: Union[str, Path],
+    path: str | Path,
     content: str,
     *,
     encoding: str = 'utf-8',
     newline: str = '\n',
     ensure_parent: bool = True,
     normalize: ArtifactNormalizer = normalize_exact_artifact_text,
-    label: Optional[str] = None,
+    label: str | None = None,
 ) -> ArtifactProjection:
     """Return one text artifact projection."""
     resolved_path = resolve_artifact_path(root, path)
@@ -115,12 +112,12 @@ def text_artifact_projection(
 
 def json_document_artifact_projection(
     root: Path,
-    path: Union[str, Path],
+    path: str | Path,
     payload: object,
     *,
-    options: Optional[JsonWriteOptions] = None,
+    options: JsonWriteOptions | None = None,
     compare_ignored_keys: Sequence[str] = (),
-    label: Optional[str] = None,
+    label: str | None = None,
     **kwargs: object,
 ) -> ArtifactProjection:
     """Return one JSON document artifact projection."""
@@ -152,7 +149,7 @@ def json_document_artifact_projection(
 
 def collect_mismatched_artifact_projections(
     projections: Iterable[ArtifactProjection],
-) -> List[ArtifactProjection]:
+) -> list[ArtifactProjection]:
     """Return projections whose current artifact text differs from expected text."""
     return [projection for projection in projections if projection.is_mismatched()]
 
@@ -160,13 +157,13 @@ def collect_mismatched_artifact_projections(
 def check_artifact_projections(
     projections: Iterable[ArtifactProjection],
     *,
-    report: Optional[ArtifactCheckReport] = None,
+    report: ArtifactCheckReport | None = None,
     extra_failures: Iterable[str] = (),
 ) -> int:
     """Emit a standard check report for generated artifact projections."""
     active_report = ArtifactCheckReport() if report is None else report
     projection_tuple = tuple(projections)
-    failures: List[Union[ArtifactProjection, str]] = []
+    failures: list[ArtifactProjection | str] = []
     for projection in projection_tuple:
         if projection.is_mismatched():
             failures.append(projection)
@@ -194,7 +191,7 @@ def check_artifact_projections(
 def write_artifact_projections(
     projections: Iterable[ArtifactProjection],
     *,
-    write_message: Optional[str] = None,
+    write_message: str | None = None,
 ) -> None:
     """Write generated artifact projections and optionally emit one line per write."""
     for projection in projections:
@@ -210,10 +207,10 @@ def run_artifact_sync(
     projections: Iterable[ArtifactProjection],
     *,
     check: bool,
-    report: Optional[ArtifactCheckReport] = None,
+    report: ArtifactCheckReport | None = None,
     extra_failures: Iterable[str] = (),
-    write_message: Optional[str] = None,
-    after_write: Optional[Callable[[], None]] = None,
+    write_message: str | None = None,
+    after_write: Callable[[], None] | None = None,
 ) -> int:
     """Run the standard check-or-write lifecycle for artifact projections."""
     projection_tuple = tuple(projections)
@@ -241,7 +238,7 @@ def _projection_is_mismatched(projection: ArtifactProjection) -> bool:
 
 def _format_failure_message(
     template: str,
-    failure: Union[ArtifactProjection, str],
+    failure: ArtifactProjection | str,
 ) -> str:
     if isinstance(failure, ArtifactProjection):
         return _format_projection_message(template, failure)
@@ -252,7 +249,7 @@ def _format_projection_message(
     template: str,
     projection: ArtifactProjection,
     *,
-    path: Optional[Path] = None,
+    path: Path | None = None,
 ) -> str:
     active_path = projection.path if path is None else path
     return template.format(

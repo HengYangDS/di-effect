@@ -12,11 +12,10 @@ Boundary: read-only path projection only; scope materialization remains in sibli
 
 import re
 import sys
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
+from collections.abc import Sequence
+from re import Pattern
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -57,8 +56,8 @@ def run(
     *,
     match_regex: str = MATCH_REGEX_OPTION,
     require_bound: bool = REQUIRE_BOUND_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Print bound changed-scope paths."""
@@ -94,14 +93,14 @@ def _run(args: DynamicValue) -> int:
     return 0
 
 
-def _load_paths(args: DynamicValue) -> Optional[Sequence[str]]:
+def _load_paths(args: DynamicValue) -> Sequence[str] | None:
     root = repo_root()
     if bool(args.require_bound):
         return require_frontloaded_changed_scope_paths(root)
     return load_bound_changed_scope_paths(root)
 
 
-def _compile_match_regex(raw: str) -> Optional[Pattern[str]]:
+def _compile_match_regex(raw: str) -> Pattern[str] | None:
     token = str(raw or '').strip()
     if not token:
         return None
@@ -112,7 +111,7 @@ def _compile_match_regex(raw: str) -> Optional[Pattern[str]]:
         return None
 
 
-def _matching_paths(paths: Sequence[str], pattern: Optional[Pattern[str]]) -> Sequence[str]:
+def _matching_paths(paths: Sequence[str], pattern: Pattern[str] | None) -> Sequence[str]:
     if pattern is None:
         return tuple(paths)
     return tuple(path for path in paths if pattern.search(path))

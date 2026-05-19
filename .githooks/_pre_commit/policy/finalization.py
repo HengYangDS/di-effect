@@ -4,19 +4,16 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 
 import _hook.runtime.timing as hook_timing
 from _hook.repo.governance import _GovernanceFactsMaterializer
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -28,7 +25,7 @@ class _PreCommitPolicyRuntimeBindings:
     """Bound pre-commit policy helpers for one runtime assembly."""
 
     should_use_host_pre_commit: Callable[[Path], bool]
-    refresh_governance_manifest: Callable[[Path, Sequence[str]], Optional[str]]
+    refresh_governance_manifest: Callable[[Path, Sequence[str]], str | None]
     finalize_pre_commit: Callable[..., int]
 
 
@@ -36,7 +33,7 @@ class _PreCommitPolicyRuntimeBindings:
 class _PreCommitFinalizeRuntimeConfig:
     """Static pre-commit timing/finalization dependencies."""
 
-    budget_defaults: Sequence[Tuple[str, float, str]]
+    budget_defaults: Sequence[tuple[str, float, str]]
     timing_default_relative: Path
     hook_timing_enforced: Callable[[], bool]
     shared_finalize_hook: Callable[..., int]
@@ -114,7 +111,7 @@ def _finalize_pre_commit(
     host_mode: bool,
     staged_paths: object,
     governance_manifest_rel_path: object,
-    stage_seconds: Dict[str, float],
+    stage_seconds: dict[str, float],
     exit_code: int,
     finalize_runtime: _PreCommitFinalizeRuntimeConfig,
 ) -> int:

@@ -10,14 +10,13 @@ Boundary: No injector resolution or registry mutation.
 # ============================================================================
 
 import contextvars
-from typing import Callable
-from typing import ContextManager
-from typing import Optional
+from collections.abc import Callable
+from contextlib import AbstractContextManager
 
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.keys.core import DepKey
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API
@@ -30,8 +29,8 @@ def get_or_create_singleton(
     create_instance: Callable[[], object],
     get_singletons: Callable[[], 'MapBackend'],
     set_singletons: Callable[['MapBackend'], None],
-    max_singletons: Optional[int],
-    lock: Optional[ContextManager[object]],
+    max_singletons: int | None,
+    lock: AbstractContextManager[object] | None,
 ) -> object:
     """Return or create singleton (None is a valid cached value)."""
     singletons = get_singletons()
@@ -66,7 +65,7 @@ def get_or_create_scoped(
     setter: Callable[[DepKey, object], None],
     current_var: contextvars.ContextVar,
     error_message: str,
-    lock: Optional[ContextManager[object]],
+    lock: AbstractContextManager[object] | None,
 ) -> object:
     """Return or create scoped (None is a valid cached value)."""
     instance = getter(key)
@@ -92,7 +91,7 @@ def get_or_create_scoped(
 # ============================================================================
 
 
-def _check_singleton_limit(singletons: 'MapBackend', max_singletons: Optional[int]) -> None:
+def _check_singleton_limit(singletons: 'MapBackend', max_singletons: int | None) -> None:
     if max_singletons is None:
         return
     if len(singletons) >= max_singletons:

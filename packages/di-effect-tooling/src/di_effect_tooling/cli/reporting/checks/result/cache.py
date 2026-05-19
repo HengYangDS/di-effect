@@ -9,15 +9,13 @@ Boundary: report orchestration only; no scanning, cache mutation policy, or CLI 
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
@@ -39,16 +37,16 @@ class FingerprintIssueCheckCache:
     default_path: Path
     version: int
     key: str
-    fingerprint_provider: Callable[[Path], Optional[str]]
-    save_extra_provider: Optional[Callable[[Path], Optional[Mapping[str, object]]]] = None
+    fingerprint_provider: Callable[[Path], str | None]
+    save_extra_provider: Callable[[Path], Mapping[str, object] | None] | None = None
 
 
 def fingerprint_issue_check_cache(
     surface: object,
     *,
-    fingerprint_provider: Callable[[Path], Optional[str]],
-    repo_state_provider: Optional[Callable[[Path], Optional[object]]] = None,
-    save_extra_provider: Optional[Callable[[Path], Optional[Mapping[str, object]]]] = None,
+    fingerprint_provider: Callable[[Path], str | None],
+    repo_state_provider: Callable[[Path], object | None] | None = None,
+    save_extra_provider: Callable[[Path], Mapping[str, object] | None] | None = None,
 ) -> FingerprintIssueCheckCache:
     """Build one cache declaration from a surface-owned cache contract."""
     extra_provider = save_extra_provider or _repo_state_extra_provider(repo_state_provider)
@@ -67,7 +65,7 @@ def positional_fingerprint_issue_check_cache(
     argv: Sequence[str],
     surface: object,
     *,
-    fingerprint_provider: Callable[[Path, Sequence[str]], Optional[str]],
+    fingerprint_provider: Callable[[Path, Sequence[str]], str | None],
 ) -> FingerprintIssueCheckCache:
     """Build a root cache declaration scoped by positional path arguments."""
     positional_args = tuple(token for token in argv if not str(token).startswith('-'))
@@ -81,8 +79,8 @@ def scoped_fingerprint_issue_check_cache(
     args: object,
     surface: object,
     *,
-    fingerprint_provider: Callable[..., Optional[str]],
-    repo_state_provider: Optional[Callable[[Path], Optional[object]]] = None,
+    fingerprint_provider: Callable[..., str | None],
+    repo_state_provider: Callable[[Path], object | None] | None = None,
 ) -> FingerprintIssueCheckCache:
     """Build a changed-scope cache declaration from parsed check arguments."""
     paths = tuple(getattr(args, 'paths', ()) or ())
@@ -90,7 +88,7 @@ def scoped_fingerprint_issue_check_cache(
     base = getattr(args, 'base', None)
     head = getattr(args, 'head', None)
 
-    def _fingerprint(root: Path) -> Optional[str]:
+    def _fingerprint(root: Path) -> str | None:
         return fingerprint_provider(
             root,
             explicit_paths=paths or None,
@@ -99,7 +97,7 @@ def scoped_fingerprint_issue_check_cache(
             head=head,
         )
 
-    def _cache_extra(root: Path) -> Optional[Mapping[str, object]]:
+    def _cache_extra(root: Path) -> Mapping[str, object] | None:
         if repo_state_provider is None or paths or changed_only or base or head:
             return None
         repo_state = repo_state_provider(root)
@@ -121,18 +119,17 @@ def run_fingerprint_check(
     default_path: Path,
     cache_version: int,
     cache_key: str,
-    fingerprint_provider: Callable[[], Optional[str]],
+    fingerprint_provider: Callable[[], str | None],
     run_check: Callable[[FingerprintCacheState], int],
-    cache_hit_predicate: Optional[Callable[[FingerprintCacheState], bool]] = None,
-    value: Optional[bool] = None,
-    path_value: Optional[str] = None,
+    cache_hit_predicate: Callable[[FingerprintCacheState], bool] | None = None,
+    value: bool | None = None,
+    path_value: str | None = None,
     check_version: bool = True,
     emit_skip: Callable[..., None] = emit_check_skip,
     save_fingerprint: Callable[..., None] = save_cache_fingerprint,
-    save_predicate: Optional[Callable[[FingerprintCacheState], bool]] = None,
-    save_extra_provider: Optional[
-        Callable[[FingerprintCacheState], Optional[Mapping[str, object]]]
-    ] = None,
+    save_predicate: Callable[[FingerprintCacheState], bool] | None = None,
+    save_extra_provider: Callable[[FingerprintCacheState], Mapping[str, object] | None]
+    | None = None,
 ) -> int:
     """Resolve and run one fingerprint-backed check result."""
     cache_state = resolve_fingerprint_cache_state(
@@ -170,22 +167,21 @@ def run_fingerprint_issue_check(
     default_path: Path,
     cache_version: int,
     cache_key: str,
-    fingerprint_provider: Callable[[], Optional[str]],
+    fingerprint_provider: Callable[[], str | None],
     collect_issues: Callable[[], Sequence[str]],
-    hint: Optional[str] = None,
-    rows: Sequence[Tuple[str, Any]] = (),
-    rows_provider: Optional[Callable[[FingerprintCacheState], Sequence[Tuple[str, Any]]]] = None,
+    hint: str | None = None,
+    rows: Sequence[tuple[str, Any]] = (),
+    rows_provider: Callable[[FingerprintCacheState], Sequence[tuple[str, Any]]] | None = None,
     issue_title: str = 'Issues',
-    success_title: Optional[str] = None,
-    success_detail: Optional[str] = None,
-    value: Optional[bool] = None,
-    path_value: Optional[str] = None,
+    success_title: str | None = None,
+    success_detail: str | None = None,
+    value: bool | None = None,
+    path_value: str | None = None,
     check_version: bool = True,
     emit_skip: Callable[..., None] = emit_check_skip,
     save_fingerprint: Callable[..., None] = save_cache_fingerprint,
-    save_extra_provider: Optional[
-        Callable[[FingerprintCacheState], Optional[Mapping[str, object]]]
-    ] = None,
+    save_extra_provider: Callable[[FingerprintCacheState], Mapping[str, object] | None]
+    | None = None,
 ) -> int:
     """Resolve, run, emit, and persist one standard fingerprint-backed issue check."""
     cache_state = resolve_fingerprint_cache_state(
@@ -229,16 +225,15 @@ def _run_fingerprint_issue_check_result(
     cache_key: str,
     cache_version: int,
     collect_issues: Callable[[], Sequence[str]],
-    hint: Optional[str] = None,
-    rows: Sequence[Tuple[str, Any]] = (),
+    hint: str | None = None,
+    rows: Sequence[tuple[str, Any]] = (),
     issue_title: str = 'Issues',
-    success_title: Optional[str] = None,
-    success_detail: Optional[str] = None,
+    success_title: str | None = None,
+    success_detail: str | None = None,
     emit_skip: Callable[..., None] = emit_check_skip,
     save_fingerprint: Callable[..., None] = save_cache_fingerprint,
-    save_extra_provider: Optional[
-        Callable[[FingerprintCacheState], Optional[Mapping[str, object]]]
-    ] = None,
+    save_extra_provider: Callable[[FingerprintCacheState], Mapping[str, object] | None]
+    | None = None,
 ) -> int:
     def _run_miss(_cache_state: FingerprintCacheState) -> int:
         issue_list = tuple(collect_issues())
@@ -273,13 +268,12 @@ def _run_fingerprint_check_result(
     cache_key: str,
     cache_version: int,
     run_check: Callable[[FingerprintCacheState], int],
-    cache_hit_predicate: Optional[Callable[[FingerprintCacheState], bool]] = None,
+    cache_hit_predicate: Callable[[FingerprintCacheState], bool] | None = None,
     emit_skip: Callable[..., None] = emit_check_skip,
     save_fingerprint: Callable[..., None] = save_cache_fingerprint,
-    save_predicate: Optional[Callable[[FingerprintCacheState], bool]] = None,
-    save_extra_provider: Optional[
-        Callable[[FingerprintCacheState], Optional[Mapping[str, object]]]
-    ] = None,
+    save_predicate: Callable[[FingerprintCacheState], bool] | None = None,
+    save_extra_provider: Callable[[FingerprintCacheState], Mapping[str, object] | None]
+    | None = None,
 ) -> int:
     if cache_state.hit and (cache_hit_predicate is None or cache_hit_predicate(cache_state)):
         emit_skip(title, reason='cache hit')
@@ -314,12 +308,12 @@ def _surface_str(surface: object, name: str) -> str:
 
 
 def _repo_state_extra_provider(
-    repo_state_provider: Optional[Callable[[Path], Optional[object]]],
-) -> Optional[Callable[[Path], Optional[Mapping[str, object]]]]:
+    repo_state_provider: Callable[[Path], object | None] | None,
+) -> Callable[[Path], Mapping[str, object] | None] | None:
     if repo_state_provider is None:
         return None
 
-    def _extra(root: Path) -> Optional[Mapping[str, object]]:
+    def _extra(root: Path) -> Mapping[str, object] | None:
         repo_state = repo_state_provider(root)
         return None if repo_state is None else {'repo_state': repo_state}
 

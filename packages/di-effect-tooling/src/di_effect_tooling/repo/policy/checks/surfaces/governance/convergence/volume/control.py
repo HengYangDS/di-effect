@@ -10,15 +10,11 @@ Boundary: read-only git inspection and pure budget/report data; no command-plane
 # ============================================================================
 
 import os
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
@@ -68,7 +64,7 @@ def collect_convergence_volume_snapshot(
 ) -> VolumeSnapshot:
     """Collect a convergence-volume snapshot from `git diff --numstat`."""
     resolved_base = resolve_convergence_base_ref(root, base_ref)
-    owner_rows: Dict[str, _MutableOwnerVolume] = {}
+    owner_rows: dict[str, _MutableOwnerVolume] = {}
     total_files = 0
     total_added = 0
     total_removed = 0
@@ -114,7 +110,7 @@ def collect_convergence_volume_snapshot(
 def build_convergence_budget(
     *,
     strict: bool,
-    integer_values: Mapping[str, Optional[int]],
+    integer_values: Mapping[str, int | None],
 ) -> ConvergenceBudget:
     """Build convergence-volume budget values from parsed integer options."""
     return ConvergenceBudget(
@@ -142,14 +138,14 @@ def resolve_convergence_base_ref(root: Path, explicit_base_ref: str = '') -> str
 def convergence_volume_issues(
     snapshot: VolumeSnapshot,
     *,
-    budget: Optional[ConvergenceBudget] = None,
-) -> List[str]:
+    budget: ConvergenceBudget | None = None,
+) -> list[str]:
     """Return hard-fail convergence-volume issues for one snapshot and budget."""
     effective_budget = budget or ConvergenceBudget()
     effective_max_net_lines = effective_budget.max_net_lines
     if effective_budget.strict and effective_max_net_lines is None:
         effective_max_net_lines = 0
-    issues: List[str] = []
+    issues: list[str] = []
     if effective_max_net_lines is not None and snapshot.net > effective_max_net_lines:
         issues.append(
             f'net_line_delta:{_signed_delta(snapshot.net)}: exceeds max {_signed_delta(effective_max_net_lines)} against base {snapshot.base_ref}'
@@ -175,8 +171,8 @@ def collect_convergence_volume_issues(
     root: Path,
     *,
     base_ref: str = '',
-    budget: Optional[ConvergenceBudget] = None,
-) -> List[str]:
+    budget: ConvergenceBudget | None = None,
+) -> list[str]:
     """Collect convergence-volume hard-fail issues from the repository."""
     return convergence_volume_issues(
         collect_convergence_volume_snapshot(root, base_ref=base_ref),
@@ -197,9 +193,9 @@ def convergence_volume_summary_rows(
     snapshot: VolumeSnapshot,
     *,
     top: int,
-) -> List[Tuple[str, object]]:
+) -> list[tuple[str, object]]:
     """Return report rows for one convergence-volume snapshot."""
-    rows: List[Tuple[str, object]] = [
+    rows: list[tuple[str, object]] = [
         ('Base', snapshot.base_ref),
         ('Changed files', snapshot.files),
         ('Added lines', snapshot.added),
@@ -252,7 +248,7 @@ def _git_numstat_output(root: Path, base_ref: str) -> str:
     return str(result.stdout or '')
 
 
-def _iter_numstat_rows(lines: Iterable[str]) -> Iterable[Tuple[int, int, str]]:
+def _iter_numstat_rows(lines: Iterable[str]) -> Iterable[tuple[int, int, str]]:
     for line in lines:
         parts = str(line).rstrip('\n').split('\t', _NUMSTAT_COLUMNS - 1)
         if len(parts) != _NUMSTAT_COLUMNS:

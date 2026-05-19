@@ -41,10 +41,10 @@ points to the domain map (or the parent document for split sections).
 
 ### Python-Portability Boundary
 
-- Python-portability boundary module: `di_effect_compat`.
-- Portability import governance derives from `python_portability_authority` and `py36_compat`.
-- Map backend selection: `di_effect_compat.runtime.map_backend`.
-- Project attrs wrapper: `di_effect_compat.runtime.attrs.frozen`.
+- Python-portability boundary module: `di_effect_foundation`.
+- Portability import governance derives from `python_portability_authority`.
+- Map backend selection: `di_effect_foundation.runtime.map_backend`.
+- Project attrs wrapper: `di_effect_foundation.runtime.attrs.frozen`.
 - Key compat entrypoints: `attrs`, `cache`, `contextlib`, `datetime`, `dispatch`, `metadata`,
   `pathlib`, `resources`, `strings`, `toml`, `zoneinfo`, `constants`, `map_backend`.
 - Typing backports: `typing_extensions` (Protocol/Literal/ParamSpec).
@@ -109,8 +109,8 @@ points to the domain map (or the parent document for split sections).
 - Fast iteration: [RUN-11](../../../docs/guides/reference/runbook-registry.md#tests) (no coverage,
   maxfail=1).
 - Diff selection: [RUN-12](../../../docs/guides/reference/runbook-registry.md#tests).
-- Matrix: [RUN-13](../../../docs/guides/reference/runbook-registry.md#tests) (3.6-3.13).
-- Python 3.6 syntax:
+- Matrix: [RUN-13](../../../docs/guides/reference/runbook-registry.md#tests) (3.12-3.13).
+- Python 3.12 syntax:
   [RUN-06](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates).
 - Type check: [RUN-90](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
   (mypy).

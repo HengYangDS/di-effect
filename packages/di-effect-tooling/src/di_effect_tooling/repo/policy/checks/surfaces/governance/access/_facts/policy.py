@@ -11,12 +11,10 @@ Boundary: parse and normalize policy only; repository scanning lives in sibling 
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.policy.loading import apply_toml_policy
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_bool
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_guidance_hint
@@ -42,20 +40,20 @@ GOVERNANCE_FACT_ACCESS_POLICY_PATH = GOVERNANCE_FACT_ACCESS_POLICY_DEFAULT_PATH.
 class GovernanceFactAccessPolicy:
     """One loaded governance-fact access policy."""
 
-    scan_roots: Tuple[Path, ...] = field(factory=tuple, converter=tuple)
-    scan_suffixes: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    allowed_paths: Tuple[Path, ...] = field(factory=tuple, converter=tuple)
-    reader_allowed_paths: Tuple[Path, ...] = field(factory=tuple, converter=tuple)
-    writer_allowed_paths: Tuple[Path, ...] = field(factory=tuple, converter=tuple)
-    materializer_allowed_paths: Tuple[Path, ...] = field(factory=tuple, converter=tuple)
-    weak_field_allowed_paths: Tuple[Path, ...] = field(factory=tuple, converter=tuple)
-    manifest_env_names: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    manifest_env_identifiers: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    transport_writer_tokens: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    raw_materializer_tokens: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    raw_reader_tokens: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    retired_alias_tokens: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    weak_field_tokens: Tuple[str, ...] = field(factory=tuple, converter=tuple)
+    scan_roots: tuple[Path, ...] = field(factory=tuple, converter=tuple)
+    scan_suffixes: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    allowed_paths: tuple[Path, ...] = field(factory=tuple, converter=tuple)
+    reader_allowed_paths: tuple[Path, ...] = field(factory=tuple, converter=tuple)
+    writer_allowed_paths: tuple[Path, ...] = field(factory=tuple, converter=tuple)
+    materializer_allowed_paths: tuple[Path, ...] = field(factory=tuple, converter=tuple)
+    weak_field_allowed_paths: tuple[Path, ...] = field(factory=tuple, converter=tuple)
+    manifest_env_names: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    manifest_env_identifiers: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    transport_writer_tokens: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    raw_materializer_tokens: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    raw_reader_tokens: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    retired_alias_tokens: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    weak_field_tokens: tuple[str, ...] = field(factory=tuple, converter=tuple)
     fail_on_stale_allowlist: bool = True
     guidance_hint: str = ''
 
@@ -75,19 +73,19 @@ def load_governance_fact_access_policy() -> GovernanceFactAccessPolicy:
 # ============================================================================
 
 
-def _optional_string_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
+def _optional_string_tuple(raw: object, *, label: str) -> tuple[str, ...]:
     return () if raw is None else require_string_tuple(raw, label=label)
 
 
-def _optional_rel_path_tuple(raw: object, *, label: str) -> Tuple[Path, ...]:
+def _optional_rel_path_tuple(raw: object, *, label: str) -> tuple[Path, ...]:
     return () if raw is None else require_rel_path_tuple(raw, label=label)
 
 
 def _apply_payload(payload: dict) -> GovernanceFactAccessPolicy:
-    scan = cast(Dict[str, object], payload['scan'])
-    allow = cast(Dict[str, object], payload['allow'])
-    rules = cast(Dict[str, object], payload['rules'])
-    guidance = cast(Dict[str, object], payload['guidance'])
+    scan = cast(dict[str, object], payload['scan'])
+    allow = cast(dict[str, object], payload['allow'])
+    rules = cast(dict[str, object], payload['rules'])
+    guidance = cast(dict[str, object], payload['guidance'])
     return GovernanceFactAccessPolicy(
         scan_roots=require_rel_path_tuple(scan['roots'], label='scan.roots'),
         scan_suffixes=require_string_tuple(scan['suffixes'], label='scan.suffixes'),

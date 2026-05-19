@@ -13,13 +13,10 @@ import hashlib
 import importlib.util
 import os
 import sys
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 from di_effect_cli.console import rich_print
@@ -29,11 +26,11 @@ from di_effect_cli.doctor.runtime.constants import EVIDENCE_DIR_ENV
 from di_effect_cli.doctor.runtime.constants import PLUGIN_GROUP
 from di_effect_cli.doctor.runtime.constants import PLUGIN_SNAPSHOT_NAME
 from di_effect_cli.doctor.runtime.constants import RESERVED_COMMANDS
-from di_effect_compat.packaging.distribution import entry_points
 from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.packaging.distribution import entry_points
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -61,10 +58,10 @@ _DEFAULT_PLUGIN_SNAPSHOT_PATH = var_file_path(PLUGIN_SNAPSHOT_NAME, 'reports/sys
 def inspect_plugins(
     typer: TyperModule,
     *,
-    reserved: Optional[Iterable[str]] = None,
-) -> List[PluginInfo]:
+    reserved: Iterable[str] | None = None,
+) -> list[PluginInfo]:
     """Inspect plugin entry points for status and manifests."""
-    plugins: List[PluginInfo] = []
+    plugins: list[PluginInfo] = []
     reserved_names = set(reserved or ())
     for ep in _iter_entry_points(PLUGIN_GROUP):
         name = getattr(ep, 'name', None) or 'unknown'
@@ -144,7 +141,7 @@ def inspect_plugins(
     return plugins
 
 
-def write_plugin_snapshot(payload: List[dict]) -> None:
+def write_plugin_snapshot(payload: list[dict]) -> None:
     """Write plugin inspection payload to evidence or the repo-managed reports path."""
     snapshot_path = _resolve_plugin_snapshot_path()
     if snapshot_path is None:
@@ -188,7 +185,7 @@ def register_plugins(app: TyperApp, typer: TyperModule) -> None:
     )
 
 
-def resolve_plugins_cache_context() -> Optional[dict]:
+def resolve_plugins_cache_context() -> dict | None:
     """Return plugin cache context when enabled."""
     if not _resolve_plugin_cache_enabled():
         return None
@@ -197,7 +194,7 @@ def resolve_plugins_cache_context() -> Optional[dict]:
     return {'path': cache_path, 'entries': entries}
 
 
-def compute_plugins_fingerprint() -> Optional[str]:
+def compute_plugins_fingerprint() -> str | None:
     """Return plugins fingerprint for caching."""
     tokens = [f'version:{_PLUGIN_CACHE_VERSION}']
     entry_tokens = [_entrypoint_token(ep) for ep in _iter_entry_points(PLUGIN_GROUP)]
@@ -205,7 +202,7 @@ def compute_plugins_fingerprint() -> Optional[str]:
     return hashlib.sha256('\n'.join(tokens).encode('utf-8')).hexdigest()
 
 
-def plugins_cache_hit(cache_ctx: Optional[dict], fingerprint: Optional[str]) -> Optional[dict]:
+def plugins_cache_hit(cache_ctx: dict | None, fingerprint: str | None) -> dict | None:
     """Return cached entry when fingerprint matches and ok."""
     if not cache_ctx or not fingerprint:
         return None
@@ -218,7 +215,7 @@ def plugins_cache_hit(cache_ctx: Optional[dict], fingerprint: Optional[str]) -> 
     return None
 
 
-def update_plugins_cache(cache_ctx: Optional[dict], fingerprint: Optional[str], ok: bool) -> None:
+def update_plugins_cache(cache_ctx: dict | None, fingerprint: str | None, ok: bool) -> None:
     """Update plugin cache entry."""
     if not cache_ctx or not fingerprint:
         return
@@ -279,7 +276,7 @@ def _entrypoint_token(ep: object) -> str:
     return token
 
 
-def _entrypoint_origin_token(module: Optional[str]) -> Optional[str]:
+def _entrypoint_origin_token(module: str | None) -> str | None:
     if not module:
         return None
     try:
@@ -317,7 +314,7 @@ def _iter_entry_points(group: str) -> Iterable[object]:
         return []
 
 
-def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+def _entrypoint_details(ep: object) -> tuple[str | None, str | None, str | None]:
     """Return value and distribution details for an entry point."""
     value = getattr(ep, 'value', None)
     if value is None:
@@ -343,7 +340,7 @@ def _entrypoint_details(ep: object) -> Tuple[Optional[str], Optional[str], Optio
     return value, dist_name, dist_version
 
 
-def _entrypoint_manifest(name: str, *, version: Optional[str]) -> dict:
+def _entrypoint_manifest(name: str, *, version: str | None) -> dict:
     """Return the implicit manifest facts guaranteed by entry point discovery."""
     payload = {
         'name': name,
@@ -356,7 +353,7 @@ def _entrypoint_manifest(name: str, *, version: Optional[str]) -> dict:
     return payload
 
 
-def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
+def _resolve_manifest(plugin: object | None) -> dict | None:
     """Resolve a plugin manifest payload when available."""
     if plugin is None:
         return None
@@ -374,7 +371,7 @@ def _resolve_manifest(plugin: Optional[object]) -> Optional[dict]:
     return manifest_payload(manifest)
 
 
-def _coerce_plugin(plugin: object, typer: TyperModule) -> Optional[object]:
+def _coerce_plugin(plugin: object, typer: TyperModule) -> object | None:
     """Coerce a loaded object into a Typer application."""
     if isinstance(plugin, typer.Typer):
         plugin_object: object = plugin
@@ -395,7 +392,7 @@ def _optional_callable(
     value: object,
     *,
     message: str,
-) -> Optional[Callable[..., object]]:
+) -> Callable[..., object] | None:
     """Return a callable object for optional call paths."""
     if value is None:
         return None
@@ -405,7 +402,7 @@ def _optional_callable(
         return None
 
 
-def _resolve_plugin_snapshot_path() -> Optional[Path]:
+def _resolve_plugin_snapshot_path() -> Path | None:
     """Resolve the output path for plugin snapshots."""
     env_dir = get_env_raw(EVIDENCE_DIR_ENV)
     if env_dir:

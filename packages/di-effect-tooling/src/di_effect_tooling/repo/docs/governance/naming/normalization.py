@@ -12,7 +12,7 @@ Boundary: scalar normalization only; policy payload binding lives in defaults.
 import re
 from datetime import date
 
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 
 # ============================================================================

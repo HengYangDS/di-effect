@@ -11,7 +11,7 @@ Boundary: data-model definitions only; no filesystem access, process execution, 
 
 from pathlib import Path
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

@@ -9,12 +9,11 @@ Boundary: No execution logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -35,4 +34,4 @@ class TransformReport:
     """Aggregated transform results."""
 
     output: Any
-    steps: Tuple[TransformResult, ...] = field(factory=tuple)
+    steps: tuple[TransformResult, ...] = field(factory=tuple)

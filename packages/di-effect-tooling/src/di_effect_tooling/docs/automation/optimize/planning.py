@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Sequence
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.docs.automation.optimize.options import AutoOptimizationOptions
 from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
     build_docs_content_check_command,
@@ -44,10 +42,10 @@ class CommandSpec:
     """One labeled external command step."""
 
     label: str
-    command: List[str]
+    command: list[str]
 
 
-def count_remaining_opportunities(payload: Dict[str, object]) -> int:
+def count_remaining_opportunities(payload: dict[str, object]) -> int:
     """Count actionable optimization opportunities from analysis totals."""
     totals = mapping_or_empty(payload.get('totals'))
     return sum(int_value(totals.get(key), default=0) for key in _ACTIONABLE_KEYS)
@@ -55,12 +53,12 @@ def count_remaining_opportunities(payload: Dict[str, object]) -> int:
 
 def build_action_specs(
     *,
-    detected: Dict[str, object],
+    detected: dict[str, object],
     options: AutoOptimizationOptions,
-    rel_scope: List[str],
-) -> List[CommandSpec]:
+    rel_scope: list[str],
+) -> list[CommandSpec]:
     """Build auto-fix command specs for detected opportunities."""
-    specs: List[CommandSpec] = []
+    specs: list[CommandSpec] = []
     totals = mapping_or_empty(detected.get('totals'))
     if options.optimize_markdown:
         specs.extend(_build_markdown_normalization_commands(rel_scope=rel_scope))
@@ -116,10 +114,10 @@ def build_action_specs(
 
 def build_check_specs(
     *,
-    detected: Dict[str, object],
+    detected: dict[str, object],
     options: AutoOptimizationOptions,
-    rel_scope: List[str],
-) -> List[CommandSpec]:
+    rel_scope: list[str],
+) -> list[CommandSpec]:
     """Build post-action check command specs."""
     totals = mapping_or_empty(detected.get('totals'))
     specs = _chunked(
@@ -164,7 +162,7 @@ def build_check_specs(
 # ============================================================================
 
 
-def _build_markdown_normalization_commands(*, rel_scope: List[str]) -> List[CommandSpec]:
+def _build_markdown_normalization_commands(*, rel_scope: list[str]) -> list[CommandSpec]:
     commands = [
         (
             'Normalize compact markdown metrics',
@@ -184,20 +182,20 @@ def _build_markdown_normalization_commands(*, rel_scope: List[str]) -> List[Comm
         ),
         ('Normalize markdown EOF', build_docs_tool_command('normalize.markdown.eof')),
     ]
-    specs: List[CommandSpec] = []
+    specs: list[CommandSpec] = []
     for label, command in commands:
         specs.extend(_chunked(label, command, rel_scope))
     return specs
 
 
-def _chunked(label: str, command: Sequence[str], rel_scope: List[str]) -> List[CommandSpec]:
+def _chunked(label: str, command: Sequence[str], rel_scope: list[str]) -> list[CommandSpec]:
     return [
         CommandSpec(label=label, command=[*command, *chunk])
         for chunk in _iter_scope_chunks(rel_scope)
     ]
 
 
-def _iter_scope_chunks(rel_scope: List[str]) -> List[List[str]]:
+def _iter_scope_chunks(rel_scope: list[str]) -> list[list[str]]:
     if not rel_scope:
         return [[]]
     return [

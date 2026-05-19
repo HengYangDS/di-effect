@@ -5,13 +5,10 @@
 # ============================================================================
 
 import time
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.process.control_plane_env as process_control_plane_env
 import di_effect_tooling.repo.policy.catalog.step_builder.api as policy_step_builder
@@ -22,8 +19,8 @@ import di_effect_tooling.repo.policy.runtime.execution.control as policy_executi
 import di_effect_tooling.repo.policy.runtime.execution.timing as policy_execution_timing
 import di_effect_tooling.repo.policy.runtime.listing as policy_listing
 import di_effect_tooling.repo.policy.scope.changes as policy_changes
-from di_effect_compat.stdlib.contextlib import nullcontext
-from di_effect_compat.stdlib.pathlib import unlink_missing_ok
+from di_effect_foundation.stdlib.contextlib import nullcontext
+from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.reporting.output import suppress_output
@@ -134,15 +131,15 @@ def run(
         '--verbose-output',
         help='Emit verbose output.',
     ),
-    evidence_dir: Optional[str] = evidence_dir_option(
+    evidence_dir: str | None = evidence_dir_option(
         default=_DEFAULTS.evidence_dir,
         help_text='Evidence directory override.',
     ),
-    evidence_tag: Optional[str] = evidence_tag_option(
+    evidence_tag: str | None = evidence_tag_option(
         default=_DEFAULTS.evidence_tag,
         help_text='Evidence tag override.',
     ),
-    profile: Optional[str] = typer.Option(
+    profile: str | None = typer.Option(
         _DEFAULTS.profile,
         '--profile',
         help='Named policy profile, for example kernel-convergence-closure.',
@@ -161,7 +158,7 @@ def run(
         '--list-verbose',
         help='Include skipped steps and full commands in --list text output.',
     ),
-    policy_mode: Optional[str] = typer.Option(
+    policy_mode: str | None = typer.Option(
         _DEFAULTS.policy_mode,
         '--mode',
         help='Policy mode: fast, full, or scheduled.',
@@ -176,17 +173,17 @@ def run(
         '--changed-only',
         help='Only run checks relevant to changed files.',
     ),
-    base: Optional[str] = typer.Option(
+    base: str | None = typer.Option(
         _DEFAULTS.base,
         '--base',
         help='Base git ref for changed-only.',
     ),
-    head: Optional[str] = typer.Option(
+    head: str | None = typer.Option(
         _DEFAULTS.head,
         '--head',
         help='Head git ref for changed-only.',
     ),
-    governance_facts_manifest: Optional[str] = typer.Option(
+    governance_facts_manifest: str | None = typer.Option(
         _DEFAULTS.governance_facts_manifest,
         '--governance-facts-manifest',
         help='Canonical governance-facts manifest overriding git diff scope.',
@@ -196,38 +193,38 @@ def run(
         '--working-tree-scope',
         help='Resolve changed-only policy scope directly from the current working tree.',
     ),
-    docs_changed_only: Optional[bool] = typer.Option(
+    docs_changed_only: bool | None = typer.Option(
         _DEFAULTS.docs_changed_only,
         '--docs-changed-only/--docs-full',
         help='Limit markdown/doc checks to changed markdown files.',
     ),
-    mypy_changed_only: Optional[bool] = typer.Option(
+    mypy_changed_only: bool | None = typer.Option(
         _DEFAULTS.mypy_changed_only,
         '--mypy-changed-only/--mypy-full',
         help='Limit mypy to changed package Python files.',
     ),
-    cli_changed_only: Optional[bool] = typer.Option(
+    cli_changed_only: bool | None = typer.Option(
         _DEFAULTS.cli_changed_only,
         '--cli-changed-only/--cli-full',
         help='Limit CLI smoke/completions checks to changed CLI targets.',
     ),
-    mermaid_jobs: Optional[int] = typer.Option(
+    mermaid_jobs: int | None = typer.Option(
         _DEFAULTS.mermaid_jobs,
         '--mermaid-jobs',
         help='Override Mermaid render parallelism.',
     ),
-    mermaid_cache: Optional[bool] = typer.Option(
+    mermaid_cache: bool | None = typer.Option(
         _DEFAULTS.mermaid_cache,
         '--mermaid-cache/--no-mermaid-cache',
         help='Enable/disable Mermaid render cache.',
     ),
-    mermaid_config: Optional[str] = typer.Option(
+    mermaid_config: str | None = typer.Option(
         _DEFAULTS.mermaid_config,
         '--mermaid-config',
         help='Mermaid CLI config file path override.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run policy gates based on configured mode and changes."""
@@ -306,11 +303,11 @@ def _requires_change_scope_resolution(args: RuntimeNamespace) -> bool:
 
 def _change_state(
     *,
-    changed_files: Optional[List[str]],
-    change_flags: Dict[str, bool],
-    docs_scoped_files: Optional[List[str]],
-    step_base: Optional[str],
-    step_head: Optional[str],
+    changed_files: list[str] | None,
+    change_flags: dict[str, bool],
+    docs_scoped_files: list[str] | None,
+    step_base: str | None,
+    step_head: str | None,
     scope_source: str,
 ) -> RuntimeNamespace:
     return RuntimeNamespace(
@@ -385,7 +382,7 @@ def _resolve_policy_feature_flags(policy_mode: str) -> RuntimeNamespace:
     )
 
 
-def _policy_step_builder() -> Callable[..., List[dict]]:
+def _policy_step_builder() -> Callable[..., list[dict]]:
     return partial(
         policy_step_builder._policy_steps,
         env_get=get_env,
@@ -399,8 +396,8 @@ def _build_policy_steps(
     root: Path,
     change_state: RuntimeNamespace,
     feature_flags: RuntimeNamespace,
-    build_policy_steps: Callable[..., List[dict]],
-) -> List[dict]:
+    build_policy_steps: Callable[..., list[dict]],
+) -> list[dict]:
     step_build_context = suppress_output() if args.list_gates and args.list_json else nullcontext()
     with step_build_context:
         steps = build_policy_steps(
@@ -439,7 +436,7 @@ def _build_policy_steps(
 
 def _emit_requested_gate_list(
     args: RuntimeNamespace,
-    steps: List[dict],
+    steps: list[dict],
     change_state: RuntimeNamespace,
 ) -> bool:
     if not args.list_gates:
@@ -467,8 +464,8 @@ def _run_policy_execution(
     root: Path,
     change_state: RuntimeNamespace,
     feature_flags: RuntimeNamespace,
-    build_policy_steps: Callable[..., List[dict]],
-    steps: List[dict],
+    build_policy_steps: Callable[..., list[dict]],
+    steps: list[dict],
 ) -> int:
     env = apply_pythonpath()
     env.update(
@@ -492,8 +489,8 @@ def _run_policy_execution(
         change_state=change_state,
     )
     exit_code = 0
-    auto_changed_scope_manifest: Optional[Path] = None
-    auto_scoped_target_files: List[Path] = []
+    auto_changed_scope_manifest: Path | None = None
+    auto_scoped_target_files: list[Path] = []
     try:
         _refresh_execution_scope_state(
             args=args,
@@ -537,11 +534,11 @@ def _run_policy_execution(
 
 
 def _configure_policy_scoped_target_files_env(
-    env: Dict[str, str],
+    env: dict[str, str],
     *,
     root: Path,
     steps: Sequence[dict],
-) -> List[Path]:
+) -> list[Path]:
     paths = _collect_policy_scoped_target_files(root, steps)
     if paths:
         env[process_control_plane_env.POLICY_SCOPED_TARGETS_ENV] = (
@@ -552,8 +549,8 @@ def _configure_policy_scoped_target_files_env(
     return list(paths)
 
 
-def _collect_policy_scoped_target_files(root: Path, steps: Sequence[dict]) -> List[Path]:
-    paths: List[Path] = []
+def _collect_policy_scoped_target_files(root: Path, steps: Sequence[dict]) -> list[Path]:
+    paths: list[Path] = []
     seen = set()
     for step in steps:
         command = step.get('command')
@@ -573,7 +570,7 @@ def _collect_policy_scoped_target_files(root: Path, steps: Sequence[dict]) -> Li
     return paths
 
 
-def _normalize_policy_scoped_target_file(root: Path, path: Path) -> Optional[Path]:
+def _normalize_policy_scoped_target_file(root: Path, path: Path) -> Path | None:
     root_path = root.resolve()
     auto_root = (root / SCOPED_TARGETS_DIR).resolve()
     candidate = path if path.is_absolute() else root / path
@@ -630,7 +627,7 @@ def _policy_evidence_metadata(
     args: RuntimeNamespace,
     feature_flags: RuntimeNamespace,
     change_state: RuntimeNamespace,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'tool': 'policy.run',
         'policy_mode': args.policy_mode,
@@ -658,7 +655,7 @@ def _policy_evidence_metadata(
 def _emit_policy_execution_preamble(
     evidence: EvidenceSession,
     *,
-    env: Dict[str, str],
+    env: dict[str, str],
     args: RuntimeNamespace,
     feature_flags: RuntimeNamespace,
     change_state: RuntimeNamespace,
@@ -679,9 +676,9 @@ def _refresh_execution_scope_state(
     args: RuntimeNamespace,
     root: Path,
     change_state: RuntimeNamespace,
-    steps: List[dict],
+    steps: list[dict],
     evidence: EvidenceSession,
-    build_policy_steps: Callable[..., List[dict]],
+    build_policy_steps: Callable[..., list[dict]],
 ) -> None:
     try:
         (
@@ -707,10 +704,10 @@ def _configure_changed_scope_manifest(
     *,
     args: RuntimeNamespace,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     change_state: RuntimeNamespace,
     evidence: EvidenceSession,
-) -> Optional[Path]:
+) -> Path | None:
     manifest_path = policy_changes._configure_changed_scope_env(
         env,
         root=root,
@@ -734,10 +731,10 @@ def _execute_policy_steps(
     *,
     args: RuntimeNamespace,
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     evidence: EvidenceSession,
     change_state: RuntimeNamespace,
-    steps: List[dict],
+    steps: list[dict],
 ) -> int:
     wall_started = time.monotonic()
     exit_code, ran_any, timings = policy_execution._run_steps(

@@ -9,14 +9,10 @@ Boundary: Reads task-closeout audit state and writes only missing execution reco
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.task_branch.handoff import is_task_handoff_branch_name
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_closeout.audit import audit_task_closeout
@@ -44,7 +40,7 @@ class TaskExecutionReconciliationEntry:
     task_id: str
     disposition: str
     execution_id: str
-    worktree_path: Optional[Path]
+    worktree_path: Path | None
     classification: str
 
 
@@ -53,17 +49,17 @@ class TaskExecutionReconciliationResult:
     """Structured result for one execution-reconciliation batch."""
 
     primary_status: PrimaryWorktreeStatus
-    reconciled_entries: Tuple[TaskExecutionReconciliationEntry, ...]
-    unchanged_entries: Tuple[TaskCloseoutAuditEntry, ...]
-    blocked_entries: Tuple[TaskCloseoutAuditEntry, ...]
+    reconciled_entries: tuple[TaskExecutionReconciliationEntry, ...]
+    unchanged_entries: tuple[TaskCloseoutAuditEntry, ...]
+    blocked_entries: tuple[TaskCloseoutAuditEntry, ...]
 
 
 def reconcile_task_executions(
     root: Path,
     *,
-    branch_names: Optional[Sequence[object]] = None,
-    current_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    branch_names: Sequence[object] | None = None,
+    current_root: Path | None = None,
+    expected_primary_branch: str | None = None,
 ) -> TaskExecutionReconciliationResult:
     """Materialize missing execution authority for local task branches."""
     audit_result = audit_task_closeout(
@@ -75,9 +71,9 @@ def reconcile_task_executions(
         audit_result.entries,
         branch_names=branch_names,
     )
-    reconciled_entries: List[TaskExecutionReconciliationEntry] = []
-    unchanged_entries: List[TaskCloseoutAuditEntry] = []
-    blocked_entries: List[TaskCloseoutAuditEntry] = []
+    reconciled_entries: list[TaskExecutionReconciliationEntry] = []
+    unchanged_entries: list[TaskCloseoutAuditEntry] = []
+    blocked_entries: list[TaskCloseoutAuditEntry] = []
     missing_by_task = _group_missing_execution_entries(selected_entries)
     primary_root = audit_result.primary_status.primary_worktree.path.resolve()
     control_plane_tasks = load_control_plane_task_rows(
@@ -148,10 +144,10 @@ def reconcile_task_executions(
 
 
 def _select_requested_entries(
-    entries: Tuple[TaskCloseoutAuditEntry, ...],
+    entries: tuple[TaskCloseoutAuditEntry, ...],
     *,
-    branch_names: Optional[Sequence[object]],
-) -> Tuple[TaskCloseoutAuditEntry, ...]:
+    branch_names: Sequence[object] | None,
+) -> tuple[TaskCloseoutAuditEntry, ...]:
     requested = _normalize_requested_branch_names(branch_names)
     if not requested:
         return entries
@@ -168,8 +164,8 @@ def _select_requested_entries(
 
 
 def _normalize_requested_branch_names(
-    branch_names: Optional[Sequence[object]],
-) -> Tuple[str, ...]:
+    branch_names: Sequence[object] | None,
+) -> tuple[str, ...]:
     if not branch_names:
         return ()
     normalized = []
@@ -187,9 +183,9 @@ def _normalize_requested_branch_names(
 
 
 def _group_missing_execution_entries(
-    entries: Tuple[TaskCloseoutAuditEntry, ...],
-) -> Dict[str, List[TaskCloseoutAuditEntry]]:
-    grouped: Dict[str, List[TaskCloseoutAuditEntry]] = {}
+    entries: tuple[TaskCloseoutAuditEntry, ...],
+) -> dict[str, list[TaskCloseoutAuditEntry]]:
+    grouped: dict[str, list[TaskCloseoutAuditEntry]] = {}
     for entry in entries:
         if entry.execution_id or not entry.task_id:
             continue
@@ -205,7 +201,7 @@ def _entry_requires_manual_reconciliation(entry: TaskCloseoutAuditEntry) -> bool
 
 def _select_reconciliation_candidate(
     entries: Sequence[TaskCloseoutAuditEntry],
-) -> Optional[TaskCloseoutAuditEntry]:
+) -> TaskCloseoutAuditEntry | None:
     ranked = [(entry, _candidate_rank(entry)) for entry in entries]
     if not ranked:
         return None
@@ -253,8 +249,8 @@ def _worktree_text(entry: TaskCloseoutAuditEntry) -> str:
 
 def _dedupe_entries(
     entries: Sequence[TaskCloseoutAuditEntry],
-) -> Tuple[TaskCloseoutAuditEntry, ...]:
-    deduped: List[TaskCloseoutAuditEntry] = []
+) -> tuple[TaskCloseoutAuditEntry, ...]:
+    deduped: list[TaskCloseoutAuditEntry] = []
     seen = set()
     for entry in entries:
         if entry.branch_name in seen:

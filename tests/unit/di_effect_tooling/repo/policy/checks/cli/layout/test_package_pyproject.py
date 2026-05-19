@@ -38,9 +38,9 @@ def _write_package(tmp_path: Path, directory_name: str, package_name: str) -> Pa
 
 
 def test_iter_targets_accepts_canonical_name_for_directory_alias(tmp_path: Path) -> None:
-    _write_package(tmp_path, 'compat-local', 'di-effect-compat')
+    _write_package(tmp_path, 'compat-local', 'di-effect-foundation')
 
-    targets = list(module._iter_targets(tmp_path, ['di-effect-compat']))  # noqa: SLF001
+    targets = list(module._iter_targets(tmp_path, ['di-effect-foundation']))  # noqa: SLF001
 
     assert targets == [tmp_path / 'packages' / 'compat-local' / 'pyproject.toml']
 

@@ -12,16 +12,12 @@ Boundary: format-migration reporting plus CLI binding only; no sibling runtime s
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.compliance.reporting.format_migration_cache as format_migration_cache
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
 from di_effect_stdlib.io.paths import format_path
@@ -68,7 +64,7 @@ DEFAULT_OUTPUT_MD = format_migration_cache.DEFAULT_OUTPUT_MD
 OWNER_MAPPING_UNAVAILABLE_MESSAGE = (
     f'Owner mapping unavailable; configure {OWNER_MAPPING_POLICY_PATH.as_posix()} or CODEOWNERS.'
 )
-_PRIORITY_PREFIXES: Tuple[Tuple[str, int], ...] = (
+_PRIORITY_PREFIXES: tuple[tuple[str, int], ...] = (
     ('packages/', 1),
     ('resources/', 2),
     ('rules/', 3),
@@ -124,10 +120,10 @@ def command(
     output: Path = OUTPUT_OPTION,
     output_md: str = OUTPUT_MD_OPTION,
     check: bool = CHECK_OPTION,
-    paths: Optional[List[str]] = PATH_OPTION,
-    owners: Optional[List[str]] = OWNER_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] | None = PATH_OPTION,
+    owners: list[str] | None = OWNER_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate or verify the format-migration backlog."""
@@ -149,7 +145,7 @@ def command(
 def run(
     args: DynamicValue,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     emit: Callable[..., None] = emit_line,
 ) -> int:
     """Execute the package-owned format-migration workflow for one prepared argument object."""
@@ -218,10 +214,10 @@ def normalize_path_filter(value: str, root: Path) -> str:
         return candidate.as_posix()
 
 
-def normalize_path_filters(values: Sequence[str], root: Path) -> List[str]:
+def normalize_path_filters(values: Sequence[str], root: Path) -> list[str]:
     """Normalize and de-duplicate repo-relative path filters."""
     seen = set()
-    normalized: List[str] = []
+    normalized: list[str] = []
     for value in values:
         cleaned = value.strip()
         if not cleaned:
@@ -234,10 +230,10 @@ def normalize_path_filters(values: Sequence[str], root: Path) -> List[str]:
     return normalized
 
 
-def normalize_owner_filters(values: Sequence[str]) -> List[str]:
+def normalize_owner_filters(values: Sequence[str]) -> list[str]:
     """Normalize and de-duplicate owner filters."""
     seen = set()
-    normalized: List[str] = []
+    normalized: list[str] = []
     for value in values:
         cleaned = value.strip()
         if not cleaned or cleaned in seen:
@@ -252,23 +248,23 @@ def build_format_migration_report(
     *,
     path_filters: Sequence[str],
     owner_filters: Sequence[str],
-    owner_entries: Sequence[Tuple[str, Sequence[str]]],
-    owners_source: Optional[str],
+    owner_entries: Sequence[tuple[str, Sequence[str]]],
+    owners_source: str | None,
     owner_source_issues: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one format-migration audit report payload."""
     allowlist_violations = collect_json_allowlist_violations(root)
     disallowed = collect_json_violations(root)
     normalized_paths = normalize_path_filters(path_filters, root)
     normalized_owners = normalize_owner_filters(owner_filters)
-    candidates: List[Dict[str, object]] = []
+    candidates: list[dict[str, object]] = []
     for path in sorted(set(allowlist_violations)):
         if not _matches_path_filters(path, normalized_paths):
             continue
         owners = resolve_owners(path, owner_entries) if owner_entries else []
         if normalized_owners and not (set(owners) & set(normalized_owners)):
             continue
-        entry: Dict[str, object] = {
+        entry: dict[str, object] = {
             'path': path,
             'status': 'allowlist_violation',
             'owners': owners,
@@ -291,9 +287,9 @@ def build_format_migration_report(
         entry.update(_classify_candidate(path))
         candidates.append(entry)
 
-    counts_by_action: Dict[str, int] = {}
-    counts_by_status: Dict[str, int] = {}
-    counts_by_owner: Dict[str, int] = {}
+    counts_by_action: dict[str, int] = {}
+    counts_by_status: dict[str, int] = {}
+    counts_by_owner: dict[str, int] = {}
     for entry in candidates:
         action = str(entry.get('action', 'unknown'))
         status = str(entry.get('status', 'unknown'))
@@ -329,7 +325,7 @@ def build_format_migration_report(
 
 
 def write_format_migration_report(
-    report: Dict[str, object],
+    report: dict[str, object],
     output: Path,
     output_md: str,
     *,
@@ -403,7 +399,7 @@ def _cache_extra(
     *,
     output_path: Path,
     output_md: str,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     outputs = format_migration_cache.compute_output_fingerprints(
         root,
         output_path=output_path,
@@ -411,7 +407,7 @@ def _cache_extra(
     )
     if outputs is None:
         return None
-    extra: Dict[str, object] = {'outputs': outputs}
+    extra: dict[str, object] = {'outputs': outputs}
     repo_state = format_migration_cache.compute_repo_state(root)
     if repo_state is not None:
         extra['repo_state'] = repo_state
@@ -435,7 +431,7 @@ def _matches_path_filters(rel: str, filters: Sequence[str]) -> bool:
     return False
 
 
-def _classify_candidate(path: str) -> Dict[str, object]:
+def _classify_candidate(path: str) -> dict[str, object]:
     action = 'migrate_to_toml'
     recommended = 'toml'
     rationale = 'Human-authored config default.'
@@ -463,7 +459,7 @@ def _classify_candidate(path: str) -> Dict[str, object]:
     }
 
 
-def _format_markdown(report: Dict[str, object]) -> str:
+def _format_markdown(report: dict[str, object]) -> str:
     filters = mapping_or_empty(report.get('filters'))
     path_filters = string_sequence(filters.get('paths'))
     owner_filters = string_sequence(filters.get('owners'))

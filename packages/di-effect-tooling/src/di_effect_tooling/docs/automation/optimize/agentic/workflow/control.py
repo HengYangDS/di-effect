@@ -6,11 +6,8 @@
 
 import shutil
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -82,15 +79,15 @@ def command(  # noqa: PLR0913
         DOCS_ARTIFACTS.diagram_design_replacement_manifest_json, '--manifest-path'
     ),
     compare_root: str = typer.Option('examples', '--compare-root'),
-    compare_jobs: Optional[int] = typer.Option(None, '--compare-jobs'),
-    compare_cache: Optional[bool] = typer.Option(None, '--compare-cache/--no-compare-cache'),
+    compare_jobs: int | None = typer.Option(None, '--compare-jobs'),
+    compare_cache: bool | None = typer.Option(None, '--compare-cache/--no-compare-cache'),
     use_dot: bool = typer.Option(True, '--use-dot/--no-use-dot'),
     skip_likec4: bool = typer.Option(False, '--skip-likec4'),
     skip_compare: bool = typer.Option(True, '--skip-compare/--no-skip-compare'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    compare_scope: List[Path] = COMPARE_SCOPE_ARGUMENT,
+    compare_scope: list[Path] = COMPARE_SCOPE_ARGUMENT,
 ) -> int:
     """Run a practical diagram design workflow."""
     return run_local_prepared_command(locals(), runner=run)
@@ -113,14 +110,14 @@ def run(args: DynamicValue) -> int:  # noqa: C901
     compare_root = _repo_path(root, args.compare_root)
     compare_scope = list(args.compare_scope or _DEFAULT_COMPARE_SCOPE)
     compare_output_root = root / DOCS_ARTIFACTS.mermaid_layout_compare_dir
-    report_payload: Optional[Dict[str, object]] = None
-    renderer_quality: Optional[Dict[str, object]] = None
-    manifest_payload: Optional[Dict[str, object]] = None
+    report_payload: dict[str, object] | None = None
+    renderer_quality: dict[str, object] | None = None
+    manifest_payload: dict[str, object] | None = None
 
     if not args.skip_likec4:
         if not models_dir.is_dir():
             return 1
-        candidate_dirs: Dict[str, Path] = {}
+        candidate_dirs: dict[str, Path] = {}
         wasm_dir = candidates_root / 'likec4-wasm'
         _prepare_dir(wasm_dir)
         code = run_labeled_command(
@@ -217,7 +214,7 @@ def run(args: DynamicValue) -> int:  # noqa: C901
 # ============================================================================
 
 
-def _build_likec4_command(*, models_dir: Path, outdir: Path, use_dot: bool) -> List[str]:
+def _build_likec4_command(*, models_dir: Path, outdir: Path, use_dot: bool) -> list[str]:
     command = [
         './di-effect',
         'tools',
@@ -237,10 +234,10 @@ def _build_likec4_command(*, models_dir: Path, outdir: Path, use_dot: bool) -> L
 def _build_compare_command(
     *,
     compare_root: Path,
-    compare_jobs: Optional[int],
-    compare_cache: Optional[bool],
-    compare_scope: List[Path],
-) -> List[str]:
+    compare_jobs: int | None,
+    compare_cache: bool | None,
+    compare_scope: list[Path],
+) -> list[str]:
     command = build_docs_tool_command('mermaid.layout-compare', '--root', str(compare_root))
     if compare_jobs is not None:
         command.extend(['--jobs', str(compare_jobs)])
@@ -250,7 +247,7 @@ def _build_compare_command(
     return command
 
 
-def _score_candidate(path: Path) -> Dict[str, object]:
+def _score_candidate(path: Path) -> dict[str, object]:
     files = list(path.glob('*.mmd'))
     if not files:
         return {
@@ -305,7 +302,7 @@ def _repo_path(root: Path, value: str) -> Path:
     return path if path.is_absolute() else root / path
 
 
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
+def _write_json(path: Path, payload: dict[str, object]) -> None:
     write_json_document(
         path,
         payload,
@@ -319,10 +316,10 @@ def _write_json(path: Path, payload: Dict[str, object]) -> None:
 def _write_showcase(
     *,
     showcase_path: Path,
-    report_payload: Dict[str, object],
+    report_payload: dict[str, object],
     selected_outdir: Path,
-    renderer_quality: Optional[Dict[str, object]],
-    manifest_payload: Optional[Dict[str, object]],
+    renderer_quality: dict[str, object] | None,
+    manifest_payload: dict[str, object] | None,
 ) -> None:
     lines = [
         '# Mermaid Layout Showcase',

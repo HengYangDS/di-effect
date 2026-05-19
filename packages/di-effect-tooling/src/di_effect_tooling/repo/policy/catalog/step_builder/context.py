@@ -9,11 +9,9 @@ Boundary: context assembly only; no direct step execution or post-processing.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.policy.model.constants as policy_constants
 import di_effect_tooling.repo.policy.scope.change_flags as policy_change_flags
@@ -60,7 +58,6 @@ from di_effect_tooling.repo.runtime.commands.checks.repo.runtime import (
     build_repo_runtime_check_command,
 )
 
-from . import python as policy_python_steps
 from .commands import _append_changed_scope
 from .scope import _apply_changed_file_target_scopes
 from .scope import _apply_changed_governance_scope_commands
@@ -91,13 +88,6 @@ def _build_policy_step_context(request: '_PolicyStepBuildRequest') -> PolicyStep
         request.cli_changed_only
         and request.changed_files is not None
         and not context['cli_targets']
-    )
-    context['py36_step'] = policy_python_steps._build_py36_step(
-        request.root,
-        changed_only=request.changed_only,
-        changed_files=request.changed_files,
-        base=request.base,
-        head=request.head,
     )
     context['doc_checks_enabled'] = not (
         request.docs_changed_only
@@ -256,7 +246,7 @@ def _build_docs_context(request: '_PolicyStepBuildRequest') -> PolicyStepContext
     }
 
 
-def _build_mermaid_command(request: '_PolicyStepBuildRequest') -> List[str]:
+def _build_mermaid_command(request: '_PolicyStepBuildRequest') -> list[str]:
     command = build_docs_quality_check_command('mermaid-render', '--root', 'docs')
     if request.mermaid_jobs is not None:
         command.extend(['--jobs', str(request.mermaid_jobs)])
@@ -268,9 +258,9 @@ def _build_mermaid_command(request: '_PolicyStepBuildRequest') -> List[str]:
 
 
 def _extend_inline_or_target_file(
-    command: List[str],
-    targets: List[str],
-    target_file: Optional[str],
+    command: list[str],
+    targets: list[str],
+    target_file: str | None,
 ) -> None:
     if targets:
         command.extend(targets)
@@ -278,7 +268,7 @@ def _extend_inline_or_target_file(
         command.extend(['--targets-file', target_file])
 
 
-def _emit_target_file_notice(label: str, target_file: Optional[str]) -> None:
+def _emit_target_file_notice(label: str, target_file: str | None) -> None:
     if target_file is None:
         return
     emit_line(f'{label} targets too long for inline args; wrote scoped target file {target_file}.')
@@ -337,7 +327,7 @@ def _build_foundation_command_context(
     }
 
 
-def _inline_targets(targets: List[str]) -> List[str]:
+def _inline_targets(targets: list[str]) -> list[str]:
     if not targets:
         return []
     if policy_text_targets.should_inline_targets(targets):
@@ -347,10 +337,10 @@ def _inline_targets(targets: List[str]) -> List[str]:
 
 def _target_file_for_too_large_targets(
     root: Path,
-    targets: List[str],
+    targets: list[str],
     *,
     label: str,
-) -> Optional[str]:
+) -> str | None:
     if not targets or policy_text_targets.should_inline_targets(targets):
         return None
     target_file = write_scoped_targets_file(root, label=label, targets=targets)

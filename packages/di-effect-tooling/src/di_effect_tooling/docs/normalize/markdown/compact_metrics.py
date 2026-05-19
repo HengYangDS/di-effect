@@ -8,11 +8,8 @@
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Match
-from typing import Optional
-from typing import Tuple
-from di_effect_compat.typing.dynamic import DynamicValue
+from re import Match
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -62,11 +59,11 @@ def run(
         '--min-labels',
         help='Minimum metric label count on a line before normalization.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize compact metric lines in markdown files."""
     return run_local_prepared_command(
@@ -126,8 +123,8 @@ def _run(args: DynamicValue) -> int:
     return 0
 
 
-def _normalize_lines(lines: List[str], *, min_labels: int) -> Tuple[List[str], bool, int]:
-    normalized: List[str] = []
+def _normalize_lines(lines: list[str], *, min_labels: int) -> tuple[list[str], bool, int]:
+    normalized: list[str] = []
     changed = False
     rewrites = 0
     fence = None
@@ -162,7 +159,7 @@ def _normalize_lines(lines: List[str], *, min_labels: int) -> Tuple[List[str], b
     return normalized, changed, rewrites
 
 
-def _rewrite_compact_metric_line(line: str, *, min_labels: int) -> Optional[List[str]]:
+def _rewrite_compact_metric_line(line: str, *, min_labels: int) -> list[str] | None:
     stripped = line.strip()
     if not stripped:
         return None
@@ -186,8 +183,8 @@ def _rewrite_compact_metric_line(line: str, *, min_labels: int) -> Optional[List
     return [f'{indent}- {segment}' for segment in segments]
 
 
-def _split_metric_segments(stripped: str, matches: List[Match[str]]) -> List[str]:
-    segments: List[str] = []
+def _split_metric_segments(stripped: str, matches: list[Match[str]]) -> list[str]:
+    segments: list[str] = []
     for idx, match in enumerate(matches):
         start = match.start()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(stripped)

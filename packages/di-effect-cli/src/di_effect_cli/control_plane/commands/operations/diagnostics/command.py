@@ -9,9 +9,6 @@ Boundary: Pure diagnostics/read selection; `--lease` delegates mutation to lease
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_cli.control_plane.commands.lease.leases import run_lease_acquire
 from di_effect_cli.control_plane.commands.operations._diagnostic_focus import (
     focus_coordination_actions,
@@ -67,9 +64,9 @@ from di_effect_cli.control_plane.state.views.coordination.awareness.views import
 from di_effect_cli.control_plane.state.views.coordination.sync_state.payload import (
     sync_state_payload,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 from di_effect_core.normalize.tokens.sequences.rendered import unique_rendered_values
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.control_plane.convergence import convergence_remediation
@@ -171,17 +168,17 @@ def run_focus(args: RuntimeNamespace) -> int:
 
 
 def prioritize_focus_candidate(
-    candidate: Optional[Dict[str, object]],
+    candidate: dict[str, object] | None,
     *,
-    snapshot: Optional[DynamicValue] = None,
-    awareness: Dict[str, object],
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
+    snapshot: DynamicValue | None = None,
+    awareness: dict[str, object],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
+    score_config: dict[str, object],
     agent_id: str,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Apply coordination-priority overrides before returning one focus candidate."""
     return prioritize_focus_candidate_with_selector(
         candidate,
@@ -243,7 +240,7 @@ def _focus_runtime_deps() -> RuntimeNamespace:
     )
 
 
-def _output_awareness(snapshot: DynamicValue, *, agent_id: str) -> Dict[str, object]:
+def _output_awareness(snapshot: DynamicValue, *, agent_id: str) -> dict[str, object]:
     return resolve_agent_awareness(
         snapshot,
         agent_id,

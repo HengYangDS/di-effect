@@ -9,9 +9,7 @@ Boundary: result records only; no repository walking or dependency inference.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -23,9 +21,9 @@ class PackageImportContractFinding:
     """One package import-contract result."""
 
     package_name: str
-    missing: Tuple[str, ...]
-    unexpected: Tuple[str, ...]
-    unused: Tuple[str, ...]
+    missing: tuple[str, ...]
+    unexpected: tuple[str, ...]
+    unused: tuple[str, ...]
     missing_contract: bool
 
 
@@ -33,6 +31,6 @@ class PackageImportContractFinding:
 class PackageImportContractSummary:
     """Aggregated package import-contract results for one scan."""
 
-    missing_contracts: Tuple[str, ...]
-    violations: Tuple[PackageImportContractFinding, ...]
-    unused_dependencies: Tuple[Tuple[str, Tuple[str, ...]], ...]
+    missing_contracts: tuple[str, ...]
+    violations: tuple[PackageImportContractFinding, ...]
+    unused_dependencies: tuple[tuple[str, tuple[str, ...]], ...]

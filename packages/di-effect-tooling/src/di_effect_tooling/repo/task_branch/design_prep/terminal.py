@@ -10,14 +10,10 @@ Boundary: read-only accounting only; no worktree, branch, OpenSpec, or design-pr
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.process.commands.execution.timed import run_timed_command
@@ -43,7 +39,7 @@ _DISPOSITION_BY_CLASSIFICATION = {
     'obsolete_or_rejected': 'closed_rejected',
     'post_lts_deferred': 'deferred_post_lts',
     'useful_design_fact': 'queued_design_fact',
-    'py36_compatible_candidate': 'queued_py36_candidate',
+    'python_epoch_candidate': 'queued_epoch_candidate',
     'requires_review': 'manual_review_required',
 }
 _TERMINAL_CLOSED_DISPOSITIONS = frozenset(('closed_absorbed', 'closed_rejected'))
@@ -57,9 +53,9 @@ _VISIBLE_ENTRY_DEFAULT = 200
 def build_design_prep_terminal_account(
     primary_root: Path,
     *,
-    design_prep_root: Optional[Path] = None,
-    resolution_policy_path: Optional[Path] = None,
-    max_entries: Optional[int] = _VISIBLE_ENTRY_DEFAULT,
+    design_prep_root: Path | None = None,
+    resolution_policy_path: Path | None = None,
+    max_entries: int | None = _VISIBLE_ENTRY_DEFAULT,
 ) -> Mapping[str, object]:
     """Build a read-only terminal account for the retained design-prep quarry."""
     root = Path(primary_root).resolve()
@@ -163,8 +159,8 @@ def _terminal_entry(
     }
 
 
-def _bucket_summaries(entries: Sequence[Mapping[str, object]]) -> Tuple[Mapping[str, object], ...]:
-    grouped: Dict[str, List[Mapping[str, object]]] = {}
+def _bucket_summaries(entries: Sequence[Mapping[str, object]]) -> tuple[Mapping[str, object], ...]:
+    grouped: dict[str, list[Mapping[str, object]]] = {}
     for entry in entries:
         disposition = str(entry.get('disposition') or 'manual_review_required')
         grouped.setdefault(disposition, []).append(entry)
@@ -189,7 +185,7 @@ def _retirement_criteria(
     ledger: Mapping[str, object],
     disposition_counts: Mapping[str, int],
     worktree_state: Mapping[str, object],
-) -> Tuple[Mapping[str, object], ...]:
+) -> tuple[Mapping[str, object], ...]:
     accounted = _int_token(ledger.get('entry_count')) == sum(disposition_counts.values())
     open_disposition_count = sum(
         count
@@ -224,7 +220,7 @@ def _retirement_criteria(
         {
             'id': 'post_lts_material_non_executable',
             'status': 'pass',
-            'reason': 'post-LTS/P312 material is deferred outside the current py36+ LTS path',
+            'reason': 'post-epoch material is deferred outside the active Python 3.12 path',
         },
         {
             'id': 'explicit_preservation_before_delete',
@@ -237,7 +233,7 @@ def _retirement_criteria(
 def _design_prep_worktree_state(
     primary_root: Path,
     *,
-    design_root: Optional[Path],
+    design_root: Path | None,
 ) -> Mapping[str, object]:
     rows = _parse_worktree_porcelain(
         _git_command(primary_root, ('worktree', 'list', '--porcelain'))
@@ -288,14 +284,14 @@ def _resolution_counts(entries: Sequence[Mapping[str, object]]) -> Mapping[str, 
     )
 
 
-def _status_rows(root: Path) -> Tuple[str, ...]:
+def _status_rows(root: Path) -> tuple[str, ...]:
     output = _git_command(root, ('status', '--short'))
     return tuple(line for line in output.splitlines() if line.strip())
 
 
-def _parse_worktree_porcelain(output: str) -> Tuple[Mapping[str, object], ...]:
-    rows: List[Dict[str, object]] = []
-    current: Dict[str, object] = {}
+def _parse_worktree_porcelain(output: str) -> tuple[Mapping[str, object], ...]:
+    rows: list[dict[str, object]] = []
+    current: dict[str, object] = {}
     for raw_line in str(output or '').splitlines():
         line = raw_line.strip()
         if not line:
@@ -318,13 +314,13 @@ def _parse_worktree_porcelain(output: str) -> Tuple[Mapping[str, object], ...]:
     return tuple(rows)
 
 
-def _append_worktree_row(rows: List[Dict[str, object]], current: Mapping[str, object]) -> None:
+def _append_worktree_row(rows: list[dict[str, object]], current: Mapping[str, object]) -> None:
     if not str(current.get('path') or '').strip():
         return
     rows.append(dict(current))
 
 
-def _entry_limit(value: Optional[int]) -> Optional[int]:
+def _entry_limit(value: int | None) -> int | None:
     if value is None:
         return None
     parsed = int(value)
@@ -334,7 +330,7 @@ def _entry_limit(value: Optional[int]) -> Optional[int]:
 
 
 def _counts(values: Iterable[str]) -> Mapping[str, int]:
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for value in values:
         key = value or 'unknown'
         counts[key] = counts.get(key, 0) + 1
@@ -353,7 +349,7 @@ def _sequence(value: object) -> Sequence[object]:
     return ()
 
 
-def _strings(values: Sequence[object]) -> Tuple[str, ...]:
+def _strings(values: Sequence[object]) -> tuple[str, ...]:
     return tuple(str(value).strip() for value in values if str(value).strip())
 
 

@@ -9,19 +9,16 @@ Boundary: event-log inspection only; MCP smoke execution and server state mutati
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.stdlib.datetime import datetime_fromisoformat
+from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappings
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.runtime.time import utc_datetime
@@ -72,7 +69,7 @@ _RefreshFn = Callable[[], object]
 # ============================================================================
 
 
-def load_mcp_event_log(path: Path) -> Tuple[Dict[str, object], ...]:
+def load_mcp_event_log(path: Path) -> tuple[dict[str, object], ...]:
     """Load valid JSON-object MCP events from a JSONL log path."""
     if not path.is_file():
         return ()
@@ -84,10 +81,10 @@ def collect_service_evidence(
     required_services: Sequence[str],
     *,
     max_age_hours: float = _DEFAULT_MAX_AGE_HOURS,
-) -> Dict[str, Mapping[str, object]]:
+) -> dict[str, Mapping[str, object]]:
     """Return the newest acceptable evidence event for each required MCP service."""
     required = _normalize_names(required_services)
-    evidence: Dict[str, Mapping[str, object]] = {}
+    evidence: dict[str, Mapping[str, object]] = {}
     for event in reversed(tuple(events)):
         if not _event_is_acceptable(event, max_age_hours=max_age_hours):
             continue
@@ -103,9 +100,9 @@ def refresh_service_evidence(
     root: Path,
     required_services: Sequence[str],
     *,
-    event_log: Optional[Path] = None,
-    refreshers: Optional[Mapping[str, _RefreshFn]] = None,
-) -> Tuple[str, ...]:
+    event_log: Path | None = None,
+    refreshers: Mapping[str, _RefreshFn] | None = None,
+) -> tuple[str, ...]:
     """Invoke read-only MCP tools that produce fresh service-evidence events."""
     services = _normalize_names(required_services)
     available = dict(refreshers) if refreshers is not None else {}
@@ -142,7 +139,7 @@ def _run(parsed: Mapping[str, object]) -> int:
             success_detail='no MCP-sensitive changed surfaces',
         )
     event_log = _resolve_event_log_path(root, optional_text(parsed.get('event_log')))
-    refreshed_services: Tuple[str, ...] = ()
+    refreshed_services: tuple[str, ...] = ()
     if bool(parsed.get('refresh')):
         refreshed_services = refresh_service_evidence(
             root,
@@ -177,7 +174,7 @@ def _run(parsed: Mapping[str, object]) -> int:
     )
 
 
-def _resolve_scope_paths(root: Path, explicit_paths: Sequence[str]) -> Tuple[str, ...]:
+def _resolve_scope_paths(root: Path, explicit_paths: Sequence[str]) -> tuple[str, ...]:
     if explicit_paths:
         return tuple(normalize_changed_paths(explicit_paths))
     resolved = resolve_effective_changed_scope_paths(
@@ -193,13 +190,13 @@ def _resolve_scope_paths(root: Path, explicit_paths: Sequence[str]) -> Tuple[str
 def _resolve_required_service_names(
     paths: Sequence[str],
     explicit_services: Sequence[str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     services = list(resolve_required_services(paths))
     services.extend(explicit_services)
     return _normalize_names(services)
 
 
-def _normalize_names(values: Iterable[str]) -> Tuple[str, ...]:
+def _normalize_names(values: Iterable[str]) -> tuple[str, ...]:
     return tuple(sorted({str(value or '').strip() for value in values if str(value or '').strip()}))
 
 
@@ -207,7 +204,7 @@ def _append_refresh_gate_event(
     root: Path,
     refreshed_services: Sequence[str],
     *,
-    event_log: Optional[Path],
+    event_log: Path | None,
 ) -> None:
     target = event_log if event_log is not None else root / _DEFAULT_EVENT_LOG
     append_jsonl_mapping_path(
@@ -238,7 +235,7 @@ def _event_is_acceptable(event: Mapping[str, object], *, max_age_hours: float) -
     return timestamp >= utc_datetime() - timedelta(hours=max_age_hours)
 
 
-def _event_timestamp(event: Mapping[str, object]) -> Optional[datetime]:
+def _event_timestamp(event: Mapping[str, object]) -> datetime | None:
     raw = str(event.get('timestamp_utc') or '').strip()
     if not raw:
         return None
@@ -247,8 +244,8 @@ def _event_timestamp(event: Mapping[str, object]) -> Optional[datetime]:
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
-    return parsed.astimezone(timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 def _event_proves_service(event: Mapping[str, object], service: str) -> bool:
@@ -279,7 +276,7 @@ def _gate_event_proves_service(event: Mapping[str, object], service: str) -> boo
     return service in required and service not in missing and service not in invalid
 
 
-def _resolve_event_log_path(root: Path, raw_path: Optional[str]) -> Path:
+def _resolve_event_log_path(root: Path, raw_path: str | None) -> Path:
     if raw_path:
         candidate = Path(raw_path).expanduser()
         return candidate if candidate.is_absolute() else (root / candidate)
@@ -332,7 +329,7 @@ def _parse_float(value: str, default: float) -> float:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = _DEFAULT_COMMAND,
 ) -> int:

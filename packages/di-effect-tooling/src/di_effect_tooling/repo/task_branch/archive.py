@@ -10,15 +10,12 @@ Boundary: Write archive payloads outside the repo and delete refs only after ver
 # ============================================================================
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import evolve
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import evolve
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.runtime.time import utc_now_token
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -54,7 +51,7 @@ class ArchivedTaskBranchRef:
     branch_head: str
     archive_dir: Path
     bundle_path: Path
-    remote_refs_at_head: Tuple[str, ...]
+    remote_refs_at_head: tuple[str, ...]
     branch_to_primary_unique_count: int
     primary_to_branch_unique_count: int
     deleted: bool
@@ -66,16 +63,16 @@ class TaskBranchRefArchiveBatchResult:
 
     primary_status: PrimaryWorktreeStatus
     archive_root: Path
-    archived_refs: Tuple[ArchivedTaskBranchRef, ...]
+    archived_refs: tuple[ArchivedTaskBranchRef, ...]
 
 
 def archive_task_branch_refs(
     root: Path,
     *,
     branch_names: Sequence[object],
-    current_root: Optional[Path] = None,
-    archive_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    archive_root: Path | None = None,
+    expected_primary_branch: str | None = None,
     delete: bool = False,
 ) -> TaskBranchRefArchiveBatchResult:
     """Archive one or more local task-branch refs into preservation bundles."""
@@ -130,8 +127,8 @@ def archive_task_branch_refs(
 # ============================================================================
 
 
-def _normalize_requested_branch_names(branch_names: Sequence[object]) -> Tuple[str, ...]:
-    normalized: List[str] = []
+def _normalize_requested_branch_names(branch_names: Sequence[object]) -> tuple[str, ...]:
+    normalized: list[str] = []
     seen = set()
     for raw_name in branch_names:
         branch_name = normalize_task_branch_name(raw_name)
@@ -147,7 +144,7 @@ def _normalize_requested_branch_names(branch_names: Sequence[object]) -> Tuple[s
 def _assert_branches_archivable(
     root: Path,
     *,
-    worktrees: Tuple[WorktreeInfo, ...],
+    worktrees: tuple[WorktreeInfo, ...],
     branch_names: Sequence[str],
 ) -> None:
     active_bindings = {
@@ -165,7 +162,7 @@ def _assert_branches_archivable(
             raise RuntimeError(message)
 
 
-def _resolve_archive_root(primary_root: Path, *, archive_root: Optional[Path]) -> Path:
+def _resolve_archive_root(primary_root: Path, *, archive_root: Path | None) -> Path:
     if archive_root is not None:
         return Path(archive_root).resolve()
     preservation_root = primary_root.parent / f'preservation-{primary_root.name}'
@@ -304,8 +301,8 @@ def _archive_one_branch(
 def _delete_archived_branch_refs(
     root: Path,
     archived_refs: Sequence[ArchivedTaskBranchRef],
-) -> List[ArchivedTaskBranchRef]:
-    deleted_refs: List[ArchivedTaskBranchRef] = []
+) -> list[ArchivedTaskBranchRef]:
+    deleted_refs: list[ArchivedTaskBranchRef] = []
     for item in archived_refs:
         _run_git_checked(
             root,
@@ -365,7 +362,7 @@ def _git_int_required(root: Path, args: Sequence[str], *, label: str) -> int:
         raise RuntimeError(message) from exc
 
 
-def _git_lines(root: Path, args: Sequence[str], *, label: str) -> List[str]:
+def _git_lines(root: Path, args: Sequence[str], *, label: str) -> list[str]:
     output = _git_output_required(root, list(args), label=label, allow_empty=True)
     return [line.strip() for line in output.splitlines() if line.strip()]
 

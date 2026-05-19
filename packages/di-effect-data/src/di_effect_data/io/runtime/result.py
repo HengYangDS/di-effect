@@ -9,9 +9,9 @@ Boundary: Data model only; no execution behavior.
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

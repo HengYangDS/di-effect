@@ -9,11 +9,7 @@
 import json
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_stdlib.io.text import read_lines
@@ -68,10 +64,10 @@ def run(
         '--mermaid-config',
         help='Mermaid global config path used for baseline spacing values.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize Mermaid flowchart spacing overrides."""
     return run_local_prepared_command(
@@ -123,7 +119,7 @@ def _run(args: DynamicValue) -> int:
     return 0
 
 
-def _resolve_spacing_baseline(*, config_path: Path) -> Dict[str, float]:
+def _resolve_spacing_baseline(*, config_path: Path) -> dict[str, float]:
     baseline = dict(DEFAULT_SPACING)
     if not config_path.is_file():
         return baseline
@@ -142,11 +138,11 @@ def _resolve_spacing_baseline(*, config_path: Path) -> Dict[str, float]:
 
 
 def _normalize_lines(
-    lines: List[str],
+    lines: list[str],
     *,
-    baseline: Dict[str, float],
-) -> Tuple[List[str], bool, int]:
-    normalized: List[str] = []
+    baseline: dict[str, float],
+) -> tuple[list[str], bool, int]:
+    normalized: list[str] = []
     changed = False
     updated_blocks = 0
     in_mermaid = False
@@ -180,7 +176,7 @@ def _normalize_lines(
     return normalized, changed, updated_blocks
 
 
-def _normalize_init_line(line: str, *, baseline: Dict[str, float]) -> Tuple[str, bool]:
+def _normalize_init_line(line: str, *, baseline: dict[str, float]) -> tuple[str, bool]:
     match = INIT_RE.match(line.strip())
     if not match:
         return line, False
@@ -212,7 +208,7 @@ def _coerce_spacing_type(value: float, sample: object) -> object:
     return float(value)
 
 
-def _format_init_line(payload: Dict[str, object]) -> str:
+def _format_init_line(payload: dict[str, object]) -> str:
     return '%%{init: ' + json.dumps(payload, sort_keys=True, ensure_ascii=True) + '}%%'
 
 

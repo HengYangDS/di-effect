@@ -9,20 +9,18 @@ Boundary: project-profile normalization only; no project scanning, command execu
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -35,15 +33,15 @@ class ProjectProfile:
 
     profile_id: str
     repo_kind: str = ''
-    root_refs: Tuple[str, ...] = field(
+    root_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    language_constraints: Tuple[str, ...] = field(
+    language_constraints: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    command_surfaces: Tuple[str, ...] = field(
+    command_surfaces: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -63,7 +61,7 @@ def build_project_profile(
     root_refs: object = None,
     language_constraints: object = None,
     command_surfaces: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> ProjectProfile:
     """Build one external project profile."""
     return ProjectProfile(

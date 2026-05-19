@@ -10,9 +10,6 @@ Boundary: Read-only aggregation of control-plane state; no rendering or mutation
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 from typing import cast
 
 from di_effect_cli.control_plane.io.paths import get_paths
@@ -30,7 +27,7 @@ from di_effect_cli.control_plane.state.storage.events import load_events
 from di_effect_cli.control_plane.state.storage.leases import load_leases
 from di_effect_cli.control_plane.state.storage.tasks import build_state
 from di_effect_cli.control_plane.state.storage.tasks import status_counts
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.task_execution.store.registry import current_executions_by_task
 from di_effect_tooling.repo.task_execution.store.registry import load_executions
@@ -45,25 +42,25 @@ class ControlPlaneSnapshot:
     """Canonical control-plane read model for status and diagnostics surfaces."""
 
     paths: RuntimeNamespace
-    events: List[Dict[str, Any]]
-    tasks: Dict[str, Dict[str, Any]]
-    notes: List[Dict[str, Any]]
-    executions: Dict[str, Dict[str, Any]]
-    task_executions: Dict[str, Dict[str, Any]]
-    leases: Dict[str, Dict[str, Any]]
-    heartbeats: List[Dict[str, Any]]
-    coordination: Dict[str, Any]
-    awareness: Dict[str, Any]
-    projection: Dict[str, Dict[str, Any]]
-    status_counts: Dict[str, int]
-    projection_counts: Dict[str, int]
-    execution_mode: Dict[str, object]
-    convergence: Dict[str, object]
+    events: list[dict[str, Any]]
+    tasks: dict[str, dict[str, Any]]
+    notes: list[dict[str, Any]]
+    executions: dict[str, dict[str, Any]]
+    task_executions: dict[str, dict[str, Any]]
+    leases: dict[str, dict[str, Any]]
+    heartbeats: list[dict[str, Any]]
+    coordination: dict[str, Any]
+    awareness: dict[str, Any]
+    projection: dict[str, dict[str, Any]]
+    status_counts: dict[str, int]
+    projection_counts: dict[str, int]
+    execution_mode: dict[str, object]
+    convergence: dict[str, object]
 
 
 def resolve_control_plane_snapshot(
     *,
-    paths: Optional[object] = None,
+    paths: object | None = None,
 ) -> ControlPlaneSnapshot:
     """Return the canonical current control-plane read snapshot."""
     runtime_paths = cast(RuntimeNamespace, paths) if paths is not None else get_paths()

@@ -26,22 +26,20 @@ schema, or runbook owners.
 
 ### Python-Portability Policy
 
-- Python 3.6-3.13 compatibility is a design boundary, not a local patch.
+- Python 3.12-3.13 compatibility is a design boundary, not a local patch.
 - Use the Python-portability boundary and typing backports from the
   [SSOT Reference Map](appendices/ssot_reference_map.md).
-- Do not add direct backport imports, call-site version checks, or
-  `from __future__ import annotations`.
-- Use `typing.List`, `typing.Dict`, and `typing.Tuple` forms in Python code parsed by Python 3.6.
+- Do not add direct backport imports or call-site version checks.
+- Use modern generic forms for new code unless a local contract intentionally keeps legacy spelling.
 
 ### Python-Portability Boundary
 
-- The approved compatibility boundary is
-  [`packages/di-effect-compat`](../../packages/di-effect-compat) plus
-  [`.config/tooling/repo/py36_compat.toml`][ref-1].
+- The approved foundation boundary is
+  [`packages/di-effect-foundation`](../../packages/di-effect-foundation).
 - Required dependencies fail fast. Optional extras use the project optional-dependency helpers and
   remain private module state.
-- Map backend selection, cache helpers, importlib resources/metadata, contextlib backports, and
-  typing compatibility route through this boundary.
+- Map backend selection, cache helpers, importlib resources/metadata, contextlib helpers, and typing
+  helpers route through this boundary.
 
 ### ADR Alignment
 
@@ -216,7 +214,8 @@ schema, or runbook owners.
 - Use the project TypeVar registry for shared generics.
 - Use `ParamSpec` for decorators, `@overload` for multiple signatures, `Literal` for constrained
   values, and `TYPE_CHECKING` for runtime cycle avoidance.
-- Do not use Python 3.9+ built-in generic syntax in Python 3.6-parsed code.
+- Prefer native Python 3.12 type syntax when it improves readability and keeps public contracts
+  stable.
 
 ---
 
@@ -449,5 +448,3 @@ Run dependency, metadata, and package-layout gates through the
 - Shared options and precedence are owned by shared CLI utilities.
 - Config precedence is CLI option, env var, config file, default.
 - Do not add public direct-module or root-script invocation guidance.
-
-[ref-1]: ../../.config/tooling/repo/py36_compat.toml

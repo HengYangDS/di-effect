@@ -5,9 +5,8 @@
 # ============================================================================
 
 from typing import Any
-from typing import Dict
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -18,6 +17,6 @@ from di_effect_compat.runtime.attrs import frozen
 class LockedCommitPlan:
     """Commit plan resolved while holding the repository git lock."""
 
-    plan_data: Dict[str, Any]
+    plan_data: dict[str, Any]
     branch_name: str
     push_deferred_reason: str

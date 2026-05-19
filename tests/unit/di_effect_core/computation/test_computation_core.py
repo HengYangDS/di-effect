@@ -8,8 +8,7 @@ import warnings
 
 import pytest
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import map_backend
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.computation.core import Computation
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.markers.injection import Inject
@@ -19,6 +18,7 @@ from di_effect_core.markers.values import Value
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.lazy import Lazy
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Private Helpers

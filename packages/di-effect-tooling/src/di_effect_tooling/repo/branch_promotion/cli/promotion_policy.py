@@ -10,11 +10,9 @@ Boundary: reads CI env vars and repository policy; does not modify repository st
 # ============================================================================
 
 import os
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -44,8 +42,8 @@ app = typer.Typer(help='Validate the canonical branch promotion path.', add_comp
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the branch promotion validation."""
@@ -75,7 +73,7 @@ def _run_promotion_policy_check(_args: object) -> int:
     return main()
 
 
-def _resolve_gitlab_context(env: Mapping[str, str]) -> Tuple[Optional[PromotionContext], str]:
+def _resolve_gitlab_context(env: Mapping[str, str]) -> tuple[PromotionContext | None, str]:
     target_branch = env.get('CI_MERGE_REQUEST_TARGET_BRANCH_NAME', '').strip()
     source_branch = env.get('CI_MERGE_REQUEST_SOURCE_BRANCH_NAME', '').strip()
     if not (target_branch or source_branch):
@@ -96,7 +94,7 @@ def _resolve_gitlab_context(env: Mapping[str, str]) -> Tuple[Optional[PromotionC
     )
 
 
-def _resolve_github_context(env: Mapping[str, str]) -> Tuple[Optional[PromotionContext], str]:
+def _resolve_github_context(env: Mapping[str, str]) -> tuple[PromotionContext | None, str]:
     target_branch = env.get('GITHUB_BASE_REF', '').strip()
     source_branch = env.get('GITHUB_HEAD_REF', '').strip()
     if not (target_branch or source_branch):
@@ -117,7 +115,7 @@ def _resolve_github_context(env: Mapping[str, str]) -> Tuple[Optional[PromotionC
     )
 
 
-def _resolve_context(env: Mapping[str, str]) -> Tuple[Optional[PromotionContext], str]:
+def _resolve_context(env: Mapping[str, str]) -> tuple[PromotionContext | None, str]:
     for resolver in (_resolve_gitlab_context, _resolve_github_context):
         context, error = resolver(env)
         if context is not None or error:

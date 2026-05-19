@@ -9,14 +9,12 @@ Boundary: failure contract construction only; no subject resolution, planning, I
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .normalization import normalize_token_tuple
 
@@ -32,7 +30,7 @@ class GovernanceError:
     code: str
     message: str
     stage: str = ''
-    subject_ids: Tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
+    subject_ids: tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
     details: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
@@ -48,7 +46,7 @@ def build_governance_error(
     *,
     stage: str = '',
     subject_ids: object = None,
-    details: Optional[Mapping[str, object]] = None,
+    details: Mapping[str, object] | None = None,
 ) -> GovernanceError:
     """Build a normalized governance failure payload."""
     return GovernanceError(

@@ -9,10 +9,7 @@ Boundary: step metadata only; execution lives in workflow execution support.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 import di_effect_tooling.repo.runtime.commands.checks.docs.commands as docs_command_kernel
 import di_effect_tooling.repo.runtime.commands.execution.builders as shared_command_kernel
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -44,9 +41,9 @@ class StepPlanOptions:
     mcp_gate_strict: bool
 
 
-def build_steps(args: object, *, options: StepPlanOptions) -> List[dict]:
+def build_steps(args: object, *, options: StepPlanOptions) -> list[dict]:
     """Build ordered agentic workflow steps."""
-    steps: List[dict] = []
+    steps: list[dict] = []
     if options.require_work_provider_ready:
         steps.append(_work_provider_readiness_step(options))
     if options.enforce_mcp_gates:
@@ -73,7 +70,7 @@ def build_steps(args: object, *, options: StepPlanOptions) -> List[dict]:
     return steps
 
 
-def build_docs_auto_optimize_command(mode: str) -> Optional[List[str]]:
+def build_docs_auto_optimize_command(mode: str) -> list[str] | None:
     """Build the docs auto-optimization command for one workflow mode."""
     normalized = str(mode or '').strip().lower()
     if normalized == 'none':
@@ -92,7 +89,7 @@ def build_docs_auto_optimize_command(mode: str) -> Optional[List[str]]:
 # ============================================================================
 
 
-def _append_optional(steps: List[dict], label: str, command: Optional[List[str]]) -> None:
+def _append_optional(steps: list[dict], label: str, command: list[str] | None) -> None:
     if command:
         steps.append({'label': label, 'command': list(command), 'required': True})
 

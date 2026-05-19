@@ -13,7 +13,7 @@ name = "di-effect-observability"
 version = "0.4.0"
 description = "Observability extensions for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.6,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -25,7 +25,7 @@ dependencies = [
   # Internal Dependencies
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
-  "di-effect-compat>=0.4.0",
+  "di-effect-foundation>=0.4.0",
 
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)
@@ -42,21 +42,16 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 logging = [
-  "structlog>=21.5.0,<22; python_version < '3.7'",
-  "structlog>=23.1.0,<24; python_version >= '3.7' and python_version < '3.8'",
-  "structlog>=25.5.0; python_version >= '3.8'",
+  "structlog>=25.5.0",
 ]
 
 metrics = [
-  "prometheus-client==0.12.0; python_version < '3.9'",
-  "prometheus-client>=0.25.0; python_version >= '3.9'",
+  "prometheus-client>=0.25.0",
 ]
 
 otel = [
-  "opentelemetry-api==1.12.0; python_version < '3.9'",
-  "opentelemetry-api>=1.41.1; python_version >= '3.9'",
-  "opentelemetry-sdk==1.12.0; python_version < '3.9'",
-  "opentelemetry-sdk>=1.41.1; python_version >= '3.9'",
+  "opentelemetry-api>=1.41.1",
+  "opentelemetry-sdk>=1.41.1",
 ]
 
 resources = [

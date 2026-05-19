@@ -15,12 +15,8 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -133,10 +129,10 @@ def command(
         default=DEFAULTS.dry_run,
         help_text='Run in dry-run mode.',
     ),
-    extra_args: Optional[List[str]] = EXTRA_ARGS_OPTION,
-    validate: Optional[List[str]] = VALIDATE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    extra_args: list[str] | None = EXTRA_ARGS_OPTION,
+    validate: list[str] | None = VALIDATE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run gitlab-ci-local using repository defaults."""
@@ -188,7 +184,7 @@ def run(args: RuntimeNamespace) -> int:
         cleanup_local_changed_scope_files(root=root, paths=cleanup_paths)
 
 
-def build_command(*, args: RuntimeNamespace) -> List[str]:
+def build_command(*, args: RuntimeNamespace) -> list[str]:
     """Build one gitlab-ci-local command argv payload."""
     executable = list(resolve_gitlab_ci_local_command())
     pipeline_file = Path(
@@ -236,7 +232,7 @@ def _local_worktree_materialization_issue(
     )
 
 
-def _repo_untracked_paths(root: Path) -> Tuple[str, ...]:
+def _repo_untracked_paths(root: Path) -> tuple[str, ...]:
     result = run_command(
         ['git', 'ls-files', '--others', '--exclude-standard'],
         cwd=root,
@@ -247,7 +243,7 @@ def _repo_untracked_paths(root: Path) -> Tuple[str, ...]:
     )
     if not command_ok(result):
         return ()
-    paths: List[str] = []
+    paths: list[str] = []
     seen = set()
     for raw in command_stdout(result).splitlines():
         path = str(raw or '').strip().replace('\\', '/')
@@ -258,7 +254,7 @@ def _repo_untracked_paths(root: Path) -> Tuple[str, ...]:
     return tuple(paths)
 
 
-def _gitlab_local_command_env(*, root: Path) -> Dict[str, str]:
+def _gitlab_local_command_env(*, root: Path) -> dict[str, str]:
     env = dict(os.environ)
     shim_dir = _ensure_gitlab_local_rsync_shim(root=root)
     if shim_dir is None:
@@ -268,7 +264,7 @@ def _gitlab_local_command_env(*, root: Path) -> Dict[str, str]:
     return env
 
 
-def _ensure_gitlab_local_rsync_shim(*, root: Path) -> Optional[Path]:
+def _ensure_gitlab_local_rsync_shim(*, root: Path) -> Path | None:
     real_rsync = shutil.which(_RSYNC_SHIM_NAME)
     if not real_rsync:
         return None
@@ -298,7 +294,7 @@ def _with_local_changed_scope_variables(
     args: RuntimeNamespace,
     *,
     root: Path,
-) -> Tuple[RuntimeNamespace, Tuple[Path, ...]]:
+) -> tuple[RuntimeNamespace, tuple[Path, ...]]:
     namespace = require_runtime_namespace(args)
     if bool(getattr(namespace, 'list_jobs', False)) or bool(getattr(namespace, 'dry_run', False)):
         return namespace, ()
@@ -317,12 +313,12 @@ def _with_local_changed_scope_variables(
 def _local_changed_scope_variable_args(
     *,
     root: Path,
-    existing_args: List[str],
-) -> Tuple[List[str], Tuple[Path, ...]]:
+    existing_args: list[str],
+) -> tuple[list[str], tuple[Path, ...]]:
     required_mcp_services = ''
-    env_bindings: Tuple[Tuple[str, str], ...] = ()
-    volume_args: List[str] = []
-    cleanup_paths: Tuple[Path, ...] = ()
+    env_bindings: tuple[tuple[str, str], ...] = ()
+    volume_args: list[str] = []
+    cleanup_paths: tuple[Path, ...] = ()
     if not (
         _has_gitlab_variable_arg(existing_args, _LOCAL_SCOPE_PAYLOAD_ENV)
         or _has_gitlab_variable_arg(existing_args, local_changed_scope_manifest_env_key())
@@ -347,7 +343,7 @@ def _local_changed_scope_variable_args(
         *env_bindings,
         (_LOCAL_REQUIRED_MCP_SERVICES_ENV, required_mcp_services),
     )
-    args: List[str] = list(volume_args)
+    args: list[str] = list(volume_args)
     for key, value in variables:
         if not value or _has_gitlab_variable_arg(existing_args, key):
             continue
@@ -357,16 +353,16 @@ def _local_changed_scope_variable_args(
 
 def _gitlab_local_manifest_volume_args(
     *,
-    existing_args: List[str],
+    existing_args: list[str],
     manifest_path: Path,
-) -> List[str]:
+) -> list[str]:
     mount = local_changed_scope_manifest_mount(manifest_path)
     if _has_gitlab_option_value(existing_args, _GITLAB_LOCAL_VOLUME_OPTION, mount):
         return []
     return [_GITLAB_LOCAL_VOLUME_OPTION, mount]
 
 
-def _has_gitlab_option_value(args: List[str], option: str, value: str) -> bool:
+def _has_gitlab_option_value(args: list[str], option: str, value: str) -> bool:
     prefix = f'{option}='
     for index, arg in enumerate(args):
         token = str(arg)
@@ -377,7 +373,7 @@ def _has_gitlab_option_value(args: List[str], option: str, value: str) -> bool:
     return False
 
 
-def _has_gitlab_variable_arg(args: List[str], key: str) -> bool:
+def _has_gitlab_variable_arg(args: list[str], key: str) -> bool:
     for index, arg in enumerate(args):
         if (
             arg == '--variable'
@@ -397,7 +393,7 @@ class _ValidationSettings:
     dry_run: bool = False
     include_jobs: bool = False
     ref: str = ''
-    extra_args: Tuple[str, ...] = ()
+    extra_args: tuple[str, ...] = ()
 
 
 def _normalize_validate_args(args: object) -> object:
@@ -416,8 +412,8 @@ def _normalize_validate_args(args: object) -> object:
 
 def _parse_validation_settings(raw: object) -> _ValidationSettings:
     state = _default_validation_state()
-    seen: Dict[str, object] = {}
-    extra_args: List[str] = []
+    seen: dict[str, object] = {}
+    extra_args: list[str] = []
     explicit_backend = False
     for token in _iter_setting_tokens(raw):
         explicit_backend = (
@@ -443,7 +439,7 @@ def _parse_validation_settings(raw: object) -> _ValidationSettings:
     )
 
 
-def _default_validation_state() -> Dict[str, object]:
+def _default_validation_state() -> dict[str, object]:
     return {
         'backend': str(DEFAULTS.validate_backend),
         'dry_run': bool(DEFAULTS.validate_dry_run),
@@ -454,9 +450,9 @@ def _default_validation_state() -> Dict[str, object]:
 
 def _apply_validation_token(
     *,
-    state: Dict[str, object],
-    seen: Dict[str, object],
-    extra_args: List[str],
+    state: dict[str, object],
+    seen: dict[str, object],
+    extra_args: list[str],
     token: str,
 ) -> bool:
     name, value = _split_setting_token(token)
@@ -495,7 +491,7 @@ def _apply_validation_token(
     )
 
 
-def _resolve_validation_backend(*, name: str, value: Optional[str]) -> Optional[str]:
+def _resolve_validation_backend(*, name: str, value: str | None) -> str | None:
     if name in _VALIDATION_BACKENDS and value is None:
         return name
     if name != 'backend':
@@ -508,8 +504,8 @@ def _resolve_validation_backend(*, name: str, value: Optional[str]) -> Optional[
 
 def _finalize_validation_backend(
     *,
-    state: Dict[str, object],
-    extra_args: List[str],
+    state: dict[str, object],
+    extra_args: list[str],
     explicit_backend: bool,
 ) -> None:
     if state['backend'] != 'none':
@@ -521,8 +517,8 @@ def _finalize_validation_backend(
     state['backend'] = 'auto'
 
 
-def _iter_setting_tokens(raw: object) -> List[str]:
-    tokens: List[str] = []
+def _iter_setting_tokens(raw: object) -> list[str]:
+    tokens: list[str] = []
     for item in string_sequence(raw):
         for part in str(item).replace(';', ',').split(','):
             token = part.strip()
@@ -531,7 +527,7 @@ def _iter_setting_tokens(raw: object) -> List[str]:
     return tokens
 
 
-def _split_setting_token(token: str) -> Tuple[str, Optional[str]]:
+def _split_setting_token(token: str) -> tuple[str, str | None]:
     name, separator, value = token.partition('=')
     normalized_name = name.strip().lower()
     if not normalized_name:
@@ -541,7 +537,7 @@ def _split_setting_token(token: str) -> Tuple[str, Optional[str]]:
     return normalized_name, value.strip()
 
 
-def _parse_optional_bool(*, name: str, raw: Optional[str]) -> bool:
+def _parse_optional_bool(*, name: str, raw: str | None) -> bool:
     if raw is None:
         return True
     normalized = raw.strip().lower()
@@ -552,7 +548,7 @@ def _parse_optional_bool(*, name: str, raw: Optional[str]) -> bool:
     raise ValueError(f'{name}=<value> must use a boolean token')
 
 
-def _require_setting_value(*, name: str, raw: Optional[str]) -> str:
+def _require_setting_value(*, name: str, raw: str | None) -> str:
     value = str(raw or '').strip()
     if value:
         return value
@@ -560,8 +556,8 @@ def _require_setting_value(*, name: str, raw: Optional[str]) -> str:
 
 
 def _set_setting_value(
-    state: Dict[str, object],
-    seen: Dict[str, object],
+    state: dict[str, object],
+    seen: dict[str, object],
     *,
     field: str,
     value: object,

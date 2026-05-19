@@ -363,9 +363,9 @@ Minimal TriggerSpec (shape):
 ```python
 from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen, field
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.attrs import frozen, field
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 
 @frozen(slots=True)

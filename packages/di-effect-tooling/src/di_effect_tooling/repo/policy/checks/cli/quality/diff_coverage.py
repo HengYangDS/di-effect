@@ -11,15 +11,10 @@ Boundary: CLI binding and diff/coverage evaluation only; policy defaults stay pa
 
 import json
 import subprocess
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -69,7 +64,7 @@ def run(
         '--coverage-json',
         help='Coverage JSON report path.',
     ),
-    base: Optional[str] = base_ref_option('Base git ref for diff.', default=None),
+    base: str | None = base_ref_option('Base git ref for diff.', default=None),
     head: str = head_ref_option('Head git ref for diff.', default=DIFF_COVERAGE_DEFAULT_HEAD),
     fail_under: float = typer.Option(
         DIFF_COVERAGE_DEFAULT_FAIL_UNDER,
@@ -81,8 +76,8 @@ def run(
         '--show-missing',
         help='Show missing lines for changed files.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Check diff coverage using a coverage JSON report."""
@@ -100,13 +95,13 @@ def run(
 @frozen
 class _DiffCoverageDefaults:
     coverage_json: str = DIFF_COVERAGE_DEFAULT_COVERAGE_JSON
-    base: Optional[str] = None
+    base: str | None = None
     head: str = DIFF_COVERAGE_DEFAULT_HEAD
     fail_under: float = DIFF_COVERAGE_DEFAULT_FAIL_UNDER
     show_missing: bool = DIFF_COVERAGE_DEFAULT_SHOW_MISSING
 
 
-def _resolve_base(root: Path, base: Optional[str]) -> str:
+def _resolve_base(root: Path, base: str | None) -> str:
     return resolve_diff_base(root, base, use_upstream=True)
 
 
@@ -123,9 +118,9 @@ def _git_diff(base: str, head: str) -> str:
     return result.stdout
 
 
-def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
-    changed: Dict[str, Set[int]] = {}
-    current_file: Optional[str] = None
+def _parse_hunks(diff_text: str) -> dict[str, set[int]]:
+    changed: dict[str, set[int]] = {}
+    current_file: str | None = None
     for line in diff_text.splitlines():
         if line.startswith('+++ '):
             path = line[4:].strip()
@@ -157,7 +152,7 @@ def _parse_hunks(diff_text: str) -> Dict[str, Set[int]]:
 
 def _load_coverage(
     root: Path, coverage_json: Path
-) -> Tuple[Dict[str, Set[int]], Dict[str, Set[int]]]:
+) -> tuple[dict[str, set[int]], dict[str, set[int]]]:
     if not coverage_json.exists():
         raise FileNotFoundError(str(coverage_json))
     payload = mapping_or_empty(load_json_mapping(coverage_json))
@@ -166,8 +161,8 @@ def _load_coverage(
         reason = f'coverage report "files" must be a JSON object: {coverage_json}'
         raise TypeError(reason)
     files = mapping_or_empty(raw_files)
-    executed_map: Dict[str, Set[int]] = {}
-    measured_map: Dict[str, Set[int]] = {}
+    executed_map: dict[str, set[int]] = {}
+    measured_map: dict[str, set[int]] = {}
     for path, raw_info in files.items():
         info = mapping_or_empty(raw_info)
         if not info:
@@ -192,11 +187,11 @@ def _normalize_path(root: Path, path: str) -> str:
 
 
 def _summarize(
-    changed: Dict[str, Set[int]],
-    executed_map: Dict[str, Set[int]],
-    measured_map: Dict[str, Set[int]],
+    changed: dict[str, set[int]],
+    executed_map: dict[str, set[int]],
+    measured_map: dict[str, set[int]],
     root: Path,
-) -> Tuple[int, int, List[str]]:
+) -> tuple[int, int, list[str]]:
     ignored_prefixes = DIFF_COVERAGE_IGNORED_PREFIXES
     covered = 0
     total = 0
@@ -284,10 +279,10 @@ def _run_diff_coverage_check(args: RuntimeNamespace) -> int:
     )
 
 
-def _int_set(raw: object) -> Set[int]:
+def _int_set(raw: object) -> set[int]:
     if not isinstance(raw, (list, tuple)):
         return set()
-    values: Set[int] = set()
+    values: set[int] = set()
     for item in raw:
         if isinstance(item, int):
             values.add(item)

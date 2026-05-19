@@ -10,12 +10,9 @@ Boundary: no filesystem mutation or policy enforcement.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import FrozenSet
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 
 # ============================================================================
@@ -37,33 +34,33 @@ TOOLS_POLICY = cast('_ToolsPolicy', None)
 
 @frozen
 class _VarPolicy:
-    canonical_dirs: Tuple[str, ...]
-    artifact_class_dirs: Tuple[str, ...]
-    artifact_subdirs: Tuple[str, ...]
-    evidence_root_files: Tuple[str, ...]
-    group_admission_rules: Dict[str, str]
-    group_order: Tuple[str, ...]
-    group_summaries: Dict[str, str]
-    report_root_files: Tuple[str, ...]
-    report_singleton_files: Tuple[str, ...]
-    report_subdirs: Tuple[str, ...]
-    runtime_subject_dirs: Tuple[str, ...]
-    top_level_groups: Dict[str, str]
-    tools_subdirs: Tuple[str, ...]
+    canonical_dirs: tuple[str, ...]
+    artifact_class_dirs: tuple[str, ...]
+    artifact_subdirs: tuple[str, ...]
+    evidence_root_files: tuple[str, ...]
+    group_admission_rules: dict[str, str]
+    group_order: tuple[str, ...]
+    group_summaries: dict[str, str]
+    report_root_files: tuple[str, ...]
+    report_singleton_files: tuple[str, ...]
+    report_subdirs: tuple[str, ...]
+    runtime_subject_dirs: tuple[str, ...]
+    top_level_groups: dict[str, str]
+    tools_subdirs: tuple[str, ...]
 
 
 @frozen
 class _RepoPolicy:
-    cache_patterns: Tuple[str, ...]
+    cache_patterns: tuple[str, ...]
 
 
 @frozen
 class _ToolsPolicy:
-    state_patterns: Tuple[str, ...]
-    cache_patterns: Tuple[str, ...]
+    state_patterns: tuple[str, ...]
+    cache_patterns: tuple[str, ...]
 
 
-def _as_string_tuple(raw: object) -> Tuple[str, ...]:
+def _as_string_tuple(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -94,7 +91,7 @@ def _require_dict_table(raw: object, *, field: str) -> dict:
     raise TypeError(f'Expected {field} table, got {type(raw).__name__}')
 
 
-def _validate_var_top_level_order(raw: dict) -> Tuple[str, ...]:
+def _validate_var_top_level_order(raw: dict) -> tuple[str, ...]:
     order = _as_string_tuple(raw.get('group_order', []))
     if not order:
         raise ValueError('var.top_level.group_order must not be empty')
@@ -105,7 +102,7 @@ def _validate_var_top_level_order(raw: dict) -> Tuple[str, ...]:
     return order
 
 
-def _require_group_entries(raw: object, *, group_name: str) -> Tuple[str, ...]:
+def _require_group_entries(raw: object, *, group_name: str) -> tuple[str, ...]:
     entries = _as_string_tuple(raw)
     if entries:
         return entries
@@ -116,8 +113,8 @@ def _bind_var_top_level_entry(
     entry: str,
     *,
     group_name: str,
-    allowed: FrozenSet[str],
-    entry_groups: Dict[str, str],
+    allowed: frozenset[str],
+    entry_groups: dict[str, str],
 ) -> None:
     if entry not in allowed:
         raise ValueError(
@@ -136,10 +133,10 @@ def _collect_var_top_level_group(
     raw: dict,
     group_name: str,
     *,
-    allowed: FrozenSet[str],
-    entry_groups: Dict[str, str],
-    summaries: Dict[str, str],
-    admission_rules: Dict[str, str],
+    allowed: frozenset[str],
+    entry_groups: dict[str, str],
+    summaries: dict[str, str],
+    admission_rules: dict[str, str],
 ) -> None:
     field = f'var.top_level.{group_name}'
     group_payload = _require_dict_table(raw.get(group_name), field=field)
@@ -161,8 +158,8 @@ def _collect_var_top_level_group(
 
 
 def _validate_var_top_level_coverage(
-    allowed: FrozenSet[str],
-    entry_groups: Dict[str, str],
+    allowed: frozenset[str],
+    entry_groups: dict[str, str],
 ) -> None:
     missing_entries = sorted(allowed.difference(entry_groups))
     if missing_entries:
@@ -175,14 +172,14 @@ def _validate_var_top_level_coverage(
 def _parse_var_top_level(
     raw: object,
     *,
-    canonical_dirs: Tuple[str, ...],
-) -> Tuple[Tuple[str, ...], Dict[str, str], Dict[str, str], Dict[str, str]]:
+    canonical_dirs: tuple[str, ...],
+) -> tuple[tuple[str, ...], dict[str, str], dict[str, str], dict[str, str]]:
     table = _require_dict_table(raw, field='var.top_level')
     order = _validate_var_top_level_order(table)
     allowed = frozenset(canonical_dirs)
-    entry_groups: Dict[str, str] = {}
-    summaries: Dict[str, str] = {}
-    admission_rules: Dict[str, str] = {}
+    entry_groups: dict[str, str] = {}
+    summaries: dict[str, str] = {}
+    admission_rules: dict[str, str] = {}
     for group_name in order:
         _collect_var_top_level_group(
             table,
@@ -199,8 +196,8 @@ def _parse_var_top_level(
 def _parse_report_singleton_files(
     raw: object,
     *,
-    report_subdirs: Tuple[str, ...],
-) -> Tuple[str, ...]:
+    report_subdirs: tuple[str, ...],
+) -> tuple[str, ...]:
     values = _as_string_tuple(raw)
     allowed_roots = frozenset(report_subdirs)
     for item in values:

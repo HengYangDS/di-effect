@@ -9,10 +9,7 @@ Boundary: No resolution or execution metrics.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Union
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import DEFAULT_RESOLUTION_TIMEOUT_MS
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.constants import MAX_FACTORY_EXECUTION_TIME_MS
@@ -32,11 +29,11 @@ class ResourceLimits:
         Fields accept ``None`` to disable enforcement.
     """
 
-    max_resolution_depth: Optional[int] = MAX_RESOLUTION_DEPTH
-    max_graph_size: Optional[int] = MAX_DEPENDENCY_GRAPH_SIZE
-    max_singletons: Optional[int] = MAX_SINGLETON_CACHE_SIZE
-    resolution_timeout_ms: Optional[int] = DEFAULT_RESOLUTION_TIMEOUT_MS
-    factory_timeout_ms: Optional[int] = MAX_FACTORY_EXECUTION_TIME_MS
+    max_resolution_depth: int | None = MAX_RESOLUTION_DEPTH
+    max_graph_size: int | None = MAX_DEPENDENCY_GRAPH_SIZE
+    max_singletons: int | None = MAX_SINGLETON_CACHE_SIZE
+    resolution_timeout_ms: int | None = DEFAULT_RESOLUTION_TIMEOUT_MS
+    factory_timeout_ms: int | None = MAX_FACTORY_EXECUTION_TIME_MS
 
     def to_dict(self) -> dict:
         """Serialize limits to a dictionary."""
@@ -62,9 +59,9 @@ class DIConfig:
     use_global_cache: bool = False
     cache_maxsize: int = 128
     cache_ttl: int = 3600
-    strict_markers: Union[bool, str] = True
+    strict_markers: bool | str = True
     diagnostics_level: str = 'summary'
-    map_backend_mode: Optional[str] = None
+    map_backend_mode: str | None = None
     limits: ResourceLimits = attrs.field(factory=ResourceLimits)
 
     def to_dict(self) -> dict:

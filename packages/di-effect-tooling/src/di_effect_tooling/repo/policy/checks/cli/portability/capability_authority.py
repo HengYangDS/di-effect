@@ -11,13 +11,8 @@ Boundary: CLI surface only; authority detection and policy loading stay package-
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.repo.python_portability.capability_authority_cache as capability_authority_cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -62,7 +57,7 @@ CANONICAL_TARGETS = {
     for authority in PYTHON_PORTABILITY_AUTHORITIES
     for symbol in authority.canonical_symbols
 }
-_RETIRED_ALIAS_MODULE_PREFIXES = ('di_effect_compat.runtime.map_backend',)
+_RETIRED_ALIAS_MODULE_PREFIXES = ('di_effect_foundation.runtime.map_backend',)
 _RETIRED_ALIAS_TOKENS = ('pmap',)
 
 # ============================================================================
@@ -70,8 +65,8 @@ _RETIRED_ALIAS_TOKENS = ('pmap',)
 # ============================================================================
 
 
-def _iter_scan_paths(root: Path) -> List[Path]:
-    found: Dict[str, Path] = {}
+def _iter_scan_paths(root: Path) -> list[Path]:
+    found: dict[str, Path] = {}
     for rel_root in SCAN_ROOTS:
         base = root / rel_root
         if not base.exists():
@@ -96,8 +91,8 @@ def _matches_retired_alias_target(target: str) -> bool:
     )
 
 
-def _authority_source_tokens() -> Tuple[str, ...]:
-    tokens: List[str] = []
+def _authority_source_tokens() -> tuple[str, ...]:
+    tokens: list[str] = []
     tokens.extend(_RETIRED_ALIAS_MODULE_PREFIXES)
     tokens.extend(_RETIRED_ALIAS_TOKENS)
     for target in CANONICAL_TARGETS:
@@ -119,8 +114,8 @@ def _retired_alias_issue(rel: str, line_no: int, local_name: str, target: str) -
     return f'retired_capability_alias:{rel}:{line_no}:{local_name}->{target}'
 
 
-def _retired_alias_issues(tree: ast.AST, *, rel: str) -> List[str]:  # noqa: C901
-    issues: List[str] = []
+def _retired_alias_issues(tree: ast.AST, *, rel: str) -> list[str]:  # noqa: C901
+    issues: list[str] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -156,9 +151,9 @@ def _retired_alias_issues(tree: ast.AST, *, rel: str) -> List[str]:  # noqa: C90
 
 def _resolve_wrapper_target(
     name: str,
-    passthrough_targets: Dict[str, str],
+    passthrough_targets: dict[str, str],
     *,
-    resolving: Optional[Set[str]] = None,
+    resolving: set[str] | None = None,
 ) -> str:
     target = passthrough_targets.get(name, '')
     if not target:
@@ -178,8 +173,8 @@ def _parse_authority_candidate(
     root: Path,
     path: Path,
     *,
-    source_tokens: Tuple[str, ...],
-) -> Tuple[str, Optional[ast.Module], List[str]]:
+    source_tokens: tuple[str, ...],
+) -> tuple[str, ast.Module | None, list[str]]:
     rel = relative_posix_path_or_empty(root, path)
     try:
         text = read_text(path, encoding='utf-8')
@@ -203,9 +198,9 @@ def _parse_authority_candidate(
         )
 
 
-def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
-    wrappers: Dict[str, str] = {}
-    issues: List[str] = []
+def _collect_wrappers(root: Path) -> tuple[dict[str, str], list[str]]:
+    wrappers: dict[str, str] = {}
+    issues: list[str] = []
     source_tokens = _authority_source_tokens()
     for path in _iter_scan_paths(root):
         if not path.is_file():
@@ -221,7 +216,7 @@ def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
         issues.extend(_retired_alias_issues(tree, rel=rel))
         aliases = module_import_aliases(tree, include_relative=False)
         function_names = module_function_names(tree)
-        passthrough_targets: Dict[str, str] = {}
+        passthrough_targets: dict[str, str] = {}
         for node in tree.body:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
@@ -241,7 +236,7 @@ def _collect_wrappers(root: Path) -> Tuple[Dict[str, str], List[str]]:
     return wrappers, issues
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _collect_issues(root: Path) -> list[str]:
     wrappers, issues = _collect_wrappers(root)
     for wrapper, target in sorted(wrappers.items()):
         issues.append(f'redundant_capability_wrapper:{wrapper}->{target}')

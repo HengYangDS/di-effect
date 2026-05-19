@@ -11,19 +11,13 @@ Boundary: No registry mutation or plan execution logic.
 
 import contextvars
 import time
-from typing import Awaitable
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import Union
 from typing import cast
 
 import di_effect_core.keys.core as keys
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.concurrency.asyncio import run_sync_callable
 from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.configuration.violation import ContractError
@@ -37,6 +31,8 @@ from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Types and Constants
@@ -55,7 +51,7 @@ _RESOLUTION_ERROR_TYPES = (
     ValueError,
 )
 _POST_INIT_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
-_EMPTY_ASYNC_RESOLUTION_STACK = cast(Tuple[keys.DepKey, ...], ())
+_EMPTY_ASYNC_RESOLUTION_STACK = cast(tuple[keys.DepKey, ...], ())
 
 # ============================================================================
 # Public API
@@ -128,7 +124,7 @@ class AsyncResolver:
             context = build_hook_context(
                 self._ctx._version,
                 self._ctx._graph_version,
-                cast(List[object], resolution_path),
+                cast(list[object], resolution_path),
                 reg.scope.value,
                 backend_info=self._ctx._map_backend_info,
             )
@@ -176,14 +172,14 @@ class AsyncResolver:
     async def resolve_all(
         self,
         dep: Union[Mapping[str, object], 'MapBackend'],
-        overrides: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        overrides: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         """Resolve a dependency mapping asynchronously."""
         overrides = dict(overrides or {})
         to_resolve = [(name, dep_type) for name, dep_type in dep.items() if name not in overrides]
         tasks = [self.resolve_dependency(dep_type) for _, dep_type in to_resolve]
         results = await _gather(*tasks)
-        resolved = {name: result for (name, _), result in zip(to_resolve, results)}
+        resolved = {name: result for (name, _), result in zip(to_resolve, results, strict=False)}
         resolved.update(overrides)
         return resolved
 
@@ -263,7 +259,7 @@ async def _resolve_lazy_async(
     return await injector.resolve(target_key)
 
 
-async def _gather(*tasks: Awaitable[object]) -> Tuple[object, ...]:
+async def _gather(*tasks: Awaitable[object]) -> tuple[object, ...]:
     """Gather awaitables using asyncio.gather."""
     import asyncio
 
@@ -274,10 +270,10 @@ async def _gather(*tasks: Awaitable[object]) -> Tuple[object, ...]:
 # Module State
 # ============================================================================
 
-_async_resolution_stack = contextvars.ContextVar(
+_async_resolution_stack: contextvars.ContextVar[tuple[keys.DepKey, ...]] = contextvars.ContextVar(
     '_async_resolution_stack',
     default=_EMPTY_ASYNC_RESOLUTION_STACK,
-)  # type: contextvars.ContextVar[Tuple[keys.DepKey, ...]]
+)
 _async_resolution_set = contextvars.ContextVar(
     '_async_resolution_set',
     default=frozenset(),

@@ -11,13 +11,10 @@ Boundary: timed execution only; raw command dispatch and result accessors stay i
 
 import subprocess
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import define
+from di_effect_foundation.runtime.attrs import define
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
@@ -35,7 +32,7 @@ from .run import run_command
 class TimedCommandResult:
     """Timed command execution result."""
 
-    argv: Tuple[str, ...]
+    argv: tuple[str, ...]
     returncode: int
     stdout: str
     stderr: str
@@ -46,10 +43,10 @@ class TimedCommandResult:
 def run_timed_command(
     command: Sequence[str],
     *,
-    cwd: Optional[Path] = None,
-    env: Optional[Dict[str, str]] = None,
-    timeout: Optional[float] = None,
-    encoding: Optional[str] = None,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
+    timeout: float | None = None,
+    encoding: str | None = None,
     errors: str = EXTERNAL_TEXT_ERRORS,
 ) -> TimedCommandResult:
     """Run a command and capture output with elapsed time."""

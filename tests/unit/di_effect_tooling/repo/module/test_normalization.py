@@ -81,7 +81,7 @@ def test_normalize_golden_corpus_preserves_import_and_state_spacing(tmp_path: Pa
                 '',
                 'from typing_extensions import Protocol',
                 '',
-                'from di_effect_compat.runtime.attrs import frozen',
+                'from di_effect_foundation.runtime.attrs import frozen',
                 '',
                 '# ============================================================================',
                 '# Types and Constants',

@@ -9,11 +9,9 @@ Boundary: value models only; no registry state or provider SDK imports.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -25,7 +23,7 @@ class ProviderPackage:
     """Python package facet for one orchestration provider."""
 
     dependency: OptionalDependencyDescriptor
-    runtime_packages: Tuple[str, ...] = field(factory=tuple)
+    runtime_packages: tuple[str, ...] = field(factory=tuple)
 
     @property
     def distribution(self) -> str:

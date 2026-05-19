@@ -10,13 +10,10 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 
@@ -31,7 +28,7 @@ CHECK_HINT = (
 )
 RETIRED_ENTRYPOINT_ROOT = '__retired_root_scripts__'
 SOURCE_SUFFIXES = ('.py',)
-REPO_PATH_EXPECTED_ROOTS: Tuple[str, ...] = ()
+REPO_PATH_EXPECTED_ROOTS: tuple[str, ...] = ()
 RUN_BOOTSTRAP_ROOT = '__retired_root_scripts__/run'
 IGNORED_PATHS = frozenset()
 _ENTRYPOINT_GUARD_TEXT = "if __name__ == '__main__':"
@@ -47,9 +44,9 @@ _REPO_PATH_IMPORT_RE = re.compile(r'^(from|import)\s+repo_path_bootstrap\b')
 # ============================================================================
 
 
-def collect_entrypoint_bootstrap_issues(root: Path) -> List[str]:
+def collect_entrypoint_bootstrap_issues(root: Path) -> list[str]:
     """Collect direct-run bootstrap contract issues for one repository root."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in _iter_governed_entrypoints(root):
         rel_path = path.relative_to(root).as_posix()
         text = read_text(path, encoding='utf-8')
@@ -66,14 +63,14 @@ def collect_entrypoint_bootstrap_issues(root: Path) -> List[str]:
 
 @frozen
 class _ContractState:
-    first_repo_import_line: Optional[int]
-    first_runtime_repo_import_line: Optional[int]
-    bootstrap_import_line: Optional[int]
-    path_guard_line: Optional[int]
-    bootstrap_call_line: Optional[int]
+    first_repo_import_line: int | None
+    first_runtime_repo_import_line: int | None
+    bootstrap_import_line: int | None
+    path_guard_line: int | None
+    bootstrap_call_line: int | None
 
 
-def _iter_governed_entrypoints(root: Path) -> Tuple[Path, ...]:
+def _iter_governed_entrypoints(root: Path) -> tuple[Path, ...]:
     base = root / RETIRED_ENTRYPOINT_ROOT
     if not base.is_dir():
         return ()
@@ -91,7 +88,7 @@ def _iter_governed_entrypoints(root: Path) -> Tuple[Path, ...]:
     return tuple(found)
 
 
-def _resolve_contract(rel_path: str, text: str) -> Optional[str]:
+def _resolve_contract(rel_path: str, text: str) -> str | None:
     if _ENTRYPOINT_GUARD_TEXT not in text or rel_path in IGNORED_PATHS:
         return None
     if any(
@@ -102,9 +99,9 @@ def _resolve_contract(rel_path: str, text: str) -> Optional[str]:
     return None
 
 
-def _collect_repo_path_contract_issues(rel_path: str, text: str) -> List[str]:
+def _collect_repo_path_contract_issues(rel_path: str, text: str) -> list[str]:
     state = _scan_repo_path_contract(text)
-    issues: List[str] = []
+    issues: list[str] = []
     if state.bootstrap_import_line is None:
         issues.append(f'{rel_path}: direct-run entrypoint missing repo_path_bootstrap import')
         return issues
@@ -150,8 +147,8 @@ def _scan_repo_path_contract(text: str) -> _ContractState:
     )
 
 
-def _iter_top_level_lines(text: str) -> Iterable[Tuple[int, str]]:
-    type_checking_indent: Optional[int] = None
+def _iter_top_level_lines(text: str) -> Iterable[tuple[int, str]]:
+    type_checking_indent: int | None = None
     for lineno, raw_line in enumerate(text.splitlines(), start=1):
         stripped = raw_line.strip()
         indent = len(raw_line) - len(raw_line.lstrip())

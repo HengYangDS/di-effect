@@ -9,8 +9,6 @@ Boundary: Delegates git operations to control-plane git helpers; no CLI registra
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 from di_effect_cli.control_plane.commands.commit.coordination import expected_task_branch
 from di_effect_cli.control_plane.commands.commit.coordination import push_cooldown_reason
 from di_effect_cli.control_plane.commands.commit.coordination import (
@@ -54,7 +52,7 @@ from di_effect_cli.control_plane.state.views.coordination.awareness.views import
 from di_effect_cli.control_plane.state.views.coordination.sync_state.payload import (
     sync_state_payload,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_report
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -78,7 +76,7 @@ def run_commit(args: DynamicValue) -> int:
 # ============================================================================
 
 
-def _command_dependencies() -> Dict[str, DynamicValue]:
+def _command_dependencies() -> dict[str, DynamicValue]:
     return {
         'AGENT_ID_REQUIRED_MESSAGE': AGENT_ID_REQUIRED_MESSAGE,
         'FileLock': FileLock,

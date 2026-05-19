@@ -10,13 +10,10 @@ Boundary: Assemble probe commands and parse payloads; caller owns command execut
 # ============================================================================
 
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.repo.ci.catalog import external_quality_tool_names
 from di_effect_tooling.repo.ci.gitlab_validation import GITLAB_VALIDATOR_TOOL_NAMES
@@ -33,22 +30,22 @@ class DockerCiToolchainProbeContext:
 
     root: Path
     compose_file: Path
-    env_file: Optional[Path]
+    env_file: Path | None
     project_name: str
     service_name: str
     timeout_seconds: int
-    compose_base_args: Callable[..., List[str]]
-    safe_run_command: Callable[..., Dict[str, object]]
-    not_checked: Callable[..., Dict[str, object]]
-    dedupe_order: Callable[[List[str]], List[str]]
+    compose_base_args: Callable[..., list[str]]
+    safe_run_command: Callable[..., dict[str, object]]
+    not_checked: Callable[..., dict[str, object]]
+    dedupe_order: Callable[[list[str]], list[str]]
 
 
 def collect_docker_ci_toolchain_status(
     *,
     runtime_selected: str,
-    docker_status: Dict[str, object],
+    docker_status: dict[str, object],
     context: DockerCiToolchainProbeContext,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Collect Docker CI-emulation readiness using the canonical external-tool catalog."""
     if runtime_selected != 'docker':
         return context.not_checked(reason='runtime_not_docker')

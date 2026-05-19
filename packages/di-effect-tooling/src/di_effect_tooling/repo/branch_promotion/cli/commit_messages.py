@@ -12,14 +12,11 @@ Boundary: reads git history and env vars; does not modify repo state.
 import contextlib
 import os
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Pattern
-from typing import Tuple
+from re import Pattern
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
@@ -53,8 +50,8 @@ RANGE_OPT = typer.Option('', '--range', help='Git rev range override (default: a
 def run(
     ctx: typer.Context,
     range_value: str = RANGE_OPT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Validate commit subjects against Conventional Commit rules."""
@@ -77,7 +74,7 @@ def _repo_root() -> Path:
     return repo_root()
 
 
-def _load_config(root: Path) -> Tuple[List[str], int]:
+def _load_config(root: Path) -> tuple[list[str], int]:
     types = list(COMMIT_TYPES)
     subject_max = COMMIT_SUBJECT_MAX
     config_path = root / PROJECT_OVERRIDE_FILE
@@ -103,7 +100,7 @@ def _load_config(root: Path) -> Tuple[List[str], int]:
     return types, subject_max
 
 
-def _build_regex(types: List[str]) -> Pattern:
+def _build_regex(types: list[str]) -> Pattern:
     types_pattern = '|'.join(re.escape(item) for item in types)
     scope = r'(?:\([A-Za-z0-9][A-Za-z0-9._/-]*\))?'
     bang = r'!?'
@@ -145,7 +142,7 @@ def _resolve_local_range(root: Path) -> str:
     return f'{upstream}..HEAD'
 
 
-def _collect_subjects(root: Path, rev_range: str, *, max_count: int = 0) -> List[Tuple[str, str]]:
+def _collect_subjects(root: Path, rev_range: str, *, max_count: int = 0) -> list[tuple[str, str]]:
     command = ['git', 'log', '--format=%H%x00%s']
     if max_count:
         command.append(f'--max-count={max_count}')
@@ -181,7 +178,7 @@ def _normalize_mr_title(title: str) -> str:
     return title
 
 
-def _validate_subject(subject: str, pattern: Pattern, subject_max: int) -> Optional[str]:
+def _validate_subject(subject: str, pattern: Pattern, subject_max: int) -> str | None:
     if not subject or _should_skip(subject):
         return None
     if subject_max and len(subject) > subject_max:
@@ -212,7 +209,7 @@ def _run(range_value: str) -> int:
         emit_check_error('Commit subjects', reason=str(exc))
         return 2
     mr_title = _normalize_mr_title(env.get('CI_MERGE_REQUEST_TITLE', ''))
-    errors: List[str] = []
+    errors: list[str] = []
     for sha, subject in subjects:
         reason = _validate_subject(subject, pattern, subject_max)
         if reason:

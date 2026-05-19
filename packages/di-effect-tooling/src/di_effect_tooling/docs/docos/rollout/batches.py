@@ -5,13 +5,10 @@
 # ============================================================================
 
 import shutil
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -52,12 +49,12 @@ class RolloutBatchContext:
     uniqueness_warn_only: bool
     uniqueness_threshold: float
     quality_root: str
-    contracts_strict_paths: List[str]
+    contracts_strict_paths: list[str]
     command_runner: CommandRunner
     emit: Callable[..., None]
 
 
-def build_batch_handlers() -> Dict[str, BatchHandler]:
+def build_batch_handlers() -> dict[str, BatchHandler]:
     """Return canonical rollout batch handlers."""
     return {
         'baseline': _run_baseline,
@@ -118,7 +115,7 @@ def _run_scaffold(context: RolloutBatchContext) -> int:
 
 
 def _run_quality(context: RolloutBatchContext) -> int:
-    commands: List[List[str]] = []
+    commands: list[list[str]] = []
     if context.contracts_warn_only and context.contracts_strict_paths:
         commands.append(
             _contracts_command(
@@ -164,8 +161,8 @@ def _contracts_command(
     context: RolloutBatchContext,
     *,
     warn_only: bool,
-    extra_paths: Optional[List[str]] = None,
-) -> List[str]:
+    extra_paths: list[str] | None = None,
+) -> list[str]:
     command = build_docs_governance_check_command('contracts', '--root', context.quality_root)
     if warn_only:
         command.append('--warn-only')
@@ -173,7 +170,7 @@ def _contracts_command(
     return command
 
 
-def _uniqueness_command(context: RolloutBatchContext) -> List[str]:
+def _uniqueness_command(context: RolloutBatchContext) -> list[str]:
     command = build_docs_quality_check_command(
         'doc-uniqueness',
         '--root',
@@ -186,7 +183,7 @@ def _uniqueness_command(context: RolloutBatchContext) -> List[str]:
     return command
 
 
-def _run_repo_command(context: RolloutBatchContext, command: List[str]) -> int:
+def _run_repo_command(context: RolloutBatchContext, command: list[str]) -> int:
     result = context.command_runner(
         command, cwd=context.root, env=apply_pythonpath(root=context.root)
     )

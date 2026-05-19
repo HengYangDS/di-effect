@@ -9,12 +9,10 @@ Boundary: no projection execution, mapping coercion, domain semantics, IO, or mu
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Types and Constants
@@ -55,7 +53,7 @@ def projection_field(
     key: str,
     source: object = MISSING,
     *,
-    normalizer: Optional[_Normalizer] = None,
+    normalizer: _Normalizer | None = None,
     default: object = MISSING,
     omit_empty: bool = False,
 ) -> ProjectionField:
@@ -72,10 +70,10 @@ def projection_field(
 def projection_fields(
     keys: Iterable[str],
     *,
-    normalizer: Optional[_Normalizer] = None,
+    normalizer: _Normalizer | None = None,
     default: object = MISSING,
     omit_empty: bool = False,
-) -> Tuple[ProjectionField, ...]:
+) -> tuple[ProjectionField, ...]:
     """Return same-shaped field projection specs for a group of output keys."""
     return tuple(
         projection_field(

@@ -9,8 +9,7 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 import di_effect_core.config.env as env_module
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
@@ -18,9 +17,9 @@ from di_effect_adapters.integrations.registry import DEPENDENCY_OSS
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_adapters.storage.object_store import parse_object_store_uri
 from di_effect_adapters.storage.object_store import read_object_payload_bytes
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -40,7 +39,7 @@ class OssCredentials:
     access_key_id: str
     access_key_secret: str
     endpoint: str
-    security_token: Optional[str] = None
+    security_token: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize credential fields after initialization."""
@@ -57,7 +56,7 @@ class OssCredentials:
             object.__setattr__(self, 'security_token', token)
 
 
-def load_oss_credentials(environ: Optional[Mapping[str, str]] = None) -> Optional[OssCredentials]:
+def load_oss_credentials(environ: Mapping[str, str] | None = None) -> OssCredentials | None:
     """Load Aliyun OSS credentials from environment variables."""
     access_key_id = env_module.get_env_raw('OSS_ACCESS_KEY_ID', environ=environ)
     access_key_secret = env_module.get_env_raw('OSS_ACCESS_KEY_SECRET', environ=environ)
@@ -75,9 +74,9 @@ def load_oss_credentials(environ: Optional[Mapping[str, str]] = None) -> Optiona
 
 def create_oss_auth(
     *,
-    credentials: Optional[OssCredentials] = None,
-    environ: Optional[Mapping[str, str]] = None,
-    oss2_module: Optional[object] = None,
+    credentials: OssCredentials | None = None,
+    environ: Mapping[str, str] | None = None,
+    oss2_module: object | None = None,
 ) -> object:
     """Create an oss2 Auth/StsAuth instance using env or explicit credentials."""
     creds = credentials or load_oss_credentials(environ=environ)
@@ -97,10 +96,10 @@ def create_oss_auth(
 def create_oss_bucket(
     bucket_name: str,
     *,
-    endpoint: Optional[str] = None,
-    credentials: Optional[OssCredentials] = None,
-    environ: Optional[Mapping[str, str]] = None,
-    oss2_module: Optional[object] = None,
+    endpoint: str | None = None,
+    credentials: OssCredentials | None = None,
+    environ: Mapping[str, str] | None = None,
+    oss2_module: object | None = None,
 ) -> object:
     """Create an oss2 Bucket using env or explicit credentials."""
     bucket_name = normalize_non_empty_str(bucket_name, field='bucket_name')
@@ -121,10 +120,10 @@ def create_oss_bucket(
 def read_oss_object(
     uri: str,
     *,
-    bucket: Optional[object] = None,
-    credentials: Optional[OssCredentials] = None,
-    environ: Optional[Mapping[str, str]] = None,
-    oss2_module: Optional[object] = None,
+    bucket: object | None = None,
+    credentials: OssCredentials | None = None,
+    environ: Mapping[str, str] | None = None,
+    oss2_module: object | None = None,
 ) -> bytes:
     """Read an OSS object into bytes."""
     bucket_name, key = parse_object_store_uri(uri, scheme='oss')
@@ -144,10 +143,10 @@ def write_oss_object(
     uri: str,
     data: object,
     *,
-    bucket: Optional[object] = None,
-    credentials: Optional[OssCredentials] = None,
-    environ: Optional[Mapping[str, str]] = None,
-    oss2_module: Optional[object] = None,
+    bucket: object | None = None,
+    credentials: OssCredentials | None = None,
+    environ: Mapping[str, str] | None = None,
+    oss2_module: object | None = None,
 ) -> int:
     """Write bytes to an OSS object."""
     bucket_name, key = parse_object_store_uri(uri, scheme='oss')

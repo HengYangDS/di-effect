@@ -10,12 +10,9 @@ Boundary: Session-constructor data and projection only; no connect-call behavior
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking
@@ -33,17 +30,17 @@ if TYPE_CHECKING:
 class DdbSessionOptions:
     """DolphinDB `Session(...)` option group."""
 
-    keep_alive_time: Optional[int] = None
+    keep_alive_time: int | None = None
     enable_ssl: bool = False
     enable_async: bool = False
     enable_chunk_granularity_config: bool = False
     compress: bool = False
-    enable_pickle: Optional[bool] = None
-    protocol: Optional[object] = None
+    enable_pickle: bool | None = None
+    protocol: object | None = None
     python: bool = False
     show_output: bool = True
-    sql_std: Optional[object] = None
-    parser: Optional[object] = None
+    sql_std: object | None = None
+    parser: object | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize `Session(...)` option fields."""
@@ -110,7 +107,7 @@ class DdbSessionOptions:
         _validate_compression_protocol(self)
 
 
-def session_argument_items(config: 'DdbConnectionConfig') -> Tuple[Tuple[str, object], ...]:
+def session_argument_items(config: 'DdbConnectionConfig') -> tuple[tuple[str, object], ...]:
     """Return explicit `Session(...)` keyword arguments for one connection config."""
     session_options = config.session
     options = _enabled_toggle_items(session_options)
@@ -133,14 +130,14 @@ def _normalize_bool(value: bool, *, field: str) -> bool:
     return value
 
 
-def _normalize_optional_bool(value: Optional[bool], *, field: str) -> Optional[bool]:
+def _normalize_optional_bool(value: bool | None, *, field: str) -> bool | None:
     """Normalize an optional boolean field."""
     if value is None:
         return None
     return _normalize_bool(value, field=field)
 
 
-def _normalize_optional_int(value: Optional[int], *, field: str) -> Optional[int]:
+def _normalize_optional_int(value: int | None, *, field: str) -> int | None:
     """Normalize an optional non-negative integer field."""
     if value is None:
         return None
@@ -150,7 +147,7 @@ def _normalize_optional_int(value: Optional[int], *, field: str) -> Optional[int
     return value
 
 
-def _normalize_optional_token(value: Optional[object], *, field: str) -> Optional[object]:
+def _normalize_optional_token(value: object | None, *, field: str) -> object | None:
     """Normalize one optional token-like field while preserving non-string objects."""
     if value is None:
         return None
@@ -219,7 +216,7 @@ def _protocol_supports_compression(protocol: object) -> bool:
     }
 
 
-def _enabled_toggle_items(session_options: DdbSessionOptions) -> List[Tuple[str, object]]:
+def _enabled_toggle_items(session_options: DdbSessionOptions) -> list[tuple[str, object]]:
     """Return constructor boolean toggles that differ from vendor defaults."""
     toggles = (
         ('enableSSL', session_options.enable_ssl),
@@ -231,7 +228,7 @@ def _enabled_toggle_items(session_options: DdbSessionOptions) -> List[Tuple[str,
     return [(name, True) for name, enabled in toggles if enabled]
 
 
-def _optional_argument_items(session_options: DdbSessionOptions) -> List[Tuple[str, object]]:
+def _optional_argument_items(session_options: DdbSessionOptions) -> list[tuple[str, object]]:
     """Return optional constructor arguments when one explicit value is present."""
     arguments = (
         ('keepAliveTime', session_options.keep_alive_time),

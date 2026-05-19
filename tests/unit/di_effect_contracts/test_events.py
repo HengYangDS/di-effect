@@ -8,9 +8,9 @@ import datetime
 
 import pytest
 
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.events import Event
 from di_effect_contracts.events import new_event
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Tests
@@ -42,6 +42,6 @@ def test_new_event_generates_defaults() -> None:
 
 
 def test_event_timezone_normalization() -> None:
-    aware = datetime.datetime(2025, 1, 1, tzinfo=datetime.timezone.utc)
+    aware = datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)
     event = Event(event_id='id', event_type='type', payload={'x': 1}, occurred_at=aware)
     assert event.occurred_at.tzinfo is None

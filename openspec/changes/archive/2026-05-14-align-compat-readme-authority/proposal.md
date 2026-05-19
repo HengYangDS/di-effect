@@ -4,8 +4,8 @@
 
 ## Why
 
-The architecture audit found that `docs/architecture` cited `di_effect_compat.typing.dynamic` as an
-approved compatibility boundary while `packages/di-effect-compat/README.md` did not list every
+The architecture audit found that `docs/architecture` cited `di_effect_foundation.typing.dynamic` as an
+approved compatibility boundary while `packages/di-effect-foundation/README.md` did not list every
 canonical module already registered in `.config/tooling/repo/python_portability_authority.toml`.
 That made the human package surface lag behind the tracked machine authority.
 
@@ -21,7 +21,7 @@ In scope:
 
 - Clarify architecture docs so compatibility module approval comes from the tracked portability
   authority policy and package README mirror.
-- Update `di-effect-compat` README canonical modules to mirror the current tracked portability
+- Update `di-effect-foundation` README canonical modules to mirror the current tracked portability
   authority policy.
 - Add an OpenSpec delta stating that the compat README mirror must stay synchronized with the
   tracked portability authority policy.
@@ -43,7 +43,7 @@ None.
 ### Modified Capabilities
 
 - `layer-direction`: subject=compat-readme-authority-mirror; reuse=extend; change=the human-readable
-  `di-effect-compat` canonical module list must mirror the tracked python-portability authority
+  `di-effect-foundation` canonical module list must mirror the tracked python-portability authority
   policy instead of becoming a second authority; facet:surface=docs; facet:authority=repo-local
 
 ---
@@ -56,7 +56,7 @@ None.
   - `docs/architecture/architecture-layers.md`
   - `docs/architecture/implementation-reference.md`
   - `docs/architecture/lifecycle-and-diagnostics.md`
-  - `packages/di-effect-compat/README.md`
+  - `packages/di-effect-foundation/README.md`
   - `docs/_meta/catalog.json`
 
 - Interfaces, migrations, or operational risks:

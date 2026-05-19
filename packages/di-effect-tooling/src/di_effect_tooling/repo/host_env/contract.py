@@ -11,11 +11,8 @@ Boundary: file reads only; no subprocess or network access.
 
 import re
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -59,9 +56,9 @@ class HostEnvContract:
     manifest_path: Path
     lock_path: Path
     requirements_group: str
-    forbidden_local_env_paths: Tuple[Path, ...]
-    allowed_repo_root_uv_tool_commands: Tuple[str, ...] = DEFAULT_ALLOWED_REPO_ROOT_UV_TOOL_COMMANDS
-    forbidden_repo_root_uv_project_commands: Tuple[str, ...] = (
+    forbidden_local_env_paths: tuple[Path, ...]
+    allowed_repo_root_uv_tool_commands: tuple[str, ...] = DEFAULT_ALLOWED_REPO_ROOT_UV_TOOL_COMMANDS
+    forbidden_repo_root_uv_project_commands: tuple[str, ...] = (
         DEFAULT_FORBIDDEN_REPO_ROOT_UV_PROJECT_COMMANDS
     )
 
@@ -73,11 +70,11 @@ class PixiEnvironmentBaseline:
     path: Path
     lock_path: Path
     workspace_name: str
-    environment_names: Tuple[str, ...]
+    environment_names: tuple[str, ...]
     python_version: str
 
 
-def resolve_repo_root(start: Optional[Path] = None) -> Path:
+def resolve_repo_root(start: Path | None = None) -> Path:
     """Resolve the repository root from one starting path."""
     candidate = Path(start).expanduser().resolve() if start is not None else Path.cwd().resolve()
     if candidate.is_file():
@@ -92,7 +89,7 @@ def resolve_repo_root(start: Optional[Path] = None) -> Path:
     return candidate
 
 
-def load_host_env_contract(root: Optional[Path] = None) -> HostEnvContract:
+def load_host_env_contract(root: Path | None = None) -> HostEnvContract:
     """Load and validate the tracked host-development environment contract."""
     resolved_root = _resolve_contract_root(root)
     policy_path = (resolved_root / _HOST_ENV_CONTRACT_REL_PATH).resolve()
@@ -183,7 +180,7 @@ def normalize_python_minor(version: str) -> str:
 # ============================================================================
 
 
-def _resolve_contract_root(root: Optional[Path]) -> Path:
+def _resolve_contract_root(root: Path | None) -> Path:
     if root is None:
         return resolve_repo_root()
     candidate = Path(root).expanduser().resolve()
@@ -215,20 +212,20 @@ def _load_pixi_environment_baseline(
     )
 
 
-def _load_pixi_manifest_payload(manifest_path: Path) -> Dict[str, object]:
+def _load_pixi_manifest_payload(manifest_path: Path) -> dict[str, object]:
     if not manifest_path.is_file():
         message = f'Tracked pixi manifest not found: {manifest_path}'
         raise RuntimeError(message)
     return _load_toml_payload(manifest_path)
 
 
-def _load_toml_payload(path: Path) -> Dict[str, object]:
+def _load_toml_payload(path: Path) -> dict[str, object]:
     from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
     return mapping_or_empty(load_toml_mapping(path))
 
 
-def _extract_workspace_name(payload: Dict[str, object], manifest_path: Path) -> str:
+def _extract_workspace_name(payload: dict[str, object], manifest_path: Path) -> str:
     raw_workspace = mapping_or_empty(payload.get('workspace'))
     workspace_key = 'workspace'
     if not raw_workspace:
@@ -241,9 +238,9 @@ def _extract_workspace_name(payload: Dict[str, object], manifest_path: Path) -> 
 
 
 def _extract_environment_names(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     manifest_path: Path,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     raw_environments = payload.get('environments')
     environment_names = ['default']
     if raw_environments is None:
@@ -260,7 +257,7 @@ def _extract_environment_names(
 
 
 def _extract_environment_python_version(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     manifest_path: Path,
     *,
     env_name: str,
@@ -305,11 +302,11 @@ def _extract_environment_python_version(
 
 
 def _extract_environment_features(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     manifest_path: Path,
     *,
     env_name: str,
-) -> Tuple[Tuple[str, ...], bool]:
+) -> tuple[tuple[str, ...], bool]:
     if env_name == 'default':
         return (), False
     raw_environments = payload.get('environments')
@@ -340,11 +337,11 @@ def _extract_environment_features(
 
 
 def _extract_feature_dependencies(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     manifest_path: Path,
     *,
     feature_name: str,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     raw_features = payload.get('feature')
     if raw_features is None:
         return None
@@ -372,16 +369,16 @@ def _extract_feature_dependencies(
 
 
 def _extract_optional_python_version(
-    dependencies: Dict[str, object],
+    dependencies: dict[str, object],
     manifest_path: Path,
-) -> Optional[str]:
+) -> str | None:
     raw_python = dependencies.get('python')
     if raw_python is None:
         return None
     return _extract_python_version(dependencies, manifest_path)
 
 
-def _extract_python_version(dependencies: Dict[str, object], manifest_path: Path) -> str:
+def _extract_python_version(dependencies: dict[str, object], manifest_path: Path) -> str:
     raw_python = dependencies.get('python')
     if raw_python is None:
         message = f'Pixi manifest missing python dependency: {manifest_path}'
@@ -413,7 +410,7 @@ def _require_non_empty_string(value: object, *, key: str) -> str:
     return token
 
 
-def _optional_string_tuple(value: object, *, key: str) -> Tuple[str, ...]:
+def _optional_string_tuple(value: object, *, key: str) -> tuple[str, ...]:
     if value is None:
         return ()
     if not isinstance(value, list):

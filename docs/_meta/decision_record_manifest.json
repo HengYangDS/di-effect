@@ -354,12 +354,12 @@
     },
     {
       "cross_family_references": [],
-      "decision_changed": "2026-04-01",
+      "decision_changed": "2026-05-20",
       "family": "adr",
       "id": "ADR-008",
       "path": "docs/adr/accepted/adr-008-backports-integration.md",
       "prefix": "ADR",
-      "record_reviewed": "2026-05-13",
+      "record_reviewed": "2026-05-20",
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [
         "ADR-009",
@@ -372,7 +372,7 @@
       "superseded_by": [],
       "supersedes": [],
       "title": "Backports Integration",
-      "version": "3.11"
+      "version": "3.12"
     },
     {
       "cross_family_references": [],
@@ -941,12 +941,12 @@
     },
     {
       "cross_family_references": [],
-      "decision_changed": "2026-04-01",
+      "decision_changed": "2026-05-20",
       "family": "adr",
       "id": "ADR-032",
       "path": "docs/adr/accepted/adr-032-python-portability-boundary.md",
       "prefix": "ADR",
-      "record_reviewed": "2026-05-13",
+      "record_reviewed": "2026-05-20",
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [
         "ADR-008",
@@ -954,12 +954,12 @@
         "ADR-029"
       ],
       "registry_path": "adr/accepted/adr-032-python-portability-boundary.md",
-      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python 3.6",
+      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python 3.12+",
       "status": "Accepted",
       "superseded_by": [],
       "supersedes": [],
       "title": "Python Portability Package Boundary",
-      "version": "1.7"
+      "version": "1.8"
     },
     {
       "cross_family_references": [],

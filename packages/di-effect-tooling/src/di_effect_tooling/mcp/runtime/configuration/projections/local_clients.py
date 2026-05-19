@@ -7,14 +7,10 @@
 import os
 import re
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.mcp.runtime.host.clients as client_host
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -110,15 +106,15 @@ _SKIP_SHARED_OPTION = typer.Option(
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     check: bool = _CHECK_OPTION,
-    target: Optional[List[str]] = _TARGET_OPTION,
+    target: list[str] | None = _TARGET_OPTION,
     profile: str = _PROFILE_OPTION,
     python_cmd: str = _PYTHON_OPTION,
-    mcp_python: Optional[str] = _MCP_PYTHON_OPTION,
+    mcp_python: str | None = _MCP_PYTHON_OPTION,
     ensure_venv_flag: bool = _ENSURE_VENV_OPTION,
-    shared_config: Optional[str] = _SHARED_CONFIG_OPTION,
+    shared_config: str | None = _SHARED_CONFIG_OPTION,
     skip_shared: bool = _SKIP_SHARED_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Sync repo-local MCP client configs for the current workspace checkout."""
@@ -145,7 +141,7 @@ def authoritative_repo_local_profile(profile: str = '') -> str:
     return str(DEFAULT_PROFILE or '').strip()
 
 
-def repo_local_config_paths(*, root: Path, raw_targets: object = None) -> Tuple[Path, ...]:
+def repo_local_config_paths(*, root: Path, raw_targets: object = None) -> tuple[Path, ...]:
     """Return repo-local MCP config target paths without rendering MCP payloads."""
     root_path = Path(root).resolve()
     return tuple(
@@ -160,11 +156,11 @@ def inspect_repo_local_configs(
     raw_targets: object = None,
     profile: str = '',
     python_cmd: str = 'python',
-    mcp_python: Optional[str] = None,
+    mcp_python: str | None = None,
     ensure_venv_flag: bool = False,
-    shared_config: Optional[str] = None,
+    shared_config: str | None = None,
     skip_shared: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Inspect repo-local MCP configs for current, drifted, and missing state."""
     root_path = Path(root).resolve()
     resolved_profile = authoritative_repo_local_profile(profile)
@@ -179,13 +175,13 @@ def inspect_repo_local_configs(
         skip_shared=skip_shared,
     )
     verification_available = not bool(verification_error)
-    targets: List[Dict[str, object]] = []
-    present_clients: List[str] = []
-    current_clients: List[str] = []
-    drifted_clients: List[str] = []
-    missing_clients: List[str] = []
-    unverified_clients: List[str] = []
-    repair_targets: List[str] = []
+    targets: list[dict[str, object]] = []
+    present_clients: list[str] = []
+    current_clients: list[str] = []
+    drifted_clients: list[str] = []
+    missing_clients: list[str] = []
+    unverified_clients: list[str] = []
+    repair_targets: list[str] = []
     for record in target_records:
         target_state = _inspect_repo_local_target(
             record,
@@ -232,11 +228,11 @@ def sync_repo_local_configs(
     raw_targets: object = None,
     profile: str = '',
     python_cmd: str = 'python',
-    mcp_python: Optional[str] = None,
+    mcp_python: str | None = None,
     ensure_venv_flag: bool = False,
-    shared_config: Optional[str] = None,
+    shared_config: str | None = None,
     skip_shared: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Reconcile repo-local MCP configs against the rendered SSOT payload."""
     root_path = Path(root).resolve()
     resolved_profile = authoritative_repo_local_profile(profile)
@@ -261,9 +257,9 @@ def sync_repo_local_configs(
             'updated_paths': (),
             'drifted_paths': (),
         }
-    current_paths: List[Path] = []
-    updated_paths: List[Path] = []
-    drifted_paths: List[Path] = []
+    current_paths: list[Path] = []
+    updated_paths: list[Path] = []
+    drifted_paths: list[Path] = []
     for record in target_records:
         target_path = _path_value(record.get('path'))
         expected_text = str(record.get('expected_text') or '')
@@ -335,14 +331,14 @@ def _run(args: DynamicValue) -> int:
 
 
 def _collect_repo_local_target_state(
-    target_state: Dict[str, object],
+    target_state: dict[str, object],
     *,
-    present_clients: List[str],
-    current_clients: List[str],
-    drifted_clients: List[str],
-    missing_clients: List[str],
-    unverified_clients: List[str],
-    repair_targets: List[str],
+    present_clients: list[str],
+    current_clients: list[str],
+    drifted_clients: list[str],
+    missing_clients: list[str],
+    unverified_clients: list[str],
+    repair_targets: list[str],
 ) -> None:
     client = str(target_state.get('client') or '').strip()
     status = str(target_state.get('status') or '').strip()
@@ -365,10 +361,10 @@ def _collect_repo_local_target_state(
 
 
 def _inspect_repo_local_target(
-    record: Dict[str, object],
+    record: dict[str, object],
     *,
     verification_available: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     target_path = _path_value(record.get('path'))
     client = str(record.get('client') or '').strip()
     exists = bool(target_path.is_file())
@@ -407,7 +403,7 @@ def _inspect_repo_local_target(
     }
 
 
-def _resolve_local_target_specs(root: Path, raw_targets: object) -> Tuple[Dict[str, object], ...]:
+def _resolve_local_target_specs(root: Path, raw_targets: object) -> tuple[dict[str, object], ...]:
     values = _normalize_target_values(raw_targets)
     if not values:
         values = [
@@ -415,7 +411,7 @@ def _resolve_local_target_specs(root: Path, raw_targets: object) -> Tuple[Dict[s
             for spec in client_host.repo_local_client_specs(root)
         ]
         values.extend(_repo_local_targets_from_env())
-    resolved: List[Dict[str, object]] = []
+    resolved: list[dict[str, object]] = []
     seen = set()
     for raw in values:
         target_path = resolve_repo_path(root, raw)
@@ -471,7 +467,7 @@ def _sanitize_client_token(value: str) -> str:
     return normalized.strip('-_.') or 'custom'
 
 
-def _normalize_target_values(raw_targets: object) -> List[str]:
+def _normalize_target_values(raw_targets: object) -> list[str]:
     if raw_targets is None:
         return []
     if isinstance(raw_targets, str):
@@ -482,7 +478,7 @@ def _normalize_target_values(raw_targets: object) -> List[str]:
     return []
 
 
-def _repo_local_targets_from_env() -> List[str]:
+def _repo_local_targets_from_env() -> list[str]:
     raw = str(os.environ.get(EXTRA_REPO_LOCAL_TARGETS_ENV) or '').strip()
     if not raw:
         return []
@@ -496,15 +492,15 @@ def _resolve_repo_local_target_renderings(
     raw_targets: object,
     profile: str,
     python_cmd: str,
-    mcp_python: Optional[str],
+    mcp_python: str | None,
     ensure_venv_flag: bool,
-    shared_config: Optional[str],
+    shared_config: str | None,
     skip_shared: bool,
-) -> Tuple[Tuple[Dict[str, object], ...], str]:
+) -> tuple[tuple[dict[str, object], ...], str]:
     target_specs = _resolve_local_target_specs(root, raw_targets)
     verification_error = ''
-    rendered_payload: Optional[Dict[str, object]] = None
-    rendered_by_target: Dict[str, str] = {}
+    rendered_payload: dict[str, object] | None = None
+    rendered_by_target: dict[str, str] = {}
     try:
         rendered_payload = render_local_payload(
             root=root,
@@ -517,7 +513,7 @@ def _resolve_repo_local_target_renderings(
         )
     except (ConfigError, OSError, RuntimeError, TypeError, ValueError, SystemExit) as exc:
         verification_error = str(exc).strip() or exc.__class__.__name__
-    records: List[Dict[str, object]] = []
+    records: list[dict[str, object]] = []
     checkout = _projection_checkout_state(root)
     for target_spec in target_specs:
         target_path = _path_value(target_spec.get('path'))
@@ -577,7 +573,7 @@ def _projection_provenance_path(target_path: Path) -> Path:
     return target_path.with_name(f'{target_path.name}.di-effect.json')
 
 
-def _projection_checkout_state(root: Path) -> Dict[str, str]:
+def _projection_checkout_state(root: Path) -> dict[str, str]:
     root_path = Path(root).resolve()
     return {
         'branch': str(git_head_branch(root_path) or '').strip(),
@@ -592,8 +588,8 @@ def _projection_provenance(
     target_name: str,
     target_path: Path,
     profile: str,
-    checkout: Dict[str, str],
-) -> Dict[str, object]:
+    checkout: dict[str, str],
+) -> dict[str, object]:
     return {
         'schema_version': 1,
         'kind': 'di-effect.repo-local-mcp-projection',
@@ -615,7 +611,7 @@ def _portable_projection_target_path(target_path: Path, *, root: Path) -> str:
     return relative
 
 
-def _write_projection_provenance(record: Dict[str, object]) -> None:
+def _write_projection_provenance(record: dict[str, object]) -> None:
     provenance_path = _path_value(record.get('provenance_path'))
     provenance = mapping_or_empty(record.get('projection'))
     if not provenance:
@@ -627,7 +623,7 @@ def _write_projection_provenance(record: Dict[str, object]) -> None:
     ).write()
 
 
-def _read_projection_provenance(path: Path) -> Dict[str, object]:
+def _read_projection_provenance(path: Path) -> dict[str, object]:
     try:
         from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 
@@ -642,7 +638,7 @@ def _path_value(value: object) -> Path:
     return Path(str(value or ''))
 
 
-def _path_list(value: object) -> List[Path]:
+def _path_list(value: object) -> list[Path]:
     if not isinstance(value, (list, tuple)):
         return []
     return [_path_value(item) for item in value]

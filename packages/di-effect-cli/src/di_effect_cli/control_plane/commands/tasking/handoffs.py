@@ -10,10 +10,6 @@ Boundary: Writes only task-scoped handoff artifacts under the local control-plan
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
@@ -57,10 +53,10 @@ from di_effect_cli.control_plane.state.views.board import sync_control_plane_vie
 from di_effect_cli.control_plane.state.views.coordination.rendering import (
     coordination_action_sections,
 )
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.tokens.text import first_text_token
 from di_effect_core.normalize.tokens.text import text_token
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -126,14 +122,14 @@ class _TaskHandoffContext:
     agent_id: str
     paths: RuntimeNamespace
     execution_store: TaskExecutionStorePaths
-    task: Dict[str, object]
-    lease: Dict[str, object]
+    task: dict[str, object]
+    lease: dict[str, object]
 
 
 @frozen
 class _PersistedTaskHandoff:
-    payload: Dict[str, object]
-    execution: Dict[str, object]
+    payload: dict[str, object]
+    execution: dict[str, object]
     markdown_path: Path
     json_path: Path
     handoff_markdown_ref: str
@@ -169,7 +165,7 @@ def _load_task_handoff_context(
     *,
     args: RuntimeNamespace,
     paths: RuntimeNamespace,
-) -> Tuple[Optional[_TaskHandoffContext], str]:
+) -> tuple[_TaskHandoffContext | None, str]:
     agent_id = text_token(get_agent_id(args))
     ensure_layout(paths=paths)
     snapshot = resolve_control_plane_snapshot(paths=paths)
@@ -211,7 +207,7 @@ def _load_task_handoff_context(
 def _handoff_lease_error(
     *,
     task_id: str,
-    lease: Dict[str, object],
+    lease: dict[str, object],
     agent_id: str,
     force: bool,
 ) -> str:
@@ -247,8 +243,8 @@ def _handoff_preview_error(
     *,
     args: RuntimeNamespace,
     agent_id: str,
-    task: Dict[str, object],
-    lease: Dict[str, object],
+    task: dict[str, object],
+    lease: dict[str, object],
 ) -> str:
     preview_payload = build_handoff_payload(
         args,
@@ -280,7 +276,7 @@ def _persist_task_handoff(
     *,
     args: RuntimeNamespace,
     context: _TaskHandoffContext,
-) -> Tuple[Optional[_PersistedTaskHandoff], str]:
+) -> tuple[_PersistedTaskHandoff | None, str]:
     initial_execution = _record_initial_handoff_execution(args=args, context=context)
     payload = build_handoff_payload(
         args,
@@ -334,7 +330,7 @@ def _record_initial_handoff_execution(
     *,
     args: RuntimeNamespace,
     context: _TaskHandoffContext,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     execution = record_task_execution_state(
         args.task_id,
         disposition='handoff',
@@ -359,10 +355,10 @@ def _record_persisted_handoff_execution(
     *,
     args: RuntimeNamespace,
     context: _TaskHandoffContext,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     handoff_json_ref: str,
     execution_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     execution = record_task_execution_state(
         args.task_id,
         disposition='handoff',
@@ -384,7 +380,7 @@ def _record_persisted_handoff_execution(
 
 def _write_handoff_capsule(
     task_id: str,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     handoffs_dir: Path,
 ) -> tuple:
@@ -414,7 +410,7 @@ def _handoff_convergence_error(
     markdown_path: Path,
     json_path: Path,
     handoff_json_ref: str,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     execution_store: TaskExecutionStorePaths,
     execution_id: str,
 ) -> str:
@@ -467,11 +463,11 @@ def _record_task_handoff_event(
 def _emit_coordination_action_report(
     title: str,
     *,
-    rows: List[Tuple[str, object]],
+    rows: list[tuple[str, object]],
     snapshot: object,
     agent_id: str,
     task_id: str = '',
-    details: Optional[List[str]] = None,
+    details: list[str] | None = None,
 ) -> None:
     """Emit one handoff report with current coordination context."""
     awareness = resolve_agent_awareness(
@@ -497,9 +493,9 @@ def _emit_coordination_action_report(
 def _handoff_report_details(
     *,
     persisted: _PersistedTaskHandoff,
-    closeout_plan: Dict[str, object],
-) -> List[str]:
-    details: List[str] = list(closeout_plan_summary_lines(closeout_plan))
+    closeout_plan: dict[str, object],
+) -> list[str]:
+    details: list[str] = list(closeout_plan_summary_lines(closeout_plan))
     details.extend(
         [
             f'Handoff markdown: {persisted.handoff_markdown_ref}',

@@ -11,12 +11,11 @@ Boundary: Does not submit or manage DolphinScheduler jobs; only builds payloads.
 
 import hashlib
 import json
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.stdlib.shlex import shell_join
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.tokens.numbers import int_token
+from di_effect_foundation.stdlib.shlex import shell_join
 from di_effect_orchestration.contracts.adapters import AdapterManifest
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationTask
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
@@ -42,9 +41,9 @@ class DolphinSchedulerAdapter:
     """DolphinScheduler adapter with deterministic projection outputs."""
 
     export_format: str = provider_default_export_format(PROVIDER_DOLPHINSCHEDULER)
-    base_url: Optional[str] = None
-    project_code: Optional[str] = None
-    token: Optional[str] = None
+    base_url: str | None = None
+    project_code: str | None = None
+    token: str | None = None
 
     def manifest(self) -> AdapterManifest:
         """Return the adapter manifest."""
@@ -54,7 +53,7 @@ class DolphinSchedulerAdapter:
         self,
         source: CompiledOrchestrationSource,
         *,
-        export_format: Optional[str] = None,
+        export_format: str | None = None,
     ) -> Mapping[str, object]:
         """Project one compiled orchestration source into DolphinScheduler artifacts."""
         if not isinstance(source, CompiledOrchestrationSource):
@@ -89,9 +88,9 @@ class DolphinSchedulerAdapter:
 def build_dolphinscheduler_projection_bundle(
     source: CompiledOrchestrationSource,
     *,
-    base_url: Optional[str] = None,
-    project_code: Optional[str] = None,
-    token: Optional[str] = None,
+    base_url: str | None = None,
+    project_code: str | None = None,
+    token: str | None = None,
 ) -> OrchestrationProjectionBundle:
     """Return DolphinScheduler definition and control-plane projections for one source."""
     adapters = {'definition': DolphinSchedulerAdapter(export_format='definition')}
@@ -116,7 +115,7 @@ def _build_payload(
     *,
     base_url: str,
     project_code: str,
-    token: Optional[str] = None,
+    token: str | None = None,
 ) -> Mapping[str, object]:
     """Build a DolphinScheduler API payload wrapper around the definition payload."""
     plan = source.plan
@@ -294,7 +293,7 @@ def _build_definition_payload(
 
 def _global_params(
     context: Mapping[str, object],
-    run_context: Optional[Mapping[str, object]],
+    run_context: Mapping[str, object] | None,
 ) -> list:
     """Return DolphinScheduler global params derived from the compiled plan."""
     params = []

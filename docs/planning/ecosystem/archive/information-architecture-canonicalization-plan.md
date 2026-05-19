@@ -49,7 +49,7 @@ Historical runtime brand terms in this file are historical planning residue only
 - One documentation authority: SSOT registry-backed docs under `docs/ssot`.
 - No historical residue after acceptance: no compatibility wrappers, re-export shims, or duplicate
   control planes.
-- Explicit exception boundary remains valid: keep `di-effect-compat` and py36+ compatibility
+- Explicit exception boundary remains valid: keep `di-effect-foundation` and py36+ compatibility
   mechanisms.
 
 ---

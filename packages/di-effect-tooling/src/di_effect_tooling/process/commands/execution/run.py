@@ -11,19 +11,15 @@ Boundary: command execution only; result accessors and timed wrappers stay in si
 
 import os
 import subprocess
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Union
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.argv import repo_local_di_effect_executable
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
@@ -49,8 +45,8 @@ _RUN_COMMAND_OPTION_KEYS = frozenset(
         'input',
     }
 )
-_StreamTarget = Union[int, TextIO]
-_InputPayload = Union[str, bytes]
+_StreamTarget = int | TextIO
+_InputPayload = str | bytes
 
 # ============================================================================
 # Public API
@@ -61,18 +57,18 @@ _InputPayload = Union[str, bytes]
 class CommandRunConfig:
     """Canonical subprocess execution options."""
 
-    cwd: Optional[Path] = None
-    env: Optional[Dict[str, str]] = None
-    stdin: Optional[_StreamTarget] = None
-    stdout: Optional[_StreamTarget] = None
-    stderr: Optional[_StreamTarget] = None
+    cwd: Path | None = None
+    env: dict[str, str] | None = None
+    stdin: _StreamTarget | None = None
+    stdout: _StreamTarget | None = None
+    stderr: _StreamTarget | None = None
     check: bool = False
     capture_output: bool = False
-    timeout: Optional[float] = None
+    timeout: float | None = None
     text: bool = True
-    encoding: Optional[str] = None
-    errors: Optional[str] = None
-    input: Optional[_InputPayload] = None
+    encoding: str | None = None
+    errors: str | None = None
+    input: _InputPayload | None = None
 
 
 @frozen
@@ -86,7 +82,7 @@ class StartedTextCommand:
 def run_command(
     command: Sequence[str],
     *,
-    config: Optional[CommandRunConfig] = None,
+    config: CommandRunConfig | None = None,
     **kwargs: object,
 ) -> subprocess.CompletedProcess:
     """Run a subprocess command and return the completed process."""
@@ -104,11 +100,11 @@ def run_command(
 def start_text_command(
     command: Sequence[str],
     *,
-    cwd: Optional[Path] = None,
-    env: Optional[Dict[str, str]] = None,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
     stderr: object = subprocess.STDOUT,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
+    errors: str | None = None,
     bufsize: int = 1,
 ) -> StartedTextCommand:
     """Start one line-buffered text subprocess at the canonical execution boundary."""
@@ -118,7 +114,7 @@ def start_text_command(
         env=env,
         stdout=subprocess.PIPE,
         stderr=_stream_target(stderr),
-        universal_newlines=True,
+        text=True,
         encoding=encoding,
         errors=errors,
         bufsize=bufsize,
@@ -132,8 +128,8 @@ def start_text_command(
 def start_detached_command(
     command: Sequence[str],
     *,
-    cwd: Optional[Path] = None,
-    env: Optional[Dict[str, str]] = None,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
     stdin: object = subprocess.DEVNULL,
     stdout: object = subprocess.DEVNULL,
     stderr: object = subprocess.DEVNULL,
@@ -154,19 +150,19 @@ def start_detached_command(
 # ============================================================================
 
 
-def _process_cwd(cwd: Optional[Path]) -> Optional[str]:
+def _process_cwd(cwd: Path | None) -> str | None:
     return str(cwd) if cwd is not None else None
 
 
-def _subprocess_run_kwargs(config: CommandRunConfig) -> Dict[str, object]:
-    kwargs: Dict[str, object] = {
+def _subprocess_run_kwargs(config: CommandRunConfig) -> dict[str, object]:
+    kwargs: dict[str, object] = {
         'cwd': _process_cwd(config.cwd),
         'env': config.env,
         'input': config.input,
         'stdout': _stdout_target(config),
         'stderr': _stderr_target(config),
         'timeout': config.timeout,
-        'universal_newlines': config.text,
+        'text': config.text,
         'encoding': config.encoding,
         'errors': config.errors,
         'check': config.check,
@@ -176,7 +172,7 @@ def _subprocess_run_kwargs(config: CommandRunConfig) -> Dict[str, object]:
     return kwargs
 
 
-def _normalize_command_argv(command: Sequence[str], *, cwd: Optional[Path]) -> List[str]:
+def _normalize_command_argv(command: Sequence[str], *, cwd: Path | None) -> list[str]:
     argv = list(command)
     if not argv or argv[0] != COMMAND_PLANE_PUBLIC_ENTRYPOINT:
         return argv
@@ -189,8 +185,8 @@ def _normalize_command_argv(command: Sequence[str], *, cwd: Optional[Path]) -> L
 
 def _resolve_run_command_config(
     *,
-    config: Optional[CommandRunConfig],
-    kwargs: Dict[str, object],
+    config: CommandRunConfig | None,
+    kwargs: dict[str, object],
 ) -> CommandRunConfig:
     if config is not None and kwargs:
         raise TypeError('run_command() does not accept config with additional keyword overrides')
@@ -229,25 +225,25 @@ def _validate_run_command_config(config: CommandRunConfig) -> None:
         raise ValueError('encoding/errors require text=True')
 
 
-def _stdout_target(config: CommandRunConfig) -> Optional[_StreamTarget]:
+def _stdout_target(config: CommandRunConfig) -> _StreamTarget | None:
     if config.capture_output:
         return subprocess.PIPE
     return config.stdout
 
 
-def _stderr_target(config: CommandRunConfig) -> Optional[_StreamTarget]:
+def _stderr_target(config: CommandRunConfig) -> _StreamTarget | None:
     if config.capture_output:
         return subprocess.PIPE
     return config.stderr
 
 
-def _optional_path(value: object) -> Optional[Path]:
+def _optional_path(value: object) -> Path | None:
     if value is None:
         return None
     return value if isinstance(value, Path) else Path(str(value))
 
 
-def _optional_env(value: object) -> Optional[Dict[str, str]]:
+def _optional_env(value: object) -> dict[str, str] | None:
     if value is None:
         return None
     if not isinstance(value, MappingABC):
@@ -256,7 +252,7 @@ def _optional_env(value: object) -> Optional[Dict[str, str]]:
     return {str(key): str(item) for key, item in mapping.items()}
 
 
-def _optional_stream(value: object) -> Optional[_StreamTarget]:
+def _optional_stream(value: object) -> _StreamTarget | None:
     if value is None:
         return None
     return _stream_target(value)
@@ -272,7 +268,7 @@ def _bool_value(value: object, *, default: bool) -> bool:
     return default if value is None else bool(value)
 
 
-def _optional_timeout(value: object) -> Optional[float]:
+def _optional_timeout(value: object) -> float | None:
     if value is None:
         return None
     if isinstance(value, bool):
@@ -282,13 +278,13 @@ def _optional_timeout(value: object) -> Optional[float]:
     return float(str(value).strip())
 
 
-def _optional_str(value: object) -> Optional[str]:
+def _optional_str(value: object) -> str | None:
     if value is None:
         return None
     return str(value)
 
 
-def _optional_input(value: object) -> Optional[_InputPayload]:
+def _optional_input(value: object) -> _InputPayload | None:
     if value is None:
         return None
     if isinstance(value, bytes):

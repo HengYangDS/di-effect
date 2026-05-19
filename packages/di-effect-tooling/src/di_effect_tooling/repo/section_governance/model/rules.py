@@ -9,10 +9,7 @@ Boundary: data-model definitions only; no filesystem access, process execution, 
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.section_governance.model.selectors import matches_path_selector
 
 # ============================================================================
@@ -31,7 +28,7 @@ class RuleSet:
     normalize_final_newline: bool
     enforce_consistent_divider_style: bool
     min_divider_length: int
-    allowed_divider_chars: Tuple[str, ...]
+    allowed_divider_chars: tuple[str, ...]
 
 
 @frozen
@@ -39,17 +36,17 @@ class Profile:
     """Profile-specific rules."""
 
     name: str
-    patterns: Tuple[str, ...] = ()
-    files: Tuple[str, ...] = ()
+    patterns: tuple[str, ...] = ()
+    files: tuple[str, ...] = ()
     min_section_blocks: int = 0
-    required_sections: Tuple[str, ...] = ()
-    section_order: Tuple[str, ...] = ()
-    bootstrap_sections: Tuple[str, ...] = ()
+    required_sections: tuple[str, ...] = ()
+    section_order: tuple[str, ...] = ()
+    bootstrap_sections: tuple[str, ...] = ()
     route_exclusive: bool = False
-    divider_char: Optional[str] = None
-    divider_length: Optional[int] = None
-    exclude_files: Tuple[str, ...] = ()
-    exclude_patterns: Tuple[str, ...] = ()
+    divider_char: str | None = None
+    divider_length: int | None = None
+    exclude_files: tuple[str, ...] = ()
+    exclude_patterns: tuple[str, ...] = ()
 
     def matches(self, rel_path: str) -> bool:
         """Return whether the profile applies to the relative path."""

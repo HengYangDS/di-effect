@@ -129,7 +129,7 @@ def test_load_runtime_spec_applies_repo_runtime_overrides() -> None:
     spec = load_mcp_runtime_spec(root=repository_root())
 
     assert spec.repo_packages == (
-        'di-effect-compat',
+        'di-effect-foundation',
         'di-effect-core',
         'di-effect-stdlib',
         'di-effect-contracts',

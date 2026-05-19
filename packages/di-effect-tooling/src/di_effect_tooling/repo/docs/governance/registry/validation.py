@@ -9,16 +9,11 @@ Boundary: doc-registry parsing and validation only; no CLI/report emission.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.docs.docos.control_plane import iter_registry_documents
@@ -78,9 +73,9 @@ def validate_registry(
     root_value: object = DEFAULT_ROOT,
     registry_value: object = DEFAULT_REGISTRY,
     *,
-    paths: Optional[Sequence[Path]] = None,
-    repo: Optional[Path] = None,
-) -> List[str]:
+    paths: Sequence[Path] | None = None,
+    repo: Path | None = None,
+) -> list[str]:
     """Validate registry semantics and filesystem coverage."""
     resolved_repo = repo or repo_root_source()
     root = resolve_docs_root(str(root_value), repo_root=resolved_repo)
@@ -114,9 +109,9 @@ def scoped_registry_entries(
     entries: Sequence[RegistryEntry],
     root: Path,
     *,
-    paths: Optional[Sequence[Path]],
+    paths: Sequence[Path] | None,
     repo: Path,
-) -> List[RegistryEntry]:
+) -> list[RegistryEntry]:
     """Return registry entries limited to the requested doc path scope."""
     if not paths:
         return list(entries)
@@ -134,9 +129,9 @@ def scoped_registry_entries(
 
 def _iter_md_files(
     root: Path,
-    exclude_dirs: Set[str],
+    exclude_dirs: set[str],
     *,
-    paths: Optional[Sequence[Path]],
+    paths: Sequence[Path] | None,
     repo: Path,
 ) -> Iterable[Path]:
     candidates = resolve_doc_paths(root, paths=paths, repo_root=repo)
@@ -148,19 +143,19 @@ def _iter_md_files(
         yield path
 
 
-def _load_registry_state(path: Path) -> Tuple[List[RegistryEntry], List[Tuple[str, str]]]:
+def _load_registry_state(path: Path) -> tuple[list[RegistryEntry], list[tuple[str, str]]]:
     if path.suffix.lower() == '.toml':
         return _parse_registry_toml(path)
     return _parse_registry_markdown(path), _parse_domain_map_markdown(path)
 
 
-def _parse_domain_map_markdown(registry_path: Path) -> List[Tuple[str, str]]:
+def _parse_domain_map_markdown(registry_path: Path) -> list[tuple[str, str]]:
     lines = read_lines(registry_path, encoding='utf-8')
     header_index = _domain_map_header_index(lines)
     if header_index is None:
         return list(DOC_REGISTRY_DEFAULT_DOMAIN_MAP)
 
-    entries: List[Tuple[str, str]] = []
+    entries: list[tuple[str, str]] = []
     for line in lines[header_index + 1 :]:
         if not line.startswith('|'):
             break
@@ -176,16 +171,16 @@ def _parse_domain_map_markdown(registry_path: Path) -> List[Tuple[str, str]]:
     return entries
 
 
-def _domain_map_header_index(lines: Sequence[str]) -> Optional[int]:
+def _domain_map_header_index(lines: Sequence[str]) -> int | None:
     for index, line in enumerate(lines):
         if line.strip() == '| Code | Path Prefix | Example |':
             return index
     return None
 
 
-def _parse_registry_toml(path: Path) -> Tuple[List[RegistryEntry], List[Tuple[str, str]]]:
+def _parse_registry_toml(path: Path) -> tuple[list[RegistryEntry], list[tuple[str, str]]]:
     payload = mapping_or_empty(load_optional_toml_mapping(path))
-    entries: List[RegistryEntry] = []
+    entries: list[RegistryEntry] = []
     for item in iter_registry_documents(payload):
         item_payload = mapping_or_empty(item)
         rel_path = str(item_payload.get('path', '')).strip().replace('\\', '/')
@@ -203,8 +198,8 @@ def _parse_registry_toml(path: Path) -> Tuple[List[RegistryEntry], List[Tuple[st
     return entries, _parse_domain_map_toml(payload)
 
 
-def _parse_registry_markdown(path: Path) -> List[RegistryEntry]:
-    entries: List[RegistryEntry] = []
+def _parse_registry_markdown(path: Path) -> list[RegistryEntry]:
+    entries: list[RegistryEntry] = []
     for line in read_lines(path, encoding='utf-8'):
         if not line.startswith('|'):
             continue
@@ -228,8 +223,8 @@ def _parse_registry_markdown(path: Path) -> List[RegistryEntry]:
     return entries
 
 
-def _parse_domain_map_toml(payload: Dict[str, object]) -> List[Tuple[str, str]]:
-    entries: List[Tuple[str, str]] = []
+def _parse_domain_map_toml(payload: dict[str, object]) -> list[tuple[str, str]]:
+    entries: list[tuple[str, str]] = []
     for item in mapping_sequence(payload.get('domains')):
         code = str(item.get('code', '')).strip()
         if not code:
@@ -239,7 +234,7 @@ def _parse_domain_map_toml(payload: Dict[str, object]) -> List[Tuple[str, str]]:
     return entries or list(DOC_REGISTRY_DEFAULT_DOMAIN_MAP)
 
 
-def _domain_from_path(rel_path: str, domain_map: Sequence[Tuple[str, str]]) -> str:
+def _domain_from_path(rel_path: str, domain_map: Sequence[tuple[str, str]]) -> str:
     if '/' not in rel_path:
         return _ROOT_DOMAIN
     ordered = sorted(domain_map, key=lambda item: len(item[0]), reverse=True)
@@ -251,11 +246,11 @@ def _domain_from_path(rel_path: str, domain_map: Sequence[Tuple[str, str]]) -> s
 
 def _validate_registry_entries(
     entries: Sequence[RegistryEntry],
-    domain_map: Sequence[Tuple[str, str]],
-) -> List[str]:
-    errors: List[str] = []
-    seen_ids: Dict[str, str] = {}
-    seen_paths: Dict[str, str] = {}
+    domain_map: Sequence[tuple[str, str]],
+) -> list[str]:
+    errors: list[str] = []
+    seen_ids: dict[str, str] = {}
+    seen_paths: dict[str, str] = {}
     for entry in entries:
         if not DOC_REGISTRY_DOC_ID_RE.match(entry.doc_id):
             errors.append(f'Invalid Doc ID format: {entry.doc_id}')
@@ -290,10 +285,10 @@ def _validate_registry_coverage(
     entries: Sequence[RegistryEntry],
     root: Path,
     *,
-    paths: Optional[Sequence[Path]],
+    paths: Sequence[Path] | None,
     repo: Path,
-) -> List[str]:
-    errors: List[str] = []
+) -> list[str]:
+    errors: list[str] = []
     registry_paths = {entry.path for entry in entries}
     for path in _iter_md_files(
         root,

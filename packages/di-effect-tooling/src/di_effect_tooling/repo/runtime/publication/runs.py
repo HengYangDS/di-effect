@@ -9,14 +9,11 @@ Boundary: publication plumbing only; workflow-specific execution and index paylo
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_stdlib.runtime.time import utc_now_token
 from di_effect_tooling.repo.paths.publication import resolve_publication_paths
@@ -44,8 +41,8 @@ class SummaryIndexSpec:
     success_status: str = 'pass'
     failure_status: str = 'blocked'
     summary_status_key: str = 'status'
-    summary_int_fields: Tuple[str, ...] = ()
-    payload_fields: Tuple[Tuple[str, str], ...] = ()
+    summary_int_fields: tuple[str, ...] = ()
+    payload_fields: tuple[tuple[str, str], ...] = ()
 
 
 @frozen
@@ -93,10 +90,10 @@ class RunPublication:
         self,
         root: Path,
         *,
-        fields: Optional[Mapping[str, object]] = None,
+        fields: Mapping[str, object] | None = None,
         latest_key: str = 'latest_path',
         archive_key: str = 'archive_path',
-    ) -> Dict[str, object]:
+    ) -> dict[str, object]:
         """Build one index row with shared publication metadata."""
         normalized_fields = dict(fields or {})
         generated_at = normalized_fields.pop('generated_at', None)
@@ -121,7 +118,7 @@ class RunPublication:
         *,
         latest_key: str = 'latest_path',
         archive_key: str = 'archive_path',
-    ) -> Dict[str, str]:
+    ) -> dict[str, str]:
         return build_publication_path_fields(
             root,
             latest_path=self.latest_path,
@@ -135,7 +132,7 @@ class RunPublication:
         *,
         payload: Mapping[str, object],
         index_entry: Mapping[str, object],
-    ) -> Dict[str, object]:
+    ) -> dict[str, object]:
         write_json_mapping_publication(
             self.latest_path,
             self.archive_path,
@@ -152,10 +149,10 @@ class RunPublication:
         payload: Mapping[str, object],
         exit_code: int,
         spec: SummaryIndexSpec,
-        fields: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        fields: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         summary = _summary_mapping(payload)
-        entry_fields: Dict[str, object] = dict(fields or {})
+        entry_fields: dict[str, object] = dict(fields or {})
         for index_key, payload_key in spec.payload_fields:
             raw = payload.get(payload_key)
             if raw is None:
@@ -179,8 +176,8 @@ class RunPublication:
         payload: Mapping[str, object],
         exit_code: int,
         spec: SummaryIndexSpec,
-        fields: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        fields: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         """Publish one in-memory payload and derive its index row from summary rules."""
         index_entry = self._summary_index_entry(
             root,
@@ -196,7 +193,7 @@ class RunPublication:
         *,
         missing_output_message: str,
         build_index_entry: Callable[[Mapping[str, object]], Mapping[str, object]],
-    ) -> Dict[str, object]:
+    ) -> dict[str, object]:
         if not self.archive_path.is_file():
             raise RuntimeError(missing_output_message.format(self.archive_path))
         _, built_index_entry = write_archived_json_mapping_publication(
@@ -214,8 +211,8 @@ class RunPublication:
         missing_output_message: str,
         exit_code: int,
         spec: SummaryIndexSpec,
-        fields: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        fields: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         """Publish one archived payload and derive its index row from summary rules."""
         return self._publish_archive(
             missing_output_message=missing_output_message,
@@ -245,10 +242,10 @@ def _build_publication_payload(
     source: Mapping[str, object],
     *,
     generated_at: object = None,
-    static_fields: Optional[Mapping[str, object]] = None,
-    str_fields: Tuple[str, ...] = (),
-) -> Dict[str, object]:
-    payload: Dict[str, object] = {
+    static_fields: Mapping[str, object] | None = None,
+    str_fields: tuple[str, ...] = (),
+) -> dict[str, object]:
+    payload: dict[str, object] = {
         'generated_at': str(generated_at if generated_at is not None else utc_now())
     }
     source_fields = mapping_or_empty(source)
@@ -260,5 +257,5 @@ def _build_publication_payload(
     return payload
 
 
-def _summary_mapping(payload: Mapping[str, object]) -> Dict[str, object]:
+def _summary_mapping(payload: Mapping[str, object]) -> dict[str, object]:
     return mapping_or_empty(payload.get('summary'))

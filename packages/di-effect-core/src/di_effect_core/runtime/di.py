@@ -9,17 +9,15 @@ Boundary: No implicit injector state.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Optional
+from collections.abc import Callable
+from typing import Protocol
 from typing import overload
 
-from typing_extensions import Protocol
-
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Definition Support
@@ -29,8 +27,8 @@ from di_effect_core.result.base import Result
 class _InjectorLike(Protocol):
     def register(
         self,
-        dep_key: Optional[DepKey] = None,
-        factory: Optional[Callable[[], object]] = None,
+        dep_key: DepKey | None = None,
+        factory: Callable[[], object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -43,7 +41,7 @@ class _InjectorLike(Protocol):
         dep_key: object,
         factory: Callable[[], object],
         *,
-        cache_key: Optional[Callable[[], object]] = None,
+        cache_key: Callable[[], object] | None = None,
         override: bool = False,
     ) -> object:
         """Register a dependency with global cache reuse."""
@@ -93,7 +91,7 @@ class DiContext:
     def register(
         self,
         dep_key: DepKey,
-        factory: Optional[Callable[[], object]] = ...,
+        factory: Callable[[], object] | None = ...,
         *,
         scope: Scope = ...,
         override: bool = ...,
@@ -102,8 +100,8 @@ class DiContext:
 
     def register(
         self,
-        dep_key: Optional[DepKey] = None,
-        factory: Optional[Callable[[], object]] = None,
+        dep_key: DepKey | None = None,
+        factory: Callable[[], object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -121,7 +119,7 @@ class DiContext:
         dep_key: object,
         factory: Callable[[], object],
         *,
-        cache_key: Optional[Callable[[], object]] = None,
+        cache_key: Callable[[], object] | None = None,
         override: bool = False,
     ) -> object:
         """Register a dependency with global cache reuse."""

@@ -12,7 +12,7 @@ Boundary: No rule evaluation logic.
 from typing import TYPE_CHECKING
 from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking
@@ -32,4 +32,4 @@ class AccessDecision:
 
     allowed: bool
     rule: Optional['AccessRule'] = None
-    reason: Optional[str] = None
+    reason: str | None = None

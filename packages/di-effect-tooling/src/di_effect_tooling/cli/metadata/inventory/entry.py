@@ -9,7 +9,7 @@ Boundary: Entry records only; discovery and parsing live in sibling modules.
 # Imports
 # ============================================================================
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

@@ -10,16 +10,14 @@ Boundary: No logging or transport backends.
 # ============================================================================
 
 import time
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.constants import SEVERITY_INFO
 from di_effect_core.events.context import event_context_map
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -36,7 +34,7 @@ class EventEnvelope:
     severity: str = SEVERITY_INFO
     payload: Mapping[str, object] = field(factory=dict)
     context: Mapping[str, object] = field(factory=dict)
-    tags: Tuple[str, ...] = field(factory=tuple)
+    tags: tuple[str, ...] = field(factory=tuple)
 
     def to_dict(self) -> dict:
         """Serialize the envelope into a dictionary payload."""
@@ -55,11 +53,11 @@ def build_event(
     name: str,
     *,
     severity: str = SEVERITY_INFO,
-    payload: Optional[Mapping[str, object]] = None,
-    context: Optional[Mapping[str, object]] = None,
-    tags: Optional[Sequence[str]] = None,
-    timestamp: Optional[float] = None,
-    schema_version: Optional[int] = None,
+    payload: Mapping[str, object] | None = None,
+    context: Mapping[str, object] | None = None,
+    tags: Sequence[str] | None = None,
+    timestamp: float | None = None,
+    schema_version: int | None = None,
 ) -> EventEnvelope:
     """Build a normalized event envelope."""
     merged_context = event_context_map(context)

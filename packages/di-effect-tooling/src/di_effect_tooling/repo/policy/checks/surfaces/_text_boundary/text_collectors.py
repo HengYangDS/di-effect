@@ -11,17 +11,12 @@ Boundary: internal AST visitor logic only; no CLI or report emission.
 
 import ast
 import re
+from collections.abc import Callable
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.python_ast.collectors import bind_governed_issue_collector
 from di_effect_tooling.repo.python_ast.collectors import collect_visitor_issues
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModuleCache
@@ -52,8 +47,8 @@ from .policy import load_text_boundary_usage_policy
 def collect_repo_text_line_read_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect repo-side direct line-read issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -74,8 +69,8 @@ def collect_repo_text_line_read_issues(
 def collect_repo_direct_text_io_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect repo-side direct text IO issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -97,8 +92,8 @@ def collect_repo_direct_text_io_issues(
 def collect_repo_direct_text_handle_open_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect repo-side direct text handle open issues."""
     state = _load_module_state()
     ignored_bases = set(state.text_handle_open_ignored_bases)
@@ -125,8 +120,8 @@ def collect_repo_direct_text_handle_open_issues(
 def collect_repo_lossy_external_text_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect repo-side lossy external text issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -149,13 +144,13 @@ def collect_repo_lossy_external_text_issues(
 
 @frozen
 class _TextCollectorsModuleState:
-    repo_python_scope_roots: Tuple[Path, ...]
-    githook_python_scope_roots: Tuple[Path, ...]
-    direct_line_read_allowed_paths: Tuple[Path, ...]
-    direct_text_io_allowed_paths: Tuple[Path, ...]
-    direct_text_handle_allowed_paths: Tuple[Path, ...]
-    text_handle_open_text_keywords: Tuple[str, ...]
-    text_handle_open_ignored_bases: Tuple[str, ...]
+    repo_python_scope_roots: tuple[Path, ...]
+    githook_python_scope_roots: tuple[Path, ...]
+    direct_line_read_allowed_paths: tuple[Path, ...]
+    direct_text_io_allowed_paths: tuple[Path, ...]
+    direct_text_handle_allowed_paths: tuple[Path, ...]
+    text_handle_open_text_keywords: tuple[str, ...]
+    text_handle_open_ignored_bases: tuple[str, ...]
 
 
 @lru_cache(maxsize=1)
@@ -176,7 +171,7 @@ def _source_has_direct_open_call(source: str) -> bool:
     return _DIRECT_TEXT_OPEN_CALL_RE.search(source) is not None
 
 
-def _call_mode_value(node: ast.Call) -> Optional[str]:
+def _call_mode_value(node: ast.Call) -> str | None:
     func = node.func
     position = 1
     if isinstance(func, ast.Attribute) and str(func.attr or '').strip() == 'open':
@@ -198,7 +193,7 @@ def _call_mode_value(node: ast.Call) -> Optional[str]:
 def _is_text_handle_open_signature(
     node: ast.Call,
     *,
-    text_keywords: Set[str],
+    text_keywords: set[str],
 ) -> bool:
     keyword_names = call_keyword_names(node)
     if keyword_names & text_keywords:
@@ -214,9 +209,9 @@ def _is_text_handle_open_signature(
 def _direct_text_handle_open_issue_label(
     node: ast.AST,
     *,
-    ignored_bases: Set[str],
-    text_keywords: Set[str],
-) -> Optional[str]:
+    ignored_bases: set[str],
+    text_keywords: set[str],
+) -> str | None:
     if not isinstance(node, ast.Call):
         return None
     func = node.func
@@ -242,9 +237,9 @@ def _direct_text_handle_open_issue_label(
 def _is_direct_line_read_call(
     node: ast.AST,
     *,
-    function_aliases: Set[str],
-    module_aliases: Set[str],
-) -> Optional[str]:
+    function_aliases: set[str],
+    module_aliases: set[str],
+) -> str | None:
     if not isinstance(node, ast.Call):
         return None
     if not isinstance(node.func, ast.Attribute):
@@ -265,10 +260,10 @@ def _is_direct_line_read_call(
 def _tainted_line_read_issue_label_for_source_expr(
     node: ast.AST,
     *,
-    function_aliases: Set[str],
-    module_aliases: Set[str],
-    tainted_names: Dict[str, str],
-) -> Optional[str]:
+    function_aliases: set[str],
+    module_aliases: set[str],
+    tainted_names: dict[str, str],
+) -> str | None:
     if isinstance(node, ast.Name):
         return tainted_names.get(str(node.id or '').strip())
     if isinstance(node, ast.Subscript):
@@ -288,13 +283,13 @@ def _tainted_line_read_issue_label_for_source_expr(
     )
 
 
-class _TextLineReadVisitor(SingleScopeLoopAssignmentTrackingVisitor[Dict[str, str]]):
+class _TextLineReadVisitor(SingleScopeLoopAssignmentTrackingVisitor[dict[str, str]]):
     def __init__(
         self,
         *,
         rel_path: str,
-        function_aliases: Set[str],
-        module_aliases: Set[str],
+        function_aliases: set[str],
+        module_aliases: set[str],
     ) -> None:
         super().__init__(rel_path=rel_path, initial_scope={}, copy_scope=dict)
         self._function_aliases = function_aliases
@@ -345,14 +340,14 @@ class _TextLineReadVisitor(SingleScopeLoopAssignmentTrackingVisitor[Dict[str, st
         self.generic_visit(node)
 
 
-class _DirectTextIoVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
+class _DirectTextIoVisitor(SingleScopeAssignmentTrackingVisitor[set[str]]):
     def __init__(
         self,
         *,
         rel_path: str,
-        text_io_module_aliases: Set[str],
-        loader_function_aliases: Set[str],
-        loader_module_aliases: Set[str],
+        text_io_module_aliases: set[str],
+        loader_function_aliases: set[str],
+        loader_module_aliases: set[str],
     ) -> None:
         super().__init__(rel_path=rel_path, initial_scope=set(), copy_scope=set)
         self._text_io_module_aliases = text_io_module_aliases
@@ -404,7 +399,7 @@ class _CallIssueLabelVisitor(IssueCollectingVisitor):
         self,
         *,
         rel_path: str,
-        issue_label_resolver: Callable[[ast.AST], Optional[str]],
+        issue_label_resolver: Callable[[ast.AST], str | None],
     ) -> None:
         super().__init__(rel_path=rel_path)
         self._issue_label_resolver = issue_label_resolver
@@ -440,7 +435,7 @@ def _decode_call_uses_lossy_errors(node: ast.Call) -> bool:
     return _call_uses_lossy_errors(node)
 
 
-def _lossy_external_text_issue_label(node: ast.AST) -> Optional[str]:
+def _lossy_external_text_issue_label(node: ast.AST) -> str | None:
     if not isinstance(node, ast.Call):
         return None
     if _decode_call_uses_lossy_errors(node):

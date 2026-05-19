@@ -245,7 +245,7 @@ The package array derived from this kernel is not one flat list. It resolves int
 
 Current target-state package groups are:
 
-- `shared`: `di-effect-core`, `di-effect-compat`, `di-effect-stdlib`, `di-effect-contracts`,
+- `shared`: `di-effect-core`, `di-effect-foundation`, `di-effect-stdlib`, `di-effect-contracts`,
   `di-effect-core (runtime.invocation)`, `di-effect-adapters`, `di-effect-test`
 - `system`: `di-effect-governance`, `di-effect-tooling`
 - `capability`: `di-effect-ai`, `di-effect-data`, `di-effect-orchestration`,

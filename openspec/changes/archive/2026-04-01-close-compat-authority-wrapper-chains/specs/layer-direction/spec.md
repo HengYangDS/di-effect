@@ -12,7 +12,7 @@ surface directly instead of introducing second shared passthrough wrappers.
 #### Scenario: governed surface reuses the canonical owner directly
 
 - GIVEN a governed compatibility capability is registered to a canonical owner such as
-  `di_effect_compat.packaging.metadata.entry_points` or
+  `di_effect_foundation.packaging.metadata.entry_points` or
   `di_effect_core.concurrency.asyncio.to_thread`
 - WHEN another governed package, script, tool, or example surface needs that capability
 - THEN it MUST call the canonical owner surface directly

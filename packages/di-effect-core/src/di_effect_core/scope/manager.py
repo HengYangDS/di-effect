@@ -11,28 +11,22 @@ Boundary: No injector resolution logic.
 
 import asyncio
 import contextvars
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Iterator
+from contextlib import AbstractAsyncContextManager
+from contextlib import AbstractContextManager
 from contextlib import contextmanager
-from typing import AsyncContextManager
-from typing import Awaitable
-from typing import Callable
-from typing import ContextManager
-from typing import Dict
-from typing import Iterable
-from typing import Iterator
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
 import di_effect_core.scope.async_ops as scope_async_ops
 import di_effect_core.scope.runtime.active as scope_active
 import di_effect_core.scope.runtime.cleanup as scope_cleanup
 import di_effect_core.scope.runtime.instances as scope_instances
 import di_effect_core.scope.runtime.session as scope_session
 import di_effect_core.scope.sync_ops as scope_sync_ops
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import MapBackendFactory
-from di_effect_compat.runtime.map_backend import map_backend
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.scope import InvalidScopeError
@@ -42,6 +36,9 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.context import ScopeContext
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import MapBackendFactory
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -74,17 +71,17 @@ class ScopeManager:
     def __init__(
         self,
         version_id: int,
-        lock: Optional[object] = None,
+        lock: object | None = None,
         *,
-        max_singletons: Optional[int] = MAX_SINGLETON_CACHE_SIZE,
-        map_backend_factory: Optional[MapBackendFactory] = None,
+        max_singletons: int | None = MAX_SINGLETON_CACHE_SIZE,
+        map_backend_factory: MapBackendFactory | None = None,
     ) -> None:
         """Initialize the scope manager."""
         self._version_id = version_id
         self._map_backend_factory = map_backend_factory or map_backend
         self._singletons: MapBackend = self._map_backend_factory(None)
-        self._singleton_waiters: Dict[object, asyncio.Future] = {}
-        self._scoped_waiters: Dict[object, asyncio.Future] = {}
+        self._singleton_waiters: dict[object, asyncio.Future] = {}
+        self._scoped_waiters: dict[object, asyncio.Future] = {}
         self._lock = lock
         self._max_singletons = max_singletons
 
@@ -106,12 +103,12 @@ class ScopeManager:
 
     # Scope Context
     @staticmethod
-    def current() -> Optional[ScopeContext]:
+    def current() -> ScopeContext | None:
         """Return the current request scope context, if any."""
         return scope_active.REQUEST_SCOPE_CONTEXT_VAR.get()
 
     @staticmethod
-    def current_session() -> Optional[ScopeContext]:
+    def current_session() -> ScopeContext | None:
         """Return the current session scope context, if any."""
         binding = scope_active.SESSION_SCOPE_BINDING_VAR.get()
         if binding is None:
@@ -157,7 +154,7 @@ class ScopeManager:
                 ScopeManager.close_session(token)
 
     @staticmethod
-    def clear_session(token: Optional[SessionToken] = None) -> None:
+    def clear_session(token: SessionToken | None = None) -> None:
         """Clear the session scope and dispose instances.
 
         Notes:
@@ -174,7 +171,7 @@ class ScopeManager:
 
     # Instance Access
     @staticmethod
-    def get_request_instance(dep_key: DepKey) -> Optional[object]:
+    def get_request_instance(dep_key: DepKey) -> object | None:
         """Return a request-scoped instance if present."""
         result = scope_instances.get_scoped_instance(
             scope_active.REQUEST_SCOPE_CONTEXT_VAR,
@@ -193,7 +190,7 @@ class ScopeManager:
         )
 
     @staticmethod
-    def get_session_instance(dep_key: DepKey) -> Optional[object]:
+    def get_session_instance(dep_key: DepKey) -> object | None:
         """Return a session-scoped instance if present."""
         result = scope_instances.get_scoped_instance(
             scope_active.SESSION_SCOPE_BINDING_VAR,
@@ -287,7 +284,7 @@ class ScopeManager:
 
         raise InvalidScopeError(f'Unknown scope: {reg.scope}')
 
-    def iter_singletons(self) -> Iterable[Tuple[DepKey, object]]:
+    def iter_singletons(self) -> Iterable[tuple[DepKey, object]]:
         """Return an iterator over singleton instances."""
         return self._singletons.items()
 
@@ -307,7 +304,7 @@ class ScopeManager:
             get_singletons=self._get_singletons,
             set_singletons=self._set_singletons,
             max_singletons=self._max_singletons,
-            lock=cast(Optional[ContextManager[object]], self._lock),
+            lock=cast(AbstractContextManager[object] | None, self._lock),
         )
 
     def _get_or_create_scoped(
@@ -326,7 +323,7 @@ class ScopeManager:
             setter=setter,
             current_var=current_var,
             error_message=error_message,
-            lock=cast(Optional[ContextManager[object]], self._lock),
+            lock=cast(AbstractContextManager[object] | None, self._lock),
         )
 
     async def _get_or_create_singleton_async(
@@ -338,7 +335,7 @@ class ScopeManager:
             get_singletons=self._get_singletons,
             set_singletons=self._set_singletons,
             max_singletons=self._max_singletons,
-            lock=cast(Optional[AsyncContextManager[object]], self._lock),
+            lock=cast(AbstractAsyncContextManager[object] | None, self._lock),
             waiters=self._singleton_waiters,
         )
 
@@ -361,7 +358,7 @@ class ScopeManager:
             error_message=error_message,
             waiters=self._scoped_waiters,
             scope_id_getter=scope_id_getter,
-            lock=cast(Optional[AsyncContextManager[object]], self._lock),
+            lock=cast(AbstractAsyncContextManager[object] | None, self._lock),
         )
 
 

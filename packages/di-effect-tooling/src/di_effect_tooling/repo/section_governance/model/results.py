@@ -9,9 +9,7 @@ Boundary: data-model definitions only; no filesystem access, process execution, 
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -25,8 +23,8 @@ class FileResult:
     path: str
     profile: str
     section_blocks: int
-    issues: Tuple[str, ...]
-    issue_codes: Tuple[str, ...] = ()
+    issues: tuple[str, ...]
+    issue_codes: tuple[str, ...] = ()
     updated: bool = False
     would_update: bool = False
     suppressed_issues: int = 0

@@ -10,15 +10,15 @@ Boundary: Pure helpers; no CLI registration or side effects.
 # ============================================================================
 
 import sys
-from typing import Iterable
+from collections.abc import Iterable
 from typing import cast
 
 from di_effect_cli.presentation.dependencies import presentation_optional_dependency
 from di_effect_cli.presentation.registry import DEPENDENCY_RICH
 from di_effect_cli.presentation.registry import DEPENDENCY_TQDM
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 # ============================================================================

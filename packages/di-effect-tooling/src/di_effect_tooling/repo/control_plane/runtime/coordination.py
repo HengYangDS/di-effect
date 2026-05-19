@@ -11,15 +11,12 @@ Boundary: local filesystem coordination only.
 
 import os
 import time
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.stdlib.pathlib import unlink_missing_ok
 from di_effect_core.events.agent import AgentPulse
 from di_effect_core.normalize.tokens.numbers import int_token
+from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_tooling.process.control_plane_authority import (
     clear_noncanonical_changed_manifest_fields,
@@ -57,9 +54,9 @@ def emit_agent_pulse(
     agent_id: str,
     *,
     stage: str,
-    subject_ids: Optional[List[str]] = None,
-    metadata: Optional[Mapping[str, object]] = None,
-    root: Optional[Path] = None,
+    subject_ids: list[str] | None = None,
+    metadata: Mapping[str, object] | None = None,
+    root: Path | None = None,
 ) -> Path:
     """Emit one standardized agent heartbeat pulse."""
     effective_root = root or repo_root()
@@ -90,7 +87,7 @@ def emit_agent_pulse(
     )
 
 
-def list_active_pulses(root: Optional[Path] = None) -> List[AgentPulse]:
+def list_active_pulses(root: Path | None = None) -> list[AgentPulse]:
     """Return a list of all current agent pulses from disk."""
     effective_root = root or repo_root()
     pulse_dir = effective_root / PULSE_DIR_REL
@@ -118,7 +115,7 @@ def list_active_pulses(root: Optional[Path] = None) -> List[AgentPulse]:
     return pulses
 
 
-def prune_stale_pulses(root: Optional[Path] = None) -> int:
+def prune_stale_pulses(root: Path | None = None) -> int:
     """Remove pulse files for agents that have timed out."""
     effective_root = root or repo_root()
     pulse_dir = effective_root / PULSE_DIR_REL
@@ -145,7 +142,7 @@ def prune_stale_pulses(root: Optional[Path] = None) -> int:
 # ============================================================================
 
 
-def _normalized_pulse_metadata(metadata: Optional[Mapping[str, object]]) -> Dict[str, object]:
+def _normalized_pulse_metadata(metadata: Mapping[str, object] | None) -> dict[str, object]:
     payload = mapping_or_empty(metadata)
     authority = canonical_changed_scope_authority(
         authority=payload.get('changed_scope_authority'),

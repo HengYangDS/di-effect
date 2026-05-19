@@ -9,20 +9,17 @@ Boundary: No registry mutation or plan execution logic.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 from typing import Union
 
 import di_effect_core.injector.resolve_ops.resolve as resolve_ops
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.injector.resolve_ops.factory import create_instance
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API
@@ -39,15 +36,15 @@ class Resolver:
         """Resolve a dependency by key."""
         return resolve_ops.resolve(self._ctx, dep_key)
 
-    def resolve_with_metrics(self, dep_key: DepKey) -> Tuple[object, ResolutionMetrics]:
+    def resolve_with_metrics(self, dep_key: DepKey) -> tuple[object, ResolutionMetrics]:
         """Resolve a dependency and return metrics."""
         return resolve_ops.resolve_with_metrics(self._ctx, dep_key)
 
     def resolve_all(
         self,
         dep: Union[Mapping[str, object], 'MapBackend'],
-        overrides: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        overrides: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         """Resolve a dependency mapping with overrides."""
         return resolve_ops.resolve_all(self._ctx, dep, overrides)
 
@@ -64,7 +61,7 @@ class Resolver:
         key: DepKey,
         reg: Registration,
         *,
-        stack: Tuple[DepKey, ...],
+        stack: tuple[DepKey, ...],
     ) -> object:
         """Resolve a dependency from a registry entry."""
         return resolve_ops.resolve_registered(self._ctx, key, reg, stack=stack)

@@ -10,14 +10,10 @@ Boundary: CLI option binding plus artifact generation only; catalog rendering st
 # ============================================================================
 
 from collections import defaultdict
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -80,8 +76,8 @@ def command(
     ctx: typer.Context,
     catalog: str = CATALOG_OPTION,
     output: str = OUTPUT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the catalog-driven toctree generator."""
@@ -95,13 +91,13 @@ def command(
 def generate_toctree(
     catalog_path: Path = DEFAULT_CATALOG,
     output_path: Path = DEFAULT_OUTPUT,
-) -> Dict[str, int]:
+) -> dict[str, int]:
     """Generate one RST toctree from catalog.json and return summary counts."""
     catalog = load_json_mapping(catalog_path, encoding='utf-8')
     entries = mapping_sequence(catalog.get('entries'))
     collection_order = _collection_entry_order(catalog)
 
-    by_zone: Dict[str, List[Dict[str, object]]] = defaultdict(list)
+    by_zone: dict[str, list[dict[str, object]]] = defaultdict(list)
     for entry in entries:
         if not entry.get('exists', False):
             continue
@@ -167,8 +163,8 @@ def _is_excluded_catalog_path(path: str) -> bool:
     return path.startswith(_EXCLUDED_PREFIXES)
 
 
-def _collection_entry_order(catalog: Dict[str, object]) -> Dict[str, int]:
-    order: Dict[str, int] = {}
+def _collection_entry_order(catalog: dict[str, object]) -> dict[str, int]:
+    order: dict[str, int] = {}
     for collection in mapping_sequence(catalog.get('collections')):
         entries = collection.get('entries', [])
         if not isinstance(entries, list):
@@ -189,7 +185,7 @@ def _normalize_collection_entry(raw: str) -> str:
     return path
 
 
-def _doc_sort_key(doc: Dict[str, object], collection_order: Dict[str, int]) -> Tuple[int, str]:
+def _doc_sort_key(doc: dict[str, object], collection_order: dict[str, int]) -> tuple[int, str]:
     path = str(doc.get('path', ''))
     return (collection_order.get(path, len(collection_order)), path)
 
@@ -210,9 +206,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     return _run_command(argv=argv, entrypoint_path=entrypoint_path)

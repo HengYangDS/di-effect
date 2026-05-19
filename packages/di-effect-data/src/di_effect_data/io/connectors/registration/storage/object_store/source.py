@@ -10,13 +10,11 @@ Boundary: No public registration API ownership.
 # ============================================================================
 
 import json
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
 from di_effect_adapters.storage.oss import read_oss_object
 from di_effect_adapters.storage.s3 import read_s3_object
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.access import resolve_params
 from di_effect_data.io.connectors.network.ftp.io import read_ftp_object
@@ -32,6 +30,7 @@ from di_effect_data.io.connectors.semantics import SOURCE_TYPE_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URI_KEY
 from di_effect_data.io.runtime.handlers import SourceHandler
 from di_effect_data.io.tabular.formats.csv.rows import read_csv_payload
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -40,13 +39,13 @@ from di_effect_data.io.tabular.formats.csv.rows import read_csv_payload
 
 def build_object_store_source_handler(
     *,
-    s3_client: Optional[object] = None,
-    oss_bucket: Optional[object] = None,
-    ftp_class: Optional[object] = None,
-    sftp_client: Optional[object] = None,
-    boto3_module: Optional[object] = None,
-    oss2_module: Optional[object] = None,
-    paramiko_module: Optional[object] = None,
+    s3_client: object | None = None,
+    oss_bucket: object | None = None,
+    ftp_class: object | None = None,
+    sftp_client: object | None = None,
+    boto3_module: object | None = None,
+    oss2_module: object | None = None,
+    paramiko_module: object | None = None,
 ) -> SourceHandler:
     """Build one object-store source handler."""
     runtime = _ObjectStoreSourceRuntime(
@@ -77,13 +76,13 @@ def build_object_store_source_handler(
 class _ObjectStoreSourceRuntime:
     """Injected object-store backend handles."""
 
-    s3_client: Optional[object]
-    oss_bucket: Optional[object]
-    ftp_class: Optional[object]
-    sftp_client: Optional[object]
-    boto3_module: Optional[object]
-    oss2_module: Optional[object]
-    paramiko_module: Optional[object]
+    s3_client: object | None
+    oss_bucket: object | None
+    ftp_class: object | None
+    sftp_client: object | None
+    boto3_module: object | None
+    oss2_module: object | None
+    paramiko_module: object | None
 
 
 def _read_object_store_source(

@@ -12,15 +12,11 @@ Boundary: compliance report comparison plus CLI binding only; evidence lifecycle
 # ============================================================================
 
 import sys
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
@@ -82,8 +78,8 @@ def command(
     output: Path = OUTPUT_OPTION,
     check: bool = CHECK_OPTION,
     fail_on_new: bool = FAIL_ON_NEW_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate or verify one compliance-diff report."""
@@ -95,7 +91,7 @@ def command(
 # ============================================================================
 
 
-def run(args: DynamicValue, *, root: Optional[Path] = None) -> int:
+def run(args: DynamicValue, *, root: Path | None = None) -> int:
     """Execute the package-owned compliance-diff workflow for one prepared argument object."""
     base_root = root or repo_root()
     try:
@@ -118,7 +114,7 @@ def run(args: DynamicValue, *, root: Optional[Path] = None) -> int:
     return exit_code
 
 
-def build_compliance_diff_report(current: Path, reference: Path) -> Dict[str, object]:
+def build_compliance_diff_report(current: Path, reference: Path) -> dict[str, object]:
     """Build one compliance-diff report payload."""
     current_payload = _load_report(current)
     reference_payload = _load_report(reference)
@@ -151,7 +147,7 @@ def build_compliance_diff_report(current: Path, reference: Path) -> Dict[str, ob
 
 
 def write_compliance_diff_report(
-    report: Dict[str, object],
+    report: dict[str, object],
     output: Path,
     *,
     check: bool,
@@ -195,7 +191,7 @@ def write_compliance_diff_report(
 # ============================================================================
 
 
-def _load_report(path: Path) -> Dict[str, object]:
+def _load_report(path: Path) -> dict[str, object]:
     if not path.exists():
         raise FileNotFoundError(f'Missing report at {path}')
     try:
@@ -204,24 +200,24 @@ def _load_report(path: Path) -> Dict[str, object]:
         raise ValueError(f'Failed to read report {path}: {exc}') from exc
 
 
-def _as_list(value: object) -> List:
+def _as_list(value: object) -> list:
     if isinstance(value, list):
         return value
     return []
 
 
-def _extract_format_section(report: Dict[str, object]) -> Dict[str, object]:
+def _extract_format_section(report: dict[str, object]) -> dict[str, object]:
     return mapping_or_empty(report.get('format_selection'))
 
 
-def _extract_allowlist(section: Dict[str, object]) -> List[str]:
+def _extract_allowlist(section: dict[str, object]) -> list[str]:
     allowlist = _as_list(section.get('json_allowlist_violations'))
     return sorted({item for item in allowlist if isinstance(item, str)})
 
 
-def _extract_extension_violations(section: Dict[str, object]) -> List[Tuple[str, str]]:
+def _extract_extension_violations(section: dict[str, object]) -> list[tuple[str, str]]:
     violations = _as_list(section.get('extension_violations'))
-    pairs: List[Tuple[str, str]] = []
+    pairs: list[tuple[str, str]] = []
     for item in violations:
         if not isinstance(item, dict):
             continue
@@ -232,7 +228,7 @@ def _extract_extension_violations(section: Dict[str, object]) -> List[Tuple[str,
     return sorted(set(pairs))
 
 
-def _diff_sets(current: Sequence, baseline: Sequence) -> List:
+def _diff_sets(current: Sequence, baseline: Sequence) -> list:
     return sorted(set(current) - set(baseline))
 
 

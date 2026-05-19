@@ -5,17 +5,13 @@
 # ============================================================================
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 
 from _hook.repo.loading import _load_stdlib_text_module
 from _hook.repo.surfaces.runtime import load_repo_control_plane_env_module
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.runtime.time import utc_now
 
 # ============================================================================
@@ -40,11 +36,11 @@ class _HookTimingFinalizePayload:
 
     root: Path
     host_mode: bool
-    governance_manifest_rel_path: Optional[str]
-    stage_seconds: Dict[str, float]
+    governance_manifest_rel_path: str | None
+    stage_seconds: dict[str, float]
     exit_code: int
-    budget_checks: Sequence[Tuple[str, float, float]]
-    extra_payload: Optional[Dict[str, object]]
+    budget_checks: Sequence[tuple[str, float, float]]
+    extra_payload: dict[str, object] | None
 
 
 def _timing_events_path(root: Path, *, default_relative: Path) -> Path:
@@ -52,32 +48,32 @@ def _timing_events_path(root: Path, *, default_relative: Path) -> Path:
     return root / default_relative
 
 
-def _append_jsonl(path: Path, payload: Dict[str, object]) -> None:
+def _append_jsonl(path: Path, payload: dict[str, object]) -> None:
     """Append one JSON payload to a JSONL file."""
     stdlib_text = _load_stdlib_text_module()
     with stdlib_text.open_text(path, mode='a', newline='\n', ensure_parent=True) as handle:
         handle.write(json.dumps(payload, ensure_ascii=True, sort_keys=True) + '\n')
 
 
-def _budget_violations(budget_checks: Sequence[Tuple[str, float, float]]) -> List[str]:
+def _budget_violations(budget_checks: Sequence[tuple[str, float, float]]) -> list[str]:
     """Return budget violations for one hook timing payload."""
-    violations: List[str] = []
+    violations: list[str] = []
     for stage, budget, elapsed in budget_checks:
         if budget > 0 and elapsed > budget:
             violations.append(f'{stage}={elapsed:.2f}s > budget={budget:.2f}s')
     return violations
 
 
-def _add_stage_seconds(stage_seconds: Dict[str, float], stage_key: str, elapsed: float) -> None:
+def _add_stage_seconds(stage_seconds: dict[str, float], stage_key: str, elapsed: float) -> None:
     """Accumulate one elapsed duration under one stable stage key."""
     stage_seconds[stage_key] = float(stage_seconds.get(stage_key, 0.0)) + float(elapsed)
 
 
 def _build_budget_checks(
     *,
-    budget_defaults: Sequence[Tuple[str, float, str]],
-    stage_seconds: Dict[str, float],
-) -> Tuple[Tuple[str, float, float], ...]:
+    budget_defaults: Sequence[tuple[str, float, str]],
+    stage_seconds: dict[str, float],
+) -> tuple[tuple[str, float, float], ...]:
     """Build stable hook budget tuples from fixed policy defaults and stage timings."""
     return tuple(
         (
@@ -89,14 +85,14 @@ def _build_budget_checks(
     )
 
 
-def _normalize_governance_manifest_rel_path(value: Optional[str]) -> str:
+def _normalize_governance_manifest_rel_path(value: str | None) -> str:
     """Return one normalized governance-facts manifest path payload value."""
     return str(value or '').strip().replace('\\', '/')
 
 
 def _timing_stage_seconds(
     payload: _HookTimingFinalizePayload,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     """Return rounded stage timing payload values in stable budget order."""
     return {
         stage: round(float(payload.stage_seconds.get(stage, 0.0)), 6)
@@ -104,7 +100,7 @@ def _timing_stage_seconds(
     }
 
 
-def _resolve_changed_scope_authority(*, governance_manifest_rel_path: Optional[str]) -> str:
+def _resolve_changed_scope_authority(*, governance_manifest_rel_path: str | None) -> str:
     """Return the canonical changed-scope authority for one finalized hook payload."""
     if not _normalize_governance_manifest_rel_path(governance_manifest_rel_path):
         return ''
@@ -117,12 +113,12 @@ def _build_timing_payload_data(
     config: _HookTimingFinalizeConfig,
     payload: _HookTimingFinalizePayload,
     violations: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the serialized timing payload for one finalized hook invocation."""
     governance_manifest_value = _normalize_governance_manifest_rel_path(
         payload.governance_manifest_rel_path
     )
-    payload_data: Dict[str, object] = {
+    payload_data: dict[str, object] = {
         'event': config.event,
         'timestamp_utc': utc_now(),
         'host_mode': bool(payload.host_mode),
@@ -144,7 +140,7 @@ def _persist_timing_payload(
     *,
     config: _HookTimingFinalizeConfig,
     root: Path,
-    payload_data: Dict[str, object],
+    payload_data: dict[str, object],
 ) -> None:
     """Persist one finalized hook timing payload as JSONL."""
     _append_jsonl(

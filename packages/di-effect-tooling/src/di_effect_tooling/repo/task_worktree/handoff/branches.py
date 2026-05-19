@@ -10,11 +10,10 @@ Boundary: branch naming only; git graph, worktree lookup, scope capture, and fil
 # ============================================================================
 
 import re
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
-from typing import Optional
 
-from di_effect_compat.stdlib.strings import removeprefix
+from di_effect_foundation.stdlib.strings import removeprefix
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 
@@ -32,7 +31,7 @@ _HANDOFF_SUFFIX_PATTERN = re.compile(r'(?:-handoff-\d{8}-\d{6})+$')
 def resolve_handoff_task_branch(
     status: PrimaryWorktreeStatus,
     *,
-    requested: Optional[object],
+    requested: object | None,
 ) -> str:
     """Return the task branch used for dirty-primary handoff."""
     token = str(requested or '').strip()
@@ -49,7 +48,7 @@ def resolve_handoff_task_branch(
 def resolve_task_worktree_handoff_branch(
     *,
     source_branch: str,
-    requested: Optional[object],
+    requested: object | None,
 ) -> str:
     """Return the task branch used for dirty-task handoff."""
     token = str(requested or '').strip()
@@ -83,4 +82,4 @@ def _safe_branch_suffix(branch_name: str) -> str:
 
 
 def _utc_handoff_stamp() -> str:
-    return datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
+    return datetime.now(UTC).strftime('%Y%m%d-%H%M%S')

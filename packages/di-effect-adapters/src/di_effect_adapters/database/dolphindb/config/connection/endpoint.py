@@ -9,14 +9,12 @@ Boundary: Endpoint and credential data only; no runtime connection behavior.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
 from urllib.parse import SplitResult
 from urllib.parse import urlsplit
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -28,8 +26,8 @@ class DdbEndpoint:
     """DolphinDB endpoint and credential configuration."""
 
     address: str
-    user: Optional[str] = None
-    password: Optional[str] = None
+    user: str | None = None
+    password: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize endpoint fields."""
@@ -52,7 +50,7 @@ class DdbEndpoint:
         return host
 
     @property
-    def port(self) -> Optional[int]:
+    def port(self) -> int | None:
         """Return the normalized DolphinDB port when explicitly present."""
         _, port = _split_host_port(self.address)
         return port
@@ -63,7 +61,7 @@ class DdbEndpoint:
 # ============================================================================
 
 
-def _split_host_port(address: str) -> Tuple[str, Optional[int]]:
+def _split_host_port(address: str) -> tuple[str, int | None]:
     """Split one endpoint address into host and optional port."""
     parsed = _split_address(address)
     host = str(parsed.hostname or '').strip()

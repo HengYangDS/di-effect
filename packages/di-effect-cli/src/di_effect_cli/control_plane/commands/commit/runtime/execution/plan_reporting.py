@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Mapping
+from collections.abc import Mapping
 
 from di_effect_cli.control_plane.commands.commit.runtime.models.context import CommitContext
 from di_effect_cli.control_plane.commands.commit.runtime.models.plan import LockedCommitPlan
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -75,14 +74,14 @@ def _commit_plan_sections(
     *,
     deps: Mapping[str, DynamicValue],
     task_id: str,
-    candidates: List[str],
+    candidates: list[str],
     total_lines: int,
     branch_name: object,
     subject: str,
     body: str,
     push: object,
     push_reason: str,
-) -> List[dict]:
+) -> list[dict]:
     """Return the rendered commit-plan report sections."""
     summary_rows = [
         ('Task', task_id),

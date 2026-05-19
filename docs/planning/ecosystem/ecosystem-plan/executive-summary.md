@@ -29,7 +29,7 @@ Key outcomes:
 - DepKey is explicit TypeKey or NameKey to prevent collisions and ambiguity.
 - SESSION scope is part of core.
 - ScopedCache is default; HybridCache is optional via `di-effect-adapters[redis]`.
-- backports/map_backend move to di-effect-compat; core and stdlib depend on it.
+- backports/map_backend move to di-effect-foundation; core and stdlib depend on it.
 - Core exposes hooks; OpenTelemetry plugin lives in di-effect-observability; extensions provide
   sinks.
 - Field capabilities are absorbed into core contracts; no facade layer in core.

@@ -9,10 +9,8 @@ Boundary: Frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.repo_ontology.model.authority import RepoAuthorityContract
 from di_effect_tooling.repo.repo_ontology.model.catalog import RepoAssetKind
 from di_effect_tooling.repo.repo_ontology.model.catalog import RepoRelationType
@@ -31,11 +29,11 @@ class RepoOntology:
     """Loaded RepoOS control-plane records."""
 
     root: str
-    asset_kinds: Tuple[RepoAssetKind, ...]
-    relation_types: Tuple[RepoRelationType, ...]
-    surface_roles: Tuple[RepoSurfaceRole, ...]
-    projection_contracts: Tuple[RepoProjectionContract, ...]
-    authority_contracts: Tuple[RepoAuthorityContract, ...]
+    asset_kinds: tuple[RepoAssetKind, ...]
+    relation_types: tuple[RepoRelationType, ...]
+    surface_roles: tuple[RepoSurfaceRole, ...]
+    projection_contracts: tuple[RepoProjectionContract, ...]
+    authority_contracts: tuple[RepoAuthorityContract, ...]
     coverage_taxonomy: RepoCoverageTaxonomy = field(
         factory=lambda: RepoCoverageTaxonomy(
             contract_kinds=(),
@@ -44,4 +42,4 @@ class RepoOntology:
             stop_kinds=(),
         )
     )
-    surface_coverages: Tuple[RepoSurfaceCoverage, ...] = field(factory=tuple)
+    surface_coverages: tuple[RepoSurfaceCoverage, ...] = field(factory=tuple)

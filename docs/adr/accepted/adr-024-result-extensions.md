@@ -119,7 +119,7 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] with slots; no
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] with slots; no
   dataclasses; follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
@@ -292,7 +292,7 @@ flowchart LR
 
 ```python
 from typing import Callable, Tuple, TypeVar
-from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # Result, Success, Failure are defined in the core Result module (ADR-023).
 from di_effect_core.result.base import Result
@@ -360,7 +360,7 @@ Continued (zip/ensure/inspect):
 
 ```python
 from typing import Callable, Tuple, TypeVar, cast
-from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # Result, Success, Failure are defined in the core Result module (ADR-023).
 from di_effect_core.result.base import Result
@@ -484,5 +484,5 @@ Extensions must not add new constructors or capture exceptions implicitly.
 | 1.3     | 2026-01-26 | Amended      | Tighten swap type constraints and prototype notes | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-01-24 | Accepted     | Initial result extensions scope                   | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

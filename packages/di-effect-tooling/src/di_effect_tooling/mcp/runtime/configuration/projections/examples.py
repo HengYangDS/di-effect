@@ -6,14 +6,11 @@
 
 import re
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Match
-from typing import Sequence
-from typing import Tuple
+from re import Match
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -75,7 +72,7 @@ def _sync_examples(
     *,
     check: bool,
     source_files: Sequence[str],
-    sample_values: Dict[str, str],
+    sample_values: dict[str, str],
 ) -> int:
     removed_stale_targets, removed_targets = _collect_removed_targets(root, check=check)
     stale_targets, updated_targets = _sync_source_targets(
@@ -95,9 +92,9 @@ def _sync_examples(
     )
 
 
-def _collect_removed_targets(root: Path, *, check: bool) -> Tuple[List[Path], List[Path]]:
-    removed_stale_targets: List[Path] = []
-    removed_targets: List[Path] = []
+def _collect_removed_targets(root: Path, *, check: bool) -> tuple[list[Path], list[Path]]:
+    removed_stale_targets: list[Path] = []
+    removed_targets: list[Path] = []
     for removed_name in REMOVED_MCP_EXAMPLE_FILES:
         target_path = (root / TOOLS_MCP_DIR / removed_name).resolve()
         if not target_path.exists():
@@ -115,10 +112,10 @@ def _sync_source_targets(
     *,
     check: bool,
     source_files: Sequence[str],
-    sample_values: Dict[str, str],
-) -> Tuple[List[Path], List[Path]]:
-    stale_targets: List[Path] = []
-    updated_targets: List[Path] = []
+    sample_values: dict[str, str],
+) -> tuple[list[Path], list[Path]]:
+    stale_targets: list[Path] = []
+    updated_targets: list[Path] = []
     for source_name in source_files:
         source_path = (root / PKGDATA_MCP_DIR / source_name).resolve()
         target_path = (root / _resolve_example_target_path(source_name)).resolve()
@@ -173,7 +170,7 @@ def _resolve_example_target_path(source_name: str) -> Path:
     return TOOLS_MCP_DIR / f'{stem}.example.json'
 
 
-def _render_example_text(source_path: Path, source_name: str, sample_values: Dict[str, str]) -> str:
+def _render_example_text(source_path: Path, source_name: str, sample_values: dict[str, str]) -> str:
     payload = mapping_or_empty(load_json_mapping(source_path, encoding='utf-8'))
     return _render_example_payload(
         payload=payload,
@@ -185,10 +182,10 @@ def _render_example_text(source_path: Path, source_name: str, sample_values: Dic
 
 def _render_example_payload(
     *,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     source_ref: str,
     source_name: str,
-    sample_values: Dict[str, str],
+    sample_values: dict[str, str],
 ) -> str:
     rendered_value = _replace_placeholders(payload, sample_values)
     if not isinstance(rendered_value, MappingABC):
@@ -213,7 +210,7 @@ def _example_edit_hint(source_name: str) -> str:
     return 'Edit pkgdata source and run di-effect workspace mcp sync-examples.'
 
 
-def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> object:
+def _replace_placeholders(value: object, sample_values: dict[str, str]) -> object:
     if isinstance(value, dict):
         return {key: _replace_placeholders(item, sample_values) for key, item in value.items()}
     if isinstance(value, list):
@@ -223,7 +220,7 @@ def _replace_placeholders(value: object, sample_values: Dict[str, str]) -> objec
     return value
 
 
-def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str:
+def _replace_placeholder_string(text: str, sample_values: dict[str, str]) -> str:
     def _replace(match: Match[str]) -> str:
         key = match.group(1)
         return sample_values.get(key, match.group(0))
@@ -231,7 +228,7 @@ def _replace_placeholder_string(text: str, sample_values: Dict[str, str]) -> str
     return PLACEHOLDER_PATTERN.sub(_replace, text)
 
 
-def _build_placeholder_sample_values(root: Path) -> Dict[str, str]:
+def _build_placeholder_sample_values(root: Path) -> dict[str, str]:
     values = dict(PLACEHOLDER_SAMPLE_VALUES)
     env_values = load_repo_example_template_env_values(root)
     for key, value in env_values.items():

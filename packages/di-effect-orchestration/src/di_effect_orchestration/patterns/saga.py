@@ -9,15 +9,12 @@ Boundary: No persistence or message transport.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -30,7 +27,7 @@ class SagaStep:
 
     name: str
     action: Callable[[object], object]
-    compensate: Optional[Callable[[object], object]] = None
+    compensate: Callable[[object], object] | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize fields and validate callables."""
@@ -46,18 +43,18 @@ class SagaStep:
 class SagaOutcome:
     """Outcome of a saga execution."""
 
-    completed: Tuple[str, ...]
-    compensated: Tuple[str, ...]
+    completed: tuple[str, ...]
+    compensated: tuple[str, ...]
     result: object = None
-    error: Optional[Exception] = None
+    error: Exception | None = None
 
 
 def run_saga(steps: Iterable[SagaStep], *, initial: object = None) -> SagaOutcome:
     """Execute saga steps with compensation on failure."""
-    completed: List[SagaStep] = []
-    compensated: List[str] = []
+    completed: list[SagaStep] = []
+    compensated: list[str] = []
     state = initial
-    error: Optional[Exception] = None
+    error: Exception | None = None
 
     for step in steps:
         try:

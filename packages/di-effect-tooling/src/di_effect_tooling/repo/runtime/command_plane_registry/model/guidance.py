@@ -9,11 +9,9 @@ Boundary: guidance model and pure rendering only; command specs and constants li
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -32,27 +30,27 @@ class ChangedScopeGuidanceSpec:
 
     label: str
     command_regex: str
-    explicit_scope_regexes: Tuple[str, ...] = ()
-    source_keys: Tuple[str, ...] = ()
-    source_resolution_order: Tuple[str, ...] = ()
-    source_conflict_sets: Tuple[Tuple[str, ...], ...] = ()
-    public_options: Tuple[str, ...] = ()
+    explicit_scope_regexes: tuple[str, ...] = ()
+    source_keys: tuple[str, ...] = ()
+    source_resolution_order: tuple[str, ...] = ()
+    source_conflict_sets: tuple[tuple[str, ...], ...] = ()
+    public_options: tuple[str, ...] = ()
     subject: str = ''
     allow_frontloaded_scope: bool = False
     publishes_governance_facts_manifest_authority: bool = False
 
     @property
-    def normalized_source_keys(self) -> Tuple[str, ...]:
+    def normalized_source_keys(self) -> tuple[str, ...]:
         """Return normalized source keys in stable first-seen order."""
         return _normalize_tokens(self.source_keys)
 
     @property
-    def normalized_public_options(self) -> Tuple[str, ...]:
+    def normalized_public_options(self) -> tuple[str, ...]:
         """Return normalized public option spellings in stable first-seen order."""
         return _normalize_tokens(self.public_options)
 
     @property
-    def normalized_source_resolution_order(self) -> Tuple[str, ...]:
+    def normalized_source_resolution_order(self) -> tuple[str, ...]:
         """Return one deterministic source shadowing order when the contract publishes one."""
         configured = _normalize_tokens(self.source_resolution_order)
         if not configured:
@@ -64,7 +62,7 @@ class ChangedScopeGuidanceSpec:
         return tuple(ordered)
 
     @property
-    def normalized_source_conflict_sets(self) -> Tuple[Tuple[str, ...], ...]:
+    def normalized_source_conflict_sets(self) -> tuple[tuple[str, ...], ...]:
         """Return normalized conflicting source groups in stable first-seen order."""
         return _normalize_token_groups(self.source_conflict_sets)
 
@@ -112,8 +110,8 @@ class ChangedScopeGuidanceSpec:
 # ============================================================================
 
 
-def _normalize_tokens(tokens: Sequence[str]) -> Tuple[str, ...]:
-    normalized: List[str] = []
+def _normalize_tokens(tokens: Sequence[str]) -> tuple[str, ...]:
+    normalized: list[str] = []
     for raw in tokens:
         token = str(raw or '').strip()
         if token and token not in normalized:
@@ -123,8 +121,8 @@ def _normalize_tokens(tokens: Sequence[str]) -> Tuple[str, ...]:
 
 def _normalize_token_groups(
     token_groups: Sequence[Sequence[str]],
-) -> Tuple[Tuple[str, ...], ...]:
-    normalized_groups: List[Tuple[str, ...]] = []
+) -> tuple[tuple[str, ...], ...]:
+    normalized_groups: list[tuple[str, ...]] = []
     for raw_group in token_groups:
         group = _normalize_tokens(raw_group)
         if len(group) < _PAIR_COUNT:

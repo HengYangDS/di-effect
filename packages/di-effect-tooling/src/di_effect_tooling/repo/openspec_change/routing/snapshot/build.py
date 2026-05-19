@@ -9,18 +9,13 @@ Boundary: one semantic owner for snapshot construction; signal rows and accumula
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import define
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import define
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.openspec_change.metadata.capabilities import (
     MODIFIED_CAPABILITIES_SECTION,
 )
@@ -61,17 +56,17 @@ class RoutingSignal:
     """Immutable advisory signal for one live capability."""
 
     capability: str
-    family: Optional[str]
-    owner_object: Optional[str]
-    primary_invariant: Optional[str]
-    routing_question: Optional[str]
-    decision_axes: Tuple[str, ...]
+    family: str | None
+    owner_object: str | None
+    primary_invariant: str | None
+    routing_question: str | None
+    decision_axes: tuple[str, ...]
     active_count: int
     archived_count: int
     total_count: int
-    last_seen_change: Optional[str]
-    last_seen_state: Optional[str]
-    last_seen_proposal_path: Optional[str]
+    last_seen_change: str | None
+    last_seen_state: str | None
+    last_seen_proposal_path: str | None
 
 
 @frozen
@@ -80,17 +75,17 @@ class RoutingSnapshotBuildContext:
 
     live_catalog: Mapping[str, str]
     family_catalog: Mapping[str, object]
-    families: Tuple[str, ...]
-    facet_registry: Mapping[str, Tuple[str, ...]]
-    accumulators: Dict[str, '_RoutingAccumulator']
+    families: tuple[str, ...]
+    facet_registry: Mapping[str, tuple[str, ...]]
+    accumulators: dict[str, '_RoutingAccumulator']
 
 
 def build_routing_accumulators(
     live_catalog: Mapping[str, str],
     profiles: Mapping[str, object],
-) -> Dict[str, '_RoutingAccumulator']:
+) -> dict[str, '_RoutingAccumulator']:
     """Create empty accumulators for all live capabilities."""
-    accumulators: Dict[str, _RoutingAccumulator] = {}
+    accumulators: dict[str, _RoutingAccumulator] = {}
     for capability in sorted(live_catalog):
         entry = profiles.get(capability)
         accumulators[capability] = _RoutingAccumulator(
@@ -126,7 +121,7 @@ def load_routing_snapshot_build_context(root: Path) -> RoutingSnapshotBuildConte
     )
 
 
-def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
+def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
     """Build advisory routing signals from the live taxonomy and proposal history."""
     context = load_routing_snapshot_build_context(root)
     routing_entries = read_change_routing_entries(root)
@@ -180,17 +175,17 @@ def build_routing_signal_snapshot(root: Path) -> Dict[str, object]:
 @define
 class _RoutingAccumulator:
     capability: str
-    family: Optional[str]
-    owner_object: Optional[str]
-    primary_invariant: Optional[str]
-    routing_question: Optional[str]
-    decision_axes: Tuple[str, ...] = ()
+    family: str | None
+    owner_object: str | None
+    primary_invariant: str | None
+    routing_question: str | None
+    decision_axes: tuple[str, ...] = ()
     active_count: int = 0
     archived_count: int = 0
     total_count: int = 0
-    last_seen_change: Optional[str] = None
-    last_seen_state: Optional[str] = None
-    last_seen_proposal_path: Optional[str] = None
+    last_seen_change: str | None = None
+    last_seen_state: str | None = None
+    last_seen_proposal_path: str | None = None
 
     def record(self, entry: ChangeRoutingEntry) -> None:
         """Update this accumulator from one normalized routing entry."""
@@ -225,14 +220,14 @@ class _RoutingAccumulator:
 @define
 class _FacetValueUsage:
     count: int = 0
-    capabilities: Set[str] = field(factory=set)
+    capabilities: set[str] = field(factory=set)
 
 
 @define
 class _RoutingSnapshotAccumulator:
-    unresolved_routes: List[Dict[str, object]] = field(factory=list)
-    missing_change_entries: List[Dict[str, object]] = field(factory=list)
-    invalid_facet_entries: List[Dict[str, object]] = field(factory=list)
+    unresolved_routes: list[dict[str, object]] = field(factory=list)
+    missing_change_entries: list[dict[str, object]] = field(factory=list)
+    invalid_facet_entries: list[dict[str, object]] = field(factory=list)
     entries_without_change: int = 0
     entries_with_facets: int = 0
 
@@ -252,12 +247,12 @@ def _is_later_entry(
     return entry.change_name > current_change
 
 
-def _profile_text(entry: object, field: str) -> Optional[str]:
+def _profile_text(entry: object, field: str) -> str | None:
     value = getattr(entry, field, None)
     return optional_text(value)
 
 
-def _profile_tuple(entry: object, field: str) -> Tuple[str, ...]:
+def _profile_tuple(entry: object, field: str) -> tuple[str, ...]:
     value = getattr(entry, field, ())
     if not isinstance(value, tuple):
         return ()
@@ -268,9 +263,9 @@ def _collect_routing_snapshot(
     routing_entries: Sequence[ChangeRoutingEntry],
     *,
     accumulators: Mapping[str, _RoutingAccumulator],
-    facet_registry: Mapping[str, Tuple[str, ...]],
-) -> Tuple[_RoutingSnapshotAccumulator, Dict[str, Dict[str, _FacetValueUsage]]]:
-    facet_counts: Dict[str, Dict[str, _FacetValueUsage]] = {axis: {} for axis in facet_registry}
+    facet_registry: Mapping[str, tuple[str, ...]],
+) -> tuple[_RoutingSnapshotAccumulator, dict[str, dict[str, _FacetValueUsage]]]:
+    facet_counts: dict[str, dict[str, _FacetValueUsage]] = {axis: {} for axis in facet_registry}
     snapshot = _RoutingSnapshotAccumulator()
     for entry in routing_entries:
         _record_routing_entry(
@@ -287,7 +282,7 @@ def _record_routing_entry(
     *,
     snapshot: _RoutingSnapshotAccumulator,
     accumulators: Mapping[str, _RoutingAccumulator],
-    facet_counts: Dict[str, Dict[str, _FacetValueUsage]],
+    facet_counts: dict[str, dict[str, _FacetValueUsage]],
 ) -> None:
     if entry.section == MODIFIED_CAPABILITIES_SECTION and not entry.change:
         snapshot.entries_without_change += 1
@@ -313,7 +308,7 @@ def _record_unresolved_route(
 
 
 def _update_facet_counts(
-    facet_counts: Dict[str, Dict[str, _FacetValueUsage]],
+    facet_counts: dict[str, dict[str, _FacetValueUsage]],
     entry: ChangeRoutingEntry,
     capability: str,
 ) -> None:
@@ -325,7 +320,7 @@ def _update_facet_counts(
             usage.capabilities.add(capability)
 
 
-def _missing_change_entry(entry: ChangeRoutingEntry) -> Dict[str, object]:
+def _missing_change_entry(entry: ChangeRoutingEntry) -> dict[str, object]:
     return {
         'change_name': entry.change_name,
         'state': entry.state,
@@ -336,7 +331,7 @@ def _missing_change_entry(entry: ChangeRoutingEntry) -> Dict[str, object]:
     }
 
 
-def _unresolved_route_entry(entry: ChangeRoutingEntry) -> Dict[str, object]:
+def _unresolved_route_entry(entry: ChangeRoutingEntry) -> dict[str, object]:
     return {
         'category': entry.route_resolution or 'unknown_live_capability',
         'change_name': entry.change_name,
@@ -347,7 +342,7 @@ def _unresolved_route_entry(entry: ChangeRoutingEntry) -> Dict[str, object]:
     }
 
 
-def _invalid_facet_entry(entry: ChangeRoutingEntry) -> Dict[str, object]:
+def _invalid_facet_entry(entry: ChangeRoutingEntry) -> dict[str, object]:
     return {
         'change_name': entry.change_name,
         'state': entry.state,
@@ -364,12 +359,12 @@ def _build_family_coverage(
     *,
     families: Sequence[str],
     family_catalog: Mapping[str, object],
-) -> List[Dict[str, object]]:
-    grouped: Dict[str, List[RoutingSignal]] = {name: [] for name in families}
+) -> list[dict[str, object]]:
+    grouped: dict[str, list[RoutingSignal]] = {name: [] for name in families}
     for signal in signals:
         family = signal.family or 'unclassified'
         grouped.setdefault(family, []).append(signal)
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
     for family in sorted(grouped):
         items = grouped[family]
         rows.append(
@@ -387,13 +382,13 @@ def _build_family_coverage(
 
 
 def _build_facet_axes(
-    facet_counts: Mapping[str, Dict[str, _FacetValueUsage]],
-    facet_registry: Mapping[str, Tuple[str, ...]],
-) -> List[Dict[str, object]]:
-    axes: List[Dict[str, object]] = []
+    facet_counts: Mapping[str, dict[str, _FacetValueUsage]],
+    facet_registry: Mapping[str, tuple[str, ...]],
+) -> list[dict[str, object]]:
+    axes: list[dict[str, object]] = []
     for axis in sorted(facet_registry):
         values = facet_counts.get(axis, {})
-        used_values: List[Dict[str, object]] = []
+        used_values: list[dict[str, object]] = []
         entry_count = 0
         for value in sorted(values):
             usage = values[value]
@@ -419,9 +414,9 @@ def _build_facet_axes(
 def _build_topology_health(
     signals: Sequence[RoutingSignal],
     *,
-    invalid_facet_entries: Sequence[Dict[str, object]],
-    unresolved_routes: Sequence[Dict[str, object]],
-) -> Dict[str, object]:
+    invalid_facet_entries: Sequence[dict[str, object]],
+    unresolved_routes: Sequence[dict[str, object]],
+) -> dict[str, object]:
     no_history = [signal.capability for signal in signals if signal.total_count == 0]
     active_only = [
         {
@@ -442,7 +437,7 @@ def _build_topology_health(
     }
 
 
-def _build_signal_payload(signal: RoutingSignal) -> Dict[str, object]:
+def _build_signal_payload(signal: RoutingSignal) -> dict[str, object]:
     return {
         'capability': signal.capability,
         'family': signal.family,
@@ -466,12 +461,12 @@ def _build_routing_snapshot_summary(
     routing_entries: Sequence[object],
     snapshot: _RoutingSnapshotAccumulator,
     accumulators: Mapping[str, _RoutingAccumulator],
-    facet_registry: Mapping[str, Tuple[str, ...]],
-    facet_axes: Sequence[Dict[str, object]],
+    facet_registry: Mapping[str, tuple[str, ...]],
+    facet_axes: Sequence[dict[str, object]],
     families: Sequence[str],
-    family_coverage: Sequence[Dict[str, object]],
+    family_coverage: Sequence[dict[str, object]],
     live_catalog: Mapping[str, str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     used_live_capabilities = sum(1 for signal in signals if signal.total_count > 0)
     return {
         'live_capabilities': len(live_catalog),
@@ -498,11 +493,11 @@ def _build_routing_snapshot_payload(
     *,
     signals: Sequence[RoutingSignal],
     snapshot: _RoutingSnapshotAccumulator,
-    summary: Dict[str, object],
+    summary: dict[str, object],
     family_coverage: object,
     facet_axes: object,
     topology_health: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'summary': summary,
         'signals': [_build_signal_payload(signal) for signal in signals],

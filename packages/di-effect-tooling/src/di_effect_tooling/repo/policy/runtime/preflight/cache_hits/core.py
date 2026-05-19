@@ -9,16 +9,13 @@ Boundary: generic cache mechanics only; concrete policy checks live in the check
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from threading import RLock
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import CacheEntriesLoader
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
@@ -32,7 +29,7 @@ from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateSco
 
 _UNSET = object()
 _CACHE_ENTRIES_LOCK = RLock()
-_CACHE_ENTRIES_BY_TOKEN: Dict[tuple, Dict[str, object]] = {}
+_CACHE_ENTRIES_BY_TOKEN: dict[tuple, dict[str, object]] = {}
 
 # ============================================================================
 # Public API
@@ -49,13 +46,13 @@ def env_mapping_enabled(env: Mapping[str, str], name: str, *, default: bool = Fa
 
 def resolve_cache_entries_for_env(
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     *,
     env_name: str,
     default_path: Path,
-    version: Optional[int],
+    version: int | None,
     load_entries: CacheEntriesLoader,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Load one cache entry mapping using env override semantics."""
     cache_path = _resolve_cache_path_from_env(
         root,
@@ -72,11 +69,11 @@ def resolve_cache_entries_for_env(
 
 def resolve_bound_cache_entries(
     root: Path,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
     *,
     binding: PreflightCacheBindingSpec,
     load_entries: CacheEntriesLoader,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Load cache entries through one declared preflight cache binding."""
     return resolve_cache_entries_for_env(
         root,
@@ -88,7 +85,7 @@ def resolve_bound_cache_entries(
     )
 
 
-def step_command(step: dict) -> List[str]:
+def step_command(step: dict) -> list[str]:
     """Return normalized string command parts for one policy step."""
     return [str(part) for part in step.get('command', [])]
 
@@ -119,7 +116,7 @@ class CommandCacheContext:
             return path.resolve() if path.is_absolute() else (root / path).resolve()
         return (root / self.binding.default_cache_path).resolve()
 
-    def option_value(self, option: str) -> Optional[str]:
+    def option_value(self, option: str) -> str | None:
         """Return one CLI option value from ``--option value`` or ``--option=value``."""
         prefixed = option + '='
         for index, token in enumerate(self.command):
@@ -130,7 +127,7 @@ class CommandCacheContext:
                 return str(self.command[index + 1])
         return None
 
-    def option_values(self, option: str) -> List[str]:
+    def option_values(self, option: str) -> list[str]:
         """Return all values for a repeatable CLI option."""
         values = []
         prefixed = option + '='
@@ -143,7 +140,7 @@ class CommandCacheContext:
                 values.append(str(self.command[index + 1]))
         return values
 
-    def entries(self, root: Path, *, load_entries: CacheEntriesLoader) -> Dict[str, object]:
+    def entries(self, root: Path, *, load_entries: CacheEntriesLoader) -> dict[str, object]:
         """Load cache entries through this command-resolved cache context."""
         return _load_cache_entries_for_run(
             self.path(root),
@@ -157,7 +154,7 @@ class CommandCacheContext:
         *,
         load_entries: CacheEntriesLoader,
         key: str,
-        fingerprint: Optional[str],
+        fingerprint: str | None,
         outputs: object = _UNSET,
     ) -> bool:
         """Return whether this command-resolved cache contains the expected entry."""
@@ -182,7 +179,7 @@ def cache_entry_matches(
     cached = entries.get(key, {})
     if not isinstance(cached, dict):
         return False
-    cached_mapping = cast(Dict[str, object], cached)
+    cached_mapping = cast(dict[str, object], cached)
     if cached_mapping.get('fingerprint') != fingerprint:
         return False
     if outputs is _UNSET:
@@ -196,7 +193,7 @@ def repo_state_entry_matches(
     *,
     key: str,
     scope: RepoStateScope,
-    current_state: Optional[Mapping[str, str]],
+    current_state: Mapping[str, str] | None,
     outputs: object = _UNSET,
 ) -> bool:
     """Return whether one cached entry matches a declared repo-state scope."""
@@ -205,7 +202,7 @@ def repo_state_entry_matches(
     cached = entries.get(key, {})
     if not isinstance(cached, Mapping):
         return False
-    cached_mapping = cast(Dict[str, object], cached)
+    cached_mapping = cast(dict[str, object], cached)
     if not scope.hit(root, cached_mapping.get('repo_state'), current_state):
         return False
     if outputs is _UNSET:
@@ -215,12 +212,12 @@ def repo_state_entry_matches(
 
 def bound_cache_entry_matches(
     root: Path,
-    step_env: Dict[str, str],
+    step_env: dict[str, str],
     *,
     binding: PreflightCacheBindingSpec,
     load_entries: CacheEntriesLoader,
     key: str,
-    fingerprint: Optional[str],
+    fingerprint: str | None,
     outputs: object = _UNSET,
 ) -> bool:
     """Return whether one cache binding contains the expected entry."""
@@ -247,9 +244,9 @@ def bound_cache_entry_matches(
 def _load_cache_entries_for_run(
     path: Path,
     *,
-    version: Optional[int],
+    version: int | None,
     load_entries: CacheEntriesLoader,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     token = _cache_entries_token(path, version=version, load_entries=load_entries)
     with _CACHE_ENTRIES_LOCK:
         cached = _CACHE_ENTRIES_BY_TOKEN.get(token)
@@ -268,7 +265,7 @@ def _load_cache_entries_for_run(
 def _cache_entries_token(
     path: Path,
     *,
-    version: Optional[int],
+    version: int | None,
     load_entries: CacheEntriesLoader,
 ) -> tuple:
     try:
@@ -286,7 +283,7 @@ def _cache_entries_token(
 
 def _resolve_cache_path_from_env(
     root: Path,
-    env: Dict[str, str],
+    env: dict[str, str],
     *,
     env_name: str,
     default_path: Path,

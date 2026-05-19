@@ -9,12 +9,11 @@ Boundary: No collection or IO.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterator
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -25,8 +24,8 @@ import di_effect_compat.runtime.attrs as attrs
 class DiagnosticsReport(MappingABC):
     """Structured diagnostics payload."""
 
-    code: Optional[str] = None
-    message: Optional[str] = None
+    code: str | None = None
+    message: str | None = None
     payload: Mapping[str, object] = attrs.field(factory=dict)
 
     @classmethod
@@ -34,8 +33,8 @@ class DiagnosticsReport(MappingABC):
         cls,
         payload: object,
         *,
-        code: Optional[str] = None,
-        message: Optional[str] = None,
+        code: str | None = None,
+        message: str | None = None,
     ) -> 'DiagnosticsReport':
         """Coerce an arbitrary payload into a DiagnosticsReport."""
         if isinstance(payload, DiagnosticsReport):

@@ -9,17 +9,14 @@ Boundary: Internal only; not a public API surface.
 # Imports
 # ============================================================================
 
+from collections.abc import Awaitable
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import Awaitable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from typing import Protocol
 from typing import Union
 
-from typing_extensions import Protocol
 from typing_extensions import runtime_checkable
 
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
 from di_effect_core.injector.config import DIConfig
@@ -28,6 +25,7 @@ from di_effect_core.injector.plan_cache.core import PlanCache
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.core import Registry
 from di_effect_core.scope.manager import ScopeManager
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Type Checking
@@ -52,11 +50,11 @@ class InjectorContext(Protocol):
     _plan_cache: PlanCache
     _plan_cache_policy: str
     _plan_cache_auto_prune: bool
-    _call_counts: Dict[object, int]
+    _call_counts: dict[object, int]
     _version: int
     _graph_version: int
     _map_backend_info: dict
-    _global_cache: Optional[GlobalCache]
+    _global_cache: GlobalCache | None
 
     @property
     def registry(self) -> Registry:
@@ -130,8 +128,8 @@ class _AsyncResolveOps(Protocol):
     async def resolve_all(
         self,
         dep: Union[Mapping[str, object], 'MapBackend'],
-        overrides: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        overrides: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         """Resolve a mapping of dependencies asynchronously."""
         ...
 
@@ -149,7 +147,7 @@ class _InjectorLike(Protocol):
         """Return the current dependency graph."""
         ...
 
-    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+    def plan_cache_prune(self, *, strict: bool | None = None) -> dict:
         """Prune the plan cache based on policy."""
         ...
 

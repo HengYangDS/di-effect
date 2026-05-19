@@ -9,11 +9,7 @@ Boundary: Owns the dependency-injected task-update runner and its private suppor
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -95,7 +91,7 @@ def _task_update_context(
     args: RuntimeNamespace,
     *,
     deps: DynamicValue,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Return task-update context after task existence checks pass."""
     context, exit_code = deps.task_command_context(args)
     if exit_code is not None or context is None:
@@ -136,7 +132,7 @@ def _collect_task_update_files(
     deps: DynamicValue,
 ) -> RuntimeNamespace:
     """Collect update-time file mutations from explicit files and git status."""
-    files: List[str] = []
+    files: list[str] = []
     files_changed = False
     if args.files_from_git:
         files = deps.merge_files(files, deps.git_status_files(cwd=root))
@@ -154,7 +150,7 @@ def _task_update_payload(
     flags: RuntimeNamespace,
     paths: RuntimeNamespace,
     deps: DynamicValue,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Normalize task-update inputs into one mutation payload."""
     kernel_metadata = deps.task_kernel_metadata(args)
     try:

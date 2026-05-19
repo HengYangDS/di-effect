@@ -5,15 +5,13 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 
 from _hook.repo.surfaces.command_plane import _build_public_tool_command
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -49,8 +47,8 @@ def _run_semantic_host_or_shadow_command(
     host_mode: bool,
     host_command: Sequence[str],
     docker_command: Sequence[str],
-    env: Dict[str, str],
-    shadow_root: Optional[str],
+    env: dict[str, str],
+    shadow_root: str | None,
     reuse_shadow_root: bool,
     runtime: _SemanticActionRuntime,
 ) -> int:
@@ -72,7 +70,7 @@ def _run_semantic_host_or_shadow_command(
 
 
 def _require_governance_manifest(
-    governance_manifest_rel_path: Optional[str],
+    governance_manifest_rel_path: str | None,
     *,
     action: str,
 ) -> str:
@@ -100,10 +98,10 @@ def _run_skill_activation_routing(
     repo_root: Path,
     *,
     host_mode: bool,
-    governance_manifest_rel_path: Optional[str] = None,
-    shadow_root: Optional[str],
+    governance_manifest_rel_path: str | None = None,
+    shadow_root: str | None,
     reuse_shadow_root: bool,
-    build_semantic_gate_env: Callable[..., Dict[str, str]],
+    build_semantic_gate_env: Callable[..., dict[str, str]],
     runtime: _SemanticActionRuntime,
 ) -> int:
     """Run tracked skill activation routing for the current changed scope."""

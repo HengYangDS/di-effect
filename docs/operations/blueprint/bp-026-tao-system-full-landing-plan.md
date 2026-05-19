@@ -344,7 +344,7 @@ The accepted target package ontology is:
 #### Shared track
 
 - `di-effect-core`: pure kernel semantics only
-- `di-effect-compat`: compatibility boundary only
+- `di-effect-foundation`: compatibility boundary only
 - `di-effect-stdlib`: generic utility substrate
 - `di-effect-contracts`: provider-neutral declarations, schemas, manifests, registries
 - `di-effect-core (runtime.invocation)`: shared invocation surfaces

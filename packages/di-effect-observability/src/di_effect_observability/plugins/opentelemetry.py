@@ -11,20 +11,17 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 
 import contextvars
 import time
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 from collections.abc import Sized
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional_available
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.manifest import PluginManifest
 from di_effect_observability.runtime.integrations.dependencies import (
     observability_optional_dependency,
@@ -38,13 +35,13 @@ from di_effect_observability.runtime.integrations.registry import DEPENDENCY_OPE
 
 _OTEL = observability_optional_dependency(DEPENDENCY_OPENTELEMETRY_API)
 _OTEL_SDK = observability_optional_dependency(DEPENDENCY_OPENTELEMETRY_SDK)
-_OtelState = Tuple[
-    Optional[DynamicValue],
-    Optional[DynamicValue],
-    Optional[DynamicValue],
-    Optional[DynamicValue],
+_OtelState = tuple[
+    DynamicValue | None,
+    DynamicValue | None,
+    DynamicValue | None,
+    DynamicValue | None,
 ]
-_OTEL_STATE = None  # type: Optional[_OtelState]
+_OTEL_STATE: _OtelState | None = None
 
 # ============================================================================
 # Public API
@@ -64,14 +61,14 @@ class OpenTelemetryPlugin:
         self.service_name = service_name
         self.slow_threshold_ms = slow_threshold_ms
         self.enabled = False
-        self._status_cls: Optional[DynamicValue] = None
-        self._status_code_cls: Optional[DynamicValue] = None
-        self.tracer: Optional[DynamicValue] = None
-        self.resolve_counter: Optional[DynamicValue] = None
-        self.resolve_duration: Optional[DynamicValue] = None
-        self.slow_resolve_counter: Optional[DynamicValue] = None
-        self.resolve_error_counter: Optional[DynamicValue] = None
-        self._handlers: Dict[str, Callable[[EventEnvelope], None]] = {
+        self._status_cls: DynamicValue | None = None
+        self._status_code_cls: DynamicValue | None = None
+        self.tracer: DynamicValue | None = None
+        self.resolve_counter: DynamicValue | None = None
+        self.resolve_duration: DynamicValue | None = None
+        self.slow_resolve_counter: DynamicValue | None = None
+        self.resolve_error_counter: DynamicValue | None = None
+        self._handlers: dict[str, Callable[[EventEnvelope], None]] = {
             'di.resolve.start': self._handle_resolve_start,
             'di.resolve.end': self._handle_resolve_end,
             'di.resolve.error': self._handle_resolve_error,
@@ -324,7 +321,7 @@ def _load_otel() -> _OtelState:
     return cached
 
 
-def _optional_dynamic(value: object) -> Optional[DynamicValue]:
+def _optional_dynamic(value: object) -> DynamicValue | None:
     """Return a dynamic value unless the source is None."""
     if value is None:
         return None
@@ -353,7 +350,7 @@ def _payload_mapping(payload: Mapping[str, object], key: str) -> Mapping[str, ob
     return {}
 
 
-def _payload_number(payload: Mapping[str, object], key: str) -> Optional[float]:
+def _payload_number(payload: Mapping[str, object], key: str) -> float | None:
     """Return one numeric payload value."""
     value = payload.get(key)
     if isinstance(value, (int, float)):
@@ -383,7 +380,7 @@ def _context_attributes(context: Mapping[str, object]) -> dict:
 # ============================================================================
 
 _scope_span_stack = cast(
-    'contextvars.ContextVar[Tuple[DynamicValue, ...]]',
+    'contextvars.ContextVar[tuple[DynamicValue, ...]]',
     contextvars.ContextVar(
         'di_effect_scope_span_stack',
         default=(),

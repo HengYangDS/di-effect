@@ -10,8 +10,6 @@ Boundary: semantic watch-loop orchestration only; pulse and autopilot flows live
 # ============================================================================
 
 import sys
-from typing import Dict
-from typing import Optional
 
 from di_effect_cli.control_plane.commands.operations._control_loop.gates import (
     emit_owner_wip_gate_report,
@@ -26,7 +24,7 @@ from di_effect_cli.control_plane.commands.operations._control_loop.gates import 
     start_contract_gap_fields,
 )
 from di_effect_cli.control_plane.core.validation import force_note_option
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
@@ -84,7 +82,7 @@ def run_watch_cycle(
     paths: DynamicValue,
     options: RuntimeNamespace,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Run one watch cycle and return one terminal status when requested."""
     if options.pulse_enabled and agent_id:
         deps.pulse_agent(agent_id, silent=True, quiet=options.quiet, paths=paths)
@@ -106,7 +104,7 @@ def run_watch_cycle(
 
 def run_watch_doctor(
     *,
-    snapshot: Optional[DynamicValue],
+    snapshot: DynamicValue | None,
     paths: DynamicValue,
     options: RuntimeNamespace,
     deps: DynamicValue,
@@ -128,11 +126,11 @@ def run_watch_focus(
     args: RuntimeNamespace,
     *,
     agent_id: str,
-    snapshot: Optional[DynamicValue],
+    snapshot: DynamicValue | None,
     paths: DynamicValue,
     options: RuntimeNamespace,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Run one focus step for watch mode and optionally lease the chosen task."""
     if not options.focus_enabled:
         return None
@@ -174,11 +172,11 @@ def run_watch_focus(
 def run_watch_focus_lease(
     args: RuntimeNamespace,
     *,
-    candidate: Dict[str, object],
+    candidate: dict[str, object],
     agent_id: str,
     options: RuntimeNamespace,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Acquire one lease for the chosen watch candidate when requested."""
     start_gap_fields = start_contract_gap_fields(candidate)
     if start_gap_fields:
@@ -221,7 +219,7 @@ def run_watch_focus_lease(
 
 def run_watch_board(
     *,
-    snapshot: Optional[DynamicValue],
+    snapshot: DynamicValue | None,
     paths: DynamicValue,
     options: RuntimeNamespace,
     deps: DynamicValue,
@@ -291,7 +289,7 @@ def _watch_runtime_snapshot(
     paths: DynamicValue,
     options: RuntimeNamespace,
     deps: DynamicValue,
-) -> Optional[DynamicValue]:
+) -> DynamicValue | None:
     """Return one cached snapshot when quiet-mode watch steps need shared state."""
     if options.quiet and (options.doctor_enabled or options.focus_enabled):
         return deps.resolve_control_plane_snapshot(paths=paths)
@@ -304,7 +302,7 @@ def _watch_focus_candidate(
     snapshot: DynamicValue,
     agent_id: str,
     deps: DynamicValue,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     """Return the watch-mode focus candidate."""
     score_config = deps.load_score_config(args.score_config)
     return deps.loop_focus_candidate(

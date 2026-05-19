@@ -10,15 +10,11 @@ Boundary: No configuration or registration logic.
 # ============================================================================
 
 import time
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import Union
 from typing import cast
 
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.events.payloads import dependency_event
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
@@ -40,6 +36,7 @@ from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy
 from di_effect_core.scope.manager import current_scope_name
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Type Checking
@@ -100,7 +97,7 @@ def resolve(injector: 'InjectorContext', dep_key: DepKey) -> object:
 def resolve_with_metrics(
     injector: 'InjectorContext',
     dep_key: DepKey,
-) -> Tuple[object, ResolutionMetrics]:
+) -> tuple[object, ResolutionMetrics]:
     """Resolve a dependency and return resolution metrics."""
     key = normalize_dep_key(dep_key)
     key = injector._registry.resolve_alias(key)
@@ -154,8 +151,8 @@ def resolve_with_metrics(
 def resolve_all(
     injector: 'InjectorContext',
     dep: Union[Mapping[str, object], 'MapBackend'],
-    overrides: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    overrides: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Resolve a mapping of dependencies with overrides."""
     overrides = dict(overrides or {})
     resolved = {}
@@ -216,7 +213,7 @@ def resolve_registered(
     key: DepKey,
     reg: Registration,
     *,
-    stack: Tuple[DepKey, ...],
+    stack: tuple[DepKey, ...],
 ) -> object:
     """Resolve a dependency from a registry entry."""
     from di_effect_core.exceptions.runtime.depth import ResolutionDepthExceededError

@@ -9,10 +9,8 @@ Boundary: frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -36,11 +34,11 @@ class RepoSurfaceCoverage:
 
     surface_path: str
     subject: str
-    contracts: Tuple[str, ...]
+    contracts: tuple[str, ...]
     transition: str
-    evidence: Tuple[str, ...]
+    evidence: tuple[str, ...]
     stop: str
-    contract_kinds: Tuple[str, ...] = field(factory=tuple)
+    contract_kinds: tuple[str, ...] = field(factory=tuple)
     transition_kind: str = ''
-    evidence_kinds: Tuple[str, ...] = field(factory=tuple)
+    evidence_kinds: tuple[str, ...] = field(factory=tuple)
     stop_kind: str = ''

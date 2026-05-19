@@ -27,7 +27,7 @@
 - [x] 1.1 Restore compatibility exports on `logging.core`, `mcp.runtime.clients`, and
   `scripts.run.governance.policy`.
 - [x] 1.2 Restore explicit optional-backend import failures in
-  `di_effect_compat.runtime.map_backend`.
+  `di_effect_foundation.runtime.map_backend`.
 
 ---
 

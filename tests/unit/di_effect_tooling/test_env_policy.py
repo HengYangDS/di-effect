@@ -230,7 +230,7 @@ def test_repo_host_env_contract_forbids_retired_var_venv_alias() -> None:
 
 def test_import_does_not_require_stdlib_extension_modules() -> None:
     root = repository_root()
-    compat_src = root / 'packages' / 'di-effect-compat' / 'src'
+    compat_src = root / 'packages' / 'di-effect-foundation' / 'src'
     tooling_src = root / 'packages' / 'di-effect-tooling' / 'src'
     code = '\n'.join(
         (

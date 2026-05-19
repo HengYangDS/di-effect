@@ -10,19 +10,14 @@ Boundary: CLI binding plus subprocess execution only.
 # ============================================================================
 
 import tempfile
+from collections.abc import Iterable
 from collections.abc import Iterable as IterableABC
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve
@@ -95,12 +90,12 @@ CHANGED_ONLY_OPTION = changed_only_option('Audit only packages touched in the cu
 @app.command('run')
 def command(
     ctx: typer.Context,
-    package: Optional[List[str]] = PACKAGE_OPTION,
+    package: list[str] | None = PACKAGE_OPTION,
     changed_only: bool = CHANGED_ONLY_OPTION,
-    base: Optional[str] = BASE_OPTION,
-    head: Optional[str] = HEAD_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    base: str | None = BASE_OPTION,
+    head: str | None = HEAD_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run deptry dependency audits."""
@@ -162,9 +157,9 @@ def run(args: DynamicValue) -> int:
 def compute_deptry_fingerprint(
     root: Path,
     *,
-    packages: List[PackageRecord],
+    packages: list[PackageRecord],
     executable: str,
-) -> Optional[str]:
+) -> str | None:
     """Return a stat fingerprint for one deptry package set."""
     tokens = [
         f'{CACHE_KEY}:v{CACHE_VERSION}',
@@ -192,11 +187,11 @@ def compute_deptry_fingerprint(
 def _run_deptry_scan(
     *,
     root: Path,
-    packages: List[PackageRecord],
+    packages: list[PackageRecord],
     executable: str,
 ) -> int:
-    findings: List[str] = []
-    runtime_errors: List[str] = []
+    findings: list[str] = []
+    runtime_errors: list[str] = []
     with tempfile.TemporaryDirectory(prefix='di-effect-deptry-') as temp_dir:
         report_root = Path(temp_dir)
         for package in packages:
@@ -237,7 +232,7 @@ def build_deptry_command(
     executable: str,
     package_name: str,
     report_path: Path,
-) -> List[str]:
+) -> list[str]:
     """Build the deptry command for one package."""
     command = [
         executable,
@@ -272,11 +267,11 @@ def build_deptry_command(
 def _resolve_package_records(
     root: Path,
     *,
-    requested_packages: List[str],
+    requested_packages: list[str],
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[PackageRecord]]:
+    base: str | None,
+    head: str | None,
+) -> list[PackageRecord] | None:
     if requested_packages:
         return _resolve_requested_package_records(root, requested_packages)
     if changed_only:
@@ -286,12 +281,12 @@ def _resolve_package_records(
 
 def _resolve_requested_package_records(
     root: Path,
-    requested_packages: List[str],
-) -> Optional[List[PackageRecord]]:
+    requested_packages: list[str],
+) -> list[PackageRecord] | None:
     governed_packages = _governed_package_records(root)
     if governed_packages is None:
         return None
-    normalized_tokens: List[str] = []
+    normalized_tokens: list[str] = []
     for raw in requested_packages:
         token = str(raw or '').strip()
         if not token:
@@ -307,9 +302,9 @@ def _resolve_requested_package_records(
 def _resolve_changed_package_records(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[PackageRecord]]:
+    base: str | None,
+    head: str | None,
+) -> list[PackageRecord] | None:
     governed_packages = _governed_package_records(root)
     if governed_packages is None:
         return None
@@ -333,9 +328,9 @@ def _resolve_changed_package_records(
 def _load_changed_paths(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[str]]:
+    base: str | None,
+    head: str | None,
+) -> list[str] | None:
     resolved_base = resolve_diff_base(root, base) if (base or head) else None
     return git_changed_files(
         root,
@@ -345,8 +340,8 @@ def _load_changed_paths(
     )
 
 
-def _normalize_changed_paths(paths: List[str]) -> List[str]:
-    normalized: List[str] = []
+def _normalize_changed_paths(paths: list[str]) -> list[str]:
+    normalized: list[str] = []
     for path in paths:
         token = _normalize_rel_path(path)
         if token:
@@ -354,10 +349,10 @@ def _normalize_changed_paths(paths: List[str]) -> List[str]:
     return normalized
 
 
-def _collect_changed_package_directory_names(paths: List[str]) -> List[str]:
+def _collect_changed_package_directory_names(paths: list[str]) -> list[str]:
     package_prefix = _deptry_package_root().rstrip('/') + '/'
     src_prefix = _deptry_src_dir_name().rstrip('/') + '/'
-    package_directory_names: List[str] = []
+    package_directory_names: list[str] = []
     for rel_path in paths:
         if not rel_path.startswith(package_prefix):
             continue
@@ -372,12 +367,12 @@ def _collect_changed_package_directory_names(paths: List[str]) -> List[str]:
 
 
 def _order_packages_by_directory_name(
-    packages: List[PackageRecord],
-    package_directory_names: List[str],
-) -> List[PackageRecord]:
+    packages: list[PackageRecord],
+    package_directory_names: list[str],
+) -> list[PackageRecord]:
     available = {package.directory_name: package for package in packages}
-    ordered: List[PackageRecord] = []
-    seen: Set[Path] = set()
+    ordered: list[PackageRecord] = []
+    seen: set[Path] = set()
     for package_directory_name in package_directory_names:
         package = available.get(package_directory_name)
         if package is None:
@@ -390,9 +385,9 @@ def _order_packages_by_directory_name(
     return ordered
 
 
-def _unique_paths(paths: Iterable[Path]) -> List[Path]:
-    ordered: List[Path] = []
-    seen: Set[Path] = set()
+def _unique_paths(paths: Iterable[Path]) -> list[Path]:
+    ordered: list[Path] = []
+    seen: set[Path] = set()
     for path in paths:
         resolved = safe_resolve(path)
         if resolved in seen:
@@ -402,7 +397,7 @@ def _unique_paths(paths: Iterable[Path]) -> List[Path]:
     return ordered
 
 
-def _governed_package_records(root: Path) -> Optional[List[PackageRecord]]:
+def _governed_package_records(root: Path) -> list[PackageRecord] | None:
     packages = collect_package_records_or_emit_check_error(CHECK_TITLE, root=root)
     if packages is None:
         return None
@@ -411,7 +406,7 @@ def _governed_package_records(root: Path) -> Optional[List[PackageRecord]]:
 
 def _normalize_requested_package_token(
     root: Path,
-    packages: List[PackageRecord],
+    packages: list[PackageRecord],
     token: str,
 ) -> str:
     candidate = Path(token)
@@ -428,8 +423,8 @@ def _normalize_requested_package_token(
 
 def _match_package_record_for_path(
     path: Path,
-    packages: List[PackageRecord],
-) -> Optional[PackageRecord]:
+    packages: list[PackageRecord],
+) -> PackageRecord | None:
     for package in packages:
         try:
             path.relative_to(safe_resolve(package.directory))
@@ -455,7 +450,7 @@ def _audit_package(
     root: Path,
     package: PackageRecord,
     report_root: Path,
-) -> Tuple[List[str], Optional[str]]:
+) -> tuple[list[str], str | None]:
     package_name = package.name
     report_path = report_root / f'{package.directory_name}.json'
     command = build_deptry_command(
@@ -482,7 +477,7 @@ def _audit_package(
 
 
 def _package_module_name_map_arg() -> str:
-    items: List[str] = []
+    items: list[str] = []
     module_map = (
         DEPTRY_PACKAGE_MODULE_NAME_MAP
         if isinstance(DEPTRY_PACKAGE_MODULE_NAME_MAP, MappingABC)
@@ -504,14 +499,14 @@ def _package_rule_ignores_arg(package_name: str) -> str:
     return ','.join(items)
 
 
-def _load_findings(report_path: Path, *, root: Path, package_dir: Path) -> List[str]:
+def _load_findings(report_path: Path, *, root: Path, package_dir: Path) -> list[str]:
     if not report_path.is_file():
         return []
     try:
         payload = load_json_document(report_path)
     except (OSError, UnicodeDecodeError, ValueError):
         return []
-    findings: List[str] = []
+    findings: list[str] = []
     for item in _mapping_sequence(payload):
         finding = _format_finding(item, root=root, package_dir=package_dir)
         if finding:
@@ -519,7 +514,7 @@ def _load_findings(report_path: Path, *, root: Path, package_dir: Path) -> List[
     return findings
 
 
-def _format_finding(item: Dict[str, object], *, root: Path, package_dir: Path) -> str:
+def _format_finding(item: dict[str, object], *, root: Path, package_dir: Path) -> str:
     error = item.get('error')
     location = item.get('location')
     error_mapping = _string_key_mapping(error)
@@ -581,7 +576,7 @@ def _deptry_pyproject_filename() -> str:
     return str(DEPTRY_PYPROJECT_FILENAME).strip()
 
 
-def _string_tuple(value: object) -> Tuple[str, ...]:
+def _string_tuple(value: object) -> tuple[str, ...]:
     if isinstance(value, str):
         return (value,)
     if not isinstance(value, IterableABC) or isinstance(value, MappingABC):
@@ -589,17 +584,17 @@ def _string_tuple(value: object) -> Tuple[str, ...]:
     return tuple(str(item) for item in value)
 
 
-def _string_set(value: object) -> Set[str]:
+def _string_set(value: object) -> set[str]:
     return set(_string_tuple(value))
 
 
-def _mapping_sequence(value: object) -> List[Dict[str, object]]:
+def _mapping_sequence(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
     return [_string_key_mapping(item) for item in value if isinstance(item, MappingABC)]
 
 
-def _string_key_mapping(value: object) -> Dict[str, object]:
+def _string_key_mapping(value: object) -> dict[str, object]:
     if not isinstance(value, MappingABC):
         return {}
     return {str(key): item for key, item in value.items()}

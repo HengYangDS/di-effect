@@ -5,10 +5,8 @@
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -20,8 +18,8 @@ class CommitTaskBinding:
     """Resolved task and lease binding for one commit workflow."""
 
     task_id: str
-    task_data: Dict[str, Any]
-    lease: Optional[Dict[str, Any]]
+    task_data: dict[str, Any]
+    lease: dict[str, Any] | None
     expected_branch: str
 
 
@@ -30,14 +28,14 @@ class CommitContext:
     """Resolved immutable commit workflow context."""
 
     args: Any
-    config: Dict[str, Any]
+    config: dict[str, Any]
     paths: Any
     snapshot: Any
     agent_id: str
     task_id: str
-    task_data: Dict[str, Any]
-    lease: Optional[Dict[str, Any]]
+    task_data: dict[str, Any]
+    lease: dict[str, Any] | None
     expected_branch: str
     subject: str
     body: str
-    json_context: Dict[str, Any]
+    json_context: dict[str, Any]

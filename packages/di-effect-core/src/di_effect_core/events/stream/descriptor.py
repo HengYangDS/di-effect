@@ -9,12 +9,10 @@ Boundary: Data contract only; no IO, transport implementation, or subscription r
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
+from collections.abc import Mapping
+from collections.abc import MutableMapping
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.projection.execution import project_mapping
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.projection.model import projection_fields
@@ -68,7 +66,7 @@ class EventStreamCursor:
         object.__setattr__(self, 'count', non_negative_int_token(self.count))
 
     @classmethod
-    def from_mapping(cls, value: Optional[Mapping[str, object]]) -> 'EventStreamCursor':
+    def from_mapping(cls, value: Mapping[str, object] | None) -> 'EventStreamCursor':
         """Build one normalized cursor from a mapping-like event marker."""
         marker = mapping_payload(value)
         return cls(
@@ -81,7 +79,7 @@ class EventStreamCursor:
         """Return whether this cursor carries no stream position."""
         return not self.event_id and not self.ts and not self.count
 
-    def to_dict(self) -> Dict[str, object]:
+    def to_dict(self) -> dict[str, object]:
         """Return the JSON-safe cursor mapping expected by host clients."""
         if self.is_empty():
             return {}
@@ -106,7 +104,7 @@ class EventStreamDescriptor:
     ack_command: str = ''
     poll_tool: str = ''
     poll_command: str = ''
-    cursor: Optional[EventStreamCursor] = None
+    cursor: EventStreamCursor | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize descriptor fields after construction."""
@@ -144,9 +142,9 @@ class EventStreamDescriptor:
     def to_dict(
         self,
         *,
-        latest_event: Optional[Mapping[str, object]] = None,
-        cursor: Optional[EventStreamCursor] = None,
-    ) -> Dict[str, object]:
+        latest_event: Mapping[str, object] | None = None,
+        cursor: EventStreamCursor | None = None,
+    ) -> dict[str, object]:
         """Return the JSON-safe stream descriptor mapping."""
         payload = project_mapping(
             mapping_payload(attrs.asdict(self, recurse=False)),

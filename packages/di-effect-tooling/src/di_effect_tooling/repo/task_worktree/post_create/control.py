@@ -11,11 +11,10 @@ launcher behavior live in sibling modules.
 # ============================================================================
 
 import sys
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.task_worktree.post_create.control_plane import (
     initialize_control_plane_runtime,
 )
@@ -37,7 +36,7 @@ class TaskWorktreePostCreateResult:
     project_mcp_synced: bool
     ide_template_applied: bool
     pycharm_launched: bool
-    launcher: Optional[str]
+    launcher: str | None
 
 
 def run_post_create_actions(
@@ -47,9 +46,9 @@ def run_post_create_actions(
     mcp_sync_local_clients: bool = False,
     mcp_ensure_venv: bool = False,
     open_pycharm: bool = False,
-    pycharm_launcher: Optional[str] = None,
+    pycharm_launcher: str | None = None,
     python_executable: str = sys.executable,
-    env: Optional[Mapping[str, str]] = None,
+    env: Mapping[str, str] | None = None,
 ) -> TaskWorktreePostCreateResult:
     """Run tracked post-create actions for one task worktree."""
     initialize_control_plane_runtime(

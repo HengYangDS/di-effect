@@ -9,15 +9,11 @@ Boundary: Mutates only note, heartbeat, and lease-touch surfaces passed in throu
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.text import text_token
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -163,7 +159,7 @@ def _finalize_observation_mutation(
 
 def _resolve_note_inputs(
     args: DynamicValue, *, deps: DynamicValue
-) -> Tuple[str, List[str], List[str], str]:
+) -> tuple[str, list[str], list[str], str]:
     """Normalize note command input surfaces and validate primary task IDs."""
     task_id = text_token(getattr(args, 'task_id', ''))
     if task_id:
@@ -183,14 +179,14 @@ def _resolve_note_inputs(
     return task_id, related_task_ids, refs, kind
 
 
-def _note_task_ids(task_id: str, related_task_ids: List[str]) -> List[str]:
+def _note_task_ids(task_id: str, related_task_ids: list[str]) -> list[str]:
     """Return coordination task ids touched by note mutation."""
     task_ids = [task_id] if task_id else []
     task_ids.extend(related_task_ids)
     return task_ids
 
 
-def _primary_task_id(task_id: str, related_task_ids: List[str]) -> str:
+def _primary_task_id(task_id: str, related_task_ids: list[str]) -> str:
     """Return the primary task identifier used in reports and observation gating."""
     return task_id or (related_task_ids[0] if related_task_ids else '')
 
@@ -201,8 +197,8 @@ def _resolve_note_observation_error(
     paths: DynamicValue,
     agent_id: str,
     primary_task_id: str,
-    note_task_ids: List[str],
-    refs: List[str],
+    note_task_ids: list[str],
+    refs: list[str],
 ) -> str:
     """Return one observation-gate error string, if note recording is blocked."""
     snapshot = deps.resolve_control_plane_snapshot(paths=paths)
@@ -227,11 +223,11 @@ def _build_note_event(
     message: str,
     kind: str,
     task_id: str,
-    related_task_ids: List[str],
-    refs: List[str],
-) -> Dict[str, object]:
+    related_task_ids: list[str],
+    refs: list[str],
+) -> dict[str, object]:
     """Return the event payload appended for note recording."""
-    event: Dict[str, object] = {
+    event: dict[str, object] = {
         'type': 'note',
         'agent': agent_id,
         'message': message,
@@ -254,10 +250,10 @@ def _emit_note_report(
     agent_id: str,
     kind: str,
     task_id: str,
-    related_task_ids: List[str],
-    refs: List[str],
+    related_task_ids: list[str],
+    refs: list[str],
     primary_task_id: str,
-    note_task_ids: List[str],
+    note_task_ids: list[str],
 ) -> None:
     """Emit the human-facing note report after successful mutation."""
     snapshot = deps.resolve_control_plane_snapshot(paths=paths)

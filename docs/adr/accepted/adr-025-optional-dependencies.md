@@ -108,7 +108,7 @@ deterministic behavior, version validation, thread safety, and observability?
 ### Assumptions
 
 - [`di_effect_core.exceptions.DependencyError`][ref-2] exists and is the canonical error type.
-- [`di_effect_compat.packaging.distribution`][ref-3] provides `version()` for package lookup
+- [`di_effect_foundation.packaging.distribution`][ref-3] provides `version()` for package lookup
   (backports shim remains available).
 - [`di_effect_core.hooks.core.HookManager`][ref-4] is the plugin manager; optional hook emission
   uses it ([ADR-027](adr-027-hook-contracts.md)).
@@ -137,7 +137,7 @@ This ADR defines which budgets apply.
   bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Error Type**: Use [`di_effect_core.exceptions.DependencyError`][ref-5] only.
-- **Backports**: Version lookup must use [`di_effect_compat.packaging.distribution`][ref-6]
+- **Backports**: Version lookup must use [`di_effect_foundation.packaging.distribution`][ref-6]
   (backports shim remains available) ([ADR-008](adr-008-backports-integration.md),
   [ADR-032](adr-032-python-portability-boundary.md)).
 - **Extension index**: Optional extensions are listed in
@@ -145,9 +145,9 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-7] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-7] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-8]).
-- **Python-portability boundary**: Backport packages are accessed via `di_effect_compat`; stdlib
+- **Python-portability boundary**: Backport packages are accessed via `di_effect_foundation`; stdlib
   path is used when identical ([ADR-032](adr-032-python-portability-boundary.md)).
 - **Isolation**: The module does not import optional packages at import time.
 - **Observability safety**: Hook failures must not raise
@@ -190,13 +190,13 @@ emits `di.optional.resolve`.
 
 ### Integration Mapping
 
-| Dependency                                                                                                                           | Usage                   |
-| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `lazy_object_proxy.Proxy`                                                                                                            | Transparent lazy proxy  |
-| `packaging.specifiers`                                                                                                               | PEP 440 validation      |
-| [`di_effect_compat.packaging.distribution`](../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py)       | Metadata version lookup |
-| [`di_effect_core.exceptions.DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py) | DependencyError type    |
-| [`di_effect_core.optional.hooks`](../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py)                             | Hook dispatch adapter   |
+| Dependency                                                                                                                                 | Usage                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `lazy_object_proxy.Proxy`                                                                                                                  | Transparent lazy proxy  |
+| `packaging.specifiers`                                                                                                                     | PEP 440 validation      |
+| [`di_effect_foundation.packaging.distribution`](../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py) | Metadata version lookup |
+| [`di_effect_core.exceptions.DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py)       | DependencyError type    |
+| [`di_effect_core.optional.hooks`](../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py)                                   | Hook dispatch adapter   |
 
 ### Adapter Contract - SSOT
 
@@ -306,8 +306,8 @@ flowchart LR
 
 ## Compatibility Strategy
 
-- Use [`di_effect_compat.packaging.distribution`][ref-14] for version lookup across Python versions
-  (backports shim remains available).
+- Use [`di_effect_foundation.packaging.distribution`][ref-14] for version lookup across Python
+  versions (backports shim remains available).
 - Use PEP 440 validation via `packaging.SpecifierSet`.
 - Keep error semantics aligned with `DependencyError`.
 - Maintain API parity with prior optional loader to ease migration.
@@ -384,12 +384,12 @@ Notes:
 [ref-11]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
 [ref-12]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-13]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
-[ref-14]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
+[ref-14]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
-[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
-[ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-6]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
+[ref-7]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-8]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-9]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py

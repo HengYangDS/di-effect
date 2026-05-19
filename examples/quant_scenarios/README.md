@@ -298,7 +298,7 @@ from datetime import datetime
 from typing import List
 from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 
 @frozen

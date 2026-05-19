@@ -8,7 +8,8 @@
 
 import re
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Pattern, Sequence, Tuple
+from re import Pattern
+from collections.abc import Iterable, Sequence
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
@@ -52,11 +53,11 @@ def run(
         default=True,
         flags='--changed-only/--full-scope',
     ),
-    base: Optional[str] = base_ref_option(
+    base: str | None = base_ref_option(
         'Base git ref when --changed-only is enabled.',
         default=None,
     ),
-    head: Optional[str] = head_ref_option(
+    head: str | None = head_ref_option(
         'Head git ref when --changed-only is enabled.',
         default='HEAD',
     ),
@@ -65,8 +66,8 @@ def run(
         '--include-tests/--exclude-tests',
         help='Include tests/ targets in scope.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run residue-boundary marker policy check."""
@@ -102,10 +103,10 @@ def compute_residue_boundary_fingerprint(
     root: Path,
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     include_tests: bool,
-) -> Optional[str]:
+) -> str | None:
     """Return a fingerprint for residue-boundary scan inputs."""
     tokens = [
         f'{CACHE_KEY}:v{CACHE_VERSION}',
@@ -171,9 +172,9 @@ def _run_residue_boundary_scan(cli_args: object, *, root: Path) -> int:
 def _resolve_changed_paths(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
-) -> Optional[List[str]]:
+    base: str | None,
+    head: str | None,
+) -> list[str] | None:
     resolved_base = resolve_diff_base(root, base) if base else None
     changed = git_changed_files(root, resolved_base, head) if resolved_base else None
     if changed is not None:
@@ -184,10 +185,10 @@ def _resolve_changed_paths(
 def _collect_changed_only_lines(
     *,
     root: Path,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     include_tests: bool,
-) -> Optional[Dict[str, List[Tuple[int, str]]]]:
+) -> dict[str, list[tuple[int, str]]] | None:
     # Use explicit base/head only when caller provides --base.
     # Otherwise, inspect local staged + unstaged changes.
     resolved_base = resolve_diff_base(root, base) if base else None
@@ -199,7 +200,7 @@ def _collect_changed_only_lines(
         return {}
 
     pathspecs = _diff_scan_pathspecs(include_tests=include_tests)
-    line_map: Dict[str, List[Tuple[int, str]]] = {}
+    line_map: dict[str, list[tuple[int, str]]] = {}
     diff_requests = (
         ((resolved_base, head, False),)
         if resolved_base
@@ -215,7 +216,7 @@ def _collect_changed_only_lines(
         )
         _merge_line_map(line_map, _parse_unified_diff_added_lines(patch))
 
-    filtered: Dict[str, List[Tuple[int, str]]] = {}
+    filtered: dict[str, list[tuple[int, str]]] = {}
     for path in targets:
         if path in line_map:
             filtered[path] = _resolve_worktree_line_rows(root / Path(path), line_map[path])
@@ -233,8 +234,8 @@ def _collect_changed_only_lines(
 
 def _resolve_worktree_line_rows(
     path: Path,
-    rows: Sequence[Tuple[int, str]],
-) -> List[Tuple[int, str]]:
+    rows: Sequence[tuple[int, str]],
+) -> list[tuple[int, str]]:
     ordered_rows = sorted(rows, key=lambda item: item[0])
     if not path.exists() or not path.is_file():
         return list(ordered_rows)
@@ -242,7 +243,7 @@ def _resolve_worktree_line_rows(
         current_lines = read_lines(path, encoding='utf-8')
     except OSError:
         return list(ordered_rows)
-    resolved: List[Tuple[int, str]] = []
+    resolved: list[tuple[int, str]] = []
     seen = set()
     for line_no, text in ordered_rows:
         if line_no in seen:
@@ -257,8 +258,8 @@ def _resolve_worktree_line_rows(
 
 def _collect_full_scope_lines(
     *, root: Path, include_tests: bool
-) -> Dict[str, List[Tuple[int, str]]]:
-    line_map: Dict[str, List[Tuple[int, str]]] = {}
+) -> dict[str, list[tuple[int, str]]]:
+    line_map: dict[str, list[tuple[int, str]]] = {}
     for path in _iter_full_scope_scan_paths(root, include_tests=include_tests):
         rel = _to_rel(root, path)
         if not rel:
@@ -271,8 +272,8 @@ def _collect_full_scope_lines(
     return line_map
 
 
-def _iter_full_scope_scan_paths(root: Path, *, include_tests: bool) -> List[Path]:
-    paths: List[Path] = []
+def _iter_full_scope_scan_paths(root: Path, *, include_tests: bool) -> list[Path]:
+    paths: list[Path] = []
     for path in iter_repo_paths_by_suffix(root, suffixes=tuple(_SCAN_SUFFIXES)):
         rel = _to_rel(root, path)
         if not rel:
@@ -292,8 +293,8 @@ def _iter_full_scope_scan_paths(root: Path, *, include_tests: bool) -> List[Path
     return paths
 
 
-def _collect_issues(line_map: Dict[str, List[Tuple[int, str]]]) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(line_map: dict[str, list[tuple[int, str]]]) -> list[str]:
+    issues: list[str] = []
     for path in sorted(line_map):
         if path in _ALLOWLISTED_PATHS:
             continue
@@ -314,12 +315,12 @@ def _collect_issues(line_map: Dict[str, List[Tuple[int, str]]]) -> List[str]:
 
 def _path_residue_issue(path: str) -> str:
     normalized = normalize_slash_path(path)
-    if normalized.startswith(tuple(_PY36_COMPAT_PATH_PREFIXES)):
+    if normalized.startswith(tuple(_FOUNDATION_COMPAT_PATH_PREFIXES)):
         return ''
-    if 'py36' in normalized:
+    if 'python312' in normalized:
         return ''
     if _COMPAT_PATH_RE.search(normalized):
-        return f'{normalized}:1 contains non-py36 compat path marker'
+        return f'{normalized}:1 contains retired compat path marker'
     return ''
 
 
@@ -334,8 +335,8 @@ def _scoped_line_residue_issue(path: str, line_no: int, text: str) -> str:
 def _git_diff_patch(
     *,
     root: Path,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     cached: bool,
     pathspecs: Sequence[str] = (),
 ) -> str:
@@ -352,10 +353,10 @@ def _git_diff_patch(
 def _diff_state_tokens(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     include_tests: bool,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     resolved_base = resolve_diff_base(root, base) if base else None
     pathspecs = _diff_scan_pathspecs(include_tests=include_tests)
     if resolved_base:
@@ -378,8 +379,8 @@ def _diff_state_tokens(
 def _git_diff_raw(
     root: Path,
     *,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     cached: bool,
     pathspecs: Sequence[str],
 ) -> str:
@@ -397,8 +398,8 @@ def _git_diff_output(
     root: Path,
     *,
     options: Sequence[str],
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     cached: bool,
     pathspecs: Sequence[str],
 ) -> str:
@@ -418,8 +419,8 @@ def _git_diff_output(
     return str(result.stdout or '')
 
 
-def _path_tokens(root: Path, paths: Iterable[Path]) -> Tuple[str, ...]:
-    tokens: List[str] = []
+def _path_tokens(root: Path, paths: Iterable[Path]) -> tuple[str, ...]:
+    tokens: list[str] = []
     for path in sorted({item.resolve() for item in paths}, key=lambda item: item.as_posix()):
         rel = _to_rel(root, path) or path.as_posix()
         token = path_stat_token(path, label=rel)
@@ -427,7 +428,7 @@ def _path_tokens(root: Path, paths: Iterable[Path]) -> Tuple[str, ...]:
     return tuple(tokens)
 
 
-def _diff_scan_pathspecs(*, include_tests: bool) -> Tuple[str, ...]:
+def _diff_scan_pathspecs(*, include_tests: bool) -> tuple[str, ...]:
     return tuple(
         f'{prefix.rstrip("/")}/**'
         for prefix in _INCLUDE_PREFIXES
@@ -435,8 +436,8 @@ def _diff_scan_pathspecs(*, include_tests: bool) -> Tuple[str, ...]:
     )
 
 
-def _parse_unified_diff_added_lines(patch: str) -> Dict[str, List[Tuple[int, str]]]:
-    line_map: Dict[str, List[Tuple[int, str]]] = {}
+def _parse_unified_diff_added_lines(patch: str) -> dict[str, list[tuple[int, str]]]:
+    line_map: dict[str, list[tuple[int, str]]] = {}
     current = ''
     new_line = 0
     for raw in patch.splitlines():
@@ -465,15 +466,15 @@ def _parse_unified_diff_added_lines(patch: str) -> Dict[str, List[Tuple[int, str
 
 
 def _merge_line_map(
-    target: Dict[str, List[Tuple[int, str]]],
-    source: Dict[str, List[Tuple[int, str]]],
+    target: dict[str, list[tuple[int, str]]],
+    source: dict[str, list[tuple[int, str]]],
 ) -> None:
     for path, rows in source.items():
         target.setdefault(path, []).extend(rows)
 
 
-def _filter_scan_paths(paths: Sequence[str], *, include_tests: bool) -> List[str]:
-    out: List[str] = []
+def _filter_scan_paths(paths: Sequence[str], *, include_tests: bool) -> list[str]:
+    out: list[str] = []
     seen = set()
     for raw in paths:
         path = normalize_slash_path(str(raw or '').strip())
@@ -537,20 +538,20 @@ _OWNER_ALIAS_SCOPE_PREFIXES: Sequence[str] = (
     'tests/unit/di_effect_tooling/repo/opportunity/',
     'tests/unit/di_effect_tooling/repo/skill_discovery/',
 )
-_PY36_COMPAT_PATH_PREFIXES: Sequence[str] = (
-    'packages/di-effect-compat/',
-    'tests/unit/di_effect_compat/',
+_FOUNDATION_COMPAT_PATH_PREFIXES: Sequence[str] = (
+    'packages/di-effect-foundation/',
+    'tests/unit/di_effect_foundation/',
 )
 _COMPAT_PATH_RE = re.compile(r'(^|[/_.-])compat(?:ibility)?([/_.-]|$)')
 _OWNER_ALIAS_RE = re.compile(r'--owner\b|\bowner\b')
-_MARKERS: Tuple[Tuple[str, Pattern[str]], ...] = (
+_MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
     ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),
     ('forwarding-only marker', re.compile(r'\bre-?export(?:ed|s|ing|[-\s]only)?\b', re.I)),
     ('obsolete-alias marker', re.compile(r'\bdeprecated\s+alias(?:es)?\b', re.I)),
     ('retired-alias marker', re.compile(r'\bretired\s+alias(?:es)?\b', re.I)),
-    ('non-py36 compat module marker', re.compile(r'\bdi_effect_tooling\.repo\.compat\b')),
-    ('non-py36 compat path marker', re.compile(r'\b(?:repo|cli)/compat\b')),
+    ('retired compat module marker', re.compile(r'\bdi_effect_tooling\.repo\.compat\b')),
+    ('retired compat path marker', re.compile(r'\b(?:repo|cli)/compat\b')),
     (
         'split compat path segment marker',
         re.compile(r"(?:Path\([^)]*['\"]compat['\"]|/\s*['\"]compat['\"])"),

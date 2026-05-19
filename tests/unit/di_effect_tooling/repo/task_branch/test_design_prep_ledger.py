@@ -47,7 +47,7 @@ def test_design_prep_ledger_classifies_dirty_paths(
     entries = {entry['path']: entry for entry in payload['entries']}
     assert entries['packages/same.py']['classification'] == 'absorbed_in_dev'
     assert entries['docs/target.md']['classification'] == 'post_lts_deferred'
-    assert entries['packages/candidate.py']['classification'] == 'py36_compatible_candidate'
+    assert entries['packages/candidate.py']['classification'] == 'python_epoch_candidate'
     assert entries['docs/old.md']['classification'] == 'obsolete_or_rejected'
     assert entries['packages/candidate.py']['requires_openspec'] is True
     assert payload['summary']['classification_counts']['absorbed_in_dev'] == 1

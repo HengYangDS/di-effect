@@ -9,10 +9,7 @@ Boundary: data-model definitions only; no filesystem access, process execution, 
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.section_governance.model.rules import Profile
 from di_effect_tooling.repo.section_governance.model.rules import RuleSet
 
@@ -25,12 +22,12 @@ from di_effect_tooling.repo.section_governance.model.rules import RuleSet
 class Policy:
     """Section-governance policy payload."""
 
-    include_globs: Tuple[str, ...]
-    exclude_globs: Tuple[str, ...]
-    markdown_suffixes: Tuple[str, ...]
+    include_globs: tuple[str, ...]
+    exclude_globs: tuple[str, ...]
+    markdown_suffixes: tuple[str, ...]
     rules: RuleSet
-    profiles: Tuple[Profile, ...]
+    profiles: tuple[Profile, ...]
     fallback_profile: Profile
     default_exceptions_path: str = '.config/tooling/repo/section_governance_exceptions.toml'
-    trend_baseline_path: Optional[str] = None
+    trend_baseline_path: str | None = None
     root_critical_profile: str = 'root-critical'

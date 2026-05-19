@@ -9,15 +9,13 @@ Boundary: Compiled plan records only; no compilation or execution behavior.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
 from di_effect_data.pipeline.spec.normalization import Edge
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API
@@ -30,11 +28,11 @@ class PipelinePlan:
 
     spec: PipelineSpec
     computations: 'MapBackend'
-    order: Tuple[str, ...]
-    edges: Tuple[Edge, ...]
-    ir: Optional[Mapping[str, object]] = None
+    order: tuple[str, ...]
+    edges: tuple[Edge, ...]
+    ir: Mapping[str, object] | None = None
 
-    def ordered_steps(self) -> Tuple[StepSpec, ...]:
+    def ordered_steps(self) -> tuple[StepSpec, ...]:
         """Return ordered step specs."""
         step_map = self.spec.step_map()
         return tuple(step_map[name] for name in self.order)

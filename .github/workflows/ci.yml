@@ -539,7 +539,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.6", "3.7", "3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.12", "3.13"]
     steps:
     - *checkout
     - uses: actions/setup-python@v5
@@ -547,29 +547,10 @@ jobs:
         python-version: ${{ matrix.python-version }}
         cache: "pip"
     - name: Upgrade pip
-      run: |
-        if [ "${{ matrix.python-version }}" = "3.6" ] || [ "${{ matrix.python-version }}" = "3.7" ]; then
-          python -m pip install --root-user-action=ignore --upgrade "pip<24"
-        else
-          python -m pip install --root-user-action=ignore --upgrade pip
-        fi
+      run: python -m pip install --root-user-action=ignore --upgrade pip
     - name: Install deps (resolved)
       run: |
-        compat_constraints=""
-        case "$(uname -m)" in
-          aarch64|arm64)
-            case "${{ matrix.python-version }}" in
-              3.7|3.8)
-                compat_constraints=".config/requirements/requirements-gitlab-python-compat-aarch64.txt"
-                ;;
-            esac
-            ;;
-        esac
-        if [ -n "${compat_constraints}" ]; then
-          python -m pip install --root-user-action=ignore -c "${compat_constraints}" -r .config/requirements/requirements-dev.txt
-        else
-          python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.txt
-        fi
+        python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.txt
         di-effect repo check runtime dev-toolchain
     - name: Python portability tests
       run: di-effect test run --fast --no-coverage --no-cov-fail

@@ -10,15 +10,12 @@ Boundary: Not a sync injector; sync resolution APIs are intentionally unavailabl
 # ============================================================================
 
 import asyncio
-from typing import Callable
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import Union
 
 import di_effect_core.injector.services.asyncio.resolver as async_resolver
 import di_effect_core.keys.core as keys
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.computation.core import Computation
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager
@@ -31,6 +28,7 @@ from di_effect_core.registry.core import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
 from di_effect_core.scope.manager import ScopeManager
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API
@@ -41,7 +39,7 @@ class AsyncInjector:
     """Async injector with asyncio.gather resolution."""
 
     # Initialization
-    def __init__(self, config: Optional[DIConfig] = None) -> None:
+    def __init__(self, config: DIConfig | None = None) -> None:
         """Initialize an async injector wrapper."""
         self._sync = Injector(config=config)
         self._sync._scope = ScopeManager(
@@ -84,8 +82,8 @@ class AsyncInjector:
 
     def register(
         self,
-        dep_key: Optional[keys.DepKey] = None,
-        factory: Optional[Callable[[], object]] = None,
+        dep_key: keys.DepKey | None = None,
+        factory: Callable[[], object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -98,7 +96,7 @@ class AsyncInjector:
         dep_key: keys.DepKey,
         factory: Callable[[], object],
         *,
-        cache_key: Optional[Callable[[], object]] = None,
+        cache_key: Callable[[], object] | None = None,
         override: bool = False,
     ) -> keys.DepKey:
         """Register a transient dependency with global cache reuse."""
@@ -127,15 +125,15 @@ class AsyncInjector:
     async def resolve_all(
         self,
         dep: Union[Mapping[str, object], 'MapBackend'],
-        overrides: Optional[Mapping[str, object]] = None,
-    ) -> Dict[str, object]:
+        overrides: Mapping[str, object] | None = None,
+    ) -> dict[str, object]:
         """Resolve a dependency mapping asynchronously."""
         return await self._async_resolver.resolve_all(dep, overrides)
 
     # Execution
     async def run(
         self,
-        computation: Union[Computation, Callable[..., object]],
+        computation: Computation | Callable[..., object],
         **overrides: object,
     ) -> Result:
         """Run a computation asynchronously with dependency resolution."""
@@ -162,7 +160,7 @@ class AsyncInjector:
         self._sync.shutdown()
 
     # Plan Cache
-    def plan_cache_prune(self, *, strict: Optional[bool] = None) -> dict:
+    def plan_cache_prune(self, *, strict: bool | None = None) -> dict:
         """Prune the plan cache based on policy."""
         return self._sync.plan_cache_prune(strict=strict)
 

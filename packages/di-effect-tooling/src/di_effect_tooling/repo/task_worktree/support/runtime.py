@@ -9,12 +9,11 @@ Boundary: dependency wiring only; branch planning and git/path helpers stay in s
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 
@@ -36,6 +35,6 @@ class LinkedWorktreeBootstrapRuntime:
 
     repair_primary_worktree: Callable[..., PrimaryWorktreeStatus]
     evaluate_primary_worktree: Callable[..., PrimaryWorktreeStatus]
-    list_worktrees: Callable[[Path], Tuple['WorktreeInfo', ...]]
+    list_worktrees: Callable[[Path], tuple['WorktreeInfo', ...]]
     prune_worktrees: Callable[[Path], None]
     command_runner: Callable[..., object] = run_command

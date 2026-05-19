@@ -14,10 +14,8 @@ runtime helpers.
 # ============================================================================
 
 import sys
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -93,12 +91,12 @@ def run(
     ctx: typer.Context,
     *,
     output: str = OUTPUT_OPTION,
-    path: Optional[List[str]] = PATH_OPTION,
-    base: Optional[str] = BASE_OPTION,
-    head: Optional[str] = HEAD_OPTION,
+    path: list[str] | None = PATH_OPTION,
+    base: str | None = BASE_OPTION,
+    head: str | None = HEAD_OPTION,
     working_tree_scope: bool = WORKING_TREE_SCOPE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Materialize the canonical governance-facts manifest."""

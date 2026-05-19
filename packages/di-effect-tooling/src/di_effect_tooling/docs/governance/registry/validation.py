@@ -9,7 +9,7 @@ Boundary: registry validation plus report emission only; CLI parsing stays in th
 # Imports
 # ============================================================================
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.repo.docs.governance.registry.validation import RegistryValidationUsageError

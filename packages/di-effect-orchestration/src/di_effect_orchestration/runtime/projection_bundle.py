@@ -9,12 +9,11 @@ Boundary: orchestration export only; provider-specific runtime ownership stays i
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_orchestration.contracts.adapters import OrchestrationAdapter
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
 
@@ -56,7 +55,7 @@ def build_projection_bundle(
     source: CompiledOrchestrationSource,
     *,
     adapters: Mapping[str, OrchestrationAdapter],
-    export_formats: Optional[Mapping[str, Optional[str]]] = None,
+    export_formats: Mapping[str, str | None] | None = None,
 ) -> OrchestrationProjectionBundle:
     """Project one precompiled orchestration source through many adapters."""
     if not isinstance(source, CompiledOrchestrationSource):

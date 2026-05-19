@@ -19,19 +19,15 @@ import threading
 import weakref
 from abc import ABC
 from abc import abstractmethod
-from typing import Awaitable
-from typing import Callable
-from typing import Optional
+from collections.abc import Awaitable
+from collections.abc import Callable
+from typing import Protocol
 from typing import cast
 
 from cachetools import LFUCache
 from cachetools import LRUCache
 from cachetools import TTLCache
-from typing_extensions import Protocol
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import mutable
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.concurrency.asyncio import get_loop_resource
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
@@ -40,6 +36,9 @@ from di_effect_core.runtime.fingerprints.content import digest_text
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_core.runtime.wrapping import wraps_async_only
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import mutable
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -82,20 +81,20 @@ class AsyncCacheBase(ABC):
         return is_cache_hit_not_none(value)
 
     @abstractmethod
-    async def get(self, key: str) -> Optional[object]:
+    async def get(self, key: str) -> object | None:
         """Fetch a cached value by key."""
 
     @abstractmethod
-    async def set(self, key: str, value: object, ttl: Optional[int] = None) -> None:
+    async def set(self, key: str, value: object, ttl: int | None = None) -> None:
         """Store a cached value by key."""
 
     def cached(
         self,
-        ttl: Optional[int] = None,
-        key_func: Optional[Callable] = None,
+        ttl: int | None = None,
+        key_func: Callable | None = None,
         cache_errors: bool = False,
         *,
-        is_cached: Optional[Callable[[object], bool]] = None,
+        is_cached: Callable[[object], bool] | None = None,
     ) -> Callable:
         """Cache decorator using this cache backend."""
 
@@ -123,8 +122,8 @@ def build_async_cached_wrapper(
     setter: Callable[[str, object], Awaitable[None]],
     cache_errors: bool,
     *,
-    feature: Optional[str],
-    is_cached: Optional[Callable[[object], bool]] = None,
+    feature: str | None,
+    is_cached: Callable[[object], bool] | None = None,
 ) -> Callable[..., Awaitable[object]]:
     """Create an async cache wrapper using the shared async cache flow."""
 
@@ -158,12 +157,12 @@ def build_async_cached_wrapper(
 def build_async_cache_decorator(
     func: Callable[..., object],
     *,
-    key_func: Optional[Callable],
+    key_func: Callable | None,
     getter: Callable[[str], Awaitable[object]],
     setter: Callable[[str, object], Awaitable[None]],
     cache_errors: bool,
     feature: str,
-    is_cached: Optional[Callable[[object], bool]] = None,
+    is_cached: Callable[[object], bool] | None = None,
 ) -> Callable[..., object]:
     """Build an async cache decorator for a function."""
     key_generator = _resolve_key_func(key_func)
@@ -190,8 +189,8 @@ def build_sync_cached_wrapper(
     setter: Callable[[str, object], None],
     cache_errors: bool,
     *,
-    feature: Optional[str],
-    is_cached: Optional[Callable[[object], bool]] = None,
+    feature: str | None,
+    is_cached: Callable[[object], bool] | None = None,
 ) -> Callable[..., object]:
     """Create a sync cache wrapper using the shared sync cache flow."""
 
@@ -221,8 +220,8 @@ def build_sync_cached_wrapper(
 def cached(
     maxsize: int = 128,
     strategy: str = 'lru',
-    ttl: Optional[float] = None,
-    key_func: Optional[Callable] = None,
+    ttl: float | None = None,
+    key_func: Callable | None = None,
     cache_errors: bool = False,
 ) -> Callable:
     """Cache decorator for sync or async callables.
@@ -427,7 +426,7 @@ def _should_cache_result(result: object, cache_errors: bool) -> bool:
 
 
 def _resolve_cached_checker(
-    is_cached: Optional[Callable[[object], bool]],
+    is_cached: Callable[[object], bool] | None,
 ) -> Callable[[object], bool]:
     """Resolve the predicate used to detect cache hits."""
     if is_cached is not None:
@@ -435,7 +434,7 @@ def _resolve_cached_checker(
     return lambda value: value is not _MISSING
 
 
-def _resolve_key_func(key_func: Optional[Callable]) -> Callable:
+def _resolve_key_func(key_func: Callable | None) -> Callable:
     """Pick key function or default to ``make_cache_key``."""
     return key_func or make_cache_key
 
@@ -446,7 +445,7 @@ def _sync_cached_call(
     setter: Callable[[str, object], None],
     compute: Callable[[], object],
     cache_errors: bool,
-    is_cached: Optional[Callable[[object], bool]] = None,
+    is_cached: Callable[[object], bool] | None = None,
 ) -> object:
     """Run a synchronous cache flow: get -> compute -> set."""
     cached_value = getter(cache_key)
@@ -466,7 +465,7 @@ async def _async_cached_call(
     setter: Callable[[str, object], Awaitable[None]],
     compute: Callable[[], Awaitable[object]],
     cache_errors: bool,
-    is_cached: Optional[Callable[[object], bool]] = None,
+    is_cached: Callable[[object], bool] | None = None,
 ) -> object:
     """Run an asynchronous cache flow: get -> compute -> set."""
     cached_value = await getter(cache_key)
@@ -480,7 +479,7 @@ async def _async_cached_call(
     return result
 
 
-def _build_cache(strategy: str, maxsize: int, ttl: Optional[float]) -> _CacheStore:
+def _build_cache(strategy: str, maxsize: int, ttl: float | None) -> _CacheStore:
     """Create a cache instance for the selected strategy."""
     if strategy == 'lru':
         return LRUCache(maxsize=maxsize)

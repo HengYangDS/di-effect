@@ -116,7 +116,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-3] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-3] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
@@ -360,7 +360,7 @@ def emit_event(pm, event) -> None:
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py

@@ -9,17 +9,15 @@ Boundary: No IO or effect execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import Mapping
-from typing import Union
+from typing import final
 
-from typing_extensions import final
-
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import T
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Type Checking
@@ -37,8 +35,8 @@ if TYPE_CHECKING:
             self,
             value: T,
             *,
-            tracing_context: Union[Mapping[str, object], 'MapBackend'] = ...,
-            audit_metadata: Union[Mapping[str, object], 'MapBackend'] = ...,
+            tracing_context: Mapping[str, object] | 'MapBackend' = ...,
+            audit_metadata: Mapping[str, object] | 'MapBackend' = ...,
         ) -> None:
             """Initialize a successful Result."""
             ...
@@ -53,8 +51,8 @@ if TYPE_CHECKING:
             self,
             error: E,
             *,
-            tracing_context: Union[Mapping[str, object], 'MapBackend'] = ...,
-            audit_metadata: Union[Mapping[str, object], 'MapBackend'] = ...,
+            tracing_context: Mapping[str, object] | 'MapBackend' = ...,
+            audit_metadata: Mapping[str, object] | 'MapBackend' = ...,
         ) -> None:
             """Initialize a failed Result."""
             ...

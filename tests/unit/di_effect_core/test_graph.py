@@ -8,10 +8,8 @@ from typing import NoReturn
 
 import pytest
 
-import di_effect_compat.runtime.attrs as attrs
 import di_effect_core.graph.core as graph_module
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.stdlib.graphlib import CycleError
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.collections.pset import pset
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.graph.core import DependencyGraph
@@ -23,6 +21,8 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.stdlib.graphlib import CycleError
 from tests._json import parse_json_mapping_text
 from tests._namespace import TestNamespace
 

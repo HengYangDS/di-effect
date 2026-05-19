@@ -9,17 +9,15 @@ Boundary: subject-map normalization only; no project scanning, ownership inferen
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -30,15 +28,15 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 class SubjectMap:
     """External project subject and owner mapping."""
 
-    subject_ids: Tuple[str, ...] = field(
+    subject_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    owner_refs: Tuple[str, ...] = field(
+    owner_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    owner_surfaces: Tuple[str, ...] = field(
+    owner_surfaces: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -50,7 +48,7 @@ def build_subject_map(
     subject_ids: object = None,
     owner_refs: object = None,
     owner_surfaces: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> SubjectMap:
     """Build one external subject map."""
     return SubjectMap(

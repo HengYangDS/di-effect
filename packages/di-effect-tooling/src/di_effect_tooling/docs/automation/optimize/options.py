@@ -5,11 +5,9 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -20,9 +18,9 @@ from di_effect_compat.typing.dynamic import DynamicValue
 class AutoOptimizationOptions:
     """Resolved options for one docs auto-optimization cycle."""
 
-    paths: Tuple[Path, ...]
-    base: Optional[str]
-    head: Optional[str]
+    paths: tuple[Path, ...]
+    base: str | None
+    head: str | None
     apply: bool
     checks: bool
     lint_checks: bool
@@ -32,7 +30,7 @@ class AutoOptimizationOptions:
     workflow_skip_likec4: bool
     compare_cache: bool
     max_warnings: int
-    max_workflow_seconds: Optional[float]
+    max_workflow_seconds: float | None
     fallback_full_scope: bool
     fail_on_unfixed: bool
     report_path: str

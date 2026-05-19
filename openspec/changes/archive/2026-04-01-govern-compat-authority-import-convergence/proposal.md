@@ -23,7 +23,7 @@ In scope:
 - Make `check_compat_imports` fail policy drift when canonical compat authorities are missing the
   corresponding raw-import bans in `compat_imports`.
 - Make `check_compat_imports` fail policy drift when `stdlib_same_name` authorities are missing the
-  matching disallowed `di_effect_compat.<module>` shim entries.
+  matching disallowed `di_effect_foundation.<module>` shim entries.
 - Refresh `compat_imports.toml`, targeted tests, and proof-baseline deltas for the stronger
   convergence contract.
 

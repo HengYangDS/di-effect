@@ -12,11 +12,8 @@ Boundary: CLI binding plus matrix execution and report writing only.
 # ============================================================================
 
 import shlex
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -41,10 +38,10 @@ from di_effect_tooling.workflow.opportunity.reporting import build_report_payloa
 # Types and Constants
 # ============================================================================
 
-SUPPORTED_VERSIONS: Sequence[str] = ('3.6', '3.7', '3.8', '3.9', '3.10', '3.11', '3.12', '3.13')
+SUPPORTED_VERSIONS: Sequence[str] = ('3.12', '3.13')
 _VERSION_PARTS = 2
 _PYTHON_MAJOR = 3
-_MIN_SUPPORTED_MINOR = 6
+_MIN_SUPPORTED_MINOR = 12
 DEFAULTS = RuntimeNamespace(
     versions=','.join(SUPPORTED_VERSIONS),
     report_path='var/reports/tests/tox_docker_matrix_report.json',
@@ -75,7 +72,7 @@ def command(  # noqa: PLR0913
     versions: str = typer.Option(
         DEFAULTS.versions,
         '--versions',
-        help='Comma-separated Python versions (for example: 3.8,3.9,3.10).',
+        help='Comma-separated Python versions (for example: 3.12,3.13).',
     ),
     report_path: str = typer.Option(
         DEFAULTS.report_path,
@@ -103,14 +100,14 @@ def command(  # noqa: PLR0913
         min=60,
         help='Timeout per matrix cell in seconds.',
     ),
-    tox_extra_args: Optional[List[str]] = TOX_EXTRA_ARGS_OPTION,
+    tox_extra_args: list[str] | None = TOX_EXTRA_ARGS_OPTION,
     require_full_supported_set: bool = typer.Option(
         DEFAULTS.require_full_supported_set,
         '--require-full-supported-set/--allow-partial-set',
         help='Fail when versions do not exactly cover supported policy set.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run tox matrix in Docker containers."""
@@ -156,7 +153,7 @@ def run(args: RuntimeNamespace) -> int:
         return 1
 
     tox_extra_args = resolve_tox_extra_args(getattr(args, 'tox_extra_args', None))
-    records: List[Dict[str, object]] = []
+    records: list[dict[str, object]] = []
     for version in versions:
         tox_env = version_to_tox_env(version)
         pull_command = None
@@ -241,9 +238,9 @@ def run(args: RuntimeNamespace) -> int:
     return 0 if not failures else 1
 
 
-def parse_versions(raw: str) -> List[str]:
+def parse_versions(raw: str) -> list[str]:
     """Parse a comma-separated version list while preserving stable order."""
-    values: List[str] = []
+    values: list[str] = []
     seen = set()
     for token in raw.replace(' ', ',').split(','):
         value = token.strip()
@@ -258,7 +255,7 @@ def parse_versions(raw: str) -> List[str]:
     return values
 
 
-def resolve_tox_extra_args(raw: Optional[Sequence[str]]) -> List[str]:
+def resolve_tox_extra_args(raw: Sequence[str] | None) -> list[str]:
     """Return tox extra args with the default coverage fail-under bypass."""
     values = list(raw or [])
     if '--' in values:
@@ -287,15 +284,11 @@ def build_docker_command(
     version: str,
     tox_env: str,
     tox_extra_args: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     """Build the docker run command for one tox matrix cell."""
     image = f'python:{version}'
     tox_args = ' '.join(shlex.quote(arg) for arg in tox_extra_args)
-    pip_upgrade = (
-        'python -m pip install --upgrade "pip<24"'
-        if version in {'3.6', '3.7'}
-        else 'python -m pip install --upgrade pip'
-    )
+    pip_upgrade = 'python -m pip install --upgrade pip'
     body = '\n'.join(
         [
             'set -euo pipefail',
@@ -323,7 +316,7 @@ def build_docker_command(
     ]
 
 
-def build_docker_pull_command(*, version: str) -> List[str]:
+def build_docker_pull_command(*, version: str) -> list[str]:
     """Build the docker pull command for one tox matrix cell image."""
     return ['docker', 'pull', f'python:{version}']
 

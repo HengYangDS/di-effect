@@ -9,9 +9,7 @@ Boundary: data model only; parsing and semantic accessors live in sibling module
 # Imports
 # ============================================================================
 
-from typing import Dict
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -28,7 +26,7 @@ HOOKS_ENV = 'DI_EFFECT_HOOKS'
 class HookSettings:
     """Resolved hook operator settings."""
 
-    values: Dict[str, str]
+    values: dict[str, str]
     runtime: str
     pre_commit_proof: str
     pre_push_mode: str

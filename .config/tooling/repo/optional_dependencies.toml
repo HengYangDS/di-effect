@@ -14,6 +14,6 @@ source_hints = ["optional(", "require_optional("]
 # Ignore-list for dependency checks that are intentionally optional/unreferenced.
 [[ignore_unused]]
 # Package containing optional dependency declarations.
-package = "di-effect-compat"
+package = "di-effect-foundation"
 # Dependency names allowed to stay unused without raising issues.
 deps = ["immutables"]

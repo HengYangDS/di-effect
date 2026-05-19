@@ -4,12 +4,9 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 from .models.context import CommitContext
 from .models.context import CommitTaskBinding
@@ -33,7 +30,7 @@ def apply_default_commit_args(args: DynamicValue) -> None:
             setattr(args, attr, default)
 
 
-def apply_commit_cli_overrides(*, args: DynamicValue, config: Dict[str, object]) -> None:
+def apply_commit_cli_overrides(*, args: DynamicValue, config: dict[str, object]) -> None:
     """Apply CLI flags that override or normalize commit runtime config."""
     if args.json_lines or args.error_only:
         args.json = True
@@ -51,15 +48,15 @@ def apply_commit_cli_overrides(*, args: DynamicValue, config: Dict[str, object])
         config['push'] = args.push
 
 
-def build_json_context(*, agent_id: str, args: DynamicValue) -> Dict[str, object]:
+def build_json_context(*, agent_id: str, args: DynamicValue) -> dict[str, object]:
     """Build the base JSON payload context shared by commit outputs."""
-    json_context: Dict[str, object] = {'agent_id': agent_id}
+    json_context: dict[str, object] = {'agent_id': agent_id}
     if args.json_tag:
         json_context['tag'] = args.json_tag
     return json_context
 
 
-def require_enabled_error(*, args: DynamicValue, config: Dict[str, object]) -> str:
+def require_enabled_error(*, args: DynamicValue, config: dict[str, object]) -> str:
     """Return the disabled-auto-commit error when strict enablement is required."""
     if args.require_enabled and (not config.get('enabled') or not config.get('auto_commit')):
         return 'Git auto-commit is disabled in config.'
@@ -70,12 +67,12 @@ def load_commit_context(
     *,
     deps: Mapping[str, DynamicValue],
     args: DynamicValue,
-    config: Dict[str, object],
+    config: dict[str, object],
     paths: DynamicValue,
     snapshot: DynamicValue,
     agent_id: str,
-    json_context: Dict[str, object],
-) -> Tuple[Optional[CommitContext], str, bool]:
+    json_context: dict[str, object],
+) -> tuple[CommitContext | None, str, bool]:
     """Resolve the task binding and commit message into a full commit context."""
     binding, binding_error, benign = _resolve_commit_task_binding(
         deps=deps,
@@ -125,10 +122,10 @@ def _resolve_commit_task_binding(
     *,
     deps: Mapping[str, DynamicValue],
     args: DynamicValue,
-    config: Dict[str, object],
+    config: dict[str, object],
     snapshot: DynamicValue,
     agent_id: str,
-) -> Tuple[Optional[CommitTaskBinding], str, bool]:
+) -> tuple[CommitTaskBinding | None, str, bool]:
     task_id, task_id_error, benign = _resolve_commit_task_id(
         deps=deps,
         requested_task_id=args.task_id,
@@ -176,8 +173,8 @@ def _resolve_commit_task_id(
     deps: Mapping[str, DynamicValue],
     requested_task_id: str,
     agent_id: str,
-    leases: Dict[str, Dict[str, object]],
-) -> Tuple[str, str, bool]:
+    leases: dict[str, dict[str, object]],
+) -> tuple[str, str, bool]:
     if requested_task_id:
         return requested_task_id, '', False
     agent_leases = deps['leases_for_agent'](agent_id, leases)
@@ -191,9 +188,9 @@ def _resolve_commit_task_id(
 
 def _commit_lease_error(
     *,
-    config: Dict[str, object],
+    config: dict[str, object],
     task_id: str,
-    lease: Optional[Dict[str, object]],
+    lease: dict[str, object] | None,
     agent_id: str,
 ) -> str:
     if not config.get('require_lease'):
@@ -210,9 +207,9 @@ def _commit_lease_error(
 def _commit_enabled_status_error(
     *,
     args: DynamicValue,
-    config: Dict[str, object],
-    task_data: Dict[str, object],
-) -> Tuple[str, bool]:
+    config: dict[str, object],
+    task_data: dict[str, object],
+) -> tuple[str, bool]:
     if not args.require_enabled:
         return '', False
     status = _task_status(task_data)
@@ -226,11 +223,11 @@ def _resolve_commit_message(
     *,
     deps: Mapping[str, DynamicValue],
     args: DynamicValue,
-    config: Dict[str, object],
+    config: dict[str, object],
     binding: CommitTaskBinding,
     agent_id: str,
-    json_context: Dict[str, object],
-) -> Tuple[Optional[ResolvedCommitMessage], str]:
+    json_context: dict[str, object],
+) -> tuple[ResolvedCommitMessage | None, str]:
     scope = str(binding.task_data.get('scope') or '')
     status = _task_status(binding.task_data)
     priority = binding.task_data.get('priority') or 0
@@ -263,25 +260,25 @@ def _resolve_commit_message(
     return ResolvedCommitMessage(subject=subject, body=body, json_context=resolved_json_context), ''
 
 
-def _task_title(task_id: str, task_data: Dict[str, object]) -> str:
+def _task_title(task_id: str, task_data: dict[str, object]) -> str:
     title = str(task_data.get('title') or '')
     if title == 'UNDEFINED':
         return task_id
     return title
 
 
-def _task_commit_type(task_data: Dict[str, object], config: Dict[str, object]) -> str:
+def _task_commit_type(task_data: dict[str, object], config: dict[str, object]) -> str:
     commit_type = str(task_data.get('commit_type') or '').strip()
     if not commit_type:
         commit_type = str(config.get('commit_type_default') or '').strip()
     return commit_type.lower() if commit_type else ''
 
 
-def _task_status(task_data: Dict[str, object]) -> str:
+def _task_status(task_data: dict[str, object]) -> str:
     return str(task_data.get('status') or 'next')
 
 
-def _configured_status_tokens(value: object) -> Tuple[str, ...]:
+def _configured_status_tokens(value: object) -> tuple[str, ...]:
     """Return configured status tokens from scalar or sequence config values."""
     if not value:
         return ()

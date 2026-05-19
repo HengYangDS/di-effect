@@ -10,21 +10,14 @@ Boundary: Repo scanning, AST analysis, and fingerprinting; no direct CLI interac
 # ============================================================================
 
 import ast
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
-from typing import Union
+from typing import TypeGuard
 from typing import cast
 
-from typing_extensions import TypeGuard
-
 import di_effect_tooling.repo.module.dependency_policy as module_dependency_contracts
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_stdlib.io.text import read_text
@@ -51,10 +44,10 @@ from di_effect_tooling.repo.python_ast.inspection import iter_import_targets
 
 def iter_governed_python_files(
     root: Path,
-    requested_paths: Optional[Sequence[Path]] = None,
+    requested_paths: Sequence[Path] | None = None,
     *,
-    scope_rows: Optional[Sequence[object]] = None,
-) -> List[Path]:
+    scope_rows: Sequence[object] | None = None,
+) -> list[Path]:
     """Return governed Python files, optionally scoped to requested targets."""
     default_policy_state = (
         module_dependency_contracts.load_module_dependency_contracts(root)
@@ -102,11 +95,11 @@ def compute_fingerprint(
     root: Path,
     governed_files: Sequence[Path],
     input_paths: Sequence[Path] = (),
-    script_path: Optional[Path] = None,
-) -> Optional[str]:
+    script_path: Path | None = None,
+) -> str | None:
     """Compute a stable fingerprint for a module-dependency scan run."""
-    inputs: List[Path] = []
-    seen: Set[Path] = set()
+    inputs: list[Path] = []
+    seen: set[Path] = set()
 
     def _add(path: Path) -> None:
         resolved = safe_resolve(path)
@@ -129,11 +122,11 @@ def compute_fingerprint(
 
 def collect_module_scope_violations(
     root: Path,
-    requested_paths: Optional[Sequence[Path]] = None,
+    requested_paths: Sequence[Path] | None = None,
     *,
-    scope_rows: Optional[Sequence[object]] = None,
-    allowed_target_ids_by_scope_id: Optional[Mapping[str, Set[str]]] = None,
-) -> List[str]:
+    scope_rows: Sequence[object] | None = None,
+    allowed_target_ids_by_scope_id: Mapping[str, set[str]] | None = None,
+) -> list[str]:
     """Collect same-assembly module dependency contract violations."""
     default_policy_state = (
         module_dependency_contracts.load_module_dependency_contracts(root)
@@ -165,9 +158,9 @@ def collect_module_scope_violations_for_files(
     root: Path,
     governed_files: Sequence[Path],
     *,
-    scope_rows: Optional[Sequence[object]] = None,
-    allowed_target_ids_by_scope_id: Optional[Mapping[str, Set[str]]] = None,
-) -> List[str]:
+    scope_rows: Sequence[object] | None = None,
+    allowed_target_ids_by_scope_id: Mapping[str, set[str]] | None = None,
+) -> list[str]:
     """Collect same-assembly module dependency violations for resolved files."""
     default_policy_state = (
         module_dependency_contracts.load_module_dependency_contracts(root)
@@ -187,7 +180,7 @@ def collect_module_scope_violations_for_files(
         resolved_scope_rows=resolved_scope_rows,
         resolved_allowed_target_ids=resolved_allowed_target_ids,
     )
-    violations: Set[str] = set()
+    violations: set[str] = set()
     for path in governed_files:
         if not path.is_file():
             continue
@@ -207,34 +200,31 @@ def collect_module_scope_violations_for_files(
 
 def _scope_for_relpath(
     rel_path: str,
-    scope_rows: Optional[Sequence[object]] = None,
-) -> Optional[ModuleDependencyContract]:
+    scope_rows: Sequence[object] | None = None,
+) -> ModuleDependencyContract | None:
     return cast(
-        Optional[ModuleDependencyContract],
+        ModuleDependencyContract | None,
         best_module_scope_for_relpath(rel_path, _resolved_scope_rows(scope_rows)),
     )
 
 
 def _resolved_scope_rows(
-    scope_rows: Optional[Sequence[object]] = None,
+    scope_rows: Sequence[object] | None = None,
     *,
-    default_policy_state: Optional[ModuleDependencyPolicyState] = None,
+    default_policy_state: ModuleDependencyPolicyState | None = None,
 ) -> Sequence[ModuleDependencyContract]:
     if scope_rows is not None:
         return cast(Sequence[ModuleDependencyContract], scope_rows)
     if default_policy_state is not None:
         return default_policy_state.scope_rows
-    return cast(
-        Sequence[ModuleDependencyContract],
-        module_dependency_contracts.MODULE_DEPENDENCY_SCOPE_ROWS,
-    )
+    return module_dependency_contracts.load_module_dependency_contracts().scope_rows
 
 
 def _resolved_allowed_target_ids(
-    allowed_target_ids_by_scope_id: Optional[Mapping[str, Set[str]]] = None,
+    allowed_target_ids_by_scope_id: Mapping[str, set[str]] | None = None,
     *,
-    default_policy_state: Optional[ModuleDependencyPolicyState] = None,
-) -> Mapping[str, Set[str]]:
+    default_policy_state: ModuleDependencyPolicyState | None = None,
+) -> Mapping[str, set[str]]:
     if allowed_target_ids_by_scope_id is not None:
         return allowed_target_ids_by_scope_id
     if default_policy_state is not None:
@@ -242,10 +232,7 @@ def _resolved_allowed_target_ids(
             scope_id: set(target_ids)
             for scope_id, target_ids in default_policy_state.allowed_target_ids_by_scope_id.items()
         }
-    default_allowed_target_ids = cast(
-        Mapping[str, Sequence[str]],
-        module_dependency_contracts.MODULE_DEPENDENCY_ALLOWED_TARGET_IDS_BY_SCOPE_ID,
-    )
+    default_allowed_target_ids = module_dependency_contracts.load_module_dependency_contracts().allowed_target_ids_by_scope_id
     return {
         scope_id: set(target_ids) for scope_id, target_ids in default_allowed_target_ids.items()
     }
@@ -255,14 +242,14 @@ def _resolved_allowed_target_ids(
 class _SourceModuleContext:
     rel: str
     source_scope: ModuleDependencyContract
-    allowed_target_ids: Set[str]
+    allowed_target_ids: set[str]
 
 
 @frozen
 class _TargetModuleContext:
     target_module: str
-    target_assembly: Optional[str]
-    target_scope: Optional[ModuleDependencyContract]
+    target_assembly: str | None
+    target_scope: ModuleDependencyContract | None
 
 
 class _ModuleDependencyScanContext:
@@ -271,23 +258,23 @@ class _ModuleDependencyScanContext:
         *,
         root: Path,
         resolved_scope_rows: Sequence[object],
-        resolved_allowed_target_ids: Mapping[str, Set[str]],
+        resolved_allowed_target_ids: Mapping[str, set[str]],
     ) -> None:
         """Initialize cached lookup state for one module dependency scan."""
         self._root = root
         self._scope_rows = cast(Sequence[ModuleDependencyContract], resolved_scope_rows)
         self._allowed_target_ids = resolved_allowed_target_ids
-        self._scope_by_relpath: Dict[str, Optional[ModuleDependencyContract]] = {}
-        self._source_by_path: Dict[str, Optional[Union[Set[str], _SourceModuleContext]]] = {}
-        self._target_by_module: Dict[str, Optional[_TargetModuleContext]] = {}
+        self._scope_by_relpath: dict[str, ModuleDependencyContract | None] = {}
+        self._source_by_path: dict[str, set[str] | _SourceModuleContext | None] = {}
+        self._target_by_module: dict[str, _TargetModuleContext | None] = {}
 
-    def scope_for_relpath(self, rel_path: str) -> Optional[ModuleDependencyContract]:
+    def scope_for_relpath(self, rel_path: str) -> ModuleDependencyContract | None:
         """Return the best dependency scope for a repo-relative path."""
         cached = self._scope_by_relpath.get(rel_path)
         if cached is not None or rel_path in self._scope_by_relpath:
             return cached
         resolved = cast(
-            Optional[ModuleDependencyContract],
+            ModuleDependencyContract | None,
             best_module_scope_for_relpath(rel_path, self._scope_rows),
         )
         self._scope_by_relpath[rel_path] = resolved
@@ -296,7 +283,7 @@ class _ModuleDependencyScanContext:
     def source_context(
         self,
         path: Path,
-    ) -> Optional[Union[Set[str], _SourceModuleContext]]:
+    ) -> set[str] | _SourceModuleContext | None:
         """Return source-module context or immediate source-level violations."""
         cache_key = path.as_posix()
         if cache_key in self._source_by_path:
@@ -305,7 +292,7 @@ class _ModuleDependencyScanContext:
         self._source_by_path[cache_key] = resolved
         return resolved
 
-    def target_context(self, target_module_name: str) -> Optional[_TargetModuleContext]:
+    def target_context(self, target_module_name: str) -> _TargetModuleContext | None:
         """Return target-module context for one import target."""
         if target_module_name in self._target_by_module:
             return self._target_by_module[target_module_name]
@@ -316,7 +303,7 @@ class _ModuleDependencyScanContext:
     def _build_source_context(
         self,
         path: Path,
-    ) -> Optional[Union[Set[str], _SourceModuleContext]]:
+    ) -> set[str] | _SourceModuleContext | None:
         rel = relative_posix_path_or_empty(self._root, path)
         if not rel:
             return None
@@ -348,7 +335,7 @@ class _ModuleDependencyScanContext:
             allowed_target_ids=allowed_target_ids,
         )
 
-    def _build_target_context(self, target_module_name: str) -> Optional[_TargetModuleContext]:
+    def _build_target_context(self, target_module_name: str) -> _TargetModuleContext | None:
         target_file = resolve_module_file(self._root, target_module_name)
         if target_file is None:
             return None
@@ -364,8 +351,8 @@ class _ModuleDependencyScanContext:
 
 
 def _is_source_issue_set(
-    source_context: Optional[Union[Set[str], _SourceModuleContext]],
-) -> TypeGuard[Set[str]]:
+    source_context: set[str] | _SourceModuleContext | None,
+) -> TypeGuard[set[str]]:
     return isinstance(source_context, set)
 
 
@@ -373,7 +360,7 @@ def _file_module_scope_violations(
     path: Path,
     *,
     scan_context: _ModuleDependencyScanContext,
-) -> Set[str]:
+) -> set[str]:
     if not path.is_file():
         return set()
     source_context = scan_context.source_context(path)
@@ -389,7 +376,7 @@ def _file_module_scope_violations(
         tree = ast.parse(text)
     except SyntaxError:
         return set()
-    violations: Set[str] = set()
+    violations: set[str] = set()
     for target in iter_import_targets(tree):
         violation = _target_module_scope_violation(
             resolved_source_context.rel,
@@ -409,8 +396,8 @@ def _source_scope_context(
     path: Path,
     *,
     resolved_scope_rows: Sequence[object],
-    resolved_allowed_target_ids: Mapping[str, Set[str]],
-) -> Optional[Union[Set[str], Tuple[str, ModuleDependencyContract, Set[str]]]]:
+    resolved_allowed_target_ids: Mapping[str, set[str]],
+) -> set[str] | tuple[str, ModuleDependencyContract, set[str]] | None:
     rel = relative_posix_path_or_empty(root, path)
     if not rel:
         return None
@@ -445,9 +432,9 @@ def _target_module_scope_violation(
     lineno: int,
     *,
     source_scope: ModuleDependencyContract,
-    allowed_target_ids: Set[str],
+    allowed_target_ids: set[str],
     scan_context: _ModuleDependencyScanContext,
-) -> Optional[str]:
+) -> str | None:
     target_context = scan_context.target_context(target_module_name)
     if target_context is None:
         return None

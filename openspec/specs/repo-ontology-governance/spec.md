@@ -176,7 +176,7 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 
 ### Requirement: Semantic Identifier Review Rejects Generic Compatibility Surfaces
 
-The repository MUST not model non-`py36+` compatibility shims as semantic naming exceptions.
+The repository MUST not model non-`Python 3.12+` compatibility shims as semantic naming exceptions.
 Semantic identifier review policy supports only `retain` and `rename_planned`; generic
 compatibility-surface rows, sunset registries, migration notices, and deprecated-import allowlists
 are forbidden.

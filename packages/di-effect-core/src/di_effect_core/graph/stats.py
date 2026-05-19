@@ -9,11 +9,7 @@ Boundary: Data contract only; no graph construction logic.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Tuple
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -26,10 +22,10 @@ class GraphStatistics:
 
     node_count: int
     edge_count: int
-    scope_distribution: Dict[str, int]
+    scope_distribution: dict[str, int]
     is_dag: bool
     avg_dependencies: float
-    max_dependencies: Optional[Tuple[str, str, int]]
+    max_dependencies: tuple[str, str, int] | None
 
     def to_dict(self) -> dict:
         """Serialize statistics into a JSON-friendly mapping."""

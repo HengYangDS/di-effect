@@ -9,10 +9,6 @@ Boundary: Lease coordination only; command surfaces provide all side-effect depe
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_cli.control_plane.state.analysis.awareness.model import (
     coordination_action_is_actionable_for_agent,
 )
@@ -30,13 +26,13 @@ from di_effect_cli.control_plane.state.analysis.task.convergence import (
 from di_effect_cli.control_plane.state.runtime.coordination_claims import (
     coordination_action_claim_status,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 from di_effect_core.normalize.tokens.sequences.text import collect_value_tokens
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_core.normalize.tokens.text import text_token_in
 from di_effect_core.normalize.tokens.text import text_token_is
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -50,7 +46,7 @@ _COORDINATION_PAIR_LABEL_MIN_AGENT_COUNT = 2
 
 
 def blocking_coordination_action_preview(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str = '',
 ) -> str:
@@ -174,9 +170,9 @@ def lease_force_override_reasons(
     task_id: str,
     agent_id: str,
     snapshot: DynamicValue,
-    awareness: Optional[Dict[str, object]],
+    awareness: dict[str, object] | None,
     deps: DynamicValue,
-) -> List[str]:
+) -> list[str]:
     """Return structured reasons for a forced lease-acquire override."""
     projected_awareness = (
         awareness
@@ -188,7 +184,7 @@ def lease_force_override_reasons(
             project_awareness_fn=deps.project_agent_awareness,
         )
     )
-    reasons: List[str] = []
+    reasons: list[str] = []
     tail_close_entries = [
         entry
         for entry in agent_tail_close_priority_entries(
@@ -231,7 +227,7 @@ def claim_coordination_actions_for_task(
     task_id: str,
     paths: DynamicValue,
     deps: DynamicValue,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Claim actionable coordination debt related to one acquired task."""
     task_token = text_token(task_id)
     if not task_token:
@@ -242,7 +238,7 @@ def claim_coordination_actions_for_task(
         surface='selection',
         project_awareness_fn=deps.project_agent_awareness,
     )
-    claimable_actions: List[Dict[str, object]] = []
+    claimable_actions: list[dict[str, object]] = []
     for raw_action in list(awareness.get('coordination_actions') or []):
         action = dict(raw_action) if isinstance(raw_action, dict) else {}
         if not action:
@@ -271,14 +267,14 @@ def claim_coordination_actions_for_task(
 
 
 def blocking_coordination_actions(
-    awareness: Dict[str, object],
+    awareness: dict[str, object],
     *,
     agent_id: str,
     deps: DynamicValue,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Return blocking coordination actions relevant to one agent."""
     agent_token = text_token(agent_id)
-    actions: List[Dict[str, object]] = []
+    actions: list[dict[str, object]] = []
     raw_actions = awareness.get('coordination_actions')
     coordination_actions_payload = raw_actions if isinstance(raw_actions, list) else []
     for raw_action in coordination_actions_payload:
@@ -303,16 +299,16 @@ def blocking_coordination_actions(
 # ============================================================================
 
 
-def _coordination_task_ids(actions: List[Dict[str, object]]) -> List[str]:
+def _coordination_task_ids(actions: list[dict[str, object]]) -> list[str]:
     return collect_value_tokens(*(action.get('task_ids') for action in actions))
 
 
 def _coordination_peer_ids(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
-) -> List[str]:
-    peer_agent_ids: List[str] = []
+) -> list[str]:
+    peer_agent_ids: list[str] = []
     seen = set()
     agent_token = text_token(agent_id)
     for peer_agent_id in collect_value_tokens(*(action.get('agent_ids') for action in actions)):
@@ -324,7 +320,7 @@ def _coordination_peer_ids(
 
 
 def _lease_coordination_action_blocks_new_work(
-    action: Dict[str, object],
+    action: dict[str, object],
     *,
     agent_id: str,
 ) -> bool:
@@ -342,14 +338,14 @@ def _lease_coordination_action_blocks_new_work(
     return text_token_is(action.get('severity'), 'blocking')
 
 
-def _lease_coordination_priority_prefix(actions: List[Dict[str, object]]) -> str:
+def _lease_coordination_priority_prefix(actions: list[dict[str, object]]) -> str:
     if any(text_token_is(action.get('severity'), 'blocking') for action in actions):
         return 'Blocking coordination debt'
     return 'Pending coordination debt'
 
 
 def _tail_close_detail_text(
-    entry: Dict[str, object],
+    entry: dict[str, object],
     *,
     snapshot: DynamicValue,
     agent_id: str,
@@ -363,7 +359,7 @@ def _tail_close_detail_text(
 
 
 def _append_coordination_claim_event(
-    actions: List[Dict[str, object]],
+    actions: list[dict[str, object]],
     *,
     agent_id: str,
     paths: DynamicValue,

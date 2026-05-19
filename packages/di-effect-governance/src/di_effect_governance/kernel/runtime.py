@@ -12,12 +12,8 @@ Chronicle writer, projection publisher, or rollback behavior.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import GovernanceIntent
@@ -39,6 +35,8 @@ from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutc
 from di_effect_contracts.repo.transitions.runtime.outcomes import build_transition_outcome
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_core.result.base import Result
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 from .adapters.runtime import GovernanceRuntimeAdapterResult
 from .adapters.runtime import GovernanceRuntimeAdapters
@@ -66,10 +64,10 @@ class GovernanceTransitionRuntime:
     """Observe/advise runtime envelope for governed transition planning and optional adapters."""
 
     env: GovernanceEffectEnv
-    profile: Optional[TransitionProfile] = None
-    pack_manifest: Optional[TransitionPackManifest] = None
-    runtime_adapters: Optional[GovernanceRuntimeAdapters] = None
-    replay_commands: Tuple[str, ...] = field(
+    profile: TransitionProfile | None = None
+    pack_manifest: TransitionPackManifest | None = None
+    runtime_adapters: GovernanceRuntimeAdapters | None = None
+    replay_commands: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -79,11 +77,11 @@ class GovernanceTransitionRuntime:
         intent: GovernanceIntent,
         *,
         mode: str = 'observe',
-        profile: Optional[TransitionProfile] = None,
-        pack_manifest: Optional[TransitionPackManifest] = None,
-        runtime_adapters: Optional[GovernanceRuntimeAdapters] = None,
+        profile: TransitionProfile | None = None,
+        pack_manifest: TransitionPackManifest | None = None,
+        runtime_adapters: GovernanceRuntimeAdapters | None = None,
         replay_commands: object = None,
-        metadata: Optional[Mapping[str, object]] = None,
+        metadata: Mapping[str, object] | None = None,
     ) -> Result[GovernanceError, TransitionOutcome]:
         """Plan and wrap one governance intent as a transition runtime outcome."""
         selected_mode = normalize_transition_runtime_mode(mode)
@@ -132,10 +130,10 @@ def _runtime_outcome_result(
     plan: GovernancePlan,
     *,
     mode: str,
-    profile: Optional[TransitionProfile],
+    profile: TransitionProfile | None,
     pack_manifest: TransitionPackManifest,
-    replay_commands: Tuple[str, ...],
-    metadata: Optional[Mapping[str, object]],
+    replay_commands: tuple[str, ...],
+    metadata: Mapping[str, object] | None,
 ) -> Result[GovernanceError, TransitionOutcome]:
     try:
         return Result.success(
@@ -163,7 +161,7 @@ def _runtime_outcome_result(
 def _runtime_adapters_outcome_result(
     outcome: TransitionOutcome,
     *,
-    adapters: Optional[GovernanceRuntimeAdapters],
+    adapters: GovernanceRuntimeAdapters | None,
 ) -> Result[GovernanceError, TransitionOutcome]:
     if adapters is None:
         return Result.success(outcome)
@@ -203,10 +201,10 @@ def _build_runtime_outcome(
     plan: GovernancePlan,
     *,
     mode: str,
-    profile: Optional[TransitionProfile],
+    profile: TransitionProfile | None,
     pack_manifest: TransitionPackManifest,
-    replay_commands: Tuple[str, ...],
-    metadata: Optional[Mapping[str, object]],
+    replay_commands: tuple[str, ...],
+    metadata: Mapping[str, object] | None,
 ) -> TransitionOutcome:
     runtime_plan = build_governance_runtime_plan(
         plan,
@@ -266,7 +264,7 @@ def _chronicle_event(*, transition_id: str, plan_id: str, mode: str) -> Mapping[
     }
 
 
-def _merge_runtime_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_runtime_tokens(*rows: object) -> tuple[str, ...]:
     values = []
     seen = set()
     for row in rows:

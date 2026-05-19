@@ -7,9 +7,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.output import emit_report
@@ -50,7 +47,7 @@ from di_effect_tooling.repo.section_governance.runtime.targets import (
 from di_effect_tooling.repo.section_governance.runtime.targets import filter_targets
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_candidates
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_profile
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
 
@@ -84,8 +81,8 @@ def run(
         '--changed-only',
         help='Restrict scanning to changed files when git diff data is available.',
     ),
-    base: Optional[str] = typer.Option(None, '--base', help='Base git ref for changed-only scans.'),
-    head: Optional[str] = typer.Option(None, '--head', help='Head git ref for changed-only scans.'),
+    base: str | None = typer.Option(None, '--base', help='Base git ref for changed-only scans.'),
+    head: str | None = typer.Option(None, '--head', help='Head git ref for changed-only scans.'),
     policy_config: str = typer.Option(
         SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH,
         '--policy-config',
@@ -96,12 +93,12 @@ def run(
         '--exceptions',
         help='Section-governance exceptions registry path.',
     ),
-    atlas_out: Optional[str] = typer.Option(
+    atlas_out: str | None = typer.Option(
         None,
         '--atlas-out',
         help='Optional machine-readable atlas output path.',
     ),
-    profile: Optional[List[str]] = PROFILE_OPTION,
+    profile: list[str] | None = PROFILE_OPTION,
     warn_only: bool = typer.Option(
         False,
         '--warn-only',
@@ -115,7 +112,7 @@ def run(
         '--init-missing-sections',
         help='Bootstrap missing sections when profile rules provide them; requires --fix.',
     ),
-    trend_baseline: Optional[str] = typer.Option(
+    trend_baseline: str | None = typer.Option(
         None,
         '--trend-baseline',
         help='Optional trend baseline JSON path.',
@@ -125,9 +122,9 @@ def run(
         '--fail-on-regression',
         help='Fail when trend-baseline metrics regress.',
     ),
-    paths: Optional[List[str]] = PATHS_ARGUMENT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] | None = PATHS_ARGUMENT,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the section-governance check."""
@@ -146,18 +143,18 @@ class SectionGovernanceOptions:
     check: bool
     fix: bool
     changed_only: bool
-    base: Optional[str]
-    head: Optional[str]
+    base: str | None
+    head: str | None
     config: str
     exceptions: str
-    atlas_out: Optional[str]
-    profile: Tuple[str, ...]
+    atlas_out: str | None
+    profile: tuple[str, ...]
     warn_only: bool
     dry_run: bool
     init_missing_sections: bool
-    trend_baseline: Optional[str]
+    trend_baseline: str | None
     fail_on_regression: bool
-    paths: Tuple[str, ...]
+    paths: tuple[str, ...]
 
 
 # ============================================================================
@@ -196,7 +193,7 @@ def _resolve_repo_path(root: Path, raw_path: str) -> Path:
     return root / path
 
 
-def _validate_options(options: SectionGovernanceOptions) -> Optional[str]:
+def _validate_options(options: SectionGovernanceOptions) -> str | None:
     if options.dry_run and not options.fix:
         return '--dry-run requires --fix'
     if options.init_missing_sections and not options.fix:
@@ -268,7 +265,7 @@ def _run(options: SectionGovernanceOptions) -> int:  # noqa: C901, PLR0911, PLR0
         selected_profiles,
     )
 
-    results: List[FileResult] = []
+    results: list[FileResult] = []
     for candidate in targets:
         profile = resolve_profile(candidate.rel_path, policy, selected_profiles)
         if profile is None:
@@ -287,7 +284,7 @@ def _run(options: SectionGovernanceOptions) -> int:  # noqa: C901, PLR0911, PLR0
 
     filtered_results, suppressed_total = apply_exceptions(results, exceptions)
 
-    supplemental_issues: List[str] = [f'exceptions:{message}' for message in exception_issues]
+    supplemental_issues: list[str] = [f'exceptions:{message}' for message in exception_issues]
     supplemental_issues.extend(
         f'exclusive-profile:{message}' for message in exclusive_profile_issues
     )
@@ -326,9 +323,9 @@ def _run(options: SectionGovernanceOptions) -> int:  # noqa: C901, PLR0911, PLR0
         )
         write_atlas(root, options.atlas_out, atlas)
 
-    file_issues: List[str] = []
-    updated_files: List[str] = []
-    would_update_files: List[str] = []
+    file_issues: list[str] = []
+    updated_files: list[str] = []
+    would_update_files: list[str] = []
     for result in filtered_results:
         if result.updated:
             updated_files.append(result.path)

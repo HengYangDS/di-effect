@@ -9,13 +9,10 @@ Boundary: repository walking and git-diff target resolution only; no CLI reporti
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.paths import relative_path
 from di_effect_tooling.git.commands.changes import git_changed_files
@@ -33,17 +30,17 @@ from .policy import load_package_init_boundaries_policy
 class PackageInitBoundaryTargetResolution:
     """Resolved target set for one package-init boundary collection."""
 
-    targets: Tuple[Path, ...]
+    targets: tuple[Path, ...]
     used_diff_fallback: bool
 
 
 def resolve_package_init_boundary_targets(
     root: Path,
-    paths: Optional[Sequence[str]] = None,
+    paths: Sequence[str] | None = None,
     *,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
 ) -> PackageInitBoundaryTargetResolution:
     """Return resolved package ``__init__`` collection targets for one repository root."""
     scan_roots = _scan_roots(root)
@@ -71,12 +68,12 @@ def resolve_package_init_boundary_targets(
 
 def collect_package_init_boundary_issues(
     root: Path,
-    paths: Optional[Sequence[str]] = None,
+    paths: Sequence[str] | None = None,
     *,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
-) -> Tuple[List[str], bool]:
+    base: str | None = None,
+    head: str | None = None,
+) -> tuple[list[str], bool]:
     """Return package-init boundary issues and whether diff fallback was used."""
     resolution = resolve_package_init_boundary_targets(
         root,
@@ -94,7 +91,7 @@ def collect_package_init_boundary_issues(
 def collect_package_init_boundary_issues_from_targets(
     root: Path,
     paths: Sequence[Path],
-) -> List[str]:
+) -> list[str]:
     """Return package-init boundary issues for one explicit target set."""
     issues = []
     for path in paths:
@@ -109,7 +106,7 @@ def collect_package_init_boundary_issues_from_targets(
 # ============================================================================
 
 
-def _scan_roots(root: Path) -> Tuple[Path, ...]:
+def _scan_roots(root: Path) -> tuple[Path, ...]:
     policy = load_package_init_boundaries_policy(root)
     package_roots = tuple(path.resolve() for path in package_src_paths(root))
     extra_roots = tuple((root / rel).resolve() for rel in policy.scan_roots)
@@ -124,7 +121,7 @@ def _path_under_any_root(path: Path, roots: Sequence[Path]) -> bool:
     return any(_path_under_root(path, root) for root in roots)
 
 
-def _iter_all_targets(root: Path, src_roots: Sequence[Path]) -> List[Path]:
+def _iter_all_targets(root: Path, src_roots: Sequence[Path]) -> list[Path]:
     targets = []
     seen = set()
     for src_root in src_roots:
@@ -141,7 +138,7 @@ def _iter_explicit_targets(
     root: Path,
     src_roots: Sequence[Path],
     raw_paths: Sequence[str],
-) -> List[Path]:
+) -> list[Path]:
     targets = []
     seen = set()
     for raw_path in raw_paths:

@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
@@ -38,7 +37,7 @@ def _topology_record(
     name: str,
     *,
     disposition: str = 'keep',
-    target: Optional[str] = None,
+    target: str | None = None,
 ) -> PackageTopologyRecord:
     return PackageTopologyRecord(
         name=name,
@@ -158,7 +157,7 @@ def test_run_emits_failure_report_when_contract_issues_exist(
     monkeypatch.setattr(
         module,
         'PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP',
-        {'attrs': ('di-effect-compat', 'python_portability.attrs')},
+        {'attrs': ('di-effect-foundation', 'python_portability.attrs')},
     )
     monkeypatch.setattr(
         module,

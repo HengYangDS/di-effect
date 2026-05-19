@@ -10,10 +10,8 @@ Boundary: Reads root pyproject.toml only; no writes or subprocess execution.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.config.pyproject import collect_pyproject_str_tuple
 from di_effect_tooling.repo.config.pyproject import find_repo_pyproject_mapping
 
@@ -28,10 +26,10 @@ class TestingPolicy:
 
     __test__ = False
 
-    pytest_addopts: Optional[str]
-    coverage_sources: Tuple[str, ...]
-    coverage_fail_under: Optional[float]
-    coverage_precision: Optional[int]
+    pytest_addopts: str | None
+    coverage_sources: tuple[str, ...]
+    coverage_fail_under: float | None
+    coverage_precision: int | None
 
 
 def load_testing_policy(root: Path) -> TestingPolicy:
@@ -64,7 +62,7 @@ def _empty_testing_policy() -> TestingPolicy:
     )
 
 
-def _load_pytest_addopts(tool: dict) -> Optional[str]:
+def _load_pytest_addopts(tool: dict) -> str | None:
     pytest = tool.get('pytest')
     if not isinstance(pytest, dict):
         return None
@@ -75,18 +73,18 @@ def _load_pytest_addopts(tool: dict) -> Optional[str]:
     return addopts if isinstance(addopts, str) else None
 
 
-def _load_coverage_policy(tool: dict) -> Tuple[Tuple[str, ...], Optional[float], Optional[int]]:
+def _load_coverage_policy(tool: dict) -> tuple[tuple[str, ...], float | None, int | None]:
     coverage = tool.get('coverage')
     if not isinstance(coverage, dict):
         return (), None, None
 
-    coverage_sources: Tuple[str, ...] = ()
+    coverage_sources: tuple[str, ...] = ()
     run = coverage.get('run')
     if isinstance(run, dict):
         coverage_sources = collect_pyproject_str_tuple(run.get('source'))
 
-    coverage_fail_under: Optional[float] = None
-    coverage_precision: Optional[int] = None
+    coverage_fail_under: float | None = None
+    coverage_precision: int | None = None
     report = coverage.get('report')
     if isinstance(report, dict):
         fail_under = report.get('fail_under')

@@ -12,19 +12,18 @@ Boundary: No hook emission; use optional.hooks for observability.
 import functools
 import importlib
 import threading
-from typing import Callable
-from typing import Optional
+from collections.abc import Callable
+from typing import Final
+from typing import Protocol
 from typing import cast
 
 from lazy_object_proxy import Proxy
-from typing_extensions import Final
-from typing_extensions import Protocol
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.packaging.distribution import metadata
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_foundation.packaging.distribution import metadata
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Types and Constants
@@ -93,7 +92,7 @@ class OptionalDependency(Protocol):
         """Return True when the optional dependency is available."""
 
     @property
-    def version(self) -> Optional[str]:
+    def version(self) -> str | None:
         """Return resolved dependency version if available."""
 
     def require(self, feature: str = '') -> DynamicValue:
@@ -111,7 +110,7 @@ class OptionalDependency(Protocol):
 # ============================================================================
 
 
-def optional_available(option: object, override: Optional[bool] = None) -> bool:
+def optional_available(option: object, override: bool | None = None) -> bool:
     """Return availability for an optional dependency."""
     if override is not None:
         return bool(override)
@@ -124,7 +123,7 @@ def require_optional(
     *,
     feature: str,
     label: str,
-    module: Optional[object] = None,
+    module: object | None = None,
 ) -> DynamicValue:
     """Resolve an optional dependency with consistent error handling."""
     if module is not None:
@@ -151,10 +150,10 @@ def require_callable(value: object, *, message: str) -> Callable[..., object]:
 
 def optional(  # noqa: C901
     name: str,
-    spec: Optional[str] = None,
+    spec: str | None = None,
     *,
-    import_path: Optional[str] = None,
-    on_resolve: Optional[Callable[['OptionalResolveEvent'], None]] = None,
+    import_path: str | None = None,
+    on_resolve: Callable[['OptionalResolveEvent'], None] | None = None,
 ) -> OptionalDependency:
     """Create a lazy-loading proxy for an optional dependency."""
     state = _State(name=name, import_path=import_path or name, spec=_parse_spec(spec))
@@ -252,10 +251,10 @@ class OptionalResolveEvent:
     """Normalized resolution event for one optional dependency."""
 
     name: str
-    spec: Optional[str]
-    status: Optional[str]
-    version: Optional[str]
-    error: Optional[DependencyError]
+    spec: str | None
+    status: str | None
+    version: str | None
+    error: DependencyError | None
 
 
 # ============================================================================
@@ -264,7 +263,7 @@ class OptionalResolveEvent:
 
 
 @functools.lru_cache(maxsize=_CACHE_SIZE)
-def _get_version(name: str) -> Optional[_Version]:
+def _get_version(name: str) -> _Version | None:
     """Return version."""
     try:
         return _Version(metadata.version(name))
@@ -272,7 +271,7 @@ def _get_version(name: str) -> Optional[_Version]:
         return None
 
 
-def _parse_spec(spec: Optional[str]) -> Optional[_SpecifierSet]:
+def _parse_spec(spec: str | None) -> _SpecifierSet | None:
     """Parse spec."""
     if not spec:
         return None
@@ -286,14 +285,14 @@ def _parse_spec(spec: Optional[str]) -> Optional[_SpecifierSet]:
 class _State:
     name: str
     import_path: str
-    spec: Optional[_SpecifierSet]
+    spec: _SpecifierSet | None
     resolved: bool = False
     importing: bool = False
     available: bool = False
-    version: Optional[str] = None
-    module: Optional[object] = None
-    error: Optional[DependencyError] = None
-    status: Optional[str] = None
+    version: str | None = None
+    module: object | None = None
+    error: DependencyError | None = None
+    status: str | None = None
     lock: threading.Lock = attrs.field(factory=threading.Lock, repr=False, eq=False)
     import_done: threading.Event = attrs.field(
         factory=threading.Event,
@@ -353,7 +352,7 @@ def _make_proxy(factory: Callable[[], object], state: _State) -> OptionalDepende
             return state.available
 
         @property
-        def version(self) -> Optional[str]:
+        def version(self) -> str | None:
             """Return resolved dependency version if available."""
             _ = self.__wrapped__
             return state.version

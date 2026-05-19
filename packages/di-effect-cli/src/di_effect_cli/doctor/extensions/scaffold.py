@@ -11,8 +11,6 @@ Boundary: Does not install or publish packages.
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_cli.doctor.runtime.constants import PLUGIN_GROUP
 from di_effect_cli.doctor.runtime.constants import PLUGIN_NAME_RE
@@ -31,7 +29,7 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
     *,
     force: bool = False,
     dry_run: bool = False,
-) -> List[Path]:
+) -> list[Path]:
     """Create a doctor plugin scaffold."""
 
     def _dist_slug(value: str) -> str:
@@ -63,7 +61,7 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
     if not dry_run:
         plugin_dir.mkdir(parents=True, exist_ok=force)
         src_dir.mkdir(parents=True, exist_ok=True)
-    created: List[Path] = []
+    created: list[Path] = []
 
     pyproject = plugin_dir / 'pyproject.toml'
     if not dry_run:
@@ -82,12 +80,10 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
                         'file': 'README.md',
                         'content-type': 'text/markdown',
                     },
-                    'requires-python': '>=3.6,<3.14',
+                    'requires-python': '>=3.12,<3.14',
                     'dependencies': [
                         'di-effect-core>=0.3.1',
-                        "typer>=0.9.0,<0.11.0; python_version < '3.7'",
-                        "typer>=0.9.0; python_version >= '3.7' and python_version < '3.10'",
-                        "typer>=0.25.1; python_version >= '3.10'",
+                        'typer>=0.25.1',
                     ],
                     'entry-points': {
                         'di_effect_cli.plugins': {
@@ -184,7 +180,7 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
     return created
 
 
-def find_repo_root(start: Optional[Path] = None) -> Optional[Path]:
+def find_repo_root(start: Path | None = None) -> Path | None:
     """Find the repo root for completions generation."""
     current = start or Path.cwd()
     if start is not None and not current.exists():

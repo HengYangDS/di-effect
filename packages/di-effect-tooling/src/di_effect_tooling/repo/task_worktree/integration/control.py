@@ -11,10 +11,8 @@ planning, and upstream cleanup live in sibling modules.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.task_worktree.integration.branches import (
     build_default_integration_worktree_path,
@@ -57,9 +55,9 @@ class IntegrationWorktreeBootstrapResult:
 def ensure_integration_worktree(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
-    target_path: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    target_path: Path | None = None,
+    expected_primary_branch: str | None = None,
     repair_primary: bool = True,
 ) -> IntegrationWorktreeBootstrapResult:
     """Create or reuse the canonical integration worktree for the primary branch."""
@@ -71,7 +69,7 @@ def ensure_integration_worktree(
 
     def _build_add_command(
         primary_root: Path, resolved_target: Path, expected_branch: str
-    ) -> List[str]:
+    ) -> list[str]:
         return build_integration_worktree_add_command(
             primary_root,
             branch_name=worktree_branch,

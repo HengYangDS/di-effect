@@ -9,10 +9,9 @@ Boundary: catalog state only; loading and schema validation live in sibling modu
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.mcp.runtime.configuration.component_catalog.schema.keys import (
     CATALOG_SCHEMA_VERSION,
 )
@@ -40,8 +39,8 @@ class McpCatalog:
     """Immutable MCP catalog loaded from tracked config."""
 
     schema_version: int
-    servers: Dict[str, Dict[str, object]]
-    components: Dict[str, Dict[str, object]]
+    servers: dict[str, dict[str, object]]
+    components: dict[str, dict[str, object]]
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpCatalog':

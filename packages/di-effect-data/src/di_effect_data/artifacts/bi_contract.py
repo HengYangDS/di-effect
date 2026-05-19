@@ -9,15 +9,12 @@ Boundary: Does not emit contracts or persist metadata.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.pipeline.spec.core import PipelineSpec
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -29,23 +26,23 @@ class BiContract:
     """BI semantic contract extracted from pipeline metadata."""
 
     model: str
-    metrics: Tuple[str, ...]
-    workspace: Optional[str] = None
-    catalog_name: Optional[str] = None
-    catalog_owner: Optional[str] = None
-    catalog_tier: Optional[str] = None
-    schema_name: Optional[str] = None
-    schema_version: Optional[str] = None
-    governance_classification: Optional[str] = None
-    governance_redact_keys: Tuple[str, ...] = ()
-    ownership_team: Optional[str] = None
-    ownership_contact: Optional[str] = None
-    quality_profile: Optional[str] = None
-    lineage_emit: Optional[bool] = None
+    metrics: tuple[str, ...]
+    workspace: str | None = None
+    catalog_name: str | None = None
+    catalog_owner: str | None = None
+    catalog_tier: str | None = None
+    schema_name: str | None = None
+    schema_version: str | None = None
+    governance_classification: str | None = None
+    governance_redact_keys: tuple[str, ...] = ()
+    ownership_team: str | None = None
+    ownership_contact: str | None = None
+    quality_profile: str | None = None
+    lineage_emit: bool | None = None
 
-    def to_dict(self) -> Dict[str, object]:
+    def to_dict(self) -> dict[str, object]:
         """Convert the contract to a serializable dictionary."""
-        payload: Dict[str, object] = {
+        payload: dict[str, object] = {
             'model': self.model,
             'metrics': list(self.metrics),
         }
@@ -115,7 +112,7 @@ def _required_str(metadata: Mapping[str, object], key: str) -> str:
     return normalize_non_empty_str(value, field=key)
 
 
-def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
+def _optional_str(metadata: Mapping[str, object], key: str) -> str | None:
     """Return optional str."""
     value = metadata.get(key)
     if value is None:
@@ -123,7 +120,7 @@ def _optional_str(metadata: Mapping[str, object], key: str) -> Optional[str]:
     return normalize_non_empty_str(value, field=key)
 
 
-def _optional_bool(metadata: Mapping[str, object], key: str) -> Optional[bool]:
+def _optional_bool(metadata: Mapping[str, object], key: str) -> bool | None:
     """Return optional bool."""
     value = metadata.get(key)
     if value is None:
@@ -133,7 +130,7 @@ def _optional_bool(metadata: Mapping[str, object], key: str) -> Optional[bool]:
     return value
 
 
-def _optional_str_sequence(value: object, *, field: str) -> Tuple[str, ...]:
+def _optional_str_sequence(value: object, *, field: str) -> tuple[str, ...]:
     """Return optional str sequence."""
     if value is None:
         return ()
@@ -142,7 +139,7 @@ def _optional_str_sequence(value: object, *, field: str) -> Tuple[str, ...]:
     return normalize_str_sequence(value, field=field)
 
 
-def _maybe_set(payload: Dict[str, object], key: str, value: Optional[object]) -> None:
+def _maybe_set(payload: dict[str, object], key: str, value: object | None) -> None:
     """Return maybe set."""
     if value is not None:
         payload[key] = value

@@ -9,9 +9,7 @@ Boundary: data contract only; no git inspection, reporting, or command-plane reg
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -23,6 +21,6 @@ class ConvergenceBudget:
     """Convergence-volume budget values."""
 
     strict: bool = False
-    max_net_lines: Optional[int] = None
-    max_changed_files: Optional[int] = None
-    max_owner_net_lines: Optional[int] = None
+    max_net_lines: int | None = None
+    max_changed_files: int | None = None
+    max_owner_net_lines: int | None = None

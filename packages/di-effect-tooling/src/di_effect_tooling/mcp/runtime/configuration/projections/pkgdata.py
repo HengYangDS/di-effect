@@ -5,9 +5,8 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import build_check_command
@@ -40,8 +39,8 @@ def _run(args: DynamicValue) -> int:
     return _sync_pkgdata(root, check=bool(args.check), rendered_outputs=rendered_outputs)
 
 
-def _render_pkgdata_outputs(catalog: McpCatalog) -> Dict[str, str]:
-    outputs: Dict[str, str] = {}
+def _render_pkgdata_outputs(catalog: McpCatalog) -> dict[str, str]:
+    outputs: dict[str, str] = {}
     for resource_name, payload in sorted(materialize_catalog_resource_payloads(catalog).items()):
         outputs[resource_name] = _serialize_payload(payload)
     return outputs
@@ -51,7 +50,7 @@ def _sync_pkgdata(  # noqa: C901, PLR0912
     root: Path,
     *,
     check: bool,
-    rendered_outputs: Dict[str, str],
+    rendered_outputs: dict[str, str],
 ) -> int:
     pkgdata_dir = (root / PKGDATA_MCP_DIR).resolve()
     expected_names = set(rendered_outputs.keys())
@@ -108,7 +107,7 @@ def _sync_pkgdata(  # noqa: C901, PLR0912
     return 0
 
 
-def _serialize_payload(payload: Dict[str, object]) -> str:
+def _serialize_payload(payload: dict[str, object]) -> str:
     return dump_json_mapping(payload, indent=2, ensure_ascii=True, sort_keys=False) + '\n'
 
 

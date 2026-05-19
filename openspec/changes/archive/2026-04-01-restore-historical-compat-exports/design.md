@@ -9,7 +9,7 @@ This change is a narrow compatibility repair across four existing wrapper surfac
 - `di_effect_stdlib.logging.core`
 - `di_effect_tooling.mcp.runtime.host.clients`
 - `scripts.run.governance.policy`
-- `di_effect_compat.runtime.map_backend`
+- `di_effect_foundation.runtime.map_backend`
 
 The common failure mode is the same: helper refactors kept runtime behavior largely intact, but
 compatibility proofs and older callers still depend on stable names from these wrapper modules. When
@@ -51,7 +51,7 @@ implementation details.
 ## Validation
 
 - `di-effect test run --pytest-args "tests/unit/di_effect_stdlib/test_context_logging_validation.py
-  tests/unit/di_effect_compat/test_map_backend.py tests/unit/di_effect_tooling/test_mcp_clients.py
+  tests/unit/di_effect_foundation/test_map_backend.py tests/unit/di_effect_tooling/test_mcp_clients.py
   tests/unit/di_effect_tooling/test_lint_gate_policy.py tests/unit/di_effect_cli/test_run_policy.py
   --no-cov"`
 - `openspec validate --changes`

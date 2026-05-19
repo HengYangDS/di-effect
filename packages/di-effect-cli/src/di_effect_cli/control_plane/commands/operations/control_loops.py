@@ -10,15 +10,12 @@ Boundary: Operates on control-plane state; does not register CLI commands.
 # ============================================================================
 
 import time
+from collections.abc import Callable
 from contextlib import suppress
 from datetime import datetime
 from inspect import Parameter
 from inspect import signature
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_cli.control_plane.commands.operations._control_loop.coordination as coordination
 import di_effect_cli.control_plane.commands.operations._control_loop.runtime as runtime
@@ -70,8 +67,8 @@ from di_effect_cli.control_plane.state.storage.leases import leases_for_agent
 from di_effect_cli.control_plane.state.storage.leases import load_leases
 from di_effect_cli.control_plane.state.storage.leases import touch_lease_file
 from di_effect_cli.control_plane.state.views.board import sync_control_plane_views
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.control_plane.convergence import convergence_action_error
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -170,10 +167,10 @@ def autopilot_checkout_error(*, current_root: object = None) -> str:
 def emit_candidate_coordination_report(
     prefix: str,
     *,
-    snapshot: Optional[DynamicValue],
-    candidate: Optional[Dict[str, object]],
+    snapshot: DynamicValue | None,
+    candidate: dict[str, object] | None,
     agent_id: str,
-    awareness_override: Optional[Dict[str, object]] = None,
+    awareness_override: dict[str, object] | None = None,
 ) -> None:
     """Emit one coordination context report for the current candidate."""
     coordination.emit_candidate_coordination_report(
@@ -207,7 +204,7 @@ def _candidate_report_awareness(
     *,
     task_id: str,
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return one runtime candidate report awareness payload."""
     task_token = str(task_id or '').strip()
     task_ids = [task_token] if task_token else ()
@@ -281,8 +278,8 @@ def _loop_focus_candidate(
     agent_id: str,
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
-) -> Optional[Dict[str, object]]:
+    score_config: dict[str, object],
+) -> dict[str, object] | None:
     """Return the focus candidate after coordination-aware prioritization."""
     candidate = _select_focus_candidate(
         select_candidate,
@@ -317,19 +314,19 @@ def _loop_focus_candidate(
 
 
 def _select_focus_candidate(
-    select_candidate_fn: Callable[..., Optional[Dict[str, object]]],
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
+    select_candidate_fn: Callable[..., dict[str, object] | None],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
     *,
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
-    task_executions: Optional[Dict[str, Dict[str, object]]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
-) -> Optional[Dict[str, object]]:
+    score_config: dict[str, object],
+    task_executions: dict[str, dict[str, object]] | None,
+    root: Path | None,
+    handoffs_dir: Path | None,
+) -> dict[str, object] | None:
     """Call ``select_candidate`` with execution facts when the callable supports them."""
-    kwargs: Dict[str, object] = {
+    kwargs: dict[str, object] = {
         'include_stale': include_stale,
         'avoid_overlap': avoid_overlap,
         'score_config': score_config,
@@ -366,8 +363,8 @@ def _pulse_agent(
     *,
     silent: bool,
     quiet: bool = False,
-    paths: Optional[DynamicValue] = None,
-    progress: Optional[Dict[str, object]] = None,
+    paths: DynamicValue | None = None,
+    progress: dict[str, object] | None = None,
 ) -> int:
     """Refresh agent heartbeat and lease timestamps."""
     runtime_paths: DynamicValue = paths if paths is not None else get_paths()
@@ -401,7 +398,7 @@ def _refresh_pulse_presence(
     agent_id: str,
     *,
     snapshot: DynamicValue,
-    progress: Optional[Dict[str, object]],
+    progress: dict[str, object] | None,
 ) -> None:
     """Refresh heartbeat state without claiming checkout mutation ownership."""
     with suppress(OSError):
@@ -427,9 +424,9 @@ def _emit_heartbeat_only_pulse_report(agent_id: str, reason: str, *, quiet: bool
     )
 
 
-def _touch_agent_lease_files(agent_id: str, *, paths: DynamicValue) -> List[str]:
+def _touch_agent_lease_files(agent_id: str, *, paths: DynamicValue) -> list[str]:
     """Touch leases held by one agent and return the affected task ids."""
-    touched: List[str] = []
+    touched: list[str] = []
     for lease in load_leases(paths=paths).values():
         if lease.get('agent') != agent_id:
             continue
@@ -452,7 +449,7 @@ def _emit_no_lease_pulse_report(agent_id: str, *, quiet: bool) -> None:
     )
 
 
-def _record_pulse_event(agent_id: str, touched: List[str], *, paths: DynamicValue) -> None:
+def _record_pulse_event(agent_id: str, touched: list[str], *, paths: DynamicValue) -> None:
     """Record a visible pulse event after lease timestamps changed."""
     append_event(
         {
@@ -469,9 +466,9 @@ def _record_pulse_event(agent_id: str, touched: List[str], *, paths: DynamicValu
     )
 
 
-def _explicit_progress_from_args(args: RuntimeNamespace) -> Optional[Dict[str, object]]:
+def _explicit_progress_from_args(args: RuntimeNamespace) -> dict[str, object] | None:
     """Return normalized explicit live-progress fields from pulse arguments."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     progress_phase = str(getattr(args, 'progress_phase', '') or '').strip()
     progress_summary = str(getattr(args, 'progress_summary', '') or '').strip()
     progress_next_step = str(getattr(args, 'progress_next_step', '') or '').strip()

@@ -11,11 +11,8 @@ Boundary: type declarations only; no filesystem access or orchestration.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 
 # ============================================================================
@@ -37,12 +34,12 @@ class _PackageUpdate:
     new_version: str
     dependency_floor_updates: int
     pyproject_content: str
-    requirements_content: Optional[str]
+    requirements_content: str | None
 
 
 @frozen
 class _DependencyAlignment:
-    project: Dict[str, object]
-    replacements: Tuple[Tuple[str, str], ...]
+    project: dict[str, object]
+    replacements: tuple[tuple[str, str], ...]
     total_updates: int
     dependencies_changed: bool

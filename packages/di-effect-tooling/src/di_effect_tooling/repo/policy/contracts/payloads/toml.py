@@ -9,15 +9,11 @@ Boundary: TOML file reads and shape projection only; semantic validation lives i
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
@@ -41,10 +37,10 @@ class LoadedTomlPayload:
 
     key: str
     rel_path: Path
-    payload: Optional[Dict[str, object]]
+    payload: dict[str, object] | None
 
 
-def load_toml_payload(root: Path, spec: TomlPayloadSpec) -> Tuple[LoadedTomlPayload, List[str]]:
+def load_toml_payload(root: Path, spec: TomlPayloadSpec) -> tuple[LoadedTomlPayload, list[str]]:
     """Load one declared TOML payload and return ``(payload, issues)``."""
     path = root / spec.rel_path
     if not path.is_file():
@@ -61,10 +57,10 @@ def load_toml_payload(root: Path, spec: TomlPayloadSpec) -> Tuple[LoadedTomlPayl
 def load_toml_payloads(
     root: Path,
     specs: Sequence[TomlPayloadSpec],
-) -> Tuple[Tuple[LoadedTomlPayload, ...], List[str]]:
+) -> tuple[tuple[LoadedTomlPayload, ...], list[str]]:
     """Load declared TOML payloads in spec order with accumulated issues."""
-    loaded: List[LoadedTomlPayload] = []
-    issues: List[str] = []
+    loaded: list[LoadedTomlPayload] = []
+    issues: list[str] = []
     for spec in specs:
         payload, payload_issues = load_toml_payload(root, spec)
         loaded.append(payload)
@@ -74,9 +70,9 @@ def load_toml_payloads(
 
 def loaded_payload_mapping(
     loaded: Sequence[LoadedTomlPayload],
-) -> Mapping[str, Dict[str, object]]:
+) -> Mapping[str, dict[str, object]]:
     """Return successfully loaded payloads keyed by payload spec key."""
-    payloads: Dict[str, Dict[str, object]] = {}
+    payloads: dict[str, dict[str, object]] = {}
     for item in loaded:
         if item.payload is None:
             continue
@@ -91,7 +87,7 @@ def loaded_payload_mapping(
 
 def _loaded_payload(
     spec: TomlPayloadSpec,
-    payload: Optional[Dict[str, object]],
+    payload: dict[str, object] | None,
 ) -> LoadedTomlPayload:
     return LoadedTomlPayload(
         key=spec.key,

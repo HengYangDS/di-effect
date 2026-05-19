@@ -6,7 +6,7 @@
 
 The repository already distinguishes three compatibility ownership patterns in practice:
 
-- `di_effect_compat.*` modules own explicit compat wrappers
+- `di_effect_foundation.*` modules own explicit compat wrappers
 - stdlib-name backports such as `contextvars` and `graphlib` rely on the stdlib import path
 - a small number of local shims such as `di_effect_core.concurrency.asyncio.to_thread` remain
   intentionally local
@@ -17,7 +17,7 @@ repo-local gate that rejected new shared wrappers when a canonical owner already
 
 That gap allowed a redundant passthrough wrapper to appear in
 `di_effect_core.injector.services.asyncio.resolver`, and it also let one local alias hop hide the
-same problem in `to_pmap -> pmap -> di_effect_compat.runtime.map_backend.map_backend`. The
+same problem in `to_pmap -> pmap -> di_effect_foundation.runtime.map_backend.map_backend`. The
 repository had no local-first proof that would fail either pattern before review or follow-up
 cleanup.
 

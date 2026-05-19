@@ -9,18 +9,15 @@ Boundary: no filesystem, JSON, or registry state.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.artifacts.code.hashing import is_valid_hash
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -34,11 +31,11 @@ class CodeArtifact:
     artifact_id: str
     path: str
     hash: str
-    owner: Optional[str] = None
+    owner: str | None = None
     params: Mapping[str, object] = field(factory=dict)
-    reads: Tuple[str, ...] = field(factory=tuple)
-    writes: Tuple[str, ...] = field(factory=tuple)
-    tags: Tuple[str, ...] = field(factory=tuple)
+    reads: tuple[str, ...] = field(factory=tuple)
+    writes: tuple[str, ...] = field(factory=tuple)
+    tags: tuple[str, ...] = field(factory=tuple)
 
     def __attrs_post_init__(self) -> None:
         """Normalize code artifact metadata after attrs initialization."""
@@ -61,9 +58,9 @@ class CodeArtifact:
         object.__setattr__(self, 'writes', _normalize_str_sequence(self.writes, 'writes'))
         object.__setattr__(self, 'tags', _normalize_str_sequence(self.tags, 'tags'))
 
-    def to_dict(self) -> Dict[str, object]:
+    def to_dict(self) -> dict[str, object]:
         """Return a serializable mapping for this code artifact."""
-        payload: Dict[str, object] = {
+        payload: dict[str, object] = {
             'code.id': self.artifact_id,
             'code.path': self.path,
             'code.hash': self.hash,
@@ -109,7 +106,7 @@ class CodeArtifact:
 # ============================================================================
 
 
-def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str, ...]:
+def _normalize_str_sequence(values: Iterable[str], field_name: str) -> tuple[str, ...]:
     """Normalize a string sequence."""
     normalized = []
     for value in values:
@@ -117,14 +114,14 @@ def _normalize_str_sequence(values: Iterable[str], field_name: str) -> Tuple[str
     return tuple(normalized)
 
 
-def _normalize_optional_str(value: Optional[str], field_name: str) -> Optional[str]:
+def _normalize_optional_str(value: str | None, field_name: str) -> str | None:
     """Normalize an optional string."""
     if value is None:
         return None
     return normalize_non_empty_str(value, field=field_name)
 
 
-def _coerce_str_tuple(value: object) -> Tuple[str, ...]:
+def _coerce_str_tuple(value: object) -> tuple[str, ...]:
     """Coerce a value into a string tuple."""
     if value is None:
         return ()

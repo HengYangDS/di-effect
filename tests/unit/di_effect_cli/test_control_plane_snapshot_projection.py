@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-
 import di_effect_cli.control_plane.state.views.board as board_module
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -19,7 +17,7 @@ class _Snapshot:
     """Minimal attrs-backed snapshot fixture."""
 
     paths: object
-    awareness: Dict[str, object]
+    awareness: dict[str, object]
 
 
 # ============================================================================

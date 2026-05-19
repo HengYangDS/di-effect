@@ -10,11 +10,10 @@ Boundary: CLI option binding and artifact orchestration only; catalog and manife
 # ============================================================================
 
 import logging
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import build_single_command_entrypoint
@@ -59,8 +58,8 @@ def command(
     ctx: typer.Context,
     root: Path = ROOT_OPTION,
     check: bool = CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate catalog.json and agent_manifest.json from DocOS control-plane files."""
@@ -130,9 +129,9 @@ app, _run_command, _entrypoint_script_path = build_single_command_entrypoint(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
-    entrypoint_path: Optional[Path] = None,
+    entrypoint_path: Path | None = None,
 ) -> int:
     """CLI entrypoint."""
     return _run_command(argv=argv, entrypoint_path=entrypoint_path)

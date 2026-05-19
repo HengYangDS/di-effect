@@ -13,12 +13,8 @@ validation stays in the sibling owner module.
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
@@ -43,15 +39,15 @@ class DynamicFacetAxis:
 
     axis: str
     description: str
-    values: Tuple[str, ...]
+    values: tuple[str, ...]
 
 
-def load_dynamic_facet_catalog() -> Dict[str, DynamicFacetAxis]:
+def load_dynamic_facet_catalog() -> dict[str, DynamicFacetAxis]:
     """Return the tracked dynamic facet registry with axis descriptions."""
     return _load_axis_catalog()
 
 
-def load_dynamic_facet_axes() -> Dict[str, Tuple[str, ...]]:
+def load_dynamic_facet_axes() -> dict[str, tuple[str, ...]]:
     """Return the tracked dynamic facet registry as `axis -> allowed values`."""
     return {axis: row.values for axis, row in load_dynamic_facet_catalog().items()}
 
@@ -62,7 +58,7 @@ def load_dynamic_facet_axes() -> Dict[str, Tuple[str, ...]]:
 
 
 @lru_cache(maxsize=1)
-def _load_axis_catalog() -> Dict[str, DynamicFacetAxis]:
+def _load_axis_catalog() -> dict[str, DynamicFacetAxis]:
     from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.validation import (
         validate_dynamic_facet_axes,
     )
@@ -80,14 +76,14 @@ def _load_axis_catalog() -> Dict[str, DynamicFacetAxis]:
     return catalog
 
 
-def _normalize_axis_catalog(payload: object) -> Dict[str, DynamicFacetAxis]:
+def _normalize_axis_catalog(payload: object) -> dict[str, DynamicFacetAxis]:
     if not isinstance(payload, dict):
         raise TypeError('dynamic facet policy must be a TOML table')
     payload_mapping = mapping_or_empty(payload)
     raw_axes = payload_mapping.get('axes')
     if not isinstance(raw_axes, dict):
         raise TypeError('dynamic facet policy must define an [axes] table')
-    catalog: Dict[str, DynamicFacetAxis] = {}
+    catalog: dict[str, DynamicFacetAxis] = {}
     for raw_axis, raw_spec in raw_axes.items():
         axis = _normalize_axis_name(raw_axis)
         if not isinstance(raw_spec, dict):
@@ -114,7 +110,7 @@ def _normalize_axis_name(raw_axis: object) -> str:
     return axis
 
 
-def _normalize_axis_values(axis: str, raw_spec: object) -> Tuple[str, ...]:
+def _normalize_axis_values(axis: str, raw_spec: object) -> tuple[str, ...]:
     if not isinstance(raw_spec, dict):
         message = f'dynamic facet axis `{axis}` must be a TOML table'
         raise TypeError(message)
@@ -123,8 +119,8 @@ def _normalize_axis_values(axis: str, raw_spec: object) -> Tuple[str, ...]:
     if not isinstance(raw_values, list):
         message = f'dynamic facet axis `{axis}` must define list field `values`'
         raise TypeError(message)
-    ordered: List[str] = []
-    seen: Set[str] = set()
+    ordered: list[str] = []
+    seen: set[str] = set()
     for raw_value in raw_values:
         if not isinstance(raw_value, str):
             message = f'dynamic facet axis `{axis}` values must be strings'

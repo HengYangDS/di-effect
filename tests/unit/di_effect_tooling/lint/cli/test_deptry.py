@@ -5,9 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Tuple
 
 import pytest
 
@@ -46,7 +43,7 @@ def _make_governed_package(
     return package_dir
 
 
-def _option_values(command: List[str], option: str) -> Tuple[str, ...]:
+def _option_values(command: list[str], option: str) -> tuple[str, ...]:
     """Return all values that follow one repeated command-line option."""
     values = []
     for index, token in enumerate(command[:-1]):
@@ -116,12 +113,12 @@ def test_resolve_requested_package_records_accepts_canonical_name_for_directory_
     package_dir = _make_governed_package(
         tmp_path,
         'compat-local',
-        package_name='di-effect-compat',
+        package_name='di-effect-foundation',
     )
 
     package_records = module._resolve_requested_package_records(  # noqa: SLF001
         tmp_path,
-        ['di-effect-compat'],
+        ['di-effect-foundation'],
     )
 
     assert package_records is not None
@@ -224,13 +221,13 @@ def test_audit_package_uses_canonical_package_name_for_directory_alias(
     _make_governed_package(
         tmp_path,
         'compat-local',
-        package_name='di-effect-compat',
+        package_name='di-effect-foundation',
     )
     package = module._governed_package_records(tmp_path)[0]  # noqa: SLF001
     commands = []
 
-    def _fake_rule_ignores(package_name: str) -> Dict[str, Tuple[str, ...]]:
-        if package_name == 'di-effect-compat':
+    def _fake_rule_ignores(package_name: str) -> dict[str, tuple[str, ...]]:
+        if package_name == 'di-effect-foundation':
             return {'DEP001': ('duckdb',)}
         return {}
 
@@ -249,7 +246,7 @@ def test_audit_package_uses_canonical_package_name_for_directory_alias(
     )
 
     assert findings == []
-    assert runtime_error == 'di-effect-compat: deptry crashed'
+    assert runtime_error == 'di-effect-foundation: deptry crashed'
     assert len(commands) == 1
     assert '--per-rule-ignores' in commands[0][0]
     per_rule_ignores = commands[0][0][commands[0][0].index('--per-rule-ignores') + 1]

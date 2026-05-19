@@ -12,18 +12,16 @@ Boundary: session lifecycle only; evidence-location and assumption records stay 
 import os
 import platform
 import sys
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
 from typing import cast
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
@@ -68,7 +66,7 @@ def update_latest_index(root: Path, name: str, entry: Mapping[str, object]) -> N
     """Update the latest evidence index with a named entry."""
     latest_path = resolve_repo_evidence_dir(root) / 'latest.json'
     latest_path.parent.mkdir(parents=True, exist_ok=True)
-    payload: Dict[str, object] = {'updated_at': utc_now(), 'entries': {}}
+    payload: dict[str, object] = {'updated_at': utc_now(), 'entries': {}}
     if latest_path.exists():
         try:
             payload = _string_key_mapping(load_json_mapping(latest_path))
@@ -89,10 +87,10 @@ def status_for_exit_code(exit_code: int) -> str:
 def build_latest_outcome(
     exit_code: int,
     *,
-    extra: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    extra: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Return one normalized latest-entry payload for a completed run."""
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     if extra:
         normalized = safe_json(extra)
         normalized_mapping = _string_key_mapping(normalized)
@@ -110,7 +108,7 @@ def finalize_evidence_run(
     name: str,
     *,
     exit_code: int,
-    extra: Optional[Mapping[str, object]] = None,
+    extra: Mapping[str, object] | None = None,
 ) -> None:
     """Record one latest outcome entry and close the evidence session."""
     payload = build_latest_outcome(exit_code, extra=extra)
@@ -125,19 +123,19 @@ class EvidenceSession:
         self,
         *,
         root: Path,
-        evidence_dir: Optional[Path],
+        evidence_dir: Path | None,
         log_name: str,
-        command: Optional[Sequence[str]] = None,
-        metadata: Optional[Mapping[str, object]] = None,
-        evidence_tag: Optional[str] = None,
+        command: Sequence[str] | None = None,
+        metadata: Mapping[str, object] | None = None,
+        evidence_tag: str | None = None,
     ) -> None:
         """Initialize the evidence session."""
         self._root = root
         self._evidence_dir = evidence_dir
         self._log_name = log_name
-        self._log_handle: Optional[TextIO] = None
-        self._manifest_path: Optional[Path] = None
-        self._manifest: Dict[str, object] = {}
+        self._log_handle: TextIO | None = None
+        self._manifest_path: Path | None = None
+        self._manifest: dict[str, object] = {}
         self._started_at = utc_now()
         self._evidence_tag = evidence_tag
         self._agent_id = str(
@@ -192,12 +190,12 @@ class EvidenceSession:
         self._write_manifest(status='running')
 
     @property
-    def evidence_dir(self) -> Optional[Path]:
+    def evidence_dir(self) -> Path | None:
         """Return the evidence directory for this session."""
         return self._evidence_dir
 
     @property
-    def log_handle(self) -> Optional[TextIO]:
+    def log_handle(self) -> TextIO | None:
         """Return the open log handle if evidence logging is enabled."""
         return self._log_handle
 
@@ -225,8 +223,8 @@ class EvidenceSession:
         self,
         command: Sequence[str],
         *,
-        env: Optional[Mapping[str, str]] = None,
-        cwd: Optional[Path] = None,
+        env: Mapping[str, str] | None = None,
+        cwd: Path | None = None,
     ) -> int:
         """Run a command and capture its output in the evidence log."""
         return _run_logged_command(
@@ -242,11 +240,11 @@ class EvidenceSession:
             timeout_exit_code=COMMAND_TIMEOUT_EXIT_CODE,
         )
 
-    def record_latest(self, name: str, *, extra: Optional[Mapping[str, object]] = None) -> None:
+    def record_latest(self, name: str, *, extra: Mapping[str, object] | None = None) -> None:
         """Record the latest evidence entry in the shared index."""
         if not self._evidence_dir:
             return
-        entry: Dict[str, object] = {
+        entry: dict[str, object] = {
             'tag': self._evidence_tag,
             'path': _relative_to_root(self._root, self._evidence_dir),
             'log': self._log_name,
@@ -273,10 +271,10 @@ class EvidenceSession:
                 root=self._root,
             )
 
-    def _pulse_metadata(self) -> Dict[str, object]:
+    def _pulse_metadata(self) -> dict[str, object]:
         checkout_root = self._root.resolve()
         primary_root = resolve_primary_checkout_root(checkout_root).resolve()
-        metadata: Dict[str, object] = {
+        metadata: dict[str, object] = {
             'checkout_root': checkout_root.as_posix(),
             'checkout_branch': str(git_head_branch(checkout_root) or '').strip(),
             'checkout_kind': 'primary' if same_path(checkout_root, primary_root) else 'linked',
@@ -312,7 +310,7 @@ class EvidenceSession:
             metadata['active_subject_ids'] = list(self._subject_ids)
         return metadata
 
-    def close(self, *, status: str, exit_code: Optional[int] = None) -> None:
+    def close(self, *, status: str, exit_code: int | None = None) -> None:
         """Close the evidence session and finalize the manifest."""
         if not self._log_handle:
             return
@@ -325,8 +323,8 @@ class EvidenceSession:
         self,
         *,
         status: str,
-        finished_at: Optional[str] = None,
-        exit_code: Optional[int] = None,
+        finished_at: str | None = None,
+        exit_code: int | None = None,
     ) -> None:
         if not self._manifest_path:
             return
@@ -352,8 +350,8 @@ class EvidenceSession:
         root: Path,
         args: DynamicValue,
         log_name: str,
-        command: Optional[Sequence[str]] = None,
-        metadata: Optional[Mapping[str, object]] = None,
+        command: Sequence[str] | None = None,
+        metadata: Mapping[str, object] | None = None,
     ) -> 'EvidenceSession':
         """Create an evidence session from CLI args."""
         evidence_dir = resolve_evidence_dir(root, args.evidence_dir, args.evidence_tag)
@@ -379,7 +377,7 @@ def _relative_to_root(root: Path, path: Path) -> str:
         return str(path)
 
 
-def _string_key_mapping(value: object) -> Dict[str, object]:
+def _string_key_mapping(value: object) -> dict[str, object]:
     if not isinstance(value, MappingABC):
         return {}
     return {str(key): item for key, item in value.items()}

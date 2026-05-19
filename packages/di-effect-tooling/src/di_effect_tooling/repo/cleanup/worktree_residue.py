@@ -9,15 +9,12 @@ Boundary: filesystem cleanup of safe sibling residue only; branch/worktree refs 
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.timed import run_timed_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stdout
@@ -44,9 +41,9 @@ class WorktreeResidueCleanupResult:
 
     primary_root: Path
     apply: bool
-    entries: Tuple['_WorktreeResidueEntry', ...]
-    removed_paths: Tuple[Path, ...]
-    failed_removals: Tuple['_WorktreeResidueRemovalFailure', ...]
+    entries: tuple['_WorktreeResidueEntry', ...]
+    removed_paths: tuple[Path, ...]
+    failed_removals: tuple['_WorktreeResidueRemovalFailure', ...]
 
     @property
     def safe_to_delete_count(self) -> int:
@@ -110,8 +107,8 @@ def run_worktree_residue_cleanup(
     worktrees = _worktree_rows(root)
     process_commands = tuple(command for _pid, command in list_process_snapshot())
     entries = _audit_entries(root, worktrees, process_commands)
-    removed_paths: Tuple[Path, ...] = ()
-    failures: Tuple[_WorktreeResidueRemovalFailure, ...] = ()
+    removed_paths: tuple[Path, ...] = ()
+    failures: tuple[_WorktreeResidueRemovalFailure, ...] = ()
     if apply:
         removed_paths, failures = _remove_safe_entries(entries)
     return WorktreeResidueCleanupResult(
@@ -191,9 +188,9 @@ def _audit_entries(
     root: Path,
     worktrees: Sequence[_WorktreeRow],
     process_commands: Sequence[str],
-) -> Tuple[_WorktreeResidueEntry, ...]:
+) -> tuple[_WorktreeResidueEntry, ...]:
     registered_paths = {_safe_resolve(row.path).as_posix() for row in worktrees}
-    entries: List[_WorktreeResidueEntry] = []
+    entries: list[_WorktreeResidueEntry] = []
     for row in worktrees:
         entries.append(_protected_entry(row))
     for path in _sibling_repo_named_dirs(root, registered_paths=registered_paths):
@@ -247,9 +244,9 @@ def _sibling_entry(path: Path, process_commands: Sequence[str]) -> _WorktreeResi
 
 def _remove_safe_entries(
     entries: Sequence[_WorktreeResidueEntry],
-) -> Tuple[Tuple[Path, ...], Tuple[_WorktreeResidueRemovalFailure, ...]]:
-    removed: List[Path] = []
-    failures: List[_WorktreeResidueRemovalFailure] = []
+) -> tuple[tuple[Path, ...], tuple[_WorktreeResidueRemovalFailure, ...]]:
+    removed: list[Path] = []
+    failures: list[_WorktreeResidueRemovalFailure] = []
     for entry in entries:
         if entry.classification != _CLASSIFICATION_SAFE_TO_DELETE:
             continue
@@ -270,7 +267,7 @@ def _sibling_repo_named_dirs(
     root: Path,
     *,
     registered_paths: Iterable[str],
-) -> Tuple[Path, ...]:
+) -> tuple[Path, ...]:
     parent = root.resolve().parent
     registered = {str(item or '').strip() for item in registered_paths if str(item or '').strip()}
     preservation_name = default_preservation_root(root).name
@@ -287,7 +284,7 @@ def _sibling_repo_named_dirs(
     return tuple(rows)
 
 
-def _worktree_rows(root: Path) -> Tuple[_WorktreeRow, ...]:
+def _worktree_rows(root: Path) -> tuple[_WorktreeRow, ...]:
     rows = _parse_worktree_porcelain(_git_command(root, ('worktree', 'list', '--porcelain')))
     if rows:
         return rows
@@ -302,9 +299,9 @@ def _worktree_rows(root: Path) -> Tuple[_WorktreeRow, ...]:
     )
 
 
-def _parse_worktree_porcelain(output: str) -> Tuple[_WorktreeRow, ...]:
-    rows: List[_WorktreeRow] = []
-    current: Dict[str, object] = {}
+def _parse_worktree_porcelain(output: str) -> tuple[_WorktreeRow, ...]:
+    rows: list[_WorktreeRow] = []
+    current: dict[str, object] = {}
     for raw_line in str(output or '').splitlines():
         line = raw_line.strip()
         if not line:
@@ -327,7 +324,7 @@ def _parse_worktree_porcelain(output: str) -> Tuple[_WorktreeRow, ...]:
     return tuple(rows)
 
 
-def _append_worktree_row(rows: List[_WorktreeRow], current: Mapping[str, object]) -> None:
+def _append_worktree_row(rows: list[_WorktreeRow], current: Mapping[str, object]) -> None:
     path = str(current.get('path') or '').strip()
     if not path:
         return
@@ -370,7 +367,7 @@ def _count_classification(entries: Sequence[_WorktreeResidueEntry], classificati
 
 
 def _counts(values: Iterable[str]) -> Mapping[str, int]:
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for value in values:
         key = str(value or 'unknown')
         counts[key] = counts.get(key, 0) + 1

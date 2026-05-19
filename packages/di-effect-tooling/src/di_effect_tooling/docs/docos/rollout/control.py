@@ -4,13 +4,11 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.docs.docos.rollout.batches as rollout_batches
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -56,9 +54,9 @@ def command(  # noqa: PLR0913
     uniqueness_warn_only: bool = typer.Option(True, '--uniqueness-warn-only/--uniqueness-fail'),
     uniqueness_threshold: float = typer.Option(0.95, '--uniqueness-threshold'),
     quality_root: str = typer.Option('.', '--quality-root'),
-    contracts_strict_paths: Optional[List[str]] = CONTRACTS_STRICT_PATH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    contracts_strict_paths: list[str] | None = CONTRACTS_STRICT_PATH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Dispatch DocOS rollout through the local command runtime."""

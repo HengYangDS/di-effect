@@ -10,15 +10,9 @@ Boundary: No computation execution or injector orchestration.
 # ============================================================================
 
 import inspect
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.cache import cache
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import MapBackendSelection
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.typing.dynamic import as_dynamic
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.exceptions.configuration.violation import ContractError
@@ -29,6 +23,11 @@ from di_effect_core.markers.kinds import KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.typing.type_hints import get_type_hints_cached
+from di_effect_foundation.runtime.cache import cache
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import MapBackendSelection
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Types and Constants
@@ -61,7 +60,7 @@ def cached_signature(fn: Callable) -> inspect.Signature:
 def infer_dependency_map(
     fn: Callable[..., object],
     *,
-    selection: Optional[MapBackendSelection] = None,
+    selection: MapBackendSelection | None = None,
 ) -> MapBackend:
     """Build a MapBackend of ``{param_name: target_type}`` from annotated params."""
     sig = cached_signature(fn)
@@ -113,7 +112,7 @@ def build_dependency_contract_error(
     fn: Callable[..., object],
     report: ValidationReport,
     *,
-    diagnostics: Optional[Mapping[str, object]] = None,
+    diagnostics: Mapping[str, object] | None = None,
 ) -> ContractError:
     """Create a ContractError from a validation report with optional diagnostics."""
     message = format_dependency_contract_error(fn, report)

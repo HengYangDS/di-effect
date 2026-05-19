@@ -6,16 +6,12 @@
 
 import ast
 import re
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.policy.model.policy import (
     SemanticIdentifierReviewPolicy,
@@ -46,8 +42,8 @@ class StructuredKeyCandidate:
     path: str
     key: str
     line: int
-    suffixes: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    exact_keys: Tuple[str, ...] = field(factory=tuple, converter=tuple)
+    suffixes: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    exact_keys: tuple[str, ...] = field(factory=tuple, converter=tuple)
 
 
 def collect_structured_key_candidates(
@@ -55,11 +51,11 @@ def collect_structured_key_candidates(
     targets: Sequence[str],
     policy_view: SemanticIdentifierReviewPolicy,
     *,
-    path_in_roots: Callable[[str, Tuple[str, ...]], bool],
-) -> Tuple[Dict[Tuple[str, str], StructuredKeyCandidate], List[str]]:
+    path_in_roots: Callable[[str, tuple[str, ...]], bool],
+) -> tuple[dict[tuple[str, str], StructuredKeyCandidate], list[str]]:
     """Collect reviewed structured key suffix and exact-key candidates from target files."""
-    candidates: Dict[Tuple[str, str], StructuredKeyCandidate] = {}
-    issues: List[str] = []
+    candidates: dict[tuple[str, str], StructuredKeyCandidate] = {}
+    issues: list[str] = []
     for rel in targets:
         if not (
             path_in_roots(rel, policy_view.structured_key_scan_python_roots)
@@ -102,8 +98,13 @@ def structured_key_issue_detail(candidate: StructuredKeyCandidate) -> str:
     return 'unreviewed structured key review bucket(s): {}'.format(', '.join(buckets))
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _collect_structured_key_suffix_candidates(
-    candidates: Dict[Tuple[str, str], StructuredKeyCandidate],
+    candidates: dict[tuple[str, str], StructuredKeyCandidate],
     *,
     path: str,
     tree: ast.AST,
@@ -129,7 +130,7 @@ def _collect_structured_key_suffix_candidates(
 
 
 def _collect_structured_key_exact_candidates(
-    candidates: Dict[Tuple[str, str], StructuredKeyCandidate],
+    candidates: dict[tuple[str, str], StructuredKeyCandidate],
     *,
     path: str,
     tree: ast.AST,
@@ -152,13 +153,13 @@ def _collect_structured_key_exact_candidates(
 
 
 def _merge_structured_key_candidate(
-    candidates: Dict[Tuple[str, str], StructuredKeyCandidate],
+    candidates: dict[tuple[str, str], StructuredKeyCandidate],
     *,
     path: str,
     key: str,
     line: int,
-    suffixes: Tuple[str, ...],
-    exact_keys: Tuple[str, ...],
+    suffixes: tuple[str, ...],
+    exact_keys: tuple[str, ...],
 ) -> None:
     candidate_key = (path, key)
     existing = candidates.get(candidate_key)
@@ -180,14 +181,14 @@ def _merge_structured_key_candidate(
     )
 
 
-def _iter_structured_key_exact_literals(tree: ast.AST) -> List[Tuple[str, int]]:
-    literals: List[Tuple[str, int]] = []
+def _iter_structured_key_exact_literals(tree: ast.AST) -> list[tuple[str, int]]:
+    literals: list[tuple[str, int]] = []
     for node in ast.walk(tree):
         literals.extend(_structured_key_exact_literals_for_node(node))
     return literals
 
 
-def _structured_key_exact_literals_for_node(node: ast.AST) -> List[Tuple[str, int]]:
+def _structured_key_exact_literals_for_node(node: ast.AST) -> list[tuple[str, int]]:
     if isinstance(node, ast.Dict):
         return _literal_items_with_lines(node.keys)
     if isinstance(node, (ast.List, ast.Tuple, ast.Set)):
@@ -204,8 +205,8 @@ def _structured_key_exact_literals_for_node(node: ast.AST) -> List[Tuple[str, in
     return []
 
 
-def _literal_items_with_lines(nodes: Sequence[Optional[ast.AST]]) -> List[Tuple[str, int]]:
-    literals: List[Tuple[str, int]] = []
+def _literal_items_with_lines(nodes: Sequence[ast.AST | None]) -> list[tuple[str, int]]:
+    literals: list[tuple[str, int]] = []
     for node in nodes:
         if node is None:
             continue
@@ -216,17 +217,17 @@ def _literal_items_with_lines(nodes: Sequence[Optional[ast.AST]]) -> List[Tuple[
     return literals
 
 
-def _single_exact_literal(value: Optional[str], *, line: int) -> List[Tuple[str, int]]:
+def _single_exact_literal(value: str | None, *, line: int) -> list[tuple[str, int]]:
     if value is None or not _IDENTIFIER_LITERAL_RE.fullmatch(value):
         return []
     return [(value, line)]
 
 
-def _subscript_string_literal(node: ast.Subscript) -> Optional[str]:
+def _subscript_string_literal(node: ast.Subscript) -> str | None:
     return string_literal_value(unwrap_subscript_slice(node))
 
 
-def _structured_key_selector_literal(node: ast.Call) -> Optional[str]:
+def _structured_key_selector_literal(node: ast.Call) -> str | None:
     if isinstance(node.func, ast.Attribute):
         if node.func.attr not in _STRUCTURED_KEY_SELECTOR_ATTRIBUTE_NAMES or not node.args:
             return None

@@ -9,17 +9,15 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.runtime.boundaries.sdk import import_sdk
-from di_effect_compat.runtime.boundaries.sdk import optional_sdk_attr
-from di_effect_compat.runtime.boundaries.sdk import sdk_module_name
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.runtime.boundaries.sdk import import_sdk
+from di_effect_foundation.runtime.boundaries.sdk import optional_sdk_attr
+from di_effect_foundation.runtime.boundaries.sdk import sdk_module_name
 from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.catalog.core import CatalogEntry
 from di_effect_governance.runtime.integrations.dependencies import governance_integration_available
@@ -31,7 +29,7 @@ from di_effect_governance.runtime.integrations.registry import INTEGRATION_DATAH
 # ============================================================================
 
 
-def datahub_available(*, datahub_module: Optional[object] = None) -> bool:
+def datahub_available(*, datahub_module: object | None = None) -> bool:
     """Return whether the DataHub adapter surface is available."""
     if datahub_module is not None:
         return True
@@ -51,9 +49,9 @@ def build_datahub_catalog_payload(
     *,
     platform: str,
     env: str = 'PROD',
-    platform_instance: Optional[str] = None,
-    schema: Optional[Mapping[str, object]] = None,
-    custom_properties: Optional[Mapping[str, object]] = None,
+    platform_instance: str | None = None,
+    schema: Mapping[str, object] | None = None,
+    custom_properties: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build a minimal DataHub payload from a catalog entry."""
     asset_name = _asset_name(entry.asset)
@@ -85,13 +83,13 @@ def emit_datahub_catalog(
     *,
     platform: str,
     env: str = 'PROD',
-    platform_instance: Optional[str] = None,
-    schema: Optional[Mapping[str, object]] = None,
-    custom_properties: Optional[Mapping[str, object]] = None,
-    emitter: Optional[object] = None,
-    emitter_factory: Optional[object] = None,
-    datahub_module: Optional[object] = None,
-    emit_mce: Optional[bool] = None,
+    platform_instance: str | None = None,
+    schema: Mapping[str, object] | None = None,
+    custom_properties: Mapping[str, object] | None = None,
+    emitter: object | None = None,
+    emitter_factory: object | None = None,
+    datahub_module: object | None = None,
+    emit_mce: bool | None = None,
     **emitter_kwargs: object,
 ) -> Mapping[str, object]:
     """Emit a DataHub catalog payload using a provided emitter."""
@@ -153,9 +151,9 @@ def _build_datahub_mce(
     *,
     platform: str,
     env: str,
-    platform_instance: Optional[str],
-    schema: Optional[Mapping[str, object]],
-    custom_properties: Optional[Mapping[str, object]],
+    platform_instance: str | None,
+    schema: Mapping[str, object] | None,
+    custom_properties: Mapping[str, object] | None,
     datahub_module: object,
 ) -> object:
     """Build datahub mce."""
@@ -198,9 +196,9 @@ def _build_datahub_mce(
 
 def _resolve_datahub_emitter(
     *,
-    emitter: Optional[object],
-    emitter_factory: Optional[object],
-    datahub_module: Optional[object],
+    emitter: object | None,
+    emitter_factory: object | None,
+    datahub_module: object | None,
     emitter_kwargs: Mapping[str, object],
 ) -> object:
     """Resolve datahub emitter."""
@@ -235,7 +233,7 @@ def _resolve_datahub_emitter(
         except ImportError:
             rest_emitter = None
 
-    candidates: Tuple[object, ...] = (
+    candidates: tuple[object, ...] = (
         optional_sdk_attr(rest_emitter, 'DataHubRestEmitter'),
         optional_sdk_attr(rest_emitter, 'DatahubRestEmitter'),
         optional_sdk_attr(emitter_module, 'DataHubRestEmitter'),

@@ -10,12 +10,9 @@ Boundary: No registry state.
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Type
 
 import di_effect_core.config.env as env_module
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
 # ============================================================================
@@ -32,9 +29,9 @@ class EnvironmentSource:
     def get(
         self,
         name: str,
-        _owner: Type[Any],
-        _overrides: Dict[str, Any],
-    ) -> Optional[ConfigCandidate]:
+        _owner: type[Any],
+        _overrides: dict[str, Any],
+    ) -> ConfigCandidate | None:
         """Resolve a config candidate from environment variables."""
         raw_env = env_module.get_env_raw(name, case_insensitive=self.case_insensitive)
         if raw_env is None:

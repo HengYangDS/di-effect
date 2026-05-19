@@ -10,9 +10,8 @@ Boundary: key-definition semantics only; no registry loading or default-state be
 # ============================================================================
 
 from typing import Any
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -28,7 +27,7 @@ class RegistryKey:
     type: str
     purpose: str
     example: Any
-    enum: Tuple[str, ...] = ()
+    enum: tuple[str, ...] = ()
 
 
 def is_valid_metadata_key(key: str) -> bool:

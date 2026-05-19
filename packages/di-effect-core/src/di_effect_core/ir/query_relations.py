@@ -10,10 +10,9 @@ Boundary: Composite data models only; source nodes, unary transforms, and plan c
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import List
 from typing import Union
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Type Checking
@@ -56,5 +55,5 @@ class AggregateNodeIR:
     """Logical Aggregate operation (Group By)."""
 
     input_node: '_RelationalNodeIR'
-    grouping_keys: List[str]
-    measures: List[str]
+    grouping_keys: list[str]
+    measures: list[str]

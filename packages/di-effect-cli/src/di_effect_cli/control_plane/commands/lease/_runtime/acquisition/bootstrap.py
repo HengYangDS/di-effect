@@ -10,13 +10,11 @@ Boundary: bootstrap dispatch only; the task worktree performs the real lease mut
 # ============================================================================
 
 import os
-from typing import Dict
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.text import first_text_token
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_core.normalize.tokens.text import text_token_is
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.process.commands.argv import build_repo_local_di_effect_command
 
 # ============================================================================
@@ -28,10 +26,10 @@ def maybe_bootstrap_lease_acquire(
     *,
     args: DynamicValue,
     agent_id: str,
-    task: Optional[Dict],
+    task: dict | None,
     paths: DynamicValue,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Redirect primary-checkout lease acquisition into the task worktree when required."""
     if os.environ.get(deps.lease_acquire_worktree_bootstrap_env) == '1':
         return None

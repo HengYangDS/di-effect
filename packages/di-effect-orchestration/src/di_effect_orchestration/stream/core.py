@@ -9,16 +9,15 @@ Boundary: No scope binding or handler wrapping.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.tokens.numbers import optional_int_token
 from di_effect_core.normalize.tokens.text import text_token
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 from di_effect_stdlib.interop.headers import coerce_header_value
 from di_effect_stdlib.interop.headers import find_header_value
 from di_effect_stdlib.interop.headers import header_mapping_from
@@ -40,12 +39,12 @@ DEFAULT_CORRELATION_ID_HEADER = 'correlation-id'
 class StreamContext:
     """Minimal stream context for message-based integrations."""
 
-    stream: Optional[str] = None
-    topic: Optional[str] = None
-    partition: Optional[int] = None
-    offset: Optional[int] = None
-    message_id: Optional[str] = None
-    correlation_id: Optional[str] = None
+    stream: str | None = None
+    topic: str | None = None
+    partition: int | None = None
+    offset: int | None = None
+    message_id: str | None = None
+    correlation_id: str | None = None
     metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
@@ -71,15 +70,15 @@ class StreamContext:
 
 
 def stream_context_from_headers(
-    headers: Optional[Mapping[object, object]],
+    headers: Mapping[object, object] | None,
     *,
-    stream: Optional[str] = None,
-    topic: Optional[str] = None,
-    partition: Optional[int] = None,
-    offset: Optional[int] = None,
+    stream: str | None = None,
+    topic: str | None = None,
+    partition: int | None = None,
+    offset: int | None = None,
     message_id_header: str = DEFAULT_MESSAGE_ID_HEADER,
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> StreamContext:
     """Build a StreamContext from a header mapping."""
     message_id = coerce_header_value(
@@ -104,10 +103,10 @@ def stream_context_from_headers(
 def stream_context_from_message(
     message: object,
     *,
-    stream: Optional[str] = None,
+    stream: str | None = None,
     message_id_header: str = DEFAULT_MESSAGE_ID_HEADER,
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> StreamContext:
     """Build a StreamContext from a message object."""
     topic = getattr(message, 'topic', None)
@@ -130,10 +129,10 @@ def stream_context_from_message(
 def stream_context_from_kafka_message(
     message: object,
     *,
-    stream: Optional[str] = None,
+    stream: str | None = None,
     message_id_header: str = DEFAULT_MESSAGE_ID_HEADER,
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> StreamContext:
     """Build a StreamContext from a Kafka message (aiokafka/confluent)."""
     topic = text_token(_get_attr_or_call(message, 'topic')) or None
@@ -155,10 +154,10 @@ def stream_context_from_kafka_message(
 def stream_context_from_amqp_message(
     message: object,
     *,
-    stream: Optional[str] = None,
+    stream: str | None = None,
     message_id_header: str = DEFAULT_MESSAGE_ID_HEADER,
     correlation_id_header: str = DEFAULT_CORRELATION_ID_HEADER,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> StreamContext:
     """Build a StreamContext from an AMQP message (RabbitMQ)."""
     headers_map = header_mapping_from(_get_attr_or_call(message, 'headers'))

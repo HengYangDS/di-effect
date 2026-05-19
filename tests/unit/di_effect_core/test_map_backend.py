@@ -1,4 +1,4 @@
-"""Tests for ``di_effect_compat.runtime.map_backend``."""
+"""Tests for ``di_effect_foundation.runtime.map_backend``."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 import importlib
 
-import di_effect_compat.runtime.map_backend as map_backend_module
+import di_effect_foundation.runtime.map_backend as map_backend_module
 
 # ============================================================================
 # Private Helpers

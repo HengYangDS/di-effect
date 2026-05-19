@@ -10,18 +10,15 @@ Boundary: runtime-fact parsing only; no Temporal client or retry policy construc
 # ============================================================================
 
 import json
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
-from di_effect_compat.stdlib.datetime import datetime_fromisoformat
+from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 
 from .naming import normalize_job_name
 from .scheduling.triggers import build_invocation_context
@@ -34,11 +31,11 @@ from .scheduling.triggers import build_invocation_context
 def build_runtime_fact_record(
     *,
     payload: Mapping[str, object],
-    result: Optional[Mapping[str, object]] = None,
+    result: Mapping[str, object] | None = None,
     workflow_id: str = '',
     run_id: str = '',
     workflow_status: str = '',
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one runtime fact row from schedule payload and execution result."""
     result_mapping = dict(result or {})
     payload_mapping = dict(payload or {})
@@ -107,11 +104,11 @@ def load_runtime_fact_rows(
     path: Path,
     max_rows: int,
     read_lines_fn: Callable[..., Iterable[str]],
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Load runtime fact JSONL rows with one shared contract parser."""
     if not path.exists():
         return []
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
     try:
         for line in read_lines_fn(path, encoding='utf-8'):
             payload = _parse_json_mapping(line)
@@ -124,7 +121,7 @@ def load_runtime_fact_rows(
     return rows[-int(max_rows) :]
 
 
-def normalize_runtime_fact_row(row: object) -> Dict[str, object]:
+def normalize_runtime_fact_row(row: object) -> dict[str, object]:
     """Normalize one runtime fact row into canonical Temporal runtime fact fields."""
     payload = dict(row) if isinstance(row, Mapping) else {}
     if _is_temporal_chronicle_execution_row(payload):
@@ -187,7 +184,7 @@ def normalize_runtime_fact_row(row: object) -> Dict[str, object]:
     }
 
 
-def runtime_fact_row_timestamp(row: object) -> Optional[datetime]:
+def runtime_fact_row_timestamp(row: object) -> datetime | None:
     """Return the best UTC timestamp available from one runtime fact row."""
     payload = dict(row) if isinstance(row, Mapping) else {}
     normalized = normalize_runtime_fact_row(payload)
@@ -212,7 +209,7 @@ def runtime_fact_row_timestamp(row: object) -> Optional[datetime]:
 # ============================================================================
 
 
-def _parse_json_mapping(raw: object) -> Dict[str, object]:
+def _parse_json_mapping(raw: object) -> dict[str, object]:
     """Parse one JSON text line into a mapping when possible."""
     text = str(raw or '').strip()
     if not text:
@@ -271,7 +268,7 @@ def _is_temporal_chronicle_execution_row(payload: Mapping[str, object]) -> bool:
 
 def _normalize_temporal_chronicle_fact_row(
     payload: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Normalize one Temporal chronicle run event into runtime fact shape."""
     nested_payload = payload.get('payload')
     payload_mapping = dict(nested_payload) if isinstance(nested_payload, Mapping) else {}
@@ -342,17 +339,17 @@ def _normalize_temporal_chronicle_fact_row(
     }
 
 
-def _parse_utc_timestamp(raw: object) -> Optional[datetime]:
+def _parse_utc_timestamp(raw: object) -> datetime | None:
     """Parse an ISO8601 timestamp into aware UTC datetime."""
     value = str(raw or '').strip()
     if not value:
         return None
     try:
         if value.endswith('Z'):
-            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+            return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=UTC)
         parsed = datetime_fromisoformat(value)
         if parsed.tzinfo is None:
-            return parsed.replace(tzinfo=timezone.utc)
-        return parsed.astimezone(timezone.utc)
+            return parsed.replace(tzinfo=UTC)
+        return parsed.astimezone(UTC)
     except ValueError:
         return None

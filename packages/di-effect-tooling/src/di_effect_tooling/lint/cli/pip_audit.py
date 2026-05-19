@@ -9,12 +9,10 @@ Boundary: CLI binding plus subprocess execution only.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -113,19 +111,19 @@ _HEAD_OPTION = head_ref_option('Head git ref for diff when using --changed-only.
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    requirements: Optional[List[Path]] = _REQUIREMENTS_OPTION,
-    output: Optional[Path] = _OUTPUT_OPTION,
+    requirements: list[Path] | None = _REQUIREMENTS_OPTION,
+    output: Path | None = _OUTPUT_OPTION,
     format_name: str = _FORMAT_OPTION,
     no_deps: bool = _NO_DEPS_OPTION,
-    service: Optional[str] = _SERVICE_OPTION,
-    timeout: Optional[int] = _TIMEOUT_OPTION,
-    cache_dir: Optional[Path] = _CACHE_DIR_OPTION,
-    progress_spinner: Optional[str] = _PROGRESS_SPINNER_OPTION,
+    service: str | None = _SERVICE_OPTION,
+    timeout: int | None = _TIMEOUT_OPTION,
+    cache_dir: Path | None = _CACHE_DIR_OPTION,
+    progress_spinner: str | None = _PROGRESS_SPINNER_OPTION,
     changed_only: bool = _CHANGED_ONLY_OPTION,
-    base: Optional[str] = _BASE_OPTION,
-    head: Optional[str] = _HEAD_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    base: str | None = _BASE_OPTION,
+    head: str | None = _HEAD_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run pip-audit with repo defaults."""
@@ -180,13 +178,13 @@ def build_pip_audit_command(
     *,
     requirement_paths: Sequence[Path],
     format_name: str,
-    output_path: Optional[Path],
+    output_path: Path | None,
     no_deps: bool,
-    service: Optional[str],
-    timeout: Optional[int],
-    cache_dir: Optional[Path],
-    progress_spinner: Optional[str],
-) -> List[str]:
+    service: str | None,
+    timeout: int | None,
+    cache_dir: Path | None,
+    progress_spinner: str | None,
+) -> list[str]:
     """Build the canonical pip-audit argv."""
     command = [executable]
     for requirement_path in requirement_paths:
@@ -215,8 +213,8 @@ def build_pip_audit_command(
 
 def _resolve_requirements(
     root: Path,
-    requirements: Optional[Sequence[Path]],
-) -> List[Path]:
+    requirements: Sequence[Path] | None,
+) -> list[Path]:
     requirement_files = requirements or [root / DEFAULT_REQUIREMENTS]
     return [Path(path).resolve() for path in requirement_files]
 
@@ -249,24 +247,24 @@ def _is_dependency_change(path: str) -> bool:
     return normalized.startswith('.config/requirements/')
 
 
-def _resolve_output_path(output: Optional[Path]) -> Optional[Path]:
+def _resolve_output_path(output: Path | None) -> Path | None:
     if not output:
         return None
     return ensure_output_file(output)
 
 
-def _resolve_cache_dir(cache_dir: Optional[Path]) -> Optional[Path]:
+def _resolve_cache_dir(cache_dir: Path | None) -> Path | None:
     if not cache_dir:
         return None
     return ensure_output_dir(cache_dir)
 
 
-def _string_or_none(value: object) -> Optional[str]:
+def _string_or_none(value: object) -> str | None:
     text = str(value or '').strip()
     return text or None
 
 
-def _int_or_none(value: object) -> Optional[int]:
+def _int_or_none(value: object) -> int | None:
     if value is None or value == '':
         return None
     if isinstance(value, int) and not isinstance(value, bool):

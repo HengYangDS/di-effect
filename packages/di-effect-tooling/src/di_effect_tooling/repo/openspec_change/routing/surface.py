@@ -9,13 +9,10 @@ Boundary: routing-surface aggregation only; routing-entry readers and findings p
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
 from di_effect_tooling.repo.openspec_change.routing.entries.reading import (
     read_change_routing_entries_for_change_folder,
@@ -41,9 +38,9 @@ from di_effect_tooling.repo.openspec_change.surface.changed import ACTIVE_CHANGE
 class OpenSpecChangeRoutingSurface:
     """One routed OpenSpec proposal surface for a tracked change."""
 
-    entries: Tuple[ChangeRoutingEntry, ...] = ()
-    governance_findings: Tuple[OpenSpecRoutingFinding, ...] = ()
-    findings: Tuple[OpenSpecRoutingFinding, ...] = ()
+    entries: tuple[ChangeRoutingEntry, ...] = ()
+    governance_findings: tuple[OpenSpecRoutingFinding, ...] = ()
+    findings: tuple[OpenSpecRoutingFinding, ...] = ()
 
 
 def build_change_routing_surface(entries: Sequence) -> OpenSpecChangeRoutingSurface:
@@ -60,7 +57,7 @@ def read_change_routing_surface_for_change_folder(
     folder: Path,
     *,
     state: str = ACTIVE_CHANGE_STATE,
-    live_capabilities: Optional[Set[str]] = None,
+    live_capabilities: set[str] | None = None,
 ) -> OpenSpecChangeRoutingSurface:
     """Return one routing surface for a tracked change folder."""
     return build_change_routing_surface(
@@ -77,7 +74,7 @@ def read_change_routing_surface_for_folder(
     folder: Path,
     *,
     state: str = ACTIVE_CHANGE_STATE,
-    live_capabilities: Optional[Set[str]] = None,
+    live_capabilities: set[str] | None = None,
 ) -> OpenSpecChangeRoutingSurface:
     """Return one routing surface for a tracked change folder under a repo root."""
     return build_change_routing_surface(

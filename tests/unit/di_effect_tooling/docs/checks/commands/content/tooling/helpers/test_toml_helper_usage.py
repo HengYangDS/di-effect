@@ -45,14 +45,14 @@ def test_collect_issues_flags_compat_tomllib_import_alias(tmp_path: Path) -> Non
     _write_python_file(
         tmp_path,
         'packages/di-effect-tooling/src/di_effect_tooling/docs/sample.py',
-        'from di_effect_compat.packaging.toml import tomllib as compat_tomllib\n',
+        'from di_effect_foundation.packaging.toml import tomllib as compat_tomllib\n',
     )
 
     issues = collect_docs_toml_helper_usage_issues(tmp_path)
 
     assert issues == [
         'packages/di-effect-tooling/src/di_effect_tooling/docs/sample.py:1: '
-        'direct TOML parser import from di_effect_compat.packaging.toml: tomllib'
+        'direct TOML parser import from di_effect_foundation.packaging.toml: tomllib'
     ]
 
 
@@ -104,7 +104,7 @@ def test_collect_issues_allows_canonical_toml_mapping_kernel(tmp_path: Path) -> 
         'packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/formats/toml.py',
         '\n'.join(
             [
-                'from di_effect_compat.packaging.toml import tomllib',
+                'from di_effect_foundation.packaging.toml import tomllib',
                 '',
                 'def load(payload: str):',
                 '    return tomllib.loads(payload)',

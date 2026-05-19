@@ -33,7 +33,6 @@ git_reader_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/package/layout/payload/collection.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_policy.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py",
-  "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/format/selection.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/scope/guidance.py",

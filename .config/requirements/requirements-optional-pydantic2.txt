@@ -11,7 +11,7 @@ markdown-it-py<4
 packaging>=25,<26
 platformdirs>=4.9.1
 
-langchain>=1.2.17; python_version >= '3.10'
-llama-index>=0.14.21; python_version >= '3.10'
-mcp>=1.27.0; python_version >= '3.10'
-openai>=2.34.0; python_version >= '3.9'
+langchain>=1.2.17
+llama-index>=0.14.21
+mcp>=1.27.0
+openai>=2.34.0

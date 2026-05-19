@@ -11,12 +11,8 @@ sibling package modules.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from typing_extensions import TypedDict
 
@@ -26,7 +22,7 @@ import di_effect_tooling.repo.architecture.cli.pyan as pyan
 import di_effect_tooling.repo.architecture.cli.pydeps as pydeps
 import di_effect_tooling.repo.architecture.cli.pyreverse as pyreverse
 import di_effect_tooling.tools.likec4.command as likec4
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -161,16 +157,16 @@ def run_command(
     summary: Path = _SUMMARY_OPTION,
     continue_on_error: bool = _CONTINUE_OPTION,
     changed_only: bool = _CHANGED_ONLY_OPTION,
-    base: Optional[str] = _BASE_OPTION,
-    head: Optional[str] = _HEAD_OPTION,
+    base: str | None = _BASE_OPTION,
+    head: str | None = _HEAD_OPTION,
     skip_likec4: bool = _SKIP_LIKEC4_OPTION,
     skip_import_linter: bool = _SKIP_IMPORT_LINTER_OPTION,
     skip_grimp: bool = _SKIP_GRIMP_OPTION,
     skip_pydeps: bool = _SKIP_PYDEPS_OPTION,
     skip_pyan: bool = _SKIP_PYAN_OPTION,
     skip_pyreverse: bool = _SKIP_PYREVERSE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Generate architecture graphs using repo defaults."""
@@ -206,7 +202,7 @@ def run(args: DynamicValue) -> int:
     pydeps_dot = pydeps_dir / f'{package}.dot'
     pyan_dot = pyan_dir / f'{package}-call-graph.dot'
 
-    summary: Dict[str, object] = build_report_payload(
+    summary: dict[str, object] = build_report_payload(
         {
             'package': package,
             'source': str(source),
@@ -219,7 +215,7 @@ def run(args: DynamicValue) -> int:
         list_fields=('steps',),
     )
 
-    step_specs: Tuple[_StepSpec, ...] = (
+    step_specs: tuple[_StepSpec, ...] = (
         {
             'name': 'likec4',
             'skip': bool(args.skip_likec4),
@@ -359,7 +355,7 @@ def run(args: DynamicValue) -> int:
             _append_step(summary, name=str(spec['name']), status='skipped')
             continue
 
-        error_message: Optional[str] = None
+        error_message: str | None = None
         try:
             return_code = spec['runner']()
         except _STEP_EXCEPTION_TYPES as exc:
@@ -395,22 +391,22 @@ def run(args: DynamicValue) -> int:
 class _StepSpec(TypedDict):
     name: str
     skip: bool
-    command: List[str]
-    outputs: Dict[str, str]
+    command: list[str]
+    outputs: dict[str, str]
     runner: Callable[[], int]
 
 
 def _append_step(
-    summary: Dict[str, object],
+    summary: dict[str, object],
     *,
     name: str,
     status: str,
-    exit_code: Optional[int] = None,
-    command: Optional[List[str]] = None,
-    outputs: Optional[Dict[str, str]] = None,
-    error: Optional[str] = None,
+    exit_code: int | None = None,
+    command: list[str] | None = None,
+    outputs: dict[str, str] | None = None,
+    error: str | None = None,
 ) -> None:
-    step: Dict[str, object] = {'name': name, 'status': status}
+    step: dict[str, object] = {'name': name, 'status': status}
     if exit_code is not None:
         step['exit_code'] = exit_code
     if command is not None:
@@ -424,7 +420,7 @@ def _append_step(
     summary['steps'] = steps
 
 
-def _display_command(module: str, *args: str) -> List[str]:
+def _display_command(module: str, *args: str) -> list[str]:
     command = build_command_plane_module_command(module, *args)
     if command is not None:
         return command
@@ -440,14 +436,14 @@ def _format_step_exception(exc: Exception) -> str:
     return exc.__class__.__name__
 
 
-def _write_summary(summary: Dict[str, object], path: Path, *, root: Path) -> None:
+def _write_summary(summary: dict[str, object], path: Path, *, root: Path) -> None:
     output_path = write_json_mapping_path(path, summary, encoding='utf-8')
     emit_line(f'Summary: {format_path(output_path, root)}')
 
 
 def _write_skip_summary(root: Path, args: DynamicValue) -> int:
     reason = 'No relevant architecture changes detected; skipping graph generation.'
-    steps: List[Dict[str, object]] = [
+    steps: list[dict[str, object]] = [
         {'name': 'change_detection', 'status': 'skipped'},
     ]
     summary = build_report_payload(

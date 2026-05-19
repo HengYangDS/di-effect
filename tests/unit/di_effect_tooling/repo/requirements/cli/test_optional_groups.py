@@ -5,8 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 import pytest
 
@@ -23,7 +21,7 @@ def _package_record(
     root: Path,
     directory_name: str,
     name: str,
-    optional_dependencies: Dict[str, List[str]],
+    optional_dependencies: dict[str, list[str]],
 ) -> PackageRecord:
     """Return one tracked package record with optional dependencies."""
     pyproject_path = root / 'packages' / directory_name / 'pyproject.toml'
@@ -56,21 +54,21 @@ def test_collect_requirements_uses_package_catalog_records(tmp_path: Path) -> No
             {
                 'all': ['di-effect-core[pydantic]'],
                 'pydantic': ['pydantic>=2'],
-                'redis': ['redis>=5', 'di-effect-compat>=0.3'],
+                'redis': ['redis>=5', 'di-effect-foundation>=0.3'],
                 'logging': ['structlog>=24'],
             },
         ),
         _package_record(
             tmp_path,
             'compat-local',
-            'di-effect-compat',
+            'di-effect-foundation',
             {
                 'redis': ['redis>=5'],
                 'postgres': ['psycopg>=3'],
             },
         ),
     ]
-    internal = {'di-effect-core', 'di-effect-compat'}
+    internal = {'di-effect-core', 'di-effect-foundation'}
 
     pydantic1_requirements, pydantic2_requirements = module._collect_requirements(  # noqa: SLF001
         package_records,
@@ -92,20 +90,20 @@ def test_collect_profile_requirements_uses_package_catalog_records(tmp_path: Pat
             'di-effect-core',
             'di-effect-core',
             {
-                'redis': ['redis>=5', 'di-effect-compat>=0.3'],
+                'redis': ['redis>=5', 'di-effect-foundation>=0.3'],
                 'postgres': ['psycopg>=3'],
             },
         ),
         _package_record(
             tmp_path,
             'compat-local',
-            'di-effect-compat',
+            'di-effect-foundation',
             {
                 'redis': ['redis>=5'],
             },
         ),
     ]
-    internal = {'di-effect-core', 'di-effect-compat'}
+    internal = {'di-effect-core', 'di-effect-foundation'}
     profile_sets = {
         'cache': {'redis'},
         'db': {'postgres'},

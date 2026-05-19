@@ -9,13 +9,10 @@ Boundary: Reads root pyproject.toml only; no writes or subprocess execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.config.pyproject import require_pyproject_mapping_value
 from di_effect_tooling.repo.config.pyproject import require_pyproject_str_tuple
 from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mapping
@@ -29,8 +26,8 @@ from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mappi
 class DevRequirementsConfig:
     """Normalized dev requirements config."""
 
-    base: Tuple[str, ...]
-    markers: Dict[str, Tuple[str, ...]]
+    base: tuple[str, ...]
+    markers: dict[str, tuple[str, ...]]
 
 
 def load_dev_requirements_config(root: Path) -> DevRequirementsConfig:
@@ -56,7 +53,7 @@ def load_dev_requirements_config(root: Path) -> DevRequirementsConfig:
         message='pyproject.toml dev requirements markers must be a table',
     )
 
-    markers: Dict[str, Tuple[str, ...]] = {}
+    markers: dict[str, tuple[str, ...]] = {}
     for marker, items in raw_markers.items():
         if not isinstance(marker, str) or not marker:
             raise TypeError('pyproject.toml dev requirements markers must have string keys')
@@ -83,7 +80,7 @@ def iter_dev_requirements(config: DevRequirementsConfig) -> Iterable[str]:
             yield f'{requirement}; {marker}'
 
 
-def collect_dev_requirements(root: Path) -> List[str]:
+def collect_dev_requirements(root: Path) -> list[str]:
     """Return normalized root dev requirements in source order."""
     return list(iter_dev_requirements(load_dev_requirements_config(root)))
 
@@ -93,7 +90,7 @@ def collect_dev_requirements(root: Path) -> List[str]:
 # ============================================================================
 
 
-def _load_dev_requirements_section(root: Path) -> Dict[str, object]:
+def _load_dev_requirements_section(root: Path) -> dict[str, object]:
     return require_repo_pyproject_mapping(
         root,
         path=('tool', 'di_effect', 'dev_requirements'),

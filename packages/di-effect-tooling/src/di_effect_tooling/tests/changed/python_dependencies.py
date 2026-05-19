@@ -10,19 +10,13 @@ Boundary: dependency analysis only; changed-target selection policy stays in cal
 # ============================================================================
 
 import ast
-from functools import lru_cache
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
-from typing import Union
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.io.text import read_text
 
 from .common import unique_existing_paths
@@ -45,10 +39,10 @@ class _PythonDependencyNode:
     package_context: str
 
 
-@lru_cache(maxsize=None)
-def _scan_python_paths(root: Path, scan_roots: Tuple[Path, ...]) -> Tuple[str, ...]:
-    rows: List[str] = []
-    seen: Set[str] = set()
+@cache
+def _scan_python_paths(root: Path, scan_roots: tuple[Path, ...]) -> tuple[str, ...]:
+    rows: list[str] = []
+    seen: set[str] = set()
     for scan_root in scan_roots:
         absolute_root = root / scan_root
         if not absolute_root.is_dir():
@@ -64,7 +58,7 @@ def _scan_python_paths(root: Path, scan_roots: Tuple[Path, ...]) -> Tuple[str, .
 
 def _dependency_nodes_from_relative_paths(
     relative_paths: Sequence[str],
-) -> Tuple[_PythonDependencyNode, ...]:
+) -> tuple[_PythonDependencyNode, ...]:
     return tuple(
         _make_dependency_node(
             rel_path=rel_path,
@@ -106,21 +100,21 @@ def _module_name_suffix(relative_path: Path) -> str:
     return '.'.join(parts)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _dependency_module_index(
-    nodes: Tuple[_PythonDependencyNode, ...],
-) -> Dict[str, str]:
+    nodes: tuple[_PythonDependencyNode, ...],
+) -> dict[str, str]:
     return {node.module_name: node.rel_path for node in nodes if node.module_name}
 
 
-@lru_cache(maxsize=None)
+@cache
 def _reverse_dependency_graph(
     root: Path,
     *,
-    nodes: Tuple[_PythonDependencyNode, ...],
-) -> Dict[str, Tuple[str, ...]]:
+    nodes: tuple[_PythonDependencyNode, ...],
+) -> dict[str, tuple[str, ...]]:
     module_index = _dependency_module_index(nodes)
-    reverse: Dict[str, Set[str]] = {}
+    reverse: dict[str, set[str]] = {}
     for node in nodes:
         for dependency in _collect_import_dependencies(
             root,
@@ -137,12 +131,12 @@ def _collect_reverse_dependency_targets(
     root: Path,
     *,
     changed_path: str,
-    reverse_graph: Mapping[str, Tuple[str, ...]],
+    reverse_graph: Mapping[str, tuple[str, ...]],
     include_path: Callable[[str], bool],
-) -> List[Path]:
+) -> list[Path]:
     queue = list(reverse_graph.get(changed_path, ()))
-    seen: Set[str] = set()
-    selected: List[Path] = []
+    seen: set[str] = set()
+    selected: list[Path] = []
     while queue:
         candidate = queue.pop()
         if candidate in seen:
@@ -159,7 +153,7 @@ def _collect_import_dependencies(  # noqa: C901
     *,
     node: _PythonDependencyNode,
     module_index: Mapping[str, str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     candidate = root / node.rel_path
     try:
         tree = ast.parse(read_text(candidate, encoding='utf-8'), filename=node.rel_path)
@@ -167,7 +161,7 @@ def _collect_import_dependencies(  # noqa: C901
         return ()
 
     wrapper_names = _dynamic_import_wrapper_names(tree)
-    dependencies: Set[str] = set()
+    dependencies: set[str] = set()
     for child in ast.walk(tree):
         if isinstance(child, ast.Import):
             for alias in child.names:
@@ -221,9 +215,9 @@ def _resolve_import_from_module(*, module: str, level: int, package_context: str
     return '.'.join(parts)
 
 
-def _dynamic_import_wrapper_names(tree: ast.AST) -> Tuple[str, ...]:
-    names: List[str] = []
-    seen: Set[str] = set()
+def _dynamic_import_wrapper_names(tree: ast.AST) -> tuple[str, ...]:
+    names: list[str] = []
+    seen: set[str] = set()
     for child in ast.walk(tree):
         if not isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
@@ -240,8 +234,8 @@ def _dynamic_import_wrapper_names(tree: ast.AST) -> Tuple[str, ...]:
 
 
 def _function_parameter_names(
-    node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
-) -> Set[str]:
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+) -> set[str]:
     names = {arg.arg for arg in getattr(node.args, 'posonlyargs', ())}
     names.update(arg.arg for arg in node.args.args)
     names.update(arg.arg for arg in node.args.kwonlyargs)
@@ -253,8 +247,8 @@ def _function_parameter_names(
 
 
 def _function_wraps_dynamic_import(
-    node: Union[ast.FunctionDef, ast.AsyncFunctionDef],
-    parameter_names: Set[str],
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+    parameter_names: set[str],
 ) -> bool:
     for child in ast.walk(node):
         if not isinstance(child, ast.Call):
@@ -270,9 +264,9 @@ def _function_wraps_dynamic_import(
 def _collect_dynamic_import_dependencies(
     call: ast.Call,
     *,
-    wrapper_names: Tuple[str, ...],
+    wrapper_names: tuple[str, ...],
     module_index: Mapping[str, str],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     if not _is_dynamic_import_reference(call.func, wrapper_names=wrapper_names):
         return ()
     argument = _call_module_argument(call)
@@ -290,7 +284,7 @@ def _collect_dynamic_import_dependencies(
 def _is_dynamic_import_reference(
     func: ast.expr,
     *,
-    wrapper_names: Tuple[str, ...],
+    wrapper_names: tuple[str, ...],
 ) -> bool:
     if _is_dynamic_import_callable(func):
         return True
@@ -305,7 +299,7 @@ def _is_dynamic_import_callable(func: ast.expr) -> bool:
     return False
 
 
-def _call_module_argument(call: ast.Call) -> Optional[ast.expr]:
+def _call_module_argument(call: ast.Call) -> ast.expr | None:
     if call.args:
         return call.args[0]
     for keyword in call.keywords:

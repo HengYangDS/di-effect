@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 from uuid import uuid4
 
-from di_effect_compat.stdlib.pathlib import unlink_missing_ok
+from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 

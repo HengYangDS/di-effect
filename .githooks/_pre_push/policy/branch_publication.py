@@ -4,15 +4,13 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Optional
 from typing import TextIO
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -26,7 +24,7 @@ class _PrePushPolicyRuntimeBindings:
     normalize_head_branch_name: Callable[[str], str]
     resolve_active_head_branch_name: Callable[[Path], str]
     resolve_push_source_branch: Callable[..., str]
-    collect_push_branch_policy_violations: Callable[..., Tuple[str, ...]]
+    collect_push_branch_policy_violations: Callable[..., tuple[str, ...]]
     run_push_branch_policy: Callable[[str], int]
 
 
@@ -35,7 +33,7 @@ class _PrePushPolicyRuntimeConfig:
     """Static branch-publication policy dependencies for one pre-push assembly."""
 
     load_branch_promotion_policy: Callable[[], Any]
-    run_capture: Callable[..., Tuple[int, str, str]]
+    run_capture: Callable[..., tuple[int, str, str]]
     git_executable: Callable[[], str]
     repo_root: Callable[[], Path]
     load_branch_promotion_evaluator: Callable[[], Any]
@@ -43,7 +41,7 @@ class _PrePushPolicyRuntimeConfig:
     stdin_ref_field_count: int
     branch_policy_bypassed: Callable[[], bool]
     branch_policy_bypass_hint: str
-    streams: Tuple[TextIO, TextIO]
+    streams: tuple[TextIO, TextIO]
 
 
 def _build_pre_push_policy_runtime_bindings(
@@ -107,7 +105,7 @@ def _normalize_head_branch_name(
 def _resolve_active_head_branch_name(
     root: Path,
     *,
-    run_capture: Callable[..., Tuple[int, str, str]],
+    run_capture: Callable[..., tuple[int, str, str]],
     git_executable: Callable[[], str],
     normalize_head_branch_name: Callable[[str], str],
 ) -> str:
@@ -139,7 +137,7 @@ def _resolve_push_source_branch(
 def _collect_push_branch_policy_violations(
     stdin_payload: str,
     *,
-    root: Optional[Path],
+    root: Path | None,
     repo_root: Callable[[], Path],
     load_branch_promotion_evaluator: Callable[[], Any],
     resolve_push_source_branch: Callable[..., str],
@@ -147,7 +145,7 @@ def _collect_push_branch_policy_violations(
     zero_git_sha: str,
     stdin_ref_field_count: int,
     branch_policy_bypass: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return branch publication violations for one push payload."""
     payload = str(stdin_payload or '').strip()
     if not payload:
@@ -181,7 +179,7 @@ def _collect_push_branch_policy_violations(
 def _run_push_branch_policy(
     stdin_payload: str,
     *,
-    collect_push_branch_policy_violations: Callable[[str], Tuple[str, ...]],
+    collect_push_branch_policy_violations: Callable[[str], tuple[str, ...]],
     branch_policy_bypassed: Callable[[], bool],
     branch_policy_bypass_hint: str,
     stdout: TextIO,

@@ -143,9 +143,8 @@ def test_root_launcher_filters_false_marker_requirements_during_import_repair(
             'DI_EFFECT_REPO_ROOT': str(tmp_path),
             'PATH': os.environ.get('PATH', ''),
         },
-        stderr=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        universal_newlines=True,
+        capture_output=True,
+        text=True,
     )
 
     assert result.returncode == 1

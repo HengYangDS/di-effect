@@ -6,7 +6,6 @@
 
 import importlib
 from pathlib import Path
-from typing import Tuple
 
 import pytest
 
@@ -53,7 +52,6 @@ def test_defaults_are_loaded() -> None:
         'sitecustomize.py',
     )
     assert gate_policy.PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS == ('packages',)
-    assert '.githooks' in gate_policy.PYTHON_QUALITY_PY36_EXTRA_ROOTS
     assert (
         gate_policy.QUALITY_INVENTORY_OUTPUT_JSON
         == 'var/artifacts/repo/quality_tooling_inventory.json'
@@ -115,7 +113,6 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 'docstring_target_dirs = ["./packages/custom", "tools"]',
                 'docstring_coverage_target_dirs = ["./packages/custom"]',
                 'changed_package_roots = ["./packages/custom"]',
-                'py36_extra_roots = ["tools"]',
                 '',
                 '[quality_inventory]',
                 'output_json = "./var/reports/custom/quality.json"',
@@ -175,7 +172,6 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert module.PYTHON_QUALITY_DOCSTRING_TARGET_DIRS == ('packages/custom', 'tools')
         assert module.PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS == ('packages/custom',)
         assert module.PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS == ('packages/custom',)
-        assert module.PYTHON_QUALITY_PY36_EXTRA_ROOTS == ('tools',)
         assert module.QUALITY_INVENTORY_OUTPUT_JSON == 'var/reports/custom/quality.json'
         assert module.QUALITY_INVENTORY_OUTPUT_MD == 'var/reports/custom/quality.md'
         assert module.QUALITY_INVENTORY_POLICY_MODES == ('scheduled',)
@@ -237,9 +233,9 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     ],
 )
 def test_python_quality_scope_validation_rejects_conflicting_rules(
-    ruff_scope: Tuple[str, ...],
-    docstring_targets: Tuple[str, ...],
-    coverage_targets: Tuple[str, ...],
+    ruff_scope: tuple[str, ...],
+    docstring_targets: tuple[str, ...],
+    coverage_targets: tuple[str, ...],
     message: str,
 ) -> None:
     with pytest.raises(ValueError, match=message):

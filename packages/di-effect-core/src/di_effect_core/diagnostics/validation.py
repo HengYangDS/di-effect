@@ -9,21 +9,19 @@ Boundary: No IO or side effects.
 # Imports
 # ============================================================================
 
-from typing import Awaitable
-from typing import Callable
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -40,7 +38,7 @@ _Validator = Callable[[object], 'ValidationReport']
 class ValidationReport(Exception):  # noqa: N818
     """Aggregate validation report."""
 
-    issues: Tuple['ValidationIssue', ...] = field(factory=tuple)
+    issues: tuple['ValidationIssue', ...] = field(factory=tuple)
 
     @property
     def ok(self) -> bool:
@@ -76,11 +74,11 @@ class ValidationIssue:
     """Single validation issue."""
 
     message: str
-    code: Optional[str] = None
-    path: Tuple[str, ...] = field(factory=tuple)
+    code: str | None = None
+    path: tuple[str, ...] = field(factory=tuple)
     meta: Mapping[str, object] = field(factory=dict)
-    level: Optional[str] = None
-    key: Optional[str] = None
+    level: str | None = None
+    key: str | None = None
 
     def to_dict(self) -> dict:
         """Serialize the issue into a dictionary payload."""
@@ -97,11 +95,11 @@ class ValidationIssue:
 def issue(
     message: str,
     *,
-    code: Optional[str] = None,
-    path: Optional[Sequence[str]] = None,
-    meta: Optional[Mapping[str, object]] = None,
-    level: Optional[str] = None,
-    key: Optional[str] = None,
+    code: str | None = None,
+    path: Sequence[str] | None = None,
+    meta: Mapping[str, object] | None = None,
+    level: str | None = None,
+    key: str | None = None,
 ) -> ValidationIssue:
     """Build a ValidationIssue with optional metadata."""
     return ValidationIssue(
@@ -127,7 +125,7 @@ def validate(predicate: bool, issue_item: ValidationIssue) -> Result[ValidationR
 
 
 def validate_all(
-    checks: Iterable[Tuple[bool, ValidationIssue]],
+    checks: Iterable[tuple[bool, ValidationIssue]],
 ) -> ValidationReport:
     """Collect all failed validations into a report."""
     items = [issue_item for ok, issue_item in checks if not ok]

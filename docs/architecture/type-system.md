@@ -77,7 +77,7 @@ strictness, diagnostics, and validation messages.
 
 ## Persistent Maps
 
-Persistent map selection belongs to [`di_effect_compat.runtime.map_backend`][ref-2]. Use
+Persistent map selection belongs to [`di_effect_foundation.runtime.map_backend`][ref-2]. Use
 `MapBackend`, `MapBackendSelection`, `map_backend`, and `select_map_backend` under their canonical
 names. Removed persistent-map aliases are not valid architecture vocabulary.
 
@@ -96,5 +96,5 @@ from di_effect_core.types import E, R, T
 Do not import from package roots and do not document package-root facades.
 
 [ref-1]: ../../packages/di-effect-core/src/di_effect_core/keys/normalize.py
-[ref-2]: ../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-2]: ../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
 [ref-3]: ../../packages/di-effect-core/src/di_effect_core/computation/marker_contracts.py

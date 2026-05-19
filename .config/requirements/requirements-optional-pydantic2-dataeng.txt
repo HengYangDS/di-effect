@@ -11,28 +11,17 @@ markdown-it-py<4
 packaging>=25,<26
 platformdirs>=4.9.1
 
-croniter>=1.0; python_version < '3.9'
-croniter>=6.2.2; python_version >= '3.9'
-dask[distributed]==2023.7.1; python_version >= '3.10'
-dask[distributed]>=2022.1.0; python_version >= '3.7' and python_version < '3.10'
-dbt-core>=1.11.8; python_version >= '3.10'
-deltalake>=0.16.0; python_version >= '3.8' and python_version < '3.10'
-deltalake>=1.5.1; python_version >= '3.10'
-fsspec>=2023.10.0; python_version >= '3.8' and python_version < '3.10'
-fsspec>=2026.4.0; python_version >= '3.10'
-great-expectations>=1.17.1; python_version >= '3.10'
-httpx>=0.28.1; python_version >= '3.8'
-numpy>=1.19; python_version < '3.8'
-numpy>=1.21; python_version >= '3.8' and python_version < '3.11'
-numpy>=2.4.4; python_version >= '3.11'
-pandas>=1.1; python_full_version >= '3.6.1' and python_version < '3.8'
-pandas>=1.5; python_version >= '3.8' and python_version < '3.11'
-pandas>=3.0.2; python_version >= '3.11'
-paramiko>=4.0.0; python_version >= '3.9'
-polars>=0.18.0; python_version >= '3.8' and python_version < '3.10'
-polars>=1.40.1; python_version >= '3.10'
-pyarrow>=24.0.0; python_version >= '3.10'
-pyarrow>=6.0.0; python_version >= '3.7' and python_version < '3.10'
-ray>=2.0.0; python_version >= '3.7' and python_version < '3.10'
-ray>=2.55.1; python_version >= '3.10'
-soda-core-pandas-dask>=3.5.6; python_version >= '3.9' and python_version < '3.12'
+croniter>=6.2.2
+dask[distributed]==2023.7.1
+dbt-core>=1.11.8
+deltalake>=1.5.1
+fsspec>=2026.4.0
+great-expectations>=1.17.1
+httpx>=0.28.1
+numpy>=2.4.4
+pandas>=3.0.2
+paramiko>=4.0.0
+polars>=1.40.1
+pyarrow>=24.0.0
+ray>=2.55.1
+soda-core-pandas-dask>=3.5.6

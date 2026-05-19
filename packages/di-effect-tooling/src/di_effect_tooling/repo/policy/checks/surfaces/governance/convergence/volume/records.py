@@ -9,10 +9,8 @@ Boundary: data contracts only; no git inspection, budget policy, or report rende
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -39,4 +37,4 @@ class VolumeSnapshot:
     added: int
     removed: int
     net: int
-    owners: Tuple[OwnerVolume, ...] = field(factory=tuple, converter=tuple)
+    owners: tuple[OwnerVolume, ...] = field(factory=tuple, converter=tuple)

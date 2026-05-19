@@ -9,17 +9,13 @@ Boundary: machine-doc schema validation plus report emission only; CLI parsing s
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
 import yaml
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.diagnostics.checks import visible_issue_messages
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
@@ -33,7 +29,7 @@ from di_effect_tooling.runtime.schema import append_json_schema_shape_errors
 # Types and Constants
 # ============================================================================
 
-_jsonschema: Optional[DynamicValue]
+_jsonschema: DynamicValue | None
 try:
     import jsonschema as _jsonschema_import
 except ImportError:  # pragma: no cover - dependency-minimal environments
@@ -42,7 +38,7 @@ else:
     _jsonschema = _jsonschema_import
 MACHINE_DOC_SCHEMA_DEFAULT_REGISTRY = Path('docs/_meta/registry.toml')
 MACHINE_DOC_SCHEMA_DEFAULT_SCHEMA_DIR = Path('resources/schema/docos')
-_MACHINE_SCHEMA_MAP: List[Tuple[str, str, str]] = [
+_MACHINE_SCHEMA_MAP: list[tuple[str, str, str]] = [
     ('machine-config', 'skills/', 'skill-interface.schema.json'),
     ('machine-policy', '.config/tooling/', 'policy-toml.schema.json'),
 ]
@@ -86,11 +82,11 @@ def _check_machine_doc_schemas(
     root: Path = Path(),
     registry_path: Path = MACHINE_DOC_SCHEMA_DEFAULT_REGISTRY,
     schema_dir: Path = MACHINE_DOC_SCHEMA_DEFAULT_SCHEMA_DIR,
-) -> List[str]:
+) -> list[str]:
     registry_file = root / registry_path
     docs = iter_registry_documents(load_toml_mapping(registry_file))
 
-    violations: List[str] = []
+    violations: list[str] = []
     for entry in docs:
         if not isinstance(entry, dict):
             continue
@@ -119,7 +115,7 @@ def _check_machine_doc_schemas(
     return violations
 
 
-def _load_doc(path: Path) -> Optional[object]:
+def _load_doc(path: Path) -> object | None:
     suffix = path.suffix
     if suffix in ('.yaml', '.yml'):
         return yaml.safe_load(read_text(path, encoding='utf-8'))
@@ -134,7 +130,7 @@ def _find_schema(
     entry_type: str,
     entry_path: str,
     schema_dir: Path,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     for type_prefix, path_hint, schema_file in _MACHINE_SCHEMA_MAP:
         if entry_type.startswith(type_prefix) and path_hint in entry_path:
             schema_path = schema_dir / schema_file
@@ -156,7 +152,7 @@ def _validate_machine_doc_schema(payload: object, schema: Mapping[str, object]) 
             return
         except _jsonschema.ValidationError as exc:
             raise _MachineDocSchemaValidationError(str(exc.message)) from exc
-    errors: List[str] = []
+    errors: list[str] = []
     append_json_schema_shape_errors(
         payload,
         schema,

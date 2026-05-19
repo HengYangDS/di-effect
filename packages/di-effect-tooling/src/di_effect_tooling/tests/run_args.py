@@ -9,13 +9,10 @@ Boundary: Test-run option contracts only; filesystem and subprocess execution st
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
@@ -29,7 +26,7 @@ class TestRunOptionSpec:
     """One shared test-run CLI option."""
 
     attr: str
-    flags: Tuple[str, ...]
+    flags: tuple[str, ...]
     help: str
 
     def option(self, defaults: object) -> object:
@@ -56,11 +53,11 @@ def test_run_cli_options(defaults: object) -> RuntimeNamespace:
 
 
 def append_run_tests_args(
-    run_args: List[str],
+    run_args: list[str],
     args: object,
     *,
-    overrides: Optional[Mapping[str, object]] = None,
-    pytest_args: Optional[Sequence[str]] = None,
+    overrides: Mapping[str, object] | None = None,
+    pytest_args: Sequence[str] | None = None,
 ) -> None:
     """Append test-runner CLI args based on the provided options."""
     _append_flags(run_args, args, overrides, _FLAG_OPTIONS)
@@ -83,17 +80,17 @@ def append_run_tests_args(
 # ============================================================================
 
 
-def _get_value(args: object, overrides: Optional[Mapping[str, object]], name: str) -> object:
+def _get_value(args: object, overrides: Mapping[str, object] | None, name: str) -> object:
     if overrides and name in overrides:
         return overrides[name]
     return getattr(args, name, None)
 
 
 def _append_flags(
-    run_args: List[str],
+    run_args: list[str],
     args: object,
-    overrides: Optional[Mapping[str, object]],
-    options: Tuple[TestRunOptionSpec, ...],
+    overrides: Mapping[str, object] | None,
+    options: tuple[TestRunOptionSpec, ...],
 ) -> None:
     for spec in options:
         if _get_value(args, overrides, spec.attr):
@@ -101,10 +98,10 @@ def _append_flags(
 
 
 def _append_values(
-    run_args: List[str],
+    run_args: list[str],
     args: object,
-    overrides: Optional[Mapping[str, object]],
-    options: Tuple[TestRunOptionSpec, ...],
+    overrides: Mapping[str, object] | None,
+    options: tuple[TestRunOptionSpec, ...],
 ) -> None:
     for spec in options:
         value = _get_value(args, overrides, spec.attr)
@@ -113,10 +110,10 @@ def _append_values(
 
 
 def _append_optionals(
-    run_args: List[str],
+    run_args: list[str],
     args: object,
-    overrides: Optional[Mapping[str, object]],
-    options: Tuple[TestRunOptionSpec, ...],
+    overrides: Mapping[str, object] | None,
+    options: tuple[TestRunOptionSpec, ...],
 ) -> None:
     for spec in options:
         value = _get_value(args, overrides, spec.attr)
@@ -126,9 +123,9 @@ def _append_optionals(
 
 def _resolve_pytest_args(
     args: object,
-    overrides: Optional[Mapping[str, object]],
-    pytest_args: Optional[Sequence[str]],
-) -> Optional[Sequence[str]]:
+    overrides: Mapping[str, object] | None,
+    pytest_args: Sequence[str] | None,
+) -> Sequence[str] | None:
     if pytest_args is not None:
         return pytest_args
     value = _get_value(args, overrides, 'pytest_args')
@@ -249,7 +246,7 @@ KERNEL_CONVERGENCE_CLOSE_FIRST = TestRunOptionSpec(
 ENV_FILE = TestRunOptionSpec('env_file', ('--env-file',), 'Environment file path.')
 NO_ENV_FILE = TestRunOptionSpec('no_env_file', ('--no-env-file',), 'Skip environment file loading.')
 BASETEMP = TestRunOptionSpec('basetemp', ('--basetemp',), 'pytest --basetemp override.')
-_CLI_OPTION_SPECS: Tuple[TestRunOptionSpec, ...] = (
+_CLI_OPTION_SPECS: tuple[TestRunOptionSpec, ...] = (
     PYTEST_ARGS,
     VERBOSE_OUTPUT,
     SKIP_REGISTRY_SYNC,
@@ -277,7 +274,7 @@ _CLI_OPTION_SPECS: Tuple[TestRunOptionSpec, ...] = (
     NO_ENV_FILE,
     BASETEMP,
 )
-_FLAG_OPTIONS: Tuple[TestRunOptionSpec, ...] = (
+_FLAG_OPTIONS: tuple[TestRunOptionSpec, ...] = (
     NO_ENV_FILE,
     SKIP_REGISTRY_SYNC,
     VERBOSE_OUTPUT,
@@ -287,20 +284,20 @@ _FLAG_OPTIONS: Tuple[TestRunOptionSpec, ...] = (
     NO_COV_FAIL,
     NO_REPORT,
 )
-_VALUE_OPTIONS: Tuple[TestRunOptionSpec, ...] = (
+_VALUE_OPTIONS: tuple[TestRunOptionSpec, ...] = (
     ENV_FILE,
     REPORT_DIR,
     REPORT_NAME,
 )
-_OPTIONAL_OPTIONS: Tuple[TestRunOptionSpec, ...] = (
+_OPTIONAL_OPTIONS: tuple[TestRunOptionSpec, ...] = (
     COV_FAIL_UNDER,
     COV_EPSILON,
     WORKERS,
     MAXFAIL,
     DURATIONS,
 )
-_ALLURE_VALUE_OPTIONS: Tuple[TestRunOptionSpec, ...] = (
+_ALLURE_VALUE_OPTIONS: tuple[TestRunOptionSpec, ...] = (
     ALLURE_RESULTS_DIR,
     ALLURE_REPORT_DIR,
 )
-_ALLURE_FLAG_OPTIONS: Tuple[TestRunOptionSpec, ...] = (ALLURE_SINGLE_FILE,)
+_ALLURE_FLAG_OPTIONS: tuple[TestRunOptionSpec, ...] = (ALLURE_SINGLE_FILE,)

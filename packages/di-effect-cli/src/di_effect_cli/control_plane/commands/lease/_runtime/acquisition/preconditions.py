@@ -9,10 +9,7 @@ Boundary: validation only; no control-plane mutation.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -22,13 +19,13 @@ from di_effect_compat.typing.dynamic import DynamicValue
 def lease_acquire_precondition_error(
     *,
     task_id: str,
-    task: Dict,
-    tasks: Dict[str, Dict],
-    directive: Dict[str, object],
-    execution: Optional[Dict[str, object]] = None,
+    task: dict,
+    tasks: dict[str, dict],
+    directive: dict[str, object],
+    execution: dict[str, object] | None = None,
     root: object = None,
     handoffs_dir: object = None,
-    task_convergence_profile: Optional[Dict[str, object]] = None,
+    task_convergence_profile: dict[str, object] | None = None,
     deps: DynamicValue,
 ) -> str:
     """Return the first lease-acquire precondition error for one task, if any."""
@@ -60,8 +57,8 @@ def lease_acquire_precondition_error(
 def _directive_alignment_error(
     *,
     task_id: str,
-    task: Dict,
-    directive: Dict[str, object],
+    task: dict,
+    directive: dict[str, object],
     deps: DynamicValue,
 ) -> str:
     if not directive:

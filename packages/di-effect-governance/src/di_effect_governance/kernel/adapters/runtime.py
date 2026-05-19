@@ -10,14 +10,10 @@ producers, proof runners, Chronicle writers, projection publishers, mutation, or
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.transitions.runtime.evidence import build_evidence_bundle
@@ -29,6 +25,8 @@ from di_effect_contracts.repo.transitions.runtime.outcomes import build_transiti
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -58,27 +56,27 @@ class GovernanceRuntimeAdapters:
 class GovernanceRuntimeAdapterResult:
     """Normalized refs emitted by optional runtime adapters."""
 
-    scanner_refs: Tuple[str, ...] = field(
+    scanner_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    advice_refs: Tuple[str, ...] = field(
+    advice_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    proof_refs: Tuple[str, ...] = field(
+    proof_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    evidence_refs: Tuple[str, ...] = field(
+    evidence_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    chronicle_refs: Tuple[str, ...] = field(
+    chronicle_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    projection_refs: Tuple[str, ...] = field(
+    projection_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -228,7 +226,7 @@ def apply_governance_runtime_adapter_result(
 
 def _invoke_adapter(
     adapter: object,
-    method_names: Tuple[str, ...],
+    method_names: tuple[str, ...],
     *args: object,
     stage: str,
 ) -> Result[GovernanceError, object]:
@@ -281,8 +279,8 @@ def _adapter_result_failure(
 
 def _resolve_adapter_method(
     adapter: object,
-    method_names: Tuple[str, ...],
-) -> Optional[Callable[..., object]]:
+    method_names: tuple[str, ...],
+) -> Callable[..., object] | None:
     for method_name in method_names:
         method = getattr(adapter, method_name, None)
         if callable(method):
@@ -292,7 +290,7 @@ def _resolve_adapter_method(
     return None
 
 
-def _refs_from_result(value: object) -> Tuple[str, ...]:
+def _refs_from_result(value: object) -> tuple[str, ...]:
     if isinstance(value, Mapping):
         mapping_value = cast(Mapping[object, object], value)
         return normalize_transition_runtime_tokens(
@@ -301,7 +299,7 @@ def _refs_from_result(value: object) -> Tuple[str, ...]:
     return normalize_transition_runtime_tokens(value)
 
 
-def _merge_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_tokens(*rows: object) -> tuple[str, ...]:
     values = []
     seen = set()
     for row in rows:
@@ -313,7 +311,7 @@ def _merge_tokens(*rows: object) -> Tuple[str, ...]:
     return tuple(values)
 
 
-def _adapter_backend_refs(adapter_result: GovernanceRuntimeAdapterResult) -> Tuple[str, ...]:
+def _adapter_backend_refs(adapter_result: GovernanceRuntimeAdapterResult) -> tuple[str, ...]:
     refs = []
     if adapter_result.scanner_refs:
         refs.append('governance.adapter.scanner')

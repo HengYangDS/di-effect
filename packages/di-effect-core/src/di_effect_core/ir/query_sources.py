@@ -9,10 +9,7 @@ Boundary: Leaf data models only; plan composition and relational transforms live
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -24,5 +21,5 @@ class ReadNodeIR:
     """Logical Read operation (Scan)."""
 
     table_name: str
-    columns: List[str] = attrs.field(factory=list)
-    base_schema: Optional[str] = None
+    columns: list[str] = attrs.field(factory=list)
+    base_schema: str | None = None

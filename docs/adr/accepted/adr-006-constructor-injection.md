@@ -112,14 +112,14 @@ This ADR defines which budgets apply.
 
 - **Type Hints**: Public APIs must be typed
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-1]).
-- **Immutability**: Core objects favor [`di_effect_compat.runtime.attrs.frozen`][ref-2] where
+- **Immutability**: Core objects favor [`di_effect_foundation.runtime.attrs.frozen`][ref-2] where
   appropriate ([ADR-001](adr-001-immutability.md)).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-3] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-3] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for
   signature-safe helpers.
@@ -296,6 +296,6 @@ Notes:
 | 1.0     | 2026-01-21 | Accepted     | Initial constructor injection decision                 | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#code-standards
-[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

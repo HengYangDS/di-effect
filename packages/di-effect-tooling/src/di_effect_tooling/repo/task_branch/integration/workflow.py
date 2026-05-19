@@ -10,13 +10,11 @@ Boundary: May mutate git refs and worktrees only inside the dedicated integratio
 # ============================================================================
 
 import subprocess
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -65,9 +63,9 @@ class TaskBranchIntegrationResult:
     integration_branch: str
     integration_worktree_branch: str
     integration_worktree_path: Path
-    replayed_commits: Tuple[str, ...]
-    promoted_release_branch: Optional[str]
-    pushed_refs: Tuple[str, ...]
+    replayed_commits: tuple[str, ...]
+    promoted_release_branch: str | None
+    pushed_refs: tuple[str, ...]
     primary_status: PrimaryWorktreeStatus
 
 
@@ -81,9 +79,9 @@ class TaskBranchSubmitResult:
     integration_branch: str
     integration_worktree_branch: str
     integration_worktree_path: Path
-    replayed_commits: Tuple[str, ...]
+    replayed_commits: tuple[str, ...]
     exported_commit: str
-    pushed_refs: Tuple[str, ...]
+    pushed_refs: tuple[str, ...]
     primary_status: PrimaryWorktreeStatus
 
 
@@ -114,9 +112,9 @@ def integrate_task_branch(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path] = None,
-    target_path: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    target_path: Path | None = None,
+    expected_primary_branch: str | None = None,
     promote_release: bool = False,
     push: bool = False,
     remote_name: str = 'origin',
@@ -147,7 +145,7 @@ def integrate_task_branch(
             is_ancestor_fn=partial(is_ancestor, run_git_fn=_run_git),
             release_branches=BRANCH_PROMOTION_RELEASE_BRANCHES,
         )
-    pushed_refs: Tuple[str, ...] = ()
+    pushed_refs: tuple[str, ...] = ()
     if push:
         refs = [prepared.integration_branch]
         if promoted_release_branch:
@@ -182,9 +180,9 @@ def export_submit_branch(
     source_branch: object,
     submit_branch: object = None,
     remote_submit_branch: object = None,
-    current_root: Optional[Path] = None,
-    target_path: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    target_path: Path | None = None,
+    expected_primary_branch: str | None = None,
     push: bool = False,
     remote_name: str = 'origin',
 ) -> TaskBranchSubmitResult:
@@ -214,7 +212,7 @@ def export_submit_branch(
         run_git_fn=_run_git,
         rev_parse_fn=partial(rev_parse, run_git_fn=_run_git),
     )
-    pushed_refs: Tuple[str, ...] = ()
+    pushed_refs: tuple[str, ...] = ()
     if push:
         push_branch_ref(
             prepared.primary_root,
@@ -255,16 +253,16 @@ class _PreparedTaskBranchReplay:
     integration_worktree_branch: str
     integration_worktree_path: Path
     primary_root: Path
-    replayed_commits: Tuple[str, ...]
+    replayed_commits: tuple[str, ...]
 
 
 def _prepare_task_branch_replay(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path],
-    target_path: Optional[Path],
-    expected_primary_branch: Optional[str],
+    current_root: Path | None,
+    target_path: Path | None,
+    expected_primary_branch: str | None,
     remote_name: str,
 ) -> _PreparedTaskBranchReplay:
     task_branch = normalize_task_branch_name(source_branch)

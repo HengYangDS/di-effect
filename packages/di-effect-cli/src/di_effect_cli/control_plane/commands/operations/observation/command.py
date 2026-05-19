@@ -12,11 +12,9 @@ Boundary: writes heartbeat observation markers only when explicitly invoked.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from inspect import Parameter
 from inspect import signature
-from typing import Callable
-from typing import Dict
-from typing import List
 
 from di_effect_cli.control_plane.commands.operations.observation.gate import (
     DEFAULT_AWARENESS_SURFACE,
@@ -77,9 +75,9 @@ from di_effect_cli.control_plane.state.views.coordination.rendering import (
 from di_effect_cli.control_plane.state.views.coordination.sync_state.payload import (
     sync_state_payload,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.tokens.numbers import int_token
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.control_plane.convergence import convergence_action_gate
@@ -200,8 +198,8 @@ def resolve_agent_observation_gate(
     force: bool = False,
     force_available: bool = True,
     require_current_heartbeat: bool = False,
-    project_awareness_fn: Callable[..., Dict[str, object]] = project_agent_awareness,
-) -> Dict[str, object]:
+    project_awareness_fn: Callable[..., dict[str, object]] = project_agent_awareness,
+) -> dict[str, object]:
     """Return one fail-closed observation gate payload for the selected agent."""
     token = str(agent_id or '').strip()
     base_awareness = getattr(snapshot, 'awareness', {})
@@ -254,8 +252,8 @@ def resolve_agent_observation_gate(
         require_current_heartbeat=require_current_heartbeat,
     )
     error = ''
-    blocking_reasons: List[str] = []
-    remediation: List[Dict[str, object]] = []
+    blocking_reasons: list[str] = []
+    remediation: list[dict[str, object]] = []
     if not force and blocking_state:
         blocking_reasons = observation_gate_blocking_reasons(
             agent_id=token,
@@ -302,9 +300,9 @@ def resolve_agent_mutation_gate(
     force: bool = False,
     force_available: bool = True,
     require_current_heartbeat: bool = True,
-    project_awareness_fn: Callable[..., Dict[str, object]] = project_agent_awareness,
-    convergence_gate_fn: Callable[..., Dict[str, object]] = convergence_action_gate,
-) -> Dict[str, object]:
+    project_awareness_fn: Callable[..., dict[str, object]] = project_agent_awareness,
+    convergence_gate_fn: Callable[..., dict[str, object]] = convergence_action_gate,
+) -> dict[str, object]:
     """Return one unified fail-closed mutation gate for observation and convergence."""
     observation_gate = resolve_agent_observation_gate(
         snapshot,
@@ -374,8 +372,8 @@ def resolve_agent_mutation_error(
     force: bool = False,
     force_available: bool = True,
     require_current_heartbeat: bool = True,
-    project_awareness_fn: Callable[..., Dict[str, object]] = project_agent_awareness,
-    convergence_gate_fn: Callable[..., Dict[str, object]] = convergence_action_gate,
+    project_awareness_fn: Callable[..., dict[str, object]] = project_agent_awareness,
+    convergence_gate_fn: Callable[..., dict[str, object]] = convergence_action_gate,
 ) -> str:
     """Return one user-facing mutation gate error string, if present."""
     return str(
@@ -403,8 +401,8 @@ def resolve_agent_awareness(
     action_label: str = '',
     coordination_task_ids: object = (),
     extra_context_refs: object = (),
-    project_awareness_fn: Callable[..., Dict[str, object]] = project_agent_awareness,
-) -> Dict[str, object]:
+    project_awareness_fn: Callable[..., dict[str, object]] = project_agent_awareness,
+) -> dict[str, object]:
     """Return awareness for one surface mode, defaulting to the report surface."""
     awareness = getattr(snapshot, 'awareness', {})
     awareness = awareness if isinstance(awareness, dict) else {}
@@ -430,7 +428,7 @@ def resolve_observation_gate_awareness(
     observation_gate: object,
     *,
     surface: str = DEFAULT_AWARENESS_SURFACE,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the selected awareness surface from one observation gate result."""
     payload = mapping_payload(observation_gate)
     policy = awareness_surface_policy(surface)
@@ -483,6 +481,11 @@ def finalize_agent_observation_sync(
     )
 
 
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
 def _sync_control_plane_views_for_agent(
     sync_control_plane_views_fn: Callable[..., object],
     *,
@@ -490,7 +493,7 @@ def _sync_control_plane_views_for_agent(
     agent_id: str,
     emit_coordination_events: bool = True,
 ) -> object:
-    kwargs: Dict[str, object] = {'snapshot': snapshot}
+    kwargs: dict[str, object] = {'snapshot': snapshot}
     if _call_accepts_keyword(sync_control_plane_views_fn, 'current_agent_id'):
         kwargs['current_agent_id'] = agent_id
     if _call_accepts_keyword(sync_control_plane_views_fn, 'emit_coordination_events'):
@@ -509,28 +512,23 @@ def _call_accepts_keyword(callable_obj: Callable[..., object], keyword: str) -> 
     return any(parameter.kind == Parameter.VAR_KEYWORD for parameter in parameters.values())
 
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
 def _mutation_gate_sync_state(
     snapshot: DynamicValue,
     *,
-    observation_gate: Dict[str, object],
+    observation_gate: dict[str, object],
     agent_id: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the sync-state contract view attached to every mutation gate."""
     awareness = mapping_payload(observation_gate.get('awareness'))
     return sync_state_payload(snapshot, awareness=awareness, agent_id=agent_id)
 
 
 def _sync_state_mutation_gate(
-    observation_gate: Dict[str, object],
+    observation_gate: dict[str, object],
     *,
-    sync_state: Dict[str, object],
+    sync_state: dict[str, object],
     action_label: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return a fail-closed mutation gate when sync-state requires refresh."""
     if not bool(sync_state.get('blocked') or sync_state.get('refresh_required')):
         return _mutation_gate_with_sync_state(observation_gate, sync_state)
@@ -556,16 +554,16 @@ def _sync_state_mutation_gate(
 
 
 def _mutation_gate_with_sync_state(
-    gate: Dict[str, object],
-    sync_state: Dict[str, object],
-) -> Dict[str, object]:
+    gate: dict[str, object],
+    sync_state: dict[str, object],
+) -> dict[str, object]:
     """Attach sync-state without changing the dominant gate decision."""
     payload = dict(gate)
     payload['sync_state'] = sync_state
     return payload
 
 
-def _sync_state_mutation_message(sync_state: Dict[str, object], *, action_label: str) -> str:
+def _sync_state_mutation_message(sync_state: dict[str, object], *, action_label: str) -> str:
     raw_reasons = sync_state.get('reasons')
     raw_reasons = raw_reasons if isinstance(raw_reasons, list) else [raw_reasons]
     reasons = [str(item or '').strip() for item in raw_reasons if str(item or '').strip()]

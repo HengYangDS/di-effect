@@ -4,9 +4,6 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
 import di_effect_tooling.tests.matrix.discovery as discovery_helpers
 import di_effect_tooling.tests.matrix.execution as execution_helpers
 import di_effect_tooling.tests.run_args as test_run_args
@@ -26,12 +23,6 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_s
 # ============================================================================
 
 _DEFAULTS = test_run_args.test_run_defaults(
-    python36=None,
-    python37=None,
-    python38=None,
-    python39=None,
-    python310=None,
-    python311=None,
     python312=None,
     python313=None,
     envlist=None,
@@ -57,52 +48,22 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
-    python36: Optional[str] = typer.Option(
-        _DEFAULTS.python36,
-        '--python36',
-        help='Python 3.6 executable path.',
-    ),
-    python37: Optional[str] = typer.Option(
-        _DEFAULTS.python37,
-        '--python37',
-        help='Python 3.7 executable path.',
-    ),
-    python38: Optional[str] = typer.Option(
-        _DEFAULTS.python38,
-        '--python38',
-        help='Python 3.8 executable path.',
-    ),
-    python39: Optional[str] = typer.Option(
-        _DEFAULTS.python39,
-        '--python39',
-        help='Python 3.9 executable path.',
-    ),
-    python310: Optional[str] = typer.Option(
-        _DEFAULTS.python310,
-        '--python310',
-        help='Python 3.10 executable path.',
-    ),
-    python311: Optional[str] = typer.Option(
-        _DEFAULTS.python311,
-        '--python311',
-        help='Python 3.11 executable path.',
-    ),
-    python312: Optional[str] = typer.Option(
+    python312: str | None = typer.Option(
         _DEFAULTS.python312,
         '--python312',
         help='Python 3.12 executable path.',
     ),
-    python313: Optional[str] = typer.Option(
+    python313: str | None = typer.Option(
         _DEFAULTS.python313,
         '--python313',
         help='Python 3.13 executable path.',
     ),
-    envlist: Optional[str] = typer.Option(
+    envlist: str | None = typer.Option(
         _DEFAULTS.envlist,
         '--envlist',
         help='Comma/space-separated tox env list.',
     ),
-    pytest_args: Optional[List[str]] = _OPTIONS.pytest_args,
+    pytest_args: list[str] | None = _OPTIONS.pytest_args,
     verbose_output: bool = _OPTIONS.verbose_output,
     skip_registry_sync: bool = _OPTIONS.skip_registry_sync,
     allure: bool = _OPTIONS.allure,
@@ -119,14 +80,14 @@ def run(
         help='Continue when a Python interpreter is missing.',
     ),
     no_coverage: bool = _OPTIONS.no_coverage,
-    workers: Optional[int] = _OPTIONS.workers,
-    maxfail: Optional[int] = _OPTIONS.maxfail,
-    durations: Optional[int] = _OPTIONS.durations,
+    workers: int | None = _OPTIONS.workers,
+    maxfail: int | None = _OPTIONS.maxfail,
+    durations: int | None = _OPTIONS.durations,
     fast: bool = _OPTIONS.fast,
-    cov_fail_under: Optional[float] = _OPTIONS.cov_fail_under,
-    cov_epsilon: Optional[float] = _OPTIONS.cov_epsilon,
+    cov_fail_under: float | None = _OPTIONS.cov_fail_under,
+    cov_epsilon: float | None = _OPTIONS.cov_epsilon,
     no_cov_fail: bool = _OPTIONS.no_cov_fail,
-    env_file: Optional[str] = _OPTIONS.env_file,
+    env_file: str | None = _OPTIONS.env_file,
     no_env_file: bool = _OPTIONS.no_env_file,
     bootstrap: bool = typer.Option(
         _DEFAULTS.bootstrap,
@@ -138,10 +99,10 @@ def run(
         '--bootstrap-requirements',
         help='Requirements file for bootstrap.',
     ),
-    evidence_dir: Optional[str] = EVIDENCE_DIR_OPTION,
-    evidence_tag: Optional[str] = EVIDENCE_TAG_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    evidence_dir: str | None = EVIDENCE_DIR_OPTION,
+    evidence_tag: str | None = EVIDENCE_TAG_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the test matrix across configured Python versions."""

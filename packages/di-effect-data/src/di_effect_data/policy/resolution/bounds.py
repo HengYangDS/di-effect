@@ -9,19 +9,17 @@ Boundary: No metadata merging, issue emission, or orchestration behavior.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 from typing import Union
 from typing import cast
 
-from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_MIN_POLICY_KEYS: Tuple[str, ...] = (
+_MIN_POLICY_KEYS: tuple[str, ...] = (
     'resource.concurrency',
     'cache.ttl_s',
     'sla.max_duration_s',
@@ -43,7 +41,7 @@ def apply_policy_lower_bounds(
     merged: Union[Mapping[str, object], 'MapBackend'],
     pipeline_meta: Mapping[str, object],
     step_meta: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Apply lower-bound overrides for overlapping numeric policy values."""
     to_dict = getattr(merged, 'to_dict', None)
     if callable(to_dict):

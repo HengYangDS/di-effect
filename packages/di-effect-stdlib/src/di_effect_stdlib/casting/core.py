@@ -10,17 +10,11 @@ Boundary: No schema inference or IO.
 # ============================================================================
 
 from contextlib import suppress
-from typing import Dict
-from typing import FrozenSet
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
-from typing import Type
+from typing import Final
 from typing import cast as typing_cast
+from typing import get_args
+from typing import get_origin
 from typing import overload
-
-from typing_extensions import Final
 
 import di_effect_stdlib.casting.strategies as casting_strategies
 from di_effect_core.normalize.delimiter import normalize_delimiter
@@ -35,12 +29,12 @@ from di_effect_stdlib.constants.strings import DEFAULT_DELIMITER
 # Types and Constants
 # ============================================================================
 
-_TYPING_ALIAS_MAP: Final[Dict[object, type]] = {
-    Dict: dict,
-    List: list,
-    Tuple: tuple,
-    Set: set,
-    FrozenSet: frozenset,
+_TYPING_ALIAS_MAP: Final[dict[object, type]] = {
+    dict: dict,
+    list: list,
+    tuple: tuple,
+    set: set,
+    frozenset: frozenset,
 }
 _CAST_STRATEGY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 
@@ -51,51 +45,51 @@ _CAST_STRATEGY_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError
 
 @overload
 def cast(
-    value: object, target: Type[int], *, delim: str = DEFAULT_DELIMITER, **opts: object
+    value: object, target: type[int], *, delim: str = DEFAULT_DELIMITER, **opts: object
 ) -> int:
     """Cast a value to int."""
 
 
 @overload
 def cast(
-    value: object, target: Type[str], *, delim: str = DEFAULT_DELIMITER, **opts: object
+    value: object, target: type[str], *, delim: str = DEFAULT_DELIMITER, **opts: object
 ) -> str:
     """Cast a value to str."""
 
 
 @overload
 def cast(
-    value: object, target: Type[float], *, delim: str = DEFAULT_DELIMITER, **opts: object
+    value: object, target: type[float], *, delim: str = DEFAULT_DELIMITER, **opts: object
 ) -> float:
     """Cast a value to float."""
 
 
 @overload
 def cast(
-    value: object, target: Type[List[object]], *, delim: str = DEFAULT_DELIMITER, **opts: object
-) -> List[object]:
+    value: object, target: type[list[object]], *, delim: str = DEFAULT_DELIMITER, **opts: object
+) -> list[object]:
     """Cast a value to list."""
 
 
 @overload
 def cast(
     value: object,
-    target: Type[Dict[object, object]],
+    target: type[dict[object, object]],
     *,
     delim: str = DEFAULT_DELIMITER,
     **opts: object,
-) -> Dict[object, object]:
+) -> dict[object, object]:
     """Cast a value to dict."""
 
 
 @overload
-def cast(value: object, target: Type[T], *, delim: str = DEFAULT_DELIMITER, **opts: object) -> T:
+def cast(value: object, target: type[T], *, delim: str = DEFAULT_DELIMITER, **opts: object) -> T:
     """Cast a value to a typed target."""
 
 
 def cast(
     value: object,
-    target: Type[T],
+    target: type[T],
     *,
     delim: str = DEFAULT_DELIMITER,
     _depth: int = 0,
@@ -104,8 +98,8 @@ def cast(
     """Cast value to target type with intelligent conversion."""
     _validate_cast_inputs(delim, _depth)
 
-    origin = getattr(target, '__origin__', None)
-    args = getattr(target, '__args__', ()) if origin else ()
+    origin = get_origin(target)
+    args = get_args(target) if origin else ()
 
     for strategy in casting_strategies.CUSTOM_STRATEGY_REGISTRY:
         with suppress(*_CAST_STRATEGY_EXCEPTIONS):
@@ -136,7 +130,7 @@ def cast(
 
 def cast_result(
     value: object,
-    target: Type[T],
+    target: type[T],
     *,
     delimiter: str = DEFAULT_DELIMITER,
     _depth: int = 0,
@@ -158,7 +152,7 @@ def cast_result(
 
 def try_cast(
     value: object,
-    target: Type[T],
+    target: type[T],
     *,
     delimiter: str = DEFAULT_DELIMITER,
     default: object = None,
@@ -206,13 +200,13 @@ def _cast_nested(
     target: object,
     delim: str,
     depth: int,
-    opts: Optional[Dict[str, object]] = None,
+    opts: dict[str, object] | None = None,
 ) -> object:
     """Cast a nested value using the shared cast entrypoint."""
     options = opts or {}
     return cast(
         value,
-        typing_cast(Type[object], target),
+        typing_cast(type[object], target),
         delim=delim,
         _depth=depth + 1,
         **options,

@@ -10,9 +10,8 @@ Boundary: Uses only local clock; no external time sources.
 # ============================================================================
 
 from datetime import datetime
-from typing import Optional
 
-from di_effect_compat.stdlib.datetime import datetime_fromisoformat
+from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 from di_effect_stdlib.runtime.time import utc_now
 
 # ============================================================================
@@ -25,7 +24,7 @@ def now_ts() -> str:
     return utc_now()
 
 
-def parse_ts(value: Optional[str]) -> Optional[datetime]:
+def parse_ts(value: str | None) -> datetime | None:
     """Parse a control-plane timestamp string into a datetime."""
     if not value:
         return None

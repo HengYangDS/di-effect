@@ -9,13 +9,12 @@ Boundary: outcome value construction only; no Chronicle writing or projection IO
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .evidence import EvidenceBundle
 from .fields import DEFAULT_OUTCOME_STATUS
@@ -34,7 +33,7 @@ class TransitionOutcome:
 
     run: TransitionRun
     status: str = DEFAULT_OUTCOME_STATUS
-    evidence_bundle: Optional[EvidenceBundle] = None
+    evidence_bundle: EvidenceBundle | None = None
     chronicle_event: 'MapBackend' = field(factory=map_backend, converter=map_backend)
     notes: str = ''
     metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
@@ -52,10 +51,10 @@ def build_transition_outcome(
     *,
     run: TransitionRun,
     status: str = DEFAULT_OUTCOME_STATUS,
-    evidence_bundle: Optional[EvidenceBundle] = None,
-    chronicle_event: Optional[Mapping[str, object]] = None,
+    evidence_bundle: EvidenceBundle | None = None,
+    chronicle_event: Mapping[str, object] | None = None,
     notes: str = '',
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionOutcome:
     """Build one Chronicle-ready transition outcome."""
     return TransitionOutcome(

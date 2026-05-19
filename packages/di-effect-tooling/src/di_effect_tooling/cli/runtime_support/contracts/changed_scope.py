@@ -9,8 +9,8 @@ Boundary: Typer declaration objects only; parsing and changed-scope resolution s
 # Imports
 # ============================================================================
 
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 # ============================================================================

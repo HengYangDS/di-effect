@@ -124,11 +124,11 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-2] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-2] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
 - **Implementation locality**: Exceptions are implemented in [`di_effect_core.exceptions`][ref-4],
   not reused from other packages.
-- **Dependency Policy**: Use [`di_effect_compat.runtime.attrs`][ref-5] (attrs wrapper) and
+- **Dependency Policy**: Use [`di_effect_foundation.runtime.attrs`][ref-5] (attrs wrapper) and
   pyrsistent for immutable context; avoid unnecessary heavy dependencies in the error path.
 
 **Continued**:
@@ -307,7 +307,7 @@ Notes:
 
 ```python
 from typing import Mapping, Optional
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 
 class Error(Exception):
@@ -341,10 +341,10 @@ Notes:
 | 1.0     | 2026-01-21 | Accepted     | Initial reuse decision                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
-[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
-[ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-5]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py
 [ref-8]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py

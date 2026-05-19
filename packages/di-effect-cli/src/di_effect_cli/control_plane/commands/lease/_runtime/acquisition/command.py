@@ -9,17 +9,13 @@ Boundary: lease-acquire runtime only; public command surface stays in ``leases``
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.sequences.text import sorted_text_tokens
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_core.normalize.tokens.text import text_token_in
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -92,7 +88,7 @@ def _resolve_lease_acquire_context(
     args: RuntimeNamespace,
     *,
     deps: RuntimeNamespace,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Return validated lease-acquire runtime context or one fail exit code."""
     paths, exit_code = deps.shared_paths_or_exit(deps=deps.lease_support_deps)
     if exit_code is not None:
@@ -144,7 +140,7 @@ def _lease_acquire_preflight_exit(
     force_note: str,
     mutation_gate: dict,
     deps: RuntimeNamespace,
-) -> Optional[int]:
+) -> int | None:
     """Return one preflight exit code when lease acquisition cannot proceed."""
     force_note_error = deps.lease_force_note_error(
         force=bool(getattr(args, 'force', False)),
@@ -170,11 +166,11 @@ def _lease_acquire_force_override_reasons(
     mutation_gate: dict,
     *,
     deps: RuntimeNamespace,
-) -> List[str]:
+) -> list[str]:
     """Return normalized force-override reasons for one acquire attempt."""
     if not bool(getattr(args, 'force', False)):
         return []
-    force_override_reasons: List[str] = []
+    force_override_reasons: list[str] = []
     agent_view = mutation_gate.get('agent_view') or {}
     if text_token_in(
         agent_view.get('observation_state'),
@@ -202,10 +198,10 @@ def _complete_lease_acquire(
     args: RuntimeNamespace,
     agent_id: str,
     paths: DynamicValue,
-    force_override_reasons: List[str],
+    force_override_reasons: list[str],
     force_note: str,
     deps: RuntimeNamespace,
-) -> Tuple[List[str], DynamicValue]:
+) -> tuple[list[str], DynamicValue]:
     """Run post-acquire side effects and return detail lines with final snapshot."""
     detail_lines = _force_detail_lines(force_override_reasons, force_note)
     _append_sync_file_detail(args, agent_id, paths, detail_lines, deps=deps)
@@ -228,9 +224,9 @@ def _complete_lease_acquire(
     return detail_lines, deps.resolve_control_plane_snapshot(paths=paths)
 
 
-def _force_detail_lines(force_override_reasons: List[str], force_note: str) -> List[str]:
+def _force_detail_lines(force_override_reasons: list[str], force_note: str) -> list[str]:
     """Return user-facing detail lines for force metadata."""
-    detail_lines: List[str] = []
+    detail_lines: list[str] = []
     if force_override_reasons:
         detail_lines.append('Force override: {}.'.format(', '.join(force_override_reasons)))
     if force_note:
@@ -242,7 +238,7 @@ def _append_sync_file_detail(
     args: RuntimeNamespace,
     agent_id: str,
     paths: DynamicValue,
-    detail_lines: List[str],
+    detail_lines: list[str],
     *,
     deps: RuntimeNamespace,
 ) -> None:
@@ -271,7 +267,7 @@ def _claim_acquired_task_coordination_debt(
     agent_id: str,
     paths: DynamicValue,
     snapshot: DynamicValue,
-    detail_lines: List[str],
+    detail_lines: list[str],
     *,
     deps: RuntimeNamespace,
 ) -> DynamicValue:
@@ -291,7 +287,7 @@ def _claim_acquired_task_coordination_debt(
     return deps.resolve_control_plane_snapshot(paths=paths)
 
 
-def _claimed_action_kinds(claimed_actions: List[dict]) -> List[str]:
+def _claimed_action_kinds(claimed_actions: list[dict]) -> list[str]:
     """Return sorted unique coordination action kinds."""
     return sorted_text_tokens([action.get('kind') for action in claimed_actions])
 
@@ -300,7 +296,7 @@ def _emit_lease_acquired_report(
     args: RuntimeNamespace,
     agent_id: str,
     snapshot: DynamicValue,
-    detail_lines: List[str],
+    detail_lines: list[str],
     *,
     deps: RuntimeNamespace,
 ) -> None:

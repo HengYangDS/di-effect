@@ -39,7 +39,7 @@ notes = "RepoOS compiled ontology views remain rebuildable summaries over the tr
 name = "python_portability.capability_authority"
 owner = "architecture-committee"
 owner_path = ".config/tooling/repo/python_portability_authority.toml"
-realization_paths = ["packages/di-effect-compat/src/di_effect_compat"]
+realization_paths = ["packages/di-effect-foundation/src/di_effect_foundation"]
 derived_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/runtime.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/capability_authority.py",

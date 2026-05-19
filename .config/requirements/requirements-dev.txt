@@ -4,90 +4,62 @@
 # Internal di-effect packages are excluded by default.
 
 # Package dependencies (from packages/*/pyproject.toml)
-async-generator>=1.10; python_version < '3.7'
-attrs==22.2.0; python_version < '3.7'
-attrs>=22.2.0; python_version >= '3.7'
-backports.cached_property>=1.0.0; python_version < '3.8'
-backports.zoneinfo>=0.2.1; python_version < '3.9'
+attrs>=22.2.0
 cachetools>=4.2.0
-click>=7.1.2,<8.1; python_version < '3.7'
-click>=8.0; python_version >= '3.7'
-contextvars>=2.4; python_version < '3.7'
+click>=8.0
 defusedxml>=0.7.1
-duckdb>=0.9.0,<1.3; python_version >= '3.7' and python_version < '3.8'
-duckdb>=0.9.0,<1.4; python_version >= '3.8' and python_version < '3.9'
-duckdb>=0.9.0,<1.5; python_version >= '3.9' and python_version < '3.10'
-duckdb>=1.5.2; python_version >= '3.10'
-fastapi>=0.131.0; python_version >= '3.10'
-graphlib_backport>=1.0.0; python_version < '3.9'
-importlib-metadata>=4.4.0; python_version < '3.10'
-importlib-resources>=3.0.0; python_version < '3.9'
-jsonschema>=4.26.0; python_version >= '3.10'
+duckdb>=1.5.2
+fastapi>=0.131.0
+jsonschema>=4.26.0
 lazy-object-proxy>=1.6.0
 packaging>=20.0
 pluggy>=1.0.0
-pyrsistent==0.18.0; python_version < '3.7'
-pyrsistent>=0.18.0,<1.0; python_version >= '3.7'
+pyrsistent>=0.18.0,<1.0
 pytest>=6.0
 pyyaml>=5.4
-singledispatchmethod>=1.0; python_version < '3.8'
-sqlalchemy>=1.4,<2.0; python_version < '3.8'
-sqlalchemy>=1.4; python_version >= '3.8' and python_version < '3.10'
-sqlalchemy>=2.0.49; python_version >= '3.10'
-tomli>=1.0.0; python_version < '3.11'
-typer>=0.25.1; python_version >= '3.10'
-typer>=0.9.0,<0.11.0; python_version < '3.7'
-typer>=0.9.0; python_version >= '3.7' and python_version < '3.10'
+sqlalchemy>=2.0.49
+typer>=0.25.1
 typing-extensions>=4.0
-uvicorn>=0.41.0; python_version >= '3.10'
+uvicorn>=0.41.0
 
 # Dev tooling requirements (from pyproject.toml tool.di_effect.dev_requirements)
-allure-pytest>=2.12.0,<2.13; python_version < '3.7'
-allure-pytest>=2.13.0; python_version >= '3.7'
-bandit[toml]==1.9.3; python_version >= '3.10'
-build>=1.2; python_version >= '3.9'
-chardet>=5.2,<6; python_version >= '3.8'
-codespell==2.4.1; python_version >= '3.9'
-deptry==0.25.1; python_version >= '3.10'
-docformatter==1.5.1; python_version < '3.7'
-docformatter==1.7.5; python_version >= '3.7' and python_version < '3.14'
-docstr-coverage>=2.3.2; python_version >= '3.7'
+allure-pytest>=2.13.0; python_version >= '3.12' and python_version < '3.14'
+bandit[toml]==1.9.3; python_version >= '3.12' and python_version < '3.14'
+build>=1.2; python_version >= '3.12' and python_version < '3.14'
+chardet>=5.2,<6; python_version >= '3.12' and python_version < '3.14'
+codespell==2.4.1; python_version >= '3.12' and python_version < '3.14'
+deptry==0.25.1; python_version >= '3.12' and python_version < '3.14'
+docformatter==1.7.5; python_version >= '3.12' and python_version < '3.14'
+docstr-coverage>=2.3.2; python_version >= '3.12' and python_version < '3.14'
 faker>=8.0.0,<15.0.0
-furo>=2024.8.6,<2026; python_version >= '3.9'
-grimp==3.14; python_version >= '3.10'
-hypothesis>=5.0,<6.0; python_version < '3.7'
-hypothesis>=6.0; python_version >= '3.7'
-import-linter==2.10; python_version >= '3.10'
-mdformat==0.7.22; python_version >= '3.9'
-mdformat-black==0.1.1; python_version >= '3.9'
-mdformat-frontmatter==2.0.10; python_version >= '3.9'
-mdformat-gfm==0.4.1; python_version >= '3.9'
-mypy==0.971; python_version < '3.7'
-mypy==0.991; python_version >= '3.7'
-mypy-extensions<1.0
-myst-parser==2.0.0; python_version >= '3.9'
-pip-audit==2.10.0; python_version >= '3.10'
-pre-commit==4.5.1; python_version >= '3.10'
-pyan3==1.2.0; python_version >= '3.10'
-pydeps==3.0.2; python_version >= '3.10'
-pydoclint==0.8.3; python_version >= '3.10'
-pylint==4.0.5; python_version >= '3.10'
-pytest-asyncio>=0.16,<0.21; python_version < '3.7'
-pytest-asyncio>=0.21; python_version >= '3.7'
-pytest-benchmark>=3.4,<4.0; python_version < '3.7'
-pytest-benchmark>=4.0; python_version >= '3.7'
+furo>=2024.8.6,<2026; python_version >= '3.12' and python_version < '3.14'
+grimp==3.14; python_version >= '3.12' and python_version < '3.14'
+hypothesis>=6.0; python_version >= '3.12' and python_version < '3.14'
+import-linter==2.10; python_version >= '3.12' and python_version < '3.14'
+mdformat==0.7.22; python_version >= '3.12' and python_version < '3.14'
+mdformat-black==0.1.1; python_version >= '3.12' and python_version < '3.14'
+mdformat-frontmatter==2.0.10; python_version >= '3.12' and python_version < '3.14'
+mdformat-gfm==0.4.1; python_version >= '3.12' and python_version < '3.14'
+mypy==1.18.2; python_version >= '3.12' and python_version < '3.14'
+mypy-extensions>=1.1.0,<2.0
+myst-parser==2.0.0; python_version >= '3.12' and python_version < '3.14'
+pip-audit==2.10.0; python_version >= '3.12' and python_version < '3.14'
+pre-commit==4.5.1; python_version >= '3.12' and python_version < '3.14'
+pyan3==1.2.0; python_version >= '3.12' and python_version < '3.14'
+pydeps==3.0.2; python_version >= '3.12' and python_version < '3.14'
+pydoclint==0.8.3; python_version >= '3.12' and python_version < '3.14'
+pylint==4.0.5; python_version >= '3.12' and python_version < '3.14'
+pytest-asyncio>=0.21; python_version >= '3.12' and python_version < '3.14'
+pytest-benchmark>=4.0; python_version >= '3.12' and python_version < '3.14'
 pytest-cov>=2.10
 pytest-env>=0.6
 pytest-timeout>=1.4
 pytest-xdist>=2.5
-ruff==0.15.1; python_version >= '3.7'
-rust-just==1.46.0; python_version >= '3.8'
-sphinx-copybutton>=0.5,<1; python_version >= '3.9'
-sphinx-design>=0.6,<1; python_version >= '3.9'
-sphinxcontrib-mermaid>=1.0,<2; python_version >= '3.9'
-tomli-w>=0.4,<0.5; python_version < '3.7'
-tomli-w>=1.0,<1.1; python_version >= '3.7' and python_version < '3.9'
-tomli-w>=1.2.0; python_version >= '3.9'
-tox<4; python_version < '3.8'
-tox>=4; python_version >= '3.8'
-ty==0.0.34; python_version >= '3.8'
+ruff==0.15.1; python_version >= '3.12' and python_version < '3.14'
+rust-just==1.46.0; python_version >= '3.12' and python_version < '3.14'
+sphinx-copybutton>=0.5,<1; python_version >= '3.12' and python_version < '3.14'
+sphinx-design>=0.6,<1; python_version >= '3.12' and python_version < '3.14'
+sphinxcontrib-mermaid>=1.0,<2; python_version >= '3.12' and python_version < '3.14'
+tomli-w>=1.2.0; python_version >= '3.12' and python_version < '3.14'
+tox>=4; python_version >= '3.12' and python_version < '3.14'
+ty==0.0.34; python_version >= '3.12' and python_version < '3.14'

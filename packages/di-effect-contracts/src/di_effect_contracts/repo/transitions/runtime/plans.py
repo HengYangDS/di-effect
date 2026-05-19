@@ -10,14 +10,12 @@ Boundary: plan value construction only; no runtime execution or proof IO.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .artifacts import TransitionArtifact
 from .artifacts import coerce_transition_artifacts
@@ -48,11 +46,11 @@ class TransitionPlan:
     status: str = DEFAULT_PLAN_STATUS
     profile_id: str = ''
     pack_id: str = ''
-    artifacts: Tuple[TransitionArtifact, ...] = field(
+    artifacts: tuple[TransitionArtifact, ...] = field(
         factory=tuple,
         converter=coerce_transition_artifacts,
     )
-    proof_set_ids: Tuple[str, ...] = field(
+    proof_set_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -76,14 +74,14 @@ class TransitionPlan:
 def build_transition_plan(
     *,
     plan_id: str = '',
-    transition_contract: Optional[Mapping[str, object]] = None,
+    transition_contract: Mapping[str, object] | None = None,
     mode: str = DEFAULT_PLAN_MODE,
     status: str = DEFAULT_PLAN_STATUS,
     profile_id: str = '',
     pack_id: str = '',
     artifacts: object = None,
     proof_set_ids: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPlan:
     """Build one normalized transition plan."""
     return TransitionPlan(

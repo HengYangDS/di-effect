@@ -9,9 +9,7 @@ Boundary: value models only; no provider registry state or policy compilation.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -24,5 +22,5 @@ class ProviderPolicyBinding:
 
     metadata_key: str
     provider_key: str
-    container_key: Optional[str] = None
-    skip_when_present: Optional[str] = None
+    container_key: str | None = None
+    skip_when_present: str | None = None

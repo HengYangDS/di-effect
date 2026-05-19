@@ -10,11 +10,8 @@ Boundary: pack manifest validation only; entry scanning and artifact rendering l
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.resource.packs.payloads import load_manifest_payload
 
 # ============================================================================
@@ -30,10 +27,10 @@ class PackSpec:
     org: str
     version: str
     root_path: Path
-    types: List[str]
-    owners: List[str]
-    tags: List[str]
-    registry: Optional[str]
+    types: list[str]
+    owners: list[str]
+    tags: list[str]
+    registry: str | None
     manifest_path: Path
 
 
@@ -47,13 +44,13 @@ def require_str(value: object, field: str) -> str:
     return normalized
 
 
-def require_str_list(value: object, field: str, *, optional: bool = False) -> List[str]:
+def require_str_list(value: object, field: str, *, optional: bool = False) -> list[str]:
     """Require a list of strings with optional empty allowance."""
     if value is None and optional:
         return []
     if not isinstance(value, list):
         raise TypeError(f'{field} must be a list of strings')
-    items: List[str] = []
+    items: list[str] = []
     for item in value:
         if not isinstance(item, str):
             raise TypeError(f'{field} must be a list of strings')
@@ -63,10 +60,10 @@ def require_str_list(value: object, field: str, *, optional: bool = False) -> Li
     return items
 
 
-def load_pack_specs(packs_root: Path) -> Tuple[List[PackSpec], List[str]]:
+def load_pack_specs(packs_root: Path) -> tuple[list[PackSpec], list[str]]:
     """Load pack specifications from the packs root."""
-    specs: List[PackSpec] = []
-    errors: List[str] = []
+    specs: list[PackSpec] = []
+    errors: list[str] = []
     if not packs_root.exists() or not packs_root.is_dir():
         return specs, [f'packs root not found: {packs_root}']
     for pack_dir in sorted(entry for entry in packs_root.iterdir() if entry.is_dir()):

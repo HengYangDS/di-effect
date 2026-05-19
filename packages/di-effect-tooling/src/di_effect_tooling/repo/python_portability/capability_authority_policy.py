@@ -12,12 +12,9 @@ Boundary: Parse tracked policy only; no repository scanning here.
 import re
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Set
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -39,11 +36,11 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 
 @frozen
 class _PythonPortabilityAuthorityImportPolicy:
-    disallowed_runtime_modules: Tuple[str, ...]
-    disallowed_stdlib_module_symbols: Tuple[Tuple[str, str], ...]
-    disallowed_backports: Tuple[str, ...]
-    disallowed_stdlib: Tuple[str, ...]
-    script_toml_modules: Tuple[str, ...]
+    disallowed_runtime_modules: tuple[str, ...]
+    disallowed_stdlib_module_symbols: tuple[tuple[str, str], ...]
+    disallowed_backports: tuple[str, ...]
+    disallowed_stdlib: tuple[str, ...]
+    script_toml_modules: tuple[str, ...]
 
 
 @frozen
@@ -51,26 +48,26 @@ class _PythonPortabilityAuthority:
     name: str
     authority_kind: str
     canonical_module: str
-    canonical_symbols: Tuple[str, ...]
-    raw_external_dependencies: Tuple[str, ...]
+    canonical_symbols: tuple[str, ...]
+    raw_external_dependencies: tuple[str, ...]
     import_policy: _PythonPortabilityAuthorityImportPolicy
 
 
 if TYPE_CHECKING:
-    PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS: Tuple[str, ...]
-    PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES: Tuple[str, ...]
-    PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS: Tuple[str, ...]
-    PYTHON_PORTABILITY_AUTHORITIES: Tuple['_PythonPortabilityAuthority', ...]
-    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES: Tuple[str, ...]
-    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS: Tuple[str, ...]
-    PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP: Dict[str, Tuple[str, str]]
+    PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS: tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES: tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS: tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITIES: tuple['_PythonPortabilityAuthority', ...]
+    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES: tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS: tuple[str, ...]
+    PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP: dict[str, tuple[str, str]]
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_module_symbol_pairs(raw: object, *, field: str) -> Tuple[Tuple[str, str], ...]:
+def _as_module_symbol_pairs(raw: object, *, field: str) -> tuple[tuple[str, str], ...]:
     values = []
     seen = set()
     for item in require_string_tuple(raw, field=field, dedupe=True):
@@ -99,7 +96,7 @@ def _parse_import_policy(raw: object) -> _PythonPortabilityAuthorityImportPolicy
     if not isinstance(raw, dict):
         message = f'Expected authority.import_policy table, got {type(raw).__name__}'
         raise TypeError(message)
-    row = cast(Dict[str, object], raw)
+    row = cast(dict[str, object], raw)
     return _PythonPortabilityAuthorityImportPolicy(
         disallowed_runtime_modules=require_string_tuple(
             row.get('disallowed_runtime_modules', []),
@@ -128,7 +125,7 @@ def _parse_import_policy(raw: object) -> _PythonPortabilityAuthorityImportPolicy
     )
 
 
-def _reject_obsolete_payload_fields(payload: Dict[str, object]) -> None:
+def _reject_obsolete_payload_fields(payload: dict[str, object]) -> None:
     if 'governance' in payload:
         raise ValueError(
             'governance.review_window_days is obsolete; remove governance from python '
@@ -138,7 +135,7 @@ def _reject_obsolete_payload_fields(payload: Dict[str, object]) -> None:
         raise ValueError('allowed_module_exceptions is obsolete; remove the field entirely')
 
 
-def _reject_obsolete_authority_fields(row: Dict[str, object]) -> None:
+def _reject_obsolete_authority_fields(row: dict[str, object]) -> None:
     if 'allowed_wrapper_functions' in row:
         raise ValueError(
             'authority.allowed_wrapper_functions is obsolete; remove the field entirely'
@@ -149,14 +146,14 @@ def _reject_obsolete_authority_fields(row: Dict[str, object]) -> None:
         )
 
 
-def _parse_authorities(raw: object) -> Tuple[_PythonPortabilityAuthority, ...]:
+def _parse_authorities(raw: object) -> tuple[_PythonPortabilityAuthority, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected authority list, got {type(raw).__name__}')
     authorities = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected authority list[dict], got {type(item).__name__}')
-        row = cast(Dict[str, object], item)
+        row = cast(dict[str, object], item)
         _reject_obsolete_authority_fields(row)
         authorities.append(
             _PythonPortabilityAuthority(
@@ -184,10 +181,10 @@ def _parse_authorities(raw: object) -> Tuple[_PythonPortabilityAuthority, ...]:
     return authority_tuple
 
 
-def _validate_unique_authorities(authorities: Tuple[_PythonPortabilityAuthority, ...]) -> None:
-    seen_names: Set[str] = set()
-    seen_targets: Set[str] = set()
-    seen_raw_dependencies: Set[str] = set()
+def _validate_unique_authorities(authorities: tuple[_PythonPortabilityAuthority, ...]) -> None:
+    seen_names: set[str] = set()
+    seen_targets: set[str] = set()
+    seen_raw_dependencies: set[str] = set()
     for authority in authorities:
         if authority.name in seen_names:
             raise ValueError(f'duplicate authority.name {authority.name!r}')
@@ -206,15 +203,15 @@ def _validate_unique_authorities(authorities: Tuple[_PythonPortabilityAuthority,
 
 
 def _canonical_module_names(
-    authorities: Tuple[_PythonPortabilityAuthority, ...],
-) -> Tuple[str, ...]:
+    authorities: tuple[_PythonPortabilityAuthority, ...],
+) -> tuple[str, ...]:
     modules = []
     seen = set()
     for authority in authorities:
         if authority.authority_kind != 'python_portability':
             continue
         module = authority.canonical_module
-        prefix = 'di_effect_compat.'
+        prefix = 'di_effect_foundation.'
         if not module.startswith(prefix):
             raise ValueError(
                 f'python portability authority canonical_module must start with {prefix!r}: {module!r}'
@@ -265,8 +262,8 @@ def _canonical_source_path(authority: _PythonPortabilityAuthority) -> str:
 
 
 def _flatten_external_dependency_ownership(
-    authorities: Tuple[_PythonPortabilityAuthority, ...],
-) -> Dict[str, Tuple[str, str]]:
+    authorities: tuple[_PythonPortabilityAuthority, ...],
+) -> dict[str, tuple[str, str]]:
     ownership = {}
     for authority in authorities:
         if not authority.raw_external_dependencies:
@@ -278,8 +275,8 @@ def _flatten_external_dependency_ownership(
 
 
 def _canonical_source_paths(
-    authorities: Tuple[_PythonPortabilityAuthority, ...],
-) -> Tuple[str, ...]:
+    authorities: tuple[_PythonPortabilityAuthority, ...],
+) -> tuple[str, ...]:
     paths = []
     seen = set()
     for authority in authorities:
@@ -293,11 +290,11 @@ def _canonical_source_paths(
     return tuple(paths)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     _reject_obsolete_payload_fields(payload)
 
     module_globals = namespace
-    scan = cast(Dict[str, object], payload['scan'])
+    scan = cast(dict[str, object], payload['scan'])
     module_globals['PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS'] = require_string_tuple(
         scan['roots'],
         field='scan.roots',
@@ -340,9 +337,9 @@ _PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH = Path(
 PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH = (
     _PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH.as_posix()
 )
-_PORTABILITY_PACKAGE_MODULE_PREFIX = 'di_effect_compat.'
-_PORTABILITY_PACKAGE_NAME = 'di-effect-compat'
-_PORTABILITY_SRC_ROOT = 'packages/di-effect-compat/src'
+_PORTABILITY_PACKAGE_MODULE_PREFIX = 'di_effect_foundation.'
+_PORTABILITY_PACKAGE_NAME = 'di-effect-foundation'
+_PORTABILITY_SRC_ROOT = 'packages/di-effect-foundation/src'
 _AUTHORITY_KINDS = frozenset({'python_portability', 'stdlib_same_name'})
 _DOTTED_MODULE_NAME_RE = re.compile(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$')
 _BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(

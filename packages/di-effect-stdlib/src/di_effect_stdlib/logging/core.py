@@ -11,15 +11,11 @@ Boundary: No sink selection beyond configured backends.
 
 import importlib
 import sys
-from typing import Dict
-from typing import List
-from typing import Optional
+from typing import Protocol
 from typing import TextIO
 from typing import cast
 
-from typing_extensions import Protocol
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_stdlib.logging.backends.dependencies import logging_optional_dependency
 from di_effect_stdlib.logging.backends.registry import DEPENDENCY_STRUCTLOG
 from di_effect_stdlib.logging.runtime.levels import level_to_int
@@ -68,7 +64,7 @@ def configure(
     json_output: bool = True,
     pretty: bool = False,
     stream: TextIO = sys.stdout,
-    processors: Optional[List[LoggingProcessor]] = None,
+    processors: list[LoggingProcessor] | None = None,
     safe_encode_values: bool = True,
     **kwargs: object,
 ) -> None:
@@ -101,7 +97,7 @@ def configure_defaults(
     json_output: bool = True,
     pretty: bool = False,
     stream: TextIO = sys.stdout,
-    processors: Optional[List[LoggingProcessor]] = None,
+    processors: list[LoggingProcessor] | None = None,
     safe_encode_values: bool = True,
     *,
     auto_configure: bool = True,
@@ -160,9 +156,9 @@ def reset_defaults() -> None:
 
 
 def get_logger(
-    name: Optional[str] = None,
+    name: str | None = None,
     *,
-    auto_configure: Optional[bool] = None,
+    auto_configure: bool | None = None,
     **initial_context: object,
 ) -> BoundLogger:
     """Get a structlog bound logger."""
@@ -209,9 +205,9 @@ class _LoggingDefaults:
     json_output: bool = True
     pretty: bool = False
     stream: TextIO = sys.stdout
-    processors: Optional[List[LoggingProcessor]] = None
+    processors: list[LoggingProcessor] | None = None
     safe_encode_values: bool = True
-    extra_kwargs: Dict[str, object] = attrs.field(factory=dict)
+    extra_kwargs: dict[str, object] = attrs.field(factory=dict)
 
 
 @attrs.mutable
@@ -220,7 +216,7 @@ class _LoggingState:
 
     configured: bool = False
     auto_configure: bool = True
-    default_config: Optional[_LoggingDefaults] = None
+    default_config: _LoggingDefaults | None = None
 
 
 # ============================================================================

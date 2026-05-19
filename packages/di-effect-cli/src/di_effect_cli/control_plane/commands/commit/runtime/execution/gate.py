@@ -4,10 +4,9 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
+from collections.abc import Mapping
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 from .coordination import coordination_task_ids
 
@@ -22,8 +21,8 @@ def resolve_commit_mutation_gate(
     snapshot: DynamicValue,
     agent_id: str,
     task_id: str,
-    task_data: Dict[str, DynamicValue],
-) -> Dict[str, DynamicValue]:
+    task_data: dict[str, DynamicValue],
+) -> dict[str, DynamicValue]:
     """Return one unified mutation gate payload before commit-side mutations."""
     return deps['resolve_agent_mutation_gate'](
         snapshot,

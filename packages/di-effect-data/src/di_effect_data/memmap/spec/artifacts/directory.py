@@ -9,18 +9,16 @@ Boundary: Data models only; no IO behavior.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.memmap.spec.layout import ALLOWED_MODES
 from di_effect_data.memmap.spec.layout import ALLOWED_ORDERS
 from di_effect_data.memmap.spec.layout import DEFAULT_MANIFEST_NAME
 from di_effect_data.memmap.spec.metadata import MEMMAP_FILES_KEY
 from di_effect_data.memmap.spec.metadata import MEMMAP_MANIFEST_KEY
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -33,13 +31,13 @@ class MemmapDirSpec:
 
     path: str
     dtype: str
-    shape: Tuple[int, ...]
+    shape: tuple[int, ...]
     mode: str = 'r'
     order: str = 'C'
     offset: int = 0
     manifest: str = DEFAULT_MANIFEST_NAME
-    shard_rows: Optional[int] = None
-    files: Tuple[str, ...] = ()
+    shard_rows: int | None = None
+    files: tuple[str, ...] = ()
 
     def __attrs_post_init__(self) -> None:
         """Validate and normalize memmap directory spec fields."""
@@ -77,6 +75,6 @@ class MemmapDir:
     """Loaded memmap directory."""
 
     spec: MemmapDirSpec
-    files: Tuple[str, ...]
-    arrays: Tuple[Any, ...]
+    files: tuple[str, ...]
+    arrays: tuple[Any, ...]
     manifest: Mapping[str, object]

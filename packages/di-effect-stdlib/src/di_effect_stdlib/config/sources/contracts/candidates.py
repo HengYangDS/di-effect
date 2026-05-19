@@ -11,7 +11,7 @@ Boundary: No registry state.
 
 from typing import Any
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

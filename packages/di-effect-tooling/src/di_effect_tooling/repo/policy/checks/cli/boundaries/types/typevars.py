@@ -11,13 +11,10 @@ Boundary: scans provided Python paths and emits check results only; no mutation.
 # ============================================================================
 
 import ast
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Set
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import format_path
@@ -68,20 +65,20 @@ def _require_paths(value: object) -> object:
     return paths
 
 
-def _extract_typevar_names(types_path: Path) -> Set[str]:
+def _extract_typevar_names(types_path: Path) -> set[str]:
     try:
         source = read_text(types_path, encoding='utf-8')
         tree = ast.parse(source)
     except (OSError, SyntaxError, UnicodeDecodeError):
         return set()
 
-    names: Set[str] = set()
+    names: set[str] = set()
     for definition in iter_typevar_definitions(tree):
         names.add(definition.name)
     return names
 
 
-def _find_types_path(paths: List[Path]) -> Optional[Path]:
+def _find_types_path(paths: list[Path]) -> Path | None:
     canonical_repo_types = _find_repo_canonical_types_path(paths)
     if canonical_repo_types is not None:
         return canonical_repo_types
@@ -99,7 +96,7 @@ def _find_types_path(paths: List[Path]) -> Optional[Path]:
     return None
 
 
-def _find_repo_canonical_types_path(paths: List[Path]) -> Optional[Path]:
+def _find_repo_canonical_types_path(paths: list[Path]) -> Path | None:
     root = repo_root()
     canonical = root / _CANONICAL_TYPES_PATH
     if not canonical.is_file():
@@ -121,7 +118,7 @@ def _is_repo_scan_target(path: Path, resolved_root: Path) -> bool:
 
 def _find_local_typevars(
     file_path: Path,
-    canonical: Set[str],
+    canonical: set[str],
     types_path: Path,
 ) -> Iterator[_Violation]:
     if file_path.resolve() == types_path.resolve():
@@ -143,8 +140,8 @@ def _find_local_typevars(
             )
 
 
-def _check_files(paths: List[str]) -> List[_Violation]:
-    violations: List[_Violation] = []
+def _check_files(paths: list[str]) -> list[_Violation]:
+    violations: list[_Violation] = []
     resolved_paths = [Path(path_str) for path_str in paths]
     types_path = _find_types_path(resolved_paths)
     if types_path is None:
@@ -171,7 +168,7 @@ def _display_path(path: Path) -> str:
     return format_path(path, repo_root(), resolve=True)
 
 
-def _run(paths: List[str]) -> int:
+def _run(paths: list[str]) -> int:
     try:
         violations = _check_files(paths)
     except (FileNotFoundError, RuntimeError) as exc:

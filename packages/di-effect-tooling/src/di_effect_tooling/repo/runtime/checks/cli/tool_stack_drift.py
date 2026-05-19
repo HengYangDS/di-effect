@@ -5,17 +5,14 @@
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from re import Pattern
 from typing import cast
 
 import di_effect_tooling.repo.tool_stack.defaults as tool_stack_defaults
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text_lines
@@ -152,7 +149,7 @@ def _is_scan_candidate(path: Path, root: Path) -> bool:
     return False
 
 
-def _resolve_scan_paths(root: Path, args: ChangedScopeCliArgs) -> List[Path]:
+def _resolve_scan_paths(root: Path, args: ChangedScopeCliArgs) -> list[Path]:
     if args.paths:
         candidates = [resolve_repo_input_path(root, raw) for raw in args.paths]
     elif args.changed_only:
@@ -168,7 +165,7 @@ def _resolve_scan_paths(root: Path, args: ChangedScopeCliArgs) -> List[Path]:
     else:
         candidates = list(_iter_scan_paths(root))
 
-    resolved: List[Path] = []
+    resolved: list[Path] = []
     seen = set()
     for candidate in candidates:
         if candidate is None:
@@ -190,7 +187,7 @@ def _is_allowed(path: Path, root: Path) -> bool:
     return rel in ALLOWED_PATHS
 
 
-def _dedupe_literals(entries: Sequence[Tuple[str, str]]) -> Tuple[Tuple[str, str], ...]:
+def _dedupe_literals(entries: Sequence[tuple[str, str]]) -> tuple[tuple[str, str], ...]:
     values = []
     seen = set()
     for label, literal in entries:
@@ -203,7 +200,7 @@ def _dedupe_literals(entries: Sequence[Tuple[str, str]]) -> Tuple[Tuple[str, str
     return tuple(values)
 
 
-def _compose_variant_names(entry: ToolStackRegistryEntry) -> Tuple[str, ...]:
+def _compose_variant_names(entry: ToolStackRegistryEntry) -> tuple[str, ...]:
     surface = tool_stack_runtime_surface(entry)
     if len(surface.variant_names) == len(entry.compose):
         return tuple(surface.variant_names)
@@ -223,7 +220,7 @@ def _compose_label_token(entry: ToolStackRegistryEntry, variant_name: str) -> st
     return token
 
 
-def _registry_compose_specs(root: Path) -> Tuple[ComposeSpec, ...]:
+def _registry_compose_specs(root: Path) -> tuple[ComposeSpec, ...]:
     specs = []
     for entry in TOOL_STACK_REGISTRY:
         if not entry.compose:
@@ -258,7 +255,7 @@ def _registry_compose_specs(root: Path) -> Tuple[ComposeSpec, ...]:
 
 def _compiled_literal_patterns(
     root: Path,
-) -> Tuple[Tuple[Tuple[str, Pattern[str]], ...], Tuple[Tuple[str, Pattern[str]], ...]]:
+) -> tuple[tuple[tuple[str, Pattern[str]], ...], tuple[tuple[str, Pattern[str]], ...]]:
     compose_specs = _registry_compose_specs(root)
     path_literals = [
         (f'{spec.label_token} compose path', spec.compose_rel) for spec in compose_specs
@@ -295,7 +292,7 @@ def _compiled_literal_patterns(
     return literal_patterns, tuple(whole_file_patterns)
 
 
-def _discover_stack_compose_files(root: Path, stack_name: str) -> Tuple[str, ...]:
+def _discover_stack_compose_files(root: Path, stack_name: str) -> tuple[str, ...]:
     stack_root = root / 'tools' / stack_name
     if not stack_root.is_dir():
         return ()
@@ -307,7 +304,7 @@ def _discover_stack_compose_files(root: Path, stack_name: str) -> Tuple[str, ...
     return tuple(sorted(found))
 
 
-def _default_compose_specs() -> Tuple[DefaultComposeSpec, ...]:
+def _default_compose_specs() -> tuple[DefaultComposeSpec, ...]:
     specs = []
     for project_attr in sorted(dir(tool_stack_defaults)):
         if not project_attr.endswith('_COMPOSE_PROJECT_NAME'):
@@ -329,7 +326,7 @@ def _default_compose_specs() -> Tuple[DefaultComposeSpec, ...]:
     return tuple(specs)
 
 
-def _collect_default_constant_issues(root: Path) -> List[str]:
+def _collect_default_constant_issues(root: Path) -> list[str]:
     registry_compose = {
         compose_rel
         for entry in TOOL_STACK_REGISTRY
@@ -364,9 +361,9 @@ def _collect_path_issues(  # noqa: C901
     path: Path,
     root: Path,
     *,
-    patterns: Optional[Sequence[Tuple[str, Pattern[str]]]] = None,
-    whole_file_patterns: Optional[Sequence[Tuple[str, Pattern[str]]]] = None,
-) -> List[str]:
+    patterns: Sequence[tuple[str, Pattern[str]]] | None = None,
+    whole_file_patterns: Sequence[tuple[str, Pattern[str]]] | None = None,
+) -> list[str]:
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -379,7 +376,7 @@ def _collect_path_issues(  # noqa: C901
         return []
     if patterns is None or whole_file_patterns is None:
         patterns, whole_file_patterns = _compiled_literal_patterns(root)
-    issues: List[str] = []
+    issues: list[str] = []
     if rel not in SPECIAL_SCAN_PATHS:
         for idx, line in enumerate(lines, 1):
             for label, pattern in patterns:
@@ -392,14 +389,14 @@ def _collect_path_issues(  # noqa: C901
     return issues
 
 
-def _iter_tool_stack_dirs(root: Path) -> List[str]:
+def _iter_tool_stack_dirs(root: Path) -> list[str]:
     tools_root = root / 'tools'
     if not tools_root.is_dir():
         return []
     return sorted(child.name for child in tools_root.iterdir() if child.is_dir())
 
 
-def _collect_registry_issues(root: Path) -> List[str]:  # noqa: C901
+def _collect_registry_issues(root: Path) -> list[str]:  # noqa: C901
     registry_rel = TOOL_STACK_REGISTRY_POLICY_PATH
     issues = [
         f'{registry_rel}: {issue}' for issue in validate_tool_stack_registry(TOOL_STACK_REGISTRY)
@@ -449,7 +446,7 @@ def _collect_registry_issues(root: Path) -> List[str]:  # noqa: C901
 
 def _run(args: ChangedScopeCliArgs, *, root: Path) -> int:
     patterns, whole_file_patterns = _compiled_literal_patterns(root)
-    offenders: List[str] = []
+    offenders: list[str] = []
     for path in _resolve_scan_paths(root, args):
         if _is_allowed(path, root):
             continue

@@ -15,16 +15,14 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import IO
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.process.commands.execution.run import start_text_command
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
@@ -38,7 +36,7 @@ from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRO
 class _IdleProcessState:
     proc: subprocess.Popen
     reader: threading.Thread
-    log_handle: Optional[TextIO]
+    log_handle: TextIO | None
     preview: str
     started: float
     last_output: float
@@ -46,16 +44,16 @@ class _IdleProcessState:
     heartbeat_seconds: float
     timeout_seconds: float
     timeout_exit_code: int
-    pulse_callback: Optional[Callable[[], None]]
+    pulse_callback: Callable[[], None] | None
 
 
 def _run_logged_command(
     command: Sequence[str],
     *,
-    env: Optional[Mapping[str, str]],
-    cwd: Optional[Path],
-    log_handle: Optional[TextIO],
-    pulse_callback: Optional[Callable[[], None]],
+    env: Mapping[str, str] | None,
+    cwd: Path | None,
+    log_handle: TextIO | None,
+    pulse_callback: Callable[[], None] | None,
     heartbeat_env: str,
     heartbeat_default: float,
     timeout_env: str,
@@ -113,7 +111,7 @@ def _command_controls(
     heartbeat_default: float,
     timeout_env: str,
     timeout_default: float,
-) -> Tuple[str, float, float]:
+) -> tuple[str, float, float]:
     preview = _command_preview(command)
     heartbeat_seconds = _env_float(heartbeat_env, default=heartbeat_default, minimum=0.0)
     timeout_seconds = _env_float(timeout_env, default=timeout_default, minimum=0.0)
@@ -122,8 +120,8 @@ def _command_controls(
 
 def _start_output_reader(
     stdout: IO[str],
-) -> Tuple['queue.Queue[Optional[str]]', threading.Thread]:
-    output_queue: queue.Queue[Optional[str]] = queue.Queue()
+) -> tuple['queue.Queue[str | None]', threading.Thread]:
+    output_queue: queue.Queue[str | None] = queue.Queue()
 
     def _reader() -> None:
         try:
@@ -141,8 +139,8 @@ def _start_output_reader(
 def _emit_command_log(
     message: str,
     *,
-    log_handle: Optional[TextIO],
-    file: Optional[TextIO] = None,
+    log_handle: TextIO | None,
+    file: TextIO | None = None,
 ) -> None:
     emit_line(message, file=file)
     if not log_handle:
@@ -162,7 +160,7 @@ def _terminate_process(proc: subprocess.Popen) -> None:
 
 def _handle_idle_process(
     state: _IdleProcessState,
-) -> Tuple[Optional[int], float]:
+) -> tuple[int | None, float]:
     now = time.monotonic()
     elapsed = now - state.started
     if state.timeout_seconds > 0 and elapsed >= state.timeout_seconds:
@@ -192,14 +190,14 @@ def _handle_idle_process(
 def _drain_command_output(
     proc: subprocess.Popen,
     *,
-    output_queue: 'queue.Queue[Optional[str]]',
+    output_queue: 'queue.Queue[str | None]',
     reader: threading.Thread,
-    log_handle: Optional[TextIO],
+    log_handle: TextIO | None,
     preview: str,
     heartbeat_seconds: float,
     timeout_seconds: float,
     timeout_exit_code: int,
-    pulse_callback: Optional[Callable[[], None]] = None,
+    pulse_callback: Callable[[], None] | None = None,
 ) -> int:
     started = time.monotonic()
     last_output = started

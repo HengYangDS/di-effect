@@ -85,7 +85,7 @@ without compromising type safety?
 - Clear boundary between config layer and core APIs.
 - Validation and mapping tools for configuration input.
 - Use standard formats (TOML/JSON/.env) with existing parsers/backports, not custom parsers.
-- Map configuration into typed [`di_effect_compat.runtime.attrs.frozen`][ref-1] objects before
+- Map configuration into typed [`di_effect_foundation.runtime.attrs.frozen`][ref-1] objects before
   execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
@@ -93,7 +93,7 @@ without compromising type safety?
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
 - **Validation first**: Config is validated before [`Injector`][ref-2] execution.
-- **Typed models**: Config maps to [`di_effect_compat.runtime.attrs.frozen`][ref-3] or validated
+- **Typed models**: Config maps to [`di_effect_foundation.runtime.attrs.frozen`][ref-3] or validated
   models.
 
 ### Non-Goals
@@ -122,7 +122,7 @@ This ADR defines which budgets apply.
   [ADR-026](adr-026-serialization-strategy.md)).
 - **Backports**: Allowed; parsing uses stdlib/backports
   ([ADR-008](adr-008-backports-integration.md)) when the relevant scope requires it.
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-4] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-4] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-5]).
 
 **Continued**:
@@ -142,8 +142,8 @@ custom DSL in core.
 - Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if the relevant scope
   requires it.
-- The adapter maps config to typed [`di_effect_compat.runtime.attrs.frozen`][ref-6] models before
-  [`Injector`][ref-7] execution.
+- The adapter maps config to typed [`di_effect_foundation.runtime.attrs.frozen`][ref-6] models
+  before [`Injector`][ref-7] execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 
@@ -257,7 +257,7 @@ the Injector.
 
 ```python
 from typing import Any, Dict
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 
@@ -309,7 +309,7 @@ Notes:
 ```python
 from typing import Dict, Any
 
-from di_effect_compat.packaging.toml import tomllib
+from di_effect_foundation.packaging.toml import tomllib
 
 
 def load_toml(path: str) -> Dict[str, Any]:
@@ -363,7 +363,7 @@ Notes:
 
 - Pydantic v1 is the validated option for Python 3.6 compatibility.
 - Pydantic v1 is optional and stays outside core; map to
-  [`di_effect_compat.runtime.attrs.frozen`][ref-8] if the relevant scope requires it.
+  [`di_effect_foundation.runtime.attrs.frozen`][ref-8] if the relevant scope requires it.
 - Avoid pydantic v2 in core due to Python 3.6 support constraints.
 
 ---
@@ -375,11 +375,11 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-22 | Accepted     | Initial hybrid approach                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-4]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-5]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
-[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-6]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-8]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py

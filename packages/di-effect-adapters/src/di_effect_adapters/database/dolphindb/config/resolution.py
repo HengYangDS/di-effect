@@ -9,15 +9,12 @@ Boundary: Input resolution only; no vendor kwargs projection or session creation
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Union
 from typing import cast
 
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
 from di_effect_adapters.database.dolphindb.config.session_reuse import DdbSessionReuseConfig
-from di_effect_compat.runtime.attrs import evolve
+from di_effect_foundation.runtime.attrs import evolve
 
 # ============================================================================
 # Public API
@@ -25,10 +22,10 @@ from di_effect_compat.runtime.attrs import evolve
 
 
 def resolve_ddb_connection_config(
-    config: Union[DdbConnectionConfig, DdbEndpoint, str],
+    config: DdbConnectionConfig | DdbEndpoint | str,
     *,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
+    user: str | None = None,
+    password: str | None = None,
 ) -> DdbConnectionConfig:
     """Resolve a public config input into a concrete session profile."""
     if isinstance(config, str):
@@ -44,10 +41,10 @@ def resolve_ddb_connection_config(
 
 
 def resolve_ddb_session_reuse_config(
-    config: Union[DdbSessionReuseConfig, DdbConnectionConfig, DdbEndpoint, str],
+    config: DdbSessionReuseConfig | DdbConnectionConfig | DdbEndpoint | str,
     *,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
+    user: str | None = None,
+    password: str | None = None,
 ) -> DdbSessionReuseConfig:
     """Resolve a public session-reuse config input into a concrete reuse profile."""
     if isinstance(config, DdbSessionReuseConfig):
@@ -68,13 +65,13 @@ def resolve_ddb_session_reuse_config(
 def _with_credentials(
     endpoint: DdbEndpoint,
     *,
-    user: Optional[str] = None,
-    password: Optional[str] = None,
+    user: str | None = None,
+    password: str | None = None,
 ) -> DdbEndpoint:
     """Return a credential-adjusted endpoint when overrides are supplied."""
     if user is None and password is None:
         return endpoint
-    updates: Dict[str, Optional[str]] = {}
+    updates: dict[str, str | None] = {}
     if user is not None:
         updates['user'] = user
     if password is not None:

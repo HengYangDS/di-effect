@@ -9,26 +9,20 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from typing import Any
-from typing import Callable
-from typing import Generic
-from typing import Optional
-from typing import Tuple
 from typing import TypeVar
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.types import E
-from di_effect_core.types import T
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _U = TypeVar('_U')
-_W = TypeVar('_W')
 
 # ============================================================================
 # Public API
@@ -36,37 +30,37 @@ _W = TypeVar('_W')
 
 
 @attrs.frozen
-class Writer(Generic[E, T, _W]):
+class Writer[E, T, W]:
     """Writer wrapper that accumulates log output."""
 
-    _fn: Callable[[], Result[E, Tuple[T, _W]]] = attrs.field(repr=False)
+    _fn: Callable[[], Result[E, tuple[T, W]]] = attrs.field(repr=False)
 
     @staticmethod
-    def from_callable(fn: Callable[[], Tuple[T, _W]]) -> 'Writer[Exception, T, _W]':
+    def from_callable(fn: Callable[[], tuple[T, W]]) -> 'Writer[Exception, T, W]':
         """Wrap a callable into a Writer."""
 
-        def run() -> Result[Exception, Tuple[T, _W]]:
+        def run() -> Result[Exception, tuple[T, W]]:
             return Result.success(fn())
 
         return Writer(run)
 
-    def run(self) -> Result[E, Tuple[T, _W]]:
+    def run(self) -> Result[E, tuple[T, W]]:
         """Execute the writer computation."""
         return self._fn()
 
-    def map(self, f: Callable[[T], _U]) -> 'Writer[E, _U, _W]':
+    def map(self, f: Callable[[T], _U]) -> 'Writer[E, _U, W]':
         """Map over the success value while preserving the log."""
 
-        def _mapped() -> Result[E, Tuple[_U, _W]]:
+        def _mapped() -> Result[E, tuple[_U, W]]:
             return self._fn().map(lambda pair: (f(pair[0]), pair[1]))
 
         return Writer(_mapped)
 
-    def flat_map(self, f: Callable[[T], 'Writer[E, _U, _W]']) -> 'Writer[E, _U, _W]':
+    def flat_map(self, f: Callable[[T], 'Writer[E, _U, W]']) -> 'Writer[E, _U, W]':
         """Chain another Writer-producing function."""
 
-        def _chained() -> Result[E, Tuple[_U, _W]]:
-            def _next(pair: Tuple[T, _W]) -> Result[E, Tuple[_U, _W]]:
+        def _chained() -> Result[E, tuple[_U, W]]:
+            def _next(pair: tuple[T, W]) -> Result[E, tuple[_U, W]]:
                 value, log = pair
                 return f(value).run().map(lambda nxt: (nxt[0], _merge_logs(log, nxt[1])))
 
@@ -74,7 +68,7 @@ class Writer(Generic[E, T, _W]):
 
         return Writer(_chained)
 
-    def to_effect(self) -> Effect[None, E, Tuple[T, _W]]:
+    def to_effect(self) -> Effect[None, E, tuple[T, W]]:
         """Convert to a core Effect."""
         return Effect(lambda _ctx: self._fn())
 
@@ -84,10 +78,10 @@ class Writer(Generic[E, T, _W]):
 # ============================================================================
 
 
-def _merge_logs(left: _W, right: _W) -> _W:
+def _merge_logs[W](left: W, right: W) -> W:
     """Merge optional log values while preserving writer log type."""
-    left_opt = cast(Optional[_W], left)
-    right_opt = cast(Optional[_W], right)
+    left_opt = cast(W | None, left)
+    right_opt = cast(W | None, right)
     if left_opt is None:
         return right
     if right_opt is None:
@@ -95,8 +89,8 @@ def _merge_logs(left: _W, right: _W) -> _W:
     if isinstance(left, dict) and isinstance(right, dict):
         merged = dict(left)
         merged.update(right)
-        return cast(_W, merged)
+        return cast(W, merged)
     try:
-        return cast(_W, cast(Any, left) + cast(Any, right))
+        return cast(W, cast(Any, left) + cast(Any, right))
     except TypeError:
-        return cast(_W, (left, right))
+        return cast(W, (left, right))

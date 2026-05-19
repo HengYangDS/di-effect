@@ -9,13 +9,11 @@ Boundary: report orchestration and the shared status-result shape only; no scann
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from typing import Any
-from typing import Callable
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
@@ -31,8 +29,8 @@ class StatusCheckResult:
 
     status: str
     detail: str = ''
-    rows: Tuple[Tuple[str, Any], ...] = field(factory=tuple, converter=tuple)
-    issues: Tuple[str, ...] = field(factory=tuple, converter=tuple)
+    rows: tuple[tuple[str, Any], ...] = field(factory=tuple, converter=tuple)
+    issues: tuple[str, ...] = field(factory=tuple, converter=tuple)
 
 
 @frozen
@@ -41,7 +39,7 @@ class StatusCheck:
 
     title: str
     evaluate: Callable[..., object]
-    hint: Optional[str] = None
+    hint: str | None = None
     issue_title: str = 'Issues'
 
     def run(self, *args: object, **kwargs: object) -> int:
@@ -58,7 +56,7 @@ def run_status_check(
     title: str,
     evaluate: Callable[..., object],
     *args: object,
-    hint: Optional[str] = None,
+    hint: str | None = None,
     issue_title: str = 'Issues',
     **kwargs: object,
 ) -> int:
@@ -75,7 +73,7 @@ def emit_status_check_result(
     *,
     title: str,
     result: object,
-    hint: Optional[str] = None,
+    hint: str | None = None,
     issue_title: str = 'Issues',
 ) -> int:
     """Emit one status-check result and return its command exit code."""

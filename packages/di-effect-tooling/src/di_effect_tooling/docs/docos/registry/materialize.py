@@ -4,18 +4,14 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 import di_effect_tooling.docs.docos.registry.cache as registry_sync_cache
 import di_effect_tooling.docs.docos.registry.render as registry_render
 import di_effect_tooling.docs.docos.registry.sync as registry_sync
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -47,8 +43,8 @@ def materialize_registry(
     source: str = registry_sync.DEFAULT_SOURCE,
     prune: bool = True,
     check: bool = False,
-    paths: Optional[Sequence[Path]] = None,
-) -> Dict[str, object]:
+    paths: Sequence[Path] | None = None,
+) -> dict[str, object]:
     """Synchronize and materialize the machine and human registry outputs."""
     root = root.resolve()
     (
@@ -159,14 +155,14 @@ def materialize_registry(
 class _CacheContext:
     enabled: bool
     hit: bool
-    cache_path: Optional[Path] = None
-    entries: Dict[str, object] = field(factory=dict)
-    registry_path: Optional[Path] = None
-    registry_md_path: Optional[Path] = None
+    cache_path: Path | None = None
+    entries: dict[str, object] = field(factory=dict)
+    registry_path: Path | None = None
+    registry_md_path: Path | None = None
     source: str = ''
     prune: bool = True
-    scope_rel_paths: Tuple[str, ...] = ()
-    fingerprint: Optional[str] = None
+    scope_rel_paths: tuple[str, ...] = ()
+    fingerprint: str | None = None
 
 
 def _resolve_cache_context(  # noqa: PLR0913
@@ -174,7 +170,7 @@ def _resolve_cache_context(  # noqa: PLR0913
     *,
     current_paths: Sequence[Path],
     scope_rel_paths: Sequence[str],
-    current_rel_paths: Set[str],
+    current_rel_paths: set[str],
     taxonomy_path: Path,
     redirects_path: Path,
     registry_path: Path,
@@ -265,8 +261,8 @@ def _render_registry_outputs(
     documents: Sequence[dict],
     domains: Sequence[dict],
     registry_md_path: Path,
-    updated: Optional[str],
-) -> Tuple[str, str]:
+    updated: str | None,
+) -> tuple[str, str]:
     registry_content = registry_render.render_registry_toml(
         documents=documents,
         domains=domains,
@@ -304,7 +300,7 @@ def _existing_registry_updated(
     *,
     registry_path: Path,
     registry_md_path: Path,
-) -> Optional[str]:
+) -> str | None:
     payload = load_optional_toml_mapping(registry_path)
     meta = mapping_or_empty(payload.get('meta'))
     updated = optional_text(meta.get('updated'))
@@ -318,7 +314,7 @@ def _existing_registry_updated(
     return None
 
 
-def _write_or_check(path: Path, content: str, *, check: bool) -> Tuple[bool, Path]:
+def _write_or_check(path: Path, content: str, *, check: bool) -> tuple[bool, Path]:
     current = _current_text(path)
     changed = current != content
     if not check and changed:
@@ -335,10 +331,10 @@ def _summary(
     *,
     cached: bool,
     document_count: int,
-    changed_outputs: Optional[Sequence[str]] = None,
+    changed_outputs: Sequence[str] | None = None,
     registry_changed: bool = False,
     registry_md_changed: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'cached': cached,
         'document_count': document_count,

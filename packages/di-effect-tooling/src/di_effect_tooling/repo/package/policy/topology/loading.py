@@ -10,12 +10,9 @@ Boundary: package topology policy loading and normalization only.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_policy
@@ -72,7 +69,7 @@ class PackageTopologyRecord:
     role: str
     disposition: str
     reason: str
-    target: Optional[str] = None
+    target: str | None = None
 
 
 @frozen
@@ -80,11 +77,11 @@ class PackageTopologyPolicy:
     """Loaded package topology policy."""
 
     canonical_package: str
-    rows: Tuple[PackageTopologyRecord, ...]
-    by_name: Dict[str, PackageTopologyRecord]
+    rows: tuple[PackageTopologyRecord, ...]
+    by_name: dict[str, PackageTopologyRecord]
 
 
-def load_package_topology_policy(root: Optional[Path] = None) -> PackageTopologyPolicy:
+def load_package_topology_policy(root: Path | None = None) -> PackageTopologyPolicy:
     """Return the parsed package topology policy."""
     return load_parsed_toml_policy(
         root=root,
@@ -96,12 +93,12 @@ def load_package_topology_policy(root: Optional[Path] = None) -> PackageTopology
     )
 
 
-def load_package_topology_rows(root: Optional[Path] = None) -> Tuple[PackageTopologyRecord, ...]:
+def load_package_topology_rows(root: Path | None = None) -> tuple[PackageTopologyRecord, ...]:
     """Return package topology rows from the canonical policy source."""
     return load_package_topology_policy(root).rows
 
 
-def load_package_topology_order(root: Optional[Path] = None) -> Tuple[str, ...]:
+def load_package_topology_order(root: Path | None = None) -> tuple[str, ...]:
     """Return the canonical package ordering for retained package surfaces."""
     return tuple(row.name for row in load_package_topology_rows(root) if row.disposition == 'keep')
 
@@ -112,7 +109,7 @@ def load_package_topology_order(root: Optional[Path] = None) -> Tuple[str, ...]:
 
 
 def _parse_package_topology_policy(payload: dict) -> PackageTopologyPolicy:
-    defaults: Dict[str, object] = {}
+    defaults: dict[str, object] = {}
     bind_string_fields(
         defaults,
         payload['defaults'],
@@ -172,7 +169,7 @@ def _parse_package_topology_row(item: dict) -> PackageTopologyRecord:
     )
 
 
-def _parse_package_topology_rows(raw: object) -> Tuple[PackageTopologyRecord, ...]:
+def _parse_package_topology_rows(raw: object) -> tuple[PackageTopologyRecord, ...]:
     if raw is None:
         return ()
     if not isinstance(raw, list):
@@ -199,7 +196,7 @@ def _require_non_empty_string(raw: object, *, field: str) -> str:
     return token
 
 
-def _optional_string(raw: object, *, field: str) -> Optional[str]:
+def _optional_string(raw: object, *, field: str) -> str | None:
     if raw is None:
         return None
     if not isinstance(raw, str):
@@ -208,7 +205,7 @@ def _optional_string(raw: object, *, field: str) -> Optional[str]:
     return token or None
 
 
-def _require_choice(raw: object, *, field: str, allowed: Tuple[str, ...]) -> str:
+def _require_choice(raw: object, *, field: str, allowed: tuple[str, ...]) -> str:
     token = _require_non_empty_string(raw, field=field)
     if token not in allowed:
         choices = ', '.join(allowed)
@@ -223,10 +220,10 @@ def _load_import_time_policy() -> PackageTopologyPolicy:
         return load_package_topology_policy(repo_root())
 
 
-def _resolve_import_time_constants() -> Tuple[
+def _resolve_import_time_constants() -> tuple[
     str,
-    Tuple[PackageTopologyRecord, ...],
-    Dict[str, PackageTopologyRecord],
+    tuple[PackageTopologyRecord, ...],
+    dict[str, PackageTopologyRecord],
 ]:
     policy = _load_import_time_policy()
     return (

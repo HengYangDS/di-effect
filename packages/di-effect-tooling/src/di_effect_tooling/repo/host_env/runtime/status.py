@@ -10,9 +10,8 @@ Boundary: data structures and reporting only.
 # ============================================================================
 
 import sys
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.host_env.contract import HostEnvContract
 
 # ============================================================================
@@ -36,7 +35,7 @@ class HostEnvStatus:
     requirements_hash: str
     command_path: str
     command_ready: bool
-    issues: Tuple[str, ...]
+    issues: tuple[str, ...]
 
 
 def emit_host_env_status(status: HostEnvStatus) -> int:

@@ -113,7 +113,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
@@ -299,5 +299,5 @@ Notes:
 | 2.2     | 2026-01-26 | Clarified    | Clarify sink-agnostic logging boundary | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-22 | Accepted     | Initial hook strategy                  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

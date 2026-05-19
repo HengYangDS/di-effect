@@ -11,20 +11,17 @@ Boundary: No injector resolution or registry mutation.
 
 import asyncio
 import contextvars
-from typing import AsyncContextManager
-from typing import Awaitable
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Tuple
+from collections.abc import Awaitable
+from collections.abc import Callable
+from contextlib import AbstractAsyncContextManager
 
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.keys.core import DepKey
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
 from di_effect_core.scope.runtime.waiters import create_waiter
 from di_effect_core.scope.runtime.waiters import fail_waiter
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API
@@ -37,9 +34,9 @@ async def get_or_create_singleton_async(
     create_instance: Callable[[], Awaitable[object]],
     get_singletons: Callable[[], 'MapBackend'],
     set_singletons: Callable[['MapBackend'], None],
-    max_singletons: Optional[int],
-    lock: Optional[AsyncContextManager[object]],
-    waiters: Dict[object, asyncio.Future],
+    max_singletons: int | None,
+    lock: AbstractAsyncContextManager[object] | None,
+    waiters: dict[object, asyncio.Future],
 ) -> object:
     """Return or create singleton async (None is a valid cached value)."""
     cached, waiter, is_creator = await _resolve_singleton_creation_state(
@@ -85,9 +82,9 @@ async def get_or_create_scoped_async(
     setter: Callable[[DepKey, object], None],
     current_var: contextvars.ContextVar,
     error_message: str,
-    waiters: Dict[object, asyncio.Future],
+    waiters: dict[object, asyncio.Future],
     scope_id_getter: Callable[[], object],
-    lock: Optional[AsyncContextManager[object]],
+    lock: AbstractAsyncContextManager[object] | None,
 ) -> object:
     """Return or create scoped async (None is a valid cached value)."""
     cached, waiter_key, waiter, is_creator = await _resolve_scoped_creation_state(
@@ -126,7 +123,7 @@ async def get_or_create_scoped_async(
 # ============================================================================
 
 
-def _check_singleton_limit(singletons: 'MapBackend', max_singletons: Optional[int]) -> None:
+def _check_singleton_limit(singletons: 'MapBackend', max_singletons: int | None) -> None:
     if max_singletons is None:
         return
     if len(singletons) >= max_singletons:
@@ -139,9 +136,9 @@ def _resolve_singleton_creation_state_unlocked(
     *,
     key: DepKey,
     get_singletons: Callable[[], 'MapBackend'],
-    max_singletons: Optional[int],
-    waiters: Dict[object, asyncio.Future],
-) -> Tuple[object, Optional[asyncio.Future], bool]:
+    max_singletons: int | None,
+    waiters: dict[object, asyncio.Future],
+) -> tuple[object, asyncio.Future | None, bool]:
     """Return cached singleton value or waiter registration state."""
     singletons = get_singletons()
     cached = singletons.get(key, _SCOPE_MISSING)
@@ -160,10 +157,10 @@ async def _resolve_singleton_creation_state(
     *,
     key: DepKey,
     get_singletons: Callable[[], 'MapBackend'],
-    max_singletons: Optional[int],
-    lock: Optional[AsyncContextManager[object]],
-    waiters: Dict[object, asyncio.Future],
-) -> Tuple[object, Optional[asyncio.Future], bool]:
+    max_singletons: int | None,
+    lock: AbstractAsyncContextManager[object] | None,
+    waiters: dict[object, asyncio.Future],
+) -> tuple[object, asyncio.Future | None, bool]:
     """Resolve singleton cache and waiter state under the optional lock."""
     if lock is None:
         return _resolve_singleton_creation_state_unlocked(
@@ -187,7 +184,7 @@ async def _store_singleton_instance(
     instance: object,
     get_singletons: Callable[[], 'MapBackend'],
     set_singletons: Callable[['MapBackend'], None],
-    lock: Optional[AsyncContextManager[object]],
+    lock: AbstractAsyncContextManager[object] | None,
 ) -> None:
     """Persist one created singleton while preserving the lock contract."""
     if lock is None:
@@ -206,8 +203,8 @@ def _resolve_scoped_creation_state_unlocked(
     current_var: contextvars.ContextVar,
     error_message: str,
     scope_id_getter: Callable[[], object],
-    waiters: Dict[object, asyncio.Future],
-) -> Tuple[object, object, Optional[asyncio.Future], bool]:
+    waiters: dict[object, asyncio.Future],
+) -> tuple[object, object, asyncio.Future | None, bool]:
     """Return cached scoped value or waiter registration state."""
     instance = getter(key)
     if instance is not _SCOPE_MISSING:
@@ -232,9 +229,9 @@ async def _resolve_scoped_creation_state(
     current_var: contextvars.ContextVar,
     error_message: str,
     scope_id_getter: Callable[[], object],
-    lock: Optional[AsyncContextManager[object]],
-    waiters: Dict[object, asyncio.Future],
-) -> Tuple[object, object, Optional[asyncio.Future], bool]:
+    lock: AbstractAsyncContextManager[object] | None,
+    waiters: dict[object, asyncio.Future],
+) -> tuple[object, object, asyncio.Future | None, bool]:
     """Resolve scoped cache and waiter state under the optional lock."""
     if lock is None:
         return _resolve_scoped_creation_state_unlocked(
@@ -257,10 +254,10 @@ async def _resolve_scoped_creation_state(
 
 
 async def _pop_waiter(
-    waiters: Dict[object, asyncio.Future],
+    waiters: dict[object, asyncio.Future],
     key: object,
     *,
-    lock: Optional[AsyncContextManager[object]],
+    lock: AbstractAsyncContextManager[object] | None,
 ) -> None:
     """Remove one waiter entry while respecting the optional lock."""
     if lock is None:

@@ -9,20 +9,17 @@ Boundary: immutable model shape only; cache loading and probe execution live in 
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-CacheEntriesLoader = Callable[..., Dict[str, object]]
+CacheEntriesLoader = Callable[..., dict[str, object]]
 
 # ============================================================================
 # Public API
@@ -36,7 +33,7 @@ class PreflightCacheBindingSpec:
     cache_env_name: str
     cache_path_env_name: str
     default_cache_path: Path
-    cache_version: Optional[int] = None
+    cache_version: int | None = None
 
     @classmethod
     def from_authority(
@@ -46,7 +43,7 @@ class PreflightCacheBindingSpec:
         cache_env_attr: str = 'CACHE_ENV',
         cache_path_env_attr: str = 'CACHE_PATH_ENV',
         default_cache_path_attr: str = 'DEFAULT_CACHE_PATH',
-        cache_version_attr: Optional[str] = 'CACHE_VERSION',
+        cache_version_attr: str | None = 'CACHE_VERSION',
     ) -> 'PreflightCacheBindingSpec':
         """Build a binding from one cache authority object."""
         version = None if cache_version_attr is None else getattr(authority, cache_version_attr)
@@ -64,7 +61,7 @@ class PythonEntryPointProbeSpec:
 
     binding: PreflightCacheBindingSpec
     module: str
-    required_payload_tokens: Tuple[str, ...] = ()
+    required_payload_tokens: tuple[str, ...] = ()
 
     @classmethod
     def from_authority(
@@ -76,7 +73,7 @@ class PythonEntryPointProbeSpec:
         cache_env_attr: str = 'CACHE_ENV',
         cache_path_env_attr: str = 'CACHE_PATH_ENV',
         default_cache_path_attr: str = 'DEFAULT_CACHE_PATH',
-        cache_version_attr: Optional[str] = 'CACHE_VERSION',
+        cache_version_attr: str | None = 'CACHE_VERSION',
     ) -> 'PythonEntryPointProbeSpec':
         """Build a Python-entrypoint probe from one cache authority object."""
         return cls(

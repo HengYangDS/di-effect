@@ -9,10 +9,7 @@ Boundary: Pure decision helpers only; no filesystem, git, or execution-registry 
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -47,21 +44,21 @@ class TaskReplayAuditProjection:
     """Stable replay diagnostics used during task-closeout reasoning."""
 
     status: str
-    conflict_paths: Tuple[str, ...] = ()
-    failure_detail: Optional[str] = None
+    conflict_paths: tuple[str, ...] = ()
+    failure_detail: str | None = None
 
 
 def audit_reason_codes(
     *,
     branch_exists: bool,
     has_active_worktree: bool,
-    worktree_dirty: Optional[bool],
+    worktree_dirty: bool | None,
     worktree_locked: bool,
     landed_in_primary: bool,
     worktree_prunable: bool,
     execution: TaskExecutionAuditProjection,
     replay: TaskReplayAuditProjection,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return baseline reason codes for one audited task branch."""
     reason_codes = list(_worktree_reason_codes(has_active_worktree, worktree_dirty))
     if worktree_locked:
@@ -94,13 +91,13 @@ def classify_audit_entry(
     branch_name: str,
     branch_exists: bool,
     has_active_worktree: bool,
-    worktree_dirty: Optional[bool],
+    worktree_dirty: bool | None,
     worktree_locked: bool,
     landed_in_primary: bool,
     execution_disposition: str,
     execution_task_branch: str,
     replay_status: str,
-) -> Tuple[str, Tuple[str, ...], Optional[str]]:
+) -> tuple[str, tuple[str, ...], str | None]:
     """Return classification, extra reason codes, and the recommended next command."""
     if not branch_exists:
         return 'review', ('manual_repair_required',), None
@@ -151,8 +148,8 @@ def integrated_replay_status(
 
 def _worktree_reason_codes(
     has_active_worktree: bool,
-    worktree_dirty: Optional[bool],
-) -> Tuple[str, ...]:
+    worktree_dirty: bool | None,
+) -> tuple[str, ...]:
     if not has_active_worktree:
         return ('ref_only',)
     if worktree_dirty is True:
@@ -165,10 +162,10 @@ def _worktree_reason_codes(
 def _authority_review_classification(
     *,
     branch_name: str,
-    worktree_dirty: Optional[bool],
+    worktree_dirty: bool | None,
     execution_disposition: str,
     execution_task_branch: str,
-) -> Optional[Tuple[str, Tuple[str, ...], Optional[str]]]:
+) -> tuple[str, tuple[str, ...], str | None] | None:
     if _dirty_execution_projection_conflicts(
         branch_name=branch_name,
         worktree_dirty=worktree_dirty,
@@ -193,12 +190,12 @@ def _active_worktree_classification(
     *,
     branch_name: str,
     has_active_worktree: bool,
-    worktree_dirty: Optional[bool],
+    worktree_dirty: bool | None,
     worktree_locked: bool,
     landed_in_primary: bool,
     execution_disposition: str,
     execution_task_branch: str,
-) -> Optional[Tuple[str, Tuple[str, ...], Optional[str]]]:
+) -> tuple[str, tuple[str, ...], str | None] | None:
     if not has_active_worktree:
         return None
     if worktree_locked:
@@ -239,7 +236,7 @@ def _unlanded_closeout_classification(
     *,
     branch_name: str,
     replay_status: str,
-) -> Tuple[str, Tuple[str, ...], Optional[str]]:
+) -> tuple[str, tuple[str, ...], str | None]:
     if replay_status == 'conflicted':
         return (
             'review',
@@ -262,7 +259,7 @@ def _task_execution_reason_codes(
     execution_disposition: str,
     execution_task_branch: str,
     branch_name: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     reason_codes = ['task_identity_bound' if task_id else 'task_identity_missing']
     if not execution_id:
         reason_codes.append('execution_missing')
@@ -282,9 +279,9 @@ def _task_execution_reason_codes(
 def _replay_reason_codes(
     *,
     replay_status: str,
-    replay_conflict_paths: Tuple[str, ...],
-    replay_failure_detail: Optional[str],
-) -> Tuple[str, ...]:
+    replay_conflict_paths: tuple[str, ...],
+    replay_failure_detail: str | None,
+) -> tuple[str, ...]:
     if not replay_status:
         return ()
     reason_codes = [f'replay_{replay_status}']
@@ -298,7 +295,7 @@ def _replay_reason_codes(
 def _dirty_execution_projection_conflicts(
     *,
     branch_name: str,
-    worktree_dirty: Optional[bool],
+    worktree_dirty: bool | None,
     execution_disposition: str,
     execution_task_branch: str,
 ) -> bool:

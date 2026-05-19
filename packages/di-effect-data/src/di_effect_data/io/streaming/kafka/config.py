@@ -9,17 +9,15 @@ Boundary: Configuration parsing only; consumer creation and event decoding live 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.semantics import CONNECTOR_KAFKA
 from di_effect_data.io.connectors.semantics import SOURCE_PARAMS_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URI_KEY
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -36,9 +34,9 @@ _Metadata = Mapping[str, object]
 class KafkaSourceConfig:
     """Normalized Kafka source config."""
 
-    topics: Tuple[str, ...]
+    topics: tuple[str, ...]
     bootstrap_servers: str
-    group_id: Optional[str] = None
+    group_id: str | None = None
     max_messages: int = 1000
     timeout_s: float = 1.0
     value_format: str = 'auto'
@@ -105,7 +103,7 @@ def parse_kafka_source_config(metadata: _Metadata) -> KafkaSourceConfig:
 # ============================================================================
 
 
-def _parse_topics(value: object) -> Tuple[str, ...]:
+def _parse_topics(value: object) -> tuple[str, ...]:
     if isinstance(value, (list, tuple)):
         topics = [normalize_non_empty_str(item, field='topic') for item in value]
         if not topics:
@@ -119,7 +117,7 @@ def _parse_topics(value: object) -> Tuple[str, ...]:
     raise TypeError('topics must be a list or comma-separated string')
 
 
-def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
+def _parse_kafka_uri(uri: str) -> tuple[str, tuple[str, ...]]:
     uri = normalize_non_empty_str(uri, field=SOURCE_URI_KEY)
     if '://' not in uri:
         return uri, ()
@@ -132,7 +130,7 @@ def _parse_kafka_uri(uri: str) -> Tuple[str, Tuple[str, ...]]:
         return uri, ()
     bootstrap = parsed.netloc or parsed.path
     path = parsed.path.lstrip('/')
-    topics: Tuple[str, ...] = ()
+    topics: tuple[str, ...] = ()
     if path:
         topics = _parse_topics(path.replace('/', ','))
     else:

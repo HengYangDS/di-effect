@@ -1,18 +1,10 @@
 """Policy gate grouping rules for CLI list and execution output."""
 
 # ============================================================================
-# Imports
-# ============================================================================
-
-from typing import List
-from typing import Set
-from typing import Tuple
-
-# ============================================================================
 # Types and Constants
 # ============================================================================
 
-_POLICY_GROUP_ORDER: Tuple[str, ...] = (
+_POLICY_GROUP_ORDER: tuple[str, ...] = (
     'bootstrap',
     'repo_structure',
     'dependencies',
@@ -45,7 +37,7 @@ _GROUP_LABELS = {
     'misc': 'Misc',
 }
 _GROUP_INDEX = {name: idx for idx, name in enumerate(_POLICY_GROUP_ORDER)}
-_GROUP_RULES: Tuple[dict, ...] = (
+_GROUP_RULES: tuple[dict, ...] = (
     {
         'group': 'mcp_runtime',
         'label_tokens': ('mcp',),
@@ -90,7 +82,7 @@ _GROUP_RULES: Tuple[dict, ...] = (
     },
     {
         'group': 'python_quality',
-        'label_tokens': ('ruff', 'mypy', 'ty', 'pydoclint', 'docstring', 'py36'),
+        'label_tokens': ('ruff', 'mypy', 'ty', 'pydoclint', 'docstring'),
         'requires': ('python', 'pyproject'),
     },
     {
@@ -142,8 +134,8 @@ _GROUP_RULES: Tuple[dict, ...] = (
 # ============================================================================
 
 
-def _attach_step_groups(steps: List[dict]) -> List[dict]:
-    grouped: List[dict] = []
+def _attach_step_groups(steps: list[dict]) -> list[dict]:
+    grouped: list[dict] = []
     for index, raw_step in enumerate(steps):
         step = dict(raw_step)
         group_key = _classify_step_group(step)
@@ -171,7 +163,7 @@ def _matches_group_rule(
     *,
     label: str,
     command: str,
-    requires: Set[str],
+    requires: set[str],
     rule: dict,
 ) -> bool:
     return (
@@ -181,5 +173,5 @@ def _matches_group_rule(
     )
 
 
-def _contains_any(text: str, tokens: Tuple[str, ...]) -> bool:
+def _contains_any(text: str, tokens: tuple[str, ...]) -> bool:
     return any(token in text for token in tokens)

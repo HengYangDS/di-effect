@@ -9,26 +9,21 @@ Boundary: pure in-memory decision logic only; no file IO or provider mutation.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import Protocol
 
-from typing_extensions import Protocol
-
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.numbers import normalize_float
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_DetailsResolver = Callable[[Mapping[str, object], int, int], Dict[str, object]]
+_DetailsResolver = Callable[[Mapping[str, object], int, int], dict[str, object]]
 _ValuesResolver = Callable[[Mapping[str, object]], Sequence[str]]
 
 
@@ -50,8 +45,8 @@ class ProjectedFieldSpec:
     name: str
     kind: str = 'raw'
     default: object = None
-    fallback_keys: Tuple[str, ...] = ()
-    precision: Optional[int] = None
+    fallback_keys: tuple[str, ...] = ()
+    precision: int | None = None
 
 
 @frozen
@@ -61,23 +56,23 @@ class RankedSelectionProfile:
     item_key_resolver: Callable[[Mapping[str, object]], str]
     item_sort_key: Callable[[Mapping[str, object]], _SortKey]
     default_selected_by: Sequence[str] = ()
-    selection_details_resolver: Optional[
-        Callable[[Mapping[str, object], int, int], Mapping[str, object]]
-    ] = None
+    selection_details_resolver: (
+        Callable[[Mapping[str, object], int, int], Mapping[str, object]] | None
+    ) = None
     selected_by_field: str = 'selected_by'
     seed_first_reason: str = 'top_score_seed'
     fill_reason: str = 'rank_fill'
     coverage_order: Sequence[str] = ()
-    coverage_values_resolver: Optional[Callable[[Mapping[str, object]], Sequence[str]]] = None
-    coverage_reason_builder: Optional[Callable[[str], str]] = None
+    coverage_values_resolver: Callable[[Mapping[str, object]], Sequence[str]] | None = None
+    coverage_reason_builder: Callable[[str], str] | None = None
 
 
 def build_linear_utility(
     *,
-    positive_terms: Optional[Mapping[str, float]] = None,
-    penalty_terms: Optional[Mapping[str, float]] = None,
+    positive_terms: Mapping[str, float] | None = None,
+    penalty_terms: Mapping[str, float] | None = None,
     scale: float = 100.0,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build a deterministic linear utility payload."""
     positives = _normalized_terms(positive_terms)
     penalties = _normalized_terms(penalty_terms)
@@ -100,11 +95,11 @@ def build_selection_trace(
     *,
     selected_by: Sequence[str],
     utility: Mapping[str, object],
-    details: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    details: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build selection trace payload for selected opportunities."""
     reasons = [str(reason) for reason in selected_by if str(reason).strip()]
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'selected_by': reasons,
         'utility_score': normalize_float(utility.get('utility_score')),
     }
@@ -117,10 +112,10 @@ def build_filter_trace(
     *,
     reason: str,
     utility: Mapping[str, object],
-    details: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    details: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     """Build filter trace payload for filtered opportunities."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'reason': str(reason),
         'utility_score': normalize_float(utility.get('utility_score')),
     }
@@ -133,13 +128,13 @@ def resolve_utility_payload(
     *,
     utility: object,
     utility_score: object = None,
-    fallback_positive_terms: Optional[Mapping[str, float]] = None,
-    fallback_penalty_terms: Optional[Mapping[str, float]] = None,
+    fallback_positive_terms: Mapping[str, float] | None = None,
+    fallback_penalty_terms: Mapping[str, float] | None = None,
     fallback_scale: float = 1.0,
     fallback_score: float = 0.0,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Resolve utility payload and stable utility score from mixed sources."""
-    normalized: Dict[str, object]
+    normalized: dict[str, object]
     if isinstance(utility, Mapping) and utility:
         normalized = mapping_or_empty(utility)
     else:
@@ -164,11 +159,11 @@ def resolve_utility_payload(
 def build_mapping_projection(
     source: Mapping[str, object],
     *,
-    static_fields: Optional[Mapping[str, object]] = None,
+    static_fields: Mapping[str, object] | None = None,
     field_specs: Sequence[ProjectedFieldSpec] = (),
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Project a mapping with explicit coercion and fallback rules."""
-    payload: Dict[str, object] = dict(static_fields or {})
+    payload: dict[str, object] = dict(static_fields or {})
     for spec in field_specs:
         raw = _resolve_field_value(source, spec)
         payload[spec.name] = _coerce_projected_value(raw, spec)
@@ -177,14 +172,14 @@ def build_mapping_projection(
 
 def build_ranked_selection_details_resolver(
     *,
-    static_fields: Optional[Mapping[str, object]] = None,
+    static_fields: Mapping[str, object] | None = None,
     int_fields: Sequence[str] = (),
     list_fields: Sequence[str] = (),
 ) -> _DetailsResolver:
     """Build a resolver that emits stable rank/top and selected item details."""
 
-    def _resolve(item: Mapping[str, object], rank: int, top: int) -> Dict[str, object]:
-        details: Dict[str, object] = {'rank': rank, 'top': top}
+    def _resolve(item: Mapping[str, object], rank: int, top: int) -> dict[str, object]:
+        details: dict[str, object] = {'rank': rank, 'top': top}
         details.update(static_fields or {})
         for field in int_fields:
             details[field] = _parse_int_or_default(item.get(field), 0)
@@ -216,14 +211,14 @@ def select_ranked_items(
     *,
     top: int,
     profile: RankedSelectionProfile,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Select ranked opportunities with optional first-seed and coverage guarantees."""
     ranked = [mapping_or_empty(row) for row in sorted(rows, key=profile.item_sort_key)]
     limit = max(0, int(top))
     if limit == 0:
         return []
-    reasons_by_key: Dict[str, List[str]] = {}
-    selected_keys: List[str] = []
+    reasons_by_key: dict[str, list[str]] = {}
+    selected_keys: list[str] = []
     if ranked and profile.seed_first_reason:
         _select_item(ranked[0], profile.seed_first_reason, profile, reasons_by_key, selected_keys)
     _select_coverage_items(ranked, profile, reasons_by_key, selected_keys)
@@ -313,7 +308,7 @@ def _normalize_bool(value: object, default: object) -> bool:
     return bool(value)
 
 
-def _normalize_list(value: object, default: object) -> List[object]:
+def _normalize_list(value: object, default: object) -> list[object]:
     if isinstance(value, list):
         return list(value)
     if isinstance(value, tuple):
@@ -328,8 +323,8 @@ def _normalize_list(value: object, default: object) -> List[object]:
 def _select_coverage_items(
     ranked: Sequence[Mapping[str, object]],
     profile: RankedSelectionProfile,
-    reasons_by_key: Dict[str, List[str]],
-    selected_keys: List[str],
+    reasons_by_key: dict[str, list[str]],
+    selected_keys: list[str],
 ) -> None:
     if not profile.coverage_order or profile.coverage_values_resolver is None:
         return
@@ -349,8 +344,8 @@ def _select_item(
     item: Mapping[str, object],
     reason: str,
     profile: RankedSelectionProfile,
-    reasons_by_key: Dict[str, List[str]],
-    selected_keys: List[str],
+    reasons_by_key: dict[str, list[str]],
+    selected_keys: list[str],
 ) -> None:
     key = profile.item_key_resolver(item)
     if not key:
@@ -362,15 +357,15 @@ def _select_item(
         selected_keys.append(key)
 
 
-def _item_utility(item: Mapping[str, object]) -> Dict[str, object]:
+def _item_utility(item: Mapping[str, object]) -> dict[str, object]:
     score = item.get('utility_score', item.get('score', 0.0))
     return {'utility_score': normalize_float(score)}
 
 
-def _normalized_terms(terms: Optional[Mapping[str, float]]) -> Dict[str, float]:
+def _normalized_terms(terms: Mapping[str, float] | None) -> dict[str, float]:
     if not isinstance(terms, Mapping):
         return {}
-    normalized: Dict[str, float] = {}
+    normalized: dict[str, float] = {}
     for key, raw in terms.items():
         name = str(key).strip()
         if not name:
@@ -399,7 +394,7 @@ def _parse_float_or_default(value: object, default: float) -> float:
     return parsed if parsed is not None else float(default)
 
 
-def _parse_float_optional(value: object) -> Optional[float]:
+def _parse_float_optional(value: object) -> float | None:
     if isinstance(value, bool):
         return float(int(value))
     if isinstance(value, (int, float, str, bytes, bytearray)):

@@ -10,13 +10,10 @@ Boundary: environment and path resolution only; no CLI bootstrap or evidence lif
 # ============================================================================
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.session import EvidenceSession
@@ -45,18 +42,18 @@ class IntegrationRuntimeContext:
     """Resolved integration runtime execution context."""
 
     root: Path
-    env: Dict[str, str]
-    resolved_env_file: Optional[Path]
+    env: dict[str, str]
+    resolved_env_file: Path | None
     compose_file: Path
-    profiles: Tuple[str, ...]
+    profiles: tuple[str, ...]
     project_name: str
 
 
 def build_integration_runtime_context(
     args: object,
     *,
-    root: Optional[Path] = None,
-    base_env: Optional[Mapping[str, str]] = None,
+    root: Path | None = None,
+    base_env: Mapping[str, str] | None = None,
     set_python_no_bytecode: bool,
 ) -> IntegrationRuntimeContext:
     """Resolve one canonical integration runtime context."""

@@ -120,7 +120,7 @@ This ADR defines which budgets apply.
   [ADR-015](adr-015-opentelemetry.md)).
 - **Dependency Versions**: Dependency ranges are SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Python-portability boundary**: Runtime backports and backend selection live in
-  [`di-effect-compat`](../../../packages/di-effect-compat/README.md)
+  [`di-effect-foundation`](../../../packages/di-effect-foundation/README.md)
   ([ADR-032](adr-032-python-portability-boundary.md)).
 - **Stdlib boundary**: Core does not depend on
   [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib depends on compat and
@@ -136,7 +136,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-3] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-3] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -148,7 +148,7 @@ This ADR defines which budgets apply.
 
 | Tier       | Role                                      | Examples                                                                                                                                                                                                                                                                                   |
 | ---------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Compat     | Runtime backports and backends            | [di-effect-compat](../../../packages/di-effect-compat/README.md)                                                                                                                                                                                                                           |
+| Compat     | Runtime backports and backends            | [di-effect-foundation](../../../packages/di-effect-foundation/README.md)                                                                                                                                                                                                                   |
 | Core       | Core kernel                               | [di-effect-core](../../../packages/di-effect-core/README.md)                                                                                                                                                                                                                               |
 | Stdlib     | Optional utilities (no runtime semantics) | [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)                                                                                                                                                                                                                           |
 | Extensions | Optional packages                         | [di-effect-observability](../../../packages/di-effect-observability/README.md), [di-effect-data](../../../packages/di-effect-data/README.md), [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md), [di-effect-test](../../../packages/di-effect-test/README.md) |
@@ -164,7 +164,7 @@ This ADR defines which budgets apply.
   opentelemetry, networkx) rather than reimplementing stacks.
 - Extension packages follow semantic versioning and publish compatibility ranges for core versions.
 - Compatibility backports and backend selectors live in
-  [`di-effect-compat`](../../../packages/di-effect-compat/README.md); core depends on compat
+  [`di-effect-foundation`](../../../packages/di-effect-foundation/README.md); core depends on compat
   directly ([ADR-032](adr-032-python-portability-boundary.md)).
 
 ---
@@ -210,7 +210,7 @@ This ADR defines which budgets apply.
 flowchart LR
  subgraph Compat["Compat package"]
  direction TB
- CompatPkg["di-effect-compat"]:::boundary
+ CompatPkg["di-effect-foundation"]:::boundary
  end
  subgraph Core["Core package"]
  direction TB
@@ -416,7 +416,7 @@ Notes:
 
 [ref-1]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-2]: ../../guides/usage/application-patterns.md
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-5]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-6]: ../../planning/archive/eco-001-ecosystem-plan.md

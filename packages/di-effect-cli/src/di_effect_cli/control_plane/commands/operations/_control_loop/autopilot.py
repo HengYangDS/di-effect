@@ -9,10 +9,7 @@ Boundary: semantic autopilot loop orchestration only; pulse and watch flows live
 # Imports
 # ============================================================================
 
-from datetime import timezone
-from typing import Dict
-from typing import List
-from typing import Optional
+from datetime import UTC
 
 from di_effect_cli.control_plane.commands.operations._control_loop.gates import (
     emit_owner_wip_gate_report,
@@ -27,14 +24,14 @@ from di_effect_cli.control_plane.commands.operations._control_loop.gates import 
     start_contract_gap_fields,
 )
 from di_effect_cli.control_plane.core.validation import force_note_option
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_Payload = Dict[str, DynamicValue]
+_Payload = dict[str, DynamicValue]
 
 # ============================================================================
 # Public API
@@ -94,7 +91,7 @@ def run_autopilot_cycle(
     quiet: bool,
     paths: DynamicValue,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Run one autopilot cycle."""
     snapshot = deps.resolve_control_plane_snapshot(paths=paths)
     convergence_error = _autopilot_convergence_error(
@@ -160,7 +157,7 @@ def run_autopilot_candidate_acquisition(
     agent_id: str,
     quiet: bool,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Acquire one candidate lease when capacity remains."""
     candidate = _autopilot_candidate(args, snapshot=snapshot, agent_id=agent_id, deps=deps)
     observation_gate = _autopilot_observation_gate(
@@ -197,12 +194,12 @@ def run_autopilot_candidate_acquisition(
 def run_autopilot_candidate_action(
     args: RuntimeNamespace,
     *,
-    candidate: Optional[_Payload],
+    candidate: _Payload | None,
     agent_id: str,
-    observation_gate: Optional[_Payload],
+    observation_gate: _Payload | None,
     quiet: bool,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Execute the candidate acquisition decision for one autopilot cycle."""
     if not candidate:
         if not quiet:
@@ -263,7 +260,7 @@ def run_autopilot_sync_files(
     *,
     agent_id: str,
     paths: DynamicValue,
-    git_files: List[str],
+    git_files: list[str],
     quiet: bool,
     deps: DynamicValue,
 ) -> None:
@@ -298,7 +295,7 @@ def run_autopilot_auto_release(
     paths: DynamicValue,
     quiet: bool,
     deps: DynamicValue,
-) -> Optional[int]:
+) -> int | None:
     """Auto-release idle leases when the working tree is clean."""
     current_snapshot = deps.resolve_control_plane_snapshot(paths=paths)
     convergence_error = _autopilot_convergence_error(
@@ -308,8 +305,8 @@ def run_autopilot_auto_release(
     )
     if convergence_error:
         return deps.fail(convergence_error)
-    now = deps.datetime.now(timezone.utc)
-    released_task_ids: List[str] = []
+    now = deps.datetime.now(UTC)
+    released_task_ids: list[str] = []
     for lease in deps.leases_for_agent(agent_id, current_snapshot.leases):
         release_candidate = _autopilot_idle_release_candidate(
             args,
@@ -356,7 +353,7 @@ def run_autopilot_commit(
     *,
     agent_id: str,
     paths: DynamicValue,
-    git_files: List[str],
+    git_files: list[str],
     settings: RuntimeNamespace,
     deps: DynamicValue,
 ) -> None:
@@ -438,7 +435,7 @@ def _autopilot_candidate(
     snapshot: DynamicValue,
     agent_id: str,
     deps: DynamicValue,
-) -> Optional[_Payload]:
+) -> _Payload | None:
     """Return the autopilot focus candidate."""
     score_config = deps.load_score_config(args.score_config)
     return deps.loop_focus_candidate(
@@ -455,9 +452,9 @@ def _autopilot_observation_gate(
     *,
     snapshot: DynamicValue,
     agent_id: str,
-    candidate: Optional[_Payload],
+    candidate: _Payload | None,
     deps: DynamicValue,
-) -> Optional[_Payload]:
+) -> _Payload | None:
     """Return the observation freshness gate for one autopilot candidate."""
     candidate_task_id = str(candidate.get('task_id') or '').strip() if candidate else ''
     if not candidate_task_id:
@@ -525,8 +522,8 @@ def _autopilot_git_state(
     deps: DynamicValue,
 ) -> RuntimeNamespace:
     """Return current git state needed for automation decisions."""
-    git_entries: List[_Payload] = []
-    git_files: List[str] = []
+    git_entries: list[_Payload] = []
+    git_files: list[str] = []
     if (
         args.sync_files
         or args.auto_release_idle
@@ -542,9 +539,9 @@ def _autopilot_git_state(
     )
 
 
-def _unique_git_status_paths(git_entries: List[_Payload]) -> List[str]:
+def _unique_git_status_paths(git_entries: list[_Payload]) -> list[str]:
     """Return unique git status paths while preserving order."""
-    git_files: List[str] = []
+    git_files: list[str] = []
     for entry in git_entries:
         path = str(entry.get('path') or '').strip()
         if path and path not in git_files:
@@ -559,7 +556,7 @@ def _autopilot_idle_release_candidate(
     lease: _Payload,
     now: DynamicValue,
     deps: DynamicValue,
-) -> Optional[_Payload]:
+) -> _Payload | None:
     """Return one idle-release candidate payload for a lease."""
     task = snapshot.tasks.get(lease['task_id'])
     if not task:

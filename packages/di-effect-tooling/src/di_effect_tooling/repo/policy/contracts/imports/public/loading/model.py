@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -19,7 +17,7 @@ class PublicImportContract:
 
     symbol: str
     canonical_import: str
-    forbidden_from: Tuple[str, ...]
+    forbidden_from: tuple[str, ...]
 
 
 @frozen

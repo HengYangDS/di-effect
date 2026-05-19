@@ -10,10 +10,8 @@ Boundary: Reconciles execution authority, reads task-closeout audit state, and d
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditResult
 from di_effect_tooling.repo.task_closeout.audit import audit_task_closeout
@@ -44,17 +42,17 @@ class LandedTaskWorktreeRetirementResult:
     source_entry: TaskCloseoutAuditEntry
     retirement_result: TaskWorktreeRetirementResult
     preserved_branch: str = ''
-    preserved_worktree_path: Optional[Path] = None
-    bootstrap: Optional[TaskWorktreeBootstrapResult] = None
-    scope: Optional[DirtyWorktreeScope] = None
+    preserved_worktree_path: Path | None = None
+    bootstrap: TaskWorktreeBootstrapResult | None = None
+    scope: DirtyWorktreeScope | None = None
 
 
 def retire_landed_task_worktree(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    expected_primary_branch: str | None = None,
     delete: bool = False,
 ) -> LandedTaskWorktreeRetirementResult:
     """Retire one landed active task worktree, preserving dirty state when necessary."""
@@ -126,9 +124,9 @@ def _materialize_landed_task_entry(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path],
-    expected_primary_branch: Optional[str],
-) -> Tuple[TaskCloseoutAuditResult, TaskCloseoutAuditEntry]:
+    current_root: Path | None,
+    expected_primary_branch: str | None,
+) -> tuple[TaskCloseoutAuditResult, TaskCloseoutAuditEntry]:
     normalized_branch = normalize_task_branch_name(source_branch)
     reconciliation = reconcile_task_executions(
         root,
@@ -159,7 +157,7 @@ def _materialize_landed_task_entry(
 
 
 def _resolve_landed_task_entry(
-    entries: Tuple[TaskCloseoutAuditEntry, ...],
+    entries: tuple[TaskCloseoutAuditEntry, ...],
     *,
     branch_name: str,
 ) -> TaskCloseoutAuditEntry:
@@ -192,7 +190,7 @@ def _record_transition(
     audit_entry: TaskCloseoutAuditEntry,
     disposition: str,
     task_branch: str,
-    worktree_path: Optional[Path],
+    worktree_path: Path | None,
     primary_root: Path,
     primary_branch: str,
     replay_status: str,

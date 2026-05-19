@@ -10,13 +10,9 @@ Boundary: repository issue collection only; no script bootstrap or terminal emis
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import FrozenSet
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
@@ -40,7 +36,6 @@ SELECTOR_SURFACE_PATHS = (
     'packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/runtime/targets.py',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/guidance/skill_activation.py',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py',
-    'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py',
     'packages/di-effect-tooling/src/di_effect_tooling/docs/structure/rebalance.py',
     'packages/di-effect-tooling/src/di_effect_tooling/tests/changed/selection.py',
 )
@@ -70,10 +65,10 @@ _SHARED_PATH_GLOB_IMPORT_RE = re.compile(
 def collect_path_glob_selector_issues(
     root: Path,
     *,
-    selector_surface_paths: Optional[Sequence[str]] = None,
-    allowed_native_fnmatch_paths: Optional[Sequence[str]] = None,
-    native_fnmatch_scan_roots: Optional[Sequence[str]] = None,
-) -> List[str]:
+    selector_surface_paths: Sequence[str] | None = None,
+    allowed_native_fnmatch_paths: Sequence[str] | None = None,
+    native_fnmatch_scan_roots: Sequence[str] | None = None,
+) -> list[str]:
     """Collect selector-policy issues for one repository root."""
     selected_surfaces = tuple(
         SELECTOR_SURFACE_PATHS if selector_surface_paths is None else selector_surface_paths
@@ -108,8 +103,8 @@ def _collect_selector_surface_issues(
     root: Path,
     *,
     selector_surface_paths: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for rel_path in selector_surface_paths:
         text = _read_repo_text(root, rel_path)
         if text is None:
@@ -125,9 +120,9 @@ def _collect_selector_surface_issues(
 def _collect_native_fnmatch_issues(
     root: Path,
     *,
-    allowed_native_fnmatch_paths: FrozenSet[str],
+    allowed_native_fnmatch_paths: frozenset[str],
     native_fnmatch_scan_roots: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     existing_allowed_paths, issues = collect_existing_allowlist_entries(
         root,
         allowed_native_fnmatch_paths,
@@ -154,7 +149,7 @@ def _collect_native_fnmatch_issues(
 
 
 def _iter_native_fnmatch_paths(root: Path, scan_roots: Sequence[str]) -> Iterable[str]:
-    found: Dict[str, None] = {}
+    found: dict[str, None] = {}
     for rel_root in scan_roots:
         base = root / rel_root
         if not base.is_dir():
@@ -180,7 +175,7 @@ def _render_stale_allowlisted_fnmatch_path_issue(rel_path: str) -> str:
     return f'stale native fnmatch allowlist entry: {rel_path}'
 
 
-def _read_repo_text(root: Path, rel_path: str) -> Optional[str]:
+def _read_repo_text(root: Path, rel_path: str) -> str | None:
     path = root / rel_path
     if not path.is_file():
         return None

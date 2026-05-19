@@ -10,21 +10,17 @@ Boundary: semantic payload shaping only; path discovery and file IO stay in the 
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import MutableMapping
+from collections.abc import Sequence
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
 import di_effect_tooling.process.control_plane_env as control_plane_env
-from di_effect_compat.stdlib.datetime import datetime_fromisoformat
 from di_effect_core.events.agent import AgentPulse
 from di_effect_core.normalize.projection.execution import apply_projection
 from di_effect_core.normalize.projection.model import ProjectionField
@@ -35,6 +31,7 @@ from di_effect_core.normalize.tokens.numbers import optional_int_token
 from di_effect_core.normalize.tokens.paths import path_token
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
 from di_effect_core.normalize.tokens.text import text_token
+from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 from di_effect_stdlib.runtime.time import utc_datetime
 from di_effect_tooling.repo.control_plane.checkout import apply_checkout_metadata
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
@@ -82,11 +79,11 @@ _TEXT_TOKENS = partial(text_tokens, split_commas=True)
 def build_presence_control_plane_env_payload(
     root: object,
     *,
-    env: Optional[Mapping[str, str]] = None,
-) -> Dict[str, object]:
+    env: Mapping[str, str] | None = None,
+) -> dict[str, object]:
     """Return canonical control-plane facts bound from the current environment."""
     checkout_root = _resolve_checkout_root(root)
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     apply_projection(
         payload,
         {
@@ -120,11 +117,11 @@ def build_agent_presence_payload(
     runtime: Mapping[str, object],
     existing: Mapping[str, object],
     updates: Mapping[str, object],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the canonical file-backed presence payload for one agent."""
     existing_mapping = dict(existing or {})
     updates_mapping = dict(updates or {})
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'agent_id': text_token(agent_id),
     }
     payload.update(mapping_or_empty(runtime))
@@ -158,9 +155,9 @@ def build_agent_presence_runtime_payload(
     provider: object = None,
     model: object = None,
     capabilities: object = None,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the canonical runtime envelope shared by file-backed presence payloads."""
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'ts': text_token(ts),
         'pid': int_token(pid),
     }
@@ -192,9 +189,9 @@ def build_agent_presence_runtime_payload(
 def project_file_presence_payload(
     data: Mapping[str, object],
     *,
-    path: Optional[Path] = None,
-    now: Optional[datetime] = None,
-) -> Dict[str, object]:
+    path: Path | None = None,
+    now: datetime | None = None,
+) -> dict[str, object]:
     """Return the canonical runtime projection for one file-backed presence record."""
     payload = dict(data or {})
     payload['agent_id'] = text_token(payload.get('agent_id') or _path_stem(path) or 'unknown')
@@ -210,14 +207,14 @@ def project_file_presence_payload(
 def build_pulse_presence_payload(
     pulse: AgentPulse,
     *,
-    now: Optional[datetime] = None,
-) -> Dict[str, object]:
+    now: datetime | None = None,
+) -> dict[str, object]:
     """Return the canonical runtime projection for one standardized pulse."""
     effective_now = now or utc_datetime()
     metadata = mapping_or_empty(pulse.metadata)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'agent_id': str(pulse.agent_id or '').strip(),
-        'ts': datetime.fromtimestamp(int(pulse.timestamp), tz=timezone.utc).isoformat(),
+        'ts': datetime.fromtimestamp(int(pulse.timestamp), tz=UTC).isoformat(),
         'pid': int(pulse.pid),
         'stage': str(pulse.stage or '').strip(),
         'subject_ids': list(pulse.subject_ids or []),
@@ -254,7 +251,7 @@ def normalize_presence_projection(payload: MutableMapping[str, object]) -> None:
 def apply_presence_progress_metadata(
     payload: MutableMapping[str, object],
     *,
-    now: Optional[datetime],
+    now: datetime | None,
 ) -> None:
     """Apply derived progress age metadata to one mutable presence payload."""
     _normalize_presence_progress(payload)
@@ -278,9 +275,9 @@ def _build_pulse_presence_projection(
     metadata: Mapping[str, object],
     *,
     fallback_subject_ids: object,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     raw_metadata = mapping_or_empty(metadata)
-    payload: Dict[str, object] = {}
+    payload: dict[str, object] = {}
     checkout_source = raw_metadata.get('checkout')
     checkout_metadata = mapping_or_empty(checkout_source) or raw_metadata
     if checkout_metadata_present(checkout_metadata):
@@ -303,7 +300,7 @@ def _build_pulse_presence_projection(
 
 
 def _apply_update_projection_fields(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     existing: Mapping[str, object],
     updates: Mapping[str, object],
     fields: Sequence[ProjectionField],
@@ -319,7 +316,7 @@ def _apply_update_projection_fields(
 
 
 def _apply_optional_manifest_path(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     key: str,
     value: object,
     *,
@@ -377,8 +374,8 @@ def _normalize_presence_progress(payload: MutableMapping[str, object]) -> None:
         payload.pop('progress_revision', None)
 
 
-def _progress_projection(source: Mapping[str, object]) -> Dict[str, object]:
-    payload: Dict[str, object] = {}
+def _progress_projection(source: Mapping[str, object]) -> dict[str, object]:
+    payload: dict[str, object] = {}
     for key in _PROGRESS_TEXT_FIELDS[:-1]:
         token = text_token(source.get(key))
         if token:
@@ -424,7 +421,7 @@ def _resolve_checkout_root(root: object) -> Path:
         return candidate.absolute()
 
 
-def _age_seconds(value: object, *, now: Optional[datetime]) -> Optional[int]:
+def _age_seconds(value: object, *, now: datetime | None) -> int | None:
     parsed = _parse_timestamp(text_token(value))
     if parsed is None:
         return None
@@ -432,7 +429,7 @@ def _age_seconds(value: object, *, now: Optional[datetime]) -> Optional[int]:
     return max(0, int((effective_now - parsed).total_seconds()))
 
 
-def _parse_timestamp(value: str) -> Optional[datetime]:
+def _parse_timestamp(value: str) -> datetime | None:
     token = text_token(value)
     if not token:
         return None
@@ -444,8 +441,8 @@ def _parse_timestamp(value: str) -> Optional[datetime]:
         return None
 
 
-def _normalize_task_ids(value: object) -> List[str]:
-    normalized: List[str] = []
+def _normalize_task_ids(value: object) -> list[str]:
+    normalized: list[str] = []
     for token in text_tokens(value, split_commas=True):
         if not TASK_ID_RE.match(token):
             continue
@@ -453,8 +450,8 @@ def _normalize_task_ids(value: object) -> List[str]:
     return normalized
 
 
-def _normalize_context_refs(value: object) -> List[str]:
-    normalized: List[str] = []
+def _normalize_context_refs(value: object) -> list[str]:
+    normalized: list[str] = []
     seen = set()
     for token in text_tokens(value, split_commas=True):
         item = token.replace('\\', '/')
@@ -465,7 +462,7 @@ def _normalize_context_refs(value: object) -> List[str]:
     return normalized
 
 
-def _path_stem(path: Optional[Path]) -> str:
+def _path_stem(path: Path | None) -> str:
     if path is None:
         return ''
     return text_token(path.stem)

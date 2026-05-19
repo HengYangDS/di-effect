@@ -9,9 +9,7 @@ Boundary: frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -27,7 +25,7 @@ class RepoAssetKind:
     default_plane: str
     default_authority: str
     description: str
-    canonical_roots: Tuple[str, ...]
+    canonical_roots: tuple[str, ...]
 
 
 @frozen

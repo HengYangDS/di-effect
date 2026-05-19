@@ -9,10 +9,7 @@ Boundary: Owns the dependency-injected task-add runner and its private support h
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -82,7 +79,7 @@ def _task_add_context(
     args: RuntimeNamespace,
     *,
     deps: DynamicValue,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Return task-add context after duplicate-task guards pass."""
     context, exit_code = deps.task_command_context(args)
     if exit_code is not None or context is None:
@@ -98,7 +95,7 @@ def _task_add_payload(
     args: RuntimeNamespace,
     *,
     deps: DynamicValue,
-) -> Tuple[Optional[RuntimeNamespace], Optional[int]]:
+) -> tuple[RuntimeNamespace | None, int | None]:
     """Normalize task-add inputs into one mutation payload."""
     try:
         depends_on_task_ids = deps.normalize_task_ids(

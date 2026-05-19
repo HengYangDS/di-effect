@@ -11,18 +11,10 @@ Boundary: No resolution or execution.
 
 import json
 import re
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.stdlib.graphlib import CycleError
-from di_effect_compat.stdlib.graphlib import TopologicalSorter
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.collections.pset import PSet
 from di_effect_core.collections.pset import pset
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -43,6 +35,10 @@ from di_effect_core.optional.probes import core_optional_dependency
 from di_effect_core.optional.registry import DEPENDENCY_NETWORKX
 from di_effect_core.optional.registry import DEPENDENCY_ORJSON
 from di_effect_core.registry.registration import Registration
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.stdlib.graphlib import CycleError
+from di_effect_foundation.stdlib.graphlib import TopologicalSorter
 
 # ============================================================================
 # Types and Constants
@@ -75,7 +71,7 @@ class DependencyGraph:
     _edges: 'MapBackend' = attrs.field(factory=map_backend, alias='_edges')
     _registry: 'MapBackend' = attrs.field(factory=map_backend, alias='_registry')
     _version: int = attrs.field(default=0, alias='_version')
-    _max_size: Optional[int] = attrs.field(
+    _max_size: int | None = attrs.field(
         default=MAX_DEPENDENCY_GRAPH_SIZE,
         alias='_max_size',
     )
@@ -135,7 +131,7 @@ class DependencyGraph:
 
     def _dependency_edges(
         self, *, include_lazy: bool = True
-    ) -> Iterable[Tuple[DepKey, DepKey, bool]]:
+    ) -> Iterable[tuple[DepKey, DepKey, bool]]:
         """Return dependency edges."""
         for dependent, dependencies in self._edges.items():
             for edge in dependencies:
@@ -157,9 +153,9 @@ class DependencyGraph:
             'lazy': lazy,
         }
 
-    def _strong_dependencies(self) -> Dict[DepKey, List[DepKey]]:
+    def _strong_dependencies(self) -> dict[DepKey, list[DepKey]]:
         """Return strong dependencies."""
-        deps: Dict[DepKey, List[DepKey]] = {node: [] for node in self._nodes}
+        deps: dict[DepKey, list[DepKey]] = {node: [] for node in self._nodes}
         for dependent, dependencies in self._edges.items():
             strong = [edge.dependency for edge in dependencies if not edge.lazy]
             deps.setdefault(dependent, []).extend(strong)
@@ -167,11 +163,11 @@ class DependencyGraph:
             deps[key] = sorted(values, key=key_id)
         return deps
 
-    def _strong_kernel(self) -> Tuple[GraphKernel, Dict[str, DepKey]]:
+    def _strong_kernel(self) -> tuple[GraphKernel, dict[str, DepKey]]:
         """Return the strong-edge graph-kernel projection for this dependency graph."""
         return _strong_kernel_for_graph(self)
 
-    def topological_sort(self) -> List[DepKey]:
+    def topological_sort(self) -> list[DepKey]:
         """Return nodes in topological order."""
         kernel, node_index = self._strong_kernel()
         try:
@@ -185,7 +181,7 @@ class DependencyGraph:
                 cycle = cycles[0] if cycles else []
             raise DependencyCycleError(cycle) from exc
 
-    def detect_cycles(self) -> List[List[DepKey]]:
+    def detect_cycles(self) -> list[list[DepKey]]:
         """Detect dependency cycles in the graph."""
         kernel, node_index = self._strong_kernel()
         cycles = kernel.detect_cycles(sorter_factory=TopologicalSorter)
@@ -194,7 +190,7 @@ class DependencyGraph:
         cycle = _dependency_cycle_from_ids(node_index, cycles[0])
         return [cycle] if cycle else []
 
-    def detect_cycles_full(self) -> List[List[DepKey]]:
+    def detect_cycles_full(self) -> list[list[DepKey]]:
         """Detect all cycles using optional networkx."""
         if not optional_available(_NETWORKX):
             return self.detect_cycles()
@@ -285,7 +281,7 @@ class DependencyGraph:
         nodes = sorted(self._nodes, key=key_id)
         edges = list(self._dependency_edges())
         dep_counts = dict.fromkeys(nodes, 0)
-        scope_counts: Dict[str, int] = {}
+        scope_counts: dict[str, int] = {}
 
         for node in nodes:
             reg = self._registry.get(node)
@@ -340,15 +336,15 @@ def _normalize_scope_name(scope_name: str) -> str:
     return scope_name
 
 
-def _cycle_from_exception(exc: BaseException) -> List[DepKey]:
+def _cycle_from_exception(exc: BaseException) -> list[DepKey]:
     """Extract a cycle payload from graphlib exceptions when present."""
     args = exc.args
     if len(args) >= _CYCLE_ARGS_MIN and isinstance(args[_CYCLE_ARGS_INDEX], list):
-        return cast(List[DepKey], args[_CYCLE_ARGS_INDEX])
+        return cast(list[DepKey], args[_CYCLE_ARGS_INDEX])
     return []
 
 
-def _normalize_cycles(cycles: Iterable[Iterable[DepKey]]) -> List[List[DepKey]]:
+def _normalize_cycles(cycles: Iterable[Iterable[DepKey]]) -> list[list[DepKey]]:
     """Normalize detected cycles into a stable sorted form."""
     normalized = []
     for cycle in cycles:
@@ -360,7 +356,7 @@ def _normalize_cycles(cycles: Iterable[Iterable[DepKey]]) -> List[List[DepKey]]:
     return normalized
 
 
-def _rotate_cycle(nodes: List[DepKey]) -> List[DepKey]:
+def _rotate_cycle(nodes: list[DepKey]) -> list[DepKey]:
     """Rotate a cycle so the lexicographically smallest node id comes first."""
     ids = [key_id(node) for node in nodes]
     min_id = min(ids)
@@ -368,22 +364,22 @@ def _rotate_cycle(nodes: List[DepKey]) -> List[DepKey]:
     return nodes[start:] + nodes[:start]
 
 
-def _cycle_sort_key(nodes: List[DepKey]) -> Tuple[str, ...]:
+def _cycle_sort_key(nodes: list[DepKey]) -> tuple[str, ...]:
     """Build the stable sort key for a normalized cycle."""
     return tuple(key_id(node) for node in nodes)
 
 
 def _dependency_cycle_from_ids(
-    node_index: Dict[str, DepKey],
+    node_index: dict[str, DepKey],
     cycle_ids: Iterable[str],
-) -> List[DepKey]:
+) -> list[DepKey]:
     """Map one cycle from graph-kernel node ids back to dependency keys."""
     return [node_index[node_id] for node_id in cycle_ids if node_id in node_index]
 
 
-def _strong_kernel_for_graph(graph: DependencyGraph) -> Tuple[GraphKernel, Dict[str, DepKey]]:
+def _strong_kernel_for_graph(graph: DependencyGraph) -> tuple[GraphKernel, dict[str, DepKey]]:
     """Build the shared graph-kernel projection for strong dependency edges."""
-    node_index: Dict[str, DepKey] = {}
+    node_index: dict[str, DepKey] = {}
     node_ids = set()
     edge_rows = []
 

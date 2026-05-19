@@ -123,7 +123,7 @@ This ADR defines which budgets apply.
   [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py) is
   authoritative ([ADR-018](adr-018-graph-persistence.md)).
 - **Immutability**: Core data structures remain immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-3] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-3] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 
 **Continued**:
@@ -296,7 +296,7 @@ Notes:
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py

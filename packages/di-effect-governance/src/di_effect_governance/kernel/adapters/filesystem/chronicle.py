@@ -10,12 +10,13 @@ Boundary: local event JSON writing only; no Chronicle store compaction, mutation
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
+from pathlib import Path
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
+from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir
@@ -36,7 +37,7 @@ CHRONICLE_EVENT_SCHEMA_VERSION = 'di-effect.governance.filesystem.chronicle-even
 class FilesystemChroniclePublisher:
     """Publish Chronicle-ready event payloads as local JSON files."""
 
-    root: object
+    root: str | Path
     sink_ref: str = 'var/chronicle/events'
 
     def publish_chronicle(self, chronicle_event: Mapping[str, object]) -> str:

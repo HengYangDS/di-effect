@@ -36,7 +36,7 @@ is unavailable):
 di-effect policy run
 di-effect test run
 di-effect repo check layout module-layout
-di-effect repo check portability py36  # Python 3.6 syntax gate
+di-effect repo epoch python312-readiness --output summary  # Python 3.12 epoch gate
 python -m ruff check packages tests examples tools docs conftest.py sitecustomize.py  # Python 3.7+
 python -m ruff format --check packages/di-effect-core/src/di_effect_core
 ```

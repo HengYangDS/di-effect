@@ -87,7 +87,7 @@ def _design_prep_payload() -> object:
         'slice_count': 12,
         'visible_slice_count': 2,
         'omitted_slice_count': 10,
-        'disposition_counts': {'queued_design_fact': 249, 'queued_py36_candidate': 153},
+        'disposition_counts': {'queued_design_fact': 249, 'queued_epoch_candidate': 153},
         'current_lts_actionable_count': 2,
         'recommended_slice_ids': ['design-prep/queued-design-fact/docs/no-openspec'],
         'slices': [
@@ -199,25 +199,22 @@ def _python312_epoch_payload() -> object:
         'target_epoch': {
             'id': 'python-312',
             'minimum_python': '3.12',
-            'status': 'activation-required',
-            'current_lts_floor': 'py36+',
+            'status': 'ready-for-epoch-switch',
+            'current_lts_floor': 'python-312',
         },
         'root_python_policy': {
-            'min': '3.6',
+            'min': '3.12',
             'default': '3.12',
         },
         'package_python_floors': {
-            'packages_below_target_count': 15,
-            'packages_at_target_count': 0,
+            'packages_below_target_count': 0,
+            'packages_at_target_count': 15,
         },
         'design_prep': {
             'deferred_post_lts_count': 302,
             'deferred_pack_count': 6,
         },
-        'activation_blockers': [
-            {'gate': 'package-runtime-floors'},
-            {'gate': 'py36-compat-boundary'},
-        ],
+        'activation_blockers': [],
         'next_action': {
             'kind': 'open-python312-epoch-transition',
             'summary': 'open a governed Python 3.12 epoch transition',
@@ -408,9 +405,9 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     ]
     assert payload['tao_convergence']['gate_graph']['full_policy_left_shifted'] is True
     assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
-    assert payload['python312_epoch']['state'] == 'activation-required'
+    assert payload['python312_epoch']['state'] == 'ready-for-epoch-switch'
     assert payload['python312_epoch']['root_default'] == '3.12'
-    assert payload['python312_epoch']['packages_below_target_count'] == 15
+    assert payload['python312_epoch']['packages_below_target_count'] == 0
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['policy']['mutates_worktrees'] is False
@@ -478,7 +475,7 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
     assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
     assert (
-        'python312_epoch: state=activation-required root_default=3.12 package_below_target=15 blockers=2'
+        'python312_epoch: state=ready-for-epoch-switch root_default=3.12 package_below_target=0 blockers=0'
         in (lines)
     )
     assert 'promotion_readiness: effective=not-run payload=blocked proof=missing unresolved=0' in (

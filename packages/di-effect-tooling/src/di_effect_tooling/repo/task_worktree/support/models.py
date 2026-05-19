@@ -9,11 +9,10 @@ Boundary: data modeling only; git execution and path validation stay in sibling 
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 
 # ============================================================================
@@ -39,5 +38,5 @@ class LinkedWorktreeBootstrapPlan:
     worktree_branch: str
     branch_label: str
     resolve_default_target: Callable[[Path], Path]
-    build_add_command: Callable[[Path, Path, str], List[str]]
+    build_add_command: Callable[[Path, Path, str], list[str]]
     repair_branch_upstream: Callable[[Path, str], None]

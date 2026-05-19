@@ -8,12 +8,11 @@ import os
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
+from collections.abc import Sequence
 from contextlib import contextmanager
 from contextlib import suppress
 from pathlib import Path
-from typing import Iterator
-from typing import Optional
-from typing import Sequence
 
 from _hook.repo.loading import _load_stdlib_text_module
 
@@ -22,7 +21,7 @@ from _hook.repo.loading import _load_stdlib_text_module
 # ============================================================================
 
 
-def _lock_owner_pid(lock_path: Path) -> Optional[int]:
+def _lock_owner_pid(lock_path: Path) -> int | None:
     """Return lock owner PID parsed from one lock payload."""
     try:
         with _load_stdlib_text_module().open_text(lock_path) as handle:
@@ -42,12 +41,12 @@ def _lock_owner_pid(lock_path: Path) -> Optional[int]:
     return None
 
 
-def _run_text_command_output(command: Sequence[str]) -> Optional[str]:
+def _run_text_command_output(command: Sequence[str]) -> str | None:
     """Run one text command and return stripped stdout when it succeeds."""
     kwargs = {
         'stdout': subprocess.PIPE,
         'stderr': subprocess.PIPE,
-        'universal_newlines': True,
+        'text': True,
     }
     result = subprocess.run(
         list(command),
@@ -59,13 +58,13 @@ def _run_text_command_output(command: Sequence[str]) -> Optional[str]:
     return (result.stdout or '').strip()
 
 
-def _tasklist_has_rows(output: Optional[str]) -> bool:
+def _tasklist_has_rows(output: str | None) -> bool:
     """Return whether one tasklist query produced concrete rows."""
     token = str(output or '').strip().lower()
     return bool(token) and not token.startswith('info:')
 
 
-def _windows_pid_is_alive(pid: int) -> Optional[bool]:
+def _windows_pid_is_alive(pid: int) -> bool | None:
     """Return Windows process liveness when tasklist execution succeeds."""
     output = _run_text_command_output(['tasklist', '/FI', f'PID eq {pid}', '/FO', 'CSV', '/NH'])
     if output is None:
@@ -88,7 +87,7 @@ def _posix_pid_is_alive(pid: int) -> bool:
     return True
 
 
-def _pid_is_alive(pid: Optional[int]) -> bool:
+def _pid_is_alive(pid: int | None) -> bool:
     """Return whether one process identifier is currently alive."""
     if pid is None or pid <= 0:
         return False
@@ -115,7 +114,7 @@ def _can_reap_lock(lock_path: Path, *, stale_seconds: float) -> bool:
     return _is_lock_stale(lock_path, stale_seconds=stale_seconds)
 
 
-def _windows_git_process_running() -> Optional[bool]:
+def _windows_git_process_running() -> bool | None:
     """Return Windows git-process state when tasklist execution succeeds."""
     output = _run_text_command_output(
         ['tasklist', '/FI', 'IMAGENAME eq git.exe', '/FO', 'CSV', '/NH']
@@ -127,7 +126,7 @@ def _windows_git_process_running() -> Optional[bool]:
     return 'git.exe' in output.lower()
 
 
-def _posix_git_process_running() -> Optional[bool]:
+def _posix_git_process_running() -> bool | None:
     """Return POSIX git-process state from ps output when available."""
     output = _run_text_command_output(['ps', '-A', '-o', 'comm='])
     if output is None:
@@ -159,7 +158,7 @@ def _reap_stale_index_lock(*, root: Path, stale_seconds: float, hook_label: str)
     return False
 
 
-def _try_acquire_lock_fd(lock_path: Path) -> Optional[int]:
+def _try_acquire_lock_fd(lock_path: Path) -> int | None:
     """Try to open one exclusive lock file and return the file descriptor when acquired."""
     try:
         return os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)

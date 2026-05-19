@@ -101,7 +101,7 @@ enabling enterprise-grade extension and runtime orchestration?
 - **Surface discipline**: The default path uses Registry/Injector only; optional features remain
   outside core flows.
 - **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via
-  `di_effect_compat.runtime.attrs`, pyrsistent) rather than custom frameworks.
+  `di_effect_foundation.runtime.attrs`, pyrsistent) rather than custom frameworks.
 - **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime
   stacks.
 
@@ -129,7 +129,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-1]; use
-  [`di_effect_compat.runtime.attrs.frozen`][ref-2] for simple value objects; no dataclasses.
+  [`di_effect_foundation.runtime.attrs.frozen`][ref-2] for simple value objects; no dataclasses.
 - **Immutability**: Core data structures follow [ADR-001](adr-001-immutability.md).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Result Semantics**: Result is defined in [ADR-023](adr-023-result-type-definition.md).
@@ -374,4 +374,4 @@ Notes:
 | 1.0     | 2026-01-21 | Accepted     | Initial three-layer concept                     | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
-[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-2]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py

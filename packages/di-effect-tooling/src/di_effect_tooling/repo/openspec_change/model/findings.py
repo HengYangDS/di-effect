@@ -10,9 +10,8 @@ Boundary: Pure value modeling plus slash-path normalization only.
 # ============================================================================
 
 from pathlib import Path
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 
 # ============================================================================
@@ -61,6 +60,6 @@ def relative_change_folder(folder: Path) -> str:
     return normalize_slash_path(str(folder))
 
 
-def render_change_findings(findings: Tuple[OpenSpecChangeFinding, ...]) -> Tuple[str, ...]:
+def render_change_findings(findings: tuple[OpenSpecChangeFinding, ...]) -> tuple[str, ...]:
     """Return stable text lines for change findings."""
     return tuple(finding.text for finding in findings)

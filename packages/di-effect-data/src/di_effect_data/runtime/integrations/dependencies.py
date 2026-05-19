@@ -9,9 +9,6 @@ Boundary: lazy dependency probing only; no dataframe, filesystem, or compute imp
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
@@ -21,6 +18,7 @@ from di_effect_core.optional.dependencies import (
 )
 from di_effect_data.runtime.integrations.registry import dependency_descriptor
 from di_effect_data.runtime.integrations.registry import dependency_ids
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -40,7 +38,7 @@ def data_runtime_optional_dependency(dependency: str) -> OptionalDependency:
 
 def data_runtime_dependency_available(
     dependency: str,
-    override: Optional[bool] = None,
+    override: bool | None = None,
 ) -> bool:
     """Return whether one data-runtime optional dependency is available."""
     return optional_available(data_runtime_optional_dependency(dependency), override)
@@ -49,9 +47,9 @@ def data_runtime_dependency_available(
 def require_data_runtime_dependency(
     dependency: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
-    module: Optional[object] = None,
+    feature: str | None = None,
+    label: str | None = None,
+    module: object | None = None,
 ) -> DynamicValue:
     """Resolve one data-runtime optional dependency with normalized errors."""
     descriptor = dependency_descriptor(dependency)

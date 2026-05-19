@@ -9,17 +9,14 @@ Boundary: repo-state fingerprints only; concrete policy fingerprints and cache I
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.runtime.fingerprints.content import digest_text
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.paths import relative_path
 from di_effect_tooling.git.commands.refs import git_head_sha
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -35,7 +32,7 @@ from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 # Types and Constants
 # ============================================================================
 
-RepoState = Dict[str, str]
+RepoState = dict[str, str]
 
 # ============================================================================
 # Public API
@@ -54,8 +51,8 @@ class RepoStateScope:
         self,
         root: Path,
         *,
-        env: Optional[Mapping[str, str]] = None,
-    ) -> Optional[RepoState]:
+        env: Mapping[str, str] | None = None,
+    ) -> RepoState | None:
         """Return the current repo-state summary for this scope."""
         return compute_globbed_repo_state(
             root,
@@ -69,7 +66,7 @@ class RepoStateScope:
         self,
         root: Path,
         cached_state: object,
-        current_state: Optional[Mapping[str, str]],
+        current_state: Mapping[str, str] | None,
     ) -> bool:
         """Return whether a cached repo-state entry is still valid for this scope."""
         return repo_state_cache_hit(
@@ -88,8 +85,8 @@ def compute_globbed_repo_state(
     path_globs: Sequence[str],
     exclude_globs: Sequence[str] = (),
     static_paths: Sequence[Path] = (),
-    env: Optional[Mapping[str, str]] = None,
-) -> Optional[RepoState]:
+    env: Mapping[str, str] | None = None,
+) -> RepoState | None:
     """Return a cheap repo-state summary for glob-scoped cache probes."""
     head_sha = git_head_sha(root)
     if not head_sha:
@@ -113,7 +110,7 @@ def compute_globbed_repo_state(
 def repo_state_cache_hit(
     root: Path,
     cached_state: object,
-    current_state: Optional[Mapping[str, str]],
+    current_state: Mapping[str, str] | None,
     *,
     path_globs: Sequence[str],
     exclude_globs: Sequence[str] = (),
@@ -157,8 +154,8 @@ def repo_state_cache_hit(
 def _load_changed_scope(
     root: Path,
     *,
-    env: Optional[Mapping[str, str]],
-) -> Optional[Sequence[str]]:
+    env: Mapping[str, str] | None,
+) -> Sequence[str] | None:
     changed_scope = resolve_effective_changed_scope_paths(
         root,
         env=env,
@@ -178,8 +175,8 @@ def _load_changed_scope(
     return normalize_repo_paths(fallback_scope)
 
 
-def _static_rel_paths(root: Path, paths: Sequence[Path]) -> Set[str]:
-    rel_paths: Set[str] = set()
+def _static_rel_paths(root: Path, paths: Sequence[Path]) -> set[str]:
+    rel_paths: set[str] = set()
     for path in paths:
         rel = relative_path(path, root, resolve=True, fallback_unresolved=True)
         if rel is not None:
@@ -191,10 +188,10 @@ def _hash_relevant_dirty_paths(
     *,
     root: Path,
     changed_paths: Iterable[str],
-    static_paths: Set[str],
+    static_paths: set[str],
     path_globs: Sequence[str],
     exclude_globs: Sequence[str],
-) -> Optional[str]:
+) -> str | None:
     tokens = []
     for rel in normalize_repo_paths(changed_paths):
         if exclude_globs and matches_any_path_glob(rel, exclude_globs):
@@ -208,7 +205,7 @@ def _hash_relevant_dirty_paths(
     return digest_text('\n'.join(sorted(tokens)))
 
 
-def _dirty_token(root: Path, rel: str) -> Optional[str]:
+def _dirty_token(root: Path, rel: str) -> str | None:
     candidate = root / rel
     if candidate.is_file():
         try:
@@ -226,7 +223,7 @@ def _git_pathspec_diff_clean(
     *,
     path_globs: Sequence[str],
     exclude_globs: Sequence[str],
-    static_paths: Set[str],
+    static_paths: set[str],
 ) -> bool:
     pathspecs = _git_diff_pathspecs(
         path_globs=path_globs,
@@ -255,7 +252,7 @@ def _git_diff_pathspecs(
     *,
     path_globs: Sequence[str],
     exclude_globs: Sequence[str],
-    static_paths: Set[str],
+    static_paths: set[str],
 ) -> Sequence[str]:
     includes = [_git_include_pathspec(pattern) for pattern in path_globs]
     includes.extend(sorted(static_paths))

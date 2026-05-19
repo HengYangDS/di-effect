@@ -9,10 +9,7 @@
 import re
 import sys
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
@@ -75,12 +72,12 @@ def run(
     ctx: typer.Context,
     base: str = _BASE_OPTION,
     output: Path = _OUTPUT_OPTION,
-    output_md: Optional[Path] = _OUTPUT_MD_OPTION,
+    output_md: Path | None = _OUTPUT_MD_OPTION,
     check: bool = _CHECK_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run the doc change classifier."""
     return run_local_prepared_command(locals(), runner=_run)
@@ -116,7 +113,7 @@ def _is_skipped_path(path: Path) -> bool:
     return bool(parts & set(DEFAULT_SKIP_PARTS))
 
 
-def _expand_paths(root: Path, paths: List[Path]) -> List[Path]:
+def _expand_paths(root: Path, paths: list[Path]) -> list[Path]:
     candidates = iter_paths_by_glob(
         root,
         [MARKDOWN_GLOB],
@@ -127,7 +124,7 @@ def _expand_paths(root: Path, paths: List[Path]) -> List[Path]:
     return [path for path in candidates if not _is_skipped_path(path)]
 
 
-def _git_output(root: Path, command: List[str]) -> List[str]:
+def _git_output(root: Path, command: list[str]) -> list[str]:
     result = run_command(
         command,
         cwd=root,
@@ -142,21 +139,21 @@ def _git_output(root: Path, command: List[str]) -> List[str]:
     return [line.strip() for line in (result.stdout or '').splitlines() if line.strip()]
 
 
-def _git_diff_paths(root: Path, base: str) -> List[Path]:
+def _git_diff_paths(root: Path, base: str) -> list[Path]:
     lines = _git_output(root, ['git', 'diff', '--name-only', base])
     return [root / Path(line) for line in lines]
 
 
-def _git_untracked_paths(root: Path) -> List[Path]:
+def _git_untracked_paths(root: Path) -> list[Path]:
     lines = _git_output(root, ['git', 'ls-files', '--others', '--exclude-standard'])
     return [root / Path(line) for line in lines]
 
 
-def _collect_candidate_paths(root: Path, base: str, paths: List[Path]) -> List[Path]:
+def _collect_candidate_paths(root: Path, base: str, paths: list[Path]) -> list[Path]:
     if paths:
         return _expand_paths(root, paths)
     candidates = _git_diff_paths(root, base) + _git_untracked_paths(root)
-    unique: Dict[str, Path] = {}
+    unique: dict[str, Path] = {}
     for path in candidates:
         if path.suffix.lower() != '.md':
             continue
@@ -166,7 +163,7 @@ def _collect_candidate_paths(root: Path, base: str, paths: List[Path]) -> List[P
     return sorted(unique.values())
 
 
-def _git_show_text(root: Path, base: str, rel_path: Path) -> Optional[str]:
+def _git_show_text(root: Path, base: str, rel_path: Path) -> str | None:
     command = ['git', 'show', f'{base}:{rel_path.as_posix()}']
     result = run_command(
         command,
@@ -184,9 +181,9 @@ def _read_current_text(path: Path) -> str:
     return read_text(path, encoding='utf-8')
 
 
-def _classify_file(root: Path, base: str, path: Path) -> Dict[str, object]:
+def _classify_file(root: Path, base: str, path: Path) -> dict[str, object]:
     rel_path = path.relative_to(root)
-    entry: Dict[str, object] = {
+    entry: dict[str, object] = {
         'path': rel_path.as_posix(),
         'status': 'content',
     }
@@ -205,7 +202,7 @@ def _classify_file(root: Path, base: str, path: Path) -> Dict[str, object]:
     return entry
 
 
-def _summarize(entries: List[Dict[str, object]]) -> Dict[str, int]:
+def _summarize(entries: list[dict[str, object]]) -> dict[str, int]:
     summary = {'total': len(entries), 'format-only': 0, 'content': 0, 'new': 0, 'deleted': 0}
     for entry in entries:
         status = str(entry.get('status', 'content'))
@@ -216,7 +213,7 @@ def _summarize(entries: List[Dict[str, object]]) -> Dict[str, int]:
     return summary
 
 
-def _render_markdown(base: str, summary: Dict[str, int], entries: List[Dict[str, object]]) -> str:
+def _render_markdown(base: str, summary: dict[str, int], entries: list[dict[str, object]]) -> str:
     lines = [
         '# Doc Change Classification',
         '',

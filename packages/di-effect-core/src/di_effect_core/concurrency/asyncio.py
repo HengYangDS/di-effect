@@ -15,28 +15,22 @@ import functools
 import inspect
 import threading
 import weakref
-from typing import Awaitable
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Iterator
+from collections.abc import Sequence
 from typing import TypeVar
-from typing import Union
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import mutable
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_core.types import T
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Types and Constants
@@ -45,7 +39,7 @@ from di_effect_core.types import T
 _EVENT_LOOP_EXCEPTIONS = (AttributeError, RuntimeError)
 _U = TypeVar('_U')
 _TaskFactory = Callable[[], Awaitable[object]]
-_Task = Union[Awaitable[object], _TaskFactory]
+_Task = Awaitable[object] | _TaskFactory
 
 # ============================================================================
 # Public API
@@ -83,14 +77,14 @@ def get_loop_resource(
     return resource
 
 
-async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T]:
+async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> list[T]:
     """Gather awaitables with a concurrency limit."""
     if limit <= 0:
         raise ValueError('limit must be positive')
     iterator = iter(coros)
-    pending: Set[asyncio.Future[T]] = set()
-    task_index: Dict[asyncio.Future[T], int] = {}
-    results: Dict[int, T] = {}
+    pending: set[asyncio.Future[T]] = set()
+    task_index: dict[asyncio.Future[T], int] = {}
+    results: dict[int, T] = {}
     try:
         total, exhausted = _seed_pending(iterator, pending, task_index, limit)
         if not pending:
@@ -112,12 +106,12 @@ async def gather_with_limit(coros: Iterable[Awaitable[T]], limit: int) -> List[T
     return _build_results(results, total)
 
 
-async def map_async(
-    fn: Callable[[T], Awaitable[_U]],
+async def map_async[T, U](
+    fn: Callable[[T], Awaitable[U]],
     items: Sequence[T],
     *,
     limit: int = 10,
-) -> List[_U]:
+) -> list[U]:
     """Apply an async function to items with bounded concurrency."""
     coros = (fn(item) for item in items)
     return await gather_with_limit(coros, limit=limit)
@@ -130,7 +124,7 @@ class BatchExecutor:
     max_concurrent: int = 10
     _semaphores: weakref.WeakKeyDictionary = field(factory=weakref.WeakKeyDictionary, init=False)
     _semaphores_lock: threading.Lock = field(factory=threading.Lock, init=False)
-    _stats: Dict[str, int] = field(
+    _stats: dict[str, int] = field(
         init=False,
         factory=lambda: {
             'total': 0,
@@ -152,11 +146,7 @@ class BatchExecutor:
 
     async def _call_task(self, task: _Task) -> object:
         """Resolve a task factory or awaitable into a result."""
-        if callable(task):
-            task_factory = cast(_TaskFactory, task)
-            value = task_factory()
-        else:
-            value = task
+        value = task if isinstance(task, Awaitable) else task()
         if inspect.isawaitable(value):
             return await value
         return value
@@ -184,7 +174,7 @@ class BatchExecutor:
         self,
         tasks: Iterable[_Task],
         fail_fast: bool = False,
-    ) -> List[Result[Exception, object]]:
+    ) -> list[Result[Exception, object]]:
         """Execute a batch of tasks."""
         if fail_fast:
             results = []
@@ -253,10 +243,10 @@ def bulkhead(max_concurrent: int) -> Callable:
 
 def _schedule_next(
     iterator: Iterator[Awaitable[T]],
-    pending: Set['asyncio.Future[T]'],
-    task_index: Dict['asyncio.Future[T]', int],
+    pending: set['asyncio.Future[T]'],
+    task_index: dict['asyncio.Future[T]', int],
     total: int,
-) -> Tuple[bool, int]:
+) -> tuple[bool, int]:
     try:
         coro = next(iterator)
     except StopIteration:
@@ -269,10 +259,10 @@ def _schedule_next(
 
 def _seed_pending(
     iterator: Iterator[Awaitable[T]],
-    pending: Set['asyncio.Future[T]'],
-    task_index: Dict['asyncio.Future[T]', int],
+    pending: set['asyncio.Future[T]'],
+    task_index: dict['asyncio.Future[T]', int],
     limit: int,
-) -> Tuple[int, bool]:
+) -> tuple[int, bool]:
     total = 0
     exhausted = False
     for _ in range(limit):
@@ -286,13 +276,13 @@ def _seed_pending(
 async def _drain_pending(
     *,
     iterator: Iterator[Awaitable[T]],
-    pending: Set['asyncio.Future[T]'],
-    task_index: Dict['asyncio.Future[T]', int],
-    results: Dict[int, T],
+    pending: set['asyncio.Future[T]'],
+    task_index: dict['asyncio.Future[T]', int],
+    results: dict[int, T],
     limit: int,
     total: int,
     exhausted: bool,
-) -> Tuple[int, Optional[BaseException]]:
+) -> tuple[int, BaseException | None]:
     first_exception = None
     while pending:
         done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
@@ -304,11 +294,11 @@ async def _drain_pending(
 
 
 def _collect_done(
-    done: Set['asyncio.Future[T]'],
-    task_index: Dict['asyncio.Future[T]', int],
-    results: Dict[int, T],
-    first_exception: Optional[BaseException],
-) -> Optional[BaseException]:
+    done: set['asyncio.Future[T]'],
+    task_index: dict['asyncio.Future[T]', int],
+    results: dict[int, T],
+    first_exception: BaseException | None,
+) -> BaseException | None:
     for task in done:
         index = task_index.pop(task)
         try:
@@ -321,11 +311,11 @@ def _collect_done(
 
 def _fill_pending(
     iterator: Iterator[Awaitable[T]],
-    pending: Set['asyncio.Future[T]'],
-    task_index: Dict['asyncio.Future[T]', int],
+    pending: set['asyncio.Future[T]'],
+    task_index: dict['asyncio.Future[T]', int],
     limit: int,
     total: int,
-) -> Tuple[int, bool]:
+) -> tuple[int, bool]:
     exhausted = False
     while len(pending) < limit:
         scheduled, total = _schedule_next(iterator, pending, task_index, total)
@@ -340,10 +330,10 @@ def _cancel_pending(pending: Iterable['asyncio.Future[T]']) -> None:
         task.cancel()
 
 
-def _raise_first_exception(first_exception: Optional[BaseException]) -> None:
+def _raise_first_exception(first_exception: BaseException | None) -> None:
     if first_exception is not None:
         raise first_exception
 
 
-def _build_results(results: Dict[int, T], total: int) -> List[T]:
+def _build_results(results: dict[int, T], total: int) -> list[T]:
     return [results[index] for index in range(total)]

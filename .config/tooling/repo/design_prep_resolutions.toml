@@ -416,7 +416,7 @@ date = "2026-05-18"
 [[resolution]]
 path = ".config/tooling/repo/agent_guide_contract.toml"
 decision = "rejected"
-reason = "Retained design-prep agent guide contract removes Tao, directives, py36 compatibility, canonical di-effect command-plane, and alias-shell guardrails while pointing local closure back to retired python script modules."
+reason = "Retained design-prep agent guide contract removes Tao, directives, retired compatibility, canonical di-effect command-plane, and alias-shell guardrails while pointing local closure back to retired python script modules."
 evidence = [
   ".config/tooling/repo/agent_guide_contract.toml",
   "AGENTS.md",
@@ -822,7 +822,7 @@ date = "2026-05-17"
 
 [[resolution]]
 path_prefix = "packages/di-effect-cli/src/di_effect_cli/agents/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -832,12 +832,12 @@ evidence = [
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
   "openspec/specs/control-plane-coordination/spec.md",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path = "packages/di-effect-contracts/src/di_effect_contracts/repo/event_rows.py"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "absorbed"
@@ -847,12 +847,12 @@ evidence = [
   "packages/di-effect-contracts/src/di_effect_contracts/repo/chronicle/rows.py",
   "openspec/specs/control-plane-coordination/spec.md",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path = "packages/di-effect-contracts/src/di_effect_contracts/repo/task_kernel_metadata.py"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "absorbed"
@@ -862,12 +862,12 @@ evidence = [
   "openspec/specs/kernel/spec.md",
   "openspec/specs/control-plane-coordination/spec.md",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path = "packages/di-effect-data/README.md"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -877,12 +877,12 @@ evidence = [
   "openspec/specs/data-platform/spec.md",
   "docs/guides/data-platform/README.md",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path = "packages/di-effect-ir-canonicalizer/README.md"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -892,12 +892,12 @@ evidence = [
   "openspec/specs/data-platform/spec.md",
   "packages/di-effect-data/src/di_effect_data/ir/",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/docos/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -907,12 +907,12 @@ evidence = [
   "docs/_meta/catalog.json",
   "docs/_generated/catalog_nav.rst",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path = "packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -922,12 +922,12 @@ evidence = [
   "packages/di-effect-tooling/src/di_effect_tooling/lint/_gate_policy_sections.py",
   "tests/unit/di_effect_tooling/test_lint_gate_policy.py",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/mcp/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -937,12 +937,12 @@ evidence = [
   "tools/mcp/README.md",
   "openspec/specs/mcp-bridge-contracts/spec.md",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/repo/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -953,12 +953,12 @@ evidence = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -968,12 +968,12 @@ evidence = [
   "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/",
   "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/tasks/",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "packages/di-effect-tooling/src/di_effect_tooling/workflow/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "packages"
 match_requires_openspec = true
 decision = "rejected"
@@ -983,12 +983,12 @@ evidence = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "tests/unit/di_effect_cli/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "tests"
 match_requires_openspec = true
 decision = "rejected"
@@ -998,12 +998,12 @@ evidence = [
   "packages/di-effect-cli/src/di_effect_cli/control_plane/",
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "tests/unit/di_effect_tooling/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "tests"
 match_requires_openspec = true
 decision = "rejected"
@@ -1014,12 +1014,12 @@ evidence = [
   "packages/di-effect-tooling/src/di_effect_tooling/docs/",
   "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path = "tests/unit/di_effect_tooling/test_lint_gate_policy.py"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "tests"
 match_requires_openspec = true
 decision = "rejected"
@@ -1028,12 +1028,12 @@ evidence = [
   "tests/unit/di_effect_tooling/test_lint_gate_policy.py",
   "packages/di-effect-tooling/src/di_effect_tooling/lint/gate_policy.py",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "tests/unit/scripts/"
-match_classification = "py36_compatible_candidate"
+match_classification = "python_epoch_candidate"
 match_top_level = "tests"
 match_requires_openspec = true
 decision = "rejected"
@@ -1043,5 +1043,5 @@ evidence = [
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/",
 ]
-resolved_by = "agentic-design-prep-py36-candidate-absorption"
+resolved_by = "agentic-design-prep-python-epoch-candidate-absorption"
 date = "2026-05-19"

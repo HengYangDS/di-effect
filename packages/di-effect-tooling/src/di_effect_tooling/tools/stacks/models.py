@@ -9,10 +9,7 @@ Boundary: type declarations only; no registry access, reporting, or command exec
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -35,5 +32,5 @@ class StackCommand:
     stack: str
     action: str
     launcher: str
-    variant: Optional[str]
-    argv: Tuple[str, ...]
+    variant: str | None
+    argv: tuple[str, ...]

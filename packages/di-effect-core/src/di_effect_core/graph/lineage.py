@@ -9,18 +9,16 @@ Boundary: Does not ingest lineage from external systems or apply governance poli
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.attrs import mutable
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Types and Constants
@@ -68,7 +66,7 @@ class LineageGraph:
         upstream: object,
         downstream: object,
         *,
-        metadata: Optional[Mapping[str, object]] = None,
+        metadata: Mapping[str, object] | None = None,
     ) -> None:
         """Create and add one lineage edge from asset-like values."""
         edge = LineageEdge(
@@ -78,7 +76,7 @@ class LineageGraph:
         )
         self.add_edge(edge)
 
-    def upstream_of(self, asset: object) -> Tuple[str, ...]:
+    def upstream_of(self, asset: object) -> tuple[str, ...]:
         """Return upstream assets for one asset reference."""
         key = _normalize_asset(asset, field='asset')
         return self._kernel.neighbors(
@@ -87,7 +85,7 @@ class LineageGraph:
             direction='incoming',
         )
 
-    def downstream_of(self, asset: object) -> Tuple[str, ...]:
+    def downstream_of(self, asset: object) -> tuple[str, ...]:
         """Return downstream assets for one asset reference."""
         key = _normalize_asset(asset, field='asset')
         return self._kernel.neighbors(
@@ -96,7 +94,7 @@ class LineageGraph:
             direction='outgoing',
         )
 
-    def edges(self) -> Tuple[LineageEdge, ...]:
+    def edges(self) -> tuple[LineageEdge, ...]:
         """Return all lineage edges in the graph."""
         return tuple(
             LineageEdge(

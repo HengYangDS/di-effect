@@ -12,7 +12,7 @@ reconstruct a second implementation path.
 
 The current `core_forbidden_external_dependencies = ["attrs"]` rule proves the gap. It enforces one
 example for one package, but it does not express the underlying authority contract, it does not
-cover the other raw compat providers already owned by `di-effect-compat`, and it forces future
+cover the other raw compat providers already owned by `di-effect-foundation`, and it forces future
 maintenance to add more point fixes instead of extending the registry that already owns the
 capability model.
 

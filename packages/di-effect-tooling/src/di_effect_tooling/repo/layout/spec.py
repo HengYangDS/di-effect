@@ -9,13 +9,11 @@ Boundary: No implicit IO at import time.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.layout.config import load_layout_overrides
 from di_effect_tooling.repo.layout.dirnames import ARTIFACTS_DIRNAME
 from di_effect_tooling.repo.layout.dirnames import BENCHMARKS_DIRNAME
@@ -79,7 +77,7 @@ class RepoLayout:
     plugins_dirname: str = PLUGINS_DIRNAME
 
     @classmethod
-    def from_overrides(cls, overrides: Optional[Mapping[str, str]] = None) -> 'RepoLayout':
+    def from_overrides(cls, overrides: Mapping[str, str] | None = None) -> 'RepoLayout':
         """Build a layout from optional overrides."""
         merged = dict(_DEFAULTS)
         if overrides:
@@ -87,15 +85,15 @@ class RepoLayout:
             merged.update(overrides)
         return cls(**merged)
 
-    def to_mapping(self) -> Dict[str, str]:
+    def to_mapping(self) -> dict[str, str]:
         """Return the layout mapping."""
         return {key: getattr(self, key) for key in _LAYOUT_KEYS}
 
 
 def load_repo_layout(
-    path: Optional[Path] = None,
+    path: Path | None = None,
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
 ) -> RepoLayout:
     """Load repo layout overrides and return a layout object."""
     overrides = load_layout_overrides(path, root=root)

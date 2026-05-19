@@ -10,11 +10,10 @@ Boundary: workspace consistency only; changed-surface ownership stays in sibling
 # ============================================================================
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.openspec_change.surface.changed import active_change_dirs
 from di_effect_tooling.repo.openspec_change.surface.changed import archived_change_dirs
@@ -48,10 +47,10 @@ class OpenSpecLifecycleSlugOverlap:
 class OpenSpecWorkspaceConsistency:
     """Repo-local OpenSpec workspace consistency facts."""
 
-    active_change_dirs: Tuple[str, ...]
-    archived_change_dirs: Tuple[str, ...]
-    duplicate_lifecycle_slugs: Tuple[OpenSpecLifecycleSlugOverlap, ...]
-    pending_lifecycle_paths: Tuple[str, ...]
+    active_change_dirs: tuple[str, ...]
+    archived_change_dirs: tuple[str, ...]
+    duplicate_lifecycle_slugs: tuple[OpenSpecLifecycleSlugOverlap, ...]
+    pending_lifecycle_paths: tuple[str, ...]
 
     @property
     def has_active_changes(self) -> bool:
@@ -104,7 +103,7 @@ def read_openspec_workspace_consistency(root: Path) -> OpenSpecWorkspaceConsiste
 def _duplicate_lifecycle_slugs(
     active_dirs: Iterable[str],
     archive_dirs: Iterable[str],
-) -> Tuple[OpenSpecLifecycleSlugOverlap, ...]:
+) -> tuple[OpenSpecLifecycleSlugOverlap, ...]:
     active_by_slug = {Path(path).name: path for path in active_dirs}
     archive_by_slug = {}
     for path in archive_dirs:
@@ -135,7 +134,7 @@ def _display_dir(path: str) -> str:
     return normalized + '/' if normalized else ''
 
 
-def _pending_lifecycle_paths(paths: Iterable[str]) -> Tuple[str, ...]:
+def _pending_lifecycle_paths(paths: Iterable[str]) -> tuple[str, ...]:
     pending = []
     seen = set()
     for path in normalize_changed_paths(paths):

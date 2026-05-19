@@ -10,12 +10,12 @@ Boundary: No Kafka/Postgres dependency loading or adapter orchestration.
 # ============================================================================
 
 import json
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Mapping
 from typing import Union
 
-from di_effect_compat.runtime.map_backend import MapBackend
 from di_effect_contracts.events import Event
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API

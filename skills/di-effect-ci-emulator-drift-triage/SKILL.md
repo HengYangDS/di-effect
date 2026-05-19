@@ -28,7 +28,7 @@ emulators before remote publication.
 1. Reproduce through emulators before narrowing to focused tests.
 1. Run GitLab local fast when GitLab or general hosted bootstrap drift is suspected.
 1. Run the GitLab local portability matrix when interpreter compatibility, dev requirements, old
-   pip, or py36+ behavior is in scope.
+   pip, or Python 3.12+ behavior is in scope.
 1. Run GitHub `act` fast when GitHub Actions, setup-python, cache, copied checkout, or thin git
    history behavior is in scope.
 1. Classify the first failing lane.
@@ -41,10 +41,10 @@ emulators before remote publication.
    messages can indicate local/hosted drift.
 1. Fix the shared mechanism.
 1. Prefer governance-facts transport, command-plane bootstrap, MCP venv re-exec, generated-artifact
-   sync, or py36-compatible test hardening over last-mile test patches.
+   sync, or epoch-compatible test hardening over last-mile test patches.
 1. Prove the hardened path.
-1. Run the Markdown format and line-break checks, emulator pair, DocOS registry check, py36
-   changed-only check, and changed tests before task closeout.
+1. Run the Markdown format and line-break checks, emulator pair, DocOS registry check, Python 3.12
+   epoch readiness check, and changed tests before task closeout.
 
 ---
 
@@ -60,8 +60,8 @@ emulators before remote publication.
   venv selection before adding dependencies.
 - If a warning comes from repo-owned bootstrap, fix or classify it before closeout. Known external
   action/runtime warnings may be recorded only after repo-owned warnings are absent.
-- If a failure appears only on py36 or an older container image, inspect language/runtime feature
-  assumptions and tool option drift before patching a single test.
+- If a failure appears only on a retired interpreter or an older container image, inspect
+  language/runtime feature assumptions and tool option drift before patching a single test.
 - If an active OpenSpec change reaches all tasks complete, archive through official OpenSpec
   semantics instead of leaving an active completed change.
 

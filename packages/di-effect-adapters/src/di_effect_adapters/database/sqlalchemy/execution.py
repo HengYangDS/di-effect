@@ -9,14 +9,13 @@ Boundary: No engine creation, sessionmaker creation, or DI provider wiring.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.sql.execution.loading import read_sql_file
 from di_effect_adapters.database.sqlalchemy.driver import resolve_text
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -28,14 +27,14 @@ class SqlAlchemyExecutor:
     """SQL executor backed by a SQLAlchemy engine."""
 
     engine: DynamicValue
-    module: Optional[DynamicValue] = None
+    module: DynamicValue | None = None
 
     def _resolve_text(self) -> DynamicValue:
         """Resolve the SQLAlchemy text constructor."""
         return resolve_text(self.module)
 
     @staticmethod
-    def _normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, object]:
+    def _normalize_params(params: Mapping[str, object] | None) -> Mapping[str, object]:
         """Normalize SQL parameter mappings."""
         if params is None:
             return {}
@@ -43,7 +42,7 @@ class SqlAlchemyExecutor:
             raise TypeError('params must be a mapping')
         return dict(params)
 
-    def execute_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+    def execute_sql(self, sql: str, params: Mapping[str, object] | None = None) -> object:
         """Execute a SQL statement."""
         normalized_sql = normalize_non_empty_str(sql, field='sql')
         normalized_params = self._normalize_params(params)
@@ -52,7 +51,7 @@ class SqlAlchemyExecutor:
             result = connection.execute(text(normalized_sql), normalized_params)
         return getattr(result, 'rowcount', None)
 
-    def fetch_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+    def fetch_sql(self, sql: str, params: Mapping[str, object] | None = None) -> object:
         """Execute a SQL query and fetch results."""
         normalized_sql = normalize_non_empty_str(sql, field='sql')
         normalized_params = self._normalize_params(params)
@@ -79,7 +78,7 @@ class SqlAlchemyExecutor:
 def create_sqlalchemy_executor(
     engine: DynamicValue,
     *,
-    module: Optional[DynamicValue] = None,
+    module: DynamicValue | None = None,
 ) -> SqlAlchemyExecutor:
     """Create a SQLAlchemy-backed executor."""
     return SqlAlchemyExecutor(engine=engine, module=module)

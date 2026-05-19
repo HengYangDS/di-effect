@@ -10,18 +10,13 @@ Boundary: No network IO or response decoding.
 # ============================================================================
 
 import json
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import FrozenSet
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import MutableMapping
 from urllib.parse import urlencode
 from urllib.parse import urlparse
 
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.numbers import normalize_float
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_data.io.connectors.access import resolve_params
@@ -35,6 +30,7 @@ from di_effect_data.io.connectors.semantics import SOURCE_RETRY_ON_STATUS_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_RETRY_WAIT_S_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URI_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URL_KEY
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -47,9 +43,9 @@ class HttpRequestPlan:
 
     url: str
     method: str
-    headers: Optional[Mapping[str, object]]
-    body: Optional[bytes]
-    timeout: Optional[float]
+    headers: Mapping[str, object] | None
+    body: bytes | None
+    timeout: float | None
     encoding: str
     format: object
     attempts: int
@@ -57,7 +53,7 @@ class HttpRequestPlan:
     backoff: float
     max_wait_s: float
     jitter_s: float
-    status_set: FrozenSet[int]
+    status_set: frozenset[int]
     transport: str
 
 
@@ -132,7 +128,7 @@ def _validate_http_url(url: str) -> None:
         raise ValueError(message)
 
 
-def _resolve_headers(value: object) -> Optional[Mapping[str, object]]:
+def _resolve_headers(value: object) -> Mapping[str, object] | None:
     """Resolve optional request headers."""
     if value is None:
         return None
@@ -142,7 +138,7 @@ def _resolve_headers(value: object) -> Optional[Mapping[str, object]]:
     return _string_key_mapping(value)
 
 
-def _resolve_optional_timeout(value: object) -> Optional[float]:
+def _resolve_optional_timeout(value: object) -> float | None:
     """Resolve optional timeout."""
     if value is None:
         return None
@@ -158,7 +154,7 @@ def _resolve_transport(value: object) -> str:
     return transport
 
 
-def _build_retry_status_set(value: object) -> FrozenSet[int]:
+def _build_retry_status_set(value: object) -> frozenset[int]:
     """Build retryable HTTP status codes."""
     if value is None:
         return frozenset({429, 500, 502, 503, 504})
@@ -185,9 +181,9 @@ def _append_query_string(url: str, query: object) -> str:
 def _resolve_request_body(
     params: MutableMapping[str, object],
     *,
-    headers: Optional[Mapping[str, object]],
+    headers: Mapping[str, object] | None,
     encoding: str,
-) -> Tuple[Optional[bytes], Optional[Mapping[str, object]]]:
+) -> tuple[bytes | None, Mapping[str, object] | None]:
     """Resolve request body bytes and implicit content-type headers."""
     json_body = params.pop('json', None)
     if json_body is not None:
@@ -203,7 +199,7 @@ def _resolve_request_body(
     return coerce_object_payload_bytes(raw_body), headers
 
 
-def _string_key_mapping(value: object) -> Dict[str, object]:
+def _string_key_mapping(value: object) -> dict[str, object]:
     """Return a plain mapping with string keys for HTTP header/query encoders."""
     if not isinstance(value, MappingABC):
         return {}
@@ -211,7 +207,7 @@ def _string_key_mapping(value: object) -> Dict[str, object]:
 
 
 def _with_content_type(
-    headers: Optional[Mapping[str, object]],
+    headers: Mapping[str, object] | None,
     content_type: str,
 ) -> Mapping[str, object]:
     """Return headers with implicit content type when missing."""

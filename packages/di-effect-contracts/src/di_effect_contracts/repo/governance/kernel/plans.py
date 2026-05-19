@@ -10,17 +10,14 @@ Chronicle persistence.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .intents import GovernanceIntent
 from .normalization import merge_token_rows
@@ -40,7 +37,7 @@ class GovernancePlan:
     """Normalized governance plan backed by a governed transition contract row."""
 
     intent: GovernanceIntent
-    subjects: Tuple[GovernanceSubject, ...] = field(
+    subjects: tuple[GovernanceSubject, ...] = field(
         factory=tuple,
         converter=tuple,
     )
@@ -48,17 +45,17 @@ class GovernancePlan:
         factory=map_backend,
         converter=map_backend,
     )
-    proof_set_ids: Tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
+    proof_set_ids: tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
     metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
 
 def build_governance_plan(
     intent: GovernanceIntent,
-    subjects: Iterable[Union[GovernanceSubject, Mapping[str, object]]],
+    subjects: Iterable[GovernanceSubject | Mapping[str, object]],
     *,
     reuse_decision: str = '',
     proof_set_ids: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> GovernancePlan:
     """Build a normalized governance plan from resolved subjects and proof ids."""
     subject_rows = coerce_governance_subjects(tuple(subjects))

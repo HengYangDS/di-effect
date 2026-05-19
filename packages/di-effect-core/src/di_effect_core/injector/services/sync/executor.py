@@ -9,15 +9,10 @@ Boundary: No registry mutation logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import Any
-from typing import Callable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.plan_cache.core import PlanCacheEntry
@@ -38,6 +33,7 @@ from di_effect_core.injector.plan_ops.run import run_with_metrics
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.result.base import Result
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -52,7 +48,7 @@ class Executor:
 
     def run(
         self,
-        computation: Union[Computation, Callable[..., Any]],
+        computation: Computation | Callable[..., Any],
         overrides: Mapping[str, Any],
     ) -> Result:
         """Run a computation with dependency resolution."""
@@ -60,20 +56,20 @@ class Executor:
 
     def run_with_metrics(
         self,
-        computation: Union[Computation, Callable[..., Any]],
+        computation: Computation | Callable[..., Any],
         overrides: Mapping[str, Any],
-    ) -> Tuple[Result, ResolutionMetrics]:
+    ) -> tuple[Result, ResolutionMetrics]:
         """Run a computation and capture resolution metrics."""
         return run_with_metrics(self._ctx, computation, overrides)
 
-    def compile_spec(self, computation: Union[Computation, Callable[..., Any]]) -> ExecutionPlan:
+    def compile_spec(self, computation: Computation | Callable[..., Any]) -> ExecutionPlan:
         """Compile a computation into an execution plan."""
         return compile_spec(self._ctx, computation)
 
     def run_plan(
         self,
         plan: ExecutionPlan,
-        overrides: Optional[Mapping[str, Any]] = None,
+        overrides: Mapping[str, Any] | None = None,
         *,
         strict: bool = True,
     ) -> Result:
@@ -96,7 +92,7 @@ class Executor:
         """Execute a compiled plan."""
         return execute_plan(self._ctx, plan, overrides)
 
-    def compile_plan(self, computation: Computation) -> Tuple[ExecutionPlan, float]:
+    def compile_plan(self, computation: Computation) -> tuple[ExecutionPlan, float]:
         """Compile a resolution plan."""
         return compile_plan(self._ctx, computation)
 
@@ -106,8 +102,8 @@ class Executor:
         overrides: Mapping[str, Any],
         *,
         comp_key: object,
-        entry: Optional[PlanCacheEntry] = None,
-    ) -> Tuple[Result, float]:
+        entry: PlanCacheEntry | None = None,
+    ) -> tuple[Result, float]:
         """Run a computation with resolved deps."""
         return run_computation(
             self._ctx,
@@ -131,7 +127,7 @@ class Executor:
 
     def prepare_computation(
         self,
-        computation: Union[Computation, Callable[..., Any]],
+        computation: Computation | Callable[..., Any],
     ) -> Computation:
         """Prepare computation inputs."""
         return prepare_computation(self._ctx, computation)
@@ -145,7 +141,7 @@ class Executor:
         name: str,
         plan: ExecutionPlan,
         *,
-        duration_ms: Optional[float] = None,
+        duration_ms: float | None = None,
     ) -> None:
         """Emit a plan event."""
         return emit_plan_event(self._ctx, name, plan, duration_ms=duration_ms)
@@ -157,7 +153,7 @@ class Executor:
         removed: int,
         remaining: int,
         mode: str,
-        plan_ids: List[str],
+        plan_ids: list[str],
         reason: str,
     ) -> None:
         """Emit a plan cache event."""

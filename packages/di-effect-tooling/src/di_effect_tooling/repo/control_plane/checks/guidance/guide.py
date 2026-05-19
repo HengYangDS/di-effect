@@ -6,16 +6,12 @@
 
 import posixpath
 import re
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Pattern
-from typing import Sequence
-from typing import Tuple
+from re import Pattern
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.git.commands.files import git_ls_files
@@ -64,7 +60,7 @@ NEGATIVE_RETIRED_CONTEXT_TOKENS = (
     'residue',
     'projection',
 )
-_STATIC_RETIRED_PUBLIC_GUIDANCE_RULES: Tuple[Tuple[Pattern[str], str], ...] = (
+_STATIC_RETIRED_PUBLIC_GUIDANCE_RULES: tuple[tuple[Pattern[str], str], ...] = (
     (
         re.compile(
             r'python\s+-m\s+(?:scripts\.git|di_effect_tooling\.repo\.commands\.git)\.[A-Za-z0-9_.-]+'
@@ -72,7 +68,7 @@ _STATIC_RETIRED_PUBLIC_GUIDANCE_RULES: Tuple[Tuple[Pattern[str], str], ...] = (
         'uses noncanonical di_effect_tooling.repo.commands.git command guidance; use `di-effect repo ...` instead',
     ),
 )
-RETIRED_PUBLIC_GUIDANCE_RULES: Tuple[Tuple[Pattern[str], str], ...] = ()
+RETIRED_PUBLIC_GUIDANCE_RULES: tuple[tuple[Pattern[str], str], ...] = ()
 _COVERAGE_MATRIX_START = '<!-- repoos:surface-coverage:start -->'
 _COVERAGE_MATRIX_END = '<!-- repoos:surface-coverage:end -->'
 
@@ -80,14 +76,14 @@ _COVERAGE_MATRIX_END = '<!-- repoos:surface-coverage:end -->'
 @frozen
 class _DocumentContract:
     rel_path: str
-    sections: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    targets: Tuple[Tuple[str, Tuple[str, ...]], ...] = field(factory=tuple, converter=tuple)
-    markers: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    section_markers: Tuple[Tuple[str, Tuple[str, ...]], ...] = field(
+    sections: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    targets: tuple[tuple[str, tuple[str, ...]], ...] = field(factory=tuple, converter=tuple)
+    markers: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    section_markers: tuple[tuple[str, tuple[str, ...]], ...] = field(
         factory=tuple,
         converter=tuple,
     )
-    max_heading_level: Optional[int] = None
+    max_heading_level: int | None = None
     retired_public_guidance: bool = False
     rules_root_coverage: bool = False
 
@@ -97,7 +93,7 @@ class _DocumentContract:
 # ============================================================================
 
 
-def _build_command_plane_retired_public_guidance_rules() -> Sequence[Tuple[Pattern[str], str]]:
+def _build_command_plane_retired_public_guidance_rules() -> Sequence[tuple[Pattern[str], str]]:
     seen = set()
     rules = []
     for spec in iter_command_plane_command_specs():
@@ -141,7 +137,7 @@ def _reference_label(raw: str) -> str:
     return ' '.join(str(raw).strip().lower().split())
 
 
-def _reference_targets(*, source_rel: str, text: str) -> Dict[str, str]:
+def _reference_targets(*, source_rel: str, text: str) -> dict[str, str]:
     pairs = (
         (
             _reference_label(str(match.group('label'))),
@@ -156,9 +152,9 @@ def _section_targets(
     *,
     source_rel: str,
     lines: Sequence[str],
-    reference_targets: Optional[Dict[str, str]] = None,
-) -> List[str]:
-    targets: List[str] = []
+    reference_targets: dict[str, str] | None = None,
+) -> list[str]:
+    targets: list[str] = []
     resolved_references = reference_targets or {}
     for line in lines:
         for match in LINK_RE.finditer(line):
@@ -180,8 +176,8 @@ def _check_section_sequence(
     rel_path: str,
     actual: Sequence[str],
     expected: Sequence[str],
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     cursor = 0
     actual_list = list(actual)
     for title in expected:
@@ -200,7 +196,7 @@ def _check_section_targets(
     text: str,
     section: str,
     expected: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     actual = _section_targets(
         source_rel=rel_path,
         lines=markdown_section_lines(text, section, SECTION_RE),
@@ -211,7 +207,7 @@ def _check_section_targets(
     return [f'{rel_path}#{section} targets drifted: expected {list(expected)!r}, found {actual!r}']
 
 
-def _check_markers(*, rel_path: str, text: str, markers: Sequence[str]) -> List[str]:
+def _check_markers(*, rel_path: str, text: str, markers: Sequence[str]) -> list[str]:
     normalized_text = normalize_markdown_literal(text)
     return [
         f'{rel_path} missing required marker {marker!r}'
@@ -226,12 +222,12 @@ def _check_section_markers(
     text: str,
     section: str,
     markers: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     section_text = '\n'.join(markdown_section_lines(text, section, SECTION_RE))
     return _check_markers(rel_path=f'{rel_path}#{section}', text=section_text, markers=markers)
 
 
-def _expected_rules_root_coverage_rows(root: Path) -> Tuple[Tuple[str, ...], ...]:
+def _expected_rules_root_coverage_rows(root: Path) -> tuple[tuple[str, ...], ...]:
     ontology = load_repo_ontology_strict(root)
     coverage_by_path = {
         entry.surface_path: entry for entry in getattr(ontology, 'surface_coverages', ())
@@ -267,10 +263,10 @@ def _render_rules_root_coverage_matrix(root: Path) -> str:
     return '\n'.join(rendered)
 
 
-def _check_rules_root_coverage_matrix(*, root: Path, text: str) -> List[str]:
+def _check_rules_root_coverage_matrix(*, root: Path, text: str) -> list[str]:
     policy = load_agent_guide_contract_policy()
     expected_header = tuple(policy.RULES_ROOT_COVERAGE_TABLE_HEADERS)
-    issues: List[str] = []
+    issues: list[str] = []
     if _COVERAGE_MATRIX_START not in text or _COVERAGE_MATRIX_END not in text:
         issues.append(
             f'{RULES_ROOT_PATH.as_posix()}#Coverage Contract missing RepoOS coverage projection markers'
@@ -294,12 +290,12 @@ def _check_rules_root_coverage_matrix(*, root: Path, text: str) -> List[str]:
 
 def _coverage_matrix_diff(
     *,
-    rows: Sequence[Tuple[str, ...]],
-    expected_rows: Sequence[Tuple[str, ...]],
-) -> List[str]:
+    rows: Sequence[tuple[str, ...]],
+    expected_rows: Sequence[tuple[str, ...]],
+) -> list[str]:
     actual_by_surface = {row[0]: row for row in rows if row}
     expected_by_surface = {row[0]: row for row in expected_rows if row}
-    issues: List[str] = []
+    issues: list[str] = []
     for surface, expected in expected_by_surface.items():
         actual = actual_by_surface.get(surface)
         if actual is None:
@@ -319,8 +315,8 @@ def _coverage_matrix_diff(
     return issues
 
 
-def _check_max_heading_level(*, rel_path: str, text: str, max_level: int) -> List[str]:
-    issues: List[str] = []
+def _check_max_heading_level(*, rel_path: str, text: str, max_level: int) -> list[str]:
+    issues: list[str] = []
     for line_no, line in iter_visible_markdown_lines(text):
         match = HEADING_RE.match(line)
         if match is None:
@@ -335,9 +331,9 @@ def _check_max_heading_level(*, rel_path: str, text: str, max_level: int) -> Lis
     return issues
 
 
-def _check_duplicate_headings(*, rel_path: str, text: str) -> List[str]:
-    issues: List[str] = []
-    seen: Dict[Tuple[int, str], int] = {}
+def _check_duplicate_headings(*, rel_path: str, text: str) -> list[str]:
+    issues: list[str] = []
+    seen: dict[tuple[int, str], int] = {}
     for line_no, line in iter_visible_markdown_lines(text):
         match = HEADING_RE.match(line)
         if match is None:
@@ -355,8 +351,8 @@ def _check_duplicate_headings(*, rel_path: str, text: str) -> List[str]:
     return issues
 
 
-def _check_retired_public_guidance(*, rel_path: str, text: str) -> List[str]:
-    issues: List[str] = []
+def _check_retired_public_guidance(*, rel_path: str, text: str) -> list[str]:
+    issues: list[str] = []
     for line_no, line in enumerate(text.splitlines(), start=1):
         lowered = line.lower()
         if any(token in lowered for token in NEGATIVE_RETIRED_CONTEXT_TOKENS):
@@ -369,7 +365,7 @@ def _check_retired_public_guidance(*, rel_path: str, text: str) -> List[str]:
     return issues
 
 
-def _fallback_visible_repo_paths(root: Path) -> List[str]:
+def _fallback_visible_repo_paths(root: Path) -> list[str]:
     return sorted(
         {
             rel_path
@@ -381,11 +377,11 @@ def _fallback_visible_repo_paths(root: Path) -> List[str]:
     )
 
 
-def _visible_repo_paths(root: Path) -> List[str]:
+def _visible_repo_paths(root: Path) -> list[str]:
     git_visible = git_ls_files(root, ['.'], include_untracked=True, suffixes=None)
     if not git_visible:
         return _fallback_visible_repo_paths(root)
-    rel_paths: List[str] = []
+    rel_paths: list[str] = []
     for path in git_visible:
         try:
             rel_path = normalize_rel_path(path.relative_to(root).as_posix())
@@ -420,8 +416,8 @@ def _matches_allowed_agent_protocol_surface(rel_path: str, policy: RuntimeNamesp
 
 def _collect_agent_protocol_surface_issues(
     visible_paths: Sequence[str], policy: RuntimeNamespace
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     for rel_path in visible_paths:
         if not _looks_like_agent_protocol_surface(rel_path):
             continue
@@ -438,7 +434,7 @@ def _collect_agent_protocol_surface_issues(
 def _rule_contract_paths(
     visible_paths: Sequence[str],
     policy: RuntimeNamespace,
-) -> List[str]:
+) -> list[str]:
     return [
         rel_path
         for rel_path in visible_paths
@@ -448,11 +444,11 @@ def _rule_contract_paths(
 
 def _collect_rule_tree_contract_issues(
     root: Path,
-    documents: Dict[str, str],
+    documents: dict[str, str],
     visible_paths: Sequence[str],
     policy: RuntimeNamespace,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     disallowed_prefixes = tuple(policy.RULE_CONTRACT_DISALLOWED_PATH_PREFIXES)
     max_heading_level = int(policy.RULE_CONTRACT_ALL_RULES_MAX_HEADING_LEVEL)
     for rel_path in visible_paths:
@@ -477,7 +473,7 @@ def _collect_rule_tree_contract_issues(
     return issues
 
 
-def _base_document_contracts(policy: RuntimeNamespace) -> Tuple[_DocumentContract, ...]:
+def _base_document_contracts(policy: RuntimeNamespace) -> tuple[_DocumentContract, ...]:
     return (
         _DocumentContract(
             rel_path=ROOT_AGENTS_PATH.as_posix(),
@@ -527,7 +523,7 @@ def _base_document_contracts(policy: RuntimeNamespace) -> Tuple[_DocumentContrac
     )
 
 
-def _rule_surface_contracts(policy: RuntimeNamespace) -> Tuple[_DocumentContract, ...]:
+def _rule_surface_contracts(policy: RuntimeNamespace) -> tuple[_DocumentContract, ...]:
     return tuple(
         _DocumentContract(
             rel_path=str(contract.path),
@@ -544,7 +540,7 @@ def _rule_surface_contracts(policy: RuntimeNamespace) -> Tuple[_DocumentContract
 def _rule_contract_document_contracts(
     policy: RuntimeNamespace,
     rel_paths: Sequence[str],
-) -> Tuple[_DocumentContract, ...]:
+) -> tuple[_DocumentContract, ...]:
     contract_markers = policy.RULE_CONTRACT_FIELDS or policy.RULES_ROOT_RULE_KERNEL_FIELDS
     reference_markers = policy.RULE_CONTRACT_REFERENCE_MARKERS
     max_heading_level = int(policy.RULE_CONTRACT_MAX_HEADING_LEVEL)
@@ -568,8 +564,8 @@ def _collect_document_contract_issues(
     root: Path,
     text: str,
     contract: _DocumentContract,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     rel_path = contract.rel_path
     if contract.sections:
         issues.extend(
@@ -614,13 +610,13 @@ def _collect_document_contract_issues(
     return issues
 
 
-def _collect_issues(root: Path) -> List[str]:
+def _collect_issues(root: Path) -> list[str]:
     policy = load_agent_guide_contract_policy()
     visible_paths = _visible_repo_paths(root)
-    issues: List[str] = []
+    issues: list[str] = []
     issues.extend(_collect_agent_protocol_surface_issues(visible_paths, policy))
     rule_contract_paths = _rule_contract_paths(visible_paths, policy)
-    documents: Dict[str, str] = {
+    documents: dict[str, str] = {
         rel_path: read_text(root / Path(rel_path), encoding='utf-8')
         for rel_path in (
             ROOT_AGENTS_PATH.as_posix(),

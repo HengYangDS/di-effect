@@ -42,7 +42,7 @@ def test_run_command_forwards_text_input_and_capture_output(
     assert captured['kwargs']['cwd'] == str(tmp_path)
     assert captured['kwargs']['stdout'] is module.subprocess.PIPE
     assert captured['kwargs']['stderr'] is module.subprocess.PIPE
-    assert captured['kwargs']['universal_newlines'] is True
+    assert captured['kwargs']['text'] is True
     assert captured['kwargs']['input'] == 'payload'
     assert 'stdin' not in captured['kwargs']
 
@@ -73,7 +73,7 @@ def test_run_command_supports_binary_input_when_text_disabled(
     assert captured['kwargs']['cwd'] == str(tmp_path)
     assert captured['kwargs']['stdout'] is module.subprocess.PIPE
     assert captured['kwargs']['stderr'] is module.subprocess.PIPE
-    assert captured['kwargs']['universal_newlines'] is False
+    assert captured['kwargs']['text'] is False
     assert captured['kwargs']['input'] == b'patch-bytes'
     assert 'stdin' not in captured['kwargs']
 
@@ -130,7 +130,7 @@ def test_start_text_command_uses_line_buffered_text_stream(
     assert captured['kwargs']['env'] == {'DEMO': '1'}
     assert captured['kwargs']['stdout'] is module.subprocess.PIPE
     assert captured['kwargs']['stderr'] is module.subprocess.STDOUT
-    assert captured['kwargs']['universal_newlines'] is True
+    assert captured['kwargs']['text'] is True
     assert captured['kwargs']['encoding'] == 'utf-8'
     assert captured['kwargs']['errors'] == 'replace'
     assert captured['kwargs']['bufsize'] == 1

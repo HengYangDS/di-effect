@@ -9,13 +9,12 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
@@ -51,14 +50,14 @@ class DocRedirectMappingSource:
 
 if TYPE_CHECKING:
     DOC_REDIRECT_MAPPING_REDIRECTS_PATH: str
-    DOC_REDIRECT_MAPPING_SOURCES: Tuple[DocRedirectMappingSource, ...]
+    DOC_REDIRECT_MAPPING_SOURCES: tuple[DocRedirectMappingSource, ...]
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _as_source_tuple(raw: object) -> Tuple[DocRedirectMappingSource, ...]:
+def _as_source_tuple(raw: object) -> tuple[DocRedirectMappingSource, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected mapping_sources list, got {type(raw).__name__}')
     entries = []

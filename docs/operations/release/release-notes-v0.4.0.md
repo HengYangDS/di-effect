@@ -34,7 +34,7 @@ seeded from [CHANGELOG.md](CHANGELOG.md).
 | [`di-effect-security`](../../../packages/di-effect-security/README.md)           | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and security package metadata.                          |
 | [`di-effect-test`](../../../packages/di-effect-test/README.md)                   | Release-train metadata advances alongside stricter test fixture behavior.                 | Dependency floors and decision fixture tests.                             |
 | [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md)               | Release-train metadata advances with shared helper usage in release and worktree tooling. | Dependency floors and stdlib helper consumers.                            |
-| [`di-effect-compat`](../../../packages/di-effect-compat/README.md)               | Release-train metadata advances while retaining the py36+ compatibility boundary.         | Package metadata and portability checks.                                  |
+| [`di-effect-foundation`](../../../packages/di-effect-foundation/README.md)       | Release-train metadata advances while retaining the py36+ compatibility boundary.         | Package metadata and portability checks.                                  |
 | [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md)         | Release-train metadata advances with the shared governance baseline.                      | Dependency floors and contract package metadata.                          |
 
 ---

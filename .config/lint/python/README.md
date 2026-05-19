@@ -54,11 +54,11 @@ Strictness notes:
 - Policy-gate scheduling for `import-linter` / `bandit` / `pip-audit` is configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml) (`[policy_gates]`),
   not hardcoded in CLI implementation modules.
-- Python quality scopes used by policy (ruff/docstrings/py36 roots) are configured in
+- Python quality scopes used by policy (ruff/docstrings/Python 3.12 roots) are configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml) (`[python_quality]`).
-- Inspect the live pydoclint policy with
-  `di-effect repo check quality pydoclint --explain-policy`; this is the canonical explanation
-  for why concise docstrings may stay short while structured Google docstrings must match code.
+- Inspect the live pydoclint policy with `di-effect repo check quality pydoclint --explain-policy`;
+  this is the canonical explanation for why concise docstrings may stay short while structured
+  Google docstrings must match code.
 - Quality-tooling inventory artifact paths and execution modes are configured in
   [`.config/tooling/repo/lint_gates.toml`](../../tooling/repo/lint_gates.toml)
   (`[quality_inventory]`).

@@ -66,7 +66,7 @@ Trigger checklist (create an ADR if any apply):
 
 - Core semantics or boundary change (Result/Effect/Computation/Injector)
 - Public API change or new error type
-- Python-portability boundary change (di-effect-compat/stdlib/extensions)
+- Python-portability boundary change (di-effect-foundation/stdlib/extensions)
 - Performance budget or observability contract change
 - New extension DSL or adapter contract
 
@@ -141,7 +141,7 @@ budgets apply; do not duplicate target values here.
 - **Compatibility**: \[Python version range; CI matrix is the SSOT in [`tox.ini`](../../../tox.ini)
   `envlist`\]
 - **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
-- **Project Standard**: \[e.g., di_effect_compat.runtime.attrs.frozen, no dataclasses; see
+- **Project Standard**: \[e.g., di_effect_foundation.runtime.attrs.frozen, no dataclasses; see
   [Guidelines: Context + Rationale (Docs Mirror)][ref-1]\]
 - **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in
   [`pyproject.toml`](../../../pyproject.toml) and lock files\]

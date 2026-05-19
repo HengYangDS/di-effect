@@ -5,16 +5,12 @@
 # ============================================================================
 
 import re
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.runtime.time import utc_today
@@ -61,15 +57,15 @@ def render_doc_freshness_audit(root: Path, policy: dict) -> str:
 @frozen
 class _DocClass:
     name: str
-    patterns: Tuple[str, ...]
+    patterns: tuple[str, ...]
     max_age_days: int
     metadata_field: str
     metadata_required: bool
 
 
-def _load_doc_classes(policy: dict) -> Tuple[_DocClass, ...]:
+def _load_doc_classes(policy: dict) -> tuple[_DocClass, ...]:
     raw = policy.get('doc_classes', {}) if isinstance(policy, dict) else {}
-    classes: List[_DocClass] = []
+    classes: list[_DocClass] = []
     if not isinstance(raw, dict):
         return ()
     for name, entry in raw.items():
@@ -90,7 +86,7 @@ def _load_doc_classes(policy: dict) -> Tuple[_DocClass, ...]:
     return tuple(classes)
 
 
-def _collect_class_docs(root: Path, classes: Sequence[_DocClass]) -> List[Path]:
+def _collect_class_docs(root: Path, classes: Sequence[_DocClass]) -> list[Path]:
     found = []
     seen = set()
     patterns = tuple(pattern for doc_class in classes for pattern in doc_class.patterns)
@@ -104,7 +100,7 @@ def _collect_class_docs(root: Path, classes: Sequence[_DocClass]) -> List[Path]:
     return sorted(found, key=lambda item: item.relative_to(root).as_posix())
 
 
-def _match_doc_class(path: Path, classes: Sequence[_DocClass], root: Path) -> Optional[_DocClass]:
+def _match_doc_class(path: Path, classes: Sequence[_DocClass], root: Path) -> _DocClass | None:
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -115,7 +111,7 @@ def _match_doc_class(path: Path, classes: Sequence[_DocClass], root: Path) -> Op
     return None
 
 
-def _read_metadata(path: Path, field: str) -> Optional[date]:
+def _read_metadata(path: Path, field: str) -> date | None:
     pattern = re.compile(rf'^- \*\*{re.escape(field)}\*\*:\s*(\d{{4}}-\d{{2}}-\d{{2}})\s*$')
     try:
         lines = read_lines(path, encoding='utf-8')
@@ -132,8 +128,8 @@ def _read_metadata(path: Path, field: str) -> Optional[date]:
 
 
 def _row(
-    root: Path, path: Path, doc_class: _DocClass, last_updated: str, age: Optional[int], issue: str
-) -> Dict[str, object]:
+    root: Path, path: Path, doc_class: _DocClass, last_updated: str, age: int | None, issue: str
+) -> dict[str, object]:
     return {
         'path': path.relative_to(root).as_posix(),
         'class': doc_class.name,
@@ -143,7 +139,7 @@ def _row(
     }
 
 
-def _render_freshness_table(rows: Sequence[Dict[str, object]]) -> List[str]:
+def _render_freshness_table(rows: Sequence[dict[str, object]]) -> list[str]:
     if not rows:
         return []
     headers = ('Path', 'Class', 'Last Updated', 'Age (days)', 'Issue')
@@ -159,7 +155,7 @@ def _render_freshness_table(rows: Sequence[Dict[str, object]]) -> List[str]:
     ]
     widths = [len(item) for item in headers]
     for row in body:
-        widths = [max(width, len(value)) for width, value in zip(widths, row)]
+        widths = [max(width, len(value)) for width, value in zip(widths, row, strict=False)]
     lines = ['']
     lines.append(_format_row(headers, widths))
     lines.append(_format_row(tuple('-' * width for width in widths), widths))
@@ -168,7 +164,11 @@ def _render_freshness_table(rows: Sequence[Dict[str, object]]) -> List[str]:
 
 
 def _format_row(values: Sequence[str], widths: Sequence[int]) -> str:
-    return '| ' + ' | '.join(value.ljust(width) for value, width in zip(values, widths)) + ' |'
+    return (
+        '| '
+        + ' | '.join(value.ljust(width) for value, width in zip(values, widths, strict=False))
+        + ' |'
+    )
 
 
 def _escape_markdown_table_cell(value: str) -> str:

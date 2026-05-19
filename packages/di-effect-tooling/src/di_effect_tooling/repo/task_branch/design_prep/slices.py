@@ -9,14 +9,10 @@ Boundary: read-only queue projection only; no worktree, branch, OpenSpec, or des
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.task_branch.design_prep.terminal import (
@@ -33,10 +29,10 @@ DESIGN_PREP_RESOLUTION_POLICY_REF = '.config/tooling/repo/design_prep_resolution
 _DEFAULT_MAX_PATHS_PER_SLICE = 12
 _DEFAULT_MAX_SLICES = 80
 _CLOSED_DISPOSITIONS = frozenset(('closed_absorbed', 'closed_rejected'))
-_ACTIONABLE_DISPOSITIONS = frozenset(('queued_design_fact', 'queued_py36_candidate'))
+_ACTIONABLE_DISPOSITIONS = frozenset(('queued_design_fact', 'queued_epoch_candidate'))
 _ACTION_BY_DISPOSITION = {
     'queued_design_fact': 'open_design_fact_slice',
-    'queued_py36_candidate': 'open_py36_candidate_slice',
+    'queued_epoch_candidate': 'open_epoch_candidate_slice',
     'manual_review_required': 'manual_review_before_slice',
     'deferred_post_lts': 'defer_to_post_lts_pack',
     'closed_absorbed': 'closed_no_action',
@@ -44,7 +40,7 @@ _ACTION_BY_DISPOSITION = {
 }
 _DISPOSITION_PRIORITY = {
     'queued_design_fact': 10,
-    'queued_py36_candidate': 20,
+    'queued_epoch_candidate': 20,
     'manual_review_required': 70,
     'deferred_post_lts': 80,
     'closed_absorbed': 90,
@@ -59,8 +55,8 @@ _DISPOSITION_PRIORITY = {
 def build_design_prep_terminal_slice_queue(
     primary_root: Path,
     *,
-    design_prep_root: Optional[Path] = None,
-    resolution_policy_path: Optional[Path] = None,
+    design_prep_root: Path | None = None,
+    resolution_policy_path: Path | None = None,
     disposition: str = '',
     top_level: str = '',
     include_closed: bool = False,
@@ -151,8 +147,8 @@ def _slice_entries(
     entries: Sequence[Mapping[str, object]],
     *,
     max_paths_per_slice: int,
-) -> Tuple[Mapping[str, object], ...]:
-    grouped: Dict[Tuple[str, str, bool], List[Mapping[str, object]]] = {}
+) -> tuple[Mapping[str, object], ...]:
+    grouped: dict[tuple[str, str, bool], list[Mapping[str, object]]] = {}
     for entry in entries:
         key = (
             str(entry.get('disposition') or ''),
@@ -197,7 +193,7 @@ def _slice_entries(
     return tuple(rows)
 
 
-def _ordered_slices(slices: Sequence[Mapping[str, object]]) -> Tuple[Mapping[str, object], ...]:
+def _ordered_slices(slices: Sequence[Mapping[str, object]]) -> tuple[Mapping[str, object], ...]:
     return tuple(
         sorted(
             slices,
@@ -262,7 +258,7 @@ def _slug(value: str) -> str:
     return text or 'unknown'
 
 
-def _limit(value: Optional[int]) -> Optional[int]:
+def _limit(value: int | None) -> int | None:
     if value is None:
         return None
     parsed = int(value)
@@ -272,7 +268,7 @@ def _limit(value: Optional[int]) -> Optional[int]:
 
 
 def _counts(values: Iterable[str]) -> Mapping[str, int]:
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for value in values:
         key = value or 'unknown'
         counts[key] = counts.get(key, 0) + 1

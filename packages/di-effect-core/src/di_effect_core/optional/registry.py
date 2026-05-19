@@ -9,15 +9,14 @@ Boundary: static dependency metadata only; no optional backend imports.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 from typing import TypeVar
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -44,10 +43,10 @@ class CoreOptionalDependency:
 
     dependency_id: str
     package: OptionalDependencyDescriptor
-    capabilities: Tuple[str, ...]
+    capabilities: tuple[str, ...]
 
 
-def dependency_ids() -> Tuple[str, ...]:
+def dependency_ids() -> tuple[str, ...]:
     """Return canonical core optional dependency ids."""
     return registry_ids(_DEPENDENCIES)
 
@@ -62,7 +61,7 @@ def dependency_requirement(dependency: str) -> str:
     return registry_requirement(_DEPENDENCIES, dependency, field='dependency')
 
 
-def registry_ids(registry: Mapping[str, object]) -> Tuple[str, ...]:
+def registry_ids(registry: Mapping[str, object]) -> tuple[str, ...]:
     """Return canonical ids for one package-local optional dependency registry."""
     return tuple(registry)
 
@@ -71,7 +70,7 @@ def package_registry_ids(
     registry: Mapping[str, object],
     *,
     package_attr: str = 'package',
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return registry ids backed by Python optional packages."""
     return tuple(
         dependency_id
@@ -80,12 +79,12 @@ def package_registry_ids(
     )
 
 
-def registry_record(
-    registry: Mapping[str, _RecordT],
+def registry_record[RecordT](
+    registry: Mapping[str, RecordT],
     dependency: str,
     *,
     field: str,
-) -> _RecordT:
+) -> RecordT:
     """Return one normalized record from a package-local optional dependency registry."""
     dependency_key = normalize_non_empty_str(dependency, field=field)
     try:

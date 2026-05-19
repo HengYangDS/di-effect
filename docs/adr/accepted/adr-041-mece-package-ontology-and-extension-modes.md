@@ -198,7 +198,7 @@ The target canonical package array is therefore:
 | Track        | Role         | Canonical package         | Meaning                                                          |
 | ------------ | ------------ | ------------------------- | ---------------------------------------------------------------- |
 | `shared`     | `kernel`     | `di-effect-core`          | pure kernel semantics                                            |
-| `shared`     | `foundation` | `di-effect-compat`        | version and runtime compatibility boundary                       |
+| `shared`     | `foundation` | `di-effect-foundation`    | version and runtime compatibility boundary                       |
 | `shared`     | `foundation` | `di-effect-stdlib`        | generic utility substrate                                        |
 | `shared`     | `contracts`  | `di-effect-contracts`     | provider-neutral declarations, schemas, registries, manifests    |
 | `shared`     | `surface`    | `di-effect-surface`       | CLI, MCP, API, web, and other invocation surfaces                |

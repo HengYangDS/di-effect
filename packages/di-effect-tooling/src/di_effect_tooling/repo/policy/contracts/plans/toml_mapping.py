@@ -9,11 +9,10 @@ Boundary: TOML payload loading plus in-memory suite execution only; no CLI or co
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.policy.contracts.payloads.toml import TomlPayloadSpec
 from di_effect_tooling.repo.policy.contracts.payloads.toml import load_toml_payloads
 from di_effect_tooling.repo.policy.contracts.payloads.toml import loaded_payload_mapping
@@ -38,7 +37,7 @@ class TomlMappingValidationPlan:
 def collect_toml_mapping_plan_issues(
     root: Path,
     plan: TomlMappingValidationPlan,
-) -> List[str]:
+) -> list[str]:
     """Load declared TOML payloads and return suite validation issues."""
     loaded, issues = load_toml_payloads(root, plan.payload_specs)
     issues.extend(

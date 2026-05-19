@@ -4,8 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import pytest
 
@@ -245,7 +245,7 @@ JSON_MAPPING_LOAD_ISSUES = (
         pytest.param(
             PKGDATA_ACCESS_PATH,
             [
-                'from di_effect_compat.packaging.resources import files',
+                'from di_effect_foundation.packaging.resources import files',
                 '',
                 'def read_text_resource(name):',
                 "    resource = files('di_effect_tooling').joinpath('pkgdata', name)",
@@ -257,7 +257,7 @@ JSON_MAPPING_LOAD_ISSUES = (
         pytest.param(
             PKGDATA_ACCESS_PATH,
             [
-                'from di_effect_compat.packaging.resources import files',
+                'from di_effect_foundation.packaging.resources import files',
                 'from di_effect_stdlib.io.text import read_text',
                 '',
                 'def read_text_resource(name):',
@@ -270,7 +270,7 @@ JSON_MAPPING_LOAD_ISSUES = (
         pytest.param(
             'packages/di-effect-data/src/di_effect_data/metadata/registry/loader.py',
             [
-                'from di_effect_compat.packaging.resources import files',
+                'from di_effect_foundation.packaging.resources import files',
                 'from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping',
                 '',
                 'def load_registry():',

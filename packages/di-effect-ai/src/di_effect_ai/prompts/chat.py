@@ -9,16 +9,14 @@ Boundary: Does not invoke models or manage provider clients.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import Any
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -48,14 +46,14 @@ class ChatMessage:
 class ChatPrompt:
     """Prompt made of chat messages."""
 
-    messages: Tuple[ChatMessage, ...] = field(factory=tuple)
+    messages: tuple[ChatMessage, ...] = field(factory=tuple)
 
-    def to_openai_messages(self) -> List[dict]:
+    def to_openai_messages(self) -> list[dict]:
         """Return OpenAI-compatible message dicts."""
         return [message.to_dict() for message in self.messages]
 
 
-def normalize_messages(messages: Iterable[Any]) -> List[dict]:
+def normalize_messages(messages: Iterable[Any]) -> list[dict]:
     """Normalize messages into OpenAI-compatible dicts."""
     normalized = []
     for message in messages:

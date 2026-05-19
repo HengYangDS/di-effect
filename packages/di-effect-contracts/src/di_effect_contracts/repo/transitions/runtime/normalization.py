@@ -10,11 +10,8 @@ Boundary: normalization only; no runtime planning, proof execution, IO, or Chron
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract_id
 from di_effect_contracts.repo.transitions.contract.normalization import (
     normalize_transition_contract_patch,
@@ -22,6 +19,8 @@ from di_effect_contracts.repo.transitions.contract.normalization import (
 from di_effect_contracts.repo.transitions.contract.normalization import (
     normalize_transition_contract_tokens,
 )
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .fields import DEFAULT_PLAN_MODE
 from .fields import TRANSITION_RUN_MODES
@@ -32,7 +31,7 @@ from .fields import TRANSITION_RUNTIME_STATUSES
 # ============================================================================
 
 
-def normalize_transition_runtime_tokens(value: object) -> Tuple[str, ...]:
+def normalize_transition_runtime_tokens(value: object) -> tuple[str, ...]:
     """Return de-duplicated transition runtime tokens."""
     return tuple(normalize_transition_contract_tokens(value))
 

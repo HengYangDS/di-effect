@@ -4,17 +4,13 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 from _hook.planning.steps import _HookStep
 
 from _pre_push.runtime.state import _finish
 from _pre_push.runtime.state import _RunState
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -53,9 +49,9 @@ _FULL_POLICY_TRIGGER_PREFIXES = (
 class _ScopePlanResolution:
     """Resolved scope, shared env, and early-exit state for pre-push orchestration."""
 
-    shared_env: Optional[Dict[str, str]]
-    plan_steps: Optional[List[_HookStep]]
-    early_exit: Optional[int]
+    shared_env: dict[str, str] | None
+    plan_steps: list[_HookStep] | None
+    early_exit: int | None
 
 
 def _early_scope_plan(early_exit: int) -> _ScopePlanResolution:
@@ -71,7 +67,7 @@ def _resolve_push_stdin(
     *,
     runtime: object,
     state: _RunState,
-) -> Tuple[Optional[str], Optional[int]]:
+) -> tuple[str | None, int | None]:
     """Run pre-push guards and branch policy before resolving changed scope."""
     guard_code = runtime.run_primary_worktree_guard(state.root)
     if guard_code != 0:
@@ -106,7 +102,7 @@ def _resolve_changed_scope(
     state.full_policy_required = _requires_full_policy_scan(state.changed_files)
 
 
-def _requires_full_policy_scan(changed_files: Optional[Sequence[str]]) -> bool:
+def _requires_full_policy_scan(changed_files: Sequence[str] | None) -> bool:
     """Return whether one push scope touches global governance policy surfaces."""
     if changed_files is None:
         return True
@@ -119,7 +115,7 @@ def _requires_full_policy_scan(changed_files: Optional[Sequence[str]]) -> bool:
     return False
 
 
-def _resolved_scope_paths(*, state: _RunState) -> Tuple[str, ...]:
+def _resolved_scope_paths(*, state: _RunState) -> tuple[str, ...]:
     """Return resolved changed-scope paths in stable tuple form."""
     return () if state.changed_files is None else tuple(state.changed_files)
 
@@ -140,7 +136,7 @@ def _materialize_scope_manifest(
     runtime: object,
     state: _RunState,
     resolved_paths: Sequence[str],
-) -> Optional[int]:
+) -> int | None:
     """Materialize the authoritative governance manifest for one resolved push scope."""
     try:
         _, state.governance_manifest_rel_path = runtime.materialize_resolved_governance_facts(
@@ -157,7 +153,7 @@ def _build_initial_plan(
     *,
     runtime: object,
     state: _RunState,
-) -> Tuple[Dict[str, str], List[_HookStep]]:
+) -> tuple[dict[str, str], list[_HookStep]]:
     """Build the initial pre-push shared env and plan."""
     shared_env = runtime.build_shared_env(
         state.root,

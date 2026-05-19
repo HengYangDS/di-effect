@@ -10,7 +10,7 @@ Back: [Guides - Reference](README.md)
 
 ## Goals
 
-- Keep core tests deterministic and fast across Python 3.6-3.13.
+- Keep core tests deterministic and fast across Python 3.12-3.13.
 - Add modern property-based checks without breaking the Python-version matrix.
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (artifacts + optional Allure), not only red/green.
@@ -54,7 +54,7 @@ Policy gate `check_test_layout` enforces that layer roots contain only component
 ## Property-Based Tests (Hypothesis)
 
 - Enabled only when `DI_EFFECT_PROPERTY_TESTS=1`.
-- This avoids skips in the 3.6-3.13 matrix while still using modern tooling in 3.10+.
+- This avoids skips in the 3.12-3.13 matrix while still using modern tooling in 3.10+.
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time (avoid import errors when deselected).
 
@@ -206,9 +206,10 @@ unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
   `.pixi/envs`) and constrains versions from `di-effect-core` `requires-python`.
 - Add extra discovery roots with `DI_EFFECT_MATRIX_ENV_ROOTS` when your interpreters live outside
   the repo-local defaults.
-- Env names `py36`, `py37`, ... resolve to `<env-root>/<name>` so tox-managed env caches, repo-local
-  prefixes, and other explicit roots all follow one shape without a manager-specific code path.
-- You can still override per-version with `--python36` / `--python37` etc.
+- Env names `py312`, `py313`, ... resolve to `<env-root>/<name>` so tox-managed env caches,
+  repo-local prefixes, and other explicit roots all follow one shape without a manager-specific code
+  path.
+- Use `--envlist py312,py313` for the active epoch matrix.
 - Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated
   `matrix-summary.*` in `<reports-dir>`.
 - Matrix summary tables include Allure report paths when `--allure` is enabled.

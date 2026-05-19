@@ -10,18 +10,15 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # ============================================================================
 
 import datetime
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.runtime.boundaries.sdk import import_sdk
-from di_effect_compat.runtime.boundaries.sdk import optional_sdk_attr
-from di_effect_compat.runtime.boundaries.sdk import sdk_module_name
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.runtime.boundaries.sdk import import_sdk
+from di_effect_foundation.runtime.boundaries.sdk import optional_sdk_attr
+from di_effect_foundation.runtime.boundaries.sdk import sdk_module_name
 from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.runtime.integrations.dependencies import require_governance_dependency
 from di_effect_governance.runtime.integrations.registry import INTEGRATION_OPENLINEAGE
@@ -34,14 +31,14 @@ from di_effect_governance.runtime.integrations.registry import INTEGRATION_OPENL
 def openlineage_dataset(
     asset: object,
     *,
-    namespace: Optional[str] = None,
-    name: Optional[str] = None,
-    facets: Optional[Mapping[str, object]] = None,
+    namespace: str | None = None,
+    name: str | None = None,
+    facets: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build a minimal OpenLineage dataset payload."""
     dataset_name = normalize_non_empty_str(name or _normalize_asset_name(asset), field='name')
     resolved_namespace = normalize_non_empty_str(namespace or 'default', field='namespace')
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'namespace': resolved_namespace,
         'name': dataset_name,
     }
@@ -60,10 +57,10 @@ def openlineage_run_event(  # noqa: PLR0913
     job_namespace: str = 'di-effect',
     dataset_namespace: str = 'default',
     producer: str = 'di-effect',
-    event_time: Optional[str] = None,
-    run_facets: Optional[Mapping[str, object]] = None,
-    job_facets: Optional[Mapping[str, object]] = None,
-    ir_envelope: Optional[Mapping[str, object]] = None,
+    event_time: str | None = None,
+    run_facets: Mapping[str, object] | None = None,
+    job_facets: Mapping[str, object] | None = None,
+    ir_envelope: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build a minimal OpenLineage run event payload."""
     normalized_type = normalize_non_empty_str(event_type, field='event_type')
@@ -77,9 +74,9 @@ def openlineage_run_event(  # noqa: PLR0913
     if ir_envelope is not None and 'ir' not in merged_run_facets:
         merged_run_facets['ir'] = dict(ir_envelope)
 
-    run_payload: Dict[str, object] = {'runId': run_identifier}
-    job_payload: Dict[str, object] = {'namespace': job_ns, 'name': job_label}
-    payload: Dict[str, object] = {
+    run_payload: dict[str, object] = {'runId': run_identifier}
+    job_payload: dict[str, object] = {'namespace': job_ns, 'name': job_label}
+    payload: dict[str, object] = {
         'eventType': normalized_type,
         'eventTime': event_timestamp,
         'producer': producer,
@@ -98,8 +95,8 @@ def openlineage_run_event(  # noqa: PLR0913
 def emit_openlineage_event(
     event: Mapping[str, object],
     *,
-    client: Optional[object] = None,
-    openlineage_module: Optional[object] = None,
+    client: object | None = None,
+    openlineage_module: object | None = None,
 ) -> Mapping[str, object]:
     """Emit an OpenLineage event using the provided client."""
     active_client = _resolve_openlineage_client(
@@ -117,7 +114,7 @@ def emit_openlineage_event(
 
 
 def _utc_iso() -> str:
-    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+    return datetime.datetime.now(datetime.UTC).isoformat()
 
 
 def _normalize_asset_name(asset: object) -> str:
@@ -129,8 +126,8 @@ def _normalize_asset_name(asset: object) -> str:
 
 def _resolve_openlineage_client(
     *,
-    client: Optional[object],
-    openlineage_module: Optional[object],
+    client: object | None,
+    openlineage_module: object | None,
 ) -> object:
     """Resolve openlineage client."""
     if client is not None:
@@ -148,7 +145,7 @@ def _resolve_openlineage_client(
     raise AttributeError('OpenLineageClient not found')
 
 
-def _openlineage_client_factories(module: object) -> Tuple[object, ...]:
+def _openlineage_client_factories(module: object) -> tuple[object, ...]:
     """Return candidate OpenLineage client factories from the real SDK layout."""
     module_name = sdk_module_name(module)
     imported_client_module = None

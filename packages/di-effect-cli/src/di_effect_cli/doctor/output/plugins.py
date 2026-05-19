@@ -9,12 +9,8 @@ Boundary: Does not perform validation or IO.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_cli.doctor.output.serializers import safe_json
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -27,17 +23,17 @@ class PluginInfo:
 
     name: str
     status: str
-    message: Optional[str] = None
-    app: Optional[object] = None
-    entrypoint: Optional[str] = None
-    distribution: Optional[str] = None
-    version: Optional[str] = None
-    manifest: Optional[dict] = None
-    manifest_errors: Optional[List[dict]] = None
+    message: str | None = None
+    app: object | None = None
+    entrypoint: str | None = None
+    distribution: str | None = None
+    version: str | None = None
+    manifest: dict | None = None
+    manifest_errors: list[dict] | None = None
 
     def to_dict(self, *, verbose: bool = False) -> dict:
         """Serialize the plugin status for output."""
-        payload: Dict[str, object] = {
+        payload: dict[str, object] = {
             'name': self.name,
             'status': self.status,
             'message': self.message,

@@ -9,10 +9,6 @@ Boundary: static module/path registry plus pure lookup helpers only; no filesyst
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
 from di_effect_tooling.repo.runtime.surface_registry.module_paths import surface_module_source_path
 
 # ============================================================================
@@ -20,22 +16,22 @@ from di_effect_tooling.repo.runtime.surface_registry.module_paths import surface
 # ============================================================================
 
 
-def policy_check_paths(policy_file: str) -> Tuple[str, ...]:
+def policy_check_paths(policy_file: str) -> tuple[str, ...]:
     """Return canonical check surfaces for one policy file."""
     return _policy_surface_paths(policy_file, 'checks')
 
 
-def policy_module_paths(policy_file: str) -> Tuple[str, ...]:
+def policy_module_paths(policy_file: str) -> tuple[str, ...]:
     """Return canonical package/module surfaces for one policy file."""
     return _policy_surface_paths(policy_file, 'modules')
 
 
-def policy_check_surface_paths() -> Tuple[str, ...]:
+def policy_check_surface_paths() -> tuple[str, ...]:
     """Return all canonical policy check surfaces declared by the governance registry."""
     return tuple(sorted(_ALL_POLICY_CHECK_SURFACES))
 
 
-def policy_module_surface_paths() -> Tuple[str, ...]:
+def policy_module_surface_paths() -> tuple[str, ...]:
     """Return all canonical policy module surfaces declared by the governance registry."""
     return tuple(sorted(_ALL_POLICY_MODULE_SURFACES))
 
@@ -59,7 +55,7 @@ def _normalize_path(path: str) -> str:
     return str(path or '').strip().replace('\\', '/')
 
 
-def _prefixed_tokens(prefix: str, suffixes: Tuple[str, ...]) -> Tuple[str, ...]:
+def _prefixed_tokens(prefix: str, suffixes: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(
         token if token.startswith(prefix) else prefix + token
         for token in tuple(str(item or '').strip() for item in suffixes)
@@ -67,7 +63,7 @@ def _prefixed_tokens(prefix: str, suffixes: Tuple[str, ...]) -> Tuple[str, ...]:
     )
 
 
-def _tooling(*suffixes: str) -> Tuple[str, ...]:
+def _tooling(*suffixes: str) -> tuple[str, ...]:
     return _prefixed_tokens('di_effect_tooling.', suffixes)
 
 
@@ -84,8 +80,8 @@ def _surface_path(token_or_path: str) -> str:
     raise ValueError(message)
 
 
-def _unique_paths(paths: Tuple[str, ...]) -> Tuple[str, ...]:
-    unique: List[str] = []
+def _unique_paths(paths: tuple[str, ...]) -> tuple[str, ...]:
+    unique: list[str] = []
     seen = set()
     for path in paths:
         normalized = _normalize_path(path)
@@ -96,22 +92,22 @@ def _unique_paths(paths: Tuple[str, ...]) -> Tuple[str, ...]:
     return tuple(unique)
 
 
-def _surface_paths(*tokens_or_paths: str) -> Tuple[str, ...]:
+def _surface_paths(*tokens_or_paths: str) -> tuple[str, ...]:
     return _unique_paths(tuple(_surface_path(item) for item in tokens_or_paths))
 
 
 def _surface_entry(
     *,
-    checks: Tuple[str, ...] = (),
-    modules: Tuple[str, ...] = (),
-) -> Dict[str, Tuple[str, ...]]:
+    checks: tuple[str, ...] = (),
+    modules: tuple[str, ...] = (),
+) -> dict[str, tuple[str, ...]]:
     return {
         'checks': _surface_paths(*checks),
         'modules': _surface_paths(*modules),
     }
 
 
-def _policy_surface_paths(policy_file: str, kind: str) -> Tuple[str, ...]:
+def _policy_surface_paths(policy_file: str, kind: str) -> tuple[str, ...]:
     entry = _POLICY_SURFACE_REGISTRY.get(_normalize_path(policy_file), {})
     return _unique_paths(tuple(entry.get(kind, ())))
 
@@ -120,7 +116,7 @@ def _policy_surface_paths(policy_file: str, kind: str) -> Tuple[str, ...]:
 # Module State
 # ============================================================================
 
-_POLICY_SURFACE_REGISTRY: Dict[str, Dict[str, Tuple[str, ...]]] = {
+_POLICY_SURFACE_REGISTRY: dict[str, dict[str, tuple[str, ...]]] = {
     'action_profile_contracts.toml': _surface_entry(
         checks=_tooling('repo.policy.checks.cli.governance.policy.authority.action_profiles'),
         modules=_tooling('repo.policy.contracts.action_profiles'),
@@ -345,10 +341,6 @@ _POLICY_SURFACE_REGISTRY: Dict[str, Dict[str, Tuple[str, ...]]] = {
     ),
     'pipeline_specs.toml': _surface_entry(
         modules=_tooling('repo.policy.checks.command_surfaces.pipeline_specs'),
-    ),
-    'py36_compat.toml': _surface_entry(
-        checks=_tooling('repo.policy.checks.cli.portability.py36'),
-        modules=_tooling('repo.python_portability.py36'),
     ),
     'repo_root_layout.toml': _surface_entry(
         checks=_tooling('repo.policy.checks.cli.layout.checks'),

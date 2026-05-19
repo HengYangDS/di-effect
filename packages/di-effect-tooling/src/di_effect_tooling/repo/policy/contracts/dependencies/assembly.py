@@ -12,13 +12,11 @@ Boundary: Parse policy file with strict validation and RepoOS cross-checks.
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import Any
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphNode
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.repo_ontology.bindings import repo_contract_binding_indexes
 from di_effect_tooling.repo.repo_ontology.bindings import validate_repo_contract_binding
 from di_effect_tooling.repo.repo_ontology.identifiers import name_from_prefixed_id
@@ -68,7 +66,7 @@ class AssemblyDependencyContract:
 
     assembly_id: str
     assembly: str
-    allowed_dependency_ids: Tuple[str, ...]
+    allowed_dependency_ids: tuple[str, ...]
 
 
 # ============================================================================
@@ -81,14 +79,14 @@ def _parse_contract_rows(
     *,
     source_prefix: str,
     target_prefix: str,
-) -> Tuple[AssemblyDependencyContract, ...]:
+) -> tuple[AssemblyDependencyContract, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected assembly list, got {type(raw).__name__}')
     rows = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected assembly list[dict], got {type(item).__name__}')
-        item_dict = cast(Dict[str, object], item)
+        item_dict = cast(dict[str, object], item)
         assembly_id = validate_prefixed_id(
             require_string(item_dict['assembly_id'], field='assembly.assembly_id'),
             prefix=source_prefix,
@@ -124,7 +122,7 @@ def _parse_contract_rows(
     return row_tuple
 
 
-def _validate_unique_rows(rows: Tuple[AssemblyDependencyContract, ...]) -> None:
+def _validate_unique_rows(rows: tuple[AssemblyDependencyContract, ...]) -> None:
     seen_ids = set()
     seen_names = set()
     for row in rows:
@@ -136,7 +134,7 @@ def _validate_unique_rows(rows: Tuple[AssemblyDependencyContract, ...]) -> None:
         seen_names.add(row.assembly)
 
 
-def _dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) -> GraphKernel:
+def _dependency_graph(rows: tuple[AssemblyDependencyContract, ...]) -> GraphKernel:
     return GraphKernel().with_nodes(
         GraphNode(
             row.assembly_id,
@@ -147,7 +145,7 @@ def _dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) -> GraphKern
     )
 
 
-def _validated_dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) -> GraphKernel:
+def _validated_dependency_graph(rows: tuple[AssemblyDependencyContract, ...]) -> GraphKernel:
     rows_by_id = {row.assembly_id: row for row in rows}
     kernel = _dependency_graph(rows)
     for row in rows:
@@ -177,18 +175,18 @@ def _validated_dependency_graph(rows: Tuple[AssemblyDependencyContract, ...]) ->
     return kernel
 
 
-def _load_policy_payload() -> Dict[str, object]:
+def _load_policy_payload() -> dict[str, object]:
     return load_toml_policy_strict(
         env_key=ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_ENV,
         default_rel=ASSEMBLY_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH,
     )
 
 
-def _build_policy_values(payload: Dict[str, object]) -> Dict[str, object]:
-    values: Dict[str, object] = {}
+def _build_policy_values(payload: dict[str, object]) -> dict[str, object]:
+    values: dict[str, object] = {}
     asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
-    contracts = cast(Dict[str, object], payload['contracts'])
+    contracts = cast(dict[str, object], payload['contracts'])
     source_asset_kind = require_string(
         contracts['source_asset_kind'],
         field='contracts.source_asset_kind',
@@ -252,7 +250,7 @@ def _build_policy_values(payload: Dict[str, object]) -> Dict[str, object]:
     return values
 
 
-def _load_default_policy_values() -> Dict[str, object]:
+def _load_default_policy_values() -> dict[str, object]:
     return _build_policy_values(_load_policy_payload())
 
 

@@ -9,18 +9,16 @@ Boundary: does not store reports, trigger alerts, or call external engines.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.diagnostics.validation import report
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -34,14 +32,12 @@ class DataQualityCheck:
     name: str
     predicate: Callable[[object], bool]
     message: str
-    code: Optional[str] = None
-    level: Optional[str] = None
+    code: str | None = None
+    level: str | None = None
     meta: Mapping[str, object] = field(factory=dict)
-    path: Tuple[str, ...] = field(factory=tuple)
+    path: tuple[str, ...] = field(factory=tuple)
 
-    def _issue(
-        self, message: Optional[str] = None, *, code: Optional[str] = None
-    ) -> ValidationIssue:
+    def _issue(self, message: str | None = None, *, code: str | None = None) -> ValidationIssue:
         """Return a validation issue for the check."""
         return issue(
             message or self.message,

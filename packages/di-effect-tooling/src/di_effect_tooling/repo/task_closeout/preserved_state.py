@@ -10,10 +10,8 @@ Boundary: Reconciles execution authority, reads task-closeout audit state, and d
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.task_branch.handoff import collapse_task_handoff_branch_name
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditResult
@@ -57,11 +55,11 @@ def promote_preserved_task_worktree(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path] = None,
-    branch_name: Optional[object] = None,
-    target_path: Optional[Path] = None,
-    base_ref: Optional[str] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    branch_name: object | None = None,
+    target_path: Path | None = None,
+    base_ref: str | None = None,
+    expected_primary_branch: str | None = None,
     delete: bool = False,
 ) -> PreservedLocalStatePromotionResult:
     """Promote preserved local state into a productive task branch and retire the source."""
@@ -127,9 +125,9 @@ def _materialize_preserved_local_state_entry(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path],
-    expected_primary_branch: Optional[str],
-) -> Tuple[TaskCloseoutAuditResult, TaskCloseoutAuditEntry]:
+    current_root: Path | None,
+    expected_primary_branch: str | None,
+) -> tuple[TaskCloseoutAuditResult, TaskCloseoutAuditEntry]:
     normalized_branch = normalize_task_branch_name(source_branch)
     reconciliation = reconcile_task_executions(
         root,
@@ -160,7 +158,7 @@ def _materialize_preserved_local_state_entry(
 
 
 def _resolve_preserved_local_state_entry(
-    entries: Tuple[TaskCloseoutAuditEntry, ...],
+    entries: tuple[TaskCloseoutAuditEntry, ...],
     *,
     branch_name: str,
 ) -> TaskCloseoutAuditEntry:
@@ -186,14 +184,14 @@ def _require_explicit_execution_authority(entry: TaskCloseoutAuditEntry) -> None
         raise RuntimeError(message.format(entry.branch_name))
 
 
-def _resolve_promotion_target_branch(*, source_branch: str, requested: Optional[object]) -> str:
+def _resolve_promotion_target_branch(*, source_branch: str, requested: object | None) -> str:
     token = str(requested or '').strip()
     if token:
         return normalize_task_branch_name(token)
     return collapse_task_handoff_branch_name(source_branch)
 
 
-def _resolve_promotion_base_ref(*, source_branch: str, requested: Optional[str]) -> str:
+def _resolve_promotion_base_ref(*, source_branch: str, requested: str | None) -> str:
     token = str(requested or '').strip()
     if token:
         return token

@@ -4,16 +4,13 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Optional
-from typing import Sequence
-from typing import Set
 from typing import TextIO
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -25,12 +22,10 @@ class _PrePushScopeRuntimeBindings:
     """Bound pre-push scope helpers for one runtime assembly."""
 
     read_push_stdin: Callable[[], str]
-    collect_push_changed_files: Callable[[Path, str], Optional[Set[str]]]
-    requires_ci_template_checks: Callable[[Optional[Set[str]]], bool]
-    resolve_template_check_scope_from_payload: Callable[
-        [Path, str], Tuple[Optional[Set[str]], bool]
-    ]
-    resolve_template_check_scope: Callable[[Path], Tuple[Optional[Set[str]], bool]]
+    collect_push_changed_files: Callable[[Path, str], set[str] | None]
+    requires_ci_template_checks: Callable[[set[str] | None], bool]
+    resolve_template_check_scope_from_payload: Callable[[Path, str], tuple[set[str] | None, bool]]
+    resolve_template_check_scope: Callable[[Path], tuple[set[str] | None, bool]]
 
 
 @frozen
@@ -39,10 +34,10 @@ class _PrePushScopeRuntimeConfig:
 
     stdin: TextIO
     git_executable: Callable[[], str]
-    run_capture: Callable[..., Tuple[int, str, str]]
+    run_capture: Callable[..., tuple[int, str, str]]
     zero_git_sha: str
     stdin_ref_field_count: int
-    scope_paths: Set[str]
+    scope_paths: set[str]
     scope_prefixes: Sequence[str]
     stdout: TextIO
 
@@ -95,8 +90,8 @@ def _run_capture_stdout(
     root: Path,
     command: Sequence[str],
     *,
-    run_capture: Callable[..., Tuple[int, str, str]],
-) -> Optional[str]:
+    run_capture: Callable[..., tuple[int, str, str]],
+) -> str | None:
     """Run one capture command and return stdout on success."""
     code, stdout, _stderr = run_capture(list(command), cwd=root)
     if code != 0:
@@ -104,9 +99,9 @@ def _run_capture_stdout(
     return str(stdout or '')
 
 
-def _normalize_changed_paths(stdout: str) -> Set[str]:
+def _normalize_changed_paths(stdout: str) -> set[str]:
     """Return normalized changed paths from one git name-only payload."""
-    changed: Set[str] = set()
+    changed: set[str] = set()
     for rel in stdout.splitlines():
         token = rel.strip().replace('\\', '/')
         if token:
@@ -119,8 +114,8 @@ def _collect_diff_names(
     revision_range: str,
     *,
     git_executable: Callable[[], str],
-    run_capture: Callable[..., Tuple[int, str, str]],
-) -> Optional[Set[str]]:
+    run_capture: Callable[..., tuple[int, str, str]],
+) -> set[str] | None:
     """Return changed file names for one revision range."""
     stdout = _run_capture_stdout(
         root,
@@ -136,8 +131,8 @@ def _resolve_remote_default_head(
     root: Path,
     *,
     git_executable: Callable[[], str],
-    run_capture: Callable[..., Tuple[int, str, str]],
-) -> Optional[str]:
+    run_capture: Callable[..., tuple[int, str, str]],
+) -> str | None:
     """Return the symbolic remote default head ref when available."""
     stdout = _run_capture_stdout(
         root,
@@ -155,7 +150,7 @@ def _merge_base_commands(
     local_sha: str,
     *,
     git_executable: Callable[[], str],
-) -> Tuple[Tuple[str, ...], ...]:
+) -> tuple[tuple[str, ...], ...]:
     """Return canonical merge-base probe commands for one new-branch push."""
     return (
         (git_executable(), 'merge-base', '--fork-point', default_ref, local_sha),
@@ -169,8 +164,8 @@ def _resolve_merge_base(
     default_ref: str,
     local_sha: str,
     git_executable: Callable[[], str],
-    run_capture: Callable[..., Tuple[int, str, str]],
-) -> Optional[str]:
+    run_capture: Callable[..., tuple[int, str, str]],
+) -> str | None:
     """Resolve the first available merge-base for one new-branch push."""
     for command in _merge_base_commands(
         default_ref,
@@ -193,8 +188,8 @@ def _resolve_new_branch_changed_files(
     local_sha: str,
     *,
     git_executable: Callable[[], str],
-    run_capture: Callable[..., Tuple[int, str, str]],
-) -> Optional[Set[str]]:
+    run_capture: Callable[..., tuple[int, str, str]],
+) -> set[str] | None:
     """Derive changed files for a new-branch push using the remote default merge-base."""
     default_ref = _resolve_remote_default_head(
         root,
@@ -224,7 +219,7 @@ def _parse_push_ref_update(
     line: str,
     *,
     stdin_ref_field_count: int,
-) -> Optional[_PushRefUpdate]:
+) -> _PushRefUpdate | None:
     """Parse one non-empty push-stdin line into normalized revision identifiers."""
     parts = line.split()
     if len(parts) < stdin_ref_field_count:
@@ -240,9 +235,9 @@ def _resolve_push_ref_changed_files(
     ref_update: _PushRefUpdate,
     *,
     git_executable: Callable[[], str],
-    run_capture: Callable[..., Tuple[int, str, str]],
+    run_capture: Callable[..., tuple[int, str, str]],
     zero_git_sha: str,
-) -> Optional[Set[str]]:
+) -> set[str] | None:
     """Resolve changed files for one parsed push-ref update."""
     if ref_update.local_sha == zero_git_sha:
         return set()
@@ -266,15 +261,15 @@ def _collect_push_changed_files(
     stdin_payload: str,
     *,
     git_executable: Callable[[], str],
-    run_capture: Callable[..., Tuple[int, str, str]],
+    run_capture: Callable[..., tuple[int, str, str]],
     zero_git_sha: str,
     stdin_ref_field_count: int,
-) -> Optional[Set[str]]:
+) -> set[str] | None:
     """Collect changed files for refs being pushed; return None when unknown."""
     payload = stdin_payload.strip()
     if not payload:
         return None
-    changed: Set[str] = set()
+    changed: set[str] = set()
     for raw_line in payload.splitlines():
         line = raw_line.strip()
         if not line:
@@ -299,9 +294,9 @@ def _collect_push_changed_files(
 
 
 def _requires_ci_template_checks(
-    changed_files: Optional[Set[str]],
+    changed_files: set[str] | None,
     *,
-    scope_paths: Set[str],
+    scope_paths: set[str],
     scope_prefixes: Sequence[str],
 ) -> bool:
     """Return whether CI template checks are relevant for one push payload."""
@@ -324,7 +319,7 @@ def _read_push_stdin(*, stdin: TextIO) -> str:
 
 
 def _template_check_scope_summary(
-    changed_files: Optional[Set[str]],
+    changed_files: set[str] | None,
     *,
     template_checks_required: bool,
 ) -> str:
@@ -339,10 +334,10 @@ def _resolve_template_check_scope_from_payload(
     root: Path,
     stdin_payload: str,
     *,
-    collect_push_changed_files: Callable[[Path, str], Optional[Set[str]]],
-    requires_ci_template_checks: Callable[[Optional[Set[str]]], bool],
+    collect_push_changed_files: Callable[[Path, str], set[str] | None],
+    requires_ci_template_checks: Callable[[set[str] | None], bool],
     stdout: TextIO,
-) -> Tuple[Optional[Set[str]], bool]:
+) -> tuple[set[str] | None, bool]:
     """Resolve push-changed files and template-check relevance from one payload."""
     push_stdin = str(stdin_payload or '')
     changed_files = collect_push_changed_files(root, push_stdin)
@@ -360,9 +355,7 @@ def _resolve_template_check_scope(
     root: Path,
     *,
     read_push_stdin: Callable[[], str],
-    resolve_template_check_scope_from_payload: Callable[
-        [Path, str], Tuple[Optional[Set[str]], bool]
-    ],
-) -> Tuple[Optional[Set[str]], bool]:
+    resolve_template_check_scope_from_payload: Callable[[Path, str], tuple[set[str] | None, bool]],
+) -> tuple[set[str] | None, bool]:
     """Resolve push scope by reading stdin only when the caller has no payload yet."""
     return resolve_template_check_scope_from_payload(root, read_push_stdin())

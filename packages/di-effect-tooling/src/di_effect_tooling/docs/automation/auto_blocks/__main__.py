@@ -6,10 +6,9 @@
 
 import sys
 from pathlib import Path
-from typing import Optional
 
 import di_effect_tooling.docs.automation.auto_blocks.control as auto_blocks_control
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -38,9 +37,9 @@ def run(
     ctx: typer.Context,
     governance_config: str = typer.Option(str(DEFAULT_GOVERNANCE), '--governance-config'),
     check: bool = check_option(help_text=None),
-    block_id: Optional[str] = typer.Option(None, '--block'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    block_id: str | None = typer.Option(None, '--block'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command workflow."""

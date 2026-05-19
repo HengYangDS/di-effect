@@ -13,16 +13,14 @@ import os
 import subprocess
 import sys
 import time
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import MutableMapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Mapping
-from typing import MutableMapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.paths.packages import package_src_paths
@@ -39,7 +37,7 @@ from di_effect_tooling.tools.runtime.container.packages import package_tokens_fr
 class CommandStep:
     """One external command in a container runtime plan."""
 
-    argv: Tuple[str, ...]
+    argv: tuple[str, ...]
     tolerate_failure: bool = False
 
 
@@ -48,13 +46,13 @@ class ContainerRuntimePlan:
     """Declarative provider container startup plan."""
 
     summary: str
-    required_env: Tuple[str, ...]
+    required_env: tuple[str, ...]
     final: CommandStep
     bootstrap_packages_env: str = ''
-    bootstrap_package_defaults: Tuple[str, ...] = ()
-    bootstrap_required_modules: Tuple[str, ...] = ()
-    before: Tuple[CommandStep, ...] = ()
-    background: Tuple[CommandStep, ...] = ()
+    bootstrap_package_defaults: tuple[str, ...] = ()
+    bootstrap_required_modules: tuple[str, ...] = ()
+    before: tuple[CommandStep, ...] = ()
+    background: tuple[CommandStep, ...] = ()
     initial_delay_env: str = ''
     cwd: str = ''
     include_repo_pythonpath: bool = True
@@ -62,10 +60,10 @@ class ContainerRuntimePlan:
 
 def run_container_plan(
     plan: ContainerRuntimePlan,
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str,
-    env: Optional[MutableMapping[str, str]] = None,
+    env: MutableMapping[str, str] | None = None,
 ) -> int:
     """Run one declarative container runtime plan."""
     tokens = tuple(sys.argv[1:] if argv is None else argv)
@@ -100,9 +98,9 @@ def container_plan_main(
     """Return the standard command-plane callable for one container runtime plan."""
 
     def main(
-        argv: Optional[Sequence[str]] = None,
+        argv: Sequence[str] | None = None,
         *,
-        command_name: Optional[str] = None,
+        command_name: str | None = None,
     ) -> int:
         """Run the declared container runtime plan."""
         return run_container_plan(
@@ -182,7 +180,7 @@ def _exec_step(step: CommandStep, *, env: Mapping[str, str], cwd: Path) -> None:
     os.execvpe(argv[0], argv, dict(env))  # noqa: S606 - final exec is the container contract.
 
 
-def _render_argv(argv: Sequence[str], env: Mapping[str, str]) -> Tuple[str, ...]:
+def _render_argv(argv: Sequence[str], env: Mapping[str, str]) -> tuple[str, ...]:
     return tuple(str(token).format_map(_EnvFormat(env)) for token in argv)
 
 

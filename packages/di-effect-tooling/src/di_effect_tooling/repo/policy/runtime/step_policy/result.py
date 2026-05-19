@@ -9,7 +9,7 @@ Boundary: result labels only; execution Result payloads live in execution.result
 # Imports
 # ============================================================================
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

@@ -9,20 +9,18 @@ Boundary: proof-profile normalization only; no command execution, proof selectio
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -33,11 +31,11 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 class ProofProfile:
     """External project proof command and changed-scope profile."""
 
-    proof_set_ids: Tuple[str, ...] = field(
+    proof_set_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    commands: Tuple[str, ...] = field(
+    commands: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -58,7 +56,7 @@ def build_proof_profile(
     proof_set_ids: object = None,
     commands: object = None,
     changed_scope_strategy: str = '',
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> ProofProfile:
     """Build one external proof profile."""
     return ProofProfile(

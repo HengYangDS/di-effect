@@ -10,11 +10,8 @@ Boundary: executes subprocess steps and evidence lifecycle, but does not define 
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.docs.runtime.paths import partition_docs
@@ -37,7 +34,7 @@ from .planning import build_doc_check_steps
 # ============================================================================
 
 
-def run_doc_checks(args: DynamicValue, *, root: Optional[Path] = None) -> int:
+def run_doc_checks(args: DynamicValue, *, root: Path | None = None) -> int:
     """Execute repository documentation checks."""
     validate_evidence_options(args.evidence_dir, args.evidence_tag)
     base_root = root or repo_root()
@@ -86,7 +83,7 @@ def run_doc_checks(args: DynamicValue, *, root: Optional[Path] = None) -> int:
 def _resolve_markdown_targets(
     args: DynamicValue,
     root: Path,
-) -> Tuple[Optional[List[Path]], Optional[List[Path]], Optional[List[Path]]]:
+) -> tuple[list[Path] | None, list[Path] | None, list[Path] | None]:
     if not args.paths:
         return None, None, None
     md_paths = getattr(args, '_markdown_paths', None)
@@ -98,7 +95,7 @@ def _resolve_markdown_targets(
     return md_paths, docs_paths, ssot_paths
 
 
-def _build_steps(args: DynamicValue, *, root: Path) -> List[Step]:
+def _build_steps(args: DynamicValue, *, root: Path) -> list[Step]:
     md_paths, docs_paths, ssot_paths = _resolve_markdown_targets(args, root)
     rel_all = rel_paths(root, md_paths) if md_paths is not None else []
     rel_docs = rel_paths(root, docs_paths) if docs_paths is not None else []

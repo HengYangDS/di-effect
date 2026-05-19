@@ -9,9 +9,7 @@ Boundary: Pure constants and naming helpers; no filesystem, process, or network 
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -22,9 +20,9 @@ from di_effect_compat.runtime.attrs import frozen
 class _NamedReportArtifacts:
     prefix: str
     report_json: str
-    report_markdown: Optional[str] = None
-    live_report_json: Optional[str] = None
-    mcp_report_json: Optional[str] = None
+    report_markdown: str | None = None
+    live_report_json: str | None = None
+    mcp_report_json: str | None = None
 
     def named_report_json(self, name: str) -> str:
         """Return a named JSON report path under the canonical prefix."""

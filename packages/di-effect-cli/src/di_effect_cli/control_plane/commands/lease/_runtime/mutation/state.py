@@ -9,13 +9,10 @@ Boundary: Owns only shared lease mutation support; public lease APIs stay in `le
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Tuple
-
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -24,7 +21,7 @@ from di_effect_compat.typing.dynamic import DynamicValue
 
 def shared_paths_or_exit(
     current_agent_id: object = None, *, deps: DynamicValue
-) -> Tuple[DynamicValue, Optional[int]]:
+) -> tuple[DynamicValue, int | None]:
     """Return resolved paths and one fail exit code for shared-checkout conflicts."""
     paths = deps.get_paths()
     session_error = deps.checkout_single_writer_error(paths.root, current_agent_id=current_agent_id)

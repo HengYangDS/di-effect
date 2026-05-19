@@ -10,13 +10,10 @@ Boundary: plan assembly only; no environment mutation or step execution.
 # ============================================================================
 
 import sys
-from typing import Dict
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.repo.runtime.commands.checks.docs.commands as docs_command_kernel
 import di_effect_tooling.repo.runtime.commands.execution.builders as shared_command_kernel
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.rows import build_command_row
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_module_command,
@@ -32,7 +29,7 @@ from di_effect_tooling.repo.runtime.commands.checks.repo.portability import (
 # Types and Constants
 # ============================================================================
 
-_Step = Dict[str, object]
+_Step = dict[str, object]
 VALID_MODES = {'full', 'fast'}
 CROSS_PLATFORM_REPORT_PATH = 'var/reports/compliance/cross-platform-portability.json'
 
@@ -88,7 +85,7 @@ class SkipFlags:
             skip_tests=bool(getattr(args, 'skip_tests', False)),
         )
 
-    def as_name_map(self) -> Dict[str, bool]:
+    def as_name_map(self) -> dict[str, bool]:
         """Map skip flags to stage names."""
         return {
             'template_check': self.skip_template_check,
@@ -104,18 +101,18 @@ class SkipFlags:
 def build_steps(
     mode: str,
     *,
-    flags: Optional[BuildFlags] = None,
-    governance_facts_manifest: Optional[str] = None,
-) -> List[_Step]:
+    flags: BuildFlags | None = None,
+    governance_facts_manifest: str | None = None,
+) -> list[_Step]:
     """Build CI steps for a given mode."""
     effective_flags = flags or BuildFlags()
-    steps: List[_Step] = []
+    steps: list[_Step] = []
     steps.extend(_build_optional_steps(mode, effective_flags))
     steps.extend(_build_core_steps(mode, governance_facts_manifest=governance_facts_manifest))
     return steps
 
 
-def select_steps(steps: List[_Step], *, skip_flags: Optional[SkipFlags] = None) -> List[_Step]:
+def select_steps(steps: list[_Step], *, skip_flags: SkipFlags | None = None) -> list[_Step]:
     """Filter CI steps according to skip options."""
     selected_skip_flags = (skip_flags or SkipFlags()).as_name_map()
     return [step for step in steps if not selected_skip_flags.get(str(step.get('name')), False)]
@@ -134,8 +131,8 @@ def validate_options(args: object) -> None:
 # ============================================================================
 
 
-def _build_optional_steps(mode: str, flags: BuildFlags) -> List[_Step]:
-    steps: List[_Step] = []
+def _build_optional_steps(mode: str, flags: BuildFlags) -> list[_Step]:
+    steps: list[_Step] = []
     if flags.check_hosted_templates:
         steps.extend(_build_template_check_steps(flags.hosted_templates_require_present))
     if flags.auto_optimize_docs:
@@ -146,7 +143,7 @@ def _build_optional_steps(mode: str, flags: BuildFlags) -> List[_Step]:
     return steps
 
 
-def _build_template_check_steps(require_present: bool) -> List[_Step]:
+def _build_template_check_steps(require_present: bool) -> list[_Step]:
     template_check_args = ['--target', 'github,gitlab', '--check']
     if require_present:
         template_check_args.append('--require-present')
@@ -193,8 +190,8 @@ def _build_cross_platform_autofix_step() -> _Step:
 def _build_core_steps(
     mode: str,
     *,
-    governance_facts_manifest: Optional[str] = None,
-) -> List[_Step]:
+    governance_facts_manifest: str | None = None,
+) -> list[_Step]:
     pre_commit = build_required_command_plane_tool_command(
         'repo.pre-commit.run',
         python_executable=sys.executable,

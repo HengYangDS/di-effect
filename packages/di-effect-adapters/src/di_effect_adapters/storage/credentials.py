@@ -9,16 +9,15 @@ Boundary: Does not manage credential storage or rotation.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
 import di_effect_core.config.env as env_module
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_BOTO3
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -37,8 +36,8 @@ class AwsCredentials:
 
     access_key_id: str
     secret_access_key: str
-    session_token: Optional[str] = None
-    region: Optional[str] = None
+    session_token: str | None = None
+    region: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize credential fields after initialization."""
@@ -56,7 +55,7 @@ class AwsCredentials:
             object.__setattr__(self, 'region', region)
 
 
-def resolve_aws_region(environ: Optional[Mapping[str, str]] = None) -> Optional[str]:
+def resolve_aws_region(environ: Mapping[str, str] | None = None) -> str | None:
     """Resolve AWS region from environment variables."""
     region = env_module.get_env_raw('AWS_REGION', environ=environ)
     if not region:
@@ -66,7 +65,7 @@ def resolve_aws_region(environ: Optional[Mapping[str, str]] = None) -> Optional[
     return normalize_non_empty_str(region, field='region')
 
 
-def load_aws_credentials(environ: Optional[Mapping[str, str]] = None) -> Optional[AwsCredentials]:
+def load_aws_credentials(environ: Mapping[str, str] | None = None) -> AwsCredentials | None:
     """Load AWS credentials from environment variables."""
     access_key_id = env_module.get_env_raw('AWS_ACCESS_KEY_ID', environ=environ)
     secret_access_key = env_module.get_env_raw('AWS_SECRET_ACCESS_KEY', environ=environ)
@@ -83,8 +82,8 @@ def load_aws_credentials(environ: Optional[Mapping[str, str]] = None) -> Optiona
 
 
 def aws_credentials_from_mapping(
-    params: Optional[Mapping[str, object]],
-) -> Optional[AwsCredentials]:
+    params: Mapping[str, object] | None,
+) -> AwsCredentials | None:
     """Build AWS credentials from one generic parameter mapping."""
     if not params:
         return None
@@ -104,11 +103,11 @@ def aws_credentials_from_mapping(
 
 def create_boto3_session(
     *,
-    environ: Optional[Mapping[str, str]] = None,
-    credentials: Optional[AwsCredentials] = None,
-    region: Optional[str] = None,
-    profile: Optional[str] = None,
-    boto3_module: Optional[object] = None,
+    environ: Mapping[str, str] | None = None,
+    credentials: AwsCredentials | None = None,
+    region: str | None = None,
+    profile: str | None = None,
+    boto3_module: object | None = None,
 ) -> object:
     """Create a boto3 Session using env or explicit credentials."""
     creds = credentials or load_aws_credentials(environ=environ)
@@ -131,12 +130,12 @@ def create_boto3_session(
 def create_boto3_client(
     service_name: str,
     *,
-    session: Optional[object] = None,
-    environ: Optional[Mapping[str, str]] = None,
-    credentials: Optional[AwsCredentials] = None,
-    region: Optional[str] = None,
-    profile: Optional[str] = None,
-    boto3_module: Optional[object] = None,
+    session: object | None = None,
+    environ: Mapping[str, str] | None = None,
+    credentials: AwsCredentials | None = None,
+    region: str | None = None,
+    profile: str | None = None,
+    boto3_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a boto3 client for a given service."""
@@ -157,12 +156,12 @@ def create_boto3_client(
 def create_boto3_resource(
     service_name: str,
     *,
-    session: Optional[object] = None,
-    environ: Optional[Mapping[str, str]] = None,
-    credentials: Optional[AwsCredentials] = None,
-    region: Optional[str] = None,
-    profile: Optional[str] = None,
-    boto3_module: Optional[object] = None,
+    session: object | None = None,
+    environ: Mapping[str, str] | None = None,
+    credentials: AwsCredentials | None = None,
+    region: str | None = None,
+    profile: str | None = None,
+    boto3_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create a boto3 resource for a given service."""

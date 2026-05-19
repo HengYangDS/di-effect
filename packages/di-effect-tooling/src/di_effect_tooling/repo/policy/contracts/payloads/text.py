@@ -9,13 +9,10 @@ Boundary: text file reads and payload projection only; semantic validation lives
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
@@ -40,13 +37,13 @@ class LoadedTextPayload:
     key: str
     required_paths: Sequence[Path]
     optional_paths: Sequence[Path]
-    contents: Tuple[str, ...]
+    contents: tuple[str, ...]
 
 
-def load_text_payload(root: Path, spec: TextPayloadSpec) -> Tuple[LoadedTextPayload, List[str]]:
+def load_text_payload(root: Path, spec: TextPayloadSpec) -> tuple[LoadedTextPayload, list[str]]:
     """Load one declared text payload and return ``(payload, issues)``."""
-    contents: List[str] = []
-    issues: List[str] = []
+    contents: list[str] = []
+    issues: list[str] = []
     for source_path in spec.required_paths:
         resolved = _resolve_source_path(root, source_path)
         if not resolved.is_file():
@@ -70,10 +67,10 @@ def load_text_payload(root: Path, spec: TextPayloadSpec) -> Tuple[LoadedTextPayl
 def load_text_payloads(
     root: Path,
     specs: Sequence[TextPayloadSpec],
-) -> Tuple[Tuple[LoadedTextPayload, ...], List[str]]:
+) -> tuple[tuple[LoadedTextPayload, ...], list[str]]:
     """Load declared text payloads in spec order with accumulated issues."""
-    loaded: List[LoadedTextPayload] = []
-    issues: List[str] = []
+    loaded: list[LoadedTextPayload] = []
+    issues: list[str] = []
     for spec in specs:
         payload, payload_issues = load_text_payload(root, spec)
         loaded.append(payload)
@@ -83,9 +80,9 @@ def load_text_payloads(
 
 def loaded_text_payload_mapping(
     loaded: Sequence[LoadedTextPayload],
-) -> Dict[str, Tuple[str, ...]]:
+) -> dict[str, tuple[str, ...]]:
     """Return successfully loaded text payloads keyed by payload spec key."""
-    payloads: Dict[str, Tuple[str, ...]] = {}
+    payloads: dict[str, tuple[str, ...]] = {}
     for item in loaded:
         if not item.contents:
             continue
@@ -98,7 +95,7 @@ def loaded_text_payload_mapping(
 # ============================================================================
 
 
-def _loaded_payload(spec: TextPayloadSpec, contents: Tuple[str, ...]) -> LoadedTextPayload:
+def _loaded_payload(spec: TextPayloadSpec, contents: tuple[str, ...]) -> LoadedTextPayload:
     return LoadedTextPayload(
         key=spec.key,
         required_paths=spec.required_paths,
@@ -109,7 +106,7 @@ def _loaded_payload(spec: TextPayloadSpec, contents: Tuple[str, ...]) -> LoadedT
 
 def _read_text_source(
     root: Path, source_path: Path, label: str
-) -> Tuple[Tuple[str, ...], List[str]]:
+) -> tuple[tuple[str, ...], list[str]]:
     resolved = _resolve_source_path(root, source_path)
     try:
         return (read_text(resolved, encoding='utf-8'),), []

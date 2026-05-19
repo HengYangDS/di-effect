@@ -11,10 +11,8 @@ Boundary: CLI/reporting only; external command execution lives in sibling runtim
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -85,15 +83,15 @@ _MAX_MODULE_DEPTH_OPTION = typer.Option(
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    targets: List[str] = _TARGETS_ARG,
+    targets: list[str] = _TARGETS_ARG,
     dot_output: Path = _DOT_OUTPUT_OPTION,
     no_output: bool = _NO_OUTPUT_OPTION,
     no_show: bool = _NO_SHOW_OPTION,
     pylib: bool = _PYLIB_OPTION,
-    max_bacon: Optional[int] = _MAX_BACON_OPTION,
-    max_module_depth: Optional[int] = _MAX_MODULE_DEPTH_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    max_bacon: int | None = _MAX_BACON_OPTION,
+    max_module_depth: int | None = _MAX_MODULE_DEPTH_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""

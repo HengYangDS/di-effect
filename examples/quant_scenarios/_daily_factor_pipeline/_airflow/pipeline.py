@@ -9,15 +9,11 @@ Boundary: Adds example-specific bootstrap and cleanup steps only; core business 
 # Imports
 # ============================================================================
 
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-import di_effect_compat.runtime.attrs as attrs  # noqa: PLR0402
+import di_effect_foundation.runtime.attrs as attrs  # noqa: PLR0402
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.pipeline.spec.core import PipelineSpec
@@ -61,13 +57,13 @@ def _make_airflow_seed_step(*, trade_date_default: str, checkpoint_path: Path) -
     """Return the Airflow-only bootstrap step that seeds MySQL and checkpoint state."""
 
     @step(name='seed_mysql_snapshot', outputs=('seed_info',))
-    def seed_mysql_snapshot() -> Dict[str, object]:
+    def seed_mysql_snapshot() -> dict[str, object]:
         """Seed the snapshot checkpoint and optional DolphinDB baseline for one trade date."""
         trade_date = _resolve_airflow_trade_date(trade_date_default)
         mysql_conn = _connect_mysql_from_env()
         prev_rows = []
         try:
-            seed_date = datetime.strptime(trade_date, '%Y-%m-%d').replace(tzinfo=timezone.utc)
+            seed_date = datetime.strptime(trade_date, '%Y-%m-%d').replace(tzinfo=UTC)
             prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, seed_date)
             store = FileCheckpointStore(str(checkpoint_path))
             store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
@@ -96,12 +92,12 @@ def _make_airflow_seed_step(*, trade_date_default: str, checkpoint_path: Path) -
 def _make_airflow_compute_factor_step(
     *,
     trade_date_default: str,
-    run_context: Optional[RunContext],
+    run_context: RunContext | None,
 ) -> StepSpec:
     """Return the Airflow-only factor step with DolphinDB-first fallback semantics."""
 
     @step(name='compute_factor', inputs=('zipper_expanded',), outputs=('factor_payload',))
-    def compute_factor(rows: List[Row]) -> Dict[str, object]:
+    def compute_factor(rows: list[Row]) -> dict[str, object]:
         """Compute factor rows from zipper inputs, preferring DolphinDB when available."""
         trade_date = _resolve_airflow_trade_date(trade_date_default)
         active_run_context = run_context or build_run_context(
@@ -151,14 +147,14 @@ def _make_airflow_cleanup_step() -> StepSpec:
     """Return the Airflow-only cleanup step for XCom externalization artifacts."""
 
     @step(name='cleanup_xcom')
-    def cleanup_xcom() -> Dict[str, object]:
+    def cleanup_xcom() -> dict[str, object]:
         """Return one placeholder cleanup summary for the Airflow example."""
         return {'removed': 0}
 
     return cleanup_xcom.__di_effect_step_spec__  # type: ignore[attr-defined]
 
 
-def _cleanup_parents(steps: Tuple[StepSpec, ...]) -> Tuple[str, ...]:
+def _cleanup_parents(steps: tuple[StepSpec, ...]) -> tuple[str, ...]:
     """Return sink-step parents that must complete before cleanup executes."""
     return tuple(
         step.name
@@ -215,12 +211,12 @@ def _overlay_airflow_pipeline(
 
 def _build_quant_daily_airflow_pipeline(
     *,
-    checkpoint_path: Optional[Path] = None,
-    trade_date: Optional[str] = None,
-    run_context: Optional[RunContext] = None,
+    checkpoint_path: Path | None = None,
+    trade_date: str | None = None,
+    run_context: RunContext | None = None,
 ) -> PipelineSpec:
     """Build the Airflow overlay for the canonical quant daily pipeline."""
-    default_trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    default_trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=UTC))
     resolved_trade_date = trade_date or _resolve_airflow_trade_date(default_trade_date)
     resolved_checkpoint_path = checkpoint_path
     if resolved_checkpoint_path is None:

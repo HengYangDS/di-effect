@@ -10,9 +10,8 @@ Boundary: primary handoff orchestration only; scope capture and transfer live in
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree
 from di_effect_tooling.repo.task_worktree.handoff.branches import resolve_handoff_task_branch
@@ -47,11 +46,11 @@ class DirtyWorktreeHandoffResult:
 def handoff_primary_dirty_worktree(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
-    branch_name: Optional[object] = None,
-    target_path: Optional[Path] = None,
-    base_ref: Optional[str] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    branch_name: object | None = None,
+    target_path: Path | None = None,
+    base_ref: str | None = None,
+    expected_primary_branch: str | None = None,
     drop_source: bool = False,
     repair_primary: bool = False,
 ) -> DirtyWorktreeHandoffResult:

@@ -10,10 +10,8 @@ Boundary: one semantic owner for aggregate data, construction, and repository-fo
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.openspec_change.model.findings import OPENSPEC_CHANGE_FINDING_ADVISORY
 from di_effect_tooling.repo.openspec_change.model.findings import OPENSPEC_CHANGE_FINDING_ERROR
 from di_effect_tooling.repo.openspec_change.model.findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
@@ -53,8 +51,8 @@ class OpenSpecChangeSurfaceAggregate:
 
     snapshot: OpenSpecChangeSnapshot
     routing_surface: OpenSpecChangeRoutingSurface = OpenSpecChangeRoutingSurface()
-    delta_spec_audits: Tuple[OpenSpecSpecPathAudit, ...] = ()
-    findings: Tuple[OpenSpecChangeFinding, ...] = ()
+    delta_spec_audits: tuple[OpenSpecSpecPathAudit, ...] = ()
+    findings: tuple[OpenSpecChangeFinding, ...] = ()
 
     @property
     def folder(self) -> Path:
@@ -67,52 +65,52 @@ class OpenSpecChangeSurfaceAggregate:
         return relative_change_folder(self.folder)
 
     @property
-    def error_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def error_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return blocking findings for the change."""
         return tuple(finding for finding in self.findings if finding.is_blocking)
 
     @property
-    def warning_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def warning_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return advisory findings for the change."""
         return tuple(finding for finding in self.findings if not finding.is_blocking)
 
     @property
-    def required_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def required_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return required-scaffold findings for the change."""
         return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_REQUIRED)
 
     @property
-    def proposal_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def proposal_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return proposal consistency findings for the change."""
         return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_PROPOSAL)
 
     @property
-    def tasks_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def tasks_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return tasks status block findings for the change."""
         return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_TASKS)
 
     @property
-    def advisory_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def advisory_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return advisory findings for the change."""
         return _findings_in_category(self.findings, OPENSPEC_CHANGE_FINDING_ADVISORY)
 
     @property
-    def routing_entries(self) -> Tuple[ChangeRoutingEntry, ...]:
+    def routing_entries(self) -> tuple[ChangeRoutingEntry, ...]:
         """Return routed proposal entries owned by the change."""
         return self.routing_surface.entries
 
     @property
-    def routing_governance_findings(self) -> Tuple[OpenSpecRoutingFinding, ...]:
+    def routing_governance_findings(self) -> tuple[OpenSpecRoutingFinding, ...]:
         """Return gate-grade routing governance findings for the change."""
         return self.routing_surface.governance_findings
 
     @property
-    def routing_findings(self) -> Tuple[OpenSpecRoutingFinding, ...]:
+    def routing_findings(self) -> tuple[OpenSpecRoutingFinding, ...]:
         """Return typed routing diagnostics for the change."""
         return self.routing_surface.findings
 
     @property
-    def delta_spec_findings(self) -> Tuple[OpenSpecSpecFinding, ...]:
+    def delta_spec_findings(self) -> tuple[OpenSpecSpecFinding, ...]:
         """Return flattened delta-spec findings owned by the change."""
         findings = []
         for audit in self.delta_spec_audits:
@@ -120,12 +118,12 @@ class OpenSpecChangeSurfaceAggregate:
         return tuple(findings)
 
     @property
-    def errors(self) -> Tuple[str, ...]:
+    def errors(self) -> tuple[str, ...]:
         """Return blocking finding lines for property callers."""
         return render_change_findings(self.error_findings)
 
     @property
-    def warnings(self) -> Tuple[str, ...]:
+    def warnings(self) -> tuple[str, ...]:
         """Return advisory finding lines for property callers."""
         return render_change_findings(self.warning_findings)
 
@@ -133,9 +131,9 @@ class OpenSpecChangeSurfaceAggregate:
 def build_change_surface_aggregate(
     snapshot: OpenSpecChangeSnapshot,
     *,
-    routing_surface: Optional[OpenSpecChangeRoutingSurface] = None,
-    routing_entries: Optional[Tuple[ChangeRoutingEntry, ...]] = None,
-    delta_spec_audits: Tuple[OpenSpecSpecPathAudit, ...] = (),
+    routing_surface: OpenSpecChangeRoutingSurface | None = None,
+    routing_entries: tuple[ChangeRoutingEntry, ...] | None = None,
+    delta_spec_audits: tuple[OpenSpecSpecPathAudit, ...] = (),
 ) -> OpenSpecChangeSurfaceAggregate:
     """Return one surface aggregate for an active OpenSpec change snapshot."""
     resolved_routing_surface = _resolve_routing_surface(
@@ -161,7 +159,7 @@ def build_change_surface_aggregate(
     )
 
 
-def read_active_change_surface_aggregates(root: Path) -> Tuple[OpenSpecChangeSurfaceAggregate, ...]:
+def read_active_change_surface_aggregates(root: Path) -> tuple[OpenSpecChangeSurfaceAggregate, ...]:
     """Return surface aggregates for all active OpenSpec change folders."""
     return tuple(read_change_surface_aggregate(folder) for folder in active_change_dirs(root))
 
@@ -185,17 +183,17 @@ def read_change_surface_aggregate(folder: Path) -> OpenSpecChangeSurfaceAggregat
 
 
 def _findings_in_category(
-    findings: Tuple[OpenSpecChangeFinding, ...],
+    findings: tuple[OpenSpecChangeFinding, ...],
     category: str,
-) -> Tuple[OpenSpecChangeFinding, ...]:
+) -> tuple[OpenSpecChangeFinding, ...]:
     return tuple(finding for finding in findings if finding.category == category)
 
 
 def _resolve_routing_surface(
     folder: Path,
     *,
-    routing_surface: Optional[OpenSpecChangeRoutingSurface] = None,
-    routing_entries: Optional[Tuple[ChangeRoutingEntry, ...]] = None,
+    routing_surface: OpenSpecChangeRoutingSurface | None = None,
+    routing_entries: tuple[ChangeRoutingEntry, ...] | None = None,
 ) -> OpenSpecChangeRoutingSurface:
     if routing_surface is not None:
         return routing_surface
@@ -207,9 +205,9 @@ def _resolve_routing_surface(
 def _extract_capabilities_requiring_design(
     snapshot: OpenSpecChangeSnapshot,
     *,
-    routing_surface: Optional[OpenSpecChangeRoutingSurface] = None,
-    routing_entries: Optional[Tuple[ChangeRoutingEntry, ...]] = None,
-) -> Tuple[str, ...]:
+    routing_surface: OpenSpecChangeRoutingSurface | None = None,
+    routing_entries: tuple[ChangeRoutingEntry, ...] | None = None,
+) -> tuple[str, ...]:
     resolved_routing_surface = _resolve_routing_surface(
         snapshot.folder,
         routing_surface=routing_surface,
@@ -229,9 +227,9 @@ def _extract_capabilities_requiring_design(
 def _proposal_capability_findings(
     snapshot: OpenSpecChangeSnapshot,
     *,
-    routing_surface: Optional[OpenSpecChangeRoutingSurface] = None,
-    routing_entries: Optional[Tuple[ChangeRoutingEntry, ...]] = None,
-) -> Tuple[OpenSpecChangeFinding, ...]:
+    routing_surface: OpenSpecChangeRoutingSurface | None = None,
+    routing_entries: tuple[ChangeRoutingEntry, ...] | None = None,
+) -> tuple[OpenSpecChangeFinding, ...]:
     folder = snapshot.folder
     rel = relative_change_folder(folder)
     resolved_routing_surface = _resolve_routing_surface(
@@ -316,7 +314,7 @@ def _proposal_capability_findings(
 
 def _required_snapshot_findings(
     snapshot: OpenSpecChangeSnapshot,
-) -> Tuple[OpenSpecChangeFinding, ...]:
+) -> tuple[OpenSpecChangeFinding, ...]:
     rel = relative_change_folder(snapshot.folder)
     findings = []
     for artifact in snapshot.missing_required_artifacts:
@@ -345,9 +343,9 @@ def _required_snapshot_findings(
 def _advisory_findings(
     snapshot: OpenSpecChangeSnapshot,
     *,
-    routing_surface: Optional[OpenSpecChangeRoutingSurface] = None,
-    routing_entries: Optional[Tuple[ChangeRoutingEntry, ...]] = None,
-) -> Tuple[OpenSpecChangeFinding, ...]:
+    routing_surface: OpenSpecChangeRoutingSurface | None = None,
+    routing_entries: tuple[ChangeRoutingEntry, ...] | None = None,
+) -> tuple[OpenSpecChangeFinding, ...]:
     if (snapshot.folder / 'design.md').exists() or snapshot.new_capabilities:
         return ()
     if _extract_capabilities_requiring_design(
@@ -367,7 +365,7 @@ def _advisory_findings(
     )
 
 
-def _tasks_status_findings(snapshot: OpenSpecChangeSnapshot) -> Tuple[OpenSpecChangeFinding, ...]:
+def _tasks_status_findings(snapshot: OpenSpecChangeSnapshot) -> tuple[OpenSpecChangeFinding, ...]:
     if not snapshot.tasks_status.exists:
         return ()
 
@@ -447,10 +445,10 @@ def _tasks_status_findings(snapshot: OpenSpecChangeSnapshot) -> Tuple[OpenSpecCh
 
 
 def _change_findings_from_routing_governance(
-    findings: Tuple[OpenSpecRoutingFinding, ...],
+    findings: tuple[OpenSpecRoutingFinding, ...],
     *,
     relative_folder: str,
-) -> Tuple[OpenSpecChangeFinding, ...]:
+) -> tuple[OpenSpecChangeFinding, ...]:
     return tuple(
         OpenSpecChangeFinding(
             relative_folder=relative_folder,

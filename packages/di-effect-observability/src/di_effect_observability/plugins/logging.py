@@ -10,16 +10,16 @@ Boundary: Does not configure logging handlers.
 # ============================================================================
 
 import logging
+from collections.abc import Mapping
 from contextlib import suppress
-from typing import Mapping
-from typing import Optional
+from typing import cast
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional_available
 from di_effect_core.serde.core import safe_encode
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.manifest import PluginManifest
 from di_effect_observability.runtime.integrations.dependencies import (
     observability_optional_dependency,
@@ -44,7 +44,11 @@ def get_logger(name: str = 'di-effect') -> DynamicValue:
     stdlib_logging = _load_stdlib_logging()
     if stdlib_logging is not None and optional_available(_STRUCTLOG):
         with suppress(DependencyError, RuntimeError):
-            return stdlib_logging.require('StructuredLoggingPlugin').get_logger(name)
+            return (
+                cast(DynamicValue, stdlib_logging)
+                .require('StructuredLoggingPlugin')
+                .get_logger(name)
+            )
     if optional_available(_STRUCTLOG):
         structlog = _STRUCTLOG.require('StructuredLoggingPlugin')
         return structlog.get_logger(name)
@@ -54,7 +58,7 @@ def get_logger(name: str = 'di-effect') -> DynamicValue:
 class StructuredLoggingPlugin:
     """Hook plugin emitting structured logs."""
 
-    def __init__(self, logger: Optional[DynamicValue] = None, enabled: bool = True) -> None:
+    def __init__(self, logger: DynamicValue | None = None, enabled: bool = True) -> None:
         """Initialize the logging plugin."""
         self._logger = logger or get_logger()
         self.enabled = enabled
@@ -97,6 +101,6 @@ def _safe_encode_mapping(values: Mapping[str, object]) -> dict:
     return {key: safe_encode(value) for key, value in values.items()}
 
 
-def _load_stdlib_logging() -> Optional[object]:
+def _load_stdlib_logging() -> object | None:
     """Return the tracked stdlib logging dependency when configured."""
     return _STDLIB_LOGGING

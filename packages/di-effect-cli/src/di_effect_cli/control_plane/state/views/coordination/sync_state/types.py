@@ -9,20 +9,17 @@ Boundary: data model only; no projection execution or domain branching.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Tuple
+from collections.abc import Callable
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_ReasonPredicate = Callable[[Dict[str, object], Dict[str, object], Dict[str, object], bool], bool]
-_FollowupFactory = Callable[[Dict[str, object], Dict[str, object]], List[Dict[str, object]]]
-_LocalFollowupFactory = Callable[[Dict[str, object], str], Dict[str, object]]
+_ReasonPredicate = Callable[[dict[str, object], dict[str, object], dict[str, object], bool], bool]
+_FollowupFactory = Callable[[dict[str, object], dict[str, object]], list[dict[str, object]]]
+_LocalFollowupFactory = Callable[[dict[str, object], str], dict[str, object]]
 
 # ============================================================================
 # Private Helpers
@@ -45,7 +42,7 @@ class _SyncStateStatusRule:
 
     state: str
     status: str
-    reasons: Tuple[str, ...]
+    reasons: tuple[str, ...]
 
 
 @frozen

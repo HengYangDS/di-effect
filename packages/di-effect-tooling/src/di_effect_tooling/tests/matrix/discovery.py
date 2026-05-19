@@ -12,12 +12,8 @@ Boundary: discovery and planning only; matrix execution stays in sibling modules
 import configparser
 import os
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.python.env_roots as python_env_roots
 from di_effect_stdlib.io.text import read_text
@@ -35,18 +31,12 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 # ============================================================================
 
 _DEFAULT_ENVLIST = [
-    'py36',
-    'py37',
-    'py38',
-    'py39',
-    'py310',
-    'py311',
     'py312',
     'py313',
 ]
 _PYTHON_SHORT_LEN = 2
 _PYTHON_VERSION_PARTS = 2
-_SUPPORTED_MIN = (3, 6)
+_SUPPORTED_MIN = (3, 12)
 _SUPPORTED_MAX = (3, 13)
 _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"]')
 _MATRIX_ENV_ROOTS_ENV = 'DI_EFFECT_MATRIX_ENV_ROOTS'
@@ -56,7 +46,7 @@ _MATRIX_ENV_ROOTS_ENV = 'DI_EFFECT_MATRIX_ENV_ROOTS'
 # ============================================================================
 
 
-def _normalize_remainder(raw_args: List[str]) -> List[str]:
+def _normalize_remainder(raw_args: list[str]) -> list[str]:
     remainder = list(raw_args)
     if remainder and remainder[0] == 'run':
         remainder = remainder[1:]
@@ -65,14 +55,14 @@ def _normalize_remainder(raw_args: List[str]) -> List[str]:
     return remainder
 
 
-def _repo_env_roots(root: Path) -> List[Path]:
+def _repo_env_roots(root: Path) -> list[Path]:
     return python_env_roots.repo_env_roots(
         root,
         rel_paths=python_env_roots.DEFAULT_ENV_ROOT_RELS,
     )
 
 
-def _build_env_roots(root: Path) -> List[Path]:
+def _build_env_roots(root: Path) -> list[Path]:
     return python_env_roots.build_env_roots(
         root,
         env_name=_MATRIX_ENV_ROOTS_ENV,
@@ -80,12 +70,12 @@ def _build_env_roots(root: Path) -> List[Path]:
     )
 
 
-def _parse_envlist(value: str) -> List[str]:
+def _parse_envlist(value: str) -> list[str]:
     tokens = re.split(r'[,\s]+', value.strip())
     return [token for token in tokens if token]
 
 
-def _load_tox_envlist(root: Path) -> List[str]:
+def _load_tox_envlist(root: Path) -> list[str]:
     tox_path = root / 'tox.ini'
     if not tox_path.exists():
         return _build_default_envlist(root)
@@ -98,7 +88,7 @@ def _load_tox_envlist(root: Path) -> List[str]:
     return parsed or _build_default_envlist(root)
 
 
-def _env_to_version(env_name: str) -> Optional[str]:
+def _env_to_version(env_name: str) -> str | None:
     if not env_name.startswith('py'):
         return None
     digits = env_name[2:]
@@ -113,7 +103,7 @@ def _env_to_version(env_name: str) -> Optional[str]:
     return f'{major}.{minor}'
 
 
-def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
+def _parse_version_tuple(version: str) -> tuple[int, int] | None:
     parts = version.split('.')
     if len(parts) != _PYTHON_VERSION_PARTS:
         return None
@@ -123,7 +113,7 @@ def _parse_version_tuple(version: str) -> Optional[Tuple[int, int]]:
         return None
 
 
-def _load_policy_range(root: Path) -> Optional[Tuple[Tuple[int, int], Tuple[int, int]]]:
+def _load_policy_range(root: Path) -> tuple[tuple[int, int], tuple[int, int]] | None:
     try:
         policy = load_python_config(root)
         min_policy = require_python_config_version(policy, key='min')
@@ -133,7 +123,7 @@ def _load_policy_range(root: Path) -> Optional[Tuple[Tuple[int, int], Tuple[int,
     return min_policy, max_policy
 
 
-def _read_requires_python(root: Path) -> Optional[str]:
+def _read_requires_python(root: Path) -> str | None:
     path = package_path(CORE_PACKAGE, root) / 'pyproject.toml'
     if not path.exists():
         return None
@@ -145,7 +135,7 @@ def _read_requires_python(root: Path) -> Optional[str]:
     return match.group(1) if match else None
 
 
-def _parse_requires_python_spec(spec: str) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+def _parse_requires_python_spec(spec: str) -> tuple[tuple[int, int], tuple[int, int]]:
     min_version = _SUPPORTED_MIN
     max_version = _SUPPORTED_MAX
     for raw in spec.split(','):
@@ -174,7 +164,7 @@ def _parse_requires_python_spec(spec: str) -> Tuple[Tuple[int, int], Tuple[int, 
 
 def _resolve_supported_range(
     root: Path,
-) -> Tuple[Tuple[int, int], Tuple[int, int]]:
+) -> tuple[tuple[int, int], tuple[int, int]]:
     policy_range = _load_policy_range(root)
     if policy_range:
         return policy_range
@@ -184,7 +174,7 @@ def _resolve_supported_range(
     return _parse_requires_python_spec(spec)
 
 
-def _build_default_envlist(root: Path) -> List[str]:
+def _build_default_envlist(root: Path) -> list[str]:
     supported_min, supported_max = _resolve_supported_range(root)
     if supported_min[0] != supported_max[0]:
         return list(_DEFAULT_ENVLIST)
@@ -197,8 +187,8 @@ def _build_default_envlist(root: Path) -> List[str]:
 def _is_supported_version(
     version: str,
     *,
-    supported_min: Tuple[int, int],
-    supported_max: Tuple[int, int],
+    supported_min: tuple[int, int],
+    supported_max: tuple[int, int],
 ) -> bool:
     parsed = _parse_version_tuple(version)
     if not parsed:
@@ -206,7 +196,7 @@ def _is_supported_version(
     return supported_min <= parsed <= supported_max
 
 
-def _resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optional[str]:
+def _resolve_python(explicit: str | None, candidates: Iterable[str]) -> str | None:
     if explicit:
         if Path(explicit).is_absolute() or os.path.sep in explicit:
             return explicit
@@ -223,9 +213,9 @@ def _resolve_python(explicit: Optional[str], candidates: Iterable[str]) -> Optio
     return None
 
 
-def _build_candidates(version: str, root: Path) -> List[str]:
+def _build_candidates(version: str, root: Path) -> list[str]:
     short = version.replace('.', '')
-    candidates: List[str] = []
+    candidates: list[str] = []
     env_names = ('py' + short, 'test-py' + short)
     env_roots = _build_env_roots(root)
     if os.name == 'nt':
@@ -243,8 +233,8 @@ def _build_candidates(version: str, root: Path) -> List[str]:
 
 
 def _build_env_for_python(
-    python_exe: str, base_env: Optional[Dict[str, str]] = None
-) -> Dict[str, str]:
+    python_exe: str, base_env: dict[str, str] | None = None
+) -> dict[str, str]:
     env = dict(base_env or os.environ)
     python_dir = Path(python_exe).resolve().parent
     env_root = python_dir.parent if python_dir.name.lower() in ('bin', 'scripts') else python_dir
@@ -273,20 +263,14 @@ def _build_env_for_python(
     return env
 
 
-def _explicit_python_map(args: RuntimeNamespace) -> Dict[str, object]:
+def _explicit_python_map(args: RuntimeNamespace) -> dict[str, object]:
     return {
-        'py36': args.python36,
-        'py37': args.python37,
-        'py38': args.python38,
-        'py39': args.python39,
-        'py310': args.python310,
-        'py311': args.python311,
         'py312': args.python312,
         'py313': args.python313,
     }
 
 
-def _resolve_envlist(root: Path, args: RuntimeNamespace, evidence: EvidenceSession) -> List[str]:
+def _resolve_envlist(root: Path, args: RuntimeNamespace, evidence: EvidenceSession) -> list[str]:
     envlist = _load_tox_envlist(root)
     if args.envlist:
         return _parse_envlist(args.envlist)
@@ -301,14 +285,14 @@ def _resolve_envlist(root: Path, args: RuntimeNamespace, evidence: EvidenceSessi
 
 
 def _build_matrix(
-    envlist: List[str],
+    envlist: list[str],
     root: Path,
-    supported_min: Tuple[int, int],
-    supported_max: Tuple[int, int],
+    supported_min: tuple[int, int],
+    supported_max: tuple[int, int],
     explicit_map: dict,
     evidence: EvidenceSession,
-) -> List[Tuple[str, str, Optional[str]]]:
-    matrix: List[Tuple[str, str, Optional[str]]] = []
+) -> list[tuple[str, str, str | None]]:
+    matrix: list[tuple[str, str, str | None]] = []
     for env_name in envlist:
         version = _env_to_version(env_name)
         if not version:

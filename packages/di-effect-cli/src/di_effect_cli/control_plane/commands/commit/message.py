@@ -9,11 +9,7 @@ Boundary: Does not perform git operations or state mutation.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Tuple
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -21,8 +17,8 @@ from di_effect_compat.typing.dynamic import DynamicValue
 
 
 def build_commit_message(
-    args: DynamicValue, config: Dict[str, object], values: Dict[str, object]
-) -> Tuple[str, str]:
+    args: DynamicValue, config: dict[str, object], values: dict[str, object]
+) -> tuple[str, str]:
     """Build the commit subject and body from templates and task data."""
     safe_values = {key: _safe_format_value(value) for key, value in values.items()}
     template = str(args.message_template or config.get('commit_message_template') or '{task_id}')
@@ -50,12 +46,12 @@ def _safe_format_value(value: object) -> str:
     return text.replace('{', '{{').replace('}', '}}')
 
 
-def _normalize_commit_types(raw: object) -> List[str]:
+def _normalize_commit_types(raw: object) -> list[str]:
     if not raw:
         return []
     if not isinstance(raw, (list, tuple)):
         raw = [raw]
-    values: List[str] = []
+    values: list[str] = []
     for item in raw:
         if item is None:
             continue
@@ -72,9 +68,9 @@ def _template_requires_type(template: str) -> bool:
 def _resolve_subject_raw(
     args: DynamicValue,
     *,
-    config: Dict[str, object],
-    values: Dict[str, object],
-    safe_values: Dict[str, str],
+    config: dict[str, object],
+    values: dict[str, object],
+    safe_values: dict[str, str],
     template: str,
 ) -> str:
     """Resolve the raw subject text from direct input or the configured template."""
@@ -90,8 +86,8 @@ def _resolve_subject_raw(
 
 def _validate_commit_type_requirement(
     *,
-    config: Dict[str, object],
-    values: Dict[str, object],
+    config: dict[str, object],
+    values: dict[str, object],
     template: str,
 ) -> None:
     """Validate commit type requirements when the template depends on them."""
@@ -108,7 +104,7 @@ def _validate_commit_type_requirement(
     raise ValueError(message)
 
 
-def _split_subject_and_body(subject_raw: str) -> Tuple[str, List[str]]:
+def _split_subject_and_body(subject_raw: str) -> tuple[str, list[str]]:
     """Return the first line as subject plus any additional body content."""
     if not subject_raw:
         raise ValueError('Commit message cannot be empty.')
@@ -122,12 +118,12 @@ def _split_subject_and_body(subject_raw: str) -> Tuple[str, List[str]]:
     return subject, [extra_body] if extra_body else []
 
 
-def _build_footer_lines(footers: object, safe_values: Dict[str, str]) -> List[str]:
+def _build_footer_lines(footers: object, safe_values: dict[str, str]) -> list[str]:
     """Format configured footers and drop empty expansions."""
     if not footers:
         return []
     raw_footers = footers if isinstance(footers, (list, tuple)) else [footers]
-    lines: List[str] = []
+    lines: list[str] = []
     for footer in raw_footers:
         if not footer:
             continue

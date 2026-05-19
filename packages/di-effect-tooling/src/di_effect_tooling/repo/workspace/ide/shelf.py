@@ -16,12 +16,8 @@ import subprocess
 import xml.etree.ElementTree as ET
 from contextlib import suppress
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.runtime.time import utc_now_format
 from di_effect_stdlib.runtime.time import utc_now_token
@@ -63,10 +59,10 @@ class IdeShelfEntry:
 
     patch_path: Path
     patch_relative_path: str
-    metadata_path: Optional[Path]
-    metadata_relative_path: Optional[str]
+    metadata_path: Path | None
+    metadata_relative_path: str | None
     description: str
-    changed_paths: Tuple[str, ...]
+    changed_paths: tuple[str, ...]
 
 
 @frozen
@@ -78,14 +74,14 @@ class IdeShelfRecoveryResult:
     target_root: Path
     target_branch: str
     archive_root: Path
-    bootstrap: Optional[TaskWorktreeBootstrapResult]
-    entries: Tuple[IdeShelfEntry, ...]
-    applied_paths: Tuple[str, ...]
+    bootstrap: TaskWorktreeBootstrapResult | None
+    entries: tuple[IdeShelfEntry, ...]
+    applied_paths: tuple[str, ...]
     dropped_source: bool
     primary_repaired: bool
 
 
-def collect_ide_shelf_entries(root: Path) -> Tuple[IdeShelfEntry, ...]:
+def collect_ide_shelf_entries(root: Path) -> tuple[IdeShelfEntry, ...]:
     """Collect patch-bearing shelf entries from one checkout root."""
     return _collect_ide_shelf_entries_from_root(Path(root).resolve())
 
@@ -93,11 +89,11 @@ def collect_ide_shelf_entries(root: Path) -> Tuple[IdeShelfEntry, ...]:
 def recover_ide_shelf(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
-    branch_name: Optional[object] = None,
-    target_path: Optional[Path] = None,
-    base_ref: Optional[str] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    branch_name: object | None = None,
+    target_path: Path | None = None,
+    base_ref: str | None = None,
+    expected_primary_branch: str | None = None,
     drop_source: bool = False,
     repair_primary: bool = False,
 ) -> IdeShelfRecoveryResult:
@@ -140,7 +136,7 @@ def recover_ide_shelf(
             'Manual recovery is required.'
         )
         raise RuntimeError(message)
-    applied_paths: List[str] = []
+    applied_paths: list[str] = []
     for entry in entries:
         archived_patch = archived_shelf_root / entry.patch_relative_path
         _git_apply_bytes(target_root, _read_bytes(archived_patch))
@@ -176,12 +172,12 @@ def recover_ide_shelf(
 # ============================================================================
 
 
-def _collect_ide_shelf_entries_from_root(root: Path) -> Tuple[IdeShelfEntry, ...]:
+def _collect_ide_shelf_entries_from_root(root: Path) -> tuple[IdeShelfEntry, ...]:
     shelf_root = root / _SHELF_DIR
     if not _normalize_long_path(shelf_root).is_dir():
         return ()
     metadata_by_patch = _load_metadata_by_patch(root, shelf_root)
-    entries: List[IdeShelfEntry] = []
+    entries: list[IdeShelfEntry] = []
     for patch_path in sorted(shelf_root.rglob('*.patch'), key=lambda path: path.as_posix()):
         patch_key = patch_path.resolve()
         metadata_path, description = metadata_by_patch.get(patch_key, (None, ''))
@@ -207,8 +203,8 @@ def _collect_ide_shelf_entries_from_root(root: Path) -> Tuple[IdeShelfEntry, ...
 def _load_metadata_by_patch(
     project_root: Path,
     shelf_root: Path,
-) -> Dict[Path, Tuple[Optional[Path], str]]:
-    payload: Dict[Path, Tuple[Optional[Path], str]] = {}
+) -> dict[Path, tuple[Path | None, str]]:
+    payload: dict[Path, tuple[Path | None, str]] = {}
     for metadata_path in sorted(shelf_root.rglob('*.xml'), key=lambda path: path.as_posix()):
         patch_path, description = _parse_shelf_metadata(metadata_path, project_root)
         if patch_path is None:
@@ -220,7 +216,7 @@ def _load_metadata_by_patch(
 def _parse_shelf_metadata(
     metadata_path: Path,
     project_root: Path,
-) -> Tuple[Optional[Path], str]:
+) -> tuple[Path | None, str]:
     try:
         root = ET.parse(str(_normalize_long_path(metadata_path))).getroot()  # noqa: S314
     except (ET.ParseError, OSError):
@@ -241,7 +237,7 @@ def _parse_shelf_metadata(
     return resolved, description
 
 
-def _resolve_project_path(project_root: Path, raw_path: str) -> Optional[Path]:
+def _resolve_project_path(project_root: Path, raw_path: str) -> Path | None:
     token = str(raw_path or '').strip()
     if not token:
         return None
@@ -259,8 +255,8 @@ def _default_entry_description(patch_path: Path) -> str:
     return patch_path.stem
 
 
-def _extract_patch_paths(patch_text: str) -> Tuple[str, ...]:
-    paths: List[str] = []
+def _extract_patch_paths(patch_text: str) -> tuple[str, ...]:
+    paths: list[str] = []
     seen = set()
     for raw_line in patch_text.splitlines():
         line = raw_line.strip()
@@ -291,10 +287,10 @@ def _resolve_recovery_target(
     root: Path,
     *,
     status: PrimaryWorktreeStatus,
-    branch_name: Optional[object],
-    target_path: Optional[Path],
-    base_ref: Optional[str],
-) -> Tuple[str, Path, Optional[TaskWorktreeBootstrapResult]]:
+    branch_name: object | None,
+    target_path: Path | None,
+    base_ref: str | None,
+) -> tuple[str, Path, TaskWorktreeBootstrapResult | None]:
     current_root = status.current_worktree.path.resolve()
     current_branch = str(status.current_worktree.branch or '').strip()
     resolved_target_path = Path(target_path).resolve() if target_path is not None else None
@@ -321,7 +317,7 @@ def _resolve_recovery_target(
 def _resolve_recovery_task_branch(
     status: PrimaryWorktreeStatus,
     *,
-    requested: Optional[object],
+    requested: object | None,
 ) -> str:
     token = str(requested or '').strip()
     if token:
@@ -348,7 +344,7 @@ def _safe_branch_suffix(branch_name: str) -> str:
 def _build_recovery_id(
     status: PrimaryWorktreeStatus,
     *,
-    entries: Tuple[IdeShelfEntry, ...],
+    entries: tuple[IdeShelfEntry, ...],
 ) -> str:
     stamp = utc_now_token(separator='-', suffix='')
     seed = _build_recovery_seed(status, entries=entries)
@@ -362,7 +358,7 @@ def _build_recovery_id(
 def _build_recovery_seed(
     status: PrimaryWorktreeStatus,
     *,
-    entries: Tuple[IdeShelfEntry, ...],
+    entries: tuple[IdeShelfEntry, ...],
 ) -> str:
     current_branch = str(status.current_worktree.branch or '').strip()
     if current_branch and current_branch != status.expected_branch:
@@ -420,7 +416,7 @@ def _git_apply_bytes(root: Path, patch_bytes: bytes) -> None:
     raise RuntimeError(message)
 
 
-def _git_lines(root: Path, args: List[str]) -> Tuple[str, ...]:
+def _git_lines(root: Path, args: list[str]) -> tuple[str, ...]:
     result = run_command(
         ['git', *args],
         cwd=root,
@@ -434,8 +430,8 @@ def _git_lines(root: Path, args: List[str]) -> Tuple[str, ...]:
     return tuple(line.rstrip('\n') for line in command_stdout(result).splitlines() if line.strip())
 
 
-def _combine_paths(*groups: Tuple[str, ...]) -> List[str]:
-    combined: List[str] = []
+def _combine_paths(*groups: tuple[str, ...]) -> list[str]:
+    combined: list[str] = []
     seen = set()
     for group in groups:
         for path in group:

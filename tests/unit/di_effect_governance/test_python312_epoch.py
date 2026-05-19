@@ -71,7 +71,7 @@ def _write_package_pyproject(
 def test_python312_epoch_readiness_reports_active_floor_blockers(tmp_path: Path) -> None:
     _write_repo_policy(tmp_path, min_python='3.6', default_python='3.12')
     _write_package_pyproject(tmp_path, 'di-effect-core', requires_python='>=3.6,<3.14')
-    (tmp_path / 'packages/di-effect-compat').mkdir(parents=True)
+    (tmp_path / 'packages/di-effect-foundation').mkdir(parents=True)
     (tmp_path / '.config/tooling/repo').mkdir(parents=True)
     write_toml_text(tmp_path / '.config/tooling/repo/py36_compat.toml', '[scan]\n')
 
@@ -94,7 +94,7 @@ def test_python312_epoch_readiness_reports_active_floor_blockers(tmp_path: Path)
     assert payload['design_prep']['promotes_deferred_to_current_support'] is False
     assert [row['gate'] for row in payload['activation_blockers']] == [
         'package-runtime-floors',
-        'py36-compat-boundary',
+        'retired-compat-boundary',
     ]
     assert payload['next_action']['kind'] == 'open-python312-epoch-transition'
     assert 'python312_epoch: state=activation-required' in lines[1]

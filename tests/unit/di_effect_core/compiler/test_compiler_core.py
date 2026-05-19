@@ -6,7 +6,6 @@
 
 import pytest
 
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.compiler.core import _DependencySnapshot
 from di_effect_core.compiler.core import compile_execution_plan
@@ -18,6 +17,7 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.lazy import Lazy
+from di_effect_foundation.runtime.map_backend import map_backend
 from tests._json import parse_json_mapping_text
 
 # ============================================================================

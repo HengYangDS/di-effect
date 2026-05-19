@@ -9,10 +9,7 @@ Boundary: data models only.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -27,8 +24,8 @@ class AgentPulse:
     pid: int
     stage: str
     timestamp: int
-    subject_ids: List[str] = attrs.field(factory=list)
-    metadata: Dict[str, object] = attrs.field(factory=dict)
+    subject_ids: list[str] = attrs.field(factory=list)
+    metadata: dict[str, object] = attrs.field(factory=dict)
 
 
 @attrs.frozen(slots=True)
@@ -40,4 +37,4 @@ class TelemetryEvent:
     level: str
     category: str
     message: str
-    metadata: Dict[str, object] = attrs.field(factory=dict)
+    metadata: dict[str, object] = attrs.field(factory=dict)

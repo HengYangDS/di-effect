@@ -112,7 +112,7 @@ Canonical package topology lives in
 ### Shared
 
 - di-effect-core: Kernel semantics and canonical shared host.
-- di-effect-compat: Python 3.6 portability boundary for backports and runtime selection.
+- di-effect-foundation: Python 3.12 epoch foundation for shared runtime selection helpers.
 - di-effect-stdlib: Generic utility substrate for config, io, text, validation, and parallel
   helpers.
 - di-effect-contracts: Provider-neutral declarations, schemas, manifests, registries, and event
@@ -173,16 +173,16 @@ and artifact policy.
 
 ## Compatibility
 
-- Supported Python: 3.6-3.13 (tested on 3.6-3.13).
+- Supported Python: 3.12-3.13 (tested on 3.12-3.13).
 - Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
-- Python 3.6 portability helpers live in di-effect-compat; no re-exports.
+- Python 3.12 foundation helpers live in di-effect-foundation; no re-exports.
 
-  - Use `di_effect_compat.runtime.attrs`, `di_effect_compat.runtime.cache`,
-    `di_effect_compat.stdlib.contextlib`, `di_effect_compat.runtime.dispatch`,
-    `di_effect_compat.packaging.resources`, `di_effect_compat.packaging.toml`,
-    `di_effect_compat.stdlib.zoneinfo` for stdlib and backport portability helpers.
-  - Direct modules: `di_effect_compat.runtime.map_backend`,
-    `di_effect_compat.packaging.distribution`.
+  - Use `di_effect_foundation.runtime.attrs`, `di_effect_foundation.runtime.cache`,
+    `di_effect_foundation.stdlib.contextlib`, `di_effect_foundation.runtime.dispatch`,
+    `di_effect_foundation.packaging.resources`, `di_effect_foundation.packaging.toml`,
+    `di_effect_foundation.stdlib.zoneinfo` for stdlib and backport portability helpers.
+  - Direct modules: `di_effect_foundation.runtime.map_backend`,
+    `di_effect_foundation.packaging.distribution`.
 
 ---
 

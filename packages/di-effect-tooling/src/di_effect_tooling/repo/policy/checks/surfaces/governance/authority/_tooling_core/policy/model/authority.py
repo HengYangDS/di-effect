@@ -6,11 +6,9 @@
 
 from datetime import date
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.policy.checks.surfaces.governance.authority._tooling_core.policy.constants import (
     _DISCOVERY_ROOT_ONLY,
 )
@@ -36,6 +34,6 @@ class ToolingCoreAuthorityLane:
     owner: str
     status: str
     reason: str
-    required_core_families: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    review_by: Optional[date] = None
+    required_core_families: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    review_by: date | None = None
     guidance: str = ''

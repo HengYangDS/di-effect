@@ -22,7 +22,7 @@ di-effect docs sync registry --check
 di-effect docs artifacts control --check
 di-effect docs auto-blocks --check
 di-effect docs normalize markdown reference-breaks --check <changed-markdown-files>
-di-effect repo check portability py36 --changed-only
+di-effect repo epoch python312-readiness --output summary
 di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail
 ```
 
@@ -99,9 +99,9 @@ Prefer mechanism fixes for these patterns:
 | Optional profile falls back to native source build in py312 CI   | Align the package optional-dependency Python marker, generated manifest, and lockfile     |
 | Optional profile emits a third-party runtime warning             | Run smoke tests with warnings-as-errors and narrowly allowlist only classified warnings   |
 | Hosted portability matrix fails across all Python lanes          | Treat it as shared bootstrap/planning drift before patching per-version symptoms          |
-| py36 startup reports `dataclass_transform` keyword errors        | Keep typing-extension keyword fallback inside `di_effect_compat.runtime.attrs`            |
-| py37/py38 startup reports `ABCMeta` not subscriptable            | Avoid runtime `collections.abc` generic bases in py36+ compatibility surfaces             |
-| py39 cannot resolve a modern dev tool such as `pre-commit`       | Align requirement markers and dev-toolchain checks with the active interpreter            |
+| Retired interpreter startup reports typing-extension errors      | Confirm the lane was intentionally retired before patching active runtime code            |
+| Retired interpreter startup reports generic-runtime errors       | Confirm the lane was intentionally retired before adding compatibility constraints        |
+| A dev tool such as `pre-commit` cannot resolve                   | Align requirement markers and dev-toolchain checks with the active interpreter            |
 | Python planning tests require missing Node or `npx`              | Keep command construction pure and defer executable absence to execution lanes            |
 | xdist source scans race under `var/reports/tests/pytest-temp`    | Exclude runtime residue such as `var/` from source-boundary scans                         |
 | GitHub act emits `actions/setup-python` `punycode` deprecation   | Classify as external action/runtime noise after repo-owned bootstrap warnings clear       |

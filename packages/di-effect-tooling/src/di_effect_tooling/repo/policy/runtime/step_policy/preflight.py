@@ -9,19 +9,16 @@ Boundary: preflight contract only; registry declarations live in registry.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_PreflightCacheChecker = Callable[[Path, dict, Dict[str, str]], bool]
+_PreflightCacheChecker = Callable[[Path, dict, dict[str, str]], bool]
 
 # ============================================================================
 # Public API
@@ -32,6 +29,6 @@ _PreflightCacheChecker = Callable[[Path, dict, Dict[str, str]], bool]
 class PolicyRuntimePreflightPolicy:
     """Declared preflight cache semantics for one policy step identity."""
 
-    checker: Optional[_PreflightCacheChecker] = None
-    messages: Tuple[str, ...] = ()
+    checker: _PreflightCacheChecker | None = None
+    messages: tuple[str, ...] = ()
     success_outcome: str = 'preflight_cache_hit'

@@ -9,20 +9,18 @@ Boundary: contract projection only; no provider execution, persistence, mutation
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Types and Constants
@@ -61,11 +59,11 @@ class TransitionProviderMembrane:
     evidence_write_supported: bool = False
     chronicle_write_supported: bool = False
     projection_publish_supported: bool = False
-    unsupported_actions: Tuple[str, ...] = field(
+    unsupported_actions: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    boundary_refs: Tuple[str, ...] = field(
+    boundary_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -122,7 +120,7 @@ def build_transition_provider_membrane(
     runtime_closure: str = '',
     unsupported_actions: object = None,
     boundary_refs: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionProviderMembrane:
     """Build one provider membrane for a transition pack/runtime closure."""
     unsupported = _merge_tokens(_PROVIDER_UNSUPPORTED_ACTIONS, unsupported_actions)
@@ -181,7 +179,7 @@ def provider_membrane_status(membrane: TransitionProviderMembrane) -> str:
 # ============================================================================
 
 
-def _merge_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_tokens(*rows: object) -> tuple[str, ...]:
     values = []
     seen = set()
     for row in rows:

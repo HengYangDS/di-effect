@@ -55,10 +55,10 @@ Positioning, first principles, roadmap, and capability coverage extracted from t
 - **Last Updated**: 2026-03-27
 - **Reference map**: [Data Platform Overview](#data-platform---overview)
 
-| Type      | Items                                                                                                                                                                                                                                     |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.6-3.13 and reuse mature packages |
-| Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines  |
+| Type      | Items                                                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Goals     | Deliver an enterprise data platform DSL with minimal app code; preserve core semantics and stability; integrate broadly via adapters; enforce governance, observability, and auditability; keep Python 3.12-3.13 and reuse mature packages |
+| Non-goals | No semantic changes to core Effect/Result/Computation/Injector; no vendor runtime in core; no custom config language in core; no implicit async or parallelism in sync path; no replacement of external orchestrators or storage engines   |
 
 ---
 
@@ -227,7 +227,7 @@ Foundations:
 
 Constraints:
 
-- Python 3.6-3.13 with TypeVar registry (ADR-009).
+- Python 3.12-3.13 with TypeVar registry (ADR-009).
 - Optional adapters keep core dependency-robust (ADR-020).
 - Config is external and typed (ADR-021).
 - Observability returns data; no printing (ADR-011).

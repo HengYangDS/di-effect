@@ -9,20 +9,18 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.runtime.boundaries.sdk import construct_or_return
-from di_effect_compat.runtime.boundaries.sdk import import_sdk
-from di_effect_compat.runtime.boundaries.sdk import optional_sdk_attr
-from di_effect_compat.runtime.boundaries.sdk import signature_parameters
-from di_effect_compat.runtime.boundaries.sdk import supported_kwargs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.runtime.boundaries.sdk import construct_or_return
+from di_effect_foundation.runtime.boundaries.sdk import import_sdk
+from di_effect_foundation.runtime.boundaries.sdk import optional_sdk_attr
+from di_effect_foundation.runtime.boundaries.sdk import signature_parameters
+from di_effect_foundation.runtime.boundaries.sdk import supported_kwargs
 from di_effect_orchestration.contracts.adapters import AdapterManifest
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationTask
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
@@ -58,7 +56,7 @@ class DagsterAdapter:
         self,
         source: CompiledOrchestrationSource,
         *,
-        export_format: Optional[str] = None,
+        export_format: str | None = None,
     ) -> object:
         """Project one compiled orchestration source into Dagster artifacts."""
         if not isinstance(source, CompiledOrchestrationSource):
@@ -93,7 +91,7 @@ def build_dagster_projection_bundle(
     return build_projection_bundle(source, adapters=adapters)
 
 
-def merge_dagster_definitions(definitions_exports: Tuple[object, ...]) -> object:
+def merge_dagster_definitions(definitions_exports: tuple[object, ...]) -> object:
     """Return one Dagster Definitions surface merged from many compiled projections."""
     normalized = tuple(item for item in definitions_exports if item is not None)
     if not normalized:
@@ -220,7 +218,7 @@ def _build_dagster_definitions(
     )
 
 
-def _merge_definition_sequences(definitions_exports: Tuple[object, ...], attr_name: str) -> list:
+def _merge_definition_sequences(definitions_exports: tuple[object, ...], attr_name: str) -> list:
     """Return concatenated list-like definition attributes."""
     merged = []
     for item in definitions_exports:
@@ -231,7 +229,7 @@ def _merge_definition_sequences(definitions_exports: Tuple[object, ...], attr_na
     return merged
 
 
-def _merge_definition_mappings(definitions_exports: Tuple[object, ...], attr_name: str) -> dict:
+def _merge_definition_mappings(definitions_exports: tuple[object, ...], attr_name: str) -> dict:
     """Return merged mapping-shaped definition attributes."""
     merged = {}
     for item in definitions_exports:
@@ -243,8 +241,8 @@ def _merge_definition_mappings(definitions_exports: Tuple[object, ...], attr_nam
 
 
 def _build_schedule_definition(
-    schedule_cls: object, job: object, cron_schedule: Optional[str]
-) -> Optional[object]:
+    schedule_cls: object, job: object, cron_schedule: str | None
+) -> object | None:
     """Build a Dagster schedule definition when the SDK supports it."""
     if schedule_cls is None or not cron_schedule:
         return None
@@ -265,7 +263,7 @@ def _build_event_sensor_definition(
     run_request_cls: object,
     job: object,
     source: CompiledOrchestrationSource,
-) -> Optional[object]:
+) -> object | None:
     """Build a Dagster event sensor definition for event-triggered compiled plans."""
     trigger = source.plan.trigger
     if sensor_cls is None or run_request_cls is None or trigger.kind != 'event':
@@ -303,7 +301,7 @@ def _build_step_op(
     *,
     task: CompiledOrchestrationTask,
     step_fn: Callable[..., object],
-    upstreams: Tuple[str, ...],
+    upstreams: tuple[str, ...],
     dataset_producers: Mapping[str, str],
     op_decorator: object,
     in_cls: object,
@@ -342,7 +340,7 @@ def _build_step_op(
     return call_sdk(decorator, _run_op)
 
 
-def _dataset_producers(tasks: Tuple[CompiledOrchestrationTask, ...]) -> Mapping[str, str]:
+def _dataset_producers(tasks: tuple[CompiledOrchestrationTask, ...]) -> Mapping[str, str]:
     """Return the step that produces each logical dataset output."""
     producers = {}
     for task in tasks:
@@ -351,7 +349,7 @@ def _dataset_producers(tasks: Tuple[CompiledOrchestrationTask, ...]) -> Mapping[
     return producers
 
 
-def _context_value(context: object, key: str) -> Optional[str]:
+def _context_value(context: object, key: str) -> str | None:
     """Return a string value from a Dagster sensor context-like object."""
     if context is None:
         return None
@@ -366,7 +364,7 @@ def _context_value(context: object, key: str) -> Optional[str]:
     return text or None
 
 
-def _dagster_event_run_key(event_id: Optional[str], partition_key: Optional[str]) -> Optional[str]:
+def _dagster_event_run_key(event_id: str | None, partition_key: str | None) -> str | None:
     """Return the deterministic event run key used by Dagster sensors."""
     if not event_id:
         return None

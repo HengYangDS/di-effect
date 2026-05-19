@@ -10,9 +10,8 @@ Boundary: Data contract only; no resolution behavior.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -26,9 +25,9 @@ class ResolvedResource:
     value: str
     path: Path
     source: str
-    uri: Optional[str] = None
-    cid: Optional[str] = None
-    pack: Optional[str] = None
-    type: Optional[str] = None
-    version: Optional[str] = None
-    dialect: Optional[str] = None
+    uri: str | None = None
+    cid: str | None = None
+    pack: str | None = None
+    type: str | None = None
+    version: str | None = None
+    dialect: str | None = None

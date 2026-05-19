@@ -9,17 +9,15 @@ Boundary: parse policy file with strict validation only.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
@@ -65,16 +63,16 @@ class PathResolutionWrapperException:
 
 
 if TYPE_CHECKING:
-    PATH_RESOLUTION_WRAPPER_SCAN_ROOTS: Tuple[str, ...]
-    PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES: Tuple[str, ...]
-    PATH_RESOLUTION_WRAPPER_EXCLUDE_PATHS: Tuple[str, ...]
-    PATH_RESOLUTION_WRAPPER_RESOLVER_NAMES: Tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_SCAN_ROOTS: tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_SCAN_SUFFIXES: tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_EXCLUDE_PATHS: tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_RESOLVER_NAMES: tuple[str, ...]
     PATH_RESOLUTION_WRAPPER_EXCEPTION_REVIEW_WINDOW_DAYS: int
-    PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPER_EXCEPTIONS: Tuple[
+    PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPER_EXCEPTIONS: tuple[
         PathResolutionWrapperException,
         ...,
     ]
-    PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPERS: Tuple[str, ...]
+    PATH_RESOLUTION_WRAPPER_ALLOWED_WRAPPERS: tuple[str, ...]
     PATH_RESOLUTION_WRAPPER_FAIL_ON_STALE_ALLOWLIST: bool
 
 # ============================================================================
@@ -127,7 +125,7 @@ def _parse_allowed_wrappers(
     raw: object,
     *,
     review_window_days: int,
-) -> Tuple[PathResolutionWrapperException, ...]:
+) -> tuple[PathResolutionWrapperException, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected allowed_wrappers list, got {type(raw).__name__}')
     wrappers = []
@@ -167,12 +165,12 @@ def _parse_allowed_wrappers(
 
 
 def _flatten_wrappers(
-    entries: Tuple[PathResolutionWrapperException, ...],
-) -> Tuple[str, ...]:
+    entries: tuple[PathResolutionWrapperException, ...],
+) -> tuple[str, ...]:
     return tuple(entry.wrapper for entry in entries)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     scan = payload['scan']
     bind_path_tuple_fields(
         namespace,

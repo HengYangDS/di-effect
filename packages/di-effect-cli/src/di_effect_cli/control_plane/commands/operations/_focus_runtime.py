@@ -9,16 +9,13 @@ Boundary: focus-only orchestration; diagnostics report assembly stays on the pub
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from inspect import Parameter
 from inspect import signature
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -114,7 +111,7 @@ def _prepare_focus_candidate(
     state: RuntimeNamespace,
     *,
     deps: RuntimeNamespace,
-) -> Optional[str]:
+) -> str | None:
     """Populate focus candidate state or return one empty-result message."""
     if not state.tasks:
         return 'No tasks available.'
@@ -148,19 +145,19 @@ def _prepare_focus_candidate(
 
 
 def _select_candidate(
-    select_candidate_fn: Callable[..., Optional[Dict[str, object]]],
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
+    select_candidate_fn: Callable[..., dict[str, object] | None],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
     *,
     include_stale: bool,
     avoid_overlap: bool,
-    score_config: Dict[str, object],
-    task_executions: Optional[Dict[str, Dict[str, object]]],
-    root: Optional[Path],
-    handoffs_dir: Optional[Path],
-) -> Optional[Dict[str, object]]:
+    score_config: dict[str, object],
+    task_executions: dict[str, dict[str, object]] | None,
+    root: Path | None,
+    handoffs_dir: Path | None,
+) -> dict[str, object] | None:
     """Call the injected select-candidate function with snapshot execution facts when supported."""
-    kwargs: Dict[str, object] = {
+    kwargs: dict[str, object] = {
         'include_stale': include_stale,
         'avoid_overlap': avoid_overlap,
         'score_config': score_config,
@@ -197,7 +194,7 @@ def _apply_focus_observation_gate(
     state: RuntimeNamespace,
     *,
     deps: RuntimeNamespace,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Refresh awareness through the observation gate and return the gate payload."""
     if not state.agent_id or not state.candidate_task_id:
         return {
@@ -227,7 +224,7 @@ def _apply_focus_observation_gate(
 def _emit_blocked_focus_result(
     state: RuntimeNamespace,
     *,
-    observation_gate: Dict[str, object],
+    observation_gate: dict[str, object],
     deps: RuntimeNamespace,
 ) -> int:
     """Emit one structured or human blocked-focus result."""
@@ -278,7 +275,7 @@ def _emit_blocked_focus_result(
 
 def _build_focus_json_payload(
     state: RuntimeNamespace, *, deps: RuntimeNamespace
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Return the JSON payload for one resolved focus candidate."""
     projection = deps.build_state_projection(state.tasks, state.leases, state.events)
     task_projection = projection.get(state.candidate['task_id']) or {}
@@ -329,8 +326,8 @@ def _emit_focus_human_report(
 
 
 def _focus_candidate_summary(
-    candidate: Dict[str, object],
-    coordination_actions: List[Dict[str, object]],
+    candidate: dict[str, object],
+    coordination_actions: list[dict[str, object]],
     *,
     deps: RuntimeNamespace,
 ) -> str:
@@ -349,7 +346,7 @@ def _focus_candidate_summary(
     return summary
 
 
-def _focus_overlap_summary(candidate: Dict[str, object], *, deps: RuntimeNamespace) -> str:
+def _focus_overlap_summary(candidate: dict[str, object], *, deps: RuntimeNamespace) -> str:
     """Return one overlap summary fragment for the focus recommendation."""
     overlap_kinds = (
         ('overlap', candidate.get('blocked_overlap') or []),
@@ -374,7 +371,7 @@ def _focus_overlap_preview(items: object, *, deps: RuntimeNamespace) -> str:
     return preview
 
 
-def _focus_priority_kinds(candidate: Dict[str, object]) -> List[str]:
+def _focus_priority_kinds(candidate: dict[str, object]) -> list[str]:
     """Return normalized coordination priority kinds for one candidate."""
     return [
         str(item).strip()
@@ -485,9 +482,9 @@ def _emit_empty_focus_result(
     return 1
 
 
-def _merge_remediation(*groups: object) -> List[Dict[str, object]]:
+def _merge_remediation(*groups: object) -> list[dict[str, object]]:
     """Return one de-duplicated remediation list preserving source order."""
-    merged: List[Dict[str, object]] = []
+    merged: list[dict[str, object]] = []
     seen = set()
     for group in groups:
         if not isinstance(group, list):

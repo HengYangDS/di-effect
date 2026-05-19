@@ -9,9 +9,7 @@ Boundary: Pure metadata derivation; no filesystem or process access.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 from .catalog import TOOL_STACK_POLICY_ALLOWED_LAUNCHERS
 from .catalog import ToolStackLauncherProfile
@@ -33,13 +31,13 @@ class ToolStackRuntimeSurface:
     """Resolved runtime surface for one tracked stack."""
 
     launcher: str
-    launcher_targets: Tuple[str, ...]
-    launcher_profiles: Tuple[ToolStackLauncherProfile, ...]
+    launcher_targets: tuple[str, ...]
+    launcher_profiles: tuple[ToolStackLauncherProfile, ...]
     unified_launcher: bool
     delegated_launcher: bool
     compose_backed: bool
     multi_variant: bool
-    variant_names: Tuple[str, ...]
+    variant_names: tuple[str, ...]
 
 
 def tool_stack_compose_variant_name(compose_rel: str, stack_name: str) -> str:

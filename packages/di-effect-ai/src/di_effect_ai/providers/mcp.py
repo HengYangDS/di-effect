@@ -10,16 +10,15 @@ Boundary: Provider invocation only; no prompt modeling, registry management, or 
 # ============================================================================
 
 import importlib
-from typing import Optional
 
 from di_effect_ai.providers.dependencies import ai_provider_optional_dependency
 from di_effect_ai.providers.registry import PROVIDER_MCP
 from di_effect_ai.tooling.registry import ToolRegistry
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Types and Constants
@@ -36,7 +35,7 @@ def mcp_register_tools(
     server: object,
     registry: ToolRegistry,
     *,
-    mcp_module: Optional[object] = None,
+    mcp_module: object | None = None,
 ) -> object:
     """Register ToolRegistry entries onto an MCP FastMCP server."""
     _ = mcp_module or _ensure_mcp()
@@ -67,7 +66,7 @@ def mcp_server_from_registry(
     registry: ToolRegistry,
     *,
     name: str = 'di-effect',
-    mcp_module: Optional[object] = None,
+    mcp_module: object | None = None,
     **kwargs: object,
 ) -> object:
     """Create an MCP FastMCP server and register tools from a registry."""

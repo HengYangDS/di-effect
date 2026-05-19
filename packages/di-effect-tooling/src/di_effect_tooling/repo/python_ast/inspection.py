@@ -10,13 +10,9 @@ Boundary: Pure AST analysis only; no filesystem or policy loading.
 # ============================================================================
 
 import ast
-from typing import Dict
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterator
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.python_ast.taint.targets import iter_target_names
 
 # ============================================================================
@@ -162,8 +158,8 @@ def iter_inline_python_commands(tree: ast.AST) -> Iterator['_InlinePythonCommand
 
 
 def map_inline_script_lineno(
-    inner_lineno: Optional[int],
-    line_map: Tuple[int, ...],
+    inner_lineno: int | None,
+    line_map: tuple[int, ...],
     fallback: int,
 ) -> int:
     """Return the outer-source line for an inline-script line number."""
@@ -201,7 +197,7 @@ class _TypeVarDefinition:
 @frozen
 class _InlinePythonCommand:
     script_text: str
-    line_map: Tuple[int, ...]
+    line_map: tuple[int, ...]
     call_lineno: int
 
 
@@ -209,17 +205,17 @@ def _node_lineno(node: ast.AST) -> int:
     return int(getattr(node, 'lineno', 1))
 
 
-def _line_map_for_text(text: str, lineno: int) -> Tuple[int, ...]:
+def _line_map_for_text(text: str, lineno: int) -> tuple[int, ...]:
     count = max(1, str(text).count('\n') + 1)
     return tuple(lineno for _ in range(count))
 
 
 def _resolve_static_string_binding(
     name: str,
-    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
+    bindings: dict[str, list[tuple[int, tuple[str, tuple[int, ...]]]]],
     *,
     before_line: int,
-) -> Optional[Tuple[str, Tuple[int, ...]]]:
+) -> tuple[str, tuple[int, ...]] | None:
     candidates = bindings.get(name)
     if not candidates:
         return None
@@ -231,8 +227,8 @@ def _resolve_static_string_binding(
 
 def _resolve_static_join_call(
     node: ast.Call,
-    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
-) -> Optional[Tuple[str, Tuple[int, ...]]]:
+    bindings: dict[str, list[tuple[int, tuple[str, tuple[int, ...]]]]],
+) -> tuple[str, tuple[int, ...]] | None:
     if node.keywords or len(node.args) != 1:
         return None
     func = node.func
@@ -262,8 +258,8 @@ def _resolve_static_join_call(
 
 def _resolve_static_string(
     node: ast.AST,
-    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
-) -> Optional[Tuple[str, Tuple[int, ...]]]:
+    bindings: dict[str, list[tuple[int, tuple[str, tuple[int, ...]]]]],
+) -> tuple[str, tuple[int, ...]] | None:
     if isinstance(_CONSTANT_NODE, type) and isinstance(node, _CONSTANT_NODE):
         constant_value = getattr(node, 'value', None)
         if isinstance(constant_value, str):
@@ -280,8 +276,8 @@ def _resolve_static_string(
 
 def _collect_static_string_bindings(
     tree: ast.AST,
-) -> Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]]:
-    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]] = {}
+) -> dict[str, list[tuple[int, tuple[str, tuple[int, ...]]]]]:
+    bindings: dict[str, list[tuple[int, tuple[str, tuple[int, ...]]]]] = {}
     for node in sorted(ast.walk(tree), key=_node_lineno):
         target_name = None
         value_node = None
@@ -304,8 +300,8 @@ def _collect_static_string_bindings(
 
 def _inline_script_payload(
     node: ast.AST,
-    bindings: Dict[str, List[Tuple[int, Tuple[str, Tuple[int, ...]]]]],
-) -> Optional[Tuple[str, Tuple[int, ...]]]:
+    bindings: dict[str, list[tuple[int, tuple[str, tuple[int, ...]]]]],
+) -> tuple[str, tuple[int, ...]] | None:
     if not isinstance(node, (ast.List, ast.Tuple)):
         return None
     for index, item in enumerate(node.elts):
@@ -331,7 +327,7 @@ def _is_typevar_call(node: ast.AST) -> bool:
     return False
 
 
-def _type_alias_name(node: ast.AST) -> Optional[str]:
+def _type_alias_name(node: ast.AST) -> str | None:
     if _TYPE_ALIAS_NODE is None or not isinstance(node, _TYPE_ALIAS_NODE):
         return None
     name = getattr(node, 'name', None)

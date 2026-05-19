@@ -8,10 +8,7 @@
 
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -60,10 +57,10 @@ def run(
         '--max-segment-len',
         help='Maximum visible characters per Mermaid label segment.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize Mermaid long labels in markdown files."""
     return run_local_prepared_command(
@@ -121,8 +118,8 @@ def _run(args: DynamicValue) -> int:
     return 0
 
 
-def _normalize_lines(lines: List[str], *, max_segment_len: int) -> Tuple[List[str], bool, int]:
-    normalized: List[str] = []
+def _normalize_lines(lines: list[str], *, max_segment_len: int) -> tuple[list[str], bool, int]:
+    normalized: list[str] = []
     changed = False
     rewrites = 0
     in_mermaid = False
@@ -169,7 +166,7 @@ def _normalize_lines(lines: List[str], *, max_segment_len: int) -> Tuple[List[st
     return normalized, changed, rewrites
 
 
-def _rewrite_long_labels_in_line(line: str, *, max_segment_len: int) -> Tuple[str, int]:
+def _rewrite_long_labels_in_line(line: str, *, max_segment_len: int) -> tuple[str, int]:
     matches = list(QUOTED_TEXT_RE.finditer(line))
     if not matches:
         return line, 0
@@ -201,12 +198,12 @@ def _normalize_label_text(label: str, *, max_segment_len: int) -> str:
     return '<br/>'.join(wrapped)
 
 
-def _wrap_text(text: str, *, max_segment_len: int) -> List[str]:
+def _wrap_text(text: str, *, max_segment_len: int) -> list[str]:
     words = [word for word in text.split() if word]
     if not words:
         return []
 
-    segments: List[str] = []
+    segments: list[str] = []
     current = ''
     for word in words:
         if len(word) > max_segment_len:
@@ -228,7 +225,7 @@ def _wrap_text(text: str, *, max_segment_len: int) -> List[str]:
     return segments
 
 
-def _chunk_word(word: str, max_segment_len: int) -> List[str]:
+def _chunk_word(word: str, max_segment_len: int) -> list[str]:
     return [word[idx : idx + max_segment_len] for idx in range(0, len(word), max_segment_len)]
 
 

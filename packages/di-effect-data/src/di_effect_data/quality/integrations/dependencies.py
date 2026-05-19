@@ -9,9 +9,6 @@ Boundary: lazy dependency probing only; no dbt, Great Expectations, or Soda impo
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
@@ -21,6 +18,7 @@ from di_effect_core.optional.dependencies import (
 )
 from di_effect_data.quality.integrations.registry import integration_descriptor
 from di_effect_data.quality.integrations.registry import integration_ids
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -38,7 +36,7 @@ def quality_optional_dependency(integration: str) -> OptionalDependency:
     return quality_dependency_probe(integration).optional_dependency
 
 
-def quality_integration_available(integration: str, override: Optional[bool] = None) -> bool:
+def quality_integration_available(integration: str, override: bool | None = None) -> bool:
     """Return whether one data-quality optional dependency is available."""
     return optional_available(quality_optional_dependency(integration), override)
 
@@ -46,9 +44,9 @@ def quality_integration_available(integration: str, override: Optional[bool] = N
 def require_quality_dependency(
     integration: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
-    module: Optional[object] = None,
+    feature: str | None = None,
+    label: str | None = None,
+    module: object | None = None,
 ) -> DynamicValue:
     """Resolve one data-quality optional dependency with normalized errors."""
     descriptor = integration_descriptor(integration)

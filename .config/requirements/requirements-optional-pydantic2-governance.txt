@@ -11,6 +11,6 @@ markdown-it-py<4
 packaging>=25,<26
 platformdirs>=4.9.1
 
-acryl-datahub>=1.5.0.18; python_version >= '3.10'
-openlineage-python>=1.46.0; python_version >= '3.10'
-openmetadata-ingestion>=1.12.6.4; python_version >= '3.9'
+acryl-datahub>=1.5.0.18
+openlineage-python>=1.46.0
+openmetadata-ingestion>=1.12.6.4

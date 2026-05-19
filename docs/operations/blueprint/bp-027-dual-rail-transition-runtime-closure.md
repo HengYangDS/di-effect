@@ -8,7 +8,7 @@ Date: 2026-05-15
 ## Fact Boundary
 
 This blueprint is current-LTS truth for the `dev` line after kernel-convergence was merged. It
-absorbs the useful design-prep direction as target discipline, but keeps Python 3.6+ compatibility
+absorbs the useful design-prep direction as target discipline, but keeps Python 3.12+ compatibility
 and does not claim Python 3.12-only package topology or downstream data-engine support.
 
 The current supported product shape is:

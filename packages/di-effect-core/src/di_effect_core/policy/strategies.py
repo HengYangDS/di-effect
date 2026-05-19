@@ -9,14 +9,11 @@ Boundary: No concrete policy implementations.
 # Imports
 # ============================================================================
 
-from typing import Generic
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Optional
+from collections.abc import Iterable
+from collections.abc import Iterator
 from typing import TypeVar
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -30,30 +27,30 @@ _S = TypeVar('_S')
 
 
 @frozen
-class StrategyEntry(Generic[_S]):
+class StrategyEntry[S]:
     """Immutable registry entry with priority and insertion order."""
 
-    strategy: _S
+    strategy: S
     priority: int
     order: int
 
 
-class StrategyRegistry(Generic[_S]):
+class StrategyRegistry[S]:
     """Priority-ordered strategy registry with stable iteration order."""
 
     __slots__ = ('_counter', '_dirty', '_entries', '_ordered')
 
-    def __init__(self, strategies: Optional[Iterable[_S]] = None) -> None:
+    def __init__(self, strategies: Iterable[S] | None = None) -> None:
         """Initialize the registry."""
-        self._entries: List[StrategyEntry[_S]] = []
-        self._ordered: List[_S] = []
+        self._entries: list[StrategyEntry[S]] = []
+        self._ordered: list[S] = []
         self._dirty = False
         self._counter = 0
         if strategies:
             for strategy in strategies:
                 self.register(strategy)
 
-    def register(self, strategy: _S, *, priority: int = 0) -> None:
+    def register(self, strategy: S, *, priority: int = 0) -> None:
         """Register a strategy with optional priority."""
         self._entries.append(
             StrategyEntry(strategy=strategy, priority=priority, order=self._counter)
@@ -61,7 +58,7 @@ class StrategyRegistry(Generic[_S]):
         self._counter += 1
         self._dirty = True
 
-    def unregister(self, strategy: _S) -> None:
+    def unregister(self, strategy: S) -> None:
         """Remove a strategy by identity."""
         self._entries = [entry for entry in self._entries if entry.strategy is not strategy]
         self._dirty = True
@@ -73,17 +70,17 @@ class StrategyRegistry(Generic[_S]):
         self._dirty = False
         self._counter = 0
 
-    def reset(self, strategies: Iterable[_S] = ()) -> None:
+    def reset(self, strategies: Iterable[S] = ()) -> None:
         """Reset registry to the provided strategies."""
         self.clear()
         for strategy in reversed(list(strategies)):
             self.register(strategy)
 
-    def snapshot(self) -> List[_S]:
+    def snapshot(self) -> list[S]:
         """Return a stable snapshot of strategies in execution order."""
         return list(self._get_ordered())
 
-    def __iter__(self) -> Iterator[_S]:
+    def __iter__(self) -> Iterator[S]:
         """Iterate over strategies in execution order."""
         return iter(self._get_ordered())
 
@@ -91,7 +88,7 @@ class StrategyRegistry(Generic[_S]):
         """Return the number of registered strategies."""
         return len(self._entries)
 
-    def _get_ordered(self) -> List[_S]:
+    def _get_ordered(self) -> list[S]:
         """Return ordered."""
         if self._dirty:
             self._ordered = [

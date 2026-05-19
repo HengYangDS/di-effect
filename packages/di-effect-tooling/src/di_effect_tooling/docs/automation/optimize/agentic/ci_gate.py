@@ -5,14 +5,10 @@
 # ============================================================================
 
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
@@ -62,17 +58,17 @@ def command(  # noqa: PLR0913
     compare_root: str = typer.Option('.', '--compare-root'),
     compare_cache: bool = typer.Option(True, '--compare-cache/--no-compare-cache'),
     max_warnings: int = typer.Option(0, '--max-warnings', min=0),
-    max_workflow_seconds: Optional[float] = typer.Option(None, '--max-workflow-seconds', min=0.0),
+    max_workflow_seconds: float | None = typer.Option(None, '--max-workflow-seconds', min=0.0),
     run_workflow: bool = typer.Option(True, '--run-workflow/--skip-workflow'),
     workflow_skip_likec4: bool = typer.Option(
         True, '--workflow-skip-likec4/--workflow-with-likec4'
     ),
-    base: Optional[str] = typer.Option(None, '--base'),
-    head: Optional[str] = typer.Option(None, '--head'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    base: str | None = typer.Option(None, '--base'),
+    head: str | None = typer.Option(None, '--head'),
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run fast Mermaid gate for CI workflows."""
     return run_local_prepared_command(locals(), runner=run)
@@ -122,9 +118,7 @@ def run(args: DynamicValue) -> int:
 # ============================================================================
 
 
-def _resolve_diff_refs(
-    *, base: Optional[str], head: Optional[str]
-) -> Tuple[Optional[str], Optional[str]]:
+def _resolve_diff_refs(*, base: str | None, head: str | None) -> tuple[str | None, str | None]:
     if base is None:
         base = (
             os.environ.get('CI_MERGE_REQUEST_DIFF_BASE_SHA')
@@ -136,8 +130,8 @@ def _resolve_diff_refs(
     return base, head
 
 
-def _select_scope_paths(*, root: Path, candidates: Sequence[Path]) -> List[str]:
-    selected: Set[str] = set()
+def _select_scope_paths(*, root: Path, candidates: Sequence[Path]) -> list[str]:
+    selected: set[str] = set()
     for candidate in candidates:
         path = candidate if candidate.is_absolute() else root / candidate
         if path.suffix.lower() != '.md' or not path.is_file():
@@ -153,11 +147,11 @@ def _build_pipeline_command(
     compare_root: Path,
     compare_cache: bool,
     max_warnings: int,
-    max_workflow_seconds: Optional[float],
+    max_workflow_seconds: float | None,
     run_workflow: bool,
     workflow_skip_likec4: bool,
-    scope: List[str],
-) -> List[str]:
+    scope: list[str],
+) -> list[str]:
     command = [
         'di-effect',
         'docs',
@@ -180,8 +174,8 @@ def _build_pipeline_command(
 
 
 def _resolve_workflow_threshold(
-    *, max_workflow_seconds: Optional[float], compare_cache: bool, history_samples: Sequence[float]
-) -> Tuple[Optional[float], str]:
+    *, max_workflow_seconds: float | None, compare_cache: bool, history_samples: Sequence[float]
+) -> tuple[float | None, str]:
     if max_workflow_seconds is not None:
         return float(max_workflow_seconds), 'cli'
     if not compare_cache:
@@ -200,7 +194,7 @@ def _resolve_workflow_threshold(
     return _DEFAULT_CI_WORKFLOW_SECONDS, 'default'
 
 
-def _adaptive_threshold(samples: Sequence[float]) -> Optional[float]:
+def _adaptive_threshold(samples: Sequence[float]) -> float | None:
     min_samples = _env_int('DI_EFFECT_MERMAID_ADAPTIVE_MIN_SAMPLES', _MIN_ADAPTIVE_SAMPLES)
     if len(samples) < min_samples:
         return None
@@ -231,7 +225,7 @@ def _write_workflow_history(path: Path, samples: Sequence[float]) -> None:
     )
 
 
-def _read_workflow_history(path: Path) -> List[float]:
+def _read_workflow_history(path: Path) -> list[float]:
     if not path.is_file():
         return []
     try:
@@ -240,7 +234,7 @@ def _read_workflow_history(path: Path) -> List[float]:
         return []
     if not isinstance(payload, list):
         return []
-    values: List[float] = []
+    values: list[float] = []
     for item in payload:
         try:
             values.append(float_value(item))
@@ -265,8 +259,8 @@ def _record_workflow_history(*, history_path: Path, pipeline_report_path: Path) 
 
 
 def _resolve_scope_paths(
-    *, root: Path, explicit_paths: List[Path], base: Optional[str], head: Optional[str]
-) -> Optional[List[str]]:
+    *, root: Path, explicit_paths: list[Path], base: str | None, head: str | None
+) -> list[str] | None:
     if explicit_paths:
         docs = resolve_doc_paths(
             root,

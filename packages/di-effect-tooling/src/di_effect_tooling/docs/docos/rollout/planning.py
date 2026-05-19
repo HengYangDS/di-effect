@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
@@ -61,7 +60,7 @@ def merge_rollout_defaults(
     return args
 
 
-def coerce_string_list(value: object) -> List[str]:
+def coerce_string_list(value: object) -> list[str]:
     """Normalize a scalar or iterable config value into strings."""
     if value in (None, ''):
         return []
@@ -77,7 +76,7 @@ def select_rollout_batches(
     end: str,
     *,
     batches: Iterable[str] = DOCOS_DEFAULT_BATCHES,
-) -> List[str]:
+) -> list[str]:
     """Return the inclusive rollout batch range."""
     sequence = list(batches)
     start_index = sequence.index(start)

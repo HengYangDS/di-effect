@@ -9,22 +9,17 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Generic
-from typing import Tuple
+from collections.abc import Callable
 from typing import TypeVar
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.types import E
-from di_effect_core.types import T
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_S = TypeVar('_S')
 _U = TypeVar('_U')
 
 # ============================================================================
@@ -33,37 +28,37 @@ _U = TypeVar('_U')
 
 
 @attrs.frozen
-class State(Generic[_S, E, T]):
+class State[S, E, T]:
     """State wrapper that carries state through computations."""
 
-    _fn: Callable[[_S], Result[E, Tuple[T, _S]]] = attrs.field(repr=False)
+    _fn: Callable[[S], Result[E, tuple[T, S]]] = attrs.field(repr=False)
 
     @staticmethod
-    def from_callable(fn: Callable[[_S], Tuple[T, _S]]) -> 'State[_S, Exception, T]':
+    def from_callable(fn: Callable[[S], tuple[T, S]]) -> 'State[S, Exception, T]':
         """Wrap a stateful callable into a State."""
 
-        def run(state: _S) -> Result[Exception, Tuple[T, _S]]:
+        def run(state: S) -> Result[Exception, tuple[T, S]]:
             return Result.success(fn(state))
 
         return State(run)
 
-    def run(self, state: _S) -> Result[E, Tuple[T, _S]]:
+    def run(self, state: S) -> Result[E, tuple[T, S]]:
         """Run the stateful computation."""
         return self._fn(state)
 
-    def map(self, f: Callable[[T], _U]) -> 'State[_S, E, _U]':
+    def map(self, f: Callable[[T], _U]) -> 'State[S, E, _U]':
         """Map over the success value while preserving state."""
 
-        def _mapped(state: _S) -> Result[E, Tuple[_U, _S]]:
+        def _mapped(state: S) -> Result[E, tuple[_U, S]]:
             return self._fn(state).map(lambda pair: (f(pair[0]), pair[1]))
 
         return State(_mapped)
 
-    def flat_map(self, f: Callable[[T], 'State[_S, E, _U]']) -> 'State[_S, E, _U]':
+    def flat_map(self, f: Callable[[T], 'State[S, E, _U]']) -> 'State[S, E, _U]':
         """Chain another State-producing function."""
 
-        def _chained(state: _S) -> Result[E, Tuple[_U, _S]]:
-            def _next(pair: Tuple[T, _S]) -> Result[E, Tuple[_U, _S]]:
+        def _chained(state: S) -> Result[E, tuple[_U, S]]:
+            def _next(pair: tuple[T, S]) -> Result[E, tuple[_U, S]]:
                 value, new_state = pair
                 return f(value).run(new_state)
 
@@ -71,6 +66,6 @@ class State(Generic[_S, E, T]):
 
         return State(_chained)
 
-    def to_effect(self) -> Effect[_S, E, Tuple[T, _S]]:
+    def to_effect(self) -> Effect[S, E, tuple[T, S]]:
         """Convert to a core Effect."""
         return Effect(self._fn)

@@ -24,7 +24,7 @@ def test_design_prep_slices_group_open_terminal_entries(
         entries=(
             _entry('docs/a.md', 'queued_design_fact', 'docs', True),
             _entry('docs/b.md', 'queued_design_fact', 'docs', True),
-            _entry('packages/a.py', 'queued_py36_candidate', 'packages', True),
+            _entry('packages/a.py', 'queued_epoch_candidate', 'packages', True),
             _entry('docs/p312.md', 'deferred_post_lts', 'docs', True),
             _entry('docs/closed.md', 'closed_absorbed', 'docs', False),
         ),
@@ -56,7 +56,9 @@ def test_design_prep_slices_group_open_terminal_entries(
         == '.config/tooling/repo/design_prep_resolutions.toml'
     )
     assert (
-        slices['design-prep/queued-py36-candidate/packages/openspec']['current_lts_actionable']
+        slices['design-prep/queued-python-epoch-candidate/packages/openspec'][
+            'current_lts_actionable'
+        ]
         is True
     )
     assert slices['design-prep/deferred-post-lts/docs/openspec']['current_lts_actionable'] is False
@@ -72,7 +74,7 @@ def test_design_prep_slices_can_include_closed_and_filter(
         entries=(
             _entry('docs/closed.md', 'closed_absorbed', 'docs', False),
             _entry('rules/fact.md', 'queued_design_fact', 'rules', True),
-            _entry('packages/candidate.py', 'queued_py36_candidate', 'packages', True),
+            _entry('packages/candidate.py', 'queued_epoch_candidate', 'packages', True),
         ),
     )
     monkeypatch.setattr(
@@ -101,7 +103,7 @@ def test_design_prep_slices_limits_visible_slice_rows(
         entries=(
             _entry('docs/a.md', 'queued_design_fact', 'docs', True),
             _entry('rules/a.md', 'queued_design_fact', 'rules', True),
-            _entry('packages/a.py', 'queued_py36_candidate', 'packages', True),
+            _entry('packages/a.py', 'queued_epoch_candidate', 'packages', True),
         ),
     )
     monkeypatch.setattr(

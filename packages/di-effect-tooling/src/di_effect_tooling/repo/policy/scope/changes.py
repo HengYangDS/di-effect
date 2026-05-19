@@ -11,16 +11,12 @@ Boundary: changed-scope resolution and execution invariants only; no step execut
 
 import os
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_env
 import di_effect_tooling.repo.policy.scope.change_flags as policy_change_flags
-from di_effect_compat.stdlib.pathlib import unlink_missing_ok
+from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.process.changed_scope import is_volatile_changed_scope_artifact_path
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -74,14 +70,14 @@ _POLICY_LEGACY_CHANGED_SCOPE_MANIFEST_DIR = Path('var') / 'tmp' / 'changed-scope
 
 
 def _configure_changed_scope_env(
-    env: Dict[str, str],
+    env: dict[str, str],
     *,
     root: Path,
     changed_only: bool,
-    changed_files: Optional[List[str]],
-    evidence_dir: Optional[Path],
-    governance_facts_manifest: Optional[str] = None,
-) -> Optional[Path]:
+    changed_files: list[str] | None,
+    evidence_dir: Path | None,
+    governance_facts_manifest: str | None = None,
+) -> Path | None:
     clear_changed_scope_control_plane_env(env)
     explicit_manifest = _normalize_manifest_token(governance_facts_manifest)
     if explicit_manifest is not None:
@@ -100,7 +96,7 @@ def _configure_changed_scope_env(
 def _resolve_explicit_governance_facts_changed(
     root: Path,
     manifest_path: str,
-) -> List[str]:
+) -> list[str]:
     return list(resolve_explicit_governance_facts_changed_scope_paths(root, manifest_path))
 
 
@@ -121,7 +117,7 @@ def _explicit_diff_scope_requested(args: object) -> bool:
     )
 
 
-def _resolve_bound_governance_facts_changed(root: Path) -> List[str]:
+def _resolve_bound_governance_facts_changed(root: Path) -> list[str]:
     try:
         return list(require_frontloaded_changed_scope_paths(root))
     except RuntimeError as exc:
@@ -164,10 +160,10 @@ def _resolve_requested_scope_source(args: object) -> str:
 
 def _materialize_changed_scope_governance_facts(
     root: Path,
-    changed_files: List[str],
+    changed_files: list[str],
     *,
-    env: Dict[str, str],
-    evidence_dir: Optional[Path],
+    env: dict[str, str],
+    evidence_dir: Path | None,
 ) -> Path:
     base_dir = (
         evidence_dir if evidence_dir is not None else root / _POLICY_GOVERNANCE_FACTS_MANIFEST_DIR
@@ -186,7 +182,7 @@ def _materialize_changed_scope_governance_facts(
 
 def _cleanup_auto_changed_scope_manifest(
     root: Path,
-    manifest_path: Optional[Path],
+    manifest_path: Path | None,
 ) -> None:
     if manifest_path is None:
         return
@@ -224,7 +220,7 @@ def _prune_empty_parents(path: Path, *, stop_at: Path) -> None:
         current = current.parent
 
 
-def _path_is_under_any_root(path: Path, roots: Tuple[Path, ...]) -> bool:
+def _path_is_under_any_root(path: Path, roots: tuple[Path, ...]) -> bool:
     for root in roots:
         try:
             path.relative_to(root)
@@ -234,8 +230,8 @@ def _path_is_under_any_root(path: Path, roots: Tuple[Path, ...]) -> bool:
     return False
 
 
-def _normalize_changed_files(changed_files: List[str]) -> List[str]:
-    items: List[str] = []
+def _normalize_changed_files(changed_files: list[str]) -> list[str]:
+    items: list[str] = []
     seen = set()
     for raw in changed_files:
         normalized = str(raw or '').strip().replace('\\', '/')
@@ -250,14 +246,14 @@ def _normalize_changed_files(changed_files: List[str]) -> List[str]:
     return items
 
 
-def _normalize_manifest_token(value: Optional[str]) -> Optional[Path]:
+def _normalize_manifest_token(value: str | None) -> Path | None:
     token = normalized_changed_scope_text_arg(value)
     if not token:
         return None
     return Path(token)
 
 
-def _resolve_step_diff_window(args: RuntimeNamespace) -> Tuple[Optional[str], Optional[str]]:
+def _resolve_step_diff_window(args: RuntimeNamespace) -> tuple[str | None, str | None]:
     if _resolve_requested_scope_source(args) != 'diff':
         return None, None
     base = normalized_changed_scope_text_arg(getattr(args, 'base', None))
@@ -266,8 +262,8 @@ def _resolve_step_diff_window(args: RuntimeNamespace) -> Tuple[Optional[str], Op
 
 
 def _resolve_changed(root: Path, args: RuntimeNamespace) -> tuple:
-    changed_files: Optional[List[str]] = None
-    change_flags: Dict[str, bool] = {}
+    changed_files: list[str] | None = None
+    change_flags: dict[str, bool] = {}
     governance_manifest_path = normalized_changed_scope_text_arg(
         getattr(args, 'governance_facts_manifest', None)
     )
@@ -304,8 +300,8 @@ def _resolve_changed(root: Path, args: RuntimeNamespace) -> tuple:
 
 
 def _resolve_docs_scoped_files(
-    root: Path, args: RuntimeNamespace, changed_files: Optional[List[str]]
-) -> Optional[List[str]]:
+    root: Path, args: RuntimeNamespace, changed_files: list[str] | None
+) -> list[str] | None:
     _ = root
     if not args.docs_changed_only:
         return None
@@ -314,13 +310,13 @@ def _resolve_docs_scoped_files(
 
 def _handle_changed_only(
     args: RuntimeNamespace,
-    changed_files: Optional[List[str]],
-    change_flags: Dict[str, bool],
-    docs_scoped_files: Optional[List[str]],
+    changed_files: list[str] | None,
+    change_flags: dict[str, bool],
+    docs_scoped_files: list[str] | None,
     root: Path,
-    steps: List[dict],
+    steps: list[dict],
     evidence: EvidenceSession,
-    build_steps: Callable[..., List[dict]],
+    build_steps: Callable[..., list[dict]],
 ) -> tuple:
     _ = (root, steps, build_steps)
     if not args.changed_only:

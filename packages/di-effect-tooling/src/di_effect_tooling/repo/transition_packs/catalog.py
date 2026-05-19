@@ -11,12 +11,9 @@ mutation.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
     build_capability_pack_contract,
 )
@@ -25,6 +22,8 @@ from di_effect_contracts.repo.transitions.runtime.context.providers import (
     build_transition_provider_membrane,
 )
 from di_effect_data.pipeline.plan.runtime_plans import build_pipeline_pack_manifest
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
 from di_effect_orchestration.runtime.compiled.runtime_plans import build_orchestration_pack_manifest
 from di_effect_orchestration.runtime.projections.runtime_plans import (
@@ -51,7 +50,7 @@ class TransitionPackCatalogEntry:
     manifest: TransitionPackManifest
     summary: str
     support_level: str = 'current-lts'
-    limitations: Tuple[str, ...] = field(factory=tuple)
+    limitations: tuple[str, ...] = field(factory=tuple)
 
     def to_dict(self) -> dict:
         """Return a JSON-friendly catalog row."""
@@ -72,7 +71,7 @@ def iter_transition_pack_entries(
     *,
     rail: str = '',
     pack_id: str = '',
-) -> Tuple[TransitionPackCatalogEntry, ...]:
+) -> tuple[TransitionPackCatalogEntry, ...]:
     """Return current LTS transition pack catalog entries."""
     selected_rail = _normalize_filter(rail)
     selected_pack_id = _normalize_filter(pack_id)
@@ -107,7 +106,7 @@ def transition_pack_catalog_payload(
     }
 
 
-def transition_pack_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def transition_pack_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable transition pack catalog lines."""
     packs = _packs_from_payload(payload)
     lines = [
@@ -140,7 +139,7 @@ def transition_pack_summary_lines(payload: Mapping[str, object]) -> Tuple[str, .
 # ============================================================================
 
 
-def _current_pack_entries() -> Tuple[TransitionPackCatalogEntry, ...]:
+def _current_pack_entries() -> tuple[TransitionPackCatalogEntry, ...]:
     return (
         TransitionPackCatalogEntry(
             manifest=build_governance_pack_manifest(),
@@ -206,7 +205,7 @@ def _capability_contract_payload(manifest: TransitionPackManifest) -> Mapping[st
     ).to_dict()
 
 
-def _packs_from_payload(payload: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+def _packs_from_payload(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     packs = payload.get('packs')
     if not isinstance(packs, list):
         return ()

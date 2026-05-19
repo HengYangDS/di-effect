@@ -10,11 +10,7 @@ Boundary: No orchestration or lifecycle management beyond the context surface.
 # ============================================================================
 
 from datetime import datetime
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -22,6 +18,8 @@ from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_core.result.base import Result
 from di_effect_core.types import E
 from di_effect_core.types import T
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -47,8 +45,8 @@ class RunContext:
     universe_id: str
     calendar_id: str
     symbology_id: str
-    dataset_version: Optional[str] = None
-    session_id: Optional[str] = None
+    dataset_version: str | None = None
+    session_id: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Validate and normalize run context fields."""
@@ -114,11 +112,11 @@ class RunContext:
 class AdapterContext:
     """Runtime context passed into orchestration adapters."""
 
-    run_id: Optional[str] = None
-    task_id: Optional[str] = None
-    schedule_time: Optional[str] = None
+    run_id: str | None = None
+    task_id: str | None = None
+    schedule_time: str | None = None
     attempt: int = 1
-    upstream_tasks: Tuple[str, ...] = field(factory=tuple)
+    upstream_tasks: tuple[str, ...] = field(factory=tuple)
 
     def __attrs_post_init__(self) -> None:
         """Validate and normalize adapter context fields."""

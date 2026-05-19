@@ -4,9 +4,9 @@ kind: ADR
 status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_version: 3.11
-decision_changed: 2026-04-01
-record_reviewed: 2026-05-13
+decision_version: 3.12
+decision_changed: 2026-05-20
+record_reviewed: 2026-05-20
 summary: Backports Integration
 supersedes:
 superseded_by:
@@ -19,9 +19,9 @@ links:
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Decision Version**: 3.11
-- **Decision Change Date**: 2026-04-01
-- **Record Review Date**: 2026-05-13
+- **Decision Version**: 3.12
+- **Decision Change Date**: 2026-05-20
+- **Record Review Date**: 2026-05-20
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Module / runtime
   backports
 - **Constraints**: See [Constraints](#constraints)
@@ -70,10 +70,11 @@ Several stdlib features are missing on older versions, and distributing ad-hoc v
 the codebase increases complexity and behavior drift risk.
 
 The framework therefore needs a dedicated compat layer that provides stable import paths under
-[`di_effect_compat`][ref-1] (per-capability modules like [`di_effect_compat.runtime.cache`][ref-2],
-[`di_effect_compat.stdlib.contextlib`][ref-3], [`di_effect_compat.packaging.resources`][ref-4],
-[`di_effect_compat.stdlib.zoneinfo`][ref-5], [`di_effect_compat.packaging.toml`][ref-6],
-[`di_effect_compat.runtime.attrs`][ref-7]), uses stdlib when available, and falls back to proven
+[`di_effect_foundation`][ref-1] (per-capability modules like
+[`di_effect_foundation.runtime.cache`][ref-2], [`di_effect_foundation.stdlib.contextlib`][ref-3],
+[`di_effect_foundation.packaging.resources`][ref-4],
+[`di_effect_foundation.stdlib.zoneinfo`][ref-5], [`di_effect_foundation.packaging.toml`][ref-6],
+[`di_effect_foundation.runtime.attrs`][ref-7]), uses stdlib when available, and falls back to proven
 backport packages only when the relevant scope requires it.
 
 ---
@@ -87,8 +88,8 @@ consistent, and maintainable way across Python 3.6+?
 
 - **Zero overhead**: When stdlib is available, use it directly with no wrapper cost.
 - **Stable import paths**: All versions import runtime backports through
-  `di_effect_compat.<capability>` modules (and [`di_effect_compat.packaging.distribution`][ref-8]
-  for importlib metadata).
+  `di_effect_foundation.<capability>` modules (and
+  [`di_effect_foundation.packaging.distribution`][ref-8] for importlib metadata).
 - **Behavioral parity**: Fallbacks preserve the observable behavior used by the core.
 - **Deterministic selection**: Feature detection is used instead of version checks.
 - **Single authority**: Each governed python portability capability has one canonical authority and
@@ -105,9 +106,9 @@ consistent, and maintainable way across Python 3.6+?
 - Keep `graphlib` on the stdlib import path; `graphlib_backport` provides the module on Python < 3.9
   (no re-export).
 - Expose runtime backports via
-  `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` in the compat
+  `di_effect_foundation.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` in the compat
   boundary ([ADR-032](adr-032-python-portability-boundary.md)) as the public import paths; importlib
-  metadata helpers live in [`di_effect_compat.packaging.distribution`][ref-9].
+  metadata helpers live in [`di_effect_foundation.packaging.distribution`][ref-9].
 - Track the canonical authority kind for each governed python portability capability.
 
 **Continued**:
@@ -146,7 +147,7 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-11] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-11] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-12]).
 - **Dependency Policy**: Prefer stdlib implementations when available; use backports only for
   defined gaps.
@@ -159,8 +160,8 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Python-portability boundary**: Runtime backports live in
-  [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md); importlib
-  metadata helpers live in [`di_effect_compat.packaging.distribution`][ref-13]; core depends on
+  [`di_effect_foundation.<capability>`](../../../packages/di-effect-foundation/README.md); importlib
+  metadata helpers live in [`di_effect_foundation.packaging.distribution`][ref-13]; core depends on
   compat directly ([ADR-032](adr-032-python-portability-boundary.md)).
 
 ---
@@ -168,28 +169,28 @@ This ADR defines which budgets apply.
 ## Decision
 
 **Selected Approach**: Provide per-capability python portability modules under
-[`di_effect_compat`][ref-14] (attrs/cache/contextlib/dispatch/resources/toml/zoneinfo) with
+[`di_effect_foundation`][ref-14] (attrs/cache/contextlib/dispatch/resources/toml/zoneinfo) with
 stdlib-first, backport-fallback imports; keep importlib metadata helpers in
-[`di_effect_compat.packaging.distribution`][ref-15].
+[`di_effect_foundation.packaging.distribution`][ref-15].
 
 ### Key Properties Coverage
 
-| Invariant               | How the design guarantees it                                                                                                                                                                                                                            |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Zero overhead           | Import stdlib directly when available                                                                                                                                                                                                                   |
-| Stable import paths     | Use [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md) modules (and [`di_effect_compat.packaging.distribution`](../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py) for importlib metadata) |
-| Behavioral parity       | Fallback packages chosen for compatible semantics                                                                                                                                                                                                       |
-| Deterministic selection | Try/except feature detection, not version checks                                                                                                                                                                                                        |
+| Invariant               | How the design guarantees it                                                                                                                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zero overhead           | Import stdlib directly when available                                                                                                                                                                                                                                       |
+| Stable import paths     | Use [`di_effect_foundation.<capability>`](../../../packages/di-effect-foundation/README.md) modules (and [`di_effect_foundation.packaging.distribution`](../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py) for importlib metadata) |
+| Behavioral parity       | Fallback packages chosen for compatible semantics                                                                                                                                                                                                                           |
+| Deterministic selection | Try/except feature detection, not version checks                                                                                                                                                                                                                            |
 
 ### Key Object Mapping - SSOT
 
-| Component           | Data Structure                                                                                                                                                                                                   | Rationale                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| Runtime backports   | [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md)                                                                                                                                  | Centralized backports by capability      |
-| Metadata helpers    | [`di_effect_compat.packaging.distribution`](../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py)                                                                                   | importlib.metadata/entry_points boundary |
-| Public import paths | [`di_effect_compat.<capability>`](../../../packages/di-effect-compat/README.md) + [`di_effect_compat.packaging.distribution`](../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py) | Stable import paths for users            |
-| Public API          | `__all__` in each python portability module                                                                                                                                                                      | SSOT for allowed backports               |
-| Entry points shim   | Signature-based fallback                                                                                                                                                                                         | Ensures parameter support consistency    |
+| Component           | Data Structure                                                                                                                                                                                                                       | Rationale                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| Runtime backports   | [`di_effect_foundation.<capability>`](../../../packages/di-effect-foundation/README.md)                                                                                                                                              | Centralized backports by capability      |
+| Metadata helpers    | [`di_effect_foundation.packaging.distribution`](../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py)                                                                                           | importlib.metadata/entry_points boundary |
+| Public import paths | [`di_effect_foundation.<capability>`](../../../packages/di-effect-foundation/README.md) + [`di_effect_foundation.packaging.distribution`](../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py) | Stable import paths for users            |
+| Public API          | `__all__` in each python portability module                                                                                                                                                                                          | SSOT for allowed backports               |
+| Entry points shim   | Signature-based fallback                                                                                                                                                                                                             | Ensures parameter support consistency    |
 
 ### Public API Mapping - SSOT
 
@@ -219,17 +220,17 @@ stdlib-first, backport-fallback imports; keep importlib metadata helpers in
 
 **Canonical module entrypoints**:
 
-- [`di_effect_compat.runtime.attrs`][ref-17]
-- [`di_effect_compat.runtime.cache`][ref-18]
-- [`di_effect_compat.stdlib.contextlib`][ref-19]
-- [`di_effect_compat.stdlib.datetime`][ref-20]
-- [`di_effect_compat.runtime.dispatch`][ref-21]
-- [`di_effect_compat.packaging.distribution`][ref-22]
-- [`di_effect_compat.stdlib.pathlib`][ref-23]
-- [`di_effect_compat.packaging.resources`][ref-24]
-- [`di_effect_compat.stdlib.strings`][ref-25]
-- [`di_effect_compat.packaging.toml`][ref-26]
-- [`di_effect_compat.stdlib.zoneinfo`][ref-27]
+- [`di_effect_foundation.runtime.attrs`][ref-17]
+- [`di_effect_foundation.runtime.cache`][ref-18]
+- [`di_effect_foundation.stdlib.contextlib`][ref-19]
+- [`di_effect_foundation.stdlib.datetime`][ref-20]
+- [`di_effect_foundation.runtime.dispatch`][ref-21]
+- [`di_effect_foundation.packaging.distribution`][ref-22]
+- [`di_effect_foundation.stdlib.pathlib`][ref-23]
+- [`di_effect_foundation.packaging.resources`][ref-24]
+- [`di_effect_foundation.stdlib.strings`][ref-25]
+- [`di_effect_foundation.packaging.toml`][ref-26]
+- [`di_effect_foundation.stdlib.zoneinfo`][ref-27]
 
 ---
 
@@ -299,8 +300,8 @@ flowchart LR
 ```
 
 **Isolation Mechanism**: Compatibility logic is confined to
-`di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (runtime backports) and
-[`di_effect_compat.packaging.distribution`][ref-28]; core modules import compat directly.
+`di_effect_foundation.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` (runtime backports)
+and [`di_effect_foundation.packaging.distribution`][ref-28]; core modules import compat directly.
 
 ---
 
@@ -322,8 +323,8 @@ flowchart LR
 
 **Acceptance**: Implementation stage only.
 
-1. CI imports `di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` and
-   [`di_effect_compat.packaging.distribution`][ref-29] across the compatibility window.
+1. CI imports `di_effect_foundation.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo}` and
+   [`di_effect_foundation.packaging.distribution`][ref-29] across the compatibility window.
 1. `entry_points` parameter support is validated on old and new versions.
 1. Backport dependencies resolve via [`pyproject.toml`](../../../pyproject.toml) markers.
 
@@ -340,7 +341,8 @@ flowchart LR
 - **Dependency Policy**: Versions and markers are defined in
   [`pyproject.toml`](../../../pyproject.toml).
 - **Optional dependencies**: Optional loaders must use
-  [`di_effect_compat.packaging.distribution`][ref-30] ([ADR-025](adr-025-optional-dependencies.md)).
+  [`di_effect_foundation.packaging.distribution`][ref-30]
+  ([ADR-025](adr-025-optional-dependencies.md)).
 - **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do
   not re-export.
 - **Asyncio helpers**: For Python 3.6, replace `asyncio.run` with `loop.run_until_complete` and
@@ -383,17 +385,17 @@ flowchart LR
 #### Compat Patches Skeleton - Illustrative Only
 
 ```python
-from di_effect_compat.runtime.cache import cache, cached_property
-from di_effect_compat.stdlib.contextlib import asynccontextmanager, nullcontext
-from di_effect_compat.runtime.dispatch import singledispatchmethod
-from di_effect_compat.packaging.distribution import (
+from di_effect_foundation.runtime.cache import cache, cached_property
+from di_effect_foundation.stdlib.contextlib import asynccontextmanager, nullcontext
+from di_effect_foundation.runtime.dispatch import singledispatchmethod
+from di_effect_foundation.packaging.distribution import (
     PackageNotFoundError,
     entry_points,
     metadata,
 )
-from di_effect_compat.packaging.resources import files, resources
-from di_effect_compat.stdlib.zoneinfo import ZoneInfo, available_timezones
-from di_effect_compat.packaging.toml import tomllib
+from di_effect_foundation.packaging.resources import files, resources
+from di_effect_foundation.stdlib.zoneinfo import ZoneInfo, available_timezones
+from di_effect_foundation.packaging.toml import tomllib
 
 __all__ = [
     "cache",
@@ -440,7 +442,7 @@ Notes:
 from typing import Any
 import inspect
 
-from di_effect_compat.packaging.distribution import metadata
+from di_effect_foundation.packaging.distribution import metadata
 
 
 def entry_points(group: Any = None) -> Any:
@@ -454,9 +456,11 @@ def entry_points(group: Any = None) -> Any:
 
 ```python
 from typing import Any
-from di_effect_compat.runtime.cache import cached_property
-from di_effect_compat.packaging.distribution import entry_points
-from di_effect_compat.stdlib.zoneinfo import available_timezones as zoneinfo_timezones
+from di_effect_foundation.runtime.cache import cached_property
+from di_effect_foundation.packaging.distribution import entry_points
+from di_effect_foundation.stdlib.zoneinfo import (
+    available_timezones as zoneinfo_timezones,
+)
 
 
 class Plugins:
@@ -480,6 +484,7 @@ Notes:
 
 | Version | Date       | Change Class | Authority Delta                                                                                                                        | Impact                                                             | Evidence                                                                |
 | ------- | ---------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| 3.12    | 2026-05-20 | Amended      | Move active runtime portability imports from the compat package name to the foundation package name for the Python 3.12 epoch          | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 3.11    | 2026-04-01 | Amended      | Add single-authority governance rule and require tracked canonical-authority policy updates for new exceptions                         | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
 | 3.10    | 2026-02-14 | Amended      | Require direct public exports in python portability capability modules (no private alias re-exports)                                   | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 3.9     | 2026-01-31 | Amended      | Split runtime backports into per-capability di_effect_python portability modules; update Python-portability boundary wording           | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
@@ -490,33 +495,33 @@ Notes:
 | 3.4     | 2026-01-26 | Clarified    | Align Python-portability boundary and re-export paths                                                                                  | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-21 | Accepted     | Initial version, backports policy defined                                                                                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/__init__.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/__init__.py
 [ref-10]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
-[ref-11]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-11]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-12]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
-[ref-13]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
-[ref-14]: ../../../packages/di-effect-compat/src/di_effect_compat/__init__.py
-[ref-15]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
+[ref-13]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
+[ref-14]: ../../../packages/di-effect-foundation/src/di_effect_foundation/__init__.py
+[ref-15]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
 [ref-16]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
-[ref-17]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-18]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/cache.py
-[ref-19]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/contextlib.py
-[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/cache.py
-[ref-20]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/datetime.py
-[ref-21]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/dispatch.py
-[ref-22]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
-[ref-23]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/pathlib.py
-[ref-24]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/resources.py
-[ref-25]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/strings.py
-[ref-26]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/toml.py
-[ref-27]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/zoneinfo.py
-[ref-28]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
-[ref-29]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/contextlib.py
-[ref-30]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
-[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/resources.py
-[ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/stdlib/zoneinfo.py
-[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/toml.py
-[ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
-[ref-9]: ../../../packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py
+[ref-17]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-18]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/cache.py
+[ref-19]: ../../../packages/di-effect-foundation/src/di_effect_foundation/stdlib/contextlib.py
+[ref-2]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/cache.py
+[ref-20]: ../../../packages/di-effect-foundation/src/di_effect_foundation/stdlib/datetime.py
+[ref-21]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/dispatch.py
+[ref-22]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
+[ref-23]: ../../../packages/di-effect-foundation/src/di_effect_foundation/stdlib/pathlib.py
+[ref-24]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/resources.py
+[ref-25]: ../../../packages/di-effect-foundation/src/di_effect_foundation/stdlib/strings.py
+[ref-26]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/toml.py
+[ref-27]: ../../../packages/di-effect-foundation/src/di_effect_foundation/stdlib/zoneinfo.py
+[ref-28]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
+[ref-29]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/stdlib/contextlib.py
+[ref-30]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
+[ref-4]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/resources.py
+[ref-5]: ../../../packages/di-effect-foundation/src/di_effect_foundation/stdlib/zoneinfo.py
+[ref-6]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/toml.py
+[ref-7]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-8]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py
+[ref-9]: ../../../packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py

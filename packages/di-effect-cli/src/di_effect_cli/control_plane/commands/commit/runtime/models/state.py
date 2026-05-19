@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_compat.runtime.attrs import define
+from di_effect_foundation.runtime.attrs import define
 
 # ============================================================================
 # Public API

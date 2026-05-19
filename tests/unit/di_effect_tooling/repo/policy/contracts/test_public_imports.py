@@ -74,9 +74,9 @@ def test_defaults_include_foundational_boundary_contracts() -> None:
     )
     assert contracts['DependencyCycleError'].forbidden_from == ('di_effect_core.exceptions',)
     assert contracts['tomllib'].canonical_import == (
-        'from di_effect_compat.packaging.toml import tomllib'
+        'from di_effect_foundation.packaging.toml import tomllib'
     )
-    assert contracts['tomllib'].forbidden_from == ('di_effect_compat',)
+    assert contracts['tomllib'].forbidden_from == ('di_effect_foundation',)
     assert {
         'di_effect_tooling.repo.opportunity.cli',
         'di_effect_tooling.repo.task_worktree.bootstrap',

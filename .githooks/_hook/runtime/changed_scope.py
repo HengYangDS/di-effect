@@ -4,17 +4,15 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
-from typing import Optional
 
 from _hook.repo.env import _merge_process_env
 from _hook.repo.surfaces.runtime import load_repo_changed_scope_frontloading_module
 from _hook.repo.surfaces.runtime import load_repo_control_plane_env_module
 from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -32,11 +30,11 @@ class _ControlPlaneRuntimeContext:
 
 def _build_control_plane_runtime_env(
     *,
-    root: Optional[Path] = None,
-    governance_manifest_rel_path: Optional[str] = None,
-    governance_manifest_env: Optional[str] = None,
+    root: Path | None = None,
+    governance_manifest_rel_path: str | None = None,
+    governance_manifest_env: str | None = None,
     require_governance_facts: bool = False,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """Return child env bound to the single governance-facts control plane."""
     context = _control_plane_runtime_context(
         governance_manifest_env=governance_manifest_env,
@@ -65,9 +63,9 @@ def _build_control_plane_runtime_env(
 
 def _build_runtime_env(
     *,
-    manifest_bindings: Optional[Mapping[str, Optional[str]]] = None,
-    value_bindings: Optional[Mapping[str, Optional[str]]] = None,
-) -> Dict[str, str]:
+    manifest_bindings: Mapping[str, str | None] | None = None,
+    value_bindings: Mapping[str, str | None] | None = None,
+) -> dict[str, str]:
     """Return child env with normalized runtime-fact bindings."""
     env = _repo_python_env(None, base_env=_merge_process_env())
     for name, raw_value in (manifest_bindings or {}).items():
@@ -77,7 +75,7 @@ def _build_runtime_env(
     return env
 
 
-def _repo_python_env(root: Optional[Path], *, base_env: Dict[str, str]) -> Dict[str, str]:
+def _repo_python_env(root: Path | None, *, base_env: dict[str, str]) -> dict[str, str]:
     """Return child env with current-worktree Python import roots applied."""
     pythonpath_module = load_repo_pythonpath_module()
     return dict(
@@ -89,14 +87,14 @@ def _repo_python_env(root: Optional[Path], *, base_env: Dict[str, str]) -> Dict[
     )
 
 
-def _normalize_manifest_value(value: Optional[str]) -> str:
+def _normalize_manifest_value(value: str | None) -> str:
     """Return one normalized manifest env value."""
     return str(value or '').strip().replace('\\', '/')
 
 
 def _control_plane_runtime_context(
     *,
-    governance_manifest_env: Optional[str],
+    governance_manifest_env: str | None,
 ) -> _ControlPlaneRuntimeContext:
     """Return control-plane helpers for one hook child-env projection."""
     env_module = _load_control_plane_env_module()
@@ -122,7 +120,7 @@ def _load_control_plane_env_module() -> object:
     return load_repo_control_plane_env_module()
 
 
-def _control_plane_env_name(default: object, *, override: Optional[str]) -> str:
+def _control_plane_env_name(default: object, *, override: str | None) -> str:
     """Resolve one control-plane env token from an override or canonical default."""
     token = str(override or '').strip()
     if token:
@@ -144,7 +142,7 @@ def _require_governance_manifest(
         )
 
 
-def _apply_env_binding(env: Dict[str, str], *, name: str, value: str) -> None:
+def _apply_env_binding(env: dict[str, str], *, name: str, value: str) -> None:
     """Apply or clear one child-env binding."""
     token = str(name or '').strip()
     if not token:
@@ -155,7 +153,7 @@ def _apply_env_binding(env: Dict[str, str], *, name: str, value: str) -> None:
 
 
 def _clear_hook_env_override(
-    env: Dict[str, str],
+    env: dict[str, str],
     *,
     env_name: str,
     canonical_env_name: str,
@@ -168,9 +166,9 @@ def _clear_hook_env_override(
 
 
 def _bind_governance_manifest_env(
-    env: Dict[str, str],
+    env: dict[str, str],
     *,
-    root: Optional[Path],
+    root: Path | None,
     governance_manifest_value: str,
     context: _ControlPlaneRuntimeContext,
 ) -> None:
@@ -205,9 +203,9 @@ def _bind_governance_manifest_env(
 
 
 def _project_activation_control_plane_fields(
-    env: Dict[str, str],
+    env: dict[str, str],
     *,
-    root: Optional[Path],
+    root: Path | None,
     governance_manifest_value: str,
     frontloading_module: object,
     env_module: object,

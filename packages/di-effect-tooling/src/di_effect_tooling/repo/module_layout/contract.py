@@ -9,9 +9,7 @@ Boundary: pure policy helpers only; no filesystem access, AST analysis, or polic
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 
 # ============================================================================
@@ -34,7 +32,7 @@ class ModuleLayoutContract:
     reach: str
 
 
-def context_contract(policy: dict, context: str) -> Optional[ModuleLayoutContract]:
+def context_contract(policy: dict, context: str) -> ModuleLayoutContract | None:
     """Return the resolved local contract for one module-layout context."""
     spec = context_spec(policy, context)
     contract = spec.get('contract') if isinstance(spec, dict) else None
@@ -47,13 +45,13 @@ def context_contract(policy: dict, context: str) -> Optional[ModuleLayoutContrac
     return ModuleLayoutContract(kind=kind, reach=reach)
 
 
-def context_contract_kind(policy: dict, context: str) -> Optional[str]:
+def context_contract_kind(policy: dict, context: str) -> str | None:
     """Return the resolved contract kind for one context."""
     contract = context_contract(policy, context)
     return contract.kind if contract is not None else None
 
 
-def context_contract_reach(policy: dict, context: str) -> Optional[str]:
+def context_contract_reach(policy: dict, context: str) -> str | None:
     """Return the resolved contract reach for one context."""
     contract = context_contract(policy, context)
     return contract.reach if contract is not None else None
@@ -64,14 +62,14 @@ def context_contract_reach(policy: dict, context: str) -> Optional[str]:
 # ============================================================================
 
 
-def _contract_kind(raw: object) -> Optional[str]:
+def _contract_kind(raw: object) -> str | None:
     if not isinstance(raw, str):
         return None
     token = raw.strip().lower()
     return token if token in _VALID_CONTRACT_KINDS else None
 
 
-def _contract_reach(raw: object) -> Optional[str]:
+def _contract_reach(raw: object) -> str | None:
     if not isinstance(raw, str):
         return None
     token = raw.strip().lower()

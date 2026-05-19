@@ -10,17 +10,15 @@ Boundary: No resolution or injection.
 # ============================================================================
 
 from functools import lru_cache
-from typing import Optional
-from typing import Tuple
 
 import di_effect_core.markers.kinds as kinds
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.keys.core import NameKey
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.markers.values import ConfigKey
 from di_effect_core.markers.values import Value
 from di_effect_core.runtime.lazy import lazy_target
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -34,7 +32,7 @@ class ParamSpec:
     name: str
     kind: str
     annotation: object
-    target: Optional[object] = None
+    target: object | None = None
     lazy: bool = False
 
 
@@ -113,17 +111,17 @@ def _parse_param_annotation(name: str, annotation: object) -> ParamSpec:
     return ParamSpec(name=name, kind=kinds.KIND_UNMARKED, annotation=annotation, lazy=lazy)
 
 
-def _get_origin(value: object) -> Optional[object]:
+def _get_origin(value: object) -> object | None:
     """Return origin."""
     return getattr(value, '__origin__', None)
 
 
-def _get_args(value: object) -> Tuple[object, ...]:
+def _get_args(value: object) -> tuple[object, ...]:
     """Return args."""
     return getattr(value, '__args__', ()) or ()
 
 
-def _marker_origin(value: object) -> Optional[object]:
+def _marker_origin(value: object) -> object | None:
     """Return marker origin."""
     origin = _get_origin(value)
     if origin in (Inject, Param, Value, ConfigKey):
@@ -133,7 +131,7 @@ def _marker_origin(value: object) -> Optional[object]:
     return None
 
 
-def _marker_arg(value: object) -> Optional[object]:
+def _marker_arg(value: object) -> object | None:
     """Return marker arg."""
     args = _get_args(value)
     if args:
@@ -141,7 +139,7 @@ def _marker_arg(value: object) -> Optional[object]:
     return None
 
 
-def _unwrap_lazy(annotation: object) -> Tuple[bool, object]:
+def _unwrap_lazy(annotation: object) -> tuple[bool, object]:
     """Return unwrap lazy."""
     target = lazy_target(annotation)
     if target is None:

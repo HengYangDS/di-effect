@@ -74,12 +74,10 @@ If conflicts exist, obey the highest authority.
   section entirely; empty `__all__ = []` shells are repository noise, including under `.githooks/`.
 - Do not introduce re-export shells, alias shims, `retired_*`, or `deprecated_*` surfaces as
   caller-preservation shields. Move callers to the canonical concrete module; do not preserve
-  non-`py36+` compatibility shims as a second surface.
-- The only repository-approved compatibility boundary is py36+ support under
-  `packages/di-effect-compat` plus `.config/tooling/repo/py36_compat.toml`. Do not add any other
-  compatibility surfaces, split-authority modules, forwarding wrappers, or temporary exception
-  budgets.
-- Canonical symbol names are part of the contract. Do not import canonical compat helpers under
+  compatibility shims as a second surface.
+- Python 3.12 is the active runtime floor. Do not add compatibility surfaces, split-authority
+  modules, forwarding wrappers, or temporary exception budgets.
+- Canonical symbol names are part of the contract. Do not import canonical foundation helpers under
   removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain
   removed naming.
 - `.githooks/**/*.py` follows the same section-layout and boundary discipline as package code. Treat

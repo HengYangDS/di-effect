@@ -13,7 +13,7 @@ name = "di-effect-contracts"
 version = "0.4.0"
 description = "Provider-neutral declarations and normalization contracts for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.6,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -25,7 +25,7 @@ dependencies = [
   # Internal Dependencies
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
-  "di-effect-compat>=0.4.0",
+  "di-effect-foundation>=0.4.0",
 ]
 
 # ==============================================================================

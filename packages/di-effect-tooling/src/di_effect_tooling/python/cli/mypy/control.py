@@ -16,9 +16,6 @@ import sys
 from functools import partial
 from pathlib import Path
 from types import ModuleType
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 import di_effect_tooling.python.cli.mypy.cache as cache_runtime
@@ -26,7 +23,7 @@ import di_effect_tooling.python.cli.mypy.context as context_runtime
 import di_effect_tooling.python.cli.mypy.execution as execution_runtime
 import di_effect_tooling.python.env_roots as python_env_roots
 import di_effect_tooling.repo.python.targets as python_targets
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -69,12 +66,6 @@ MYPY_TYPED_AST_FALLBACK_ENV = 'DI_EFFECT_MYPY_ALLOW_TYPED_AST_FALLBACK'
 MYPY_TYPED_AST_FALLBACK_NOTICE_ENV = 'DI_EFFECT_MYPY_TYPED_AST_FALLBACK_NOTICE'
 _PREFERRED_ENV_NAMES = (
     'py312',
-    'py311',
-    'py310',
-    'py39',
-    'py38',
-    'py37',
-    'py36',
     'py313',
     'py314',
 )
@@ -123,12 +114,12 @@ TARGETS_FILE_OPTION = typer.Option(
 @app.command('run')
 def command(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
-    daemon: Optional[bool] = DAEMON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
+    paths: list[Path] | None = PATHS_ARGUMENT,
+    daemon: bool | None = DAEMON_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
 ) -> int:
     """Run mypy with SSOT Python target."""
     return run_local_prepared_command(
@@ -201,7 +192,7 @@ def _load_target(root: Path) -> str:
         raise SystemExit(1) from exc
 
 
-def _parse_python_version(value: str) -> Tuple[int, int]:
+def _parse_python_version(value: str) -> tuple[int, int]:
     try:
         return parse_python_major_minor(value, label='tool.di_effect.python.mypy')
     except ValueError as exc:
@@ -209,17 +200,17 @@ def _parse_python_version(value: str) -> Tuple[int, int]:
         raise SystemExit(1) from exc
 
 
-def _requires_typed_ast(target: Tuple[int, int]) -> bool:
+def _requires_typed_ast(target: tuple[int, int]) -> bool:
     return target < (3, 8)
 
 
-def _typed_ast_fallback_target(target: Tuple[int, int]) -> Tuple[int, int]:
+def _typed_ast_fallback_target(target: tuple[int, int]) -> tuple[int, int]:
     if target >= _TYPED_AST_FALLBACK_TARGET:
         return target
     return _TYPED_AST_FALLBACK_TARGET
 
 
-def _resolve_run_targets(root: Path, args: object) -> List[str]:
+def _resolve_run_targets(root: Path, args: object) -> list[str]:
     explicit_paths = list(getattr(args, 'paths', None) or [])
     if explicit_paths:
         return _resolve_targets(root, explicit_paths)
@@ -228,8 +219,8 @@ def _resolve_run_targets(root: Path, args: object) -> List[str]:
 
 def _can_cache_context(
     python_exe: Path,
-    requested_target: Tuple[int, int],
-    effective_target: Tuple[int, int],
+    requested_target: tuple[int, int],
+    effective_target: tuple[int, int],
     *,
     allow_typed_ast_fallback: bool,
 ) -> bool:
@@ -243,14 +234,14 @@ def _can_cache_context(
     )
 
 
-def _resolve_default_targets(root: Path) -> List[str]:
+def _resolve_default_targets(root: Path) -> list[str]:
     return python_targets.resolve_changed_python_targets(
         root,
         roots=PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS,
     )
 
 
-def _mypy_target_batches(targets: List[str], *, use_daemon: bool) -> List[List[str]]:
+def _mypy_target_batches(targets: list[str], *, use_daemon: bool) -> list[list[str]]:
     if not targets:
         return [[]]
     if use_daemon:
@@ -259,11 +250,11 @@ def _mypy_target_batches(targets: List[str], *, use_daemon: bool) -> List[List[s
     return batches or [targets]
 
 
-def _resolve_targets(root: Path, paths: List[Path]) -> List[str]:
+def _resolve_targets(root: Path, paths: list[Path]) -> list[str]:
     return python_targets.resolve_python_targets(root, paths, expand_directories=True)
 
 
-def _resolve_daemon(daemon: Optional[bool], targets: List[str]) -> bool:
+def _resolve_daemon(daemon: bool | None, targets: list[str]) -> bool:
     if daemon is not None:
         return daemon
     raw = get_env('DI_EFFECT_MYPY_DAEMON', default=None)

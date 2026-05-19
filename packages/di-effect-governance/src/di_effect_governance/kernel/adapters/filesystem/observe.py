@@ -13,18 +13,16 @@ mutation, rollback, block mode, auto mode, or proof execution.
 # ============================================================================
 
 import hashlib
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
-from typing import Tuple
-from typing import Union
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 from .io import path_ref
 from .io import resolve_path
@@ -42,7 +40,7 @@ DEFAULT_ADVICE_MAX_REFS = 32
 DEFAULT_ADVICE_TOKEN_CHARS = 512
 STATE_SNAPSHOT_SCHEMA_VERSION = 'di-effect.governance.filesystem.state.v1'
 ADVICE_SCHEMA_VERSION = 'di-effect.governance.filesystem.advice.v1'
-PathRef = Union[str, Path]
+PathRef = str | Path
 UNSUPPORTED_ADVICE_ACTIONS = (
     'provider_execution',
     'provider_persistence',
@@ -63,7 +61,7 @@ class FilesystemStateScanner:
 
     root: PathRef
     sink_ref: str = 'var/evidence/state'
-    source_refs: Tuple[str, ...] = field(
+    source_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -90,7 +88,7 @@ class FilesystemAdviceProducer:
 
     root: PathRef
     sink_ref: str = 'var/evidence/advice'
-    source_refs: Tuple[str, ...] = field(
+    source_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -123,7 +121,7 @@ def state_snapshot_payload(
     root: PathRef,
     plan: TransitionPlan,
     *,
-    source_refs: Tuple[str, ...],
+    source_refs: tuple[str, ...],
     max_files: int,
 ) -> Mapping[str, object]:
     """Return one bounded filesystem state snapshot payload."""
@@ -150,7 +148,7 @@ def state_snapshot_payload(
     }
 
 
-def plan_source_refs(plan: TransitionPlan) -> Tuple[str, ...]:
+def plan_source_refs(plan: TransitionPlan) -> tuple[str, ...]:
     """Return source refs selected from plan artifacts or owner surfaces."""
     refs = []
     for artifact in plan.artifacts:
@@ -161,7 +159,7 @@ def plan_source_refs(plan: TransitionPlan) -> Tuple[str, ...]:
     return normalize_transition_runtime_tokens(contract.get('owner_surfaces'))
 
 
-def iter_scan_files(root: PathRef, ref: str, *, max_files: int) -> Tuple[Path, ...]:
+def iter_scan_files(root: PathRef, ref: str, *, max_files: int) -> tuple[Path, ...]:
     """Return bounded file paths for one source ref."""
     if max_files <= 0:
         return ()
@@ -201,7 +199,7 @@ def advice_payload(
     plan: TransitionPlan,
     evidence_bundle: EvidenceBundle,
     *,
-    source_refs: Tuple[str, ...],
+    source_refs: tuple[str, ...],
     max_refs: int,
     token_chars: int,
 ) -> Mapping[str, object]:
@@ -275,11 +273,11 @@ def advice_payload(
 def advice_recommendations(
     plan: TransitionPlan,
     *,
-    subject_ids: Tuple[str, ...],
-    proof_set_ids: Tuple[str, ...],
-    replay_commands: Tuple[str, ...],
-    evidence_refs: Tuple[str, ...],
-) -> Tuple[Mapping[str, object], ...]:
+    subject_ids: tuple[str, ...],
+    proof_set_ids: tuple[str, ...],
+    replay_commands: tuple[str, ...],
+    evidence_refs: tuple[str, ...],
+) -> tuple[Mapping[str, object], ...]:
     """Return deterministic bounded recommendation rows for one governance run."""
     evidence_anchor = _first_token(evidence_refs)
     next_command = _first_token(replay_commands)
@@ -364,7 +362,7 @@ def _advice_action_row(
     row: Mapping[str, object],
     *,
     evidence_anchor: str,
-    evidence_refs: Tuple[str, ...],
+    evidence_refs: tuple[str, ...],
     next_command: str,
     confidence: str,
     subject_count: int,
@@ -393,13 +391,13 @@ def _advice_action_row(
     return payload
 
 
-def _first_token(tokens: Tuple[str, ...]) -> str:
+def _first_token(tokens: tuple[str, ...]) -> str:
     return tokens[0] if tokens else ''
 
 
 def _recommendation_confidence(
-    proof_set_ids: Tuple[str, ...],
-    evidence_refs: Tuple[str, ...],
+    proof_set_ids: tuple[str, ...],
+    evidence_refs: tuple[str, ...],
 ) -> str:
     if proof_set_ids and evidence_refs:
         return 'high'
@@ -408,7 +406,7 @@ def _recommendation_confidence(
     return 'low'
 
 
-def _bounded_tokens(value: object, *, max_refs: int, token_chars: int) -> Tuple[str, ...]:
+def _bounded_tokens(value: object, *, max_refs: int, token_chars: int) -> tuple[str, ...]:
     limit = max(0, max_refs)
     tokens = normalize_transition_runtime_tokens(value)
     if not limit:
@@ -421,7 +419,7 @@ def _omitted_count(value: object, *, max_refs: int) -> int:
     return max(0, len(tokens) - max(0, max_refs))
 
 
-def _merge_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_tokens(*rows: object) -> tuple[str, ...]:
     values = []
     seen = set()
     for row in rows:

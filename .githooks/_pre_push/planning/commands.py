@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Sequence
+from collections.abc import Sequence
 
 from _hook.repo.surfaces.command_plane import _build_public_tool_command
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -42,7 +41,7 @@ def _append_governance_manifest(
     command: Sequence[str],
     *,
     governance_manifest_rel_path: str,
-) -> List[str]:
+) -> list[str]:
     """Return one command extended with governance-manifest arguments."""
     return [
         *command,

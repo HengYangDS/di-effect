@@ -10,9 +10,8 @@ Boundary: Model declaration only; no store access or transition logic.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -23,14 +22,14 @@ from di_effect_compat.runtime.attrs import frozen
 class TaskExecutionStorePaths:
     """Stable store-path projection for one execution-registry mutation."""
 
-    root: Optional[Path] = None
-    current_root: Optional[Path] = None
-    registry_path: Optional[Path] = None
-    lock_path: Optional[Path] = None
+    root: Path | None = None
+    current_root: Path | None = None
+    registry_path: Path | None = None
+    lock_path: Path | None = None
 
 
 def normalize_task_execution_store_paths(
-    store: Optional[TaskExecutionStorePaths] = None,
+    store: TaskExecutionStorePaths | None = None,
 ) -> TaskExecutionStorePaths:
     """Return the normalized store-path projection for one execution mutation."""
     candidate = store or TaskExecutionStorePaths()

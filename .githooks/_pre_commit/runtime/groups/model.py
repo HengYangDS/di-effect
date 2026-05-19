@@ -4,15 +4,13 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.attrs import mutable
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Private Helpers
@@ -43,8 +41,8 @@ class _GroupExecutionContext:
     host_mode: bool
     force_docker_mode: bool
     staged_paths: Sequence[str]
-    governance_manifest_rel_path: Optional[str]
-    stage_seconds: Dict[str, float]
+    governance_manifest_rel_path: str | None
+    stage_seconds: dict[str, float]
     runtime: _PreCommitStepGroupRuntime
 
 
@@ -52,13 +50,13 @@ class _GroupExecutionContext:
 class _SharedShadowState:
     """Mutable reusable shadow-root state for one grouped run."""
 
-    root: Optional[str] = None
-    stage_key: Optional[str] = None
+    root: str | None = None
+    stage_key: str | None = None
 
 
 @frozen
 class _GroupStepShadowBinding:
     """Shared-shadow binding for one grouped pre-commit step."""
 
-    shadow_root: Optional[str]
+    shadow_root: str | None
     reuse_shadow_root: bool

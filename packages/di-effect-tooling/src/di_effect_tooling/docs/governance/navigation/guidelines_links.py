@@ -10,12 +10,11 @@ Boundary: markdown scanning plus report emission only; CLI parsing stays in the 
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
@@ -73,7 +72,7 @@ def run(args: DynamicValue) -> int:
         emit_check_skip('Guidelines link check', reason='no markdown files found to scan')
         return 0
 
-    offenders: List[str] = []
+    offenders: list[str] = []
     for path in candidates:
         offenders.extend(_collect_guidelines_link_issues(path, root))
 
@@ -123,7 +122,7 @@ def _iter_explicit_paths(
             yield candidate
 
 
-def _collect_guidelines_link_issues(path: Path, root: Path) -> List[str]:
+def _collect_guidelines_link_issues(path: Path, root: Path) -> list[str]:
     try:
         rel = path.relative_to(root).as_posix()
     except ValueError:
@@ -133,7 +132,7 @@ def _collect_guidelines_link_issues(path: Path, root: Path) -> List[str]:
     except OSError:
         return []
 
-    issues: List[str] = []
+    issues: list[str] = []
     fence = None
     fence_len = 0
     for idx, line in enumerate(lines, 1):

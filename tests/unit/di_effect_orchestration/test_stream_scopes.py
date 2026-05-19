@@ -9,7 +9,7 @@ import asyncio
 import pytest
 
 import di_effect_orchestration.stream.core as stream_core
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.map_backend import map_backend
 from di_effect_orchestration.stream.core import StreamContext
 from di_effect_orchestration.stream.core import stream_context_from_amqp_message
 from di_effect_orchestration.stream.core import stream_context_from_headers

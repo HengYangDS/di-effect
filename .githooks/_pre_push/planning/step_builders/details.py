@@ -4,12 +4,11 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Optional
+from collections.abc import Callable
 
 from _hook.repo.surfaces.policy import load_execution_boundary_step_ids
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -33,7 +32,7 @@ def _load_host_safe_predicate(*, policy_key: str) -> Callable[[str], bool]:
     return lambda step_id: str(step_id or '').strip() in host_safe_step_ids
 
 
-def _require_governance_manifest(governance_manifest_rel_path: Optional[str]) -> str:
+def _require_governance_manifest(governance_manifest_rel_path: str | None) -> str:
     """Return one validated governance-manifest path for semantic pre-push steps."""
     token = str(governance_manifest_rel_path or '').strip()
     if not token:

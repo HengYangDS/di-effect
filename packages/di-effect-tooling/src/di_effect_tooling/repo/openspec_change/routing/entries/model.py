@@ -4,11 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -23,14 +19,14 @@ class ChangeRoutingEntry:
     state: str
     section: str
     capability: str
-    normalized_capability: Optional[str]
-    subject: Optional[str]
-    reuse: Optional[str]
-    primary_invariant: Optional[str]
-    change: Optional[str]
-    reason: Optional[str]
-    dynamic_facets: Dict[str, Tuple[str, ...]]
-    facet_issues: Tuple[str, ...]
+    normalized_capability: str | None
+    subject: str | None
+    reuse: str | None
+    primary_invariant: str | None
+    change: str | None
+    reason: str | None
+    dynamic_facets: dict[str, tuple[str, ...]]
+    facet_issues: tuple[str, ...]
     proposal_path: str
     route_resolution: str
 
@@ -42,11 +38,11 @@ class ChangeRoutingEntry:
 
 @frozen
 class _RouteResolution:
-    normalized_capability: Optional[str]
+    normalized_capability: str | None
     route_resolution: str
 
 
 @frozen
 class _FacetResolution:
-    dynamic_facets: Dict[str, Tuple[str, ...]]
-    facet_issues: Tuple[str, ...]
+    dynamic_facets: dict[str, tuple[str, ...]]
+    facet_issues: tuple[str, ...]

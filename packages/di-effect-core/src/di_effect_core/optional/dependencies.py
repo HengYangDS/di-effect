@@ -9,14 +9,12 @@ Boundary: descriptor helpers only; no package-specific registry state or import 
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -33,9 +31,9 @@ class OptionalDependencyDescriptor:
     latest_supported_version: str
     min_python: str
     requirement: str
-    optional_extra: Optional[str] = None
-    selection_rationale: Optional[str] = None
-    runtime_version_spec: Optional[str] = None
+    optional_extra: str | None = None
+    selection_rationale: str | None = None
+    runtime_version_spec: str | None = None
 
 
 @frozen
@@ -59,7 +57,7 @@ def build_optional_dependency_probe(descriptor: OptionalDependencyDescriptor) ->
 
 def optional_dependency_version_spec(
     descriptor: OptionalDependencyDescriptor,
-) -> Optional[str]:
+) -> str | None:
     """Return the version specifier encoded in one optional requirement."""
     try:
         from packaging.requirements import Requirement
@@ -77,7 +75,7 @@ def optional_dependency_version_spec(
 def build_optional_dependency_probe_record(
     descriptor: OptionalDependencyDescriptor,
     *,
-    dependency_id: Optional[str] = None,
+    dependency_id: str | None = None,
 ) -> OptionalDependencyProbe:
     """Return canonical probe facts plus the lazy optional dependency handle."""
     return OptionalDependencyProbe(
@@ -89,7 +87,7 @@ def build_optional_dependency_probe_record(
 
 
 def build_optional_dependency_probe_mapping(
-    descriptors: Iterable[Tuple[str, OptionalDependencyDescriptor]],
+    descriptors: Iterable[tuple[str, OptionalDependencyDescriptor]],
 ) -> Mapping[str, OptionalDependencyProbe]:
     """Return canonical probe records keyed by domain-local dependency id."""
     return {
@@ -105,7 +103,7 @@ def build_optional_dependency_probe_mapping_from_records(
     records: Iterable[object],
     *,
     package_attr: str = 'package',
-    package_dependency_attr: Optional[str] = None,
+    package_dependency_attr: str | None = None,
     dependency_id_attr: str = 'dependency_id',
 ) -> Mapping[str, OptionalDependencyProbe]:
     """Return probe records from domain registry records that expose package facts."""

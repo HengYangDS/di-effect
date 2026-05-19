@@ -126,10 +126,10 @@ targets while supporting version management, concurrency safety, and deep immuta
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Simple value objects use [`di_effect_compat.runtime.attrs.frozen`][ref-1]
-  (wrapper with capability-driven slots guard for Generic + slots); **no dataclasses**
-  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
-- **Dependency Policy**: Immutability uses [`di_effect_compat.runtime.attrs.frozen`][ref-3]
+- **Project Standard**: Simple value objects use
+  [`di_effect_foundation.runtime.attrs.frozen`][ref-1] (wrapper with capability-driven slots guard
+  for Generic + slots); **no dataclasses** ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Dependency Policy**: Immutability uses [`di_effect_foundation.runtime.attrs.frozen`][ref-3]
 
   - tuples for value objects; `pyrsistent` is used where structural sharing matters (graph).
     MapBackend selection is defined in [ADR-029](adr-029-mapbackend-strategy.md).
@@ -148,7 +148,7 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 **Selected Approach**: `MapBackend`
 ([selection/diagnostics in ADR-029](adr-029-mapbackend-strategy.md)) for hot-path maps +
-`pyrsistent` (graph structure) + [`di_effect_compat.runtime.attrs.frozen`][ref-4]
+`pyrsistent` (graph structure) + [`di_effect_foundation.runtime.attrs.frozen`][ref-4]
 
 - tuples for immutable value objects (ExecutionPlan, Computation, Registration).
 
@@ -164,16 +164,16 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 #### Key Object Mapping - SSOT
 
-| Component       | Data Structure                                                                                                      | Rationale                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Registry        | Mutable shell + `MapBackend`                                                                                        | Version semantics + hot path performance  |
-| DependencyGraph | `attrs.frozen` + `map_backend` + `pset`                                                                             | Graph structure + structural sharing      |
-| ExecutionPlan   | `attrs.frozen` + tuple                                                                                              | Stable cache key + ordered access         |
-| Registration    | `attrs.frozen`                                                                                                      | Immutable record, minimal overhead        |
-| Computation     | `attrs.frozen` + tuple + `MapBackend`                                                                               | Immutable description + hot path metadata |
-| Scope           | Mutable store + `MapBackend` + `Lock`                                                                               | Copy-on-Write concurrent reads            |
-| Config          | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Simple value object, uniform style        |
-| Result          | See [ADR-023](adr-023-result-type-definition.md)                                                                    | Result semantics SSOT                     |
+| Component       | Data Structure                                                                                                                  | Rationale                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Registry        | Mutable shell + `MapBackend`                                                                                                    | Version semantics + hot path performance  |
+| DependencyGraph | `attrs.frozen` + `map_backend` + `pset`                                                                                         | Graph structure + structural sharing      |
+| ExecutionPlan   | `attrs.frozen` + tuple                                                                                                          | Stable cache key + ordered access         |
+| Registration    | `attrs.frozen`                                                                                                                  | Immutable record, minimal overhead        |
+| Computation     | `attrs.frozen` + tuple + `MapBackend`                                                                                           | Immutable description + hot path metadata |
+| Scope           | Mutable store + `MapBackend` + `Lock`                                                                                           | Copy-on-Write concurrent reads            |
+| Config          | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) | Simple value object, uniform style        |
+| Result          | See [ADR-023](adr-023-result-type-definition.md)                                                                                | Result semantics SSOT                     |
 
 **Notes**:
 
@@ -208,17 +208,17 @@ MapBackend backend selection, immutables rationale, and diagnostics are defined 
 - **Cross-platform**: Pure Python implementation, portable and stable.
 - **Trade-off**: Slower on hot paths than immutables; use for deep immutability.
 
-#### di_effect_compat.runtime.attrs.frozen
+#### di_effect_foundation.runtime.attrs.frozen
 
-See [`di_effect_compat.runtime.attrs.frozen`][ref-8].
+See [`di_effect_foundation.runtime.attrs.frozen`][ref-8].
 
 - **Simple value objects**: Shallow immutability is enough for \<5 fields without nested
   collections.
-- **Uniform style**: Project standard uses attrs via [`di_effect_compat.runtime.attrs`][ref-5] only,
-  avoids dual stacks.
+- **Uniform style**: Project standard uses attrs via [`di_effect_foundation.runtime.attrs`][ref-5]
+  only, avoids dual stacks.
 - **Decision note**: Compared with dataclasses, attrs is richer in Python 3.6 (no backport needed)
   and matches project standards.
-- **Compatibility**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-6]; compat only disables
+- **Compatibility**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-6]; compat only disables
   slots for Generic classes when the runtime cannot support slots + Generic. `cached_property`
   relies on `__dict__` on older Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
@@ -257,7 +257,7 @@ guesswork).
 1. **Runtime store** -> `MapBackend + Lock` (auto prefers fast path, falls back on failure)
 1. **Hot path map** -> `MapBackend` (auto prefers fast path, falls back on failure)
 1. **Deep immutability** -> `pyrsistent`
-1. **Simple value object** -> [`di_effect_compat.runtime.attrs.frozen`][ref-7]
+1. **Simple value object** -> [`di_effect_foundation.runtime.attrs.frozen`][ref-7]
 
 ---
 
@@ -402,11 +402,11 @@ supporting material only.
 | 2.5     | 2026-01-26 | Amended      | Split MapBackend strategy/diagnostics into [ADR-029](adr-029-mapbackend-strategy.md) | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
-[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-4]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-5]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-6]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-7]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-8]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py

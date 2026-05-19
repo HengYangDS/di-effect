@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from typing import Any
-from typing import Callable
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import define
+from di_effect_foundation.runtime.attrs import define
 
 # ============================================================================
 # Public API
@@ -19,11 +18,11 @@ from di_effect_compat.runtime.attrs import define
 class JsonWriteOptions:
     """Canonical JSON write options for artifact runtime helpers."""
 
-    indent: Optional[int] = 2
+    indent: int | None = 2
     ensure_ascii: bool = True
     sort_keys: bool = True
-    default: Optional[Callable[[Any], Any]] = None
+    default: Callable[[Any], Any] | None = None
     encoding: str = 'utf-8'
-    newline: Optional[str] = '\n'
+    newline: str | None = '\n'
     mode: str = 'w'
     ensure_parent: bool = True

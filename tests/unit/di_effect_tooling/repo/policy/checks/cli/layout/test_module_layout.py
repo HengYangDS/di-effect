@@ -13,7 +13,7 @@ import pytest
 import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.module_layout.topology.import_owners.collisions as import_owner_collisions
 import di_effect_tooling.repo.policy.checks.cli.layout.module_layout as check_module_layout
-from di_effect_compat.stdlib.pathlib import is_relative_to
+from di_effect_foundation.stdlib.pathlib import is_relative_to
 from di_effect_tooling.repo.module_layout.normalization.scaffold.control import scaffold_sections
 from di_effect_tooling.repo.module_layout.rules.constants import DIVIDER_LINE
 from di_effect_tooling.repo.module_layout.rules.documentation.docstrings import (

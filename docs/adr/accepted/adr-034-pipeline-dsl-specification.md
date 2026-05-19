@@ -119,8 +119,8 @@ This ADR defines which budgets apply.
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-8] for value objects; no
-  dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-9]).
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-8] for value objects;
+  no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-9]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics defined in [ADR-002](adr-002-effect-five-layer.md),
@@ -159,12 +159,12 @@ schema and graph separation, compiled to core
 
 ### Key Object Mapping - SSOT
 
-| Component    | Data Structure                                                                                                      | Rationale                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| StepSpec     | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Immutable step definition                |
-| PipelineSpec | [`di_effect_compat.runtime.attrs.frozen`](../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py) | Immutable pipeline definition            |
-| Metadata     | MapBackend[str, object]                                                                                             | Policy and integration hooks (immutable) |
-| Edges        | Tuple\[Tuple[str, str], ...\]                                                                                       | Pipeline graph, not DI graph             |
+| Component    | Data Structure                                                                                                                  | Rationale                                |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| StepSpec     | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) | Immutable step definition                |
+| PipelineSpec | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) | Immutable pipeline definition            |
+| Metadata     | MapBackend[str, object]                                                                                                         | Policy and integration hooks (immutable) |
+| Edges        | Tuple\[Tuple[str, str], ...\]                                                                                                   | Pipeline graph, not DI graph             |
 
 **Notes**:
 
@@ -292,10 +292,10 @@ the canonical checklist.
 ### Spec Sketch - Illustrative Only
 
 ```python
-from di_effect_compat.runtime.attrs import frozen, field
+from di_effect_foundation.runtime.attrs import frozen, field
 from typing import Callable, Tuple, Union
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.map_backend import MapBackend
 
 from di_effect_core.computation.core import Computation
 from di_effect_core.runtime.effect import Effect
@@ -347,5 +347,5 @@ class PipelineSpec:
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
-[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-8]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-9]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

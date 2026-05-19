@@ -6,10 +6,10 @@
 
 import pytest
 
-from di_effect_compat.stdlib.graphlib import CycleError
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
+from di_effect_foundation.stdlib.graphlib import CycleError
 
 # ============================================================================
 # Tests

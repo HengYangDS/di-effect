@@ -9,12 +9,9 @@
 import re
 import textwrap
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Match
-from typing import Optional
-from typing import Tuple
-from typing_extensions import Protocol
+from collections.abc import Iterable
+from re import Match
+from typing import Protocol
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text
@@ -29,7 +26,7 @@ from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 
 # ============================================================================
@@ -94,10 +91,10 @@ def run(
         '--footer-lines',
         help='Footer line window for reference guidance normalization.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize reference line breaks in markdown files."""
     return run_local_prepared_command(
@@ -113,7 +110,7 @@ def run(
 
 class _RunArgs(Protocol):
     check: bool
-    paths: List[Path]
+    paths: list[Path]
     header_lines: int
     footer_lines: int
 
@@ -122,10 +119,10 @@ class _RunArgs(Protocol):
 class _Paragraph:
     start: int
     end: int
-    lines: Tuple[str, ...]
+    lines: tuple[str, ...]
 
 
-def _iter_markdown_files(paths: List[Path]) -> List[Path]:
+def _iter_markdown_files(paths: list[Path]) -> list[Path]:
     return resolve_doc_paths(
         ROOT,
         paths=paths or [ROOT],
@@ -135,18 +132,18 @@ def _iter_markdown_files(paths: List[Path]) -> List[Path]:
     )
 
 
-def _header_end(lines: List[str], limit: int) -> int:
+def _header_end(lines: list[str], limit: int) -> int:
     for idx, line in enumerate(lines):
         if line.startswith('## '):
             return idx
     return min(len(lines) - 1, max(limit, 0))
 
 
-def _footer_start(lines: List[str], limit: int) -> int:
+def _footer_start(lines: list[str], limit: int) -> int:
     return max(len(lines) - max(limit, 0), 0)
 
 
-def _iter_paragraphs(lines: List[str]) -> Iterable[_Paragraph]:
+def _iter_paragraphs(lines: list[str]) -> Iterable[_Paragraph]:
     fence = None
     fence_len = 0
     start = None
@@ -188,7 +185,7 @@ def _strip_list_prefix(line: str) -> str:
     return stripped
 
 
-def _reference_matches(text: str) -> List[Match[str]]:
+def _reference_matches(text: str) -> list[Match[str]]:
     return list(REFERENCE_SENTENCE_RE.finditer(text))
 
 
@@ -196,10 +193,10 @@ def _contains_inline_markup(line: str) -> bool:
     return any(token in line for token in INLINE_MARKUP_TOKENS)
 
 
-def _split_reference_paragraph(text: str, matches: List[Match[str]]) -> List[str]:
+def _split_reference_paragraph(text: str, matches: list[Match[str]]) -> list[str]:
     if not matches or matches[0].start() != 0:
         return []
-    segments: List[str] = []
+    segments: list[str] = []
     for idx, match in enumerate(matches):
         start = match.start()
         end = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
@@ -207,7 +204,7 @@ def _split_reference_paragraph(text: str, matches: List[Match[str]]) -> List[str
     return segments
 
 
-def _rewrite_reference_paragraph(lines: Tuple[str, ...]) -> Optional[List[str]]:
+def _rewrite_reference_paragraph(lines: tuple[str, ...]) -> list[str] | None:
     stripped_first = lines[0].lstrip()
     if _is_list_item(stripped_first) or _is_skipped_block(stripped_first):
         return None
@@ -224,12 +221,12 @@ def _rewrite_reference_paragraph(lines: Tuple[str, ...]) -> Optional[List[str]]:
 
 
 def _normalize_reference_list_items(  # noqa: C901
-    lines: List[str],
+    lines: list[str],
     header_end: int,
     footer_start: int,
-) -> Tuple[List[str], bool]:
+) -> tuple[list[str], bool]:
     updated = False
-    new_lines: List[str] = []
+    new_lines: list[str] = []
     idx = 0
     while idx < len(lines):
         line = lines[idx]
@@ -275,7 +272,7 @@ def _normalize_reference_list_items(  # noqa: C901
     return new_lines, updated
 
 
-def _existing_reference_ids(lines: List[str]) -> set:
+def _existing_reference_ids(lines: list[str]) -> set:
     ids = set()
     for line in lines:
         match = REFERENCE_DEFINITION_RE.match(line)
@@ -319,14 +316,14 @@ def _continuation_indent(prefix: str) -> str:
     return leading + ' ' * len(marker_match.group(0))
 
 
-def _unwrap_code_label(label: str) -> Tuple[str, bool]:
+def _unwrap_code_label(label: str) -> tuple[str, bool]:
     if label.startswith('`') and label.endswith('`') and len(label) >= MIN_CODE_SPAN_LEN:
         return label[1:-1], True
     return label, False
 
 
-def _split_path_text(text: str, width: int) -> List[str]:
-    chunks: List[str] = []
+def _split_path_text(text: str, width: int) -> list[str]:
+    chunks: list[str] = []
     current = ''
     parts = text.split('/')
     tokens = [f'{part}/' for part in parts[:-1]] + parts[-1:]
@@ -350,7 +347,7 @@ def _split_path_text(text: str, width: int) -> List[str]:
     return chunks
 
 
-def _split_label_text(label: str, width: int) -> List[str]:
+def _split_label_text(label: str, width: int) -> list[str]:
     if '/' in label:
         return _split_path_text(label, width)
     wrapped = textwrap.wrap(
@@ -370,7 +367,7 @@ def _expanded_reference_link_lines(
     label: str,
     reference_id: str,
     suffix: str,
-) -> List[str]:
+) -> list[str]:
     visible_prefix = _visible_link_prefix(prefix)
     visible_suffix = _visible_link_suffix(prefix, suffix)
     continuation = _continuation_indent(visible_prefix)
@@ -389,10 +386,10 @@ def _expanded_reference_link_lines(
     return lines
 
 
-def _normalize_standalone_inline_links(lines: List[str]) -> Tuple[List[str], bool]:
+def _normalize_standalone_inline_links(lines: list[str]) -> tuple[list[str], bool]:
     updated = False
-    new_lines: List[str] = []
-    definitions: List[str] = []
+    new_lines: list[str] = []
+    definitions: list[str] = []
     used_ids = _existing_reference_ids(lines)
     reference_index = 1
     fence = None
@@ -470,7 +467,7 @@ def _normalize_text(
     *,
     header_lines: int,
     footer_lines: int,
-) -> Tuple[str, bool]:
+) -> tuple[str, bool]:
     lines = text.splitlines()
     if not lines:
         return text, False
@@ -497,7 +494,7 @@ def _normalize_text(
 
 
 def _run(args: _RunArgs) -> int:
-    changed: List[Path] = []
+    changed: list[Path] = []
     for path in _iter_markdown_files(args.paths):
         text = read_text(path, encoding='utf-8')
         normalized, updated = _normalize_text(

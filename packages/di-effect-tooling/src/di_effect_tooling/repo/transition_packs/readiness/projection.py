@@ -11,9 +11,8 @@ mutation.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import cast
 
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
@@ -135,7 +134,7 @@ _NEXT_SLICES = (
             'docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md',
         ],
         'blocker_refs': [
-            'current-epoch-py36-lts',
+            'current-epoch-python312',
             'target-backend-proof-lanes-missing',
         ],
     },
@@ -167,7 +166,7 @@ def transition_readiness_payload(
         },
         'summary': _summary_payload(packs),
         'support_boundaries': {
-            'current_epoch': 'py36+ LTS',
+            'current_epoch': 'python-312',
             'current_support_claim': (
                 'profile-driven planning plus explicit local observe/advise and proof/evidence '
                 'closure'
@@ -201,7 +200,7 @@ def transition_readiness_payload(
     }
 
 
-def transition_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def transition_readiness_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable transition readiness lines."""
     summary = _mapping(payload.get('summary'))
     boundaries = _mapping(payload.get('support_boundaries'))
@@ -216,7 +215,7 @@ def transition_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[s
             summary.get('governance_pack_count') or 0,
             summary.get('capability_pack_count') or 0,
         ),
-        'current_epoch: {}'.format(boundaries.get('current_epoch') or 'py36+ LTS'),
+        'current_epoch: {}'.format(boundaries.get('current_epoch') or 'python-312'),
         'current_support: {}'.format(boundaries.get('current_support_claim') or '-'),
         'unsupported_runtime: {}'.format(
             _summary_tokens(boundaries.get('unsupported_runtime_actions'))
@@ -293,7 +292,7 @@ def transition_readiness_capsule_payload(
 
 def transition_readiness_capsule_summary_lines(
     capsule: Mapping[str, object],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return compact human-readable readiness capsule lines."""
     current_state = _mapping(capsule.get('current_state'))
     selected_slice = _mapping(capsule.get('selected_slice'))
@@ -382,7 +381,7 @@ def _pack_readiness(entry: TransitionPackCatalogEntry) -> Mapping[str, object]:
     }
 
 
-def _summary_payload(packs: Tuple[Mapping[str, object], ...]) -> Mapping[str, object]:
+def _summary_payload(packs: tuple[Mapping[str, object], ...]) -> Mapping[str, object]:
     governance_count = len([pack for pack in packs if pack.get('rail') == 'governance'])
     capability_count = len([pack for pack in packs if pack.get('rail') == 'capability'])
     return {
@@ -419,7 +418,7 @@ def _selected_next_slice(
     return {}
 
 
-def _next_slices_from_payload(readiness: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+def _next_slices_from_payload(readiness: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     rows = readiness.get('next_slices')
     if not isinstance(rows, list):
         return ()
@@ -443,7 +442,7 @@ def _capsule_current_state(readiness: Mapping[str, object]) -> Mapping[str, obje
         'pack_count': summary.get('pack_count') or 0,
         'governance_pack_count': summary.get('governance_pack_count') or 0,
         'capability_pack_count': summary.get('capability_pack_count') or 0,
-        'current_epoch': boundaries.get('current_epoch') or 'py36+ LTS',
+        'current_epoch': boundaries.get('current_epoch') or 'python-312',
         'current_support_claim': boundaries.get('current_support_claim') or '',
         'post_lts_backend_activation': dict(
             _mapping(boundaries.get('post_lts_backend_activation'))
@@ -454,7 +453,7 @@ def _capsule_current_state(readiness: Mapping[str, object]) -> Mapping[str, obje
     }
 
 
-def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
+def _capsule_pack_refs(packs: tuple[Mapping[str, object], ...]) -> list:
     rows = []
     for pack in packs:
         current = _mapping(pack.get('current_support'))
@@ -502,8 +501,7 @@ def _capsule_validation_commands() -> list:
         './di-effect test run --skip-registry-sync --no-coverage '
         '--pytest-args tests/unit/di_effect_tooling/repo/transition_packs/test_readiness.py '
         '--pytest-args -q',
-        './di-effect repo check portability py36 '
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/readiness',
+        './di-effect repo check portability cross-platform --changed-only',
     ]
 
 
@@ -611,7 +609,7 @@ def _mapping(value: object) -> Mapping[str, object]:
     return {}
 
 
-def _packs_from_payload(payload: Mapping[str, object]) -> Tuple[Mapping[str, object], ...]:
+def _packs_from_payload(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     packs = payload.get('packs')
     if not isinstance(packs, list):
         return ()
@@ -633,14 +631,14 @@ def _sorted_tokens(*rows: object) -> list:
     return sorted(set(_iter_many(rows)))
 
 
-def _iter_many(rows: Iterable[object]) -> Tuple[str, ...]:
+def _iter_many(rows: Iterable[object]) -> tuple[str, ...]:
     values = []
     for row in rows:
         values.extend(_iter_text(row))
     return tuple(values)
 
 
-def _iter_text(value: object) -> Tuple[str, ...]:
+def _iter_text(value: object) -> tuple[str, ...]:
     if value in (None, ''):
         return ()
     if isinstance(value, (list, tuple)):

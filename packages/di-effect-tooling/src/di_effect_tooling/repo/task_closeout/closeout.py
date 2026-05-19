@@ -12,12 +12,9 @@ Boundary: may mutate git/worktree state and execution authority only through tra
 import re
 import subprocess
 from pathlib import Path
-from typing import List
 from typing import NamedTuple
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.refs import git_head_sha
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.git.commands.refs import git_ref_exists
@@ -108,14 +105,14 @@ class TaskCloseoutDecisionSummary(NamedTuple):
 
     base_ref: str
     head_ref: str
-    changed_paths: Tuple[str, ...]
-    primary_record_paths: Tuple[str, ...]
-    generated_artifact_paths: Tuple[str, ...]
-    implementation_link_paths: Tuple[str, ...]
-    governance_doc_paths: Tuple[str, ...]
-    metadata_paths: Tuple[str, ...]
-    ledger_events: Tuple[str, ...]
-    risk_labels: Tuple[str, ...]
+    changed_paths: tuple[str, ...]
+    primary_record_paths: tuple[str, ...]
+    generated_artifact_paths: tuple[str, ...]
+    implementation_link_paths: tuple[str, ...]
+    governance_doc_paths: tuple[str, ...]
+    metadata_paths: tuple[str, ...]
+    ledger_events: tuple[str, ...]
+    risk_labels: tuple[str, ...]
 
 
 @frozen
@@ -123,15 +120,15 @@ class TaskBranchCloseoutResult:
     """Structured result for one explicit task-closeout run."""
 
     branch_name: str
-    integration_result: Optional[TaskBranchIntegrationResult]
-    retirement_result: Optional[TaskWorktreeRetirementResult]
-    archive_result: Optional[TaskBranchRefArchiveBatchResult]
+    integration_result: TaskBranchIntegrationResult | None
+    retirement_result: TaskWorktreeRetirementResult | None
+    archive_result: TaskBranchRefArchiveBatchResult | None
     primary_status: PrimaryWorktreeStatus
     preserved_branch: str = ''
-    preserved_worktree_path: Optional[Path] = None
-    bootstrap: Optional[TaskWorktreeBootstrapResult] = None
-    scope: Optional[DirtyWorktreeScope] = None
-    decision_summary: Optional[TaskCloseoutDecisionSummary] = None
+    preserved_worktree_path: Path | None = None
+    bootstrap: TaskWorktreeBootstrapResult | None = None
+    scope: DirtyWorktreeScope | None = None
+    decision_summary: TaskCloseoutDecisionSummary | None = None
 
 
 def summarize_decision_closeout(
@@ -186,10 +183,10 @@ def closeout_task_branch(
     root: Path,
     *,
     branch_name: object,
-    current_root: Optional[Path] = None,
-    target_path: Optional[Path] = None,
-    archive_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    target_path: Path | None = None,
+    archive_root: Path | None = None,
+    expected_primary_branch: str | None = None,
     promote_release: bool = False,
     delete: bool = False,
 ) -> TaskBranchCloseoutResult:
@@ -328,10 +325,10 @@ def _assert_closeout_ready(
     *,
     branch_name: str,
     primary_branch: str,
-    worktree_path: Optional[Path],
+    worktree_path: Path | None,
     worktree_locked: bool = False,
     worktree_lock_reason: str = '',
-    current_root: Optional[Path] = None,
+    current_root: Path | None = None,
 ) -> TaskCloseoutAuditEntry:
     if not git_ref_exists(root, f'refs/heads/{branch_name}'):
         message = f'Task branch does not exist locally: {branch_name}'
@@ -429,7 +426,7 @@ def _record_closeout_execution_transition(
     audit_entry: TaskCloseoutAuditEntry,
     primary_branch: str,
     task_branch: str,
-    worktree_path: Optional[Path],
+    worktree_path: Path | None,
     disposition: str,
 ) -> None:
     if not audit_entry.task_id:
@@ -475,7 +472,7 @@ def _reconcile_closeout_execution_authority(
     root: Path,
     *,
     branch_name: str,
-    current_root: Optional[Path],
+    current_root: Path | None,
     expected_primary_branch: str,
 ) -> None:
     from di_effect_tooling.repo.task_execution.reconcile import reconcile_task_executions
@@ -488,7 +485,7 @@ def _reconcile_closeout_execution_authority(
     )
 
 
-def _git_changed_paths(root: Path, base_ref: str, head_ref: str) -> List[str]:
+def _git_changed_paths(root: Path, base_ref: str, head_ref: str) -> list[str]:
     result = run_command(
         ['git', 'diff', '--name-only', base_ref, head_ref],
         cwd=root,
@@ -501,7 +498,7 @@ def _git_changed_paths(root: Path, base_ref: str, head_ref: str) -> List[str]:
     return [line.strip() for line in command_stdout(result).splitlines() if line.strip()]
 
 
-def _decision_surface_paths(paths: List[str]) -> List[str]:
+def _decision_surface_paths(paths: list[str]) -> list[str]:
     return sorted(
         path
         for path in paths
@@ -578,7 +575,7 @@ def _record_id_from_path(rel_path: str) -> str:
     return f'{parts[0].upper()}-{parts[1]}'
 
 
-def _ledger_section_lines(text: str) -> List[str]:
+def _ledger_section_lines(text: str) -> list[str]:
     heading = '## Decision Change Ledger'
     if heading not in text:
         return []
@@ -594,14 +591,14 @@ def _ledger_section_lines(text: str) -> List[str]:
 
 def _decision_risk_labels(
     *,
-    primary_record_paths: Tuple[str, ...],
-    generated_artifact_paths: Tuple[str, ...],
-    implementation_link_paths: Tuple[str, ...],
-    governance_doc_paths: Tuple[str, ...],
-    metadata_paths: Tuple[str, ...],
-    ledger_events: Tuple[str, ...],
-) -> Tuple[str, ...]:
-    labels: List[str] = []
+    primary_record_paths: tuple[str, ...],
+    generated_artifact_paths: tuple[str, ...],
+    implementation_link_paths: tuple[str, ...],
+    governance_doc_paths: tuple[str, ...],
+    metadata_paths: tuple[str, ...],
+    ledger_events: tuple[str, ...],
+) -> tuple[str, ...]:
+    labels: list[str] = []
     if primary_record_paths:
         labels.append('primary-record-change')
     if ledger_events:

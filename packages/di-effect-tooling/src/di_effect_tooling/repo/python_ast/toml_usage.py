@@ -10,14 +10,11 @@ Boundary: filesystem reads plus AST analysis only; no mutation or policy orchest
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import List
 from typing import Optional
-from typing import Set
-
-from typing_extensions import Protocol
-from typing_extensions import TypeGuard
+from typing import Protocol
+from typing import TypeGuard
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModule
@@ -40,12 +37,12 @@ def collect_direct_toml_parser_usage_issues(
     *,
     target_paths: Iterable[Path],
     allowed_paths: Iterable[Path] = (),
-    module_cache: Optional[ParsedPythonModuleCache] = None,
+    module_cache: ParsedPythonModuleCache | None = None,
     module_filter: Optional['_ParsedPythonFilter'] = None,
     source_filter: Optional['_SourceFilter'] = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
-) -> List[str]:
+) -> list[str]:
     """Collect direct ``tomllib`` import/call issues from targeted Python files."""
     allowed_rel_paths = _normalize_allowed_paths(root, allowed_paths)
 
@@ -84,7 +81,7 @@ class _SourceFilter(Protocol):
 def _iter_source_filtered_paths(
     paths: Iterable[Path],
     *,
-    module_cache: Optional[ParsedPythonModuleCache],
+    module_cache: ParsedPythonModuleCache | None,
     source_filter: Optional['_SourceFilter'],
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
@@ -143,8 +140,8 @@ def _collect_direct_toml_parser_issues_for_module(module: ParsedPythonModule) ->
     return issues
 
 
-def _normalize_allowed_paths(root: Path, allowed_paths: Iterable[Path]) -> Set[Path]:
-    normalized_paths: Set[Path] = set()
+def _normalize_allowed_paths(root: Path, allowed_paths: Iterable[Path]) -> set[Path]:
+    normalized_paths: set[Path] = set()
     for path in allowed_paths:
         try:
             normalized_path = path.relative_to(root) if path.is_absolute() else path
@@ -162,15 +159,15 @@ def _iter_disallowed_import_issues(tree: ast.AST, rel_path: str) -> Iterable[str
                 if module_name == 'tomllib':
                     yield f'{rel_path}:{node.lineno}: direct TOML parser import via tomllib'
                     continue
-                if module_name == 'di_effect_compat.packaging.toml':
+                if module_name == 'di_effect_foundation.packaging.toml':
                     yield (
-                        f'{rel_path}:{node.lineno}: direct TOML parser import via di_effect_compat.packaging.toml'
+                        f'{rel_path}:{node.lineno}: direct TOML parser import via di_effect_foundation.packaging.toml'
                     )
             continue
         if not isinstance(node, ast.ImportFrom):
             continue
         module_name = str(node.module or '').strip()
-        if module_name not in {'tomllib', 'di_effect_compat.packaging.toml'}:
+        if module_name not in {'tomllib', 'di_effect_foundation.packaging.toml'}:
             continue
         for alias in node.names:
             imported_name = str(alias.name or '').strip()
@@ -209,7 +206,7 @@ def _iter_stdlib_tomllib_local_bindings(node: ast.AST) -> Iterable[str]:
 def _iter_compat_tomllib_local_bindings(node: ast.AST) -> Iterable[str]:
     if not isinstance(node, ast.ImportFrom):
         return ()
-    if str(node.module or '').strip() != 'di_effect_compat.packaging.toml':
+    if str(node.module or '').strip() != 'di_effect_foundation.packaging.toml':
         return ()
     return tuple(
         local_name

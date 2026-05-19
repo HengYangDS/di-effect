@@ -10,10 +10,8 @@ Boundary: No orchestration or non-Redis provider logic.
 # ============================================================================
 
 import pickle  # nosec B403
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
 from cachetools import LRUCache
 
@@ -21,12 +19,12 @@ from di_effect_adapters.cache.redis_settings import resolve_redis_settings
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_REDIS
 from di_effect_adapters.integrations.registry import DEPENDENCY_REDIS_ASYNCIO
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_callable
 from di_effect_core.runtime.cache import AsyncCacheBase
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -43,11 +41,11 @@ _CURSOR_PAIR_LEN = 2
 
 def create_redis_client(
     *,
-    url: Optional[str] = None,
-    host: Optional[str] = None,
-    port: Optional[int] = None,
-    db: Optional[int] = None,
-    module: Optional[DynamicValue] = None,
+    url: str | None = None,
+    host: str | None = None,
+    port: int | None = None,
+    db: int | None = None,
+    module: DynamicValue | None = None,
     **kwargs: object,
 ) -> object:
     """Create a Redis client using redis-py."""
@@ -71,15 +69,15 @@ def create_redis_client(
 
 def read_redis_snapshot(
     *,
-    client: Optional[DynamicValue] = None,
-    url: Optional[str] = None,
-    host: Optional[str] = None,
-    port: Optional[int] = None,
-    db: Optional[int] = None,
-    match: Optional[str] = None,
+    client: DynamicValue | None = None,
+    url: str | None = None,
+    host: str | None = None,
+    port: int | None = None,
+    db: int | None = None,
+    match: str | None = None,
     count: int = 1000,
     decode: bool = True,
-    include_types: Optional[Sequence[str]] = None,
+    include_types: Sequence[str] | None = None,
     **kwargs: object,
 ) -> Mapping[str, object]:
     """Read a Redis key snapshot using SCAN."""
@@ -109,9 +107,9 @@ class RedisCache(AsyncCacheBase):
 
     def __init__(
         self,
-        host: Optional[str] = None,
-        port: Optional[int] = None,
-        db: Optional[int] = None,
+        host: str | None = None,
+        port: int | None = None,
+        db: int | None = None,
         **kwargs: object,
     ) -> None:
         """Initialize Redis cache."""
@@ -121,14 +119,14 @@ class RedisCache(AsyncCacheBase):
             host=settings.host, port=settings.port, db=settings.db, **kwargs
         )
 
-    async def get(self, key: str) -> Optional[object]:
+    async def get(self, key: str) -> object | None:
         """Get value from cache."""
         value = await self.redis.get(key)
         if value is None:
             return None
         return pickle.loads(value)  # nosec B301  # noqa: S301
 
-    async def set(self, key: str, value: object, ttl: Optional[int] = None) -> None:
+    async def set(self, key: str, value: object, ttl: int | None = None) -> None:
         """Set value in cache."""
         serialized = pickle.dumps(value)  # nosec B301
         if ttl:
@@ -153,9 +151,9 @@ class HybridCache(AsyncCacheBase):
     def __init__(
         self,
         l1_maxsize: int = 128,
-        l2_host: Optional[str] = None,
-        l2_port: Optional[int] = None,
-        l2_db: Optional[int] = None,
+        l2_host: str | None = None,
+        l2_port: int | None = None,
+        l2_db: int | None = None,
         **l2_kwargs: object,
     ) -> None:
         """Initialize hybrid cache."""
@@ -164,7 +162,7 @@ class HybridCache(AsyncCacheBase):
         if optional_available(_AIREDIS):
             self.l2_cache = RedisCache(host=l2_host, port=l2_port, db=l2_db, **l2_kwargs)
 
-    async def get(self, key: str) -> Optional[object]:
+    async def get(self, key: str) -> object | None:
         """Get a value from cache."""
         if key in self.l1_cache:
             return self.l1_cache[key]
@@ -175,7 +173,7 @@ class HybridCache(AsyncCacheBase):
                 return value
         return None
 
-    async def set(self, key: str, value: object, ttl: Optional[int] = None) -> None:
+    async def set(self, key: str, value: object, ttl: int | None = None) -> None:
         """Set value in both L1 and L2."""
         self.l1_cache[key] = value
         if self.l2_cache is not None:
@@ -210,7 +208,7 @@ def _decode_value(value: object) -> object:
     return value
 
 
-def _resolve_cursor(value: object) -> Tuple[int, Sequence[object]]:
+def _resolve_cursor(value: object) -> tuple[int, Sequence[object]]:
     if isinstance(value, (list, tuple)) and len(value) == _CURSOR_PAIR_LEN:
         cursor, batch = value
         if isinstance(batch, (list, tuple, set)):
@@ -221,10 +219,10 @@ def _resolve_cursor(value: object) -> Tuple[int, Sequence[object]]:
 def _snapshot_from_client(  # noqa: C901
     client: DynamicValue,
     *,
-    match: Optional[str],
+    match: str | None,
     count: int,
     decode: bool,
-    include_types: Optional[Sequence[str]],
+    include_types: Sequence[str] | None,
 ) -> Mapping[str, object]:
     cursor = 0
     snapshot = {}

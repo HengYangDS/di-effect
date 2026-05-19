@@ -125,7 +125,7 @@ capability pack registry, external project profiles, or P312 modernization gate.
   - `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/compilation.py`
   - `packages/di-effect-orchestration/src/di_effect_orchestration/contracts/adapters.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py`
-  - `packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py`
+  - `packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py`
 
 - Interfaces, migrations, or operational risks:
 

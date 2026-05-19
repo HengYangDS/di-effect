@@ -9,10 +9,9 @@ Boundary: finding model and text rendering only; entry-to-finding projection sta
 # Imports
 # ============================================================================
 
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -56,6 +55,6 @@ class OpenSpecRoutingFinding:
 
 def render_routing_findings(
     findings: Sequence[OpenSpecRoutingFinding],
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return stable text lines for routing findings."""
     return tuple(finding.text for finding in findings)

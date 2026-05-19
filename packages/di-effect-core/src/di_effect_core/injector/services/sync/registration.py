@@ -9,15 +9,11 @@ Boundary: No resolution or plan execution logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import Any
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
-from typing import Type
 
 import di_effect_core.keys.core as keys
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 from di_effect_core.injector.global_cache import is_missing
@@ -29,6 +25,7 @@ from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import current_scope_name
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -60,8 +57,8 @@ class RegistryOps:
 
     def register(
         self,
-        dep_key: Optional[object] = None,
-        factory: Optional[Callable[..., object]] = None,
+        dep_key: object | None = None,
+        factory: Callable[..., object] | None = None,
         *,
         scope: Scope = Scope.SINGLETON,
         override: bool = False,
@@ -69,13 +66,13 @@ class RegistryOps:
         """Register a dependency or use as a class decorator."""
         if dep_key is None:
 
-            def decorator(cls: Type[Any]) -> object:
+            def decorator(cls: type[Any]) -> object:
                 return self.register(cls, scope=scope, override=override)
 
             return decorator
 
         key = normalize_dep_key(dep_key)
-        dep_map: Optional[Mapping[str, object]] = None
+        dep_map: Mapping[str, object] | None = None
 
         if factory is None:
             if isinstance(key, keys.TypeKey):
@@ -120,7 +117,7 @@ class RegistryOps:
         dep_key: keys.DepKey,
         factory: Callable[[], object],
         *,
-        cache_key: Optional[Callable[[], object]] = None,
+        cache_key: Callable[[], object] | None = None,
         override: bool = False,
     ) -> keys.DepKey:
         """Register a transient dependency with global cache reuse."""
@@ -165,7 +162,7 @@ class RegistryOps:
 
     def build_ctor_factory(
         self,
-        cls: Type[Any],
-    ) -> Tuple[Callable[[], object], Mapping[str, object]]:
+        cls: type[Any],
+    ) -> tuple[Callable[[], object], Mapping[str, object]]:
         """Build a constructor factory for a class."""
         return build_ctor_factory(self._ctx, cls)

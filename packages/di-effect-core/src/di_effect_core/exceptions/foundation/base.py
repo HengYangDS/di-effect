@@ -9,12 +9,10 @@ Boundary: No formatting or logging side effects.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Types and Constants
@@ -31,9 +29,9 @@ class Error(Exception):
     """Framework base error with structured context."""
 
     __slots__ = ('code', 'context', 'diagnostics', 'message')
-    default_code: Optional[str] = None
+    default_code: str | None = None
 
-    def __init__(self, message: str, code: Optional[str] = None, **context: object) -> None:
+    def __init__(self, message: str, code: str | None = None, **context: object) -> None:
         """Initialize the error with message, code, and context."""
         super().__init__(message)
         self.message = message
@@ -63,7 +61,7 @@ class Error(Exception):
             **_limit_context(self.context.to_dict()),
         )
 
-    def to_log_dict(self) -> Dict[str, object]:
+    def to_log_dict(self) -> dict[str, object]:
         """Serialize error details for structured logging."""
         context = self.context.to_dict()
         diagnostics = context.get('diagnostics')
@@ -89,7 +87,7 @@ class Error(Exception):
 # ============================================================================
 
 
-def _limit_context(context: Mapping[str, object]) -> Dict[str, object]:
+def _limit_context(context: Mapping[str, object]) -> dict[str, object]:
     """Limit structured context to the configured number of keys."""
     if len(context) <= _MAX_CONTEXT_KEYS:
         return dict(context)

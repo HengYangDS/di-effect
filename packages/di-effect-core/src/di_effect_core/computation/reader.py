@@ -9,16 +9,12 @@ Boundary: Pure computation algebra only; no orchestration or lifecycle managemen
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Generic
+from collections.abc import Callable
 from typing import TypeVar
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.types import E
-from di_effect_core.types import R
-from di_effect_core.types import T
 
 # ============================================================================
 # Types and Constants
@@ -32,7 +28,7 @@ _U = TypeVar('_U')
 
 
 @attrs.frozen
-class Reader(Generic[R, E, T]):
+class Reader[R, E, T]:
     """Reader wrapper around core Effect."""
 
     _effect: Effect[R, E, T] = attrs.field(repr=False)

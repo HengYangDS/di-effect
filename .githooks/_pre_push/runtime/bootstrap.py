@@ -7,13 +7,10 @@
 import shutil
 import sys
 import time
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
 import _hook.planning.steps as hook_steps
 import _hook.runtime.coordination as hook_coordination
@@ -47,7 +44,7 @@ from _pre_push.runtime.guard import _build_pre_push_guard
 from _pre_push.runtime.step_runners.execution import _build_pre_push_execution_runtime_bindings
 from _pre_push.runtime.step_runners.execution import _PrePushExecutionRuntimeBindings
 from _pre_push.runtime.step_runners.execution import _PrePushExecutionRuntimeConfig
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -68,12 +65,12 @@ class _PrePushEntrypointConfig:
     pre_push_index_lock_stale_seconds: float
     governance_manifest_relative: Path
     timing_events_relative: Path
-    budget_defaults: Sequence[Tuple[str, float, str]]
+    budget_defaults: Sequence[tuple[str, float, str]]
     parallel_template_worker_cap: int
     zero_git_sha: str
     push_stdin_ref_field_count: int
-    ci_template_scope_prefixes: Tuple[str, ...]
-    ci_template_scope_paths: Set[str]
+    ci_template_scope_prefixes: tuple[str, ...]
+    ci_template_scope_paths: set[str]
     branch_policy_bypassed: Callable[[], bool]
 
 
@@ -82,7 +79,7 @@ class _PrePushProcessRuntime:
     """Process-level helpers shared across pre-push runtime assembly."""
 
     run_command: Callable[..., int]
-    run_capture: Callable[..., Tuple[int, str, str]]
+    run_capture: Callable[..., tuple[int, str, str]]
     git_executable: Callable[[], str]
     repo_root: Callable[[], Path]
 
@@ -96,7 +93,7 @@ class _PrePushRuntimeBindings:
     planning_runtime: _PrePushPlanningRuntimeBindings
     scope_runtime: _PrePushScopeRuntimeBindings
     policy_runtime: _PrePushPolicyRuntimeBindings
-    materialize_resolved_governance_facts: Callable[..., Tuple[Dict[str, object], str]]
+    materialize_resolved_governance_facts: Callable[..., tuple[dict[str, object], str]]
 
 
 def _build_pre_push_process_runtime(

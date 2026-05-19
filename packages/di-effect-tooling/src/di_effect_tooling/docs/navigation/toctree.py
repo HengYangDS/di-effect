@@ -7,9 +7,7 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -61,13 +59,13 @@ app = typer.Typer(help='Generate docs toctree for linkcheck.', add_completion=Fa
 def run(
     ctx: typer.Context,
     check: bool = check_option(help_text='Check without writing output.'),
-    output_path: Optional[str] = typer.Option(
+    output_path: str | None = typer.Option(
         None,
         '--output-path',
         help='Override output path (defaults to docs/_generated/all_docs.rst).',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
@@ -82,8 +80,8 @@ def run(
 # ============================================================================
 
 
-def _iter_docs() -> List[str]:
-    docnames: List[str] = []
+def _iter_docs() -> list[str]:
+    docnames: list[str] = []
     for path in resolve_doc_paths(
         DOCS_ROOT,
         repo_root=ROOT,
@@ -97,7 +95,7 @@ def _iter_docs() -> List[str]:
     return sorted(set(docnames))
 
 
-def _build_toctree(docnames: List[str]) -> str:
+def _build_toctree(docnames: list[str]) -> str:
     lines = [
         'All Docs',
         '========',
@@ -111,7 +109,7 @@ def _build_toctree(docnames: List[str]) -> str:
     return '\n'.join(lines)
 
 
-def _resolve_output_path(raw: Optional[str]) -> Path:
+def _resolve_output_path(raw: str | None) -> Path:
     if raw:
         path = Path(raw)
         return path if path.is_absolute() else ROOT / path

@@ -11,13 +11,9 @@ Boundary: No plugin loading or execution.
 
 import json
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast as typing_cast
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.optional.core import require_callable
 
@@ -70,18 +66,18 @@ class Manifest:
     """Plugin manifest helper."""
 
     name: str
-    plugin_type: Optional[str] = None
-    adapter_type: Optional[str] = None
-    capabilities: Tuple[str, ...] = ()
-    events: Tuple[str, ...] = ()
-    entry_point_group: Optional[str] = None
-    extension_point: Optional[str] = None
+    plugin_type: str | None = None
+    adapter_type: str | None = None
+    capabilities: tuple[str, ...] = ()
+    events: tuple[str, ...] = ()
+    entry_point_group: str | None = None
+    extension_point: str | None = None
     schema_version: int = EVENT_SCHEMA_VERSION
-    version: Optional[str] = None
+    version: str | None = None
 
     def to_dict(self) -> dict:
         """Serialize the manifest into a JSON-safe dictionary."""
-        payload: Dict[str, Any] = {
+        payload: dict[str, Any] = {
             'name': self.name,
             'plugin_type': self.plugin_type,
             'adapter_type': self.adapter_type,
@@ -92,9 +88,9 @@ class Manifest:
             'schema_version': self.schema_version,
             'version': self.version,
         }
-        return typing_cast(Dict[str, Any], _safe_json(payload))
+        return typing_cast(dict[str, Any], _safe_json(payload))
 
-    def validate(self) -> List[dict]:
+    def validate(self) -> list[dict]:
         """Validate the manifest and return issues."""
         return validate_manifest_payload(self.to_dict())
 
@@ -109,7 +105,7 @@ def manifest_schema_json() -> str:
     return json.dumps(MANIFEST_SCHEMA, indent=2, sort_keys=True)
 
 
-def manifest_payload(manifest: object) -> Optional[dict]:
+def manifest_payload(manifest: object) -> dict | None:
     """Coerce a manifest-like object into a JSON-safe payload."""
     if manifest is None:
         return None
@@ -117,7 +113,7 @@ def manifest_payload(manifest: object) -> Optional[dict]:
     if payload is None and isinstance(manifest, dict):
         payload = _manifest_mapping(manifest)
     if payload is None:
-        details: Dict[str, Any] = {}
+        details: dict[str, Any] = {}
         for key in (
             'name',
             'plugin_type',
@@ -135,17 +131,17 @@ def manifest_payload(manifest: object) -> Optional[dict]:
             payload = details
     if payload is None:
         payload = {'value': str(manifest)}
-    return typing_cast(Dict[str, Any], _safe_json(payload))
+    return typing_cast(dict[str, Any], _safe_json(payload))
 
 
-def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:
+def validate_manifest_payload(manifest: object | None) -> list[dict]:
     """Validate a manifest payload and return error details."""
     if manifest is None:
         return []
     if not isinstance(manifest, dict):
         return [_manifest_error('manifest', 'manifest must be a mapping', manifest)]
     manifest_payload = _manifest_mapping(manifest)
-    errors: List[dict] = []
+    errors: list[dict] = []
     _append_manifest_identity_errors(manifest_payload, errors)
     _append_manifest_schema_version_errors(manifest_payload, errors)
     _append_manifest_optional_string_errors(manifest_payload, errors)
@@ -158,7 +154,7 @@ def validate_manifest_payload(manifest: Optional[object]) -> List[dict]:
 # ============================================================================
 
 
-def _append_manifest_identity_errors(manifest: Dict[str, Any], errors: List[dict]) -> None:
+def _append_manifest_identity_errors(manifest: dict[str, Any], errors: list[dict]) -> None:
     """Append required manifest identity field errors."""
     if not _is_non_empty_str(manifest.get('name')):
         errors.append(
@@ -180,15 +176,15 @@ def _append_manifest_identity_errors(manifest: Dict[str, Any], errors: List[dict
         )
 
 
-def _manifest_mapping(value: object) -> Dict[str, Any]:
+def _manifest_mapping(value: object) -> dict[str, Any]:
     if not isinstance(value, dict):
         return {}
     return {str(key): item for key, item in value.items()}
 
 
 def _append_manifest_schema_version_errors(
-    manifest: Dict[str, Any],
-    errors: List[dict],
+    manifest: dict[str, Any],
+    errors: list[dict],
 ) -> None:
     """Append schema-version validation errors."""
     if 'schema_version' in manifest:
@@ -212,8 +208,8 @@ def _append_manifest_schema_version_errors(
 
 
 def _append_manifest_optional_string_errors(
-    manifest: Dict[str, Any],
-    errors: List[dict],
+    manifest: dict[str, Any],
+    errors: list[dict],
 ) -> None:
     """Append optional string field validation errors."""
     if 'version' in manifest and not _is_non_empty_str(manifest.get('version')):
@@ -236,7 +232,7 @@ def _append_manifest_optional_string_errors(
             )
 
 
-def _append_manifest_sequence_errors(manifest: Dict[str, Any], errors: List[dict]) -> None:
+def _append_manifest_sequence_errors(manifest: dict[str, Any], errors: list[dict]) -> None:
     """Append sequence field validation errors."""
     for field in ('capabilities', 'events'):
         if field not in manifest:
@@ -260,7 +256,7 @@ def _append_manifest_sequence_errors(manifest: Dict[str, Any], errors: List[dict
                 )
 
 
-def _manifest_payload_from_object(manifest: object) -> Optional[dict]:
+def _manifest_payload_from_object(manifest: object) -> dict | None:
     to_dict = getattr(manifest, 'to_dict', None)
     if to_dict is None:
         return None
@@ -277,9 +273,9 @@ def _manifest_payload_from_object(manifest: object) -> Optional[dict]:
         return None
 
 
-def _manifest_error(field: str, message: str, value: Optional[object] = None) -> dict:
+def _manifest_error(field: str, message: str, value: object | None = None) -> dict:
     """Build a manifest error payload."""
-    payload: Dict[str, Any] = {
+    payload: dict[str, Any] = {
         'field': field,
         'message': message,
     }
@@ -288,7 +284,7 @@ def _manifest_error(field: str, message: str, value: Optional[object] = None) ->
     return payload
 
 
-def _is_non_empty_str(value: Optional[object]) -> bool:
+def _is_non_empty_str(value: object | None) -> bool:
     """Return whether value is a non-empty string."""
     return isinstance(value, str) and value.strip() != ''
 

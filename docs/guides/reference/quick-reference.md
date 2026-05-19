@@ -327,7 +327,7 @@ except DependencyNotFoundError as e:
 ## ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_compat.runtime.cache import cache, cached_property
+from di_effect_foundation.runtime.cache import cache, cached_property
 
 
 @cache  # target: see Benchmark Guide

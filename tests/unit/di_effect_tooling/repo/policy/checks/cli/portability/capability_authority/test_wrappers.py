@@ -22,7 +22,7 @@ def test_collect_issues_flags_module_import_passthrough_wrapper(
     write_text_fixture(
         tmp_path / 'packages' / 'sample_pkg' / 'sample.py',
         (
-            'from di_effect_compat.packaging.distribution import entry_points\n\n'
+            'from di_effect_foundation.packaging.distribution import entry_points\n\n'
             'def load_plugins(group):\n'
             '    return entry_points(group=group)\n'
         ),
@@ -30,7 +30,7 @@ def test_collect_issues_flags_module_import_passthrough_wrapper(
     monkeypatch.setattr(
         module,
         'CANONICAL_TARGETS',
-        {'di_effect_compat.packaging.distribution.entry_points': 'python_portability.metadata'},
+        {'di_effect_foundation.packaging.distribution.entry_points': 'python_portability.metadata'},
     )
     monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
 
@@ -38,7 +38,7 @@ def test_collect_issues_flags_module_import_passthrough_wrapper(
 
     assert (
         'redundant_capability_wrapper:packages/sample_pkg/sample.py:load_plugins'
-        '->di_effect_compat.packaging.distribution.entry_points'
+        '->di_effect_foundation.packaging.distribution.entry_points'
     ) in issues
 
 
@@ -50,14 +50,14 @@ def test_collect_issues_flags_local_import_passthrough_wrapper(
         tmp_path / 'packages' / 'sample_pkg' / 'sample.py',
         (
             'def _map_backend(value=None):\n'
-            '    from di_effect_compat.runtime.map_backend import map_backend\n\n'
+            '    from di_effect_foundation.runtime.map_backend import map_backend\n\n'
             '    return map_backend(value)\n'
         ),
     )
     monkeypatch.setattr(
         module,
         'CANONICAL_TARGETS',
-        {'di_effect_compat.runtime.map_backend.map_backend': 'python_portability.map_backend'},
+        {'di_effect_foundation.runtime.map_backend.map_backend': 'python_portability.map_backend'},
     )
     monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
 
@@ -65,7 +65,7 @@ def test_collect_issues_flags_local_import_passthrough_wrapper(
 
     assert (
         'redundant_capability_wrapper:packages/sample_pkg/sample.py:_map_backend'
-        '->di_effect_compat.runtime.map_backend.map_backend'
+        '->di_effect_foundation.runtime.map_backend.map_backend'
     ) in issues
 
 
@@ -75,7 +75,7 @@ def test_collect_issues_skips_non_passthrough_wrapper(
     write_text_fixture(
         tmp_path / 'packages' / 'sample_pkg' / 'sample.py',
         (
-            'from di_effect_compat.packaging.distribution import entry_points\n\n'
+            'from di_effect_foundation.packaging.distribution import entry_points\n\n'
             'def load_plugins(group):\n'
             '    normalized = str(group).strip()\n'
             '    return entry_points(group=normalized)\n'
@@ -84,7 +84,7 @@ def test_collect_issues_skips_non_passthrough_wrapper(
     monkeypatch.setattr(
         module,
         'CANONICAL_TARGETS',
-        {'di_effect_compat.packaging.distribution.entry_points': 'python_portability.metadata'},
+        {'di_effect_foundation.packaging.distribution.entry_points': 'python_portability.metadata'},
     )
     monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
 
@@ -104,7 +104,7 @@ def test_collect_issues_skips_ast_for_files_without_authority_tokens(
     monkeypatch.setattr(
         module,
         'CANONICAL_TARGETS',
-        {'di_effect_compat.packaging.distribution.entry_points': 'python_portability.metadata'},
+        {'di_effect_foundation.packaging.distribution.entry_points': 'python_portability.metadata'},
     )
     monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
 
@@ -124,7 +124,7 @@ def test_collect_issues_flags_entire_transitive_wrapper_chain(
     write_text_fixture(
         tmp_path / 'packages' / 'sample_pkg' / 'sample.py',
         (
-            'from di_effect_compat.runtime.map_backend import map_backend\n\n'
+            'from di_effect_foundation.runtime.map_backend import map_backend\n\n'
             'def build_backend(value=None):\n'
             '    return map_backend(value)\n\n'
             'def to_backend(value):\n'
@@ -134,7 +134,7 @@ def test_collect_issues_flags_entire_transitive_wrapper_chain(
     monkeypatch.setattr(
         module,
         'CANONICAL_TARGETS',
-        {'di_effect_compat.runtime.map_backend.map_backend': 'python_portability.map_backend'},
+        {'di_effect_foundation.runtime.map_backend.map_backend': 'python_portability.map_backend'},
     )
     monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
 
@@ -142,9 +142,9 @@ def test_collect_issues_flags_entire_transitive_wrapper_chain(
 
     assert issues == [
         'redundant_capability_wrapper:packages/sample_pkg/sample.py:build_backend'
-        '->di_effect_compat.runtime.map_backend.map_backend',
+        '->di_effect_foundation.runtime.map_backend.map_backend',
         'redundant_capability_wrapper:packages/sample_pkg/sample.py:to_backend'
-        '->di_effect_compat.runtime.map_backend.map_backend',
+        '->di_effect_foundation.runtime.map_backend.map_backend',
     ]
 
 
@@ -154,9 +154,9 @@ def test_collect_issues_flags_retired_map_backend_alias_imports(
     write_text_fixture(
         tmp_path / 'packages' / 'sample_pkg' / 'sample.py',
         (
-            'from di_effect_compat.runtime.map_backend import MapBackend as PMap\n'
-            'from di_effect_compat.runtime.map_backend import map_backend as pmap\n'
-            'import di_effect_compat.runtime.map_backend as pmap_mod\n'
+            'from di_effect_foundation.runtime.map_backend import MapBackend as PMap\n'
+            'from di_effect_foundation.runtime.map_backend import map_backend as pmap\n'
+            'import di_effect_foundation.runtime.map_backend as pmap_mod\n'
         ),
     )
     monkeypatch.setattr(module, 'CANONICAL_TARGETS', {})
@@ -166,11 +166,11 @@ def test_collect_issues_flags_retired_map_backend_alias_imports(
 
     assert issues == [
         'retired_capability_alias:packages/sample_pkg/sample.py:1:PMap'
-        '->di_effect_compat.runtime.map_backend.MapBackend',
+        '->di_effect_foundation.runtime.map_backend.MapBackend',
         'retired_capability_alias:packages/sample_pkg/sample.py:2:pmap'
-        '->di_effect_compat.runtime.map_backend.map_backend',
+        '->di_effect_foundation.runtime.map_backend.map_backend',
         'retired_capability_alias:packages/sample_pkg/sample.py:3:pmap_mod'
-        '->di_effect_compat.runtime.map_backend',
+        '->di_effect_foundation.runtime.map_backend',
     ]
 
 
@@ -182,7 +182,7 @@ def test_collect_issues_skips_missing_scan_path(
     write_text_fixture(
         existing_path,
         (
-            'from di_effect_compat.packaging.distribution import entry_points\n\n'
+            'from di_effect_foundation.packaging.distribution import entry_points\n\n'
             'def load_plugins(group):\n'
             '    return entry_points(group=group)\n'
         ),
@@ -195,7 +195,7 @@ def test_collect_issues_skips_missing_scan_path(
     monkeypatch.setattr(
         module,
         'CANONICAL_TARGETS',
-        {'di_effect_compat.packaging.distribution.entry_points': 'python_portability.metadata'},
+        {'di_effect_foundation.packaging.distribution.entry_points': 'python_portability.metadata'},
     )
     monkeypatch.setattr(module, 'OWNER_PATHS', frozenset())
 
@@ -203,5 +203,5 @@ def test_collect_issues_skips_missing_scan_path(
 
     assert issues == [
         'redundant_capability_wrapper:packages/sample_pkg/sample.py:load_plugins'
-        '->di_effect_compat.packaging.distribution.entry_points'
+        '->di_effect_foundation.packaging.distribution.entry_points'
     ]

@@ -11,17 +11,11 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 # ============================================================================
 
 import ast
+from collections.abc import Set
 from functools import lru_cache
 from pathlib import Path
-from typing import AbstractSet
-from typing import Dict
-from typing import FrozenSet
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
@@ -47,7 +41,7 @@ def get_check_hint() -> str:
     return _load_module_state().check_hint
 
 
-def collect_changed_scope_access_issues(root: Path) -> List[str]:
+def collect_changed_scope_access_issues(root: Path) -> list[str]:
     """Collect low-level changed-scope reader references outside sanctioned paths."""
     state = _load_module_state()
     existing_allowed_paths, issues = collect_existing_allowlist_entries(
@@ -56,7 +50,7 @@ def collect_changed_scope_access_issues(root: Path) -> List[str]:
         resolve_entry_path=_entry_path,
         missing_issue=_render_missing_allowlist_issue,
     )
-    allowlist_hits: Set[str] = set()
+    allowlist_hits: set[str] = set()
     for path in _collect_scope_paths(
         root,
         scope_roots=state.scope_roots,
@@ -107,15 +101,15 @@ def collect_changed_scope_access_issues(root: Path) -> List[str]:
 @frozen
 class _ChangedScopeAccessModuleState:
     check_hint: str
-    scope_roots: Tuple[Path, ...]
-    supported_suffixes: Tuple[str, ...]
-    git_reader_allowed_paths: FrozenSet[str]
-    control_plane_reader_allowed_paths: FrozenSet[str]
-    allowed_paths: FrozenSet[str]
-    git_reader_tokens: FrozenSet[str]
-    control_plane_reader_tokens: FrozenSet[str]
+    scope_roots: tuple[Path, ...]
+    supported_suffixes: tuple[str, ...]
+    git_reader_allowed_paths: frozenset[str]
+    control_plane_reader_allowed_paths: frozenset[str]
+    allowed_paths: frozenset[str]
+    git_reader_tokens: frozenset[str]
+    control_plane_reader_tokens: frozenset[str]
     fail_on_stale_allowlist: bool
-    scannable_hint_tokens: Tuple[str, ...]
+    scannable_hint_tokens: tuple[str, ...]
 
 
 @lru_cache(maxsize=1)
@@ -157,10 +151,10 @@ def _entry_path(entry: str) -> str:
 def _collect_scope_paths(
     root: Path,
     *,
-    scope_roots: Tuple[Path, ...],
-    supported_suffixes: Tuple[str, ...],
-) -> List[Path]:
-    found: Dict[str, Path] = {}
+    scope_roots: tuple[Path, ...],
+    supported_suffixes: tuple[str, ...],
+) -> list[Path]:
+    found: dict[str, Path] = {}
     for rel_root in scope_roots:
         base = root / rel_root
         if not base.exists():
@@ -173,18 +167,18 @@ def _collect_scope_paths(
     return [found[key] for key in sorted(found)]
 
 
-def _may_contain_scannable_token(text: str, *, tokens: Tuple[str, ...]) -> bool:
+def _may_contain_scannable_token(text: str, *, tokens: tuple[str, ...]) -> bool:
     return any(token in text for token in tokens)
 
 
 def _collect_reference_issues_for_path(
     rel: str,
     *,
-    references: Tuple[_Reference, ...],
-    git_reader_allowed_paths: FrozenSet[str],
-    control_plane_reader_allowed_paths: FrozenSet[str],
-    allowlist_hits: Set[str],
-    issues: List[str],
+    references: tuple[_Reference, ...],
+    git_reader_allowed_paths: frozenset[str],
+    control_plane_reader_allowed_paths: frozenset[str],
+    allowlist_hits: set[str],
+    issues: list[str],
 ) -> None:
     git_references = tuple(
         reference for reference in references if reference.kind.startswith('git scope reader ')
@@ -213,10 +207,10 @@ def _collect_reference_issues_for_path(
 def _append_reference_issues(
     rel: str,
     *,
-    references: Tuple[_Reference, ...],
-    allowed_paths: AbstractSet[str],
-    allowlist_hits: Set[str],
-    issues: List[str],
+    references: tuple[_Reference, ...],
+    allowed_paths: Set[str],
+    allowlist_hits: set[str],
+    issues: list[str],
 ) -> None:
     if not references:
         return
@@ -230,9 +224,9 @@ def _collect_references(
     text: str,
     rel: str,
     *,
-    git_reader_tokens: FrozenSet[str],
-    control_plane_reader_tokens: FrozenSet[str],
-) -> Tuple[Tuple[_Reference, ...], Optional[str]]:
+    git_reader_tokens: frozenset[str],
+    control_plane_reader_tokens: frozenset[str],
+) -> tuple[tuple[_Reference, ...], str | None]:
     try:
         tree = ast.parse(text)
     except SyntaxError as exc:
@@ -253,11 +247,11 @@ class _ReferenceVisitor(ast.NodeVisitor):
     def __init__(
         self,
         *,
-        git_reader_tokens: FrozenSet[str],
-        control_plane_reader_tokens: FrozenSet[str],
+        git_reader_tokens: frozenset[str],
+        control_plane_reader_tokens: frozenset[str],
     ) -> None:
-        self.references: List[_Reference] = []
-        self._seen: Set[Tuple[int, str, str]] = set()
+        self.references: list[_Reference] = []
+        self._seen: set[tuple[int, str, str]] = set()
         self._git_reader_tokens = git_reader_tokens
         self._control_plane_reader_tokens = control_plane_reader_tokens
 

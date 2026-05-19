@@ -9,14 +9,10 @@ Boundary: read-only reporting only; no worktree, branch, OpenSpec, or design-pre
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.task_branch.design_prep.terminal import (
@@ -66,7 +62,7 @@ _ACTION_BY_CATEGORY = {
     'package_docos_surface': 'open_docos_code_slice',
     'package_policy_surface': 'open_policy_code_slice',
     'package_work_tracking_surface': 'open_work_tracking_code_slice',
-    'package_other_code': 'open_py36_candidate_slice',
+    'package_other_code': 'open_epoch_candidate_slice',
     'test_surface': 'open_test_proof_slice',
     'generated_projection': 'reject_or_regenerate_projection',
     'post_lts_deferred': 'defer_to_post_lts_pack',
@@ -94,8 +90,8 @@ _PATH_CATEGORY_RULES = (
 def build_design_prep_triage_report(
     primary_root: Path,
     *,
-    design_prep_root: Optional[Path] = None,
-    resolution_policy_path: Optional[Path] = None,
+    design_prep_root: Path | None = None,
+    resolution_policy_path: Path | None = None,
     include_closed: bool = False,
     max_paths_per_bucket: int = _DEFAULT_MAX_PATHS_PER_BUCKET,
 ) -> Mapping[str, object]:
@@ -173,7 +169,7 @@ def _triage_entry(entry: Mapping[str, object]) -> Mapping[str, object]:
         'current_lts_actionable': str(entry.get('disposition') or '')
         in (
             'queued_design_fact',
-            'queued_py36_candidate',
+            'queued_epoch_candidate',
         ),
     }
 
@@ -233,8 +229,8 @@ def _triage_buckets(
     entries: Sequence[Mapping[str, object]],
     *,
     max_paths_per_bucket: int,
-) -> Tuple[Mapping[str, object], ...]:
-    grouped: Dict[Tuple[str, str, str], List[Mapping[str, object]]] = {}
+) -> tuple[Mapping[str, object], ...]:
+    grouped: dict[tuple[str, str, str], list[Mapping[str, object]]] = {}
     for entry in entries:
         key = (
             str(entry.get('category') or 'unknown'),
@@ -278,7 +274,7 @@ def _triage_buckets(
     return tuple(sorted(rows, key=_bucket_sort_key))
 
 
-def _bucket_sort_key(bucket: Mapping[str, object]) -> Tuple[int, str, str, str]:
+def _bucket_sort_key(bucket: Mapping[str, object]) -> tuple[int, str, str, str]:
     category = str(bucket.get('category') or 'unknown')
     return (
         _CATEGORY_PRIORITY.get(category, 1000),
@@ -315,7 +311,7 @@ def _top_level(path_text: str) -> str:
     return str(path_text or '').split('/', 1)[0]
 
 
-def _limit(value: Optional[int]) -> Optional[int]:
+def _limit(value: int | None) -> int | None:
     if value is None:
         return None
     parsed = int(value)
@@ -325,7 +321,7 @@ def _limit(value: Optional[int]) -> Optional[int]:
 
 
 def _counts(values: Iterable[str]) -> Mapping[str, int]:
-    counts: Dict[str, int] = {}
+    counts: dict[str, int] = {}
     for value in values:
         key = value or 'unknown'
         counts[key] = counts.get(key, 0) + 1

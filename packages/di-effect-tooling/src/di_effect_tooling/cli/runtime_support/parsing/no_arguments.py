@@ -9,10 +9,9 @@ Boundary: no-argument token classification only; compact option parsing lives in
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -30,7 +29,7 @@ class NoArgumentCliArgs:
     """Parsed no-argument CLI command payload."""
 
     help_requested: bool = False
-    error: Optional[str] = None
+    error: str | None = None
 
 
 def parse_no_argument_cli_args(

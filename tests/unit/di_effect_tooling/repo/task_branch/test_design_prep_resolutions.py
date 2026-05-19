@@ -254,7 +254,7 @@ def test_design_prep_resolution_for_entry_supports_filtered_owner_surface_batche
         module.resolution_for_entry(
             {
                 'path': 'packages/di-effect-cli/src/di_effect_cli/agents/cli.py',
-                'classification': 'py36_compatible_candidate',
+                'classification': 'python_epoch_candidate',
                 'top_level': 'packages',
                 'requires_openspec': True,
             },
@@ -264,13 +264,13 @@ def test_design_prep_resolution_for_entry_supports_filtered_owner_surface_batche
     )
 
 
-def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -> None:
+def test_design_prep_resolution_for_entry_supports_epoch_candidate_absorption() -> None:
     rules = (
         {
             'path_prefix': 'packages/di-effect-cli/src/di_effect_cli/agents/',
             'selector_kind': 'path_prefix',
             'selector': 'packages/di-effect-cli/src/di_effect_cli/agents/',
-            'match_classification': 'py36_compatible_candidate',
+            'match_classification': 'python_epoch_candidate',
             'match_top_level': 'packages',
             'match_requires_openspec': True,
             'decision': 'rejected',
@@ -279,7 +279,7 @@ def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -
             'path': 'packages/di-effect-contracts/src/di_effect_contracts/repo/event_rows.py',
             'selector_kind': 'path',
             'selector': 'packages/di-effect-contracts/src/di_effect_contracts/repo/event_rows.py',
-            'match_classification': 'py36_compatible_candidate',
+            'match_classification': 'python_epoch_candidate',
             'match_top_level': 'packages',
             'match_requires_openspec': True,
             'decision': 'absorbed',
@@ -288,7 +288,7 @@ def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -
             'path_prefix': 'tests/unit/di_effect_tooling/',
             'selector_kind': 'path_prefix',
             'selector': 'tests/unit/di_effect_tooling/',
-            'match_classification': 'py36_compatible_candidate',
+            'match_classification': 'python_epoch_candidate',
             'match_top_level': 'tests',
             'match_requires_openspec': True,
             'decision': 'rejected',
@@ -297,7 +297,7 @@ def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -
             'path': 'tests/unit/di_effect_tooling/test_lint_gate_policy.py',
             'selector_kind': 'path',
             'selector': 'tests/unit/di_effect_tooling/test_lint_gate_policy.py',
-            'match_classification': 'py36_compatible_candidate',
+            'match_classification': 'python_epoch_candidate',
             'match_top_level': 'tests',
             'match_requires_openspec': True,
             'decision': 'rejected',
@@ -307,7 +307,7 @@ def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -
     cli_match = module.resolution_for_entry(
         {
             'path': 'packages/di-effect-cli/src/di_effect_cli/agents/commands/tasks.py',
-            'classification': 'py36_compatible_candidate',
+            'classification': 'python_epoch_candidate',
             'top_level': 'packages',
             'requires_openspec': True,
         },
@@ -316,7 +316,7 @@ def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -
     contract_match = module.resolution_for_entry(
         {
             'path': 'packages/di-effect-contracts/src/di_effect_contracts/repo/event_rows.py',
-            'classification': 'py36_compatible_candidate',
+            'classification': 'python_epoch_candidate',
             'top_level': 'packages',
             'requires_openspec': True,
         },
@@ -325,7 +325,7 @@ def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -
     exact_test_match = module.resolution_for_entry(
         {
             'path': 'tests/unit/di_effect_tooling/test_lint_gate_policy.py',
-            'classification': 'py36_compatible_candidate',
+            'classification': 'python_epoch_candidate',
             'top_level': 'tests',
             'requires_openspec': True,
         },
@@ -343,7 +343,7 @@ def test_design_prep_resolution_for_entry_supports_py36_candidate_absorption() -
     no_openspec_entry = module.resolution_for_entry(
         {
             'path': 'tests/unit/di_effect_tooling/test_docos_manifest.py',
-            'classification': 'py36_compatible_candidate',
+            'classification': 'python_epoch_candidate',
             'top_level': 'tests',
             'requires_openspec': False,
         },

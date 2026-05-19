@@ -15,7 +15,7 @@ exclude_paths = []
 [[authority]]
 name = "python_portability.attrs"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.runtime.attrs"
+canonical_module = "di_effect_foundation.runtime.attrs"
 canonical_symbols = ["define", "field", "frozen"]
 raw_external_dependencies = ["attrs"]
 
@@ -24,16 +24,9 @@ disallowed_runtime_modules = ["attrs"]
 disallowed_stdlib = ["dataclasses"]
 
 [[authority]]
-name = "python_portability.dataclass_transform"
-authority_kind = "python_portability"
-canonical_module = "di_effect_compat.runtime.dataclass_transform_compat"
-canonical_symbols = ["FIELD_SPECIFIERS_READY"]
-raw_external_dependencies = []
-
-[[authority]]
 name = "python_portability.cache"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.runtime.cache"
+canonical_module = "di_effect_foundation.runtime.cache"
 canonical_symbols = ["cache", "cached_property"]
 raw_external_dependencies = ["backports.cached_property"]
 
@@ -44,14 +37,14 @@ disallowed_backports = ["backports.cached_property"]
 [[authority]]
 name = "python_portability.datetime"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.stdlib.datetime"
+canonical_module = "di_effect_foundation.stdlib.datetime"
 canonical_symbols = ["date_fromisoformat", "datetime_fromisoformat", "parse_isoformat"]
 raw_external_dependencies = []
 
 [[authority]]
 name = "python_portability.contextlib"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.stdlib.contextlib"
+canonical_module = "di_effect_foundation.stdlib.contextlib"
 canonical_symbols = ["asynccontextmanager", "nullcontext"]
 raw_external_dependencies = ["async_generator"]
 
@@ -65,7 +58,7 @@ disallowed_backports = ["async_generator"]
 [[authority]]
 name = "python_portability.dispatch"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.runtime.dispatch"
+canonical_module = "di_effect_foundation.runtime.dispatch"
 canonical_symbols = ["singledispatchmethod"]
 raw_external_dependencies = ["singledispatchmethod"]
 
@@ -76,7 +69,7 @@ disallowed_backports = ["singledispatchmethod"]
 [[authority]]
 name = "python_portability.metadata"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.packaging.distribution"
+canonical_module = "di_effect_foundation.packaging.distribution"
 canonical_symbols = ["entry_points"]
 raw_external_dependencies = ["importlib_metadata"]
 
@@ -87,7 +80,7 @@ disallowed_backports = ["importlib_metadata"]
 [[authority]]
 name = "python_portability.resources"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.packaging.resources"
+canonical_module = "di_effect_foundation.packaging.resources"
 canonical_symbols = ["files"]
 raw_external_dependencies = ["importlib_resources"]
 
@@ -98,21 +91,21 @@ disallowed_backports = ["importlib_resources"]
 [[authority]]
 name = "python_portability.pathlib"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.stdlib.pathlib"
+canonical_module = "di_effect_foundation.stdlib.pathlib"
 canonical_symbols = ["is_relative_to", "relative_to_or_none", "unlink_missing_ok"]
 raw_external_dependencies = []
 
 [[authority]]
 name = "python_portability.strings"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.stdlib.strings"
+canonical_module = "di_effect_foundation.stdlib.strings"
 canonical_symbols = ["removesuffix"]
 raw_external_dependencies = []
 
 [[authority]]
 name = "python_portability.shlex"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.stdlib.shlex"
+canonical_module = "di_effect_foundation.stdlib.shlex"
 canonical_symbols = ["shell_join"]
 raw_external_dependencies = []
 
@@ -122,7 +115,7 @@ disallowed_stdlib_module_symbols = ["shlex:join"]
 [[authority]]
 name = "python_portability.toml"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.packaging.toml"
+canonical_module = "di_effect_foundation.packaging.toml"
 canonical_symbols = ["tomllib.load", "tomllib.loads"]
 raw_external_dependencies = ["tomli"]
 
@@ -134,7 +127,7 @@ script_toml_modules = ["toml", "tomli", "tomllib"]
 [[authority]]
 name = "python_portability.zoneinfo"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.stdlib.zoneinfo"
+canonical_module = "di_effect_foundation.stdlib.zoneinfo"
 canonical_symbols = ["ZoneInfo", "available_timezones"]
 raw_external_dependencies = ["backports.zoneinfo"]
 
@@ -145,7 +138,7 @@ disallowed_backports = ["backports.zoneinfo"]
 [[authority]]
 name = "python_portability.map_backend"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.runtime.map_backend"
+canonical_module = "di_effect_foundation.runtime.map_backend"
 canonical_symbols = [
   "map_backend",
   "map_backend_info",
@@ -159,14 +152,14 @@ raw_external_dependencies = []
 [[authority]]
 name = "python_portability.dynamic_typing"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.typing.dynamic"
+canonical_module = "di_effect_foundation.typing.dynamic"
 canonical_symbols = ["DynamicValue", "as_dynamic"]
 raw_external_dependencies = ["typing_extensions"]
 
 [[authority]]
 name = "python_portability.sdk_boundary"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.runtime.boundaries.sdk"
+canonical_module = "di_effect_foundation.runtime.boundaries.sdk"
 canonical_symbols = [
   "call_sdk",
   "construct_or_return",
@@ -189,7 +182,7 @@ raw_external_dependencies = []
 [[authority]]
 name = "python_portability.graphlib"
 authority_kind = "python_portability"
-canonical_module = "di_effect_compat.stdlib.graphlib"
+canonical_module = "di_effect_foundation.stdlib.graphlib"
 canonical_symbols = ["CycleError", "TopologicalSorter"]
 raw_external_dependencies = ["graphlib_backport"]
 

@@ -106,7 +106,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
   stdlib → tiered packages in tier order).
 - **Third-party groups**: use functional groups and omit empty ones: Foundation (type system +
   metadata), Immutable Data, Plugin/Runtime, Caching/Resilience, CLI Runtime, Test Runtime, Other.
-- **Compatibility packages** (`di-effect-compat`): group by python portability capability
+- **Compatibility packages** (`di-effect-foundation`): group by python portability capability
   (foundation, immutables, async/context, decorators/dispatch, importlib metadata/resources,
   graph/timezone, toml), not by Python version ordering.
 - **Within a group**: sort by package name; for version-split entries, list the baseline (smaller
@@ -125,7 +125,8 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 - Regenerate canonical layouts: `di-effect repo package layout pyproject`
 - Check layouts without rewriting: `di-effect repo check layout package-pyproject`
-- Narrow to a package: `di-effect repo check layout package-pyproject --package di-effect-compat`
+- Narrow to a package:
+  `di-effect repo check layout package-pyproject --package di-effect-foundation`
 - Policy gate (layout): `di-effect repo check layout package-pyproject`
 
 ---
@@ -171,11 +172,11 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 ## Dependency Policy
 
 - `di-effect-core` is the base runtime dependency for extension packages.
-- `di-effect-compat` provides backports and compatibility shims; use it when a package imports
+- `di-effect-foundation` provides backports and compatibility shims; use it when a package imports
   compat helpers.
 - Internal `di-effect-*` dependencies must declare the current release-train lower bound
   (`>=<monorepo release version>`) in both `dependencies` and `optional-dependencies`.
-- Use explicit environment markers for Python version splits (py36 pins, py37+ ranges).
+- Do not add pre-3.12 marker splits to active package metadata.
 - Third-party dependencies (including optional extras) must declare a minimum version.
 - Dependency marker sets must be consistent across packages; do not mix marker variants for the same
   dependency.
@@ -185,12 +186,13 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - Keep third-party minimums aligned with [`pyproject.toml`](../../../pyproject.toml) SSOT
   (ADR-008/032).
 
-### New Dependency Evaluation (py36+)
+### New Dependency Evaluation (Python 3.12+)
 
 Before adding a new third-party dependency, all criteria below must hold:
 
-- **Python support**: Must support Python 3.6+ or be fully gated behind version markers without
-  changing `requires-python`. If not, update the compatibility ADRs and SSOT first.
+- **Python support**: Must support Python 3.12+ within the active repository epoch. If not, defer
+  the dependency behind a separate design-prep or post-epoch task rather than reintroducing pre-3.12
+  compatibility surfaces.
 - **Net reduction**: Demonstrably reduces duplicated logic or complexity (rule of three); prefer
   removing existing helpers to offset added surface area.
 - **No hot-path regressions**: Do not add runtime overhead to core hot paths; optional extras are
@@ -250,10 +252,10 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 | di-effect-adapters      | kafka           | adbc, boto3, dolphindb, duckdb, mssql, mysql, oss, postgres, redis, sqlalchemy                                          |
 | di-effect-ai            | mcp             | langchain, llama-index, openai                                                                                          |
 | di-effect-cli           | none            | rich, tqdm                                                                                                              |
-| di-effect-compat        | none            | immutables                                                                                                              |
 | di-effect-contracts     | none            | none                                                                                                                    |
 | di-effect-core          | orjson          | docs, graph, makefun, resilience, wrapt                                                                                 |
 | di-effect-data          | kafka           | api, croniter, dask, dbt, delta, fsspec, great_expectations, memmap, pandas, polars, pyarrow, ray, sftp, soda           |
+| di-effect-foundation    | none            | immutables                                                                                                              |
 | di-effect-governance    | none            | datahub, openlineage, openmetadata                                                                                      |
 | di-effect-observability | logging         | metrics, otel, resources, stdlib                                                                                        |
 | di-effect-orchestration | kafka           | airflow, dagster, dolphinscheduler, prefect, rabbitmq, rx, temporal                                                     |
@@ -276,9 +278,9 @@ Uniform metadata across all packages:
 - Authors set to `di-effect contributors`.
 - Build backend: `hatchling`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
-- Optional dependency markers align with py36 compatibility (boto3==1.23.10, marshmallow==3.14.1)
-  and patch-level Python minima (python_full_version >= 3.7.1 for openai; python_full_version >=
-  3.6.1 for pandas/pydantic).
+- Optional dependency markers align with Python 3.12 epoch (boto3==1.23.10, marshmallow==3.14.1) and
+  patch-level Python minima (python_full_version >= 3.7.1 for openai; python_full_version >= 3.6.1
+  for pandas/pydantic).
 
 Checks passing:
 

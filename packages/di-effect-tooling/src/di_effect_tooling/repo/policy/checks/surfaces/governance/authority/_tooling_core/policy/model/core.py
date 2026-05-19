@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -19,4 +17,4 @@ class ToolingCoreFamily:
     """One named di-effect-core family and its canonical module prefixes."""
 
     name: str
-    module_prefixes: Tuple[str, ...] = field(factory=tuple, converter=tuple)
+    module_prefixes: tuple[str, ...] = field(factory=tuple, converter=tuple)

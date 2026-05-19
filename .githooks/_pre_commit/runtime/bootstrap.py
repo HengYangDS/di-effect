@@ -6,11 +6,9 @@
 
 import sys
 import time
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Sequence
-from typing import Tuple
 
 import _hook.runtime.coordination as hook_coordination
 import _hook.runtime.process as hook_process
@@ -47,7 +45,7 @@ from _pre_commit.runtime.step_runners.bindings import _PreCommitActionRuntimeBin
 from _pre_commit.runtime.step_runners.bindings import _PreCommitActionRuntimeConfig
 from _pre_commit.staging import _build_pre_commit_scope_runtime_bindings
 from _pre_commit.staging import _PreCommitScopeRuntimeBindings
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -69,7 +67,7 @@ class _PreCommitEntrypointConfig:
     git_ops_guard_stale_seconds: float
     governance_manifest_relative: Path
     timing_events_relative: Path
-    budget_defaults: Sequence[Tuple[str, float, str]]
+    budget_defaults: Sequence[tuple[str, float, str]]
     autofix_retry_limit: int
     stage_chunk_size: int
     heavy_hook_ids: Sequence[str]
@@ -94,7 +92,7 @@ class _PreCommitRuntimeBindings:
     policy_runtime: _PreCommitPolicyRuntimeBindings
     state_runtime: _PreCommitStateRuntimeBindings
     action_runtime: _PreCommitActionRuntimeBindings
-    materialize_resolved_governance_facts: Callable[..., Tuple[Dict[str, object], str]]
+    materialize_resolved_governance_facts: Callable[..., tuple[dict[str, object], str]]
 
 
 def _build_pre_commit_process_runtime(

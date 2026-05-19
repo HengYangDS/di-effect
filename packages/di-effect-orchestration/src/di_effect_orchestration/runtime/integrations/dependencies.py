@@ -9,9 +9,6 @@ Boundary: lazy dependency probing only; no broker, reactive, or provider SDK imp
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
@@ -19,6 +16,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
     build_optional_dependency_probe_mapping_from_records,
 )
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_orchestration.runtime.integrations.registry import integration_descriptor
 from di_effect_orchestration.runtime.integrations.registry import integration_ids
 
@@ -38,7 +36,7 @@ def integration_optional_dependency(integration: str) -> OptionalDependency:
     return integration_dependency_probe(integration).optional_dependency
 
 
-def integration_available(integration: str, override: Optional[bool] = None) -> bool:
+def integration_available(integration: str, override: bool | None = None) -> bool:
     """Return whether one integration optional dependency is available."""
     return optional_available(integration_optional_dependency(integration), override)
 
@@ -46,9 +44,9 @@ def integration_available(integration: str, override: Optional[bool] = None) -> 
 def require_integration_dependency(
     integration: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
-    module: Optional[object] = None,
+    feature: str | None = None,
+    label: str | None = None,
+    module: object | None = None,
 ) -> DynamicValue:
     """Resolve one integration optional dependency with normalized error handling."""
     descriptor = integration_descriptor(integration)

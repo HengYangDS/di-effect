@@ -11,15 +11,14 @@ Boundary: No storage, transport, or replay behavior.
 
 import datetime
 import uuid
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -35,7 +34,7 @@ class Event:
     payload: Mapping[str, Any]
     metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
     occurred_at: datetime.datetime = field(
-        factory=lambda: datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None),
+        factory=lambda: datetime.datetime.now(datetime.UTC).replace(tzinfo=None),
     )
 
     def __attrs_post_init__(self) -> None:
@@ -54,13 +53,13 @@ def new_event(
     event_type: str,
     payload: Mapping[str, Any],
     *,
-    metadata: Optional[Mapping[str, object]] = None,
-    event_id: Optional[str] = None,
-    occurred_at: Optional[datetime.datetime] = None,
+    metadata: Mapping[str, object] | None = None,
+    event_id: str | None = None,
+    occurred_at: datetime.datetime | None = None,
 ) -> Event:
     """Create a normalized event envelope."""
     identifier = event_id or uuid.uuid4().hex
-    timestamp = occurred_at or datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+    timestamp = occurred_at or datetime.datetime.now(datetime.UTC).replace(tzinfo=None)
     return Event(
         event_id=identifier,
         event_type=event_type,

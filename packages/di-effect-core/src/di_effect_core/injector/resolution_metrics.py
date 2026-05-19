@@ -9,9 +9,7 @@ Boundary: No aggregation or execution behavior.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -31,7 +29,7 @@ class ResolutionMetrics:
     graph_size: int = 0
     cache_pressure: float = 0.0
     singleton_count: int = 0
-    max_singletons: Optional[int] = None
+    max_singletons: int | None = None
 
     def to_dict(self) -> dict:
         """Serialize metrics to a dictionary with hit rate."""

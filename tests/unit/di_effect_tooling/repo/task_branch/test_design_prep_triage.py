@@ -32,17 +32,17 @@ def test_design_prep_triage_groups_open_entries_by_semantic_category(
             _entry('docs/guides/usage/basic-usage.md', 'queued_design_fact'),
             _entry('docs/planning/README.md', 'queued_design_fact'),
             _entry(
-                'packages/di-effect-cli/src/di_effect_cli/agents/cli.py', 'queued_py36_candidate'
+                'packages/di-effect-cli/src/di_effect_cli/agents/cli.py', 'queued_epoch_candidate'
             ),
             _entry(
                 'packages/di-effect-tooling/src/di_effect_tooling/docos/catalog.py',
-                'queued_py36_candidate',
+                'queued_epoch_candidate',
             ),
             _entry(
                 'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/shared.py',
-                'queued_py36_candidate',
+                'queued_epoch_candidate',
             ),
-            _entry('tests/unit/test_example.py', 'queued_py36_candidate'),
+            _entry('tests/unit/test_example.py', 'queued_epoch_candidate'),
             _entry('docs/_generated/quality_tooling_inventory.md', 'closed_rejected'),
             _entry('README.md', 'deferred_post_lts'),
         ),

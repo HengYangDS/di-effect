@@ -9,9 +9,6 @@ Boundary: lazy dependency probing only; no metadata service SDK imports or emiss
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
@@ -19,6 +16,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
     build_optional_dependency_probe_mapping_from_records,
 )
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_governance.runtime.integrations.registry import integration_descriptor
 from di_effect_governance.runtime.integrations.registry import integration_ids
 
@@ -40,7 +38,7 @@ def governance_optional_dependency(integration: str) -> OptionalDependency:
 
 def governance_integration_available(
     integration: str,
-    override: Optional[bool] = None,
+    override: bool | None = None,
 ) -> bool:
     """Return whether one governance integration optional dependency is available."""
     return optional_available(governance_optional_dependency(integration), override)
@@ -49,9 +47,9 @@ def governance_integration_available(
 def require_governance_dependency(
     integration: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
-    module: Optional[object] = None,
+    feature: str | None = None,
+    label: str | None = None,
+    module: object | None = None,
 ) -> DynamicValue:
     """Resolve one governance integration optional dependency with normalized errors."""
     descriptor = integration_descriptor(integration)

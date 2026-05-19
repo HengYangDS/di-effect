@@ -66,7 +66,7 @@ None.
 
 ## Non-Goals
 
-- Removing `packages/di-effect-compat`.
+- Removing `packages/di-effect-foundation`.
 - Raising all package floors to Python 3.12 in this slice.
 - Making Rust a required runtime substrate.
 - Executing provider backends, target data engines, or rollback adapters.

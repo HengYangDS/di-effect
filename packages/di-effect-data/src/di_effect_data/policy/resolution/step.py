@@ -9,19 +9,17 @@ Boundary: No orchestration behavior beyond resolution and issue emission.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 from typing import cast
 
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.diagnostics.validation import issue
 from di_effect_data.metadata.merge import merge_metadata
 from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
 from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
 from di_effect_data.policy.resolution.bounds import apply_policy_lower_bounds
 from di_effect_data.policy.resolution.bounds import is_numeric_policy_value
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -29,13 +27,13 @@ from di_effect_data.policy.resolution.bounds import is_numeric_policy_value
 
 
 def resolve_step_metadata(
-    pipeline_meta: Optional[Mapping[str, object]],
-    step_meta: Optional[Mapping[str, object]],
+    pipeline_meta: Mapping[str, object] | None,
+    step_meta: Mapping[str, object] | None,
     *,
-    defaults: Optional[Mapping[str, object]] = None,
-    step_timeout_s: Optional[int] = None,
+    defaults: Mapping[str, object] | None = None,
+    step_timeout_s: int | None = None,
     strict: bool = False,
-) -> Tuple['MapBackend', list]:
+) -> tuple['MapBackend', list]:
     """Resolve policy metadata and apply conflict rules."""
     pipeline_meta = pipeline_meta or {}
     step_meta = step_meta or {}

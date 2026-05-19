@@ -5,7 +5,6 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -23,7 +22,7 @@ def _package_record(
     root: Path,
     directory_name: str,
     name: str,
-    dependencies: List[str],
+    dependencies: list[str],
 ) -> PackageRecord:
     """Return one tracked package record with dependencies."""
     pyproject_path = root / 'packages' / directory_name / 'pyproject.toml'
@@ -54,12 +53,12 @@ def test_build_requirements_uses_package_catalog_records(
         tmp_path,
         'di-effect-core',
         'di-effect-core',
-        ['requests>=2', 'di-effect-compat>=0.3'],
+        ['requests>=2', 'di-effect-foundation>=0.3'],
     )
     compat_package = _package_record(
         tmp_path,
         'compat-local',
-        'di-effect-compat',
+        'di-effect-foundation',
         ['urllib3>=2'],
     )
     monkeypatch.setattr(

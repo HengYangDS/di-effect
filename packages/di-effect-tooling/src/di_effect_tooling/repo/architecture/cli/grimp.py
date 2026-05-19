@@ -9,13 +9,11 @@ Boundary: CLI/reporting only; graph construction lives in sibling runtime module
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
 from typing import cast
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.cache import cache_option
@@ -92,16 +90,16 @@ _GRAPHVIZ_OPTION = typer.Option(
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    packages: List[str] = _PACKAGES_ARG,
+    packages: list[str] = _PACKAGES_ARG,
     output: Path = _OUTPUT_OPTION,
     include_external: bool = _INCLUDE_EXTERNAL_OPTION,
     include_type_checking: bool = _INCLUDE_TYPE_CHECKING_OPTION,
     cache: bool = _CACHE_OPTION,
     cache_dir: Path = _CACHE_DIR_OPTION,
-    mermaid: Optional[Path] = _MERMAID_OPTION,
-    graphviz: Optional[Path] = _GRAPHVIZ_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    mermaid: Path | None = _MERMAID_OPTION,
+    graphviz: Path | None = _GRAPHVIZ_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Build grimp import graphs and optional diagrams."""
@@ -160,7 +158,7 @@ def run(args: DynamicValue) -> int:
 # ============================================================================
 
 
-def _optional_repo_path(root: Path, value: object) -> Optional[Path]:
+def _optional_repo_path(root: Path, value: object) -> Path | None:
     if value in (None, ''):
         return None
     return resolve_optional_repo_path(root, str(value))

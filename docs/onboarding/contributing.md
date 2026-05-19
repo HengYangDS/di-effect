@@ -162,7 +162,7 @@ Metadata rules:
 
 - Prefer existing package and private-namespace boundaries.
 - Do not add package-root re-export shells, alias shims, or compatibility wrappers.
-- Keep Python 3.6 compatibility inside `packages/di-effect-compat` and its registered policy only.
+- Keep Python 3.12 epoch inside `packages/di-effect-foundation` and its registered policy only.
 - Use public semantic modules for cross-package contracts.
 - Keep package-root `__init__.py` files declaration-only unless approved package-level state is
   required.

@@ -21,7 +21,7 @@ In scope:
   `Processor`
 - re-expose MCP config environment tokens from `di_effect_tooling.mcp.runtime.host.clients`
 - re-expose `QUALITY_INVENTORY_POLICY_MODES` from `scripts.run.governance.policy`
-- restore explicit optional-backend import failures in `di_effect_compat.runtime.map_backend`
+- restore explicit optional-backend import failures in `di_effect_foundation.runtime.map_backend`
 
 Out of scope:
 
@@ -52,11 +52,11 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py`
+  - `packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py`
   - `packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/host/clients.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`
-  - `tests/unit/di_effect_compat/test_map_backend.py`
+  - `tests/unit/di_effect_foundation/test_map_backend.py`
   - `tests/unit/di_effect_stdlib/test_context_logging_validation.py`
   - `tests/unit/di_effect_tooling/test_mcp_clients.py`
   - `tests/unit/di_effect_tooling/test_lint_gate_policy.py`

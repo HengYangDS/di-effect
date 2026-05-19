@@ -10,10 +10,8 @@ Boundary: reads Git state only; repair/mutation helpers live in `repair`.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.refs import git_head_branch
 from di_effect_tooling.git.commands.refs import git_head_sha
@@ -60,7 +58,7 @@ class PrimaryWorktreeStatus:
     primary_matches_expected: bool
 
 
-def list_git_worktrees(root: Path) -> Tuple[WorktreeInfo, ...]:
+def list_git_worktrees(root: Path) -> tuple[WorktreeInfo, ...]:
     """Return parsed git worktree rows for one repository."""
     result = run_command(
         ['git', 'worktree', 'list', '--porcelain'],
@@ -82,8 +80,8 @@ def list_git_worktrees(root: Path) -> Tuple[WorktreeInfo, ...]:
 def evaluate_primary_worktree_branch(
     root: Path,
     *,
-    current_root: Optional[Path] = None,
-    expected_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    expected_branch: str | None = None,
 ) -> PrimaryWorktreeStatus:
     """Return the primary-worktree branch status for one checkout."""
     expected = (
@@ -119,9 +117,9 @@ def evaluate_primary_worktree_branch(
 # ============================================================================
 
 
-def _parse_worktree_list(payload: str) -> Tuple[WorktreeInfo, ...]:
+def _parse_worktree_list(payload: str) -> tuple[WorktreeInfo, ...]:
     rows = []
-    current: Optional[dict] = None
+    current: dict | None = None
     for raw_line in str(payload or '').splitlines():
         line = str(raw_line or '').rstrip()
         if not line:
@@ -178,7 +176,7 @@ def _build_worktree_info(payload: dict) -> WorktreeInfo:
     )
 
 
-def _locked_from_worktree_gitdir(path: Path) -> Tuple[bool, str]:
+def _locked_from_worktree_gitdir(path: Path) -> tuple[bool, str]:
     git_marker = path / '.git'
     if not git_marker.is_file():
         return False, ''
@@ -205,7 +203,7 @@ def _locked_from_worktree_gitdir(path: Path) -> Tuple[bool, str]:
         return True, ''
 
 
-def _primary_worktree(worktrees: Tuple[WorktreeInfo, ...]) -> WorktreeInfo:
+def _primary_worktree(worktrees: tuple[WorktreeInfo, ...]) -> WorktreeInfo:
     for worktree in worktrees:
         if worktree.is_primary:
             return worktree
@@ -215,9 +213,9 @@ def _primary_worktree(worktrees: Tuple[WorktreeInfo, ...]) -> WorktreeInfo:
 
 
 def _find_worktree(
-    worktrees: Tuple[WorktreeInfo, ...],
+    worktrees: tuple[WorktreeInfo, ...],
     current_root: Path,
-) -> Optional[WorktreeInfo]:
+) -> WorktreeInfo | None:
     for worktree in worktrees:
         if same_path(worktree.path, current_root):
             return worktree

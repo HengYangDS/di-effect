@@ -9,17 +9,14 @@ Boundary: Only translates trusted internal IR nodes; it is not a general SQL san
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-
 from di_effect_adapters.database.backends.duckdb import create_duckdb_connection
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.ir.base import PipelineIR
 from di_effect_core.ir.base import PipelineStepIR
 from di_effect_core.ir.query import FilterNodeIR
 from di_effect_core.ir.query import ProjectNodeIR
 from di_effect_core.ir.query import QueryPlanIR
 from di_effect_core.ir.query import ReadNodeIR
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -29,20 +26,20 @@ from di_effect_core.ir.query import ReadNodeIR
 class DuckDBEngineAdapter:
     """Execution adapter backed by one DuckDB-style connection."""
 
-    def __init__(self, connection: Optional[DynamicValue] = None) -> None:
+    def __init__(self, connection: DynamicValue | None = None) -> None:
         """Initialize the adapter."""
         self._conn: DynamicValue = connection or create_duckdb_connection()
 
     def execute_pipeline(
-        self, pipeline_ir: PipelineIR, context: Optional[object] = None
-    ) -> Dict[str, object]:
+        self, pipeline_ir: PipelineIR, context: object | None = None
+    ) -> dict[str, object]:
         """Execute one pipeline IR graph."""
-        results: Dict[str, object] = {}
+        results: dict[str, object] = {}
         for step in pipeline_ir.steps:
             results[step.id] = self._execute_step(step, context)
         return results
 
-    def execute_query(self, query_plan: QueryPlanIR, _context: Optional[object] = None) -> object:
+    def execute_query(self, query_plan: QueryPlanIR, _context: object | None = None) -> object:
         """Execute one logical query plan."""
         sql = self.translate_query_to_sql(query_plan)
         return self._conn.execute(sql).fetchall()
@@ -51,7 +48,7 @@ class DuckDBEngineAdapter:
         """Translate one logical query plan to DuckDB SQL."""
         return self._translate_node(query_plan.root)
 
-    def _execute_step(self, step: PipelineStepIR, context: Optional[object]) -> object:
+    def _execute_step(self, step: PipelineStepIR, context: object | None) -> object:
         """Execute one pipeline step."""
         if step.kind == 'sql':
             query_plan = step.payload.get('query_plan')

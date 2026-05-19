@@ -94,7 +94,7 @@ register_data_access(injector, dsn="postgresql://localhost")
 
 ```python
 import os
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
@@ -196,7 +196,7 @@ db = resolve_with_aliases(injector, TypeKey(Database), alias_map)
 
 ```python
 from typing import Any
-from di_effect_compat.runtime.attrs import define, field
+from di_effect_foundation.runtime.attrs import define, field
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
@@ -482,7 +482,7 @@ injector.register(UserService, lambda: UserService(), scope=Scope.SINGLETON)
 
 ```python
 from typing import Callable, Iterable
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 
@@ -562,7 +562,7 @@ get_global_hooks().register(ObservabilityPack())
 
 ```python
 from typing import Iterable
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.scope import Scope
 from di_effect_core.hooks.core import get_global_hooks

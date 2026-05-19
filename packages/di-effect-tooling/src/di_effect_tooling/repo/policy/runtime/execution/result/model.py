@@ -9,9 +9,7 @@ Boundary: payload shape only; construction, accessors, and event emission live i
 # Imports
 # ============================================================================
 
-from typing import Union
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -48,4 +46,4 @@ class PolicyStepFailure:
 # Module State
 # ============================================================================
 
-PolicyStepPayload = Union[PolicyStepFailure, PolicyStepSuccess]
+PolicyStepPayload = PolicyStepFailure | PolicyStepSuccess

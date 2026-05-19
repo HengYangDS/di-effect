@@ -133,8 +133,8 @@ forbidden_from = ["di_effect_core.exceptions"]
 
 [[contract]]
 symbol = "tomllib"
-canonical_import = "from di_effect_compat.packaging.toml import tomllib"
-forbidden_from = ["di_effect_compat"]
+canonical_import = "from di_effect_foundation.packaging.toml import tomllib"
+forbidden_from = ["di_effect_foundation"]
 
 [[contract]]
 symbol = "TaskWorktreeBootstrapResult"

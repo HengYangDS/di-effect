@@ -10,19 +10,17 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # ============================================================================
 
 import re
+from collections.abc import Mapping
 from datetime import date
 from datetime import timedelta
 from pathlib import Path
+from re import Pattern
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
-from typing import Pattern
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
@@ -77,7 +75,7 @@ class _SemanticNamingPattern:
 @frozen
 class _SemanticNamingSeriesPrefix:
     prefix: str
-    roots: Tuple[str, ...] = field(converter=tuple)
+    roots: tuple[str, ...] = field(converter=tuple)
     meaning: str
     status: str
 
@@ -89,25 +87,25 @@ class _SemanticNamingException:
     reason: str
     expires_on: date
     change_slug: str
-    tokens: Tuple[str, ...] = field(converter=tuple)
-    patterns: Tuple[str, ...] = field(converter=tuple)
+    tokens: tuple[str, ...] = field(converter=tuple)
+    patterns: tuple[str, ...] = field(converter=tuple)
 
 
 if TYPE_CHECKING:
-    SCAN_MARKDOWN_ROOTS: Tuple[str, ...]
-    SCAN_CODE_ROOTS: Tuple[str, ...]
-    SCAN_CHANGE_ROOTS: Tuple[str, ...]
-    SKIP_PREFIXES: Tuple[str, ...]
-    SKIP_SEGMENTS: Tuple[str, ...]
+    SCAN_MARKDOWN_ROOTS: tuple[str, ...]
+    SCAN_CODE_ROOTS: tuple[str, ...]
+    SCAN_CHANGE_ROOTS: tuple[str, ...]
+    SKIP_PREFIXES: tuple[str, ...]
+    SKIP_SEGMENTS: tuple[str, ...]
     EXCEPTION_REVIEW_WINDOW_DAYS: int
-    FORBIDDEN_TOKENS: Tuple[str, ...]
+    FORBIDDEN_TOKENS: tuple[str, ...]
     SERIES_PREFIX_PATTERN: Pattern[str]
-    FORBIDDEN_PATTERNS: Tuple[_SemanticNamingPattern, ...]
-    REGISTERED_SERIES_PREFIXES: Tuple[_SemanticNamingSeriesPrefix, ...]
-    EXCEPTIONS: Tuple[_SemanticNamingException, ...]
+    FORBIDDEN_PATTERNS: tuple[_SemanticNamingPattern, ...]
+    REGISTERED_SERIES_PREFIXES: tuple[_SemanticNamingSeriesPrefix, ...]
+    EXCEPTIONS: tuple[_SemanticNamingException, ...]
 
 
-def _require_table_items(raw: object, *, label: str) -> Tuple[Mapping[str, object], ...]:
+def _require_table_items(raw: object, *, label: str) -> tuple[Mapping[str, object], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     items = []
@@ -118,11 +116,11 @@ def _require_table_items(raw: object, *, label: str) -> Tuple[Mapping[str, objec
     return tuple(items)
 
 
-def _require_path_tuple(raw: object, *, field: str) -> Tuple[str, ...]:
+def _require_path_tuple(raw: object, *, field: str) -> tuple[str, ...]:
     return require_string_tuple(raw, field=field, normalize_paths=True)
 
 
-def _with_defaults(table: Dict[str, object], **defaults: object) -> Dict[str, object]:
+def _with_defaults(table: dict[str, object], **defaults: object) -> dict[str, object]:
     resolved = defaults.copy()
     resolved.update(table)
     return resolved
@@ -179,7 +177,7 @@ def _validate_exception_expiry(
         raise ValueError(message)
 
 
-def _as_pattern_tuple(raw: object) -> Tuple[_SemanticNamingPattern, ...]:
+def _as_pattern_tuple(raw: object) -> tuple[_SemanticNamingPattern, ...]:
     entries = []
     names = set()
     for item in _require_table_items(raw, label='forbidden_patterns'):
@@ -201,7 +199,7 @@ def _as_pattern_tuple(raw: object) -> Tuple[_SemanticNamingPattern, ...]:
     return tuple(entries)
 
 
-def _as_series_prefix_tuple(raw: object) -> Tuple[_SemanticNamingSeriesPrefix, ...]:
+def _as_series_prefix_tuple(raw: object) -> tuple[_SemanticNamingSeriesPrefix, ...]:
     entries = []
     seen = set()
     for item in _require_table_items(raw, label='series_prefixes'):
@@ -232,7 +230,7 @@ def _as_exception_tuple(
     raw: object,
     *,
     review_window_days: int,
-) -> Tuple[_SemanticNamingException, ...]:
+) -> tuple[_SemanticNamingException, ...]:
     entries = []
     seen = set()
     for item in _require_table_items(raw, label='exceptions'):
@@ -287,10 +285,10 @@ def _as_exception_tuple(
     return tuple(entries)
 
 
-def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
+def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals = namespace
 
-    scan = cast(Dict[str, object], payload['scan'])
+    scan = cast(dict[str, object], payload['scan'])
     bind_path_tuple_fields(
         module_globals,
         scan,
@@ -314,7 +312,7 @@ def _apply_payload(namespace: Dict[str, object], payload: dict) -> None:
     )
     module_globals['EXCEPTION_REVIEW_WINDOW_DAYS'] = review_window_days
 
-    forbidden = cast(Dict[str, object], payload['forbidden'])
+    forbidden = cast(dict[str, object], payload['forbidden'])
     bind_string_tuple_fields(
         module_globals,
         _with_defaults(forbidden, tokens=[]),

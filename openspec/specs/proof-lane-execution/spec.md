@@ -417,15 +417,14 @@ optimizations that preserve repo-wide proof scope.
 - THEN it MAY reuse those accelerators
 - AND it MUST still scan every Python file under the configured import-boundary roots
 
-#### Scenario: full mode reuses single-pass py36 compatibility analysis without narrowing scope
+#### Scenario: full mode reuses single-pass Python 3.12 epoch analysis without narrowing scope
 
-- GIVEN
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py`
-  ([source][ref-2]) runs inside `di-effect policy run --mode full`
-- WHEN the checker parses each file with Python 3.6 syntax rules once and derives compatibility
+- GIVEN the Python 3.12 epoch readiness and portability import gates run inside
+  `di-effect policy run --mode full`
+- WHEN the checker parses each file with Python 3.12 syntax rules once and derives compatibility
   findings from consolidated tree analysis
 - THEN it MAY reuse those accelerators
-- AND it MUST still evaluate every file in the configured py36 compatibility boundary
+- AND it MUST still evaluate every file in the configured Python 3.12 epoch boundary
 
 #### Scenario: full mode reuses hint-gated portability-import analysis without narrowing scope
 
@@ -1809,9 +1808,10 @@ Hosted Python portability lanes MUST bootstrap and execute with dependencies and
 that are compatible with the active matrix interpreter, and MUST reserve host-only tool failures for
 the proof lanes that actually execute those tools.
 
-#### Scenario: legacy Python lane skips incompatible host-only dev tools
+#### Scenario: retired Python lanes do not define active host-only dev tools
 
-- GIVEN a hosted GitLab `python-portability` matrix job runs on Python 3.6, 3.7, 3.8, or 3.9
+- GIVEN a historical hosted GitLab `python-portability` matrix job targets a retired pre-3.12
+  interpreter
 - WHEN the job installs repo dev requirements and runs command-plane readiness checks
 - THEN dependency resolution MUST NOT request packages whose declared Python support excludes the
   active interpreter
@@ -1849,7 +1849,7 @@ publication, and MUST NOT hide command failures while suppressing known legacy-t
 
 #### Scenario: legacy pip root warning is handled without masking failures
 
-- GIVEN a GitLab local or hosted Python 3.6 lane upgrades or installs packages as root
+- GIVEN a GitLab local or hosted retired interpreter lane upgrades or installs packages as root
 - AND the active pip does not support `--root-user-action=ignore`
 - WHEN the CI bootstrap invokes pip through the repo-owned install wrapper
 - THEN the known pip root-user warning line MUST NOT remain as unclassified proof-lane noise

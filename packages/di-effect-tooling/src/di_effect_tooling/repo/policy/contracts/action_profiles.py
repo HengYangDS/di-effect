@@ -11,11 +11,9 @@ Boundary: Parse policy file with strict validation and RepoOS cross-checks.
 
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.repo_ontology.bindings import repo_contract_binding_indexes
 from di_effect_tooling.repo.repo_ontology.bindings import resolve_asset_kind_prefix
 from di_effect_tooling.repo.repo_ontology.bindings import validate_repo_contract_binding
@@ -56,7 +54,7 @@ class ActionProfileContract:
     surface: str
     env_key: str
     repo_profile: str
-    pkgdata_rel: Tuple[str, ...]
+    pkgdata_rel: tuple[str, ...]
 
 
 if TYPE_CHECKING:
@@ -64,7 +62,7 @@ if TYPE_CHECKING:
     ACTION_PROFILE_CONTRACTS_ACTION_SURFACE_ROLE: str
     ACTION_PROFILE_CONTRACTS_PROFILE_ASSET_KIND: str
     ACTION_PROFILE_CONTRACTS_LOADER_PACKAGE: str
-    ACTION_PROFILE_CONTRACT_ROWS: Tuple[ActionProfileContract, ...]
+    ACTION_PROFILE_CONTRACT_ROWS: tuple[ActionProfileContract, ...]
 
 # ============================================================================
 # Private Helpers
@@ -83,14 +81,14 @@ def _parse_action_surface(value: str) -> str:
     raise ValueError('action.surface must use the "command" scheme')
 
 
-def _parse_action_rows(raw: object, *, action_prefix: str) -> Tuple[ActionProfileContract, ...]:
+def _parse_action_rows(raw: object, *, action_prefix: str) -> tuple[ActionProfileContract, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected action list, got {type(raw).__name__}')
     rows = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected action list[dict], got {type(item).__name__}')
-        item_dict = cast(Dict[str, object], item)
+        item_dict = cast(dict[str, object], item)
         action_id = validate_prefixed_id(
             require_string(item_dict['action_id'], field='action.action_id'),
             prefix=action_prefix,
@@ -123,7 +121,7 @@ def _parse_action_rows(raw: object, *, action_prefix: str) -> Tuple[ActionProfil
     return row_tuple
 
 
-def _validate_unique_rows(rows: Tuple[ActionProfileContract, ...]) -> None:
+def _validate_unique_rows(rows: tuple[ActionProfileContract, ...]) -> None:
     seen_ids = set()
     seen_surfaces = set()
     seen_env_keys = set()
@@ -139,18 +137,18 @@ def _validate_unique_rows(rows: Tuple[ActionProfileContract, ...]) -> None:
         seen_env_keys.add(row.env_key)
 
 
-def _load_policy_payload() -> Dict[str, object]:
+def _load_policy_payload() -> dict[str, object]:
     return load_toml_policy_strict(
         env_key=ACTION_PROFILE_CONTRACTS_POLICY_ENV,
         default_rel=ACTION_PROFILE_CONTRACTS_POLICY_DEFAULT_PATH,
     )
 
 
-def _build_policy_values(payload: Dict[str, object]) -> Dict[str, object]:
-    values: Dict[str, object] = {}
+def _build_policy_values(payload: dict[str, object]) -> dict[str, object]:
+    values: dict[str, object] = {}
     asset_kind_prefixes, role_asset_kinds = repo_contract_binding_indexes()
 
-    contracts = cast(Dict[str, object], payload['contracts'])
+    contracts = cast(dict[str, object], payload['contracts'])
     action_asset_kind = require_string(
         contracts['action_asset_kind'],
         field='contracts.action_asset_kind',
@@ -178,7 +176,7 @@ def _build_policy_values(payload: Dict[str, object]) -> Dict[str, object]:
         field='contracts.profile_asset_kind',
     )
 
-    loader = cast(Dict[str, object], payload['loader'])
+    loader = cast(dict[str, object], payload['loader'])
     loader_package = require_string(loader['package'], field='loader.package')
 
     rows = _parse_action_rows(payload['action'], action_prefix=action_prefix)
@@ -191,7 +189,7 @@ def _build_policy_values(payload: Dict[str, object]) -> Dict[str, object]:
     return values
 
 
-def _load_default_policy_values() -> Dict[str, object]:
+def _load_default_policy_values() -> dict[str, object]:
     return _build_policy_values(_load_policy_payload())
 
 

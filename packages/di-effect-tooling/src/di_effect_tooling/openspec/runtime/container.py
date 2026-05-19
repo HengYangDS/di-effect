@@ -11,10 +11,8 @@ Boundary: local process execution and report assembly only; terminal output belo
 
 import shutil
 from pathlib import Path
-from typing import Dict
-from typing import Optional
 
-from di_effect_compat.stdlib.pathlib import relative_to_or_none
+from di_effect_foundation.stdlib.pathlib import relative_to_or_none
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
@@ -32,7 +30,7 @@ from di_effect_tooling.repo.tool_stack.defaults import AGENTIC_COMPOSE_REL_PATH
 # ============================================================================
 
 
-def run_container_smoke(root: Path, *, service: str) -> Dict[str, object]:
+def run_container_smoke(root: Path, *, service: str) -> dict[str, object]:
     """Run the tracked container setup and MCP smoke commands."""
     env_file = resolve_tools_env_file(root)
     compose_file = (root / AGENTIC_COMPOSE_REL_PATH).resolve()
@@ -105,9 +103,9 @@ def build_failure_report(
     *,
     service: str,
     compose_file: Path,
-    env_file: Optional[Path],
+    env_file: Path | None,
     reason: str,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build a blocked report when the container command cannot be attempted."""
     return {
         'ok': False,
@@ -130,7 +128,7 @@ def _display_compose_file(root: Path, compose_file: Path) -> str:
     return compose_file.as_posix()
 
 
-def _display_env_file(root: Path, env_file: Optional[Path]) -> Optional[str]:
+def _display_env_file(root: Path, env_file: Path | None) -> str | None:
     if env_file is None:
         return None
     relative_env_file = relative_to_or_none(env_file, root)

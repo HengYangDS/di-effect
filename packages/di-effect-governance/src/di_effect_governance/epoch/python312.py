@@ -1,7 +1,6 @@
 """Python 3.12 epoch readiness.
 
-Responsibility: expose a machine-readable activation record for moving the repository floor from
-the current py36+ compatibility line to a governed Python 3.12 epoch.
+Responsibility: expose a machine-readable activation record for the governed Python 3.12 epoch.
 Usage: import from command surfaces and execution capsules that need bounded epoch facts.
 Boundary: read-only repository inspection only; no worktree, branch, OpenSpec, provider, runtime,
 or design-prep mutation.
@@ -12,12 +11,9 @@ or design-prep mutation.
 # ============================================================================
 
 import re
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -32,8 +28,8 @@ from di_effect_stdlib.runtime.time import utc_now_iso
 PYTHON312_EPOCH_READINESS_SCHEMA_VERSION = 'di-effect.python312-epoch-readiness.v1'
 PYTHON312_EPOCH_READINESS_REPORT_REF = 'var/artifacts/coordination/python312_epoch_readiness.json'
 _ROOT_PYPROJECT = Path('pyproject.toml')
-_PY36_COMPAT_POLICY = Path('.config/tooling/repo/py36_compat.toml')
-_DI_EFFECT_COMPAT_PACKAGE = Path('packages/di-effect-compat')
+_RETIRED_COMPAT_POLICY = Path('.config/tooling/repo/py36_compat.toml')
+_RETIRED_DI_EFFECT_COMPAT_PACKAGE = Path('packages/di-effect-compat')
 _DESIGN_PREP_DEFERRED_PACK_REPORT = Path(
     'var/artifacts/coordination/design_prep_deferred_packs.json'
 )
@@ -49,8 +45,8 @@ _VERSION_RE = re.compile(r'>=\s*([0-9]+)\.([0-9]+)')
 def build_python312_epoch_readiness(
     root: Path,
     *,
-    design_prep_artifact_root: Optional[Path] = None,
-    design_prep_deferred_packs: Optional[Mapping[str, object]] = None,
+    design_prep_artifact_root: Path | None = None,
+    design_prep_deferred_packs: Mapping[str, object] | None = None,
     generated_at: str = '',
 ) -> Mapping[str, object]:
     """Return one read-only Python 3.12 epoch readiness payload."""
@@ -83,7 +79,7 @@ def build_python312_epoch_readiness(
             'id': 'python-312',
             'minimum_python': '3.12',
             'status': state,
-            'current_lts_floor': 'py36+',
+            'current_lts_floor': 'python-312',
         },
         'root_python_policy': root_policy,
         'package_python_floors': {
@@ -97,10 +93,10 @@ def build_python312_epoch_readiness(
             'packages': package_rows,
         },
         'compat_boundary': {
-            'package_present': (repo_root / _DI_EFFECT_COMPAT_PACKAGE).exists(),
-            'policy_present': (repo_root / _PY36_COMPAT_POLICY).is_file(),
-            'package_ref': _DI_EFFECT_COMPAT_PACKAGE.as_posix(),
-            'policy_ref': _PY36_COMPAT_POLICY.as_posix(),
+            'package_present': (repo_root / _RETIRED_DI_EFFECT_COMPAT_PACKAGE).exists(),
+            'policy_present': (repo_root / _RETIRED_COMPAT_POLICY).is_file(),
+            'package_ref': _RETIRED_DI_EFFECT_COMPAT_PACKAGE.as_posix(),
+            'policy_ref': _RETIRED_COMPAT_POLICY.as_posix(),
             'must_retire_for_epoch_switch': True,
         },
         'design_prep': {
@@ -133,7 +129,7 @@ def build_python312_epoch_readiness(
     }
 
 
-def python312_epoch_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def python312_epoch_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable Python 3.12 epoch readiness lines."""
     target = _mapping(payload.get('target_epoch'))
     root_policy = _mapping(payload.get('root_python_policy'))
@@ -181,11 +177,11 @@ def _root_python_policy(root: Path) -> Mapping[str, object]:
             _minimum_version(project.get('requires-python')),
             _TARGET_FLOOR,
         ),
-        'retains_py36_lts_floor': str(python_policy.get('min') or '') == '3.6',
+        'retains_retired_lts_floor': str(python_policy.get('min') or '') == '3.6',
     }
 
 
-def _package_python_rows(root: Path) -> List[Mapping[str, object]]:
+def _package_python_rows(root: Path) -> list[Mapping[str, object]]:
     rows = []
     packages_root = root / 'packages'
     if not packages_root.is_dir():
@@ -227,7 +223,7 @@ def _activation_blockers(
     root_policy: Mapping[str, object],
     package_rows: Sequence[Mapping[str, object]],
     repo_root: Path,
-) -> List[Mapping[str, object]]:
+) -> list[Mapping[str, object]]:
     blockers = []
     if not bool(root_policy.get('default_is_python312')):
         blockers.append(
@@ -255,16 +251,16 @@ def _activation_blockers(
                 'evidence_ref': 'packages/*/pyproject.toml',
             }
         )
-    if (repo_root / _DI_EFFECT_COMPAT_PACKAGE).exists() or (
-        repo_root / _PY36_COMPAT_POLICY
+    if (repo_root / _RETIRED_DI_EFFECT_COMPAT_PACKAGE).exists() or (
+        repo_root / _RETIRED_COMPAT_POLICY
     ).is_file():
         blockers.append(
             {
-                'gate': 'py36-compat-boundary',
-                'reason': 'py36 compatibility boundary is still active',
+                'gate': 'retired-compat-boundary',
+                'reason': 'retired compatibility boundary is still active',
                 'evidence_refs': [
-                    _DI_EFFECT_COMPAT_PACKAGE.as_posix(),
-                    _PY36_COMPAT_POLICY.as_posix(),
+                    _RETIRED_DI_EFFECT_COMPAT_PACKAGE.as_posix(),
+                    _RETIRED_COMPAT_POLICY.as_posix(),
                 ],
             }
         )
@@ -275,7 +271,7 @@ def _activation_gates(
     *,
     blockers: Sequence[Mapping[str, object]],
     deferred_count: int,
-) -> List[Mapping[str, object]]:
+) -> list[Mapping[str, object]]:
     blocker_gates = {str(row.get('gate') or '') for row in blockers}
     return [
         {
@@ -288,7 +284,7 @@ def _activation_gates(
         },
         {
             'gate': 'compat-boundary-retirement',
-            'status': 'blocked' if 'py36-compat-boundary' in blocker_gates else 'passed',
+            'status': 'blocked' if 'retired-compat-boundary' in blocker_gates else 'passed',
         },
         {
             'gate': 'design-prep-deferred-evidence',
@@ -305,19 +301,19 @@ def _activation_gates(
     ]
 
 
-def _activation_criteria() -> Tuple[str, ...]:
+def _activation_criteria() -> tuple[str, ...]:
     return (
         'accepted OpenSpec epoch change with package floor and compatibility removal scope',
         'Python 3.12 test and policy failure ledger recorded before destructive edits',
         'package requires-python floors switched through tracked owner changes',
-        'py36 compatibility boundary retired without forwarding or deprecated wrappers',
+        'retired compatibility boundary removed without forwarding or deprecated wrappers',
         'design-prep deferred evidence promoted only through epoch-gated owner tasks',
         'Rust hot-path runtime boundary defined before becoming a required execution substrate',
         'provider and target backend execution remain deferred until adapter proofs close',
     )
 
 
-def _validation_commands() -> Tuple[str, ...]:
+def _validation_commands() -> tuple[str, ...]:
     return (
         './di-effect repo epoch python312-readiness --output summary',
         './di-effect repo epoch python312-readiness --output json',
@@ -334,7 +330,7 @@ def _next_action(
     if state == 'ready-for-epoch-switch':
         return {
             'kind': 'switch-python312-epoch',
-            'summary': 'run the governed Python 3.12 epoch switch and retire py36 compatibility',
+            'summary': 'run the governed Python 3.12 epoch switch and retire compatibility residue',
             'autocontinue_allowed': True,
             'requires_human': False,
         }
@@ -349,7 +345,7 @@ def _next_action(
     }
 
 
-def _minimum_version(value: object) -> Tuple[int, int]:
+def _minimum_version(value: object) -> tuple[int, int]:
     text = str(value or '')
     match = _VERSION_RE.search(text)
     if not match:
@@ -357,11 +353,11 @@ def _minimum_version(value: object) -> Tuple[int, int]:
     return (int(match.group(1)), int(match.group(2)))
 
 
-def _version_at_least(value: Tuple[int, int], target: Tuple[int, int]) -> bool:
+def _version_at_least(value: tuple[int, int], target: tuple[int, int]) -> bool:
     return value >= target
 
 
-def _version_text(value: Tuple[int, int]) -> str:
+def _version_text(value: tuple[int, int]) -> str:
     return f'{value[0]}.{value[1]}' if value != (0, 0) else ''
 
 

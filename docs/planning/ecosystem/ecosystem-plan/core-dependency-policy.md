@@ -12,24 +12,24 @@ Date: 2026-04-14
 
 Core dependencies are minimal and stable:
 
-- di-effect-compat (attrs via compat)
+- di-effect-foundation (attrs via compat)
 - pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools
 - graphlib backport or networkx for graph operations
 
 Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op
 when missing.
 
-## Compatibility Base (di-effect-compat)
+## Compatibility Base (di-effect-foundation)
 
 Compatibility is extracted into a minimal, stable package:
 
-- backports, map_backend, and shared constants live in di-effect-compat.
-- core and stdlib import from `di_effect_compat.*` directly; no forwarding-only layers.
+- backports, map_backend, and shared constants live in di-effect-foundation.
+- core and stdlib import from `di_effect_foundation.*` directly; no forwarding-only layers.
 - compat is the only public import path for these symbols.
 - import from
 
   ```text
-  di_effect_compat.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}
+  di_effect_foundation.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}
   ```
 
   (no root-level forwarding-only surfaces).

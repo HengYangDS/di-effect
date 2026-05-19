@@ -139,7 +139,7 @@ longer carry active waiver entries.
 ### Requirement: Proof Lanes Reject Generic Compatibility Exception Residue
 
 Proof-baseline governance MUST reject retired generic compatibility-exception machinery so the
-repository keeps exactly one approved compatibility boundary: `py36+`.
+repository keeps exactly one approved compatibility boundary: `Python 3.12+`.
 
 #### Scenario: retired compatibility-surface table survives in policy
 
@@ -326,7 +326,7 @@ local rebinding shells.
 - WHEN pre-commit or policy proof gates evaluate governed Python files
 - THEN proof-baseline governance MUST fail the source before merge
 - AND dunder modules such as `__main__` MUST not be treated as private-name violations by this rule
-- AND bounded `py36+` compatibility routing, when required, MUST stay inside the dedicated
+- AND bounded `Python 3.12+` compatibility routing, when required, MUST stay inside the dedicated
   compatibility boundary rather than introducing same-name public/private alias shims
 
 ### Requirement: Proof Gates Reject Redundant Compatibility Authority Wrappers
@@ -429,10 +429,10 @@ second parallel compat-import policy catalog.
 #### Scenario: stdlib same-name shim bans derive from the authority catalog
 
 - GIVEN a `stdlib_same_name` authority records one canonical stdlib module that MUST NOT grow a
-  same-name `di_effect_compat` shim
+  same-name `di_effect_foundation` shim
 - WHEN the compat import proof gate evaluates the repository
-- THEN the proof baseline MUST fail any governed `di_effect_compat.<module>` shim import or module
-  definition for that module
+- THEN the proof baseline MUST fail any governed `di_effect_foundation.<module>` shim import or
+  module definition for that module
 - AND the ban MUST be derived from the authority catalog rather than a duplicate shim registry
 
 #### Scenario: typing backport governance derives from python-version compatibility policy
@@ -632,26 +632,25 @@ whose flat stems exceed configured suffix-chain limits.
 - THEN suffix-heavy name-shape findings MUST NOT be emitted solely because historical untouched
   modules exist
 
-### Requirement: Strict Ruff Modernization Respects Python Compatibility
+### Requirement: Strict Ruff Modernization Respects Python 3.12 Epoch
 
-Strict Ruff modernization MUST enforce py36-safe improvements while excluding rules whose required
-replacement syntax or runtime keywords are unavailable on Python 3.6.
+Strict Ruff modernization MUST enforce Python 3.12-safe improvements without carrying retired
+pre-3.12 syntax exclusions.
 
-#### Scenario: py36-safe modernization remains enforced
+#### Scenario: Python 3.12-safe modernization remains enforced
 
-- GIVEN a Python source file uses `.format(...)` where Ruff can produce a py36-safe f-string
+- GIVEN a Python source file uses `.format(...)` where Ruff can produce a Python 3.12-safe f-string
 - WHEN `di-effect repo check quality strict-audits --mode ruff` runs
 - THEN the strict Ruff lane MUST report the `UP032` violation
 - AND the source MUST be quality-complete only after the f-string rewrite is applied
 
-#### Scenario: py37 subprocess rewrites remain subordinate to py36 policy
+#### Scenario: subprocess rewrites are active under the Python 3.12 epoch
 
-- GIVEN a py36-governed Python source file uses `subprocess.run` with `universal_newlines=True`,
+- GIVEN a Python source file uses `subprocess.run` with `universal_newlines=True`,
   `stdout=subprocess.PIPE`, or `stderr=subprocess.PIPE`
 - WHEN `di-effect repo check quality strict-audits --mode ruff` runs
-- THEN the strict Ruff lane MUST NOT require `text=` or `capture_output=`
-- AND `di-effect repo check portability py36` MUST remain the authority for Python 3.6 runtime
-  keyword compatibility
+- THEN the strict Ruff lane MUST require the Python 3.12-safe modernization when Ruff can apply it
+- AND runtime-floor readiness MUST be proven by `di-effect repo epoch python312-readiness`
 
 ### Requirement: Transition Profile Flow Proof Tests Stay Type-Checkable
 

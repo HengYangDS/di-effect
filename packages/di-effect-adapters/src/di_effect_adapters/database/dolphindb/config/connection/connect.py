@@ -9,15 +9,12 @@ Boundary: Connect-call data and projection only; no `Session(...)` behavior.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking
@@ -35,14 +32,14 @@ if TYPE_CHECKING:
 class DdbConnectOptions:
     """DolphinDB `Session.connect(...)` option group."""
 
-    startup: Optional[str] = None
+    startup: str | None = None
     high_availability: bool = False
-    high_availability_sites: Optional[Tuple[str, ...]] = None
-    keep_alive_time: Optional[int] = None
+    high_availability_sites: tuple[str, ...] | None = None
+    keep_alive_time: int | None = None
     reconnect: bool = False
-    try_reconnect_nums: Optional[int] = None
-    read_timeout: Optional[int] = None
-    write_timeout: Optional[int] = None
+    try_reconnect_nums: int | None = None
+    read_timeout: int | None = None
+    write_timeout: int | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize connect option fields."""
@@ -96,10 +93,10 @@ class DdbConnectOptions:
         )
 
 
-def connect_argument_items(config: 'DdbConnectionConfig') -> Tuple[Tuple[str, object], ...]:
+def connect_argument_items(config: 'DdbConnectionConfig') -> tuple[tuple[str, object], ...]:
     """Return connect keyword arguments excluding endpoint identity fields."""
     connect_options = config.connect
-    options: List[Tuple[str, object]] = []
+    options: list[tuple[str, object]] = []
     if connect_options.startup is not None:
         options.append(('startup', connect_options.startup))
     if connect_options.high_availability:
@@ -134,7 +131,7 @@ def _normalize_bool(value: bool, *, field: str) -> bool:
     return value
 
 
-def _normalize_optional_int(value: Optional[int], *, field: str) -> Optional[int]:
+def _normalize_optional_int(value: int | None, *, field: str) -> int | None:
     """Normalize an optional non-negative integer field."""
     if value is None:
         return None
@@ -145,10 +142,10 @@ def _normalize_optional_int(value: Optional[int], *, field: str) -> Optional[int
 
 
 def _normalize_sites(
-    value: Optional[Sequence[str]],
+    value: Sequence[str] | None,
     *,
     field: str,
-) -> Optional[Tuple[str, ...]]:
+) -> tuple[str, ...] | None:
     """Normalize DolphinDB failover site definitions."""
     if value is None:
         return None

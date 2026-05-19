@@ -9,17 +9,15 @@ Boundary: payload projection and client-method dispatch only; no service lifecyc
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.runtime.boundaries.sdk import import_sdk
-from di_effect_compat.runtime.boundaries.sdk import optional_sdk_attr
-from di_effect_compat.runtime.boundaries.sdk import sdk_module_name
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.runtime.boundaries.sdk import import_sdk
+from di_effect_foundation.runtime.boundaries.sdk import optional_sdk_attr
+from di_effect_foundation.runtime.boundaries.sdk import sdk_module_name
 from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.catalog.core import CatalogEntry
 from di_effect_governance.runtime.integrations.dependencies import require_governance_dependency
@@ -52,7 +50,7 @@ def build_openmetadata_table_payload(
     service: str,
     database: str,
     schema_name: str = 'default',
-    custom_properties: Optional[Mapping[str, object]] = None,
+    custom_properties: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build a normalized OpenMetadata table payload from a catalog entry."""
     asset_name = _asset_name(entry.asset)
@@ -88,10 +86,10 @@ def emit_openmetadata_table(
     service: str,
     database: str,
     schema_name: str = 'default',
-    custom_properties: Optional[Mapping[str, object]] = None,
-    client: Optional[object] = None,
-    client_factory: Optional[object] = None,
-    openmetadata_module: Optional[object] = None,
+    custom_properties: Mapping[str, object] | None = None,
+    client: object | None = None,
+    client_factory: object | None = None,
+    openmetadata_module: object | None = None,
     **client_kwargs: object,
 ) -> Mapping[str, object]:
     """Emit an OpenMetadata table payload using a provided or SDK-created client."""
@@ -128,9 +126,9 @@ def _asset_name(asset: DataAssetRef) -> str:
 
 def _resolve_openmetadata_client(
     *,
-    client: Optional[object],
-    client_factory: Optional[object],
-    openmetadata_module: Optional[object],
+    client: object | None,
+    client_factory: object | None,
+    openmetadata_module: object | None,
     client_kwargs: Mapping[str, object],
 ) -> object:
     """Resolve an OpenMetadata client from explicit inputs or the optional SDK."""
@@ -151,7 +149,7 @@ def _resolve_openmetadata_client(
     raise AttributeError('OpenMetadata client not found')
 
 
-def _client_factories(module: object) -> Tuple[object, ...]:
+def _client_factories(module: object) -> tuple[object, ...]:
     """Return candidate OpenMetadata client factories."""
     ometa_api = optional_sdk_attr(module, 'ometa_api')
     if ometa_api is None:

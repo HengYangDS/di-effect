@@ -10,15 +10,11 @@ Boundary: internal AST visitor logic only; no CLI or report emission.
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.python_ast.collectors import bind_governed_issue_collector
 from di_effect_tooling.repo.python_ast.collectors import collect_boundary_parse_issues
 from di_effect_tooling.repo.python_ast.collectors import collect_visitor_issues
@@ -46,8 +42,8 @@ from .policy import load_text_boundary_usage_policy
 def collect_direct_toml_parser_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect repo-wide direct TOML-parser usage issues outside the canonical layer."""
     state = _load_module_state()
     return collect_direct_toml_parser_usage_issues(
@@ -60,15 +56,15 @@ def collect_direct_toml_parser_issues(
         ),
         allowed_paths=set(state.direct_toml_parser_allowed_paths),
         module_cache=module_cache,
-        source_contains_any=('tomllib', 'di_effect_compat.packaging.toml'),
+        source_contains_any=('tomllib', 'di_effect_foundation.packaging.toml'),
     )
 
 
 def collect_toml_file_write_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect direct TOML file write issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -90,8 +86,8 @@ def collect_toml_file_write_issues(
 def collect_test_toml_boundary_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect test-side TOML boundary parse issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -131,12 +127,12 @@ def collect_test_toml_boundary_issues(
 
 @frozen
 class _TomlCollectorsModuleState:
-    repo_python_scope_roots: Tuple[Path, ...]
-    githook_python_scope_roots: Tuple[Path, ...]
-    test_python_scope_roots: Tuple[Path, ...]
-    direct_toml_parser_allowed_paths: Tuple[Path, ...]
-    direct_toml_write_allow_markers: Tuple[str, ...]
-    test_boundary_attribute_chains: Tuple[str, ...]
+    repo_python_scope_roots: tuple[Path, ...]
+    githook_python_scope_roots: tuple[Path, ...]
+    test_python_scope_roots: tuple[Path, ...]
+    direct_toml_parser_allowed_paths: tuple[Path, ...]
+    direct_toml_write_allow_markers: tuple[str, ...]
+    test_boundary_attribute_chains: tuple[str, ...]
 
 
 @lru_cache(maxsize=1)
@@ -154,7 +150,7 @@ def _load_module_state() -> _TomlCollectorsModuleState:
 
 def _build_test_boundary_source_expr_matcher(
     *,
-    test_boundary_attribute_chains: Tuple[str, ...],
+    test_boundary_attribute_chains: tuple[str, ...],
 ) -> object:
     return bind_recursive_source_matcher(
         name_calls={'read_text'},
@@ -164,15 +160,15 @@ def _build_test_boundary_source_expr_matcher(
     )
 
 
-class _TomlFileWriteVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
+class _TomlFileWriteVisitor(SingleScopeAssignmentTrackingVisitor[set[str]]):
     def __init__(
         self,
         *,
         rel_path: str,
-        source_lines: List[str],
-        text_write_function_aliases: Set[str],
-        text_write_module_aliases: Set[str],
-        allow_markers: Tuple[str, ...],
+        source_lines: list[str],
+        text_write_function_aliases: set[str],
+        text_write_module_aliases: set[str],
+        allow_markers: tuple[str, ...],
     ) -> None:
         super().__init__(rel_path=rel_path, initial_scope=set(), copy_scope=set)
         self._source_lines = source_lines
@@ -240,7 +236,7 @@ class _TomlFileWriteVisitor(SingleScopeAssignmentTrackingVisitor[Set[str]]):
 # ============================================================================
 
 _TEST_TOML_MODULE = 'tomllib'
-_TEST_COMPAT_TOML_MODULE = 'di_effect_compat.packaging.toml'
+_TEST_COMPAT_TOML_MODULE = 'di_effect_foundation.packaging.toml'
 _TEXT_IO_MODULE = 'di_effect_stdlib.io.text'
 _TOML_WRITE_TEXT_ISSUE = 'direct TOML file write via path.write_text(...)'
 _TOML_TEXT_HELPER_WRITE_ISSUE = 'direct TOML file write via write_text(...)'

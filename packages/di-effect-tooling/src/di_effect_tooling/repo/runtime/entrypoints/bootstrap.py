@@ -14,11 +14,8 @@ import os
 import sys
 import warnings
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Set
 
-from di_effect_compat.stdlib.pathlib import is_relative_to
+from di_effect_foundation.stdlib.pathlib import is_relative_to
 from di_effect_tooling.python.version import is_python_at_least
 from di_effect_tooling.repo.layout.spec import RepoLayout
 from di_effect_tooling.repo.paths.packages import package_src_paths
@@ -39,7 +36,7 @@ _PYCACHE_ENV = 'PYTHONPYCACHEPREFIX'
 def resolve_pycache_root(
     repo_root: Path,
     *,
-    layout: Optional[RepoLayout] = None,
+    layout: RepoLayout | None = None,
 ) -> Path:
     """Return the canonical repo pycache root for one runtime context."""
     if layout is None:
@@ -55,7 +52,7 @@ def resolve_pycache_root(
 def configure_pycache_prefix(
     repo_root: Path,
     *,
-    layout: Optional[RepoLayout] = None,
+    layout: RepoLayout | None = None,
 ) -> Path:
     """Configure the pycache prefix for repo entrypoints."""
     pycache_root = resolve_pycache_root(repo_root, layout=layout)
@@ -103,7 +100,7 @@ def bootstrap_entrypoint(entrypoint_path: Path, *, include_packages: bool = True
     return repo_root
 
 
-def bootstrap_repo_paths(start: Optional[Path] = None, *, include_packages: bool = True) -> Path:
+def bootstrap_repo_paths(start: Path | None = None, *, include_packages: bool = True) -> Path:
     """Return repo root after bootstrapping repo and package import paths."""
     if start is None:
         start = Path(str(sys._getframe(1).f_globals['__file__']))
@@ -154,9 +151,9 @@ def _sanitize_sys_path(repo_root: Path) -> None:
     sys.path[:] = _dedupe_sys_path_entries(canonical_bucket + external_bucket + nested_repo_bucket)
 
 
-def _dedupe_sys_path_entries(entries: List[str]) -> List[str]:
-    deduped: List[str] = []
-    seen: Set[Path] = set()
+def _dedupe_sys_path_entries(entries: list[str]) -> list[str]:
+    deduped: list[str] = []
+    seen: set[Path] = set()
     for entry in entries:
         normalized = _normalized_sys_path_entry(entry)
         if normalized in seen:

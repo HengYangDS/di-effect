@@ -9,10 +9,8 @@ Boundary: file IO only; catalog parsing and behavior live in sibling `catalog`.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.packaging.resources import files
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
+from di_effect_foundation.packaging.resources import files
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
@@ -29,7 +27,7 @@ ALLOW_ALL_METADATA_REGISTRY: MetadataRegistry
 # ============================================================================
 
 
-def load_policy_registry(path: Optional[str] = None) -> MetadataRegistry:
+def load_policy_registry(path: str | None = None) -> MetadataRegistry:
     """Load policy registry from TOML."""
     if path:
         data = load_toml_mapping(path, encoding='utf-8')

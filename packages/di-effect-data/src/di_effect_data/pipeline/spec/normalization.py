@@ -9,18 +9,14 @@ Boundary: Does not execute pipelines.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import Iterable
-from typing import Mapping
 from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 from typing import cast
 
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.computation.core import Computation
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
@@ -30,6 +26,8 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.types import T
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Type Checking
@@ -43,25 +41,25 @@ if TYPE_CHECKING:
 # ============================================================================
 
 EDGE_PAIR_LEN = 2
-Edge = Tuple[str, str]
-StepCallable = Union[Callable[..., object], Computation, Effect]
-StepLike = Union['StepSpec', StepCallable]
-StepRef = Union[str, StepLike]
-EdgeRef = Tuple[StepRef, StepRef]
+type Edge = tuple[str, str]
+type StepCallable = Callable[..., object] | Computation | Effect
+type StepLike = StepSpec | StepCallable
+type StepRef = str | StepLike
+type EdgeRef = tuple[StepRef, StepRef]
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _to_tuple(value: Optional[Sequence[T]]) -> Tuple[T, ...]:
+def _to_tuple(value: Sequence[T] | None) -> tuple[T, ...]:
     """Convert to tuple."""
     if not value:
         return ()
     return tuple(value)
 
 
-def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
+def _to_edges(value: Sequence[Edge]) -> tuple[Edge, ...]:
     """Convert to edges."""
     if not value:
         return ()
@@ -79,14 +77,14 @@ def _to_edges(value: Sequence[Edge]) -> Tuple[Edge, ...]:
     return tuple(edges)
 
 
-def _to_deps(value: Optional[Mapping[str, object]]) -> Optional['MapBackend']:
+def _to_deps(value: Mapping[str, object] | None) -> Optional['MapBackend']:
     """Convert to deps."""
     if value is None:
         return None
     return map_backend(value)
 
 
-def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
+def _unique_edges(edges: tuple[Edge, ...]) -> tuple[Edge, ...]:
     """Return unique edges."""
     seen = set()
     ordered = []
@@ -98,7 +96,7 @@ def _unique_edges(edges: Tuple[Edge, ...]) -> Tuple[Edge, ...]:
     return tuple(sorted(ordered))
 
 
-def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
+def _infer_edges_from_io(steps: Sequence['StepSpec']) -> tuple[Edge, ...]:
     """Infer edges from io."""
     producers = {}
     for step in steps:
@@ -116,7 +114,7 @@ def _infer_edges_from_io(steps: Sequence['StepSpec']) -> Tuple[Edge, ...]:
     return _unique_edges(tuple(edges))
 
 
-def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> Tuple[str, ...]:
+def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> tuple[str, ...]:
     """Return topological order."""
     node_names = set(step_names)
     edge_rows = []

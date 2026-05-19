@@ -75,7 +75,7 @@ surface directly instead of introducing second shared passthrough wrappers.
 #### Scenario: governed surface reuses the canonical owner directly
 
 - GIVEN a governed compatibility capability is registered to a canonical owner such as
-  `di_effect_compat.packaging.metadata.entry_points` or
+  `di_effect_foundation.packaging.metadata.entry_points` or
   `di_effect_core.concurrency.asyncio.to_thread`
 - WHEN another governed package, script, tool, or example surface needs that capability
 - THEN it MUST call the canonical owner surface directly
@@ -110,9 +110,9 @@ surface directly instead of introducing second shared passthrough wrappers.
 #### Scenario: compat package README mirrors the portability authority
 
 - GIVEN `.config/tooling/repo/python_portability_authority.toml` declares canonical modules under
-  the `di_effect_compat` namespace
+  the `di_effect_foundation` namespace
 - WHEN maintainers update the human-readable canonical module list in
-  `packages/di-effect-compat/README.md`
+  `packages/di-effect-foundation/README.md`
 - THEN the README list MUST mirror the tracked portability authority policy
 - AND the README MUST NOT introduce compatibility modules, aliases, or package-root exports that are
   absent from the tracked policy

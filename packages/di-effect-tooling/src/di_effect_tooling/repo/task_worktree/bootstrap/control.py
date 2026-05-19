@@ -11,10 +11,8 @@ and upstream hygiene live in sibling modules.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.task_worktree.bootstrap.creation import resolve_task_worktree_start_ref
 from di_effect_tooling.repo.task_worktree.bootstrap.upstream import repair_task_branch_upstream
@@ -50,10 +48,10 @@ def ensure_task_worktree(
     root: Path,
     *,
     branch_name: object,
-    current_root: Optional[Path] = None,
-    target_path: Optional[Path] = None,
-    base_ref: Optional[str] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    target_path: Path | None = None,
+    base_ref: str | None = None,
+    expected_primary_branch: str | None = None,
     repair_primary: bool = True,
 ) -> TaskWorktreeBootstrapResult:
     """Create or reuse the canonical task worktree for one `task/*` branch."""
@@ -64,7 +62,7 @@ def ensure_task_worktree(
 
     def _build_add_command(
         primary_root: Path, resolved_target: Path, expected_branch: str
-    ) -> List[str]:
+    ) -> list[str]:
         return build_worktree_add_command(
             primary_root,
             branch_name=task_branch,

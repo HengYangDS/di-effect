@@ -9,15 +9,13 @@ Boundary: No rule registration side effects.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.policy.context import PolicyContext
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -36,9 +34,9 @@ class PolicyRule:
 
     name: str
     handler: PolicyHandler
-    scopes: Tuple[str, ...] = field(factory=tuple)
+    scopes: tuple[str, ...] = field(factory=tuple)
 
-    def applies(self, scope: Optional[str]) -> bool:
+    def applies(self, scope: str | None) -> bool:
         """Return True when the rule applies to the given scope."""
         if scope is None:
             return True
@@ -46,7 +44,7 @@ class PolicyRule:
             return True
         return scope in self.scopes
 
-    def evaluate(self, context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+    def evaluate(self, context: PolicyContext) -> tuple[ValidationIssue, ...]:
         """Evaluate the rule against a policy context."""
         if not self.applies(context.scope):
             return ()

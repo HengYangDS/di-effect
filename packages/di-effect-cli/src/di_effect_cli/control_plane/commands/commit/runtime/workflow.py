@@ -4,9 +4,9 @@
 # Imports
 # ============================================================================
 
-from typing import Mapping
+from collections.abc import Mapping
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 from .context import apply_commit_cli_overrides
 from .context import apply_default_commit_args

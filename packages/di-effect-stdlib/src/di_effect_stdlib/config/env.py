@@ -11,14 +11,11 @@ Boundary: No config file IO.
 
 import platform
 import typing
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.casting.core import cast
 from di_effect_stdlib.config._env_support import _cast_list_items
 from di_effect_stdlib.config._env_support import _get_env_collection
@@ -35,7 +32,7 @@ from di_effect_stdlib.constants.strings import DEFAULT_DELIMITER
 class EnvReader:
     """Read environment values from a mapping."""
 
-    _environ: Optional[Mapping[str, str]] = None
+    _environ: Mapping[str, str] | None = None
     _case_insensitive: bool = field(default=True, converter=bool)
 
     def _get_scalar(self, key: str, default: object, value_type: type) -> object:
@@ -52,9 +49,9 @@ class EnvReader:
         self,
         key: str,
         default: object = None,
-        caster: Optional[Callable[[str], object]] = None,
+        caster: Callable[[str], object] | None = None,
         delimiter: str = DEFAULT_DELIMITER,
-        case_insensitive: Optional[bool] = None,
+        case_insensitive: bool | None = None,
     ) -> object:
         """Get an environment value from the reader mapping."""
         return get_env(
@@ -81,10 +78,10 @@ class EnvReader:
     def get_list(
         self,
         key: str,
-        default: Optional[List[object]] = None,
-        element_type: Optional[type] = None,
+        default: list[object] | None = None,
+        element_type: type | None = None,
         delimiter: str = DEFAULT_DELIMITER,
-    ) -> List[object]:
+    ) -> list[object]:
         """Get a list environment value from the reader mapping."""
         return get_env_list(
             key,
@@ -98,8 +95,8 @@ class EnvReader:
     def get_dict(
         self,
         key: str,
-        default: Optional[Dict[str, object]] = None,
-    ) -> Dict[str, object]:
+        default: dict[str, object] | None = None,
+    ) -> dict[str, object]:
         """Get a dict environment value from the reader mapping."""
         return get_env_dict(
             key,
@@ -111,7 +108,7 @@ class EnvReader:
     def require(
         self,
         key: str,
-        caster: Optional[Callable[[str], object]] = None,
+        caster: Callable[[str], object] | None = None,
         delimiter: str = DEFAULT_DELIMITER,
     ) -> object:
         """Require an environment value from the reader mapping."""
@@ -127,10 +124,10 @@ class EnvReader:
 def get_env(
     key: str,
     default: object = None,
-    caster: Optional[Callable[[str], object]] = None,
+    caster: Callable[[str], object] | None = None,
     delimiter: str = DEFAULT_DELIMITER,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
 ) -> object:
     """Get an environment variable with optional type casting."""
     return _get_env_value_typed(
@@ -148,7 +145,7 @@ def get_env_bool(
     default: bool = False,
     *,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
 ) -> bool:
     """Get a boolean environment variable."""
     return typing.cast(
@@ -168,7 +165,7 @@ def get_env_int(
     default: int = 0,
     *,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
 ) -> int:
     """Get an integer environment variable."""
     return typing.cast(
@@ -188,7 +185,7 @@ def get_env_float(
     default: float = 0.0,
     *,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
 ) -> float:
     """Get a float environment variable."""
     return typing.cast(
@@ -205,15 +202,15 @@ def get_env_float(
 
 def get_env_list(
     key: str,
-    default: Optional[List[object]] = None,
-    element_type: Optional[type] = None,
+    default: list[object] | None = None,
+    element_type: type | None = None,
     delimiter: str = DEFAULT_DELIMITER,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
-) -> List[object]:
+    environ: Mapping[str, str] | None = None,
+) -> list[object]:
     """Get a list environment variable."""
-    items: List[object] = typing.cast(
-        List[object],
+    items: list[object] = typing.cast(
+        list[object],
         _get_env_collection(
             key,
             default=default,
@@ -232,13 +229,13 @@ def get_env_list(
 
 def get_env_dict(
     key: str,
-    default: Optional[Dict[str, object]] = None,
+    default: dict[str, object] | None = None,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
-) -> Dict[str, object]:
+    environ: Mapping[str, str] | None = None,
+) -> dict[str, object]:
     """Get a dictionary environment variable (JSON format)."""
     return typing.cast(
-        Dict[str, object],
+        dict[str, object],
         _get_env_collection(
             key,
             default=default,
@@ -254,10 +251,10 @@ def get_env_dict(
 
 def require_env(
     key: str,
-    caster: Optional[Callable[[str], object]] = None,
+    caster: Callable[[str], object] | None = None,
     delimiter: str = DEFAULT_DELIMITER,
     case_insensitive: bool = True,
-    environ: Optional[Mapping[str, str]] = None,
+    environ: Mapping[str, str] | None = None,
 ) -> object:
     """Require an environment variable, raising when missing."""
     val = get_env(
@@ -280,5 +277,5 @@ def require_env(
 # ============================================================================
 
 
-def _resolve_case_insensitive(value: Optional[bool], fallback: bool) -> bool:
+def _resolve_case_insensitive(value: bool | None, fallback: bool) -> bool:
     return fallback if value is None else value

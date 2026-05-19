@@ -9,14 +9,12 @@ Boundary: intent construction only; no subject resolution, planning, IO, or proo
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .normalization import DEFAULT_INTENT_STAGE
 from .normalization import build_governance_intent_id
@@ -36,13 +34,13 @@ class GovernanceIntent:
     intent_id: str
     stage: str
     summary: str = ''
-    subject_ids: Tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
-    requested_verbs: Tuple[str, ...] = field(
+    subject_ids: tuple[str, ...] = field(factory=tuple, converter=normalize_token_tuple)
+    requested_verbs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_lower_token_tuple,
     )
     reuse_decision: str = ''
-    inscription_refs: Tuple[str, ...] = field(
+    inscription_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_token_tuple,
     )
@@ -66,7 +64,7 @@ def build_governance_intent(
     requested_verbs: object = None,
     reuse_decision: str = '',
     inscription_refs: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> GovernanceIntent:
     """Build a normalized governance transition intent."""
     stage_token = str(stage or '').strip().lower() or DEFAULT_INTENT_STAGE

@@ -10,8 +10,6 @@ Boundary: Reads snapshots and writes board artifacts only through explicit sync 
 # ============================================================================
 
 from typing import Any
-from typing import Dict
-from typing import List
 from typing import cast
 
 from di_effect_cli.control_plane.core.text import preview_tokens
@@ -36,8 +34,8 @@ from di_effect_cli.control_plane.state.views.board_coordination import (
     render_recent_coordination_events,
 )
 from di_effect_cli.control_plane.state.views.convergence import convergence_board_lines
-from di_effect_compat.runtime.attrs import evolve
-from di_effect_compat.runtime.attrs import has
+from di_effect_foundation.runtime.attrs import evolve
+from di_effect_foundation.runtime.attrs import has
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 from di_effect_tooling.repo.control_plane.directives import evaluate_agent_directive_ack
 from di_effect_tooling.repo.control_plane.directives import summarize_directive_compliance
@@ -138,7 +136,7 @@ def _resolve_board_snapshot(snapshot: object) -> ControlPlaneSnapshot:
     return cast(ControlPlaneSnapshot, snapshot)
 
 
-def _board_intro_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
+def _board_intro_lines(snapshot: ControlPlaneSnapshot) -> list[str]:
     """Return the board header and control-plane summary lines."""
     execution_mode = snapshot.execution_mode
     projection_counts = snapshot.projection_counts
@@ -159,7 +157,7 @@ def _board_intro_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
     return lines
 
 
-def _authority_provider_line(execution_mode: Dict[str, object]) -> str:
+def _authority_provider_line(execution_mode: dict[str, object]) -> str:
     """Return the authority provider summary line."""
     provider_status = execution_mode.get('provider_status')
     provider_status_dict = mapping_or_empty(provider_status)
@@ -170,7 +168,7 @@ def _authority_provider_line(execution_mode: Dict[str, object]) -> str:
     )
 
 
-def _coordination_awareness_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
+def _coordination_awareness_lines(snapshot: ControlPlaneSnapshot) -> list[str]:
     """Return coordination awareness summary lines."""
     awareness_summary = mapping_or_empty(snapshot.awareness.get('summary'))
     coordination_actions = mapping_sequence(snapshot.awareness.get('coordination_actions'))
@@ -215,9 +213,9 @@ def _coordination_awareness_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
 def _active_agents_section_lines(
     snapshot: ControlPlaneSnapshot,
     *,
-    heartbeats: List[Dict[str, object]],
-    directive: Dict[str, object],
-) -> List[str]:
+    heartbeats: list[dict[str, object]],
+    directive: dict[str, object],
+) -> list[str]:
     """Return the active-agents section lines."""
     if not heartbeats:
         return []
@@ -229,9 +227,9 @@ def _active_agents_section_lines(
 
 def _active_agent_line(
     snapshot: ControlPlaneSnapshot,
-    heartbeat: Dict[str, object],
+    heartbeat: dict[str, object],
     *,
-    directive: Dict[str, object],
+    directive: dict[str, object],
 ) -> str:
     """Render one active-agent line."""
     age = int_value(heartbeat.get('age_seconds'), default=0)
@@ -254,7 +252,7 @@ def _active_agent_line(
     return line
 
 
-def _coordination_section_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
+def _coordination_section_lines(snapshot: ControlPlaneSnapshot) -> list[str]:
     """Return the coordination section lines."""
     return [
         '',
@@ -281,8 +279,8 @@ def _coordination_section_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
 
 
 def _board_tail_lines(
-    snapshot: ControlPlaneSnapshot, *, heartbeats: List[Dict[str, object]]
-) -> List[str]:
+    snapshot: ControlPlaneSnapshot, *, heartbeats: list[dict[str, object]]
+) -> list[str]:
     """Return the board footer lines."""
     untracked = [
         lease for task_id, lease in snapshot.leases.items() if task_id not in snapshot.tasks
@@ -306,7 +304,7 @@ def _board_tail_lines(
     return lines
 
 
-def _render_board_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
+def _render_board_lines(snapshot: ControlPlaneSnapshot) -> list[str]:
     """Return the rendered board lines for one control-plane snapshot."""
     heartbeats = mapping_sequence(snapshot.heartbeats)
     lines = _board_intro_lines(snapshot)
@@ -321,12 +319,12 @@ def _render_board_lines(snapshot: ControlPlaneSnapshot) -> List[str]:
     return lines
 
 
-def _render_notes(notes: List[Dict[str, Any]]) -> List[str]:
+def _render_notes(notes: list[dict[str, Any]]) -> list[str]:
     """Render the notes footer section."""
     if not notes:
         return ['- (empty)']
     tail = notes[-5:]
-    lines: List[str] = []
+    lines: list[str] = []
     for note in tail:
         ts = note.get('ts') or ''
         agent = note.get('agent') or 'unknown'
@@ -336,7 +334,7 @@ def _render_notes(notes: List[Dict[str, Any]]) -> List[str]:
         refs = string_sequence(note.get('refs'))
         related_task_ids = string_sequence(note.get('related_task_ids'))
         prefix = f'[{task_id}] ' if task_id else ''
-        suffix: List[str] = []
+        suffix: list[str] = []
         if kind and kind != 'note':
             suffix.append(f'kind={kind}')
         if related_task_ids:
@@ -350,7 +348,7 @@ def _render_notes(notes: List[Dict[str, Any]]) -> List[str]:
     return lines
 
 
-def _snapshot_with_awareness(snapshot: object, awareness: Dict[str, object]) -> object:
+def _snapshot_with_awareness(snapshot: object, awareness: dict[str, object]) -> object:
     """Return one snapshot-like object with updated awareness payload."""
     replace = getattr(snapshot, '_replace', None)
     if callable(replace):
@@ -367,12 +365,12 @@ def _snapshot_with_awareness(snapshot: object, awareness: Dict[str, object]) -> 
 
 
 def _render_directive_summary(
-    directive: Dict[str, object],
-    tasks: Dict[str, Dict[str, Any]],
-    heartbeats: List[Dict[str, object]],
-) -> List[str]:
+    directive: dict[str, object],
+    tasks: dict[str, dict[str, Any]],
+    heartbeats: list[dict[str, object]],
+) -> list[str]:
     """Render the active directive summary block."""
-    lines: List[str] = []
+    lines: list[str] = []
     summary = summarize_directive_compliance(directive, tasks, heartbeats)
     end_state = mapping_or_empty(summary.get('end_state'))
     compliance = mapping_or_empty(summary.get('compliance'))
@@ -416,7 +414,7 @@ def _render_directive_summary(
                 ),
             )
         )
-    drifts: List[str] = []
+    drifts: list[str] = []
     task_drift = [
         '{}({})'.format(
             str(item.get('task_id') or 'unknown'),
@@ -447,12 +445,12 @@ def _directive_policy_seconds(value: object) -> int:
     return normalized if normalized > 0 else 0
 
 
-def _execution_mode_warnings(execution_mode: Dict[str, object]) -> List[str]:
+def _execution_mode_warnings(execution_mode: dict[str, object]) -> list[str]:
     """Return normalized execution-mode warning strings."""
     return [item for item in string_sequence(execution_mode.get('warnings')) if item.strip()]
 
 
-def _directive_agent_status(heartbeat: Dict[str, object], directive: Dict[str, object]) -> str:
+def _directive_agent_status(heartbeat: dict[str, object], directive: dict[str, object]) -> str:
     """Return one directive-ack summary token for a heartbeat row."""
     if not directive:
         return 'n/a'
@@ -464,11 +462,11 @@ def _directive_agent_status(heartbeat: Dict[str, object], directive: Dict[str, o
     return f'drift(r{current_revision}->{expected_revision})'
 
 
-def _render_agents(heartbeats: List[Dict[str, object]]) -> List[str]:
+def _render_agents(heartbeats: list[dict[str, object]]) -> list[str]:
     """Render the compact agents footer section."""
     if not heartbeats:
         return ['- (empty)']
-    lines: List[str] = []
+    lines: list[str] = []
     for heartbeat in heartbeats:
         agent_id = heartbeat.get('agent_id') or 'unknown'
         meta = _agent_meta(heartbeat)
@@ -479,9 +477,9 @@ def _render_agents(heartbeats: List[Dict[str, object]]) -> List[str]:
     return lines
 
 
-def _agent_meta(heartbeat: Dict[str, object]) -> List[str]:
+def _agent_meta(heartbeat: dict[str, object]) -> list[str]:
     """Return rendered metadata fragments for one heartbeat row."""
-    meta: List[str] = []
+    meta: list[str] = []
     checkout_metadata = canonical_checkout_metadata(heartbeat)
     provider = heartbeat.get('provider')
     if provider:

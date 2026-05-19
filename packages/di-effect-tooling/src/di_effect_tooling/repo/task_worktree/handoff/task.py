@@ -10,10 +10,8 @@ Boundary: orchestration only; branch resolution and transfer live in sibling mod
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.git.commands.graph import git_ref_is_landed
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree
@@ -51,7 +49,7 @@ class DirtyTaskWorktreeHandoffResult:
     bootstrap: TaskWorktreeBootstrapResult
     scope: DirtyWorktreeScope
     dropped_from_source: bool
-    retirement_result: Optional[TaskWorktreeRetirementResult]
+    retirement_result: TaskWorktreeRetirementResult | None
 
 
 # Explicit keyword parameters mirror the closeout/CLI orchestration surface.
@@ -61,12 +59,12 @@ def handoff_dirty_task_worktree(  # noqa: PLR0913
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path] = None,
-    branch_name: Optional[object] = None,
-    target_path: Optional[Path] = None,
-    base_ref: Optional[str] = None,
-    archive_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    branch_name: object | None = None,
+    target_path: Path | None = None,
+    base_ref: str | None = None,
+    archive_root: Path | None = None,
+    expected_primary_branch: str | None = None,
     drop_source: bool = False,
     retire_source: bool = False,
     delete: bool = False,
@@ -149,8 +147,8 @@ def _resolve_dirty_task_handoff_source(
     root: Path,
     *,
     source_branch: object,
-    current_root: Optional[Path],
-    expected_primary_branch: Optional[str],
+    current_root: Path | None,
+    expected_primary_branch: str | None,
 ) -> _DirtyTaskHandoffSource:
     status = evaluate_primary_worktree_branch(
         root,
@@ -194,9 +192,9 @@ def _prepare_dirty_task_handoff_target(
     root: Path,
     *,
     source: _DirtyTaskHandoffSource,
-    branch_name: Optional[object],
-    target_path: Optional[Path],
-    base_ref: Optional[str],
+    branch_name: object | None,
+    target_path: Path | None,
+    base_ref: str | None,
 ) -> _DirtyTaskHandoffTarget:
     task_branch = resolve_task_worktree_handoff_branch(
         source_branch=source.source_branch,
@@ -231,9 +229,9 @@ def _finalize_dirty_task_handoff(
     source: _DirtyTaskHandoffSource,
     drop_source: bool,
     retire_source: bool,
-    archive_root: Optional[Path],
+    archive_root: Path | None,
     delete: bool,
-) -> Tuple[bool, Optional[TaskWorktreeRetirementResult]]:
+) -> tuple[bool, TaskWorktreeRetirementResult | None]:
     if not drop_source:
         return False, None
     if retire_source:

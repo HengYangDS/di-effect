@@ -10,16 +10,13 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # ============================================================================
 
 import importlib
+from collections.abc import Callable
+from collections.abc import Iterable
 from collections.abc import Iterable as IterableABC
+from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence as SequenceABC
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import as_dynamic
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.normalize.projection.mapping import mapping_payload
@@ -32,6 +29,7 @@ from di_effect_data.quality.integrations.registry import INTEGRATION_GREAT_EXPEC
 from di_effect_data.quality.integrations.registry import INTEGRATION_SODA
 from di_effect_data.runtime.integrations.dependencies import data_runtime_optional_dependency
 from di_effect_data.runtime.integrations.registry import DEPENDENCY_PANDAS
+from di_effect_foundation.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Types and Constants
@@ -55,8 +53,8 @@ def run_great_expectations_checks(
     data: object,
     expectations: Iterable[Mapping[str, object]],
     *,
-    ge_module: Optional[object] = None,
-    pandas_module: Optional[object] = None,
+    ge_module: object | None = None,
+    pandas_module: object | None = None,
 ) -> ValidationReport:
     """Run Great Expectations expectations against data."""
     module = require_quality_dependency(
@@ -119,8 +117,8 @@ def run_soda_checks(  # noqa: C901
     data: object,
     checks: object,
     *,
-    soda_module: Optional[object] = None,
-    pandas_module: Optional[object] = None,
+    soda_module: object | None = None,
+    pandas_module: object | None = None,
     dataset_name: str = 'dataset',
     data_source: str = 'pandas',
 ) -> ValidationReport:
@@ -192,7 +190,7 @@ def run_soda_checks(  # noqa: C901
 # ============================================================================
 
 
-def _ensure_dataframe(data: object, *, pandas_module: Optional[object]) -> object:
+def _ensure_dataframe(data: object, *, pandas_module: object | None) -> object:
     """Ensure dataframe."""
     pandas = _PANDAS.require('pandas') if pandas_module is None else as_dynamic(pandas_module)
     dataframe_type = getattr(pandas, 'DataFrame', None)
@@ -226,16 +224,16 @@ def _resolve_ge_dataset(module: object, dataframe: object) -> object:
 
 def _normalize_expectations(
     expectations: Iterable[Mapping[str, object]],
-) -> List[Mapping[str, object]]:
+) -> list[Mapping[str, object]]:
     """Normalize expectations."""
-    normalized: List[Mapping[str, object]] = []
+    normalized: list[Mapping[str, object]] = []
     for item in expectations:
         if isinstance(item, MappingABC):
             normalized.append(mapping_payload(item))
     return normalized
 
 
-def _resolve_soda_scan(module: object) -> Optional[Callable[..., object]]:
+def _resolve_soda_scan(module: object) -> Callable[..., object] | None:
     """Resolve soda scan."""
     scan_cls = getattr(module, 'Scan', None)
     if callable(scan_cls):

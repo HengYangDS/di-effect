@@ -10,16 +10,12 @@ Boundary: internal AST visitor logic only; no CLI or report emission.
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
-from typing import Callable
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.python_ast.collectors import bind_governed_issue_collector
 from di_effect_tooling.repo.python_ast.collectors import collect_boundary_parse_issues
 from di_effect_tooling.repo.python_ast.collectors import collect_visitor_issues
@@ -46,8 +42,8 @@ from .policy import load_text_boundary_usage_policy
 def collect_repo_json_file_boundary_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect repo-side JSON boundary parse issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -67,8 +63,8 @@ def collect_repo_json_file_boundary_issues(
 def collect_repo_json_file_write_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect repo-side direct JSON file write issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -92,8 +88,8 @@ def collect_repo_json_file_write_issues(
 def collect_test_json_boundary_issues(
     root: Path,
     *,
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect test-side JSON boundary parse issues."""
     state = _load_module_state()
     collector = bind_governed_issue_collector(
@@ -133,11 +129,11 @@ def collect_test_json_boundary_issues(
 
 @frozen
 class _JsonCollectorsModuleState:
-    repo_python_scope_roots: Tuple[Path, ...]
-    githook_python_scope_roots: Tuple[Path, ...]
-    test_python_scope_roots: Tuple[Path, ...]
-    json_file_write_scope_roots: Tuple[Path, ...]
-    test_boundary_attribute_chains: Tuple[str, ...]
+    repo_python_scope_roots: tuple[Path, ...]
+    githook_python_scope_roots: tuple[Path, ...]
+    test_python_scope_roots: tuple[Path, ...]
+    json_file_write_scope_roots: tuple[Path, ...]
+    test_boundary_attribute_chains: tuple[str, ...]
 
 
 @lru_cache(maxsize=1)
@@ -160,7 +156,7 @@ def _json_file_write_source_filter(source: str) -> bool:
 
 def _build_test_boundary_source_expr_matcher(
     *,
-    test_boundary_attribute_chains: Tuple[str, ...],
+    test_boundary_attribute_chains: tuple[str, ...],
 ) -> Callable[..., bool]:
     return bind_recursive_source_matcher(
         name_calls={'read_text'},
@@ -172,8 +168,8 @@ def _build_test_boundary_source_expr_matcher(
 
 def _bind_json_serialized_expr_matcher(
     *,
-    module_aliases: Set[str],
-    function_aliases: Set[str],
+    module_aliases: set[str],
+    function_aliases: set[str],
 ) -> Callable[..., bool]:
     return bind_recursive_source_matcher(
         recursive_binop_add=True,
@@ -196,16 +192,16 @@ def _is_file_open_call(node: ast.AST) -> bool:
     return False
 
 
-class _JsonFileWriteVisitor(DualScopeAssignmentTrackingVisitor[Set[str], Set[str]]):
+class _JsonFileWriteVisitor(DualScopeAssignmentTrackingVisitor[set[str], set[str]]):
     def __init__(
         self,
         *,
         rel_path: str,
-        module_aliases: Set[str],
-        dump_function_aliases: Set[str],
-        dumps_function_aliases: Set[str],
-        text_write_function_aliases: Set[str],
-        text_write_module_aliases: Set[str],
+        module_aliases: set[str],
+        dump_function_aliases: set[str],
+        dumps_function_aliases: set[str],
+        text_write_function_aliases: set[str],
+        text_write_module_aliases: set[str],
     ) -> None:
         super().__init__(
             rel_path=rel_path,

@@ -11,19 +11,16 @@ Boundary: No plugin discovery or IO.
 
 import logging
 import threading
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
+from collections.abc import Callable
 
 import pluggy
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import map_backend_info
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.context import current_event_context
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_foundation.runtime.map_backend import map_backend_info
 
 # ============================================================================
 # Types and Constants
@@ -66,7 +63,7 @@ class HookSpecs:
 class HookManager:
     """Hook manager wrapper around Pluggy."""
 
-    def __init__(self, sampler: Optional[EventSampler] = None) -> None:
+    def __init__(self, sampler: EventSampler | None = None) -> None:
         """Initialize the hook manager."""
         self.pm = pluggy.PluginManager('di_effect_core')
         self.pm.add_hookspecs(HookSpecs)
@@ -136,7 +133,7 @@ class HookManager:
         except _HOOK_PLUGIN_EXCEPTIONS:
             return True
 
-    def set_sampler(self, sampler: Optional[EventSampler]) -> None:
+    def set_sampler(self, sampler: EventSampler | None) -> None:
         """Update the event sampling policy."""
         self._sampler = sampler
 
@@ -188,14 +185,14 @@ def get_global_hooks() -> HookManager:
 def build_hook_context(
     registry_version: int,
     graph_version: int,
-    path: List[object],
+    path: list[object],
     scope_name: str,
     *,
-    backend_info: Optional[Dict[str, object]] = None,
-) -> Dict[str, object]:
+    backend_info: dict[str, object] | None = None,
+) -> dict[str, object]:
     """Build the shared hook context payload."""
     backend = dict(backend_info) if backend_info is not None else map_backend_info()
-    context: Dict[str, object] = {
+    context: dict[str, object] = {
         'registry_version': registry_version,
         'graph_version': graph_version,
         'path': path,
@@ -270,7 +267,7 @@ def _require_str_sequence(manifest: object, field: str) -> None:
 
 @attrs.mutable
 class _GlobalHooksState:
-    hooks: Optional[HookManager] = None
+    hooks: HookManager | None = None
 
 
 # ============================================================================

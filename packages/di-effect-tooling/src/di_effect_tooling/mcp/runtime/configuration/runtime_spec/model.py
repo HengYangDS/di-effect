@@ -9,14 +9,11 @@ Boundary: runtime-spec state only; loading and schema validation live in sibling
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.configuration.config import ConfigError
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.schema import HOST_COMMAND_POLICY_KEYS
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.schema import _normalize_attr_checks
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.schema import _normalize_import_checks
@@ -41,10 +38,10 @@ from di_effect_tooling.mcp.runtime.configuration.schema.validation import valida
 class McpHostCommandPolicy:
     """Host-specific MCP launcher normalization policy."""
 
-    wrapper_commands: Tuple[str, ...]
+    wrapper_commands: tuple[str, ...]
     windows_wrapper_suffix: str
-    windows_preserve_suffixes: Tuple[str, ...]
-    posix_strip_suffixes: Tuple[str, ...]
+    windows_preserve_suffixes: tuple[str, ...]
+    posix_strip_suffixes: tuple[str, ...]
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpHostCommandPolicy':
@@ -82,7 +79,7 @@ class McpHostCommandPolicy:
             ),
         )
 
-    def to_mapping(self) -> Dict[str, object]:
+    def to_mapping(self) -> dict[str, object]:
         """Return one JSON-friendly host command policy mapping."""
         return {
             'wrapper_commands': list(self.wrapper_commands),
@@ -97,14 +94,14 @@ class McpRuntimeSpec:
     """Runtime configuration for MCP tooling."""
 
     mcp_version: str
-    repo_packages: Tuple[str, ...]
-    runtime_import_checks: Tuple[Tuple[str, str], ...]
-    runtime_attr_checks: Tuple[Tuple[str, str, str], ...]
-    default_server_names: Tuple[str, ...]
+    repo_packages: tuple[str, ...]
+    runtime_import_checks: tuple[tuple[str, str], ...]
+    runtime_attr_checks: tuple[tuple[str, str, str], ...]
+    default_server_names: tuple[str, ...]
     default_timeout: int
-    doctor_optional_executables: Tuple[str, ...]
+    doctor_optional_executables: tuple[str, ...]
     host_command_policy: McpHostCommandPolicy
-    smoke_tool_calls: Tuple[Tuple[str, str, Optional[Dict[str, object]]], ...]
+    smoke_tool_calls: tuple[tuple[str, str, dict[str, object] | None], ...]
 
     @classmethod
     def from_mapping(cls, mapping: Mapping[str, object]) -> 'McpRuntimeSpec':
@@ -159,7 +156,7 @@ class McpRuntimeSpec:
             smoke_tool_calls=smoke_tool_calls,
         )
 
-    def to_mapping(self) -> Dict[str, object]:
+    def to_mapping(self) -> dict[str, object]:
         """Return one JSON-friendly runtime specification mapping."""
         return {
             'mcp_version': self.mcp_version,

@@ -9,14 +9,11 @@ Boundary: No provider invocation, prompt modeling, or orchestration behavior.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -29,7 +26,7 @@ class ToolSpec:
 
     name: str
     handler: Callable[..., object]
-    description: Optional[str] = None
+    description: str | None = None
     metadata: dict = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
@@ -47,17 +44,17 @@ class ToolRegistry:
 
     def __init__(self) -> None:
         """Initialize an empty tool registry."""
-        self._tools: Dict[str, ToolSpec] = {}
+        self._tools: dict[str, ToolSpec] = {}
 
     def register(self, tool: ToolSpec) -> None:
         """Register a tool specification."""
         self._tools[tool.name] = tool
 
-    def get(self, name: str) -> Optional[ToolSpec]:
+    def get(self, name: str) -> ToolSpec | None:
         """Look up a tool by name."""
         return self._tools.get(normalize_non_empty_str(name, field='name'))
 
-    def list_tools(self) -> Tuple[ToolSpec, ...]:
+    def list_tools(self) -> tuple[ToolSpec, ...]:
         """Return all registered tools."""
         return tuple(self._tools.values())
 

@@ -13,10 +13,8 @@ with the consuming runner.
 
 import json
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services import (
     resolve_required_services,
 )
@@ -37,12 +35,12 @@ from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
 class LocalChangedScopeFacts:
     """Host-materialized changed-scope facts for a local hosted-CI emulator."""
 
-    payload: Dict[str, object]
+    payload: dict[str, object]
     payload_json: str
     manifest_rel: str
-    env_bindings: Tuple[Tuple[str, str], ...]
-    cleanup_paths: Tuple[Path, ...]
-    required_mcp_services: Tuple[str, ...] = ()
+    env_bindings: tuple[tuple[str, str], ...]
+    cleanup_paths: tuple[Path, ...]
+    required_mcp_services: tuple[str, ...] = ()
 
 
 def materialize_local_changed_scope_facts(
@@ -77,7 +75,7 @@ def local_changed_scope_manifest_path(*, root: Path, manifest_rel: str) -> Path:
 
 def local_changed_scope_manifest_env_bindings(
     *, manifest_path: Path
-) -> Tuple[Tuple[str, str], ...]:
+) -> tuple[tuple[str, str], ...]:
     """Return env bindings that point at the host-mounted manifest path."""
     return governance_facts_env_bindings(governance_facts_manifest=str(manifest_path))
 
@@ -96,7 +94,7 @@ def local_changed_scope_manifest_mount(manifest_path: Path) -> str:
     return f'{mount_path}:{mount_path}:ro'
 
 
-def cleanup_local_changed_scope_files(*, root: Path, paths: Tuple[Path, ...]) -> None:
+def cleanup_local_changed_scope_files(*, root: Path, paths: tuple[Path, ...]) -> None:
     """Remove host-side temporary changed-scope files created for an emulator run."""
     for rel_path in paths:
         try:

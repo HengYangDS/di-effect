@@ -9,16 +9,11 @@ Boundary: No execution environment or DI resolution.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Generic
-from typing import Tuple
+from collections.abc import Callable
 from typing import TypeVar
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.result.base import Result
-from di_effect_core.types import E
-from di_effect_core.types import R
-from di_effect_core.types import T
 
 # ============================================================================
 # Types and Constants
@@ -33,7 +28,7 @@ _V = TypeVar('_V')
 
 
 @attrs.frozen
-class Effect(Generic[R, E, T]):
+class Effect[R, E, T]:
     """Pure composition: Reader + Result."""
 
     _fn: Callable[[R], Result[E, T]] = attrs.field(repr=False)
@@ -63,7 +58,7 @@ class Effect(Generic[R, E, T]):
 
         return Effect(_fallback)
 
-    def zip(self, other: 'Effect[R, E, _U]') -> 'Effect[R, E, Tuple[T, _U]]':
+    def zip(self, other: 'Effect[R, E, _U]') -> 'Effect[R, E, tuple[T, _U]]':
         """Combine two Effects into an Effect of tuples."""
         return self.flat_map(lambda left: other.map(lambda right: (left, right)))
 
@@ -83,7 +78,7 @@ class Effect(Generic[R, E, T]):
         """Alias for alt."""
         return self.alt(other)
 
-    def __matmul__(self, other: 'Effect[R, E, _U]') -> 'Effect[R, E, Tuple[T, _U]]':
+    def __matmul__(self, other: 'Effect[R, E, _U]') -> 'Effect[R, E, tuple[T, _U]]':
         """Alias for zip."""
         return self.zip(other)
 

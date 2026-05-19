@@ -344,7 +344,3 @@ label = "noncanonical artifact paths policy"
 [[tooling_repo.required]]
 path = "governance_reporting.toml"
 label = "governance reporting policy"
-
-[[tooling_repo.required]]
-path = "py36_compat.toml"
-label = "python 3.6 compatibility policy"

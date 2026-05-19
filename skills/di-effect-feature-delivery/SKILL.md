@@ -1,6 +1,6 @@
 ---
 name: di-effect-feature-delivery
-description: Implement and refactor code in the di-effect monorepo with SSOT-first guardrails, module-layout normalization, package-boundary discipline, and required quality gates. Use when tasks change Python code under packages/, tests/, examples/, tools/, or .githooks/, and require correct validation flow (governed-python, module-layout, RUN-01, RUN-10, RUN-90, RUN-91, RUN-92) plus compatibility constraints (Python 3.6-3.13).
+description: Implement and refactor code in the di-effect monorepo with SSOT-first guardrails, module-layout normalization, package-boundary discipline, and required quality gates. Use when tasks change Python code under packages/, tests/, examples/, tools/, or .githooks/, and require correct validation flow (governed-python, module-layout, RUN-01, RUN-10, RUN-90, RUN-91, RUN-92) plus compatibility constraints (Python 3.12-3.13).
 ---
 
 # di-effect Feature Delivery
@@ -28,7 +28,7 @@ repo quality policy.
    `di-effect repo normalize module-layout --apply --changed-only` before validation.
 1. Keep generated outputs under `var/`; avoid new root artifacts.
 1. Implement with compatibility discipline.
-1. Preserve Python 3.6 compatibility constraints.
+1. Preserve Python 3.12 epoch constraints.
 1. Keep public API changes aligned with SSOT/ADR updates first.
 1. Do not add `__all__` or Exports sections in concrete modules outside approved compatibility
    boundaries; package roots stay declaration-only.

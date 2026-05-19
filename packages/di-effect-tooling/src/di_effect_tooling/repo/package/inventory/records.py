@@ -10,9 +10,8 @@ Boundary: model only; pyproject traversal and record loading live in `inventory.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -26,8 +25,8 @@ class PackageRecord:
     name: str
     directory: Path
     pyproject_path: Path
-    project: Dict[str, object]
-    data: Dict[str, object]
+    project: dict[str, object]
+    data: dict[str, object]
 
     @property
     def module_name(self) -> str:

@@ -10,9 +10,8 @@ Boundary: immutable governance metadata only.
 # ============================================================================
 
 import datetime
-from typing import Dict
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -26,7 +25,5 @@ class AuditEnvelope:
     cas_hash: str
     governance_stage: str
     origin: str
-    timestamp: datetime.datetime = attrs.field(
-        factory=lambda: datetime.datetime.now(datetime.timezone.utc)
-    )
-    metadata: Dict[str, object] = attrs.field(factory=dict)
+    timestamp: datetime.datetime = attrs.field(factory=lambda: datetime.datetime.now(datetime.UTC))
+    metadata: dict[str, object] = attrs.field(factory=dict)

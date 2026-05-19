@@ -59,7 +59,7 @@ def test_defaults_are_loaded() -> None:
         'tomllib',
     )
     assert policy_module.PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP['attrs'] == (
-        'di-effect-compat',
+        'di-effect-foundation',
         'python_portability.attrs',
     )
     assert 'packages' in policy_module.PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS
@@ -70,11 +70,11 @@ def test_defaults_are_loaded() -> None:
     assert 'stdlib.shlex' in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES
     assert 'stdlib.strings' in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES
     assert (
-        'packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py'
+        'packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py'
         in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS
     )
     assert (
-        'packages/di-effect-compat/src/di_effect_compat/packaging/distribution.py'
+        'packages/di-effect-foundation/src/di_effect_foundation/packaging/distribution.py'
         in policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS
     )
 
@@ -95,7 +95,7 @@ def test_policy_can_load_external_toml_without_exception_channels(
                 {
                     'name': 'python_portability.sample',
                     'authority_kind': 'python_portability',
-                    'canonical_module': 'di_effect_compat.sample',
+                    'canonical_module': 'di_effect_foundation.sample',
                     'canonical_symbols': ['load'],
                     'raw_external_dependencies': ['demo-backport'],
                     'import_policy': {
@@ -113,10 +113,10 @@ def test_policy_can_load_external_toml_without_exception_channels(
         assert module.PYTHON_PORTABILITY_AUTHORITY_EXCLUDE_PATHS == ('alpha/generated.py',)
         assert module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES == ('sample',)
         assert module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS == (
-            'packages/di-effect-compat/src/di_effect_compat/sample.py',
+            'packages/di-effect-foundation/src/di_effect_foundation/sample.py',
         )
         assert module.PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP == {
-            'demo-backport': ('di-effect-compat', 'python_portability.sample')
+            'demo-backport': ('di-effect-foundation', 'python_portability.sample')
         }
         assert len(module.PYTHON_PORTABILITY_AUTHORITIES) == 1
         authority = module.PYTHON_PORTABILITY_AUTHORITIES[0]
@@ -162,7 +162,11 @@ def test_policy_rejects_obsolete_owner_paths_field(
         match='authority.owner_paths is obsolete',
     ):
         policy_module._reject_obsolete_authority_fields(  # noqa: SLF001
-            {'owner_paths': ['packages/di-effect-compat/src/di_effect_compat/runtime/cache.py']}
+            {
+                'owner_paths': [
+                    'packages/di-effect-foundation/src/di_effect_foundation/runtime/cache.py'
+                ]
+            }
         )
 
 
@@ -192,14 +196,14 @@ def test_policy_rejects_duplicate_raw_external_dependency(
                 {
                     'name': 'python_portability.first',
                     'authority_kind': 'python_portability',
-                    'canonical_module': 'di_effect_compat.first',
+                    'canonical_module': 'di_effect_foundation.first',
                     'canonical_symbols': ['load'],
                     'raw_external_dependencies': ['demo-backport'],
                 },
                 {
                     'name': 'python_portability.second',
                     'authority_kind': 'python_portability',
-                    'canonical_module': 'di_effect_compat.second',
+                    'canonical_module': 'di_effect_foundation.second',
                     'canonical_symbols': ['dump'],
                     'raw_external_dependencies': ['demo-backport'],
                 },
@@ -232,7 +236,7 @@ def test_policy_accepts_dotted_python_portability_module_paths_without_exception
                 {
                     'name': 'python_portability.sample',
                     'authority_kind': 'python_portability',
-                    'canonical_module': 'di_effect_compat.runtime.sample',
+                    'canonical_module': 'di_effect_foundation.runtime.sample',
                     'canonical_symbols': ['load'],
                     'raw_external_dependencies': [],
                 }
@@ -244,7 +248,7 @@ def test_policy_accepts_dotted_python_portability_module_paths_without_exception
     try:
         assert module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES == ('runtime.sample',)
         assert module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS == (
-            'packages/di-effect-compat/src/di_effect_compat/runtime/sample.py',
+            'packages/di-effect-foundation/src/di_effect_foundation/runtime/sample.py',
         )
     finally:
         monkeypatch.delenv('DI_EFFECT_PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH', raising=False)

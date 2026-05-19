@@ -10,16 +10,11 @@ Boundary: read-only filesystem access plus registry validation only.
 # ============================================================================
 
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.paths.strings import normalize_rel_path as normalize_rel_path_source
@@ -42,16 +37,16 @@ _TXT_FORMAT = 'txt'
 def build_format_exception_report(
     root: Path,
     *,
-    today: Optional[date] = None,
-    policy_txt_files: Optional[Sequence[str]] = None,
-) -> Dict[str, object]:
+    today: date | None = None,
+    policy_txt_files: Sequence[str] | None = None,
+) -> dict[str, object]:
     """Build a validation report for format exception metadata."""
     current_day = today or utc_today()
     policy_txt = set(state.TXT_ALLOWED_FILES if policy_txt_files is None else policy_txt_files)
     registry_path = root / FORMAT_EXCEPTION_REGISTRY_PATH
-    issues: List[str] = []
-    entries: List[Dict[str, str]] = []
-    expired: List[Dict[str, str]] = []
+    issues: list[str] = []
+    entries: list[dict[str, str]] = []
+    expired: list[dict[str, str]] = []
 
     if not registry_path.exists():
         if policy_txt:
@@ -85,10 +80,10 @@ def _is_expired(expiry: str, *, today: date) -> bool:
 
 
 def _format_exception_report_payload(
-    entries: Sequence[Dict[str, str]],
-    expired: Sequence[Dict[str, str]],
+    entries: Sequence[dict[str, str]],
+    expired: Sequence[dict[str, str]],
     issues: Sequence[str],
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'path': FORMAT_EXCEPTION_REGISTRY_PATH.as_posix(),
         'entries': list(entries),
@@ -99,8 +94,8 @@ def _format_exception_report_payload(
 
 def _load_raw_registry_entries(
     registry_path: Path,
-    issues: List[str],
-) -> Optional[List[Dict[str, object]]]:
+    issues: list[str],
+) -> list[dict[str, object]] | None:
     try:
         payload = load_toml_mapping(registry_path, encoding='utf-8')
     except (OSError, TypeError, UnicodeDecodeError, ValueError) as exc:  # pragma: no cover
@@ -111,7 +106,7 @@ def _load_raw_registry_entries(
         return None
     raw_entries = payload.get('exceptions') if isinstance(payload, dict) else None
     if isinstance(raw_entries, list):
-        entries: List[Dict[str, object]] = []
+        entries: list[dict[str, object]] = []
         for idx, entry in enumerate(raw_entries, start=1):
             if not isinstance(entry, MappingABC):
                 issues.append(f'Invalid exception entry #{idx}: expected table.')
@@ -126,11 +121,11 @@ def _load_raw_registry_entries(
 
 
 def _collect_registry_entries(
-    raw_entries: Sequence[Dict[str, object]],
+    raw_entries: Sequence[dict[str, object]],
     *,
-    entries: List[Dict[str, str]],
-    expired: List[Dict[str, str]],
-    issues: List[str],
+    entries: list[dict[str, str]],
+    expired: list[dict[str, str]],
+    issues: list[str],
     today: date,
 ) -> None:
     seen_paths = set()
@@ -144,12 +139,12 @@ def _collect_registry_entries(
 
 
 def _normalize_registry_entry(
-    raw: Dict[str, object],
+    raw: dict[str, object],
     *,
     idx: int,
-    seen_paths: Set[str],
-    issues: List[str],
-) -> Optional[Dict[str, str]]:
+    seen_paths: set[str],
+    issues: list[str],
+) -> dict[str, str] | None:
     missing = [field for field in _REQUIRED_FIELDS if field not in raw]
     if missing:
         issues.append(f'Exception entry #{idx} missing field(s): {", ".join(sorted(missing))}')
@@ -180,11 +175,11 @@ def _normalize_registry_entry(
 
 
 def _normalize_registry_entry_fields(
-    raw: Dict[str, object],
+    raw: dict[str, object],
     *,
     idx: int,
-    issues: List[str],
-) -> Tuple[Optional[str], str, str, str, str]:
+    issues: list[str],
+) -> tuple[str | None, str, str, str, str]:
     raw_path = raw['path']
     raw_format = raw['format']
     raw_owner = raw['owner']
@@ -208,7 +203,7 @@ def _normalize_registry_entry_fields(
     )
 
 
-def _string_key_mapping(value: object) -> Dict[str, object]:
+def _string_key_mapping(value: object) -> dict[str, object]:
     if not isinstance(value, MappingABC):
         return {}
     return {str(key): item for key, item in value.items()}
@@ -221,9 +216,9 @@ def _registry_entry_validation_issue(
     owner: str,
     reason: str,
     expiry: str,
-    seen_paths: Set[str],
+    seen_paths: set[str],
     idx: int,
-) -> Optional[str]:
+) -> str | None:
     if not path:
         return f'Exception entry #{idx} has empty path.'
     if path in seen_paths:
@@ -245,10 +240,10 @@ def _registry_entry_validation_issue(
 
 
 def _collect_txt_alignment_issues(
-    entries: Sequence[Dict[str, str]],
+    entries: Sequence[dict[str, str]],
     *,
-    policy_txt: Set[str],
-    issues: List[str],
+    policy_txt: set[str],
+    issues: list[str],
 ) -> None:
     registry_txt = {entry['path'] for entry in entries if entry['format'] == _TXT_FORMAT}
     for path in sorted(policy_txt - registry_txt):

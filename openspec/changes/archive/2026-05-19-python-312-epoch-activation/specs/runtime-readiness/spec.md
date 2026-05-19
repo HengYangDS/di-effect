@@ -18,7 +18,7 @@ the repository claims those runtimes as current support.
 
 #### Scenario: Python 3.12 epoch readiness reports compatibility retirement blockers
 
-- GIVEN `packages/di-effect-compat` or `.config/tooling/repo/py36_compat.toml` still exists
+- GIVEN `packages/di-effect-foundation` or `.config/tooling/repo/py36_compat.toml` still exists
 - WHEN Python 3.12 epoch readiness is emitted
 - THEN the payload MUST report a compatibility-boundary blocker
 - AND it MUST name the compatibility package and policy refs that must be retired in the epoch

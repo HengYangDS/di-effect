@@ -9,15 +9,12 @@ Boundary: Does not implement external catalog persistence.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.attrs import mutable
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import mutable
 from di_effect_governance.catalog.assets import DataAssetRef
 
 # ============================================================================
@@ -30,8 +27,8 @@ class CatalogEntry:
     """Catalog entry for a governed asset."""
 
     asset: DataAssetRef
-    description: Optional[str] = None
-    schema: Optional[Mapping[str, Any]] = None
+    description: str | None = None
+    schema: Mapping[str, Any] | None = None
     metadata: Mapping[str, Any] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
@@ -47,16 +44,16 @@ class CatalogEntry:
 class Catalog:
     """In-memory catalog for data assets."""
 
-    _entries: Dict[str, CatalogEntry] = field(factory=dict, init=False)
+    _entries: dict[str, CatalogEntry] = field(factory=dict, init=False)
 
     def register(self, entry: CatalogEntry) -> None:
         """Register a catalog entry."""
         self._entries[entry.asset.key] = entry
 
-    def get(self, asset_key: str) -> Optional[CatalogEntry]:
+    def get(self, asset_key: str) -> CatalogEntry | None:
         """Retrieve a catalog entry by asset key."""
         return self._entries.get(asset_key)
 
-    def list_entries(self) -> Tuple[CatalogEntry, ...]:
+    def list_entries(self) -> tuple[CatalogEntry, ...]:
         """List all catalog entries."""
         return tuple(self._entries.values())

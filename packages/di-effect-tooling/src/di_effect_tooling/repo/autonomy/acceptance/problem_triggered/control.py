@@ -9,15 +9,12 @@ Boundary: bundle orchestration and report writing only; concrete checks own thei
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from typing_extensions import TypedDict
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_stdlib.config.loaders.formats.jsonl.append import append_jsonl_mapping
 from di_effect_stdlib.runtime.time import utc_now
@@ -135,7 +132,7 @@ def run(  # noqa: PLR0913
         '--continue-on-failure/--fail-fast',
         help='Continue after one failed step.',
     ),
-    env_file: Optional[str] = env_file_option(
+    env_file: str | None = env_file_option(
         default=DEFAULTS.env_file,
         help_text='Dotenv file path for provider environment overlay.',
     ),
@@ -148,12 +145,12 @@ def run(  # noqa: PLR0913
         '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
         help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
-    run_id: Optional[str] = typer.Option(DEFAULTS.run_id, '--run-id', help='Run id override.'),
+    run_id: str | None = typer.Option(DEFAULTS.run_id, '--run-id', help='Run id override.'),
     output_json: str = typer.Option(DEFAULTS.output_json, '--output-json', help='Latest report.'),
     archive_dir: str = typer.Option(DEFAULTS.archive_dir, '--archive-dir', help='Archive dir.'),
     index_file: str = typer.Option(DEFAULTS.index_file, '--index-file', help='JSONL index.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run trigger-specific acceptance bundle and write report artifacts."""
@@ -185,13 +182,13 @@ def run_problem_triggered_acceptance(args: DynamicValue) -> int:
     step_root.mkdir(parents=True, exist_ok=True)
 
     step_defs = _build_steps(args=args, trigger=trigger, step_root=step_root)
-    rows: List[Dict[str, object]] = []
+    rows: list[dict[str, object]] = []
     for step in step_defs:
         command = [str(token) for token in step['command']]
         emit_line('Step: {}'.format(step['name']))
         result = run_command(command, cwd=root, capture_output=True, check=False)
         exit_code = command_exit_code(result)
-        row: Dict[str, object] = {
+        row: dict[str, object] = {
             'name': str(step['name']),
             'command': command,
             'exit_code': exit_code,
@@ -256,11 +253,11 @@ def run_problem_triggered_acceptance(args: DynamicValue) -> int:
 
 class _StepDefinition(TypedDict):
     name: str
-    command: List[str]
-    expected_exit_codes: List[int]
+    command: list[str]
+    expected_exit_codes: list[int]
 
 
-def _build_steps(*, args: DynamicValue, trigger: str, step_root: Path) -> List[_StepDefinition]:
+def _build_steps(*, args: DynamicValue, trigger: str, step_root: Path) -> list[_StepDefinition]:
     if trigger == TRIGGER_CODE_CHANGE:
         return [
             {
@@ -318,7 +315,7 @@ def _build_steps(*, args: DynamicValue, trigger: str, step_root: Path) -> List[_
     ]
 
 
-def _provider_status_command(provider: str, *, args: DynamicValue) -> List[str]:
+def _provider_status_command(provider: str, *, args: DynamicValue) -> list[str]:
     provider_name = str(provider or '').strip().lower()
     command = build_required_command_plane_tool_command(
         'repo.check.runtime.work-tracking.provider-status'
@@ -331,7 +328,7 @@ def _provider_status_command(provider: str, *, args: DynamicValue) -> List[str]:
     return command
 
 
-def _reconcile_command(*, args: DynamicValue, output_json: str, allow_drift: bool) -> List[str]:
+def _reconcile_command(*, args: DynamicValue, output_json: str, allow_drift: bool) -> list[str]:
     command = build_required_command_plane_tool_command('repo.workflow.reconcile')
     command.extend(_provider_pair_args(args))
     command.append('--allow-drift' if allow_drift else '--exit-on-drift')
@@ -340,7 +337,7 @@ def _reconcile_command(*, args: DynamicValue, output_json: str, allow_drift: boo
     return command
 
 
-def _projection_command(*, args: DynamicValue, output_json: str, apply: bool) -> List[str]:
+def _projection_command(*, args: DynamicValue, output_json: str, apply: bool) -> list[str]:
     command = build_required_command_plane_tool_command('repo.workflow.projection')
     command.extend(_provider_pair_args(args))
     command.append('--apply' if apply else '--dry-run')
@@ -350,7 +347,7 @@ def _projection_command(*, args: DynamicValue, output_json: str, apply: bool) ->
     return command
 
 
-def _provider_pair_args(args: DynamicValue) -> List[str]:
+def _provider_pair_args(args: DynamicValue) -> list[str]:
     return [
         '--source-provider',
         str(getattr(args, 'source_provider', '') or ''),
@@ -359,7 +356,7 @@ def _provider_pair_args(args: DynamicValue) -> List[str]:
     ]
 
 
-def _env_cli_args(args: DynamicValue) -> List[str]:
+def _env_cli_args(args: DynamicValue) -> list[str]:
     return build_work_tracking_env_cli_args(
         env_file=optional_profile_text(getattr(args, 'env_file', None)),
         no_env_file=bool(getattr(args, 'no_env_file', False)),
@@ -372,7 +369,7 @@ def _repo_path(root: Path, value: str) -> Path:
     return candidate if candidate.is_absolute() else root / candidate
 
 
-def _next_actions(failed_rows: Sequence[Dict[str, object]]) -> List[str]:
+def _next_actions(failed_rows: Sequence[dict[str, object]]) -> list[str]:
     if not failed_rows:
         return ['Bundle passed. Keep archived report as trigger-response evidence.']
     actions = []

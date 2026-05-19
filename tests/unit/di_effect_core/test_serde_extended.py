@@ -15,8 +15,8 @@ from typing import NoReturn
 
 import pytest
 
-import di_effect_compat.runtime.attrs as attrs
 import di_effect_core.serde.core as serde
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.hooks.core import get_global_hooks
 from di_effect_core.hooks.core import hookimpl
@@ -71,7 +71,7 @@ class StructuredError(Exception):
         self.message = message
         self.code = code
         self.context = context
-        self.timestamp = datetime.datetime.now(datetime.timezone.utc)
+        self.timestamp = datetime.datetime.now(datetime.UTC)
         self.metadata = {'source': 'test'}
         self.fingerprint = 'structured'
 
@@ -252,9 +252,7 @@ def test_safe_encode_attrs_enum_bytes_temporal_misc() -> None:
 
     assert safe_encode(datetime.date(2025, 1, 1)) == '2025-01-01'
     assert safe_encode(datetime.time(1, 2, 3)) == '01:02:03'
-    assert safe_encode(datetime.datetime(2025, 1, 1, tzinfo=datetime.timezone.utc)).startswith(
-        '2025-01-01'
-    )
+    assert safe_encode(datetime.datetime(2025, 1, 1, tzinfo=datetime.UTC)).startswith('2025-01-01')
 
     assert safe_encode(decimal.Decimal('1.5')) == '1.5'
     assert safe_encode(uuid.UUID(int=0)) == str(uuid.UUID(int=0))
@@ -585,7 +583,7 @@ def test_serialize_exception_cycle_and_context() -> None:
             self.context = {'token': 'secret'}
             self.message = message
             self.code = 'E1'
-            self.timestamp = datetime.datetime.now(datetime.timezone.utc)
+            self.timestamp = datetime.datetime.now(datetime.UTC)
             self.metadata = {'meta': True}
             self.fingerprint = 'ctx'
 

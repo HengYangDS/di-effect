@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -21,7 +19,7 @@ class ImportBoundarySourceScopeContract:
     source_asset_kind: str
     source_surface_role: str
     path_prefix: str
-    allowed_target_ids: Tuple[str, ...]
+    allowed_target_ids: tuple[str, ...]
 
 
 @frozen
@@ -32,4 +30,4 @@ class ImportBoundaryForbiddenModuleImportContract:
     """
 
     module: str
-    allowed_path_prefixes: Tuple[str, ...]
+    allowed_path_prefixes: tuple[str, ...]

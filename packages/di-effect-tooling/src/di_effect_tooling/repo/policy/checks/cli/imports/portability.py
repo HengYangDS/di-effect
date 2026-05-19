@@ -11,8 +11,6 @@ scan and cache logic lives in repo.python_portability.imports.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
@@ -47,17 +45,17 @@ PATHS_ARGUMENT = typer.Argument(
     help='Optional files or directories to scan instead of the default repo scope.',
 )
 
-app = typer.Typer(help='Reject disallowed di_effect_compat import paths.', add_completion=False)
+app = typer.Typer(help='Reject disallowed di_effect_foundation import paths.', add_completion=False)
 
 
 @app.command()
 def run(
     ctx: typer.Context,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    paths: Optional[List[Path]] = PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    paths: list[Path] | None = PATHS_ARGUMENT,
 ) -> int:
     """Run the portability import policy check."""
     return run_local_prepared_command(

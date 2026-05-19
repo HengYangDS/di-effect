@@ -12,17 +12,13 @@ Boundary: reads tracked policy + skill files and may write one repo-local activa
 # ============================================================================
 
 import sys
+from collections.abc import Iterable
 from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.report import emit_line
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
@@ -99,20 +95,20 @@ DETAILS_OPTION = '--details'
 @frozen
 class _ParsedArgs:
     use_changed_scope: bool
-    governance_facts_manifest: Optional[str]
+    governance_facts_manifest: str | None
     working_tree_scope: bool
-    base: Optional[str]
-    head: Optional[str]
-    write_manifest_path: Optional[str]
+    base: str | None
+    head: str | None
+    write_manifest_path: str | None
     verbose: bool
-    explicit_paths: Tuple[str, ...]
-    unexpected: Tuple[str, ...]
+    explicit_paths: tuple[str, ...]
+    unexpected: tuple[str, ...]
 
 
 # This wrapper remains for focused tests that assert normalized contract structure.
 
 
-def _parse_contract_payload(root: Path) -> Tuple[Tuple[str, ...], Tuple[Dict[str, object], ...]]:
+def _parse_contract_payload(root: Path) -> tuple[tuple[str, ...], tuple[dict[str, object], ...]]:
     payload = load_contract_payload(root)
     required_roots_value = payload.get('required_roots')
     required_roots = (
@@ -129,7 +125,7 @@ def _parse_contract_payload(root: Path) -> Tuple[Tuple[str, ...], Tuple[Dict[str
     return required_roots, rows
 
 
-def _match_skill_names(rows: Sequence[Dict[str, object]], rel_path: str) -> Tuple[str, ...]:
+def _match_skill_names(rows: Sequence[dict[str, object]], rel_path: str) -> tuple[str, ...]:
     normalized = normalize_paths((rel_path,))
     if not normalized:
         return ()
@@ -140,7 +136,7 @@ def _match_skill_names(rows: Sequence[Dict[str, object]], rel_path: str) -> Tupl
     )
 
 
-def _path_match_lines(rows: Sequence[Dict[str, object]], paths: Iterable[str]) -> List[str]:
+def _path_match_lines(rows: Sequence[dict[str, object]], paths: Iterable[str]) -> list[str]:
     return render_path_match_lines(
         rows,
         tuple(paths),
@@ -153,12 +149,12 @@ def _resolve_requested_paths(
     *,
     explicit_paths: Sequence[str],
     use_changed_scope: bool,
-    governance_facts_manifest: Optional[str],
+    governance_facts_manifest: str | None,
     working_tree_scope: bool,
-    base: Optional[str],
-    head: Optional[str],
-) -> Tuple[str, ...]:
-    merged_paths: List[str] = list(explicit_paths)
+    base: str | None,
+    head: str | None,
+) -> tuple[str, ...]:
+    merged_paths: list[str] = list(explicit_paths)
     changed_paths = _resolve_changed_scope_paths(
         root,
         use_changed_scope=use_changed_scope,
@@ -183,14 +179,14 @@ def _usage_command(command_name: str) -> str:
 
 def _parse_cli_tokens(tokens: Sequence[str]) -> _ParsedArgs:
     use_changed_scope = False
-    governance_facts_manifest = None  # type: Optional[str]
+    governance_facts_manifest: str | None = None
     working_tree_scope = False
-    base = None  # type: Optional[str]
-    head = None  # type: Optional[str]
-    write_manifest_path = None  # type: Optional[str]
+    base: str | None = None
+    head: str | None = None
+    write_manifest_path: str | None = None
     verbose = False
-    explicit_paths: List[str] = []
-    unexpected: List[str] = []
+    explicit_paths: list[str] = []
+    unexpected: list[str] = []
     index = 0
     while index < len(tokens):
         token = tokens[index]
@@ -246,8 +242,8 @@ def _parse_option_value(
     index: int,
     option: str,
     *,
-    unexpected: List[str],
-) -> Tuple[Optional[str], int]:
+    unexpected: list[str],
+) -> tuple[str | None, int]:
     next_index = index + 1
     if next_index >= len(tokens):
         unexpected.append(option)
@@ -262,12 +258,12 @@ def _resolve_changed_scope_paths(
     root: Path,
     *,
     use_changed_scope: bool,
-    governance_facts_manifest: Optional[str],
+    governance_facts_manifest: str | None,
     working_tree_scope: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     explicit_paths_present: bool,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     scope_source = _resolve_scope_source(
         use_changed_scope=use_changed_scope,
         governance_facts_manifest=governance_facts_manifest,
@@ -302,10 +298,10 @@ def _resolve_changed_scope_paths(
 def _resolve_scope_source(
     *,
     use_changed_scope: bool,
-    governance_facts_manifest: Optional[str],
+    governance_facts_manifest: str | None,
     working_tree_scope: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     explicit_paths_present: bool,
 ) -> str:
     diff_requested = changed_scope_explicit_diff_requested(
@@ -344,8 +340,8 @@ def _resolve_scope_source(
 def _resolve_governance_manifest_scope(
     root: Path,
     *,
-    manifest_path: Optional[str],
-) -> Tuple[str, ...]:
+    manifest_path: str | None,
+) -> tuple[str, ...]:
     payload_paths = load_governance_fact_paths(
         root,
         manifest_path=normalized_changed_scope_text_arg(manifest_path),
@@ -355,14 +351,14 @@ def _resolve_governance_manifest_scope(
     return _filter_missing_scope_paths(root, payload_paths)
 
 
-def _resolve_frontloaded_scope(root: Path) -> Tuple[str, ...]:
+def _resolve_frontloaded_scope(root: Path) -> tuple[str, ...]:
     payload_paths = load_governance_fact_paths(root)
     if payload_paths is None:
         raise RuntimeError('failed to resolve changed-scope paths from manifest or git state')
     return _filter_missing_scope_paths(root, payload_paths)
 
 
-def _filter_missing_scope_paths(root: Path, paths: Iterable[str]) -> Tuple[str, ...]:
+def _filter_missing_scope_paths(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
     return tuple(path for path in normalize_paths(tuple(paths)) if (root / path).exists())
 
 
@@ -439,8 +435,8 @@ def _resolve_activation_outputs(
     root: Path,
     *,
     requested_paths: Sequence[str],
-    write_manifest_path: Optional[str],
-) -> Tuple[Optional[Dict[str, object]], Optional[str]]:
+    write_manifest_path: str | None,
+) -> tuple[dict[str, object] | None, str | None]:
     if not requested_paths and write_manifest_path is None:
         return None, None
     if write_manifest_path is not None:
@@ -457,7 +453,7 @@ def _emit_requested_path_summary(
     root: Path,
     *,
     requested_paths: Sequence[str],
-    activation_payload: Optional[Dict[str, object]],
+    activation_payload: dict[str, object] | None,
     verbose: bool,
 ) -> None:
     if not requested_paths:
@@ -486,8 +482,8 @@ def _emit_requested_path_summary(
 def _verbose_activation_summary_lines(
     root: Path,
     requested_paths: Sequence[str],
-    payload: Dict[str, object],
-) -> List[str]:
+    payload: dict[str, object],
+) -> list[str]:
     required_roots, rows = _parse_contract_payload(root)
     del required_roots
     return [
@@ -505,7 +501,7 @@ def _verbose_activation_summary_lines(
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = _DEFAULT_COMMAND_NAME,
 ) -> int:

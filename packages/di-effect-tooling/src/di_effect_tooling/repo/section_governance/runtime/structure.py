@@ -10,12 +10,9 @@ Boundary: pure in-memory parsing only; no filesystem, process, or network access
 # ============================================================================
 
 import re
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.section_governance.model.rules import Profile
 from di_effect_tooling.repo.section_governance.model.rules import RuleSet
 
@@ -73,11 +70,11 @@ class _Divider:
 
 @frozen
 class _SectionStructureScan:
-    blocks: Tuple[SectionBlock, ...]
-    issues: Tuple[IssueRecord, ...]
+    blocks: tuple[SectionBlock, ...]
+    issues: tuple[IssueRecord, ...]
 
 
-def _parse_divider(line: str, rules: RuleSet) -> Optional[_Divider]:
+def _parse_divider(line: str, rules: RuleSet) -> _Divider | None:
     match = _DIVIDER_RE.match(line)
     if match is None:
         return None
@@ -101,7 +98,7 @@ def _parse_header_for_opening(
     line: str,
     opening: _Divider,
     rules: RuleSet,
-) -> Optional[str]:
+) -> str | None:
     match = _HEADER_RE.match(line)
     if match is None:
         return None
@@ -120,7 +117,7 @@ def _parse_header_for_opening(
     return title
 
 
-def _is_strict_closing(opening: _Divider, closing: Optional[_Divider]) -> bool:
+def _is_strict_closing(opening: _Divider, closing: _Divider | None) -> bool:
     return (
         closing is not None
         and _is_same_frame(opening, closing)
@@ -130,8 +127,8 @@ def _is_strict_closing(opening: _Divider, closing: Optional[_Divider]) -> bool:
 
 
 def _scan_section_structure(lines: Sequence[str], rules: RuleSet) -> _SectionStructureScan:
-    blocks: List[SectionBlock] = []
-    issues: List[IssueRecord] = []
+    blocks: list[SectionBlock] = []
+    issues: list[IssueRecord] = []
     index = 0
     max_index = len(lines) - 3
     while index <= max_index:
@@ -200,7 +197,7 @@ def _scan_section_structure(lines: Sequence[str], rules: RuleSet) -> _SectionStr
     return _SectionStructureScan(blocks=tuple(blocks), issues=tuple(issues))
 
 
-def _extract_section_blocks(lines: Sequence[str], rules: RuleSet) -> Tuple[SectionBlock, ...]:
+def _extract_section_blocks(lines: Sequence[str], rules: RuleSet) -> tuple[SectionBlock, ...]:
     return _scan_section_structure(lines, rules).blocks
 
 
@@ -216,7 +213,7 @@ def _expected_divider_style(
     blocks: Sequence[SectionBlock],
     profile: Profile,
     rules: RuleSet,
-) -> Optional[Tuple[Optional[str], Optional[int]]]:
+) -> tuple[str | None, int | None] | None:
     expected_char = profile.divider_char
     expected_length = profile.divider_length
     if blocks and rules.enforce_consistent_divider_style:
@@ -239,7 +236,7 @@ def _closing_after_blank(
     rules: RuleSet,
     *,
     index: int,
-) -> Optional[_Divider]:
+) -> _Divider | None:
     if index + 3 >= len(lines):
         return None
     return _parse_divider(lines[index + 3], rules)
@@ -251,7 +248,7 @@ def _has_blank_after_divider(
     opening: _Divider,
     *,
     index: int,
-    closing: Optional[_Divider],
+    closing: _Divider | None,
 ) -> bool:
     return (
         rules.forbid_blank_between_divider_and_header
@@ -265,10 +262,10 @@ def _has_blank_before_divider(
     lines: Sequence[str],
     rules: RuleSet,
     opening: _Divider,
-    title: Optional[str],
+    title: str | None,
     *,
     index: int,
-    closing: Optional[_Divider],
+    closing: _Divider | None,
 ) -> bool:
     return (
         rules.forbid_blank_between_header_and_divider
@@ -280,7 +277,7 @@ def _has_blank_before_divider(
 
 def _has_closing_divider_mismatch(
     opening: _Divider,
-    closing: Optional[_Divider],
+    closing: _Divider | None,
 ) -> bool:
     return (
         closing is not None
@@ -296,7 +293,7 @@ def _has_header_spacing_issue(
     title: str,
     *,
     index: int,
-    closing: Optional[_Divider],
+    closing: _Divider | None,
 ) -> bool:
     return (
         rules.normalize_header_prefix_space

@@ -9,11 +9,10 @@ Boundary: text payload loading plus in-memory suite execution only; no CLI or co
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.policy.contracts.payloads.text import TextPayloadSpec
 from di_effect_tooling.repo.policy.contracts.payloads.text import load_text_payloads
 from di_effect_tooling.repo.policy.contracts.payloads.text import loaded_text_payload_mapping
@@ -38,7 +37,7 @@ class TextValidationPlan:
 def collect_text_validation_plan_issues(
     root: Path,
     plan: TextValidationPlan,
-) -> List[str]:
+) -> list[str]:
     """Load declared text payloads and return suite validation issues."""
     loaded, issues = load_text_payloads(root, plan.payload_specs)
     issues.extend(

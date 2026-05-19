@@ -4,13 +4,11 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import mutable
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Private Helpers
@@ -27,11 +25,11 @@ class _RunState:
     force_docker_mode: bool
     strict_mode: bool
     run_hardening: bool
-    changed_files: Optional[Sequence[str]] = None
+    changed_files: Sequence[str] | None = None
     template_checks_required: bool = True
     full_policy_required: bool = False
-    governance_manifest_rel_path: Optional[str] = None
-    stage_seconds: Dict[str, float] = field(
+    governance_manifest_rel_path: str | None = None
+    stage_seconds: dict[str, float] = field(
         factory=lambda: {
             'docker_gate': 0.0,
             'serial_steps': 0.0,

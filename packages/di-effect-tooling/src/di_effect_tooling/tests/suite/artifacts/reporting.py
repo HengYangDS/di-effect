@@ -10,9 +10,8 @@ Boundary: report-path normalization and environment shaping only; suite executio
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
-from di_effect_compat.stdlib.pathlib import unlink_missing_ok
+from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_str
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
@@ -29,7 +28,7 @@ REPORT_DIR_FALLBACK_REL = Path('var') / 'tmp' / 'reports' / 'tests'
 # ============================================================================
 
 
-def configure_test_report(args: object, env: dict, root: Path) -> Optional[Path]:
+def configure_test_report(args: object, env: dict, root: Path) -> Path | None:
     """Configure report-output environment variables for one suite run."""
     runtime_args = require_runtime_namespace(args)
     if namespace_bool(runtime_args, 'no_report'):

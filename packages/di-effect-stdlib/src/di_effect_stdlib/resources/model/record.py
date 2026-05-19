@@ -9,12 +9,10 @@ Boundary: No filesystem IO.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
-from typing import Type
+import builtins
+from collections.abc import Iterable
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================
@@ -30,11 +28,11 @@ class ResourceRecord:
     cid: str
     type: str
     pack: str
-    path: Optional[str] = None
-    version: Optional[str] = None
-    dialect: Optional[str] = None
-    owner: Optional[str] = None
-    tags: Tuple[str, ...] = ()
+    path: str | None = None
+    version: str | None = None
+    dialect: str | None = None
+    owner: str | None = None
+    tags: tuple[str, ...] = ()
 
     def __attrs_post_init__(self) -> None:
         """Normalize record fields and tags."""
@@ -67,7 +65,7 @@ class ResourceRecord:
         object.__setattr__(self, 'tags', _normalize_tags(self.tags))
 
     @classmethod
-    def from_dict(cls: Type['ResourceRecord'], payload: dict) -> 'ResourceRecord':
+    def from_dict(cls: builtins.type['ResourceRecord'], payload: dict) -> 'ResourceRecord':
         """Build a resource record from a mapping."""
         return cls(
             uri=str(payload.get('uri') or ''),
@@ -87,7 +85,7 @@ class ResourceRecord:
 # ============================================================================
 
 
-def _coerce_tags(value: object) -> Tuple[str, ...]:
+def _coerce_tags(value: object) -> tuple[str, ...]:
     if value is None:
         return ()
     if isinstance(value, str):
@@ -97,7 +95,7 @@ def _coerce_tags(value: object) -> Tuple[str, ...]:
     return ()
 
 
-def _normalize_tags(tags: Iterable[str]) -> Tuple[str, ...]:
+def _normalize_tags(tags: Iterable[str]) -> tuple[str, ...]:
     normalized = []
     for tag in tags:
         normalized.append(normalize_non_empty_str(tag, field='tag'))

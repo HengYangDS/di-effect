@@ -9,17 +9,15 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Mapping
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.runtime.boundaries.sdk import import_sdk
-from di_effect_compat.runtime.boundaries.sdk import optional_int
-from di_effect_compat.runtime.boundaries.sdk import supported_kwargs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.runtime.boundaries.sdk import import_sdk
+from di_effect_foundation.runtime.boundaries.sdk import optional_int
+from di_effect_foundation.runtime.boundaries.sdk import supported_kwargs
 from di_effect_orchestration.contracts.adapters import AdapterManifest
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationTask
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
@@ -55,7 +53,7 @@ class PrefectAdapter:
         self,
         source: CompiledOrchestrationSource,
         *,
-        export_format: Optional[str] = None,
+        export_format: str | None = None,
     ) -> object:
         """Project one compiled orchestration source into Prefect artifacts."""
         if not isinstance(source, CompiledOrchestrationSource):
@@ -253,7 +251,7 @@ def _invoke_prefect_registration_client(client: object, payload: Mapping[str, ob
     raise TypeError('Prefect registration client must expose create/apply/register deployment')
 
 
-def _dataset_producers(tasks: Tuple[CompiledOrchestrationTask, ...]) -> Mapping[str, str]:
+def _dataset_producers(tasks: tuple[CompiledOrchestrationTask, ...]) -> Mapping[str, str]:
     """Return the step that produces each logical dataset output."""
     producers = {}
     for task in tasks:
@@ -273,7 +271,7 @@ def _submit_prefect_task(task_def: object, args: list, wait_for: list) -> object
     return call_sdk(task_def, *args)
 
 
-def _timeout_seconds(task: CompiledOrchestrationTask) -> Optional[int]:
+def _timeout_seconds(task: CompiledOrchestrationTask) -> int | None:
     """Return the effective Prefect timeout in seconds."""
     timeout_value = task.timeout_s
     if timeout_value is None:

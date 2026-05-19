@@ -28,7 +28,7 @@ def test_design_prep_terminal_maps_ledger_classifications_to_dispositions(
         entries = (
             _entry('packages/same.py', 'absorbed_in_dev', False),
             _entry('docs/fact.md', 'useful_design_fact', True),
-            _entry('packages/candidate.py', 'py36_compatible_candidate', True),
+            _entry('packages/candidate.py', 'python_epoch_candidate', True),
             _entry('docs/p312.md', 'post_lts_deferred', True),
             _entry('docs/rejected.md', 'obsolete_or_rejected', True),
         )
@@ -45,7 +45,7 @@ def test_design_prep_terminal_maps_ledger_classifications_to_dispositions(
                 'classification_counts': {
                     'absorbed_in_dev': 1,
                     'useful_design_fact': 1,
-                    'py36_compatible_candidate': 1,
+                    'python_epoch_candidate': 1,
                     'post_lts_deferred': 1,
                     'obsolete_or_rejected': 1,
                 }
@@ -82,7 +82,7 @@ def test_design_prep_terminal_maps_ledger_classifications_to_dispositions(
     assert payload['omitted_entry_count'] == 3
     assert payload['disposition_counts']['closed_absorbed'] == 1
     assert payload['disposition_counts']['queued_design_fact'] == 1
-    assert payload['disposition_counts']['queued_py36_candidate'] == 1
+    assert payload['disposition_counts']['queued_epoch_candidate'] == 1
     assert payload['disposition_counts']['deferred_post_lts'] == 1
     assert payload['disposition_counts']['closed_rejected'] == 1
     assert payload['ready_for_deletion'] is False
@@ -184,10 +184,10 @@ def test_design_prep_terminal_applies_prefix_resolution_rules(
             'design_prep_branch': 'task/kernel-convergence-design-prep',
             'present': True,
             'entry_count': 2,
-            'summary': {'classification_counts': {'py36_compatible_candidate': 2}},
+            'summary': {'classification_counts': {'python_epoch_candidate': 2}},
             'entries': (
-                _entry('scripts/checks/check_doc.py', 'py36_compatible_candidate', True),
-                _entry('packages/current.py', 'py36_compatible_candidate', True),
+                _entry('scripts/checks/check_doc.py', 'python_epoch_candidate', True),
+                _entry('packages/current.py', 'python_epoch_candidate', True),
             ),
         },
     )
@@ -212,7 +212,7 @@ def test_design_prep_terminal_applies_prefix_resolution_rules(
     payload = module.build_design_prep_terminal_account(primary_root)
 
     assert payload['disposition_counts']['closed_rejected'] == 1
-    assert payload['disposition_counts']['queued_py36_candidate'] == 1
+    assert payload['disposition_counts']['queued_epoch_candidate'] == 1
     assert payload['entries'][0]['resolution_decision'] == 'rejected'
 
 

@@ -9,14 +9,12 @@ Boundary: filename-casing validation plus report emission only; CLI parsing stay
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
 from pathlib import PurePosixPath
-from typing import List
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.diagnostics.checks import visible_issue_messages
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.docs.governance.naming.defaults import DEFAULTS as DOC_NAMING_DEFAULTS
@@ -68,9 +66,9 @@ def run(args: DynamicValue) -> int:
 def _check_filename_casing(
     root: Path = Path(),
     *,
-    paths: Optional[Sequence[Path]] = None,
-) -> List[str]:
-    violations: List[str] = []
+    paths: Sequence[Path] | None = None,
+) -> list[str]:
+    violations: list[str] = []
     for rel in _markdown_rel_paths(root, paths=paths):
         if any(part in _SKIP_DIRS for part in rel.parts):
             continue
@@ -91,8 +89,8 @@ def _check_filename_casing(
 def _markdown_rel_paths(
     root: Path,
     *,
-    paths: Optional[Sequence[Path]] = None,
-) -> List[PurePosixPath]:
+    paths: Sequence[Path] | None = None,
+) -> list[PurePosixPath]:
     if paths:
         return _to_markdown_rel_paths(root, _expand_markdown_paths(root, paths))
 
@@ -105,7 +103,7 @@ def _markdown_rel_paths(
     return _to_markdown_rel_paths(root, sorted(root.rglob('*.md')))
 
 
-def _validate_policy_inventory(root: Path) -> List[str]:
+def _validate_policy_inventory(root: Path) -> list[str]:
     rel_paths = _markdown_rel_paths(root)
     live_names = {rel.name for rel in rel_paths}
     live_names.update(entry.name for entry in root.iterdir() if entry.is_file())
@@ -125,8 +123,8 @@ def _validate_policy_inventory(root: Path) -> List[str]:
     return errors
 
 
-def _to_markdown_rel_paths(root: Path, candidates: Sequence[Path]) -> List[PurePosixPath]:
-    rel_paths: List[PurePosixPath] = []
+def _to_markdown_rel_paths(root: Path, candidates: Sequence[Path]) -> list[PurePosixPath]:
+    rel_paths: list[PurePosixPath] = []
     seen = set()
     for markdown_path in candidates:
         try:
@@ -140,8 +138,8 @@ def _to_markdown_rel_paths(root: Path, candidates: Sequence[Path]) -> List[PureP
     return rel_paths
 
 
-def _expand_markdown_paths(root: Path, paths: Sequence[Path]) -> List[Path]:
-    resolved: List[Path] = []
+def _expand_markdown_paths(root: Path, paths: Sequence[Path]) -> list[Path]:
+    resolved: list[Path] = []
     seen = set()
     for raw in paths:
         candidate = Path(raw)

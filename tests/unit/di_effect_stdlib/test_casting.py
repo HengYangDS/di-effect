@@ -5,12 +5,10 @@
 # ============================================================================
 
 import datetime
+import types
+from collections.abc import Sequence
 from decimal import Decimal
-from typing import Dict
-from typing import List
 from typing import NoReturn
-from typing import Sequence
-from typing import Union
 
 import pytest
 
@@ -67,7 +65,7 @@ def test_cast_bytes_and_collections() -> None:
 
 def test_cast_dict_generic_respects_delimiter() -> None:
     data = {'items': '1|2'}
-    result = cast(data, Dict[str, List[int]], delim='|')
+    result = cast(data, dict[str, list[int]], delim='|')
     assert result == {'items': [1, 2]}
 
 
@@ -107,7 +105,7 @@ def test_stdlib_isoparse_invalid_inputs() -> None:
 def test_stdlib_isoparse_handles_datetime_inputs() -> None:
     parsed = converters_module._stdlib_isoparse('2020-01-01T00:00:00Z')
     assert isinstance(parsed, datetime.datetime)
-    assert parsed.tzinfo == datetime.timezone.utc
+    assert parsed.tzinfo == datetime.UTC
     parsed_no_tz = converters_module._stdlib_isoparse('2020-01-01T00:00:00')
     assert isinstance(parsed_no_tz, datetime.datetime)
     assert parsed_no_tz.tzinfo is None
@@ -123,9 +121,9 @@ def test_stdlib_isoparse_handles_date_inputs() -> None:
 
 
 def test_cast_union_and_generic_errors() -> None:
-    assert cast(None, Union[int, None]) is None
+    assert cast(None, int | None) is None
     with pytest.raises(TypeError):
-        cast('bad', Union[int, float])
+        cast('bad', int | float)
     with pytest.raises(TypeError):
         cast('1', Sequence[int])
 
@@ -177,7 +175,7 @@ def test_normalize_tz_suffix_compact() -> None:
     assert converters_module._normalize_tz_suffix('+01:30') == '+01:30'
 
 
-def test_strptime_tz_suffix_variants_include_py36_compact_offset() -> None:
+def test_strptime_tz_suffix_variants_include_compact_offset() -> None:
     assert converters_module._strptime_tz_suffix_variants('+01:30') == ('+01:30', '+0130')
     assert converters_module._strptime_tz_suffix_variants('+0130') == ('+0130',)
 
@@ -289,7 +287,7 @@ def test_cast_union_single_non_none() -> None:
     ctx = strategies_module.CastContext(
         value='1',
         target=int,
-        origin=Union,
+        origin=types.UnionType,
         args=(int, type(None)),
         delim=',',
         depth=0,
@@ -306,7 +304,7 @@ def test_cast_union_accumulates_errors() -> None:
     ctx = strategies_module.CastContext(
         value='x',
         target=object,
-        origin=Union,
+        origin=types.UnionType,
         args=(int, float),
         delim=',',
         depth=0,

@@ -11,20 +11,15 @@ Boundary: Returns path strings and lightweight descriptors only; no filesystem m
 
 import os
 import pathlib
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def default_client_specs() -> List[Dict[str, str]]:
+def default_client_specs() -> list[dict[str, str]]:
     """Return the canonical default MCP client descriptors."""
     return [
         {
@@ -36,7 +31,7 @@ def default_client_specs() -> List[Dict[str, str]]:
     ]
 
 
-def repo_local_client_specs(root: Union[os.PathLike, str]) -> List[Dict[str, str]]:
+def repo_local_client_specs(root: os.PathLike | str) -> list[dict[str, str]]:
     """Return default repo-local MCP projection targets.
 
     The neutral ``agentic`` target is the cross-client contract. Host-specific targets are local
@@ -54,8 +49,8 @@ def repo_local_client_specs(root: Union[os.PathLike, str]) -> List[Dict[str, str
 
 
 def repo_local_smoke_client_specs(
-    root: Optional[Union[os.PathLike, str]] = None,
-) -> List[Dict[str, str]]:
+    root: os.PathLike | str | None = None,
+) -> list[dict[str, str]]:
     """Return repo-local smoke-capable client descriptors."""
     specs = []
     for spec in _CLIENT_SPECS:
@@ -73,11 +68,11 @@ def repo_local_smoke_client_specs(
 
 
 def resolve_clients(
-    value: Optional[str],
+    value: str | None,
     *,
-    overrides: Optional[Dict[str, str]] = None,
+    overrides: dict[str, str] | None = None,
     strict: bool = False,
-) -> List[Dict[str, str]]:
+) -> list[dict[str, str]]:
     """Resolve selected client specs with optional overrides."""
     registry = {str(item['key']): item for item in default_client_specs()}
     selected = _dedupe_clients(_parse_clients(value))
@@ -101,7 +96,7 @@ def resolve_clients(
     return resolved
 
 
-def available_client_names() -> List[str]:
+def available_client_names() -> list[str]:
     """Return supported client names."""
     return sorted(spec.key for spec in _CLIENT_SPECS)
 
@@ -117,8 +112,8 @@ class _ClientSpec:
     label: str
     target_name: str
     default_env: str
-    default_parts: Tuple[str, ...]
-    repo_local_parts: Tuple[str, ...]
+    default_parts: tuple[str, ...]
+    repo_local_parts: tuple[str, ...]
     smoke_enabled: bool
 
 
@@ -131,19 +126,19 @@ def _default_path_for_client(spec: _ClientSpec) -> str:
 
 def _repo_local_path_for_client(
     spec: _ClientSpec,
-    root: Union[os.PathLike, str],
+    root: os.PathLike | str,
 ) -> str:
     return str(pathlib.Path(os.fspath(root)).joinpath(*spec.repo_local_parts))
 
 
-def _parse_clients(value: Optional[str]) -> List[str]:
+def _parse_clients(value: str | None) -> list[str]:
     if not value:
         return []
     return [token.strip() for token in value.split(',') if token.strip()]
 
 
-def _dedupe_clients(names: List[str]) -> List[str]:
-    deduped: List[str] = []
+def _dedupe_clients(names: list[str]) -> list[str]:
+    deduped: list[str] = []
     seen = set()
     for name in names:
         if name in seen:
@@ -160,7 +155,7 @@ def _dedupe_clients(names: List[str]) -> List[str]:
 AI_MCP_CONFIG_ENV = 'DI_EFFECT_AI_MCP_CONFIG'
 AGENTIC_MCP_CONFIG_ENV = 'DI_EFFECT_AGENTIC_MCP_CONFIG'
 JUNIE_MCP_CONFIG_ENV = 'DI_EFFECT_JUNIE_MCP_CONFIG'
-_CLIENT_SPECS: Tuple[_ClientSpec, ...] = (
+_CLIENT_SPECS: tuple[_ClientSpec, ...] = (
     _ClientSpec(
         key='agentic',
         label='Agentic tools',

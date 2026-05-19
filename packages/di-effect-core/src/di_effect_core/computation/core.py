@@ -11,21 +11,13 @@ Boundary: No execution; relies on injector runtime.
 
 import inspect
 import warnings
+from collections.abc import Callable
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import Callable
-from typing import Dict
-from typing import Generic
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import TypeVar
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import MapBackendSelection
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.runtime.map_backend import select_map_backend
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.computation.marker_contracts import MARKER_MODE_STRICT
 from di_effect_core.computation.marker_contracts import MARKER_MODE_WARN
 from di_effect_core.computation.marker_contracts import build_dependency_contract_error
@@ -46,11 +38,12 @@ from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.types import E
-from di_effect_core.types import R
-from di_effect_core.types import T
 from di_effect_core.typing.type_hints import PRIMITIVE_TYPES
 from di_effect_core.typing.type_hints import get_type_hints_cached
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import MapBackendSelection
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.map_backend import select_map_backend
 
 # ============================================================================
 # Types and Constants
@@ -65,19 +58,19 @@ _DEFAULT_MAP_BACKEND_MODE = 'auto'
 
 
 @attrs.frozen(slots=False)
-class Computation(Generic[R, E, T]):
+class Computation[R, E, T]:
     """Computation wraps a function with dependency metadata."""
 
     _fn: Callable[..., object]
     effect: Effect[R, E, T]
     metadata: MapBackend = attrs.field(factory=map_backend)
-    map_backend_selection: Optional[MapBackendSelection] = attrs.field(
+    map_backend_selection: MapBackendSelection | None = attrs.field(
         factory=lambda: select_map_backend(_DEFAULT_MAP_BACKEND_MODE),
         kw_only=True,
         repr=False,
     )
-    policies: Tuple[object, ...] = ()
-    hooks: Tuple[object, ...] = ()
+    policies: tuple[object, ...] = ()
+    hooks: tuple[object, ...] = ()
     dep: MapBackend = attrs.field(init=False, repr=False)
 
     if TYPE_CHECKING:
@@ -88,9 +81,9 @@ class Computation(Generic[R, E, T]):
             effect: Effect[R, E, T],
             metadata: MapBackend = ...,
             *,
-            map_backend_selection: Optional[MapBackendSelection] = ...,
-            policies: Tuple[object, ...] = ...,
-            hooks: Tuple[object, ...] = ...,
+            map_backend_selection: MapBackendSelection | None = ...,
+            policies: tuple[object, ...] = ...,
+            hooks: tuple[object, ...] = ...,
         ) -> None:
             """Initialize Computation."""
             ...
@@ -102,12 +95,12 @@ class Computation(Generic[R, E, T]):
         *,
         strict: object = True,
         diagnostics_level: str = 'summary',
-        diagnostics: Optional[Mapping[str, object]] = None,
-        map_backend_selection: Optional[MapBackendSelection] = None,
-    ) -> 'Computation[Dict[str, object], E, T]':
+        diagnostics: Mapping[str, object] | None = None,
+        map_backend_selection: MapBackendSelection | None = None,
+    ) -> 'Computation[dict[str, object], E, T]':
         """Create a Computation from a Result-returning callable."""
 
-        def _run(ctx: Dict[str, object]) -> Result[E, T]:
+        def _run(ctx: dict[str, object]) -> Result[E, T]:
             value = fn(**ctx)
             if not is_result_instance(value):
                 raise ContractError('Computation must return Result')
@@ -126,18 +119,18 @@ class Computation(Generic[R, E, T]):
             comp.require_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
         elif mode == MARKER_MODE_WARN:
             comp.warn_markers(diagnostics_level=diagnostics_level, diagnostics=diagnostics)
-        return cast('Computation[Dict[str, object], E, T]', comp)
+        return cast('Computation[dict[str, object], E, T]', comp)
 
     @classmethod
     def from_pure(
         cls,
         fn: Callable[..., T],
         *,
-        map_backend_selection: Optional[MapBackendSelection] = None,
-    ) -> 'Computation[Dict[str, object], E, T]':
+        map_backend_selection: MapBackendSelection | None = None,
+    ) -> 'Computation[dict[str, object], E, T]':
         """Create a Computation from a pure callable."""
 
-        def _run(ctx: Dict[str, object]) -> Result[E, T]:
+        def _run(ctx: dict[str, object]) -> Result[E, T]:
             return cast('Result[E, T]', Result.success(fn(**ctx)))
 
         if map_backend_selection is None:
@@ -148,7 +141,7 @@ class Computation(Generic[R, E, T]):
                 effect=Effect(_run),
                 map_backend_selection=map_backend_selection,
             )
-        return cast('Computation[Dict[str, object], E, T]', comp)
+        return cast('Computation[dict[str, object], E, T]', comp)
 
     def __attrs_post_init__(self) -> None:
         """Normalize map backend selection and inferred dependencies."""
@@ -164,13 +157,13 @@ class Computation(Generic[R, E, T]):
         self,
         *,
         diagnostics_level: str = 'summary',
-        diagnostics: Optional[Mapping[str, object]] = None,
+        diagnostics: Mapping[str, object] | None = None,
     ) -> None:
         """Raise ContractError if dependency annotations are invalid."""
         report = self.validate_dependencies()
         if report.ok:
             return
-        diagnostic_payload: Optional[Dict[str, object]] = None
+        diagnostic_payload: dict[str, object] | None = None
         if diagnostics_level == 'debug':
             diagnostic_payload = {
                 'report': report.to_dict(),
@@ -188,7 +181,7 @@ class Computation(Generic[R, E, T]):
         self,
         *,
         diagnostics_level: str = 'summary',
-        diagnostics: Optional[Mapping[str, object]] = None,
+        diagnostics: Mapping[str, object] | None = None,
     ) -> ValidationReport:
         """Warn when dependency annotations are invalid."""
         report = self.validate_dependencies()

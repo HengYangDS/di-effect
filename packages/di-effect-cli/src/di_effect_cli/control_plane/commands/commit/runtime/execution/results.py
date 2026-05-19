@@ -4,11 +4,9 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -19,14 +17,14 @@ def quiet_commit_result(
     *,
     deps: Mapping[str, DynamicValue],
     args: DynamicValue,
-    json_context: Dict[str, object],
+    json_context: dict[str, object],
     message: str,
-    extra_payload: Optional[Mapping[str, object]] = None,
+    extra_payload: Mapping[str, object] | None = None,
     benign: bool = False,
 ) -> int:
     """Emit the canonical quiet or JSON commit result for one terminal outcome."""
     if args.json:
-        payload: Dict[str, object] = dict(json_context)
+        payload: dict[str, object] = dict(json_context)
         if extra_payload:
             payload.update(dict(extra_payload))
         if benign:

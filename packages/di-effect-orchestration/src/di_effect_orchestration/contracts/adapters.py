@@ -10,19 +10,16 @@ Boundary: No runtime behavior beyond definitions.
 # ============================================================================
 
 from typing import TYPE_CHECKING
-from typing import Optional
-from typing import Tuple
+from typing import Protocol
 
-from typing_extensions import Protocol
-
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.ir.base import PipelineIR
 from di_effect_core.ir.query import QueryPlanIR
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_data.runtime.context import AdapterContext
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking
@@ -64,7 +61,7 @@ class OrchestrationAdapter(Protocol):
         self,
         source: 'CompiledOrchestrationSource',
         *,
-        export_format: Optional[str] = None,
+        export_format: str | None = None,
     ) -> object:  # pragma: no cover
         """Project a compiled orchestration source into provider artifacts."""
         ...
@@ -81,9 +78,9 @@ class AdapterManifest:
 
     name: str
     adapter_type: str
-    export_formats: Tuple[str, ...] = field(factory=tuple)
-    capabilities: Tuple[str, ...] = field(factory=tuple)
-    version: Optional[str] = None
+    export_formats: tuple[str, ...] = field(factory=tuple)
+    capabilities: tuple[str, ...] = field(factory=tuple)
+    version: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize manifest fields."""
@@ -123,7 +120,7 @@ class _EngineAdapter(Protocol):
     def execute_pipeline(
         self,
         pipeline_ir: PipelineIR,
-        context: Optional[AdapterContext] = None,
+        context: AdapterContext | None = None,
     ) -> object:  # pragma: no cover
         """Execute one data pipeline IR end-to-end."""
         ...
@@ -131,7 +128,7 @@ class _EngineAdapter(Protocol):
     def execute_query(
         self,
         query_plan: QueryPlanIR,
-        context: Optional[AdapterContext] = None,
+        context: AdapterContext | None = None,
     ) -> object:  # pragma: no cover
         """Execute one relational query plan."""
         ...

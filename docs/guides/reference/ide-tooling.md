@@ -9,7 +9,7 @@
 
 - Ensure IDE reformat output matches CLI (`di-effect repo check quality ruff format`).
 - Ensure IDE lint/type warnings match CLI gates (Ruff + Mypy).
-- Keep Python 3.6+ compatibility while defaulting dev to Python 3.12.
+- Keep Python 3.12+ compatibility while defaulting dev to Python 3.12.
 
 ---
 
@@ -44,13 +44,9 @@
   `.venv/` and `uv.lock` beside the real root entry surfaces.
 - Run `di-effect env apply` after creating or repairing the canonical env so the env-local
   `di-effect` command shim exists for activated shells and IDE terminal PATHs.
-- Do not rely on PyCharm language level for Python 3.6 compatibility. Current PyCharm releases
-  support Python 3.9+ syntax in the IDE; use
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability` `py36.py`
-  ([source][ref-5]) ([RUN-06](runbook-registry.md)) as the canonical Python 3.6 syntax gate.
-- Optional hardening: the tracked template ships an additional inspection profile named
-  `Python 3.6 Compatibility` that enables `PyCompatibilityInspection` for Python 3.6. It is
-  intentionally not the default profile because it adds IDE-only warnings beyond CLI parity.
+- Do not rely on PyCharm language level for Python 3.12 epoch readiness. Use
+  `di-effect repo epoch python312-readiness --output summary` ([RUN-06](runbook-registry.md)) as the
+  canonical epoch gate.
 - Enable EditorConfig support so [`.editorconfig`](../../../.editorconfig) is enforced.
 - Enable per-project code style and select the Project scheme for Python.
 - Keep file encoding as UTF-8 and line separators as LF (EditorConfig will enforce).
@@ -72,9 +68,9 @@ Use Ruff as the only formatter to guarantee CLI parity.
 
 This guarantees IDE Reformat == `di-effect repo check quality ruff format`.
 
-Note: Ruff only supports Python 3.7+ syntax; runtime compatibility remains 3.6. Use the Python 3.6
-syntax gate `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability`
-`py36.py` ([source][ref-6]), [RUN-06](runbook-registry.md)) for enforcement.
+Note: Ruff and type-check targets are aligned to the Python 3.12 epoch. Use
+`di-effect repo epoch python312-readiness --output summary` ([RUN-06](runbook-registry.md)) when
+checking runtime floor readiness.
 
 ---
 
@@ -102,9 +98,8 @@ create a dedicated inspection profile:
 
 ### Optional local-only hardening
 
-- If a developer wants early IDE warnings for Python 3.6 compatibility, switch to the tracked
-  `Python 3.6 Compatibility` profile or clone it locally instead of changing the tracked
-  `Project Default` profile.
+- If a developer wants additional local-only IDE warnings, clone the tracked `Project Default`
+  profile locally instead of changing the tracked profile.
 - Keep the tracked profile strict so shared IDE state does not drift from CLI parity.
 
 ---
@@ -273,9 +268,8 @@ To converge AI Assistant / Junie baseline plus the remaining manual UI-only sett
 - Ruff Format enabled for Reformat.
 - Ruff import optimization enabled; PyCharm import optimizer disabled.
 - MyPy uses [`pyproject.toml`](../../../pyproject.toml) and the same interpreter as CLI.
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability` `py36.py`
-  ([source][ref-24]) ([RUN-06](runbook-registry.md)) remains the canonical Python 3.6 compatibility
-  gate.
+- `di-effect repo epoch python312-readiness --output summary` ([RUN-06](runbook-registry.md))
+  remains the canonical Python 3.12 epoch gate.
 - Shared run configurations use project files and default to `$PROJECT_DIR$`.
 
 ---
@@ -484,7 +478,6 @@ di-effect repo check mcp service-evidence --service openspec --any-age
 [ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
 [ref-22]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
 [ref-23]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-24]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
 [ref-25]: ../../../.config/ide/pycharm/JunieProjectTechnologies.xml
 [ref-26]: ../../../.config/tooling/repo/work_tracking.toml
 [ref-27]: ../../../.aiassistant/rules/python-implementation.md
@@ -496,8 +489,6 @@ di-effect repo check mcp service-evidence --service openspec --any-age
 [ref-32]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
 [ref-33]: ../../../.config/ide/pycharm/JunieProjectTechnologies.xml
 [ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/py36.py
 [ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py
 [ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
 [ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py

@@ -9,15 +9,9 @@ Boundary: Pure policy/state derivation only; no repo scanning, CLI, or cache mut
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
+from collections.abc import Iterable
+from typing import Protocol
 from typing import cast
-
-from typing_extensions import Protocol
 
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
     PYTHON_PORTABILITY_AUTHORITIES,
@@ -29,15 +23,14 @@ from di_effect_tooling.repo.python_portability.imports.cache_inputs import DEFAU
 from di_effect_tooling.repo.python_portability.imports.cache_inputs import (
     PORTABILITY_IMPORT_CACHE_INPUT_PATHS,
 )
-from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_EXTRA_ROOTS
-from di_effect_tooling.repo.python_portability.py36 import PY36_COMPAT_TYPING_BACKPORT_POLICY
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-DEFAULTS: Optional[RuntimeNamespace] = None
+DEFAULTS: RuntimeNamespace | None = None
+PYTHON_PORTABILITY_IMPORT_EXTRA_ROOTS = ('examples', 'tools')
 
 # ============================================================================
 # Private Helpers
@@ -45,11 +38,11 @@ DEFAULTS: Optional[RuntimeNamespace] = None
 
 
 class _PortabilityImportPolicyLike(Protocol):
-    disallowed_runtime_modules: Tuple[str, ...]
-    disallowed_stdlib_module_symbols: Tuple[Tuple[str, str], ...]
-    disallowed_backports: Tuple[str, ...]
-    disallowed_stdlib: Tuple[str, ...]
-    script_toml_modules: Tuple[str, ...]
+    disallowed_runtime_modules: tuple[str, ...]
+    disallowed_stdlib_module_symbols: tuple[tuple[str, str], ...]
+    disallowed_backports: tuple[str, ...]
+    disallowed_stdlib: tuple[str, ...]
+    script_toml_modules: tuple[str, ...]
 
 
 class _PortabilityAuthorityLike(Protocol):
@@ -58,7 +51,7 @@ class _PortabilityAuthorityLike(Protocol):
     import_policy: _PortabilityImportPolicyLike
 
 
-def _unique_strings(values: Iterable[str]) -> Tuple[str, ...]:
+def _unique_strings(values: Iterable[str]) -> tuple[str, ...]:
     items = []
     seen = set()
     for raw in values:
@@ -70,7 +63,7 @@ def _unique_strings(values: Iterable[str]) -> Tuple[str, ...]:
     return tuple(items)
 
 
-def _unique_pairs(values: Iterable[Tuple[str, str]]) -> Tuple[Tuple[str, str], ...]:
+def _unique_pairs(values: Iterable[tuple[str, str]]) -> tuple[tuple[str, str], ...]:
     items = []
     seen = set()
     for raw_module, raw_symbol in values:
@@ -84,11 +77,11 @@ def _unique_pairs(values: Iterable[Tuple[str, str]]) -> Tuple[Tuple[str, str], .
     return tuple(items)
 
 
-def _all_authorities() -> Tuple[_PortabilityAuthorityLike, ...]:
-    return cast(Tuple[_PortabilityAuthorityLike, ...], PYTHON_PORTABILITY_AUTHORITIES)
+def _all_authorities() -> tuple[_PortabilityAuthorityLike, ...]:
+    return cast(tuple[_PortabilityAuthorityLike, ...], PYTHON_PORTABILITY_AUTHORITIES)
 
 
-def _portability_authorities() -> Tuple[_PortabilityAuthorityLike, ...]:
+def _portability_authorities() -> tuple[_PortabilityAuthorityLike, ...]:
     return tuple(
         authority
         for authority in _all_authorities()
@@ -96,7 +89,7 @@ def _portability_authorities() -> Tuple[_PortabilityAuthorityLike, ...]:
     )
 
 
-def _stdlib_same_name_modules() -> Set[str]:
+def _stdlib_same_name_modules() -> set[str]:
     return set(
         _unique_strings(
             authority.canonical_module
@@ -106,9 +99,9 @@ def _stdlib_same_name_modules() -> Set[str]:
     )
 
 
-def _flat_compat_module_names() -> Set[str]:
+def _flat_compat_module_names() -> set[str]:
     modules = set(_stdlib_same_name_modules())
-    prefix = 'di_effect_compat.stdlib.'
+    prefix = 'di_effect_foundation.stdlib.'
     modules.update(
         _unique_strings(
             authority.canonical_module[len(prefix) :].split('.', 1)[0]
@@ -119,7 +112,7 @@ def _flat_compat_module_names() -> Set[str]:
     return modules
 
 
-def _portability_runtime_modules() -> Tuple[str, ...]:
+def _portability_runtime_modules() -> tuple[str, ...]:
     return _unique_strings(
         module
         for authority in _portability_authorities()
@@ -127,7 +120,7 @@ def _portability_runtime_modules() -> Tuple[str, ...]:
     )
 
 
-def _portability_stdlib_modules() -> Tuple[str, ...]:
+def _portability_stdlib_modules() -> tuple[str, ...]:
     return _unique_strings(
         module
         for authority in _portability_authorities()
@@ -135,7 +128,7 @@ def _portability_stdlib_modules() -> Tuple[str, ...]:
     )
 
 
-def _portability_backports() -> Tuple[str, ...]:
+def _portability_backports() -> tuple[str, ...]:
     return _unique_strings(
         module
         for authority in _portability_authorities()
@@ -143,7 +136,7 @@ def _portability_backports() -> Tuple[str, ...]:
     )
 
 
-def _portability_stdlib_module_symbols() -> Tuple[Tuple[str, str], ...]:
+def _portability_stdlib_module_symbols() -> tuple[tuple[str, str], ...]:
     return _unique_pairs(
         pair
         for authority in _portability_authorities()
@@ -151,7 +144,7 @@ def _portability_stdlib_module_symbols() -> Tuple[Tuple[str, str], ...]:
     )
 
 
-def _script_toml_modules() -> Tuple[str, ...]:
+def _script_toml_modules() -> tuple[str, ...]:
     return _unique_strings(
         module
         for authority in _portability_authorities()
@@ -159,14 +152,14 @@ def _script_toml_modules() -> Tuple[str, ...]:
     )
 
 
-def _build_stdlib_symbol_map() -> Dict[str, Tuple[str, ...]]:
-    grouped: Dict[str, List[str]] = {}
+def _build_stdlib_symbol_map() -> dict[str, tuple[str, ...]]:
+    grouped: dict[str, list[str]] = {}
     for module, symbol in _DISALLOWED_STDLIB_MODULE_SYMBOLS:
         grouped.setdefault(module, []).append(symbol)
     return {module: tuple(symbols) for module, symbols in grouped.items()}
 
 
-def _module_import_hints(module: str) -> Tuple[str, ...]:
+def _module_import_hints(module: str) -> tuple[str, ...]:
     hints = [f'import {module}', f'from {module} import']
     if '.' in module:
         parent = module.rsplit('.', 1)[0]
@@ -174,8 +167,8 @@ def _module_import_hints(module: str) -> Tuple[str, ...]:
     return tuple(hints)
 
 
-def _build_import_text_scan_hints() -> Tuple[str, ...]:
-    modules: Set[str] = {'di_effect_compat'}
+def _build_import_text_scan_hints() -> tuple[str, ...]:
+    modules: set[str] = {'di_effect_foundation'}
     if _TYPING_BACKPORT_CANONICAL_MODULE:
         modules.add(_TYPING_BACKPORT_CANONICAL_MODULE)
     modules.update(_DISALLOWED_RUNTIME_MODULES)
@@ -183,9 +176,9 @@ def _build_import_text_scan_hints() -> Tuple[str, ...]:
     modules.update(_DISALLOWED_STDLIB)
     modules.update(_SCRIPT_TOML_MODULES)
     modules.update(module for module, _ in _DISALLOWED_STDLIB_MODULE_SYMBOLS)
-    modules.update(f'di_effect_compat.{module}' for module in _DISALLOWED_MODULES)
+    modules.update(f'di_effect_foundation.{module}' for module in _DISALLOWED_MODULES)
 
-    hints: Set[str] = set()
+    hints: set[str] = set()
     for module in modules:
         hints.update(_module_import_hints(module))
     return tuple(sorted(hints))
@@ -198,21 +191,17 @@ def _build_import_text_scan_hints() -> Tuple[str, ...]:
 _DISALLOWED_MODULES = _flat_compat_module_names()
 _DISALLOWED_RUNTIME_MODULES = _portability_runtime_modules()
 _DISALLOWED_STDLIB_MODULE_SYMBOLS = _portability_stdlib_module_symbols()
-_DISALLOWED_TYPING_SYMBOLS = set(
-    _unique_strings(PY36_COMPAT_TYPING_BACKPORT_POLICY.disallowed_stdlib_symbols)
-)
+_DISALLOWED_TYPING_SYMBOLS: set[str] = set()
 _DISALLOWED_BACKPORTS = _portability_backports()
 _DISALLOWED_STDLIB = _portability_stdlib_modules()
-_TYPING_BACKPORT_CANONICAL_MODULE = str(PY36_COMPAT_TYPING_BACKPORT_POLICY.canonical_module).strip()
-_REQUIRED_TYPING_BACKPORT_DEPENDENCY = str(
-    PY36_COMPAT_TYPING_BACKPORT_POLICY.required_dependency
-).strip()
+_TYPING_BACKPORT_CANONICAL_MODULE = ''
+_REQUIRED_TYPING_BACKPORT_DEPENDENCY = ''
 _REQUIRED_TYPING_EXTENSIONS_DEPENDENCY = _REQUIRED_TYPING_BACKPORT_DEPENDENCY
 _SCRIPT_TOML_MODULES = _script_toml_modules()
 _DISALLOWED_STDLIB_SYMBOL_MAP = _build_stdlib_symbol_map()
 _IMPORT_TEXT_SCAN_HINTS = _build_import_text_scan_hints()
 _TYPING_IMPORT_TEXT_SCAN_HINTS = _module_import_hints('typing')
-_TYPING_EXTENSIONS_IMPORT_TEXT_SCAN_HINTS = _module_import_hints(_TYPING_BACKPORT_CANONICAL_MODULE)
+_TYPING_EXTENSIONS_IMPORT_TEXT_SCAN_HINTS: tuple[str, ...] = ()
 _DISALLOWED_TYPING_SYMBOL_TEXT_HINTS = tuple(
     sorted({'from typing import *', *_DISALLOWED_TYPING_SYMBOLS})
 )
@@ -231,7 +220,7 @@ DEFAULTS = RuntimeNamespace(
     required_typing_backport_dependency=_REQUIRED_TYPING_BACKPORT_DEPENDENCY,
     required_typing_extensions_dependency=_REQUIRED_TYPING_EXTENSIONS_DEPENDENCY,
     script_toml_modules=_SCRIPT_TOML_MODULES,
-    extra_paths=PY36_COMPAT_EXTRA_ROOTS,
+    extra_paths=PYTHON_PORTABILITY_IMPORT_EXTRA_ROOTS,
     disallowed_stdlib_symbol_map=_DISALLOWED_STDLIB_SYMBOL_MAP,
     import_text_scan_hints=_IMPORT_TEXT_SCAN_HINTS,
     typing_import_text_scan_hints=_TYPING_IMPORT_TEXT_SCAN_HINTS,

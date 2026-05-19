@@ -9,21 +9,19 @@ Boundary: No transport-specific framework adapters.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterator
+from collections.abc import Mapping
+from collections.abc import Sequence
 from contextlib import contextmanager
 from typing import Any
-from typing import Iterator
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.events.context import event_context
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.scope.builder import context_builder
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 from di_effect_stdlib.interop.headers import coerce_header_value
 from di_effect_stdlib.interop.headers import find_header_value
 
@@ -45,9 +43,9 @@ DEFAULT_TRACE_ID_KEY = 'x-trace-id'
 class InvocationContext:
     """Protocol-neutral invocation context."""
 
-    request_id: Optional[str] = None
-    user_id: Optional[str] = None
-    trace_id: Optional[str] = None
+    request_id: str | None = None
+    user_id: str | None = None
+    trace_id: str | None = None
     metadata: 'MapBackend' = field(factory=map_backend, converter=map_backend)
 
     def __attrs_post_init__(self) -> None:
@@ -64,12 +62,12 @@ class InvocationContext:
 
 
 def invocation_context_from_mapping(
-    mapping: Optional[Mapping[object, Any]],
+    mapping: Mapping[object, Any] | None,
     *,
     request_id_key: str = DEFAULT_REQUEST_ID_KEY,
     user_id_key: str = DEFAULT_USER_ID_KEY,
     trace_id_key: str = DEFAULT_TRACE_ID_KEY,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> InvocationContext:
     """Build an InvocationContext from a case-insensitive mapping."""
     request_id = coerce_header_value(
@@ -94,12 +92,12 @@ def invocation_context_from_mapping(
 
 @contextmanager
 def invocation_context_scope(
-    context: Optional[InvocationContext] = None,
+    context: InvocationContext | None = None,
     *,
     key: str = DEFAULT_INVOCATION_KEY,
-    alias_keys: Optional[Sequence[str]] = None,
-    bindings: Optional[Mapping[str, object]] = None,
-) -> Iterator[Optional[InvocationContext]]:
+    alias_keys: Sequence[str] | None = None,
+    bindings: Mapping[str, object] | None = None,
+) -> Iterator[InvocationContext | None]:
     """Enter an invocation scope and mirror core trace/correlation context."""
     merged = dict(bindings or {})
     for alias_key in _normalize_alias_keys(alias_keys):
@@ -110,14 +108,17 @@ def invocation_context_scope(
         with builder.scope():
             yield None
         return
-    with event_context(
-        correlation_id=context.request_id,
-        trace_id=context.trace_id,
-    ), builder.scope(context):
+    with (
+        event_context(
+            correlation_id=context.request_id,
+            trace_id=context.trace_id,
+        ),
+        builder.scope(context),
+    ):
         yield context
 
 
-def get_invocation_context(key: str = DEFAULT_INVOCATION_KEY) -> Optional[InvocationContext]:
+def get_invocation_context(key: str = DEFAULT_INVOCATION_KEY) -> InvocationContext | None:
     """Return the current InvocationContext from the request scope."""
     return context_builder(key).get()
 
@@ -127,7 +128,7 @@ def get_invocation_context(key: str = DEFAULT_INVOCATION_KEY) -> Optional[Invoca
 # ============================================================================
 
 
-def _normalize_alias_keys(alias_keys: Optional[Sequence[str]]) -> Tuple[str, ...]:
+def _normalize_alias_keys(alias_keys: Sequence[str] | None) -> tuple[str, ...]:
     """Normalize alias keys passed to invocation_context_scope."""
     if alias_keys is None:
         return ()

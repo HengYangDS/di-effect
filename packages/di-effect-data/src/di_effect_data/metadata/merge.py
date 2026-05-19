@@ -9,14 +9,12 @@ Boundary: No registry parsing, loading, or validation.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import Union
 from typing import cast
 
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -24,12 +22,12 @@ from di_effect_compat.runtime.map_backend import map_backend
 
 
 def merge_metadata(
-    pipeline_meta: Optional[Union[Mapping[str, object], 'MapBackend']],
-    step_meta: Optional[Union[Mapping[str, object], 'MapBackend']],
-    defaults: Optional[Union[Mapping[str, object], 'MapBackend']] = None,
+    pipeline_meta: Union[Mapping[str, object], 'MapBackend'] | None,
+    step_meta: Union[Mapping[str, object], 'MapBackend'] | None,
+    defaults: Union[Mapping[str, object], 'MapBackend'] | None = None,
 ) -> 'MapBackend':
     """Merge metadata with step overrides and optional defaults."""
-    merged: Dict[str, object] = {}
+    merged: dict[str, object] = {}
 
     def _to_dict(
         value: Union[Mapping[str, object], 'MapBackend'],

@@ -9,14 +9,9 @@ Boundary: profile and manifest normalization only; no backend execution, proof I
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
+from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_contracts.repo.transitions.runtime.fields import DEFAULT_PLAN_MODE
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_mode,
@@ -29,6 +24,10 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_contracts.repo.transitions.runtime.plans import build_transition_plan
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -43,27 +42,27 @@ class TransitionProfile:
     rail: str = ''
     pack_id: str = ''
     mode: str = DEFAULT_PLAN_MODE
-    root_refs: Tuple[str, ...] = field(
+    root_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    subject_refs: Tuple[str, ...] = field(
+    subject_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    proof_set_ids: Tuple[str, ...] = field(
+    proof_set_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    command_refs: Tuple[str, ...] = field(
+    command_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    evidence_sink_refs: Tuple[str, ...] = field(
+    evidence_sink_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    allowed_interventions: Tuple[str, ...] = field(
+    allowed_interventions: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -105,48 +104,48 @@ class TransitionPackManifest:
 
     pack_id: str
     rail: str = ''
-    subject_kinds: Tuple[str, ...] = field(
+    subject_kinds: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    contract_ids: Tuple[str, ...] = field(
+    contract_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    owner_surfaces: Tuple[str, ...] = field(
+    owner_surfaces: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    entrypoint_refs: Tuple[str, ...] = field(
+    entrypoint_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
     default_mode: str = DEFAULT_PLAN_MODE
-    supported_modes: Tuple[str, ...] = field(
+    supported_modes: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    unsupported_actions: Tuple[str, ...] = field(
+    unsupported_actions: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    effect_levels: Tuple[str, ...] = field(
+    effect_levels: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    required_profile_fields: Tuple[str, ...] = field(
+    required_profile_fields: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    optional_profile_fields: Tuple[str, ...] = field(
+    optional_profile_fields: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    proof_set_ids: Tuple[str, ...] = field(
+    proof_set_ids: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    evidence_sink_refs: Tuple[str, ...] = field(
+    evidence_sink_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -196,7 +195,7 @@ def build_transition_profile(  # noqa: PLR0913
     command_refs: object = None,
     evidence_sink_refs: object = None,
     allowed_interventions: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionProfile:
     """Build one normalized transition profile."""
     return TransitionProfile(
@@ -230,7 +229,7 @@ def build_transition_pack_manifest(  # noqa: PLR0913
     optional_profile_fields: object = None,
     proof_set_ids: object = None,
     evidence_sink_refs: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPackManifest:
     """Build one normalized transition pack manifest."""
     return TransitionPackManifest(
@@ -258,18 +257,19 @@ def coerce_transition_profile(value: object) -> TransitionProfile:
         return value
     if not isinstance(value, Mapping):
         raise TypeError('transition profile must be a TransitionProfile or mapping')
+    row = cast(Mapping[str, object], value)
     return build_transition_profile(
-        profile_id=str(value.get('profile_id') or value.get('id') or ''),
-        rail=str(value.get('rail') or ''),
-        pack_id=str(value.get('pack_id') or _metadata_pack_id(value) or ''),
-        mode=str(value.get('mode') or DEFAULT_PLAN_MODE),
-        root_refs=value.get('root_refs'),
-        subject_refs=value.get('subject_refs'),
-        proof_set_ids=value.get('proof_set_ids'),
-        command_refs=value.get('command_refs'),
-        evidence_sink_refs=value.get('evidence_sink_refs'),
-        allowed_interventions=value.get('allowed_interventions'),
-        metadata=_metadata_mapping(value),
+        profile_id=str(row.get('profile_id') or row.get('id') or ''),
+        rail=str(row.get('rail') or ''),
+        pack_id=str(row.get('pack_id') or _metadata_pack_id(row) or ''),
+        mode=str(row.get('mode') or DEFAULT_PLAN_MODE),
+        root_refs=row.get('root_refs'),
+        subject_refs=row.get('subject_refs'),
+        proof_set_ids=row.get('proof_set_ids'),
+        command_refs=row.get('command_refs'),
+        evidence_sink_refs=row.get('evidence_sink_refs'),
+        allowed_interventions=row.get('allowed_interventions'),
+        metadata=_metadata_mapping(row),
     )
 
 
@@ -279,22 +279,23 @@ def coerce_transition_pack_manifest(value: object) -> TransitionPackManifest:
         return value
     if not isinstance(value, Mapping):
         raise TypeError('transition pack manifest must be a TransitionPackManifest or mapping')
+    row = cast(Mapping[str, object], value)
     return build_transition_pack_manifest(
-        pack_id=str(value.get('pack_id') or value.get('id') or ''),
-        rail=str(value.get('rail') or ''),
-        subject_kinds=value.get('subject_kinds'),
-        contract_ids=value.get('contract_ids'),
-        owner_surfaces=value.get('owner_surfaces'),
-        entrypoint_refs=value.get('entrypoint_refs'),
-        default_mode=str(value.get('default_mode') or DEFAULT_PLAN_MODE),
-        supported_modes=value.get('supported_modes'),
-        unsupported_actions=value.get('unsupported_actions'),
-        effect_levels=value.get('effect_levels'),
-        required_profile_fields=value.get('required_profile_fields'),
-        optional_profile_fields=value.get('optional_profile_fields'),
-        proof_set_ids=value.get('proof_set_ids'),
-        evidence_sink_refs=value.get('evidence_sink_refs'),
-        metadata=_metadata_mapping(value),
+        pack_id=str(row.get('pack_id') or row.get('id') or ''),
+        rail=str(row.get('rail') or ''),
+        subject_kinds=row.get('subject_kinds'),
+        contract_ids=row.get('contract_ids'),
+        owner_surfaces=row.get('owner_surfaces'),
+        entrypoint_refs=row.get('entrypoint_refs'),
+        default_mode=str(row.get('default_mode') or DEFAULT_PLAN_MODE),
+        supported_modes=row.get('supported_modes'),
+        unsupported_actions=row.get('unsupported_actions'),
+        effect_levels=row.get('effect_levels'),
+        required_profile_fields=row.get('required_profile_fields'),
+        optional_profile_fields=row.get('optional_profile_fields'),
+        proof_set_ids=row.get('proof_set_ids'),
+        evidence_sink_refs=row.get('evidence_sink_refs'),
+        metadata=_metadata_mapping(row),
     )
 
 
@@ -304,7 +305,7 @@ def apply_transition_runtime_context(
     profile: object = None,
     pack_manifest: object = None,
     mode: str = '',
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionPlan:
     """Return ``plan`` with resolved profile, pack, mode, proofs, and metadata."""
     profile_row = _optional_profile(profile)
@@ -335,13 +336,13 @@ def apply_transition_runtime_context(
 # ============================================================================
 
 
-def _optional_profile(value: object) -> Optional[TransitionProfile]:
+def _optional_profile(value: object) -> TransitionProfile | None:
     if value in (None, ''):
         return None
     return coerce_transition_profile(value)
 
 
-def _optional_pack_manifest(value: object) -> Optional[TransitionPackManifest]:
+def _optional_pack_manifest(value: object) -> TransitionPackManifest | None:
     if value in (None, ''):
         return None
     return coerce_transition_pack_manifest(value)
@@ -349,8 +350,8 @@ def _optional_pack_manifest(value: object) -> Optional[TransitionPackManifest]:
 
 def _select_mode(
     plan: TransitionPlan,
-    profile: Optional[TransitionProfile],
-    pack_manifest: Optional[TransitionPackManifest],
+    profile: TransitionProfile | None,
+    pack_manifest: TransitionPackManifest | None,
     *,
     mode: str,
 ) -> str:
@@ -363,7 +364,7 @@ def _select_mode(
     return plan.mode
 
 
-def _profile_id(plan: TransitionPlan, profile: Optional[TransitionProfile]) -> str:
+def _profile_id(plan: TransitionPlan, profile: TransitionProfile | None) -> str:
     if profile is not None:
         return profile.profile_id
     return plan.profile_id
@@ -371,8 +372,8 @@ def _profile_id(plan: TransitionPlan, profile: Optional[TransitionProfile]) -> s
 
 def _pack_id(
     plan: TransitionPlan,
-    profile: Optional[TransitionProfile],
-    pack_manifest: Optional[TransitionPackManifest],
+    profile: TransitionProfile | None,
+    pack_manifest: TransitionPackManifest | None,
 ) -> str:
     if pack_manifest is not None:
         return pack_manifest.pack_id
@@ -383,8 +384,8 @@ def _pack_id(
 
 def _context_metadata(
     plan: TransitionPlan,
-    profile: Optional[TransitionProfile],
-    pack_manifest: Optional[TransitionPackManifest],
+    profile: TransitionProfile | None,
+    pack_manifest: TransitionPackManifest | None,
 ) -> dict:
     payload = plan.metadata.to_dict()
     if profile is not None:
@@ -416,7 +417,7 @@ def _context_metadata(
     return payload
 
 
-def _merge_tokens(*rows: object) -> Tuple[str, ...]:
+def _merge_tokens(*rows: object) -> tuple[str, ...]:
     values = []
     seen = set()
     for row in rows:
@@ -431,7 +432,7 @@ def _merge_tokens(*rows: object) -> Tuple[str, ...]:
 def _metadata_mapping(value: Mapping[str, object]) -> Mapping[str, object]:
     metadata = value.get('metadata')
     if isinstance(metadata, Mapping):
-        return metadata
+        return cast(Mapping[str, object], metadata)
     return {}
 
 

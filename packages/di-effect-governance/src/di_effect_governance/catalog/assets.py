@@ -9,14 +9,12 @@ Boundary: Does not persist catalog entries.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from typing import Any
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -28,9 +26,9 @@ class DataAssetRef:
     """Reference to a governed data asset."""
 
     name: str
-    version: Optional[str] = None
-    owner: Optional[str] = None
-    tags: Tuple[str, ...] = field(factory=tuple)
+    version: str | None = None
+    owner: str | None = None
+    tags: tuple[str, ...] = field(factory=tuple)
     metadata: Mapping[str, Any] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
@@ -61,7 +59,7 @@ class DataAssetRef:
 # ============================================================================
 
 
-def _normalize_tags(tags: Tuple[str, ...]) -> Tuple[str, ...]:
+def _normalize_tags(tags: tuple[str, ...]) -> tuple[str, ...]:
     """Normalize governance tags."""
     normalized = []
     for tag in tags:

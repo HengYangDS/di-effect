@@ -43,7 +43,7 @@ In scope:
 Out of scope:
 
 - broad deduplication of every helper that happens to parse TOML or forward parameters
-- redesigning `di_effect_compat` module layout or the existing public compatibility API
+- redesigning `di_effect_foundation` module layout or the existing public compatibility API
 - auto-retiring non-governed wrappers that are not part of the tracked authority policy
 
 ---

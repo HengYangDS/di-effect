@@ -63,10 +63,9 @@ fi
   pytest-timeout==2.4.0
 
 for package_dir in \
-  "${root}/packages/di-effect-compat" \
+  "${root}/packages/di-effect-foundation" \
   "${root}/packages/di-effect-core" \
-  "${root}/packages/di-effect-stdlib"
-do
+  "${root}/packages/di-effect-stdlib"; do
   "${venv_python}" -m pip install --disable-pip-version-check -e "${package_dir}"
 done
 

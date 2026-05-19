@@ -10,9 +10,8 @@ Boundary: derive branch names and bindings only; primary-worktree state lives un
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.branch_naming import resolve_branch_role_suffix
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_RELEASE_BRANCHES
@@ -52,8 +51,8 @@ def describe_task_worktree_binding(
     root: Path,
     *,
     branch_name: object,
-    current_root: Optional[Path] = None,
-    expected_primary_branch: Optional[str] = None,
+    current_root: Path | None = None,
+    expected_primary_branch: str | None = None,
 ) -> '_TaskWorktreeBinding':
     """Return the current checkout binding for one task branch."""
     primary_status = evaluate_primary_worktree_branch(

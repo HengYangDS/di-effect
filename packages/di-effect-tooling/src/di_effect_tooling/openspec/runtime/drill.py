@@ -10,12 +10,10 @@ Boundary: local process execution and artifact assembly only; terminal output an
 # ============================================================================
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.mcp.servers.spec_native import spec_bridge_status
 from di_effect_tooling.process.commands.discovery import resolve_openspec_command
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -68,7 +66,7 @@ def collect_drill_report(
     output_markdown: str,
     timeout_seconds: int,
     continue_on_failure: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Execute the full drill and return one JSON-ready payload."""
     mcp_smoke_json = OPENSPEC_ARTIFACTS.mcp_smoke.named_report_json('full_chain')
     container_mcp_smoke_json = OPENSPEC_ARTIFACTS.mcp_smoke.named_report_json(
@@ -99,7 +97,7 @@ def collect_drill_report(
     )
     activation_contract = activation_contract_snapshot(root)
 
-    steps: List[Dict[str, object]] = []
+    steps: list[dict[str, object]] = []
     for step in build_steps(
         routing_json=routing_json,
         routing_markdown=routing_markdown,
@@ -137,7 +135,7 @@ def build_steps(
     container_mcp_smoke_json: str,
     runtime_contract_json: str,
     probe_json: str,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Return the ordered full-drill step matrix."""
     openspec_base = resolve_strict_openspec_command()
     taxonomy_check_command = build_required_command_plane_module_command(
@@ -278,7 +276,7 @@ def run_step(
     required: bool,
     artifact_path: object = None,
     capture_report_json: bool = False,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Run one drill step."""
     result = run_command(
         list(command),
@@ -313,7 +311,7 @@ def run_step(
     return payload
 
 
-def activation_contract_snapshot(root: Path) -> Dict[str, object]:
+def activation_contract_snapshot(root: Path) -> dict[str, object]:
     """Return one lightweight activation-contract snapshot."""
     required_paths = {
         'root_agents': root / 'AGENTS.md',
@@ -329,7 +327,7 @@ def activation_contract_snapshot(root: Path) -> Dict[str, object]:
     }
 
 
-def resolve_strict_openspec_command() -> List[str]:
+def resolve_strict_openspec_command() -> list[str]:
     """Resolve the official OpenSpec CLI command for the current platform."""
     return resolve_openspec_command(strict_powershell_host=True)
 
@@ -337,7 +335,7 @@ def resolve_strict_openspec_command() -> List[str]:
 def write_step_report(
     root: Path,
     rel_path: str,
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     stdout: str,
     stderr: str,
@@ -352,7 +350,7 @@ def write_step_report(
     write_json_mapping_output(root, rel_path, report)
 
 
-def render_markdown(payload: Dict[str, object]) -> str:
+def render_markdown(payload: dict[str, object]) -> str:
     """Render one markdown drill summary."""
     summary = mapping_or_empty(payload.get('summary'))
     artifacts = mapping_or_empty(payload.get('artifacts'))
@@ -437,11 +435,11 @@ class _DrillArtifacts:
 
 def _build_drill_report_payload(
     *,
-    steps: Sequence[Dict[str, object]],
-    activation_contract: Dict[str, object],
+    steps: Sequence[dict[str, object]],
+    activation_contract: dict[str, object],
     artifacts: _DrillArtifacts,
-    bridge_status: Dict[str, object],
-) -> Dict[str, object]:
+    bridge_status: dict[str, object],
+) -> dict[str, object]:
     return build_report_payload(
         {'schema_version': REPORT_SCHEMA_VERSION},
         static_fields={
@@ -462,9 +460,9 @@ def _build_drill_report_payload(
 
 def _build_drill_summary(
     *,
-    steps: Sequence[Dict[str, object]],
-    activation_contract: Dict[str, object],
-) -> Dict[str, object]:
+    steps: Sequence[dict[str, object]],
+    activation_contract: dict[str, object],
+) -> dict[str, object]:
     required_failures = [step for step in steps if bool(step['required']) and not bool(step['ok'])]
     overall_ok = not required_failures and bool(activation_contract.get('ok'))
     return {
@@ -478,7 +476,7 @@ def _build_drill_summary(
 def _build_drill_artifacts(
     *,
     artifacts: _DrillArtifacts,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     return {
         'mcp_smoke_json': artifacts.mcp_smoke_json,
         'container_mcp_smoke_json': artifacts.container_mcp_smoke_json,

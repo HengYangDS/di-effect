@@ -9,9 +9,7 @@ Boundary: Policy evaluation only; Redis client and cache runtime live in sibling
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -26,7 +24,7 @@ class HybridCacheMetrics:
     hit_rate: float
     miss_latency_ms: float
     cross_process_reuse: bool = False
-    l2_latency_ms: Optional[float] = None
+    l2_latency_ms: float | None = None
 
 
 @frozen
@@ -50,7 +48,7 @@ class HybridCachePolicy:
 
 def should_enable_hybrid_cache(
     metrics: HybridCacheMetrics,
-    policy: Optional[HybridCachePolicy] = None,
+    policy: HybridCachePolicy | None = None,
 ) -> bool:
     """Return whether metrics satisfy the hybrid cache activation policy."""
     return (policy or HybridCachePolicy()).should_enable(metrics)

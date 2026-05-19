@@ -9,12 +9,11 @@ Boundary: Does not handle storage or execution.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -28,8 +27,8 @@ class DataAsset:
     name: str
     data: object
     metadata: Mapping[str, object] = field(factory=dict)
-    owner: Optional[str] = None
-    description: Optional[str] = None
+    owner: str | None = None
+    description: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize fields and validate metadata after initialization."""

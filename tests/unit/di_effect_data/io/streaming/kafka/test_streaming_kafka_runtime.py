@@ -4,19 +4,16 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Iterator
-from typing import List
-from typing import Optional
+from collections.abc import Iterator
 
 import pytest
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_data.io.runtime.manager import IOManager
 from di_effect_data.io.streaming.kafka.consumer import create_kafka_consumer
 from di_effect_data.io.streaming.kafka.registration import register_kafka_io
 from di_effect_data.io.streaming.kafka.source import read_kafka_source
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -34,20 +31,20 @@ class _Message:
 
 
 class _Consumer:
-    def __init__(self, messages: List[_Message]) -> None:
+    def __init__(self, messages: list[_Message]) -> None:
         self._messages = list(messages)
 
     def poll(
         self,
         timeout_ms: int = 1000,
         max_records: int = 1000,
-    ) -> Dict[None, List[_Message]]:
+    ) -> dict[None, list[_Message]]:
         del timeout_ms
         return {None: self._messages[:max_records]}
 
 
 class _IterableConsumer:
-    def __init__(self, messages: List[_Message]) -> None:
+    def __init__(self, messages: list[_Message]) -> None:
         self._messages = list(messages)
 
     def __iter__(self) -> Iterator[_Message]:
@@ -79,9 +76,9 @@ def test_register_kafka_io_reads(monkeypatch: pytest.MonkeyPatch) -> None:
     io_manager = IOManager()
 
     def _fake_read(
-        metadata: Dict[str, object],
-        module: Optional[object] = None,
-    ) -> List[Dict[str, str]]:
+        metadata: dict[str, object],
+        module: object | None = None,
+    ) -> list[dict[str, str]]:
         del metadata
         del module
         return [{'pk': '1', 'op': 'c', 'source_ts': '2026-01-01T00:00:00'}]
@@ -185,7 +182,7 @@ def test_collect_messages_poll_non_mapping(monkeypatch: pytest.MonkeyPatch) -> N
     }
 
     class _PollConsumer:
-        def poll(self, timeout_ms: int = 1000, max_records: int = 1000) -> List[object]:
+        def poll(self, timeout_ms: int = 1000, max_records: int = 1000) -> list[object]:
             del timeout_ms
             del max_records
             return []

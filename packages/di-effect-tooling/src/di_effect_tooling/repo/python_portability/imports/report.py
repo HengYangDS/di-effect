@@ -9,11 +9,9 @@ Boundary: presentation only; no repo scanning, cache mutation, or CLI dispatch.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Iterable
-from typing import List
-from typing import Sequence
-from typing import Tuple
 
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_policy
 from di_effect_stdlib.io.paths import format_path
@@ -35,7 +33,7 @@ CHECK_TITLE = 'Portability import check'
 def render_failure_report(
     root: Path,
     *,
-    violations: Sequence[Tuple[Path, int, str]],
+    violations: Sequence[tuple[Path, int, str]],
     disallowed_portability_module_paths: Sequence[Path],
     dependency_violations: Sequence[Path],
 ) -> str:
@@ -54,10 +52,10 @@ def render_failure_report(
 def build_failure_report_sections(
     root: Path,
     *,
-    violations: Sequence[Tuple[Path, int, str]],
+    violations: Sequence[tuple[Path, int, str]],
     disallowed_portability_module_paths: Sequence[Path],
     dependency_violations: Sequence[Path],
-) -> List[dict]:
+) -> list[dict]:
     """Build structured portability-import failure report sections."""
     total_issues = (
         len(violations) + len(disallowed_portability_module_paths) + len(dependency_violations)
@@ -113,19 +111,19 @@ def _defaults() -> RuntimeNamespace:
 
 def _render_violation_bullets(
     root: Path,
-    violations: Iterable[Tuple[Path, int, str]],
-) -> List[str]:
+    violations: Iterable[tuple[Path, int, str]],
+) -> list[str]:
     return [f'{format_path(path, root)}:{line_no}: {line}' for path, line_no, line in violations]
 
 
-def _render_module_bullets(root: Path, paths: Iterable[Path]) -> List[str]:
+def _render_module_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
     return [
         f'{format_path(path, root)}: disallowed python portability module definition'
         for path in paths
     ]
 
 
-def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> List[str]:
+def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
     return [
         (
             f'{format_path(path, root)}: package imports {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module} but does not declare runtime dependency `{PORTABILITY_IMPORT_DEFAULTS.required_typing_extensions_dependency}`'
@@ -136,9 +134,11 @@ def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> List[str]:
 
 def _guidance_bullets() -> Sequence[str]:
     return [
-        ('use di_effect_compat.<capability> wrappers instead of direct stdlib or backport imports'),
+        (
+            'use di_effect_foundation.<capability> wrappers instead of direct stdlib or backport imports'
+        ),
         f'use {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module} instead of typing backports from typing',
-        'use di_effect_compat.runtime.attrs instead of attrs or dataclasses',
+        'use di_effect_foundation.runtime.attrs instead of attrs or dataclasses',
         f'declare runtime dependency `{PORTABILITY_IMPORT_DEFAULTS.required_typing_extensions_dependency}` when importing {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module}',
         (
             'fixed config readers must use '

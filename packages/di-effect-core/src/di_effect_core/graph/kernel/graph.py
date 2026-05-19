@@ -9,25 +9,19 @@ Boundary: generic graph behavior only; domain semantics stay outside the kernel.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Protocol
-
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
-from di_effect_compat.stdlib.graphlib import CycleError
-from di_effect_compat.stdlib.graphlib import TopologicalSorter
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.collections.pset import pset
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_foundation.stdlib.graphlib import CycleError
+from di_effect_foundation.stdlib.graphlib import TopologicalSorter
 
 from .models import GraphEdge
 from .models import GraphNode
@@ -82,7 +76,7 @@ class GraphKernel:
         node_id: str,
         *,
         kind: str,
-        attributes: Optional[Mapping[str, object]] = None,
+        attributes: Mapping[str, object] | None = None,
     ) -> 'GraphKernel':
         """Return a new graph with one node added or replaced."""
         normalized_node_id = _normalize_token(node_id, field='node_id')
@@ -118,7 +112,7 @@ class GraphKernel:
         relation_type: str,
         target: str,
         *,
-        attributes: Optional[Mapping[str, object]] = None,
+        attributes: Mapping[str, object] | None = None,
         strict: bool = True,
     ) -> 'GraphKernel':
         """Return a new graph with one directed edge added."""
@@ -190,7 +184,7 @@ class GraphKernel:
         """Return the current graph version."""
         return self._version
 
-    def node_ids(self, *, kind: Optional[str] = None) -> Tuple[str, ...]:
+    def node_ids(self, *, kind: str | None = None) -> tuple[str, ...]:
         """Return sorted node identifiers."""
         if kind is None:
             return tuple(sorted(self._nodes))
@@ -201,7 +195,7 @@ class GraphKernel:
             if node.kind == normalized_kind
         )
 
-    def nodes(self, *, kind: Optional[str] = None) -> Tuple[GraphNode, ...]:
+    def nodes(self, *, kind: str | None = None) -> tuple[GraphNode, ...]:
         """Return sorted nodes, optionally filtered by kind."""
         if kind is None:
             return tuple(sorted(self._nodes.values(), key=lambda item: item.node_id))
@@ -212,7 +206,7 @@ class GraphKernel:
             if node.kind == normalized_kind
         )
 
-    def edges(self, *, relation_types: Optional[Iterable[str]] = None) -> Tuple[GraphEdge, ...]:
+    def edges(self, *, relation_types: Iterable[str] | None = None) -> tuple[GraphEdge, ...]:
         """Return sorted edges, optionally filtered by relation type."""
         allowed_types = _normalized_types(relation_types)
         edges = []
@@ -235,9 +229,9 @@ class GraphKernel:
         self,
         node_id: str,
         *,
-        relation_types: Optional[Iterable[str]] = None,
+        relation_types: Iterable[str] | None = None,
         direction: str = _DIRECTION_OUTGOING,
-    ) -> Tuple[str, ...]:
+    ) -> tuple[str, ...]:
         """Return sorted neighbor identifiers for one node."""
         normalized_node_id = _normalize_token(node_id, field='node_id')
         edge_sets = self._edge_sets_for_direction(direction)
@@ -256,9 +250,9 @@ class GraphKernel:
         self,
         start_node_ids: Sequence[str],
         *,
-        relation_types: Optional[Iterable[str]] = None,
+        relation_types: Iterable[str] | None = None,
         direction: str = _DIRECTION_OUTGOING,
-    ) -> Tuple[str, ...]:
+    ) -> tuple[str, ...]:
         """Return sorted reachable node identifiers excluding the starting nodes."""
         seeds = tuple(
             sorted({_normalize_token(node_id, field='node_id') for node_id in start_node_ids})
@@ -302,7 +296,7 @@ class GraphKernel:
             )
         )
 
-    def validate_references(self) -> List[str]:
+    def validate_references(self) -> list[str]:
         """Return reference issues for edges pointing at missing nodes."""
         issues = []
         node_ids = set(self._nodes)
@@ -316,9 +310,9 @@ class GraphKernel:
     def topological_sort(
         self,
         *,
-        relation_types: Optional[Iterable[str]] = None,
-        sorter_factory: Optional[Callable[[], _TopologicalSorterLike]] = None,
-    ) -> Tuple[str, ...]:
+        relation_types: Iterable[str] | None = None,
+        sorter_factory: Callable[[], _TopologicalSorterLike] | None = None,
+    ) -> tuple[str, ...]:
         """Return nodes in topological order for the selected edge types."""
         predecessors = _predecessor_map(self._nodes, self.edges(relation_types=relation_types))
         resolved_sorter_factory = sorter_factory or _TOPOLOGICAL_SORTER_FACTORY
@@ -330,9 +324,9 @@ class GraphKernel:
     def detect_cycles(
         self,
         *,
-        relation_types: Optional[Iterable[str]] = None,
-        sorter_factory: Optional[Callable[[], _TopologicalSorterLike]] = None,
-    ) -> List[List[str]]:
+        relation_types: Iterable[str] | None = None,
+        sorter_factory: Callable[[], _TopologicalSorterLike] | None = None,
+    ) -> list[list[str]]:
         """Return normalized cycle lists for the selected edge types."""
         try:
             self.topological_sort(
@@ -357,7 +351,7 @@ def _normalize_token(value: object, *, field: str) -> str:
     return text
 
 
-def _normalized_types(value: Optional[Iterable[str]]) -> Optional[Set[str]]:
+def _normalized_types(value: Iterable[str] | None) -> set[str] | None:
     if value is None:
         return None
     normalized = {_normalize_token(item, field='relation_type') for item in value}
@@ -367,7 +361,7 @@ def _normalized_types(value: Optional[Iterable[str]]) -> Optional[Set[str]]:
 def _predecessor_map(
     nodes: Iterable[str],
     edges: Iterable[GraphEdge],
-) -> Dict[str, Set[str]]:
+) -> dict[str, set[str]]:
     predecessors = {node_id: set() for node_id in nodes}
     for edge in edges:
         if edge.source not in predecessors or edge.target not in predecessors:
@@ -376,14 +370,14 @@ def _predecessor_map(
     return predecessors
 
 
-def _cycle_from_exception(exc: BaseException) -> List[str]:
+def _cycle_from_exception(exc: BaseException) -> list[str]:
     if len(exc.args) < _CYCLE_ARGS_MIN or not isinstance(exc.args[_CYCLE_ARGS_INDEX], list):
         return []
     cycle = [str(item).strip() for item in exc.args[_CYCLE_ARGS_INDEX] if str(item).strip()]
     return _normalize_cycle(cycle)
 
 
-def _normalize_cycle(cycle: Sequence[str]) -> List[str]:
+def _normalize_cycle(cycle: Sequence[str]) -> list[str]:
     if not cycle:
         return []
     unique_cycle = list(cycle)

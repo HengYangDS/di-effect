@@ -9,28 +9,24 @@ Boundary: Pure diagnostics only; no filesystem, CLI parsing, or report rendering
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Generic
-from typing import Iterable
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
-from di_effect_core.types import T
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-IssueRows = Tuple[Tuple[str, object], ...]
-IssueCollector = Callable[[T], Iterable[object]]
-IssueHintProvider = Callable[[T, Sequence[str]], Optional[str]]
-RowsProvider = Callable[[T], Iterable[Tuple[str, object]]]
+IssueRows = tuple[tuple[str, object], ...]
+type IssueCollector[T] = Callable[[T], Iterable[object]]
+type IssueHintProvider[T] = Callable[[T, Sequence[str]], str | None]
+type RowsProvider[T] = Callable[[T], Iterable[tuple[str, object]]]
 
 # ============================================================================
 # Public API
@@ -44,10 +40,10 @@ class IssueCheckResult:
     title: str
     report: ValidationReport
     rows: IssueRows = field(factory=tuple)
-    hint: Optional[str] = None
+    hint: str | None = None
     issue_title: str = 'Issues'
-    success_title: Optional[str] = None
-    success_detail: Optional[str] = None
+    success_title: str | None = None
+    success_detail: str | None = None
 
     @property
     def ok(self) -> bool:
@@ -55,24 +51,24 @@ class IssueCheckResult:
         return self.report.ok
 
     @property
-    def messages(self) -> Tuple[str, ...]:
+    def messages(self) -> tuple[str, ...]:
         """Return issue messages for rendering adapters."""
         return tuple(item.message for item in self.report.issues)
 
 
 @frozen
-class IssueCheck(Generic[T]):
+class IssueCheck[T]:
     """Pure diagnostic check declaration."""
 
     title: str
     collect_issues: IssueCollector[T]
     rows: IssueRows = field(factory=tuple)
-    rows_provider: Optional[RowsProvider[T]] = None
-    hint: Optional[str] = None
-    hint_provider: Optional[IssueHintProvider[T]] = None
+    rows_provider: RowsProvider[T] | None = None
+    hint: str | None = None
+    hint_provider: IssueHintProvider[T] | None = None
     issue_title: str = 'Issues'
-    success_title: Optional[str] = None
-    success_detail: Optional[str] = None
+    success_title: str | None = None
+    success_detail: str | None = None
 
     def evaluate(self, subject: T) -> IssueCheckResult:
         """Evaluate this check against one subject."""
@@ -97,7 +93,7 @@ def visible_issue_messages(
     issues: Sequence[object],
     *,
     limit: int = 20,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return bounded diagnostic messages with a deterministic overflow marker."""
     messages = tuple(str(item) for item in issues)
     if len(messages) <= limit:

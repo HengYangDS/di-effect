@@ -4,17 +4,14 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from _pre_commit.runtime.process.git_scope import _read_index
 from _pre_commit.runtime.process.git_scope import _staged_files
 from _pre_commit.runtime.process.git_scope import _unstaged_files
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -25,10 +22,10 @@ from di_effect_compat.runtime.attrs import frozen
 class _PreCommitScopeRuntimeBindings:
     """Bound pre-commit staged-scope helpers for one runtime assembly."""
 
-    staged_files: Callable[[], List[str]]
-    unstaged_files: Callable[..., List[str]]
-    read_index: Callable[[str], Optional[bytes]]
-    check_violations: Callable[[Sequence[str]], Dict[str, List[str]]]
+    staged_files: Callable[[], list[str]]
+    unstaged_files: Callable[..., list[str]]
+    read_index: Callable[[str], bytes | None]
+    check_violations: Callable[[Sequence[str]], dict[str, list[str]]]
 
 
 def _build_pre_commit_scope_runtime_bindings(
@@ -48,10 +45,10 @@ def _build_pre_commit_scope_runtime_bindings(
 def _check_violations(
     staged_paths: Sequence[str],
     *,
-    read_index: Callable[[str], Optional[bytes]],
-) -> Dict[str, List[str]]:
+    read_index: Callable[[str], bytes | None],
+) -> dict[str, list[str]]:
     """Check staged files for encoding and line-ending violations."""
-    violations: Dict[str, List[str]] = {}
+    violations: dict[str, list[str]] = {}
     for path in staged_paths:
         data = read_index(path)
         if data is None or b'\0' in data:

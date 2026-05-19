@@ -14,19 +14,15 @@ import json
 import os
 import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
+from re import Match
 from subprocess import SubprocessError
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Match
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
 import di_effect_tooling.mcp.runtime.operations.smoke.diagnostics as smoke_diagnostics
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import open_text
 from di_effect_tooling.mcp.runtime.configuration.payload.payloads import read_json
 from di_effect_tooling.mcp.runtime.configuration.payload.templates import render_template_text
@@ -60,14 +56,14 @@ _ENV_VAR_PATTERN = re.compile(
 
 def resolve_config(
     *,
-    repo_root_path: Optional[str],
-    mcp_python: Optional[str],
+    repo_root_path: str | None,
+    mcp_python: str | None,
     python_cmd: str,
     ensure_venv_flag: bool,
-    config_path: Optional[str],
-    layout: Optional[RepoLayout] = None,
-    spec: Optional[McpRuntimeSpec] = None,
-) -> Tuple[Dict[str, object], str, str]:
+    config_path: str | None,
+    layout: RepoLayout | None = None,
+    spec: McpRuntimeSpec | None = None,
+) -> tuple[dict[str, object], str, str]:
     """Resolve MCP config and repo root for smoke tests."""
     resolved_root = repo_root_path or _current_checkout_root() or ''
     config = None
@@ -101,14 +97,14 @@ def resolve_config(
 
 
 def run_smoke_sync(
-    config: Dict[str, object],
+    config: dict[str, object],
     repo_root_path: str,
     timeout: int,
-    server_names: Optional[List[str]] = None,
+    server_names: list[str] | None = None,
     *,
-    layout: Optional[RepoLayout] = None,
-    spec: Optional[McpRuntimeSpec] = None,
-) -> List[Dict[str, object]]:
+    layout: RepoLayout | None = None,
+    spec: McpRuntimeSpec | None = None,
+) -> list[dict[str, object]]:
     """Run the smoke test synchronously using anyio."""
     runtime = _require_mcp()
     result = runtime.anyio.run(
@@ -121,7 +117,7 @@ def run_smoke_sync(
         spec,
         runtime,
     )
-    return cast(List[Dict[str, object]], result)
+    return cast(list[dict[str, object]], result)
 
 
 # ============================================================================
@@ -172,7 +168,7 @@ def _missing_mcp_runtime_shape_message() -> str:
     )
 
 
-def _load_config_from_path(path: str) -> Dict[str, object]:
+def _load_config_from_path(path: str) -> dict[str, object]:
     expanded = Path(path).expanduser()
     if not Path(expanded).exists():
         message = f'MCP config not found: {expanded}'
@@ -190,7 +186,7 @@ def _load_config_from_path(path: str) -> Dict[str, object]:
     return config
 
 
-def _load_config_from_template(repo_root_path: str, mcp_python: str) -> Dict[str, object]:
+def _load_config_from_template(repo_root_path: str, mcp_python: str) -> dict[str, object]:
     try:
         template = load_template_text()
     except FileNotFoundError as exc:
@@ -198,15 +194,15 @@ def _load_config_from_template(repo_root_path: str, mcp_python: str) -> Dict[str
     return render_template_text(template, repo_root_path, mcp_python)
 
 
-def _infer_repo_root_from_config(config: Dict[str, object]) -> Optional[str]:
+def _infer_repo_root_from_config(config: dict[str, object]) -> str | None:
     servers = config.get('mcpServers')
     if not isinstance(servers, dict):
         return None
-    server_payloads = cast(Dict[str, object], servers)
+    server_payloads = cast(dict[str, object], servers)
     for server in server_payloads.values():
         if not isinstance(server, dict):
             continue
-        server_mapping = cast(Dict[str, object], server)
+        server_mapping = cast(dict[str, object], server)
         args = server_mapping.get('args')
         if isinstance(args, list):
             for idx, arg in enumerate(args):
@@ -220,7 +216,7 @@ def _infer_repo_root_from_config(config: Dict[str, object]) -> Optional[str]:
     return None
 
 
-def _current_checkout_root() -> Optional[str]:
+def _current_checkout_root() -> str | None:
     candidate = resolve_checkout_root(Path.cwd())
     if _looks_like_checkout_root(candidate):
         return str(candidate)
@@ -237,7 +233,7 @@ def _looks_like_checkout_root(path: Path) -> bool:
     )
 
 
-def _resolve_layout(repo_root_path: str, layout: Optional[RepoLayout]) -> RepoLayout:
+def _resolve_layout(repo_root_path: str, layout: RepoLayout | None) -> RepoLayout:
     if layout is not None:
         return layout
     return load_repo_layout(root=Path(repo_root_path))
@@ -269,18 +265,18 @@ def _control_plane_dir(root: str, layout: RepoLayout) -> Path:
 
 def _tool_call_for(
     name: str,
-    tool_calls: Mapping[str, Tuple[str, Optional[Dict[str, object]]]],
-) -> Optional[Tuple[str, Optional[Dict[str, object]]]]:
+    tool_calls: Mapping[str, tuple[str, dict[str, object] | None]],
+) -> tuple[str, dict[str, object] | None] | None:
     if name not in tool_calls:
         return None
     return tool_calls[name]
 
 
-def _flatten_exception_group(exc: BaseException) -> Tuple[BaseException, ...]:
+def _flatten_exception_group(exc: BaseException) -> tuple[BaseException, ...]:
     nested = getattr(exc, 'exceptions', None)
     if not isinstance(nested, tuple):
         return (exc,)
-    flattened: List[BaseException] = []
+    flattened: list[BaseException] = []
     for item in nested:
         if isinstance(item, BaseException):
             flattened.extend(_flatten_exception_group(item))
@@ -290,7 +286,7 @@ def _flatten_exception_group(exc: BaseException) -> Tuple[BaseException, ...]:
 def _is_ignorable_stdio_shutdown_error(
     exc: BaseException,
     *,
-    runtime: Optional[_McpRuntimeDeps] = None,
+    runtime: _McpRuntimeDeps | None = None,
 ) -> bool:
     runtime_deps = runtime or _require_mcp()
     broken_resource_error = getattr(runtime_deps.anyio, 'BrokenResourceError', None)
@@ -302,11 +298,11 @@ def _is_ignorable_stdio_shutdown_error(
 
 def _build_env(
     repo_root_path: str,
-    server_env: Optional[Dict[str, str]],
-    extra_env: Optional[Dict[str, str]] = None,
+    server_env: dict[str, str] | None,
+    extra_env: dict[str, str] | None = None,
     *,
-    layout: Optional[RepoLayout] = None,
-) -> Dict[str, str]:
+    layout: RepoLayout | None = None,
+) -> dict[str, str]:
     env = merge_process_env(server_env)
     if 'PYTHONPATH' not in env:
         env = apply_pythonpath(env=env, root=Path(repo_root_path), layout=layout)
@@ -320,10 +316,10 @@ def _build_env(
     )
 
 
-def _normalize_env(value: object) -> Dict[str, str]:
+def _normalize_env(value: object) -> dict[str, str]:
     if not isinstance(value, dict):
         return {}
-    normalized: Dict[str, str] = {}
+    normalized: dict[str, str] = {}
     for key, raw in value.items():
         if raw is None:
             continue
@@ -331,7 +327,7 @@ def _normalize_env(value: object) -> Dict[str, str]:
     return normalized
 
 
-def _normalize_argv(value: List[str]) -> List[str]:
+def _normalize_argv(value: list[str]) -> list[str]:
     return [_expand_env_value(item) for item in value]
 
 
@@ -352,7 +348,7 @@ def _expand_env_value(value: str) -> str:
     return _ENV_VAR_PATTERN.sub(_replace, value)
 
 
-def _require_str_field(mapping: Dict[str, object], key: str) -> str:
+def _require_str_field(mapping: dict[str, object], key: str) -> str:
     value = _require_mapping_key(mapping, key)
     if not isinstance(value, str) or not value:
         msg = f'MCP server config missing or invalid: {key}'
@@ -360,15 +356,15 @@ def _require_str_field(mapping: Dict[str, object], key: str) -> str:
     return value
 
 
-def _require_list_str_field(mapping: Dict[str, object], key: str) -> List[str]:
+def _require_list_str_field(mapping: dict[str, object], key: str) -> list[str]:
     value = _require_mapping_key(mapping, key)
     if not isinstance(value, list) or not value or not all(isinstance(item, str) for item in value):
         msg = f'MCP server config missing or invalid: {key}'
         raise SystemExit(msg)
-    return cast(List[str], value)
+    return cast(list[str], value)
 
 
-def _require_mapping_key(mapping: Dict[str, object], key: str) -> object:
+def _require_mapping_key(mapping: dict[str, object], key: str) -> object:
     if key not in mapping:
         msg = f'MCP server config missing required field: {key}'
         raise SystemExit(msg)
@@ -378,10 +374,10 @@ def _require_mapping_key(mapping: Dict[str, object], key: str) -> object:
 def _ensure_control_plane_layout(
     repo_root_path: str,
     mcp_python: str,
-    pythonpath: Optional[str],
+    pythonpath: str | None,
     control_plane_dir: str,
     *,
-    layout: Optional[RepoLayout] = None,
+    layout: RepoLayout | None = None,
 ) -> None:
     if (Path(control_plane_dir) / 'board.md').is_file():
         return
@@ -399,15 +395,15 @@ def _ensure_control_plane_layout(
 
 async def _check_server(
     name: str,
-    server_config: Dict[str, object],
+    server_config: dict[str, object],
     repo_root_path: str,
     control_plane_dir: str,
     timeout: int,
-    tool_calls: Dict[str, Tuple[str, Optional[Dict[str, object]]]],
+    tool_calls: dict[str, tuple[str, dict[str, object] | None]],
     *,
-    layout: Optional[RepoLayout] = None,
-    runtime: Optional[_McpRuntimeDeps] = None,
-) -> Dict[str, object]:
+    layout: RepoLayout | None = None,
+    runtime: _McpRuntimeDeps | None = None,
+) -> dict[str, object]:
     runtime_deps = runtime or _require_mcp()
     command = _expand_env_value(_require_str_field(server_config, 'command'))
     args = _normalize_argv(_require_list_str_field(server_config, 'args'))
@@ -436,7 +432,7 @@ async def _check_server(
         _smoke_dir(repo_root_path, _resolve_layout(repo_root_path, layout))
     )
     errlog_path = smoke_root / (f'mcp_smoke_{name}.log')
-    payload: Optional[Dict[str, object]] = None
+    payload: dict[str, object] | None = None
     try:
         with open_text(errlog_path, mode='w', encoding='utf-8', newline='\n') as errlog:
             async with runtime_deps.stdio_client(server, errlog=errlog) as (read, write):
@@ -481,14 +477,14 @@ async def _check_server(
 
 
 async def _run_smoke(
-    config: Dict[str, object],
+    config: dict[str, object],
     repo_root_path: str,
     timeout: int,
-    server_names: Optional[List[str]] = None,
-    layout: Optional[RepoLayout] = None,
-    spec: Optional[McpRuntimeSpec] = None,
-    runtime: Optional[_McpRuntimeDeps] = None,
-) -> List[Dict[str, object]]:
+    server_names: list[str] | None = None,
+    layout: RepoLayout | None = None,
+    spec: McpRuntimeSpec | None = None,
+    runtime: _McpRuntimeDeps | None = None,
+) -> list[dict[str, object]]:
     runtime_deps = runtime or _require_mcp()
     mcp_servers = _resolve_mcp_servers(config, server_names)
     layout_value = _resolve_layout(repo_root_path, layout)
@@ -507,19 +503,19 @@ async def _run_smoke(
 
 
 def _resolve_mcp_servers(
-    config: Dict[str, object],
-    server_names: Optional[List[str]],
-) -> Dict[str, Dict[str, object]]:
+    config: dict[str, object],
+    server_names: list[str] | None,
+) -> dict[str, dict[str, object]]:
     raw_servers = config.get('mcpServers')
     if not isinstance(raw_servers, dict):
         raise SystemExit('MCP config must define mcpServers as an object.')
-    mcp_servers: Dict[str, Dict[str, object]] = {}
+    mcp_servers: dict[str, dict[str, object]] = {}
     for name, payload in raw_servers.items():
         if not isinstance(name, str) or not name.strip():
             raise SystemExit('MCP config server names must be non-empty strings.')
         if not isinstance(payload, dict):
             raise SystemExit('MCP config server payloads must be objects.')
-        mcp_servers[name] = cast(Dict[str, object], payload)
+        mcp_servers[name] = cast(dict[str, object], payload)
     if server_names:
         missing_names = [name for name in server_names if name not in mcp_servers]
         if missing_names:
@@ -539,16 +535,16 @@ def _resolve_mcp_servers(
 
 async def _collect_smoke_results(
     *,
-    mcp_servers: Dict[str, Dict[str, object]],
+    mcp_servers: dict[str, dict[str, object]],
     repo_root_path: str,
     control_plane_root: str,
     timeout: int,
-    tool_calls: Dict[str, Tuple[str, Optional[Dict[str, object]]]],
+    tool_calls: dict[str, tuple[str, dict[str, object] | None]],
     layout: RepoLayout,
     runtime: _McpRuntimeDeps,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     ordered_names = sorted(mcp_servers)
-    results_by_name: Dict[str, Dict[str, object]] = {}
+    results_by_name: dict[str, dict[str, object]] = {}
 
     async def _run_one(server_name: str) -> None:
         results_by_name[server_name] = await _run_smoke_server(
@@ -572,14 +568,14 @@ async def _collect_smoke_results(
 async def _run_smoke_server(
     *,
     server_name: str,
-    server_config: Dict[str, object],
+    server_config: dict[str, object],
     repo_root_path: str,
     control_plane_root: str,
     timeout: int,
-    tool_calls: Dict[str, Tuple[str, Optional[Dict[str, object]]]],
+    tool_calls: dict[str, tuple[str, dict[str, object] | None]],
     layout: RepoLayout,
     runtime: _McpRuntimeDeps,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     try:
         with runtime.anyio.fail_after(_server_smoke_timeout(server_name, tool_calls, timeout)):
             payload = await _check_server(
@@ -630,8 +626,8 @@ def _json_object(value: object) -> Mapping[str, object]:
 
 
 def _resolve_tool_calls(
-    spec: Optional[McpRuntimeSpec],
-) -> Dict[str, Tuple[str, Optional[Dict[str, object]]]]:
+    spec: McpRuntimeSpec | None,
+) -> dict[str, tuple[str, dict[str, object] | None]]:
     if spec is None or not spec.smoke_tool_calls:
         return {}
     return {
@@ -640,8 +636,8 @@ def _resolve_tool_calls(
     }
 
 
-def _tool_call_timeout(tool_args: Optional[Mapping[str, object]], default_timeout: int) -> int:
-    values: List[int] = [max(1, default_timeout)]
+def _tool_call_timeout(tool_args: Mapping[str, object] | None, default_timeout: int) -> int:
+    values: list[int] = [max(1, default_timeout)]
     if isinstance(tool_args, Mapping):
         parsed_timeout = _positive_int(tool_args.get('timeout_seconds'))
         if parsed_timeout is not None:
@@ -651,7 +647,7 @@ def _tool_call_timeout(tool_args: Optional[Mapping[str, object]], default_timeou
 
 def _server_smoke_timeout(
     server_name: str,
-    tool_calls: Mapping[str, Tuple[str, Optional[Dict[str, object]]]],
+    tool_calls: Mapping[str, tuple[str, dict[str, object] | None]],
     default_timeout: int,
 ) -> int:
     phase_timeout = max(1, default_timeout)
@@ -662,7 +658,7 @@ def _server_smoke_timeout(
     return (phase_timeout * 2) + _tool_call_timeout(tool_args, phase_timeout)
 
 
-def _positive_int(value: object) -> Optional[int]:
+def _positive_int(value: object) -> int | None:
     if isinstance(value, int):
         parsed = value
     elif isinstance(value, (str, bytes, bytearray, float)):

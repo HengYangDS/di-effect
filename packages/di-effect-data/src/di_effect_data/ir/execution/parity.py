@@ -11,10 +11,8 @@ Boundary: Result comparison and reporting only.
 
 import sys
 from typing import Any
-from typing import Dict
-from typing import List
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 
 # ============================================================================
 # Public API
@@ -35,10 +33,10 @@ class ParityHarness:
     """Compare result sets and report parity drift."""
 
     def compare_results(
-        self, baseline_results: Dict[str, Any], ir_results: Dict[str, Any]
-    ) -> List[ParityIssue]:
+        self, baseline_results: dict[str, Any], ir_results: dict[str, Any]
+    ) -> list[ParityIssue]:
         """Compare two result sets and return issues."""
-        issues: List[ParityIssue] = []
+        issues: list[ParityIssue] = []
         all_steps = set(baseline_results.keys()) | set(ir_results.keys())
 
         for step_id in sorted(all_steps):
@@ -60,7 +58,7 @@ class ParityHarness:
 
         return issues
 
-    def report(self, issues: List[ParityIssue]) -> int:
+    def report(self, issues: list[ParityIssue]) -> int:
         """Report issues to stdout and return the discrepancy count."""
         if not issues:
             sys.stdout.write('PARITY OK: Baseline and IR-first results are identical.\n')

@@ -9,14 +9,12 @@ Boundary: Does not integrate with identity providers.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Mapping
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_governance.policy.access_decision import AccessDecision
 
 # ============================================================================
@@ -29,12 +27,12 @@ class AccessRule:
     """Single access control rule."""
 
     allow: bool
-    roles: Tuple[str, ...] = field(factory=tuple)
-    tiers: Tuple[str, ...] = field(factory=tuple)
-    classifications: Tuple[str, ...] = field(factory=tuple)
-    regions: Tuple[str, ...] = field(factory=tuple)
-    envs: Tuple[str, ...] = field(factory=tuple)
-    reason: Optional[str] = None
+    roles: tuple[str, ...] = field(factory=tuple)
+    tiers: tuple[str, ...] = field(factory=tuple)
+    classifications: tuple[str, ...] = field(factory=tuple)
+    regions: tuple[str, ...] = field(factory=tuple)
+    envs: tuple[str, ...] = field(factory=tuple)
+    reason: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize rule fields."""
@@ -53,11 +51,11 @@ class AccessRule:
     def matches(
         self,
         *,
-        role: Optional[str],
-        tier: Optional[str],
-        classification: Optional[str],
-        region: Optional[str],
-        env: Optional[str],
+        role: str | None,
+        tier: str | None,
+        classification: str | None,
+        region: str | None,
+        env: str | None,
     ) -> bool:
         """Check whether the rule matches the provided context."""
         if self.roles and (role is None or role not in self.roles):
@@ -77,18 +75,18 @@ class AccessRule:
 class AccessPolicy:
     """Access policy with ordered allow/deny rules."""
 
-    allow: Tuple[AccessRule, ...] = field(factory=tuple, converter=tuple)
-    deny: Tuple[AccessRule, ...] = field(factory=tuple, converter=tuple)
+    allow: tuple[AccessRule, ...] = field(factory=tuple, converter=tuple)
+    deny: tuple[AccessRule, ...] = field(factory=tuple, converter=tuple)
     default_allow: bool = field(default=False, converter=bool)
 
     def evaluate(
         self,
         *,
-        role: Optional[str] = None,
-        tier: Optional[str] = None,
-        classification: Optional[str] = None,
-        region: Optional[str] = None,
-        env: Optional[str] = None,
+        role: str | None = None,
+        tier: str | None = None,
+        classification: str | None = None,
+        region: str | None = None,
+        env: str | None = None,
     ) -> AccessDecision:
         """Evaluate access against policy rules."""
         for rule in self.deny:
@@ -106,7 +104,7 @@ class AccessPolicy:
         )
 
 
-def resolve_access_context(metadata: Mapping[str, object]) -> Mapping[str, Optional[str]]:
+def resolve_access_context(metadata: Mapping[str, object]) -> Mapping[str, str | None]:
     """Resolve tier/classification/region fields from metadata."""
     if not isinstance(metadata, Mapping):
         raise TypeError('metadata must be a mapping')
@@ -124,8 +122,8 @@ def evaluate_access(
     policy: AccessPolicy,
     *,
     metadata: Mapping[str, object],
-    role: Optional[str] = None,
-    env: Optional[str] = None,
+    role: str | None = None,
+    env: str | None = None,
 ) -> AccessDecision:
     """Evaluate access for a role/env against pipeline metadata."""
     context = resolve_access_context(metadata)
@@ -143,6 +141,6 @@ def evaluate_access(
 # ============================================================================
 
 
-def _normalize_seq(values: Sequence[str], *, field_name: str) -> Tuple[str, ...]:
+def _normalize_seq(values: Sequence[str], *, field_name: str) -> tuple[str, ...]:
     """Normalize seq."""
     return tuple(normalize_non_empty_str(value, field=field_name) for value in values)

@@ -10,13 +10,10 @@ Boundary: Does not crawl source systems.
 # ============================================================================
 
 from collections.abc import Iterable as IterableABC
-from typing import Dict
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.projection.mapping import mapping_payload
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_governance.policy.access import AccessPolicy
 from di_effect_governance.policy.access_decision import AccessDecision
 from di_effect_governance.policy.audit import build_audit_event
@@ -50,7 +47,7 @@ class DataMapViewResult:
     """Filtered data map view and audit events."""
 
     view: Mapping[str, object]
-    events: Tuple[Mapping[str, object], ...]
+    events: tuple[Mapping[str, object], ...]
 
 
 def build_data_map_access_event(
@@ -59,8 +56,8 @@ def build_data_map_access_event(
     dataset_id: object,
     role: str,
     decision: AccessDecision,
-    env: Optional[str] = None,
-    timestamp: Optional[str] = None,
+    env: str | None = None,
+    timestamp: str | None = None,
 ) -> Mapping[str, object]:
     """Build a governance audit event for data map access."""
     metadata = {
@@ -84,12 +81,12 @@ def build_data_map_view(  # noqa: C901
     snapshot: Mapping[str, object],
     *,
     role: str,
-    actor: Optional[object] = None,
-    access_policy: Optional[AccessPolicy] = None,
-    env: Optional[str] = None,
-    redaction_keys: Optional[object] = None,
+    actor: object | None = None,
+    access_policy: AccessPolicy | None = None,
+    env: str | None = None,
+    redaction_keys: object | None = None,
     include_denied: bool = False,
-    timestamp: Optional[str] = None,
+    timestamp: str | None = None,
 ) -> DataMapViewResult:
     """Filter a data map snapshot by role/access policy and redact fields."""
     role_value = _normalize_role(role)
@@ -147,7 +144,7 @@ def build_data_map_view(  # noqa: C901
         if src in allowed_ids and dst in allowed_ids:
             lineage_out.append(dict(edge))
 
-    view: Dict[str, object] = {
+    view: dict[str, object] = {
         'datasets': datasets_out,
         'lineage': lineage_out,
     }
@@ -174,7 +171,7 @@ def _normalize_role(role: str) -> str:
     return role_value
 
 
-def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str]]:
+def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, str | None]:
     """Return dataset context."""
     tier = dataset.get('tier')
     classification = dataset.get('classification')
@@ -186,10 +183,10 @@ def _dataset_context(dataset: Mapping[str, object]) -> Mapping[str, Optional[str
     }
 
 
-def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[str, object]:
+def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> dict[str, object]:
     """Select dataset fields."""
     allowed = set(_BASE_FIELDS)
-    prefixes: Tuple[str, ...] = ()
+    prefixes: tuple[str, ...] = ()
     if role in ('owner', 'auditor'):
         allowed.add('classification')
     if role == 'owner':
@@ -197,7 +194,7 @@ def _select_dataset_fields(dataset: Mapping[str, object], *, role: str) -> Dict[
     elif role == 'auditor':
         prefixes = _AUDITOR_PREFIXES
 
-    filtered: Dict[str, object] = {}
+    filtered: dict[str, object] = {}
     for key, value in dataset.items():
         if key in allowed:
             filtered[key] = value

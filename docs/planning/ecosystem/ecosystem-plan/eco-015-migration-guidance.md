@@ -20,4 +20,4 @@ Mapping guideline:
 Compatibility policy:
 
 - No forwarding-only layers. Migrations update import paths directly to the owning package (for
-  example `di_effect_compat.*`).
+  example `di_effect_foundation.*`).

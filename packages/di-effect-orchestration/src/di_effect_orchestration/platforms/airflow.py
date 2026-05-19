@@ -9,21 +9,19 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from datetime import UTC
 from datetime import datetime
 from datetime import timedelta
-from datetime import timezone
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.runtime.boundaries.sdk import import_sdk
-from di_effect_compat.runtime.boundaries.sdk import optional_int
-from di_effect_compat.runtime.boundaries.sdk import optional_sdk_attr
-from di_effect_compat.runtime.boundaries.sdk import supported_kwargs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.resolution.optional import DependencyError
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.runtime.boundaries.sdk import import_sdk
+from di_effect_foundation.runtime.boundaries.sdk import optional_int
+from di_effect_foundation.runtime.boundaries.sdk import optional_sdk_attr
+from di_effect_foundation.runtime.boundaries.sdk import supported_kwargs
 from di_effect_orchestration.contracts.adapters import AdapterManifest
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledAssetBinding
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationPlan
@@ -61,7 +59,7 @@ class AirflowAdapter:
     """Airflow adapter with deterministic projection outputs."""
 
     export_format: str = provider_default_export_format(PROVIDER_AIRFLOW)
-    task_factory: Optional[_TaskFactory] = None
+    task_factory: _TaskFactory | None = None
 
     def manifest(self) -> AdapterManifest:
         """Return adapter manifest metadata."""
@@ -71,7 +69,7 @@ class AirflowAdapter:
         self,
         source: CompiledOrchestrationSource,
         *,
-        export_format: Optional[str] = None,
+        export_format: str | None = None,
     ) -> object:
         """Project one compiled orchestration source into Airflow artifacts."""
         if not isinstance(source, CompiledOrchestrationSource):
@@ -95,7 +93,7 @@ class AirflowAdapter:
 def build_airflow_projection_bundle(
     source: CompiledOrchestrationSource,
     *,
-    task_factory: Optional[_TaskFactory] = None,
+    task_factory: _TaskFactory | None = None,
     include_dag: bool = True,
 ) -> OrchestrationProjectionBundle:
     """Return Airflow projections derived from one compiled orchestration source."""
@@ -118,7 +116,7 @@ def _ensure_airflow() -> object:
 def _build_airflow_dag(
     source: CompiledOrchestrationSource,
     *,
-    task_factory: Optional[_TaskFactory] = None,
+    task_factory: _TaskFactory | None = None,
 ) -> object:
     """Build an Airflow DAG from exported pipeline payloads."""
     _ensure_airflow()
@@ -137,7 +135,7 @@ def _build_airflow_dag(
     dag_kwargs = {
         'dag_id': source.plan.name,
         'schedule': _airflow_schedule(source.plan, asset_cls),
-        'start_date': datetime(2020, 1, 1, tzinfo=timezone.utc),
+        'start_date': datetime(2020, 1, 1, tzinfo=UTC),
         'catchup': False,
         'description': source.plan.description,
     }
@@ -182,8 +180,8 @@ def _build_airflow_dag(
 
 
 def _airflow_assets(
-    asset_cls: Optional[object],
-    bindings: Tuple[CompiledAssetBinding, ...],
+    asset_cls: object | None,
+    bindings: tuple[CompiledAssetBinding, ...],
 ) -> tuple:
     """Return Airflow assets for inlets or outlets when the SDK supports them."""
     if asset_cls is None:
@@ -196,7 +194,7 @@ def _airflow_assets(
 
 def _airflow_schedule(
     plan: CompiledOrchestrationPlan,
-    asset_cls: Optional[object],
+    asset_cls: object | None,
 ) -> object:
     """Return the Airflow DAG schedule argument."""
     trigger = plan.trigger
@@ -210,7 +208,7 @@ def _airflow_schedule(
     return plan.schedule
 
 
-def _execution_timeout(task: CompiledOrchestrationTask) -> Optional[timedelta]:
+def _execution_timeout(task: CompiledOrchestrationTask) -> timedelta | None:
     """Return the effective Airflow execution timeout."""
     timeout_value = task.timeout_s
     if timeout_value is None:

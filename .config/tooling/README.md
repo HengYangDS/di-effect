@@ -76,8 +76,8 @@ Developer tooling environment contracts and related manifests (not runtime `.env
   [`.config/tooling/repo/noncanonical_artifact_paths.toml`][ref-2].
 - Governance reporting policy:
   [`.config/tooling/repo/governance_reporting.toml`](repo/governance_reporting.toml).
-- Python 3.6 compatibility policy (including typing-backport governance):
-  [`.config/tooling/repo/py36_compat.toml`](repo/py36_compat.toml).
+- Python 3.12 epoch policy:
+  [`.config/tooling/repo/python_portability_authority.toml`](repo/python_portability_authority.toml).
 - Optional format exception registry: `.config/tooling/repo/format_exceptions.toml` (create only
   when [`.config/tooling/repo/format_selection.toml`](repo/format_selection.toml) adds explicit
   `txt` file exceptions).
@@ -125,7 +125,6 @@ Developer tooling environment contracts and related manifests (not runtime `.env
 - `DI_EFFECT_NONCANONICAL_ARTIFACT_PATHS_POLICY_PATH` overrides noncanonical artifact paths policy
   path.
 - `DI_EFFECT_GOVERNANCE_REPORTING_POLICY_PATH` overrides governance-reporting policy path.
-- `DI_EFFECT_PY36_COMPAT_POLICY_PATH` overrides python-3.6-compatibility policy path.
 
 [ref-1]: repo/python_portability_authority.toml
 [ref-2]: repo/noncanonical_artifact_paths.toml

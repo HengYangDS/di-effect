@@ -9,11 +9,7 @@ Boundary: command spec only; guidance contracts and constants live in sibling mo
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 from .constants import COMMAND_PLANE_KIND_TYPER_APP
 from .constants import COMMAND_PLANE_PUBLIC_ENTRYPOINT
@@ -28,19 +24,19 @@ from .guidance import ChangedScopeGuidanceSpec
 class CommandPlaneCommandSpec:
     """One canonical public command binding."""
 
-    path: Tuple[str, ...]
+    path: tuple[str, ...]
     module: str
     help: str
     kind: str = COMMAND_PLANE_KIND_TYPER_APP
     load_module: str = ''
-    prefix: Tuple[str, ...] = ('run',)
+    prefix: tuple[str, ...] = ('run',)
     app_attr: str = 'app'
     callable_attr: str = 'main'
     doc_module: str = ''
     tool_id: str = ''
     example: str = ''
-    changed_scope_guidance: Optional[ChangedScopeGuidanceSpec] = None
-    bound_module_aliases: Tuple[str, ...] = ()
+    changed_scope_guidance: ChangedScopeGuidanceSpec | None = None
+    bound_module_aliases: tuple[str, ...] = ()
 
     @property
     def command(self) -> str:
@@ -72,9 +68,9 @@ class CommandPlaneCommandSpec:
         return token or self.command
 
     @property
-    def bound_modules(self) -> Tuple[str, ...]:
+    def bound_modules(self) -> tuple[str, ...]:
         """Return all implementation modules absorbed by this command."""
-        modules: List[str] = []
+        modules: list[str] = []
         for token in (self.module, self.load_module, *self.bound_module_aliases):
             normalized = str(token or '').strip()
             if normalized and normalized not in modules:

@@ -9,11 +9,7 @@ Boundary: canonical metadata records only; no comparison or normalization logic.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Optional
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -24,10 +20,10 @@ from di_effect_compat.runtime.attrs import frozen
 class CanonicalPackageMetadata:
     """Canonical package metadata used for repo-wide consistency checks."""
 
-    project: Dict[str, object]
+    project: dict[str, object]
     version: object
     requires: object
     license_value: object
-    readme_value: Optional[Tuple[str, Optional[str], Optional[str]]]
-    authors_value: Tuple[Tuple[str, str], ...]
-    build_value: Tuple[Tuple[str, ...], Optional[str]]
+    readme_value: tuple[str, str | None, str | None] | None
+    authors_value: tuple[tuple[str, str], ...]
+    build_value: tuple[tuple[str, ...], str | None]

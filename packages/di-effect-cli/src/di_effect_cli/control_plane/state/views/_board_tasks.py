@@ -10,10 +10,6 @@ Boundary: private task presentation only; board synchronization and coordination
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.core.constants import STATUS_LABELS
 from di_effect_cli.control_plane.core.constants import STATUS_ORDER
@@ -28,9 +24,9 @@ from di_effect_cli.control_plane.state.analysis.execution.continuity import Task
 from di_effect_cli.control_plane.state.analysis.execution.continuity import (
     resolve_task_continuity_snapshot,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_contracts.repo.metadata.task_kernel import normalize_task_kernel_metadata_snapshot
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -43,10 +39,10 @@ MISSING_FIELD_PREVIEW_LIMIT = 3
 # ============================================================================
 
 
-def _status_section_lines(snapshot: DynamicValue) -> List[str]:
+def _status_section_lines(snapshot: DynamicValue) -> list[str]:
     """Return all per-status task bucket lines."""
     tasks = snapshot.tasks
-    lines: List[str] = []
+    lines: list[str] = []
     for status in STATUS_ORDER:
         lines.extend(_task_bucket_lines(snapshot, status=status, tasks=tasks))
     return lines
@@ -56,8 +52,8 @@ def _task_bucket_lines(
     snapshot: DynamicValue,
     *,
     status: str,
-    tasks: Dict[str, Dict],
-) -> List[str]:
+    tasks: dict[str, dict],
+) -> list[str]:
     """Return one per-status task bucket."""
     bucket = [task for task in tasks.values() if task.get('status') == status]
     bucket.sort(key=lambda item: str(item.get('id', '')))
@@ -82,13 +78,13 @@ def _task_bucket_lines(
 
 
 def _task_core_meta(
-    task: Dict,
-    lease: Optional[Dict],
+    task: dict,
+    lease: dict | None,
     *,
     root: Path,
-    handoffs_dir: Optional[Path],
-    execution: Optional[Dict],
-) -> Tuple[List[str], Dict[str, object], object]:
+    handoffs_dir: Path | None,
+    execution: dict | None,
+) -> tuple[list[str], dict[str, object], object]:
     """Return task core metadata fragments, kernel metadata, and continuity snapshot."""
     kernel_metadata = normalize_task_kernel_metadata_snapshot(task)
     continuity = resolve_task_continuity_snapshot(
@@ -118,11 +114,11 @@ def _task_core_meta(
 
 
 def _base_task_meta(
-    task: Dict,
-    lease: Optional[Dict],
+    task: dict,
+    lease: dict | None,
     *,
-    kernel_metadata: Dict[str, object],
-) -> List[str]:
+    kernel_metadata: dict[str, object],
+) -> list[str]:
     """Return stable task metadata fragments independent of projections."""
     meta = _task_identity_meta(task, lease)
     meta.extend(_task_kernel_meta_fragments(kernel_metadata))
@@ -130,7 +126,7 @@ def _base_task_meta(
     return meta
 
 
-def _task_identity_meta(task: Dict, lease: Optional[Dict]) -> List[str]:
+def _task_identity_meta(task: dict, lease: dict | None) -> list[str]:
     """Return base identity and ownership metadata fragments for one task."""
     meta = _task_lease_meta(task, lease)
     if task.get('scope'):
@@ -156,7 +152,7 @@ def _task_identity_meta(task: Dict, lease: Optional[Dict]) -> List[str]:
     return meta
 
 
-def _task_lease_meta(task: Dict, lease: Optional[Dict]) -> List[str]:
+def _task_lease_meta(task: dict, lease: dict | None) -> list[str]:
     """Return lease metadata fragments for one task."""
     if lease:
         return [
@@ -168,9 +164,9 @@ def _task_lease_meta(task: Dict, lease: Optional[Dict]) -> List[str]:
     return []
 
 
-def _task_kernel_meta_fragments(kernel_metadata: Dict[str, object]) -> List[str]:
+def _task_kernel_meta_fragments(kernel_metadata: dict[str, object]) -> list[str]:
     """Return kernel-metadata fragments for one task."""
-    meta: List[str] = []
+    meta: list[str] = []
     if kernel_metadata.get('recommended_lane'):
         meta.append('lane: {}'.format(kernel_metadata['recommended_lane']))
     if bool(kernel_metadata.get('kernel_compaction_frontload', False)):
@@ -186,9 +182,9 @@ def _task_kernel_meta_fragments(kernel_metadata: Dict[str, object]) -> List[str]
     return meta
 
 
-def _task_sharing_meta(task: Dict) -> List[str]:
+def _task_sharing_meta(task: dict) -> list[str]:
     """Return sharing and cadence metadata fragments for one task."""
-    meta: List[str] = []
+    meta: list[str] = []
     if task.get('shared_files'):
         meta.append('shared: {}'.format(preview_tokens(task['shared_files'], overflow='ellipsis')))
     if task.get('shared_file_owner_task_id'):
@@ -199,13 +195,13 @@ def _task_sharing_meta(task: Dict) -> List[str]:
 
 
 def _continuity_meta(
-    task: Dict,
+    task: dict,
     continuity: TaskContinuitySnapshot,
     *,
-    closeout_plan: Optional[Dict[str, object]] = None,
-) -> List[str]:
+    closeout_plan: dict[str, object] | None = None,
+) -> list[str]:
     """Return continuity-derived task metadata fragments."""
-    meta: List[str] = []
+    meta: list[str] = []
     transition_capsule = continuity.transition_capsule
     resolved_closeout_plan = closeout_plan if isinstance(closeout_plan, dict) else {}
     if bool(resolved_closeout_plan.get('handoff_ready')):
@@ -220,9 +216,9 @@ def _continuity_meta(
     return meta
 
 
-def _closeout_plan_meta(closeout_plan: Dict[str, object]) -> List[str]:
+def _closeout_plan_meta(closeout_plan: dict[str, object]) -> list[str]:
     """Return compact board metadata fragments from one canonical closeout plan."""
-    meta: List[str] = []
+    meta: list[str] = []
     for line in closeout_plan_summary_lines(closeout_plan):
         label, separator, value = line.partition(': ')
         if not separator or not value:
@@ -232,9 +228,9 @@ def _closeout_plan_meta(closeout_plan: Dict[str, object]) -> List[str]:
     return meta
 
 
-def _task_projection_meta(projected: Optional[Dict]) -> List[str]:
+def _task_projection_meta(projected: dict | None) -> list[str]:
     """Return projection-derived task metadata fragments."""
-    meta: List[str] = []
+    meta: list[str] = []
     if not projected:
         return meta
     if projected.get('state'):
@@ -253,9 +249,9 @@ def _task_projection_meta(projected: Optional[Dict]) -> List[str]:
     return meta
 
 
-def _task_coordination_meta(coordination: Optional[Dict]) -> List[str]:
+def _task_coordination_meta(coordination: dict | None) -> list[str]:
     """Return coordination-derived task metadata fragments."""
-    meta: List[str] = []
+    meta: list[str] = []
     if not coordination:
         return meta
     if coordination.get('checkout_root'):
@@ -284,13 +280,13 @@ def _task_coordination_meta(coordination: Optional[Dict]) -> List[str]:
 
 
 def _render_task_line(
-    task: Dict,
-    lease: Optional[Dict],
-    projected: Optional[Dict],
-    coordination: Optional[Dict],
-    execution: Optional[Dict],
+    task: dict,
+    lease: dict | None,
+    projected: dict | None,
+    coordination: dict | None,
+    execution: dict | None,
     root: Path,
-    handoffs_dir: Optional[Path],
+    handoffs_dir: Path | None,
 ) -> str:
     """Render one task row for the board."""
     meta, _kernel_metadata, _continuity = _task_core_meta(
@@ -325,7 +321,7 @@ def _checkout_summary(kind: object, root: object, branch: object) -> str:
     return summary
 
 
-def _push_pending(task: Dict) -> bool:
+def _push_pending(task: dict) -> bool:
     """Return whether the task has an unpushed commit timestamp."""
     last_commit = parse_ts(task.get('last_commit_ts'))
     if not last_commit:

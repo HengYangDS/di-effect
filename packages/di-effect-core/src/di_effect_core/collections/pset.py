@@ -9,16 +9,14 @@ Boundary: No DI or policy logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
+from collections.abc import Iterator
 from importlib import import_module
-from typing import Iterable
-from typing import Iterator
-from typing import Optional
+from typing import Protocol
 from typing import TypeVar
 from typing import cast
 
-from typing_extensions import Protocol
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -51,14 +49,14 @@ class PSet(Protocol[TSet]):
         ...
 
 
-def pset(value: Optional[Iterable[TSet]] = None) -> PSet:
+def pset[TSet](value: Iterable[TSet] | None = None) -> PSet:
     """Return a persistent set from an optional iterable."""
     if value is None:
         return cast(PSet, _pset())
     return cast(PSet, _pset(value))
 
 
-def to_pset(value: Optional[Iterable[TSet]]) -> PSet:
+def to_pset[TSet](value: Iterable[TSet] | None) -> PSet:
     """Convert an optional iterable into a persistent set."""
     if value is None:
         return cast(PSet, _pset())

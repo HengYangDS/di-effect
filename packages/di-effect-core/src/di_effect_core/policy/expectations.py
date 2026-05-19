@@ -10,18 +10,16 @@ Boundary: No domain-specific policy logic or IO.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.policy.context import PolicyContext
 from di_effect_core.policy.rule import PolicyRule
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -42,14 +40,14 @@ class PolicyExpectation:
     name: str
     predicate: PolicyPredicate
     message: PolicyIssueMessage
-    code: Optional[str] = None
-    path: Tuple[str, ...] = field(factory=tuple)
+    code: str | None = None
+    path: tuple[str, ...] = field(factory=tuple)
     meta: Mapping[str, object] = field(factory=dict)
-    level: Optional[str] = None
-    key: Optional[str] = None
-    scopes: Tuple[str, ...] = field(factory=tuple)
+    level: str | None = None
+    key: str | None = None
+    scopes: tuple[str, ...] = field(factory=tuple)
 
-    def evaluate(self, context: PolicyContext) -> Tuple[ValidationIssue, ...]:
+    def evaluate(self, context: PolicyContext) -> tuple[ValidationIssue, ...]:
         """Evaluate the expectation against one policy context."""
         if self.predicate(context):
             return ()
@@ -69,6 +67,6 @@ class PolicyExpectation:
         return PolicyRule(name=self.name, handler=self.evaluate, scopes=self.scopes)
 
 
-def expectation_rules(expectations: Iterable[PolicyExpectation]) -> Tuple[PolicyRule, ...]:
+def expectation_rules(expectations: Iterable[PolicyExpectation]) -> tuple[PolicyRule, ...]:
     """Convert policy expectations into policy rules."""
     return tuple(expectation.as_rule() for expectation in expectations)

@@ -9,11 +9,10 @@ Boundary: Execution only; compilation lives in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 from typing import cast
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.compiler.spec_plan import PlanRunner
 from di_effect_core.compiler.spec_plan import run_plan as core_run_plan
 from di_effect_core.injector.variants.core import Injector
@@ -42,9 +41,9 @@ class PipelineRunner:
     def run_plan(
         self,
         plan: PipelinePlan,
-        overrides: Optional[Mapping[str, object]] = None,
+        overrides: Mapping[str, object] | None = None,
         *,
-        injector: Optional[Injector] = None,
+        injector: Injector | None = None,
         **_kwargs: object,
     ) -> Mapping[str, Result]:
         """Execute a pipeline plan locally."""
@@ -59,13 +58,13 @@ class PipelineRunner:
 
 def run_pipeline_locally(
     spec: PipelineSpec,
-    overrides: Optional[Mapping[str, object]] = None,
+    overrides: Mapping[str, object] | None = None,
     *,
-    injector: Optional[Injector] = None,
-    registry: Optional[MetadataRegistry] = None,
+    injector: Injector | None = None,
+    registry: MetadataRegistry | None = None,
     strict: bool = False,
-    profile: Optional[str] = 'base',
-    policy_engine: Optional[PolicyEngine] = None,
+    profile: str | None = 'base',
+    policy_engine: PolicyEngine | None = None,
 ) -> Mapping[str, Result]:
     """Execute a pipeline locally with Injector."""
     plan = compile_pipeline(

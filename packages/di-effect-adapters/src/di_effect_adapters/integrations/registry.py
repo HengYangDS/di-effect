@@ -9,15 +9,14 @@ Boundary: static dependency metadata only; no driver imports, connections, or IO
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 from di_effect_core.optional.registry import registry_ids
 from di_effect_core.optional.registry import registry_record
 from di_effect_core.optional.registry import registry_requirement
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -54,10 +53,10 @@ class AdapterDependency:
     dependency_id: str
     kind: str
     package: OptionalDependencyDescriptor
-    capabilities: Tuple[str, ...]
+    capabilities: tuple[str, ...]
 
 
-def dependency_ids() -> Tuple[str, ...]:
+def dependency_ids() -> tuple[str, ...]:
     """Return canonical adapter dependency ids."""
     return registry_ids(_DEPENDENCIES)
 

@@ -9,21 +9,18 @@ Boundary: No Postgres persistence or event-store SQL behavior.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Callable
+from collections.abc import Sequence
 
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.dependencies import require_adapter_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_KAFKA
 from di_effect_adapters.messaging.payload import serialize_event
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_contracts.events import Event
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -40,11 +37,11 @@ def kafka_publish_event(
     event: Event,
     *,
     topic: str,
-    producer: Optional[object] = None,
-    kafka_module: Optional[object] = None,
-    serializer: Optional[Callable[[Event], object]] = None,
-    key: Optional[bytes] = None,
-    headers: Optional[Sequence[Tuple[str, bytes]]] = None,
+    producer: object | None = None,
+    kafka_module: object | None = None,
+    serializer: Callable[[Event], object] | None = None,
+    key: bytes | None = None,
+    headers: Sequence[tuple[str, bytes]] | None = None,
     **producer_kwargs: object,
 ) -> object:
     """Publish an event to Kafka using kafka-python."""
@@ -81,9 +78,9 @@ class KafkaEventPublisher:
 
 def _resolve_kafka_producer(
     *,
-    producer: Optional[object],
-    kafka_module: Optional[object],
-    kwargs: Dict[str, object],
+    producer: object | None,
+    kafka_module: object | None,
+    kwargs: dict[str, object],
 ) -> object:
     """Resolve a Kafka producer instance."""
     if producer is not None:

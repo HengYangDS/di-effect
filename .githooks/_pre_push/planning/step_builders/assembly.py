@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import List
-from typing import Optional
+from collections.abc import Callable
 
 from _hook.planning.steps import _HookStep
 
@@ -20,7 +18,7 @@ from _pre_push.planning.step_builders.semantic import _core_pre_push_steps
 from _pre_push.planning.step_builders.semantic import _full_policy_step
 from _pre_push.planning.step_builders.semantic import _strict_semantic_steps
 from _pre_push.planning.step_builders.templates import _template_steps
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -69,7 +67,7 @@ def _build_pre_push_plan_context(
 
 def _optional_pre_push_steps(
     context: _PrePushPlanContext,
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Return optional strict semantic and template validation steps."""
     return [
         *_strict_semantic_steps(
@@ -99,8 +97,8 @@ def _build_pre_push_steps(
     run_hardening: bool,
     template_checks_required: bool,
     full_policy_required: bool = False,
-    governance_manifest_rel_path: Optional[str] = None,
-) -> List[_HookStep]:
+    governance_manifest_rel_path: str | None = None,
+) -> list[_HookStep]:
     """Build grouped pre-push step payloads."""
     context = _build_pre_push_plan_context(
         strict_mode=strict_mode,

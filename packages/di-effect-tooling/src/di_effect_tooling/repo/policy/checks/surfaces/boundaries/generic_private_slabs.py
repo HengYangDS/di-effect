@@ -12,17 +12,12 @@ Boundary: repository inspection only; no CLI bootstrap or terminal report emissi
 
 import ast
 from collections import defaultdict
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.runtime.fingerprints.content import digest_tokens
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.paths import existing_files
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint
@@ -68,7 +63,7 @@ _GITHOOK_MODULE_ROOT = '_githooks'
 # ============================================================================
 
 
-def collect_generic_private_slab_issues(root: Path) -> List[str]:
+def collect_generic_private_slab_issues(root: Path) -> list[str]:
     """Collect placeholder private modules that are not truly shared."""
     records = _index_modules(root)
     candidates = {
@@ -78,7 +73,7 @@ def collect_generic_private_slab_issues(root: Path) -> List[str]:
     }
     candidate_modules_by_head = _index_candidate_modules_by_head(candidates)
     consumers = {module: set() for module in candidates}
-    issues: List[str] = []
+    issues: list[str] = []
     for record in records.values():
         try:
             parsed = parse_python_module(root, record.path)
@@ -104,7 +99,7 @@ def collect_generic_private_slab_issues(root: Path) -> List[str]:
     return issues
 
 
-def compute_generic_private_slab_fingerprint(root: Path) -> Optional[str]:
+def compute_generic_private_slab_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope generic private-slab inputs."""
     paths = _generic_private_slab_fingerprint_paths(root)
     scope_fingerprint = compute_path_fingerprint(paths)
@@ -126,8 +121,8 @@ class _IndexedModule:
     is_package_boundary: bool
 
 
-def _index_modules(root: Path) -> Dict[str, _IndexedModule]:
-    records: Dict[str, _IndexedModule] = {}
+def _index_modules(root: Path) -> dict[str, _IndexedModule]:
+    records: dict[str, _IndexedModule] = {}
     for rel_root in _SCAN_ROOTS:
         for path in iter_repo_python_paths(root, [rel_root]):
             rel_path_text = path.relative_to(root).as_posix()
@@ -143,7 +138,7 @@ def _index_modules(root: Path) -> Dict[str, _IndexedModule]:
     return dict(sorted(records.items(), key=lambda item: item[0]))
 
 
-def _generic_private_slab_fingerprint_paths(root: Path) -> Tuple[Path, ...]:
+def _generic_private_slab_fingerprint_paths(root: Path) -> tuple[Path, ...]:
     return existing_files(
         (
             *stable_paths(iter_repo_python_paths(root, _SCAN_ROOTS)),
@@ -152,7 +147,7 @@ def _generic_private_slab_fingerprint_paths(root: Path) -> Tuple[Path, ...]:
     )
 
 
-def _module_token_for_rel_path(rel_path_text: str) -> Optional[str]:
+def _module_token_for_rel_path(rel_path_text: str) -> str | None:
     if rel_path_text.startswith('packages/') and '/src/' not in rel_path_text:
         return None
     token = rel_path_text
@@ -178,9 +173,9 @@ def _is_generic_private_candidate(rel_path_text: str) -> bool:
 
 
 def _index_candidate_modules_by_head(
-    candidates: Dict[str, _IndexedModule],
-) -> Dict[str, Tuple[str, ...]]:
-    grouped: Dict[str, List[str]] = defaultdict(list)
+    candidates: dict[str, _IndexedModule],
+) -> dict[str, tuple[str, ...]]:
+    grouped: dict[str, list[str]] = defaultdict(list)
     for module_name in candidates:
         head = module_name.split('.', 1)[0]
         grouped[head].append(module_name)
@@ -194,9 +189,9 @@ def _iter_imported_candidate_modules(
     tree: ast.AST,
     *,
     record: _IndexedModule,
-    candidates_by_head: Dict[str, Tuple[str, ...]],
+    candidates_by_head: dict[str, tuple[str, ...]],
 ) -> Iterable[str]:
-    seen: Set[str] = set()
+    seen: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -229,8 +224,8 @@ def _iter_imported_candidate_modules(
 def _match_candidate_modules(
     token: str,
     *,
-    candidates_by_head: Dict[str, Tuple[str, ...]],
-    seen: Set[str],
+    candidates_by_head: dict[str, tuple[str, ...]],
+    seen: set[str],
 ) -> Iterable[str]:
     if not token:
         return ()
@@ -247,7 +242,7 @@ def _resolve_import_from_base(
     *,
     record: _IndexedModule,
     node: ast.ImportFrom,
-) -> Optional[str]:
+) -> str | None:
     if node.level:
         source_parts = record.module.split('.')
         drop = node.level - 1 if record.is_package_boundary else node.level

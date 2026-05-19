@@ -9,9 +9,7 @@ Boundary: command-row construction only; no subprocess execution.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Mapping
+from collections.abc import Mapping
 
 import di_effect_tooling.repo.autonomy.rollout.assembly.full.context as context
 from di_effect_tooling.process.commands.rows import build_command_row
@@ -27,24 +25,24 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # ============================================================================
 
 
-def build_ci_emulator_command(**kwargs: object) -> List[str]:
+def build_ci_emulator_command(**kwargs: object) -> list[str]:
     """Build the CI emulator command for full rollout."""
     mode = str(kwargs.get('ci_emulators_mode') or 'check')
     return build_required_command_plane_tool_command('ci.emulation', '--mode', mode)
 
 
-def build_runtime_tox_command() -> List[str]:
+def build_runtime_tox_command() -> list[str]:
     """Build the runtime tox matrix command."""
     return ['tox', '-q']
 
 
-def build_learning_tune_command(**kwargs: object) -> List[str]:
+def build_learning_tune_command(**kwargs: object) -> list[str]:
     """Build the learning tune command."""
     _ = kwargs
     return build_required_command_plane_tool_command('repo.opportunity.learning-tune')
 
 
-def build_shared_stage_commands(**kwargs: object) -> List[Dict[str, object]]:
+def build_shared_stage_commands(**kwargs: object) -> list[dict[str, object]]:
     """Build shared full-rollout stage rows."""
     _ = kwargs
     return [
@@ -73,7 +71,7 @@ def build_full_stage_commands(
     invocation_trigger: str,
     invocation_reason: str,
     runtime_matrix_retry_policy: Mapping[str, object],
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Build full autonomy rollout command rows for one profile."""
     profile_name = str(profile or 'full').strip() or 'full'
     shared_rows = build_shared_stage_commands(
@@ -96,7 +94,7 @@ def build_full_stage_commands(
 # ============================================================================
 
 
-def _smoke_rows(shared_rows: List[Dict[str, object]]) -> List[Dict[str, object]]:
+def _smoke_rows(shared_rows: list[dict[str, object]]) -> list[dict[str, object]]:
     allowed_labels = {
         'docker runtime doctor',
         'verify gitlab-ci-local helper image availability',
@@ -113,11 +111,11 @@ def _smoke_rows(shared_rows: List[Dict[str, object]]) -> List[Dict[str, object]]
             ),
             build_command_row(
                 build_required_command_plane_tool_command(
-                    'repo.check.portability.py36',
+                    'repo.check.portability.cross-platform',
                     '--changed-only',
                 ),
                 stage='policy',
-                label='py36 compatibility fast gate',
+                label='cross-platform portability fast gate',
             ),
             build_command_row(
                 build_required_command_plane_tool_command(
@@ -149,13 +147,13 @@ def _smoke_rows(shared_rows: List[Dict[str, object]]) -> List[Dict[str, object]]
 
 
 def _full_rows(
-    shared_rows: List[Dict[str, object]],
+    shared_rows: list[dict[str, object]],
     *,
     profile: str,
     ci_emulators_mode: str,
     invocation_trigger: str,
     invocation_reason: str,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     rows = list(shared_rows)
     rows.append(
         build_command_row(
@@ -207,11 +205,11 @@ def _full_rows(
     rows.append(
         build_command_row(
             build_required_command_plane_tool_command(
-                'repo.check.portability.py36',
+                'repo.check.portability.cross-platform',
                 '--changed-only',
             ),
             stage='policy',
-            label='py36 compatibility fast gate',
+            label='cross-platform portability fast gate',
         )
     )
     rows.append(
@@ -233,7 +231,7 @@ def _full_rows(
     return rows
 
 
-def _with_smoke(row: Dict[str, object]) -> Dict[str, object]:
+def _with_smoke(row: dict[str, object]) -> dict[str, object]:
     updated = dict(row)
     updated['smoke'] = True
     return updated
@@ -243,7 +241,7 @@ def _learning_memory_inner_command(
     *,
     invocation_trigger: str,
     invocation_reason: str,
-) -> List[str]:
+) -> list[str]:
     return list(
         build_learning_tune_command(
             invocation_trigger=invocation_trigger,

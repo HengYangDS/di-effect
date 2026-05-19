@@ -11,12 +11,9 @@ Boundary: Pure normalization/render helpers; no filesystem reads or writes.
 
 import json
 import re
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -69,7 +66,7 @@ def _require_str(project: Mapping[str, object], key: str, path: Path) -> str:
     return value
 
 
-def _require_string_list(value: object, *, label: str, path: Path) -> List[str]:
+def _require_string_list(value: object, *, label: str, path: Path) -> list[str]:
     if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
         raise TypeError(f'Invalid {label} in {path}')
     return [str(item) for item in value]
@@ -91,7 +88,7 @@ def _require_string_mapping(
 def _load_build_target_tables(
     data: Mapping[str, object],
     path: Path,
-) -> Tuple[Mapping[str, object], Mapping[str, object]]:
+) -> tuple[Mapping[str, object], Mapping[str, object]]:
     tool = _require_nested_mapping(data, 'tool', path, table='tool')
     hatch = _require_nested_mapping(tool, 'hatch', path, table='tool.hatch')
     build = _require_nested_mapping(hatch, 'build', path, table='tool.hatch.build')
@@ -117,7 +114,7 @@ def _load_build_target_tables(
 
 
 def _render_force_include_section(
-    lines: List[str],
+    lines: list[str],
     *,
     heading: str,
     values: Mapping[str, str],
@@ -134,19 +131,19 @@ def _toml_str(value: str) -> str:
     return json.dumps(value, ensure_ascii=True)
 
 
-def _major(title: str) -> List[str]:
+def _major(title: str) -> list[str]:
     return [_MAJOR_DIVIDER, f'# {title}', _MAJOR_DIVIDER]
 
 
-def _minor(title: str, indent: int = 0) -> List[str]:
+def _minor(title: str, indent: int = 0) -> list[str]:
     prefix = ' ' * indent
     return [f'{prefix}{_MINOR_DIVIDER}', f'{prefix}# {title}', f'{prefix}{_MINOR_DIVIDER}']
 
 
-def _format_authors(authors: object) -> List[str]:  # noqa: C901
+def _format_authors(authors: object) -> list[str]:  # noqa: C901
     if not isinstance(authors, list):
         raise TypeError('project.authors must be a list of tables')
-    fragments: List[str] = []
+    fragments: list[str] = []
     for author in authors:
         if isinstance(author, Mapping):
             author_mapping = mapping_or_empty(author)
@@ -182,7 +179,7 @@ def _format_authors(authors: object) -> List[str]:  # noqa: C901
     return lines
 
 
-def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str], List[str]]:
+def _collect_group(deps: Sequence[str], names: Sequence[str]) -> tuple[list[str], list[str]]:
     buckets = {name: [] for name in names}
     remaining = []
     for dep in deps:
@@ -191,18 +188,18 @@ def _collect_group(deps: Sequence[str], names: Sequence[str]) -> Tuple[List[str]
             buckets[name].append(dep)
         else:
             remaining.append(dep)
-    ordered: List[str] = []
+    ordered: list[str] = []
     for name in names:
         ordered.extend(_order_variants(buckets[name]))
     return ordered, remaining
 
 
-def _group_other(deps: Sequence[str]) -> List[str]:
-    buckets: Dict[str, List[str]] = {}
+def _group_other(deps: Sequence[str]) -> list[str]:
+    buckets: dict[str, list[str]] = {}
     for dep in deps:
         name = parse_requirement_name(dep) or ''
         buckets.setdefault(name, []).append(dep)
-    ordered: List[str] = []
+    ordered: list[str] = []
     for name in sorted(buckets):
         ordered.extend(_order_variants(buckets[name]))
     return ordered
@@ -221,7 +218,7 @@ def _variant_bias(dep: str) -> str:
     return 'other'
 
 
-def _order_variants(deps: Sequence[str]) -> List[str]:
+def _order_variants(deps: Sequence[str]) -> list[str]:
     if len(deps) < _MIN_VARIANTS:
         return list(deps)
     biases = [_variant_bias(dep) for dep in deps]
@@ -230,31 +227,31 @@ def _order_variants(deps: Sequence[str]) -> List[str]:
         and 'baseline' in biases
         and all(bias in ('modern', 'baseline') for bias in biases)
     ):
-        baseline = [dep for dep, bias in zip(deps, biases) if bias == 'baseline']
-        modern = [dep for dep, bias in zip(deps, biases) if bias == 'modern']
+        baseline = [dep for dep, bias in zip(deps, biases, strict=False) if bias == 'baseline']
+        modern = [dep for dep, bias in zip(deps, biases, strict=False) if bias == 'modern']
         return baseline + modern
     return list(deps)
 
 
-def _order_optional_items(items: Sequence[str]) -> List[str]:
-    buckets: Dict[str, List[str]] = {}
-    order: List[str] = []
+def _order_optional_items(items: Sequence[str]) -> list[str]:
+    buckets: dict[str, list[str]] = {}
+    order: list[str] = []
     for item in items:
         name = parse_requirement_name(item) or item
         if name not in buckets:
             buckets[name] = []
             order.append(name)
         buckets[name].append(item)
-    ordered: List[str] = []
+    ordered: list[str] = []
     for name in order:
         ordered.extend(_order_variants(buckets[name]))
     return ordered
 
 
-def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> List[str]:
+def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> list[str]:
     index = {name: idx for idx, name in enumerate(order)}
 
-    def sort_key(dep: str) -> Tuple[int, str, str]:
+    def sort_key(dep: str) -> tuple[int, str, str]:
         """Return the stable ordering key for an internal dependency."""
         name = parse_requirement_name(dep) or dep
         return (index.get(name, len(index)), name, dep)
@@ -266,9 +263,9 @@ def _format_dependencies(
     package: str,
     deps: Sequence[str],
     internal_order: Sequence[str],
-) -> List[str]:
-    internal: List[str] = []
-    third_party: List[str] = []
+) -> list[str]:
+    internal: list[str] = []
+    third_party: list[str] = []
     for dep in deps:
         name = parse_requirement_name(dep) or ''
         if name.startswith('di-effect-'):
@@ -276,11 +273,11 @@ def _format_dependencies(
         else:
             third_party.append(dep)
 
-    groups: List[Tuple[str, List[str]]] = []
+    groups: list[tuple[str, list[str]]] = []
     if internal:
         groups.append(('Internal Dependencies', _normalize_internal(internal, internal_order)))
 
-    group_defs = _COMPAT_GROUPS if package == 'di-effect-compat' else _RUNTIME_GROUPS
+    group_defs = _COMPAT_GROUPS if package == 'di-effect-foundation' else _RUNTIME_GROUPS
     remaining = list(third_party)
     for title, names in group_defs:
         collected, remaining = _collect_group(remaining, names)
@@ -301,7 +298,7 @@ def _format_dependencies(
     return lines
 
 
-def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
+def _format_scripts(scripts: Mapping[str, object]) -> list[str]:
     lines = []
     lines.extend(_major('Entry Points - CLI Command Sources'))
     lines.append('[project.scripts]')
@@ -311,7 +308,7 @@ def _format_scripts(scripts: Mapping[str, object]) -> List[str]:
     return lines
 
 
-def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[str]:
+def _format_optional(package: str, optional_deps: Mapping[str, object]) -> list[str]:
     if not optional_deps:
         return []
 
@@ -346,7 +343,7 @@ def _format_optional(package: str, optional_deps: Mapping[str, object]) -> List[
     return lines
 
 
-def _project_core_fields(project: Mapping[str, object], path: Path) -> Tuple[str, str, str, str]:
+def _project_core_fields(project: Mapping[str, object], path: Path) -> tuple[str, str, str, str]:
     name = _require_str(project, 'name', path)
     version = _require_str(project, 'version', path)
     description = _require_str(project, 'description', path)

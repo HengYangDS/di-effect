@@ -14,16 +14,12 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import IO
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.tests.matrix.discovery as discovery_helpers
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_stdlib.io.text import open_text
@@ -57,11 +53,11 @@ from di_effect_tooling.tests.run_args import append_run_tests_args
 
 
 def _run_with_tee(
-    command: List[str],
+    command: list[str],
     env: dict,
     cwd: Path,
     log_path: Path,
-    evidence: Optional[EvidenceSession] = None,
+    evidence: EvidenceSession | None = None,
 ) -> int:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open_text(log_path, mode='w', encoding='utf-8', newline='\n') as handle:
@@ -85,8 +81,8 @@ def _run_with_tee(
 def _write_logs(
     message: str,
     *,
-    log_handle: Optional[IO[str]] = None,
-    evidence: Optional[EvidenceSession] = None,
+    log_handle: IO[str] | None = None,
+    evidence: EvidenceSession | None = None,
 ) -> None:
     sys.stdout.write(message)
     if log_handle is not None:
@@ -101,7 +97,7 @@ def _append_log_message(
     message: str,
     *,
     mode: str = 'a',
-    evidence: Optional[EvidenceSession] = None,
+    evidence: EvidenceSession | None = None,
 ) -> None:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open_text(log_path, mode=mode, encoding='utf-8', newline='\n') as handle:
@@ -109,15 +105,15 @@ def _append_log_message(
 
 
 def _run_timed_probe(
-    command: List[str],
+    command: list[str],
     *,
-    env: Dict[str, str],
+    env: dict[str, str],
     cwd: Path,
     log_path: Path,
     error_prefix: str,
-    evidence: Optional[EvidenceSession] = None,
-    command_runner: Optional[Callable[..., TimedCommandResult]] = None,
-) -> Optional[TimedCommandResult]:
+    evidence: EvidenceSession | None = None,
+    command_runner: Callable[..., TimedCommandResult] | None = None,
+) -> TimedCommandResult | None:
     runner = command_runner or run_timed_command
     try:
         return runner(command, env=env, cwd=cwd)
@@ -131,7 +127,7 @@ def _check_ssl_module(
     env: dict,
     cwd: Path,
     log_path: Path,
-    evidence: Optional[EvidenceSession] = None,
+    evidence: EvidenceSession | None = None,
 ) -> bool:
     command = [python_exe, '-c', 'import ssl, sys; sys.stdout.write(ssl.OPENSSL_VERSION)']
     result = _run_timed_probe(
@@ -161,8 +157,8 @@ def _get_python_version(
     env: dict,
     cwd: Path,
     log_path: Path,
-    evidence: Optional[EvidenceSession] = None,
-) -> Optional[Tuple[int, int]]:
+    evidence: EvidenceSession | None = None,
+) -> tuple[int, int] | None:
     command = [
         python_exe,
         '-c',
@@ -200,7 +196,7 @@ def _maybe_upgrade_pip(
     env: dict,
     cwd: Path,
     log_path: Path,
-    evidence: Optional[EvidenceSession] = None,
+    evidence: EvidenceSession | None = None,
 ) -> int:
     version = _get_python_version(python_exe, env, cwd, log_path, evidence)
     if version is None:
@@ -224,7 +220,7 @@ def _bootstrap_requirements(
     cwd: Path,
     log_path: Path,
     requirements: Path,
-    evidence: Optional[EvidenceSession] = None,
+    evidence: EvidenceSession | None = None,
 ) -> int:
     if not requirements.exists():
         message = f'Requirements file not found: {requirements}\n'
@@ -251,14 +247,14 @@ def _format_timestamp(ts: float) -> str:
     return time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))
 
 
-def _load_summary(path: Path) -> Optional[Dict[str, object]]:
+def _load_summary(path: Path) -> dict[str, object] | None:
     try:
         return load_optional_json_mapping(path)
     except (OSError, TypeError, UnicodeDecodeError, ValueError):
         return None
 
 
-def _render_matrix_markdown(payload: Dict[str, object]) -> str:
+def _render_matrix_markdown(payload: dict[str, object]) -> str:
     lines = ['# Matrix Summary', '']
     lines.append(f'- Generated: {payload.get("generated_at")}')
     lines.append(f'- Reports root: {payload.get("reports_root")}')
@@ -290,12 +286,12 @@ def _render_matrix_markdown(payload: Dict[str, object]) -> str:
     return '\n'.join(lines)
 
 
-def _write_matrix_summary(root: Path, reports_root: Path, results: List[Dict[str, object]]) -> None:
-    status_counts: Dict[str, int] = {}
+def _write_matrix_summary(root: Path, reports_root: Path, results: list[dict[str, object]]) -> None:
+    status_counts: dict[str, int] = {}
     for entry in results:
         status = str(entry.get('status') or 'unknown')
         status_counts[status] = status_counts.get(status, 0) + 1
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'schema_version': 1,
         'generated_at': _format_timestamp(time.time()),
         'reports_root': str(reports_root),
@@ -311,7 +307,7 @@ def _write_matrix_summary(root: Path, reports_root: Path, results: List[Dict[str
     )
 
 
-def _copy_matrix_summary(reports_root: Path, evidence_dir: Optional[Path]) -> None:
+def _copy_matrix_summary(reports_root: Path, evidence_dir: Path | None) -> None:
     if not evidence_dir:
         return
     for name in ('matrix-summary.json', 'matrix-summary.md'):
@@ -328,9 +324,9 @@ class _RunContext:
     python_exe: str
     report_dir: Path
     reports_root: Path
-    pytest_args: List[str]
+    pytest_args: list[str]
     first: bool
-    evidence_dir: Optional[Path]
+    evidence_dir: Path | None
     env_name: str
 
 
@@ -357,7 +353,7 @@ def _finalize_matrix(evidence: EvidenceSession, reports_root: Path, code: int) -
     return code
 
 
-def _prepare_pytest_args(args: RuntimeNamespace, remainder: List[str]) -> List[str]:
+def _prepare_pytest_args(args: RuntimeNamespace, remainder: list[str]) -> list[str]:
     pytest_args = list(args.pytest_args or [])
     if remainder:
         pytest_args.extend(remainder)
@@ -368,7 +364,7 @@ def _prepare_base_env(
     args: RuntimeNamespace,
     root: Path,
     evidence: EvidenceSession,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     base_env, env_file = load_runtime_env(
         root=root,
         base_env=os.environ,
@@ -396,7 +392,7 @@ def _prepare_base_env(
     return base_env
 
 
-def _missing_python_entry(name: str, python_exe: Optional[str]) -> Dict[str, object]:
+def _missing_python_entry(name: str, python_exe: str | None) -> dict[str, object]:
     return {
         'env': name,
         'python': python_exe,
@@ -410,16 +406,13 @@ def _missing_python_entry(name: str, python_exe: Optional[str]) -> Dict[str, obj
 
 
 def _apply_env_defaults(
-    name: str,
     python_exe: str,
-    base_env: Dict[str, str],
+    base_env: dict[str, str],
     root: Path,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     env = discovery_helpers._build_env_for_python(python_exe, base_env)
     if env.get('DI_EFFECT_IT_DUCKDB_PATH'):
         env['DI_EFFECT_IT_DUCKDB_PATH'] = ':memory:'
-    if name == 'py37':
-        env['PYTEST_XDIST_AUTO_NUM_WORKERS'] = '2'
     env.setdefault('DI_EFFECT_PROPERTY_TESTS', '1')
     return apply_pythonpath(env, root)
 
@@ -428,13 +421,13 @@ def _maybe_bootstrap_env(
     *,
     name: str,
     python_exe: str,
-    env: Dict[str, str],
+    env: dict[str, str],
     root: Path,
     reports_root: Path,
     requirements_path: Path,
     evidence: EvidenceSession,
     bootstrap: bool,
-) -> Optional[Dict[str, object]]:
+) -> dict[str, object] | None:
     if not bootstrap:
         return None
     bootstrap_log = reports_root / (name + '-bootstrap.log')
@@ -461,7 +454,7 @@ def _maybe_bootstrap_env(
     }
 
 
-def _build_run_args(ctx: _RunContext, args: RuntimeNamespace) -> List[str]:
+def _build_run_args(ctx: _RunContext, args: RuntimeNamespace) -> list[str]:
     run_args = build_required_command_plane_tool_command(
         'test.run',
         python_executable=ctx.python_exe,
@@ -483,7 +476,7 @@ def _build_run_args(ctx: _RunContext, args: RuntimeNamespace) -> List[str]:
     return run_args
 
 
-def _load_run_summary(report_dir: Path) -> Optional[Dict[str, object]]:
+def _load_run_summary(report_dir: Path) -> dict[str, object] | None:
     summary_path = report_dir / 'summary.json'
     summary_payload = _load_summary(summary_path)
     if not summary_payload:
@@ -506,7 +499,7 @@ def _record_env_result(
     exit_code: int,
     log_path: Path,
     report_dir: Path,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     status = 'passed' if exit_code == 0 else 'failed'
     return {
         'env': name,
@@ -520,7 +513,7 @@ def _record_env_result(
     }
 
 
-def _emit_matrix_summary(evidence: EvidenceSession, results: List[Dict[str, object]]) -> None:
+def _emit_matrix_summary(evidence: EvidenceSession, results: list[dict[str, object]]) -> None:
     evidence.emit('')
     evidence.emit('Matrix summary:')
     for entry in results:
@@ -530,7 +523,7 @@ def _emit_matrix_summary(evidence: EvidenceSession, results: List[Dict[str, obje
         )
 
 
-def _run_matrix(args: RuntimeNamespace, remainder: List[str]) -> int:
+def _run_matrix(args: RuntimeNamespace, remainder: list[str]) -> int:
     root = repo_root()
     evidence = EvidenceSession.from_args(
         root=root,
@@ -553,7 +546,7 @@ def _run_matrix(args: RuntimeNamespace, remainder: List[str]) -> int:
         evidence,
     )
 
-    results: List[Dict[str, object]] = []
+    results: list[dict[str, object]] = []
     first = True
     requirements_path = normalize_path(Path(args._bootstrap_requirements), root)
 
@@ -567,7 +560,7 @@ def _run_matrix(args: RuntimeNamespace, remainder: List[str]) -> int:
             first = False
             continue
 
-        env = _apply_env_defaults(name, python_exe, base_env, root)
+        env = _apply_env_defaults(python_exe, base_env, root)
         log_path = reports_root / (name + '.log')
         report_dir = reports_root / name
 

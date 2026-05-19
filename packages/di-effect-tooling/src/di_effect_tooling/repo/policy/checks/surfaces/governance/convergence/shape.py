@@ -10,21 +10,16 @@ Boundary: read-only Python source inspection; no command-plane registration or r
 # ============================================================================
 
 import ast
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Tuple
 from typing import Union
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.runtime_support.parsing.arguments import (
     parse_compact_cli_args_with_integer_options,
@@ -57,7 +52,7 @@ DEFAULT_CACHE_PATH = Path('var/cache/repo/convergence_shape.json')
 _DEFAULT_SCAN_ROOTS = ('packages', '.githooks', 'examples')
 _PACKAGE_BOUNDARY_SCAN_ROOTS = ('packages', '.githooks', 'tests', 'examples')
 _ATTRS_MARKERS = (
-    'di_effect_compat.runtime.attrs',
+    'di_effect_foundation.runtime.attrs',
     '@frozen',
     '@define',
     '@attrs.frozen',
@@ -141,9 +136,9 @@ class ConvergenceShapeBudget:
     """Structural convergence budget for advisory or strict checks."""
 
     strict: bool = False
-    limits: Mapping[str, Optional[int]] = field(factory=dict)
+    limits: Mapping[str, int | None] = field(factory=dict)
 
-    def __init__(self, *, strict: bool = False, **limits: Optional[int]) -> None:
+    def __init__(self, *, strict: bool = False, **limits: int | None) -> None:
         """Create a budget from ``max_<shape-field>`` limits."""
         _raise_unknown_shape_keys(limits, prefix='max_')
         object.__setattr__(self, 'strict', bool(strict))
@@ -153,7 +148,7 @@ class ConvergenceShapeBudget:
             {name: value for name, value in limits.items() if value is not None},
         )
 
-    def __getattr__(self, name: str) -> Optional[int]:
+    def __getattr__(self, name: str) -> int | None:
         """Expose ``max_<shape-field>`` attributes from the shared field table."""
         if name.startswith('max_') and name[4:] in _CONVERGENCE_SHAPE_FIELD_SET:
             return self.limits.get(name)
@@ -165,7 +160,7 @@ class ConvergenceShapeSnapshot:
     """Structural boilerplate snapshot for one repository scan."""
 
     scanned_files: int
-    findings: Mapping[str, Tuple[str, ...]] = field(factory=dict)
+    findings: Mapping[str, tuple[str, ...]] = field(factory=dict)
 
     def __init__(self, scanned_files: int, **findings: Sequence[str]) -> None:
         """Create a snapshot from category findings keyed by shared shape field."""
@@ -180,14 +175,14 @@ class ConvergenceShapeSnapshot:
             },
         )
 
-    def __getattr__(self, name: str) -> Tuple[str, ...]:
+    def __getattr__(self, name: str) -> tuple[str, ...]:
         """Expose shape-field attributes from the shared finding table."""
         if name in _CONVERGENCE_SHAPE_FIELD_SET:
             return self.findings[name]
         raise AttributeError(name)
 
 
-def convergence_shape_budget_value_options() -> Dict[str, str]:
+def convergence_shape_budget_value_options() -> dict[str, str]:
     """Return CLI value options for convergence-shape budget fields."""
     return {
         f'--max-{snapshot_field.replace("_", "-")}': budget_field
@@ -198,7 +193,7 @@ def convergence_shape_budget_value_options() -> Dict[str, str]:
 def build_convergence_shape_budget(
     *,
     strict: bool,
-    integer_values: Mapping[str, Optional[int]],
+    integer_values: Mapping[str, int | None],
 ) -> ConvergenceShapeBudget:
     """Build a budget object from parsed integer option values."""
     return ConvergenceShapeBudget(
@@ -235,7 +230,7 @@ def parse_convergence_shape_args(
 def collect_convergence_shape_snapshot(
     root: Path,
     *,
-    scan_roots: Optional[Sequence[str]] = None,
+    scan_roots: Sequence[str] | None = None,
 ) -> ConvergenceShapeSnapshot:
     """Collect one structural boilerplate snapshot from governed Python sources."""
     findings = _empty_shape_findings()
@@ -283,12 +278,12 @@ def collect_convergence_shape_snapshot(
 def convergence_shape_issues(
     snapshot: ConvergenceShapeSnapshot,
     *,
-    budget: Optional[ConvergenceShapeBudget] = None,
-) -> List[str]:
+    budget: ConvergenceShapeBudget | None = None,
+) -> list[str]:
     """Return structural convergence issues for one snapshot and budget."""
     effective_budget = budget or ConvergenceShapeBudget()
     thresholds = _effective_thresholds(effective_budget)
-    issues: List[str] = []
+    issues: list[str] = []
     for category, snapshot_field, budget_field in _BUDGET_FINDING_FIELDS:
         _append_budget_issues(
             issues,
@@ -309,9 +304,9 @@ def render_convergence_shape_summary(snapshot: ConvergenceShapeSnapshot) -> str:
     return '; '.join(parts)
 
 
-def convergence_shape_summary_rows(snapshot: ConvergenceShapeSnapshot) -> List[Tuple[str, object]]:
+def convergence_shape_summary_rows(snapshot: ConvergenceShapeSnapshot) -> list[tuple[str, object]]:
     """Return report rows for one convergence-shape snapshot."""
-    rows: List[Tuple[str, object]] = [('Scanned files', snapshot.scanned_files)]
+    rows: list[tuple[str, object]] = [('Scanned files', snapshot.scanned_files)]
     rows.extend(
         (_shape_summary_label(field_name), len(getattr(snapshot, field_name)))
         for field_name in _CONVERGENCE_SHAPE_FIELDS
@@ -322,9 +317,9 @@ def convergence_shape_summary_rows(snapshot: ConvergenceShapeSnapshot) -> List[T
 def compute_convergence_shape_fingerprint(
     root: Path,
     *,
-    scan_roots: Optional[Sequence[str]] = None,
-    budget: Optional[ConvergenceShapeBudget] = None,
-) -> Optional[str]:
+    scan_roots: Sequence[str] | None = None,
+    budget: ConvergenceShapeBudget | None = None,
+) -> str | None:
     """Return a fingerprint for one convergence-shape invocation."""
     effective_scan_roots = tuple(scan_roots or _DEFAULT_SCAN_ROOTS)
     effective_budget = budget or ConvergenceShapeBudget()
@@ -352,7 +347,7 @@ def compute_convergence_shape_fingerprint(
 @frozen
 class _ParsedConvergenceShapeArgs:
     budget: ConvergenceShapeBudget
-    scan_roots: Tuple[str, ...] = field(factory=tuple, converter=tuple)
+    scan_roots: tuple[str, ...] = field(factory=tuple, converter=tuple)
 
 
 def _iter_python_files(root: Path, scan_roots: Sequence[str]) -> Iterable[Path]:
@@ -381,7 +376,7 @@ def _shape_summary_label(field_name: str) -> str:
     return ' '.join(rendered)
 
 
-def _empty_shape_findings() -> Dict[str, List[str]]:
+def _empty_shape_findings() -> dict[str, list[str]]:
     return {field_name: [] for field_name in _CONVERGENCE_SHAPE_FIELDS}
 
 
@@ -398,7 +393,7 @@ def _raise_unknown_shape_keys(values: Mapping[str, object], *, prefix: str = '')
         raise TypeError(message)
 
 
-def _snapshot_findings(findings: Dict[str, List[str]]) -> Dict[str, Tuple[str, ...]]:
+def _snapshot_findings(findings: dict[str, list[str]]) -> dict[str, tuple[str, ...]]:
     return {
         field_name: tuple(sorted(findings[field_name])) for field_name in _CONVERGENCE_SHAPE_FIELDS
     }
@@ -407,8 +402,8 @@ def _snapshot_findings(findings: Dict[str, List[str]]) -> Dict[str, Tuple[str, .
 def _verbose_package_boundary_init_findings(
     root: Path,
     scan_roots: Sequence[str],
-) -> List[str]:
-    findings: List[str] = []
+) -> list[str]:
+    findings: list[str] = []
     for path in _iter_python_files(root, scan_roots):
         if path.name != '__init__.py':
             continue
@@ -438,8 +433,8 @@ def _uses_attrs(text: str) -> bool:
     return any(marker in text for marker in _ATTRS_MARKERS)
 
 
-def _manual_data_init_findings(rel: str, tree: ast.AST) -> List[str]:
-    findings: List[str] = []
+def _manual_data_init_findings(rel: str, tree: ast.AST) -> list[str]:
+    findings: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.ClassDef):
             continue
@@ -450,12 +445,12 @@ def _manual_data_init_findings(rel: str, tree: ast.AST) -> List[str]:
         if assignment_count < _MANUAL_DATA_ASSIGNMENT_THRESHOLD:
             continue
         findings.append(
-            f'{rel}:{node.lineno}: class {node.name} hand-writes {assignment_count} data-field assignments; use di_effect_compat.runtime.attrs'
+            f'{rel}:{node.lineno}: class {node.name} hand-writes {assignment_count} data-field assignments; use di_effect_foundation.runtime.attrs'
         )
     return findings
 
 
-def _find_init(node: ast.ClassDef) -> Optional[ast.FunctionDef]:
+def _find_init(node: ast.ClassDef) -> ast.FunctionDef | None:
     for item in node.body:
         if isinstance(item, ast.FunctionDef) and item.name == '__init__':
             return item
@@ -476,7 +471,7 @@ def _manual_data_assignment_count(init_fn: ast.FunctionDef) -> int:
     return count
 
 
-def _is_self_data_assignment(statement: ast.stmt, args: Set[str]) -> bool:
+def _is_self_data_assignment(statement: ast.stmt, args: set[str]) -> bool:
     if not isinstance(statement, ast.Assign) or len(statement.targets) != 1:
         return False
     target = statement.targets[0]
@@ -487,7 +482,7 @@ def _is_self_data_assignment(statement: ast.stmt, args: Set[str]) -> bool:
     return _value_is_arg(statement.value, args)
 
 
-def _value_is_arg(value: ast.AST, args: Set[str]) -> bool:
+def _value_is_arg(value: ast.AST, args: set[str]) -> bool:
     if isinstance(value, ast.Name):
         return value.id in args
     if not isinstance(value, ast.Call) or len(value.args) != 1:
@@ -498,8 +493,8 @@ def _value_is_arg(value: ast.AST, args: Set[str]) -> bool:
     return isinstance(argument, ast.Name) and argument.id in args
 
 
-def _namedtuple_class_findings(rel: str, tree: ast.AST) -> List[str]:
-    findings: List[str] = []
+def _namedtuple_class_findings(rel: str, tree: ast.AST) -> list[str]:
+    findings: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.ClassDef):
             continue
@@ -510,8 +505,8 @@ def _namedtuple_class_findings(rel: str, tree: ast.AST) -> List[str]:
     return findings
 
 
-def _dead_code_residue_findings(rel: str, tree: ast.AST) -> List[str]:
-    findings: List[str] = []
+def _dead_code_residue_findings(rel: str, tree: ast.AST) -> list[str]:
+    findings: list[str] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.Pass):
             findings.append(f'{rel}:{node.lineno}: bare pass hides missing semantics')
@@ -526,7 +521,7 @@ def _dead_code_residue_findings(rel: str, tree: ast.AST) -> List[str]:
     return findings
 
 
-def _raised_exception_name(node: Optional[ast.AST]) -> str:
+def _raised_exception_name(node: ast.AST | None) -> str:
     if isinstance(node, ast.Call):
         node = node.func
     if isinstance(node, ast.Name):
@@ -544,10 +539,10 @@ def _base_name(base: ast.AST) -> str:
     return ''
 
 
-def _private_passthrough_function_findings(rel: str, tree: ast.Module) -> List[str]:
+def _private_passthrough_function_findings(rel: str, tree: ast.Module) -> list[str]:
     aliases = module_import_aliases(tree)
     local_functions = module_function_names(tree)
-    findings: List[str] = []
+    findings: list[str] = []
     for node in tree.body:
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             continue
@@ -566,13 +561,13 @@ def _private_passthrough_function_findings(rel: str, tree: ast.Module) -> List[s
     return findings
 
 
-def _inactive_refactor_opportunity_findings(rel: str, text: str) -> List[str]:
+def _inactive_refactor_opportunity_findings(rel: str, text: str) -> list[str]:
     if _INACTIVE_REFACTOR_OPPORTUNITY_NEEDLE not in text:
         return []
     return [f'{rel}: refactor opportunity command is still bound to inactive placeholder']
 
 
-def _example_output_owner_bypass_findings(rel: str, text: str) -> List[str]:
+def _example_output_owner_bypass_findings(rel: str, text: str) -> list[str]:
     if rel == 'examples/_runtime/output.py':
         return []
     if not rel.startswith('examples/'):
@@ -594,16 +589,16 @@ def _effective_thresholds(budget: ConvergenceShapeBudget) -> ConvergenceShapeBud
     )
 
 
-def _strict_value(value: Optional[int]) -> int:
+def _strict_value(value: int | None) -> int:
     return 0 if value is None else int(value)
 
 
 def _append_budget_issues(
-    issues: List[str],
+    issues: list[str],
     *,
     category: str,
     findings: Sequence[str],
-    maximum: Optional[int],
+    maximum: int | None,
 ) -> None:
     if maximum is None or len(findings) <= maximum:
         return

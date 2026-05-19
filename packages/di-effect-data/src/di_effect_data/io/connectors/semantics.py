@@ -9,12 +9,10 @@ Boundary: Static connector semantics only; no runtime IO, SDK probing, or payloa
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_data.metadata.keys.resource import RESOURCE_URI
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -77,9 +75,9 @@ class ConnectorFieldRequirement:
     """Required metadata fields for one source or sink connector type."""
 
     connector_type: str
-    required_fields: Tuple[str, ...] = ()
-    any_fields: Tuple[str, ...] = ()
-    issue_key: Optional[str] = None
+    required_fields: tuple[str, ...] = ()
+    any_fields: tuple[str, ...] = ()
+    issue_key: str | None = None
 
     def required_message(self, field: str, *, direction: str) -> str:
         """Return the canonical missing-field message for one required field."""
@@ -91,7 +89,7 @@ class ConnectorFieldRequirement:
         return f'{fields} is required when {direction}.type={self.connector_type}'
 
 
-def object_store_connector_kinds() -> Tuple[str, ...]:
+def object_store_connector_kinds() -> tuple[str, ...]:
     """Return connector types implemented by object-store registration."""
     return _OBJECT_STORE_CONNECTOR_KINDS
 
@@ -119,22 +117,22 @@ def connector_type_key(direction: str) -> str:
         raise ValueError('connector direction must be source or sink') from exc
 
 
-def source_field_requirements() -> Tuple[ConnectorFieldRequirement, ...]:
+def source_field_requirements() -> tuple[ConnectorFieldRequirement, ...]:
     """Return source connector field requirements."""
     return _SOURCE_FIELD_REQUIREMENTS
 
 
-def source_connector_types() -> Tuple[str, ...]:
+def source_connector_types() -> tuple[str, ...]:
     """Return connector types supported as sources."""
     return tuple(item.connector_type for item in _SOURCE_FIELD_REQUIREMENTS)
 
 
-def sink_field_requirements() -> Tuple[ConnectorFieldRequirement, ...]:
+def sink_field_requirements() -> tuple[ConnectorFieldRequirement, ...]:
     """Return sink connector field requirements."""
     return _SINK_FIELD_REQUIREMENTS
 
 
-def sink_connector_types() -> Tuple[str, ...]:
+def sink_connector_types() -> tuple[str, ...]:
     """Return connector types supported as sinks."""
     return tuple(item.connector_type for item in _SINK_FIELD_REQUIREMENTS)
 

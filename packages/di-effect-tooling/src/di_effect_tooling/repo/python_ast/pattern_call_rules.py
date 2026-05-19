@@ -10,11 +10,10 @@ Boundary: Data models only; no AST walking or filesystem behavior.
 # ============================================================================
 
 import ast
-from typing import AbstractSet
-from typing import Callable
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Set
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -26,7 +25,7 @@ class AttributeCallIssueRule:
     """One ``module_alias.attribute(...)`` issue rule."""
 
     attribute_name: str
-    module_aliases: AbstractSet[str]
+    module_aliases: Set[str]
     issue_label: str
 
 
@@ -34,5 +33,5 @@ class AttributeCallIssueRule:
 class PrivateCallWrapperIssueRule:
     """One trivial private-wrapper issue rule."""
 
-    helper_name_resolver: Callable[[ast.AST], Optional[str]]
+    helper_name_resolver: Callable[[ast.AST], str | None]
     issue_label_builder: Callable[[str], str]

@@ -9,16 +9,13 @@ Boundary: Owns runtime support helpers only; watch/pulse/autopilot entrypoints s
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
 
@@ -30,9 +27,9 @@ from di_effect_tooling.cli.reporting.structured import emit_structured_report
 def emit_runtime_report(
     title: str,
     *,
-    rows: Optional[List[Tuple[str, object]]] = None,
-    bullets: Optional[List[str]] = None,
-    body: Optional[List[str]] = None,
+    rows: list[tuple[str, object]] | None = None,
+    bullets: list[str] | None = None,
+    body: list[str] | None = None,
 ) -> None:
     """Emit a human-facing runtime report to stdout."""
     sections = []

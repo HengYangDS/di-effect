@@ -10,12 +10,9 @@ Boundary: Parse tracked policy only; no repository scanning.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_policy
@@ -31,8 +28,8 @@ PACKAGE_INIT_BOUNDARIES_POLICY_DEFAULT_PATH = Path(
 PACKAGE_INIT_BOUNDARIES_POLICY_PATH = PACKAGE_INIT_BOUNDARIES_POLICY_DEFAULT_PATH.as_posix()
 _SCAN_PATH_BINDINGS = (('exempt_paths', 'exempt_paths'),)
 _SCAN_ROOT_BINDINGS = (('scan_roots', 'scan_roots'),)
-PACKAGE_INIT_BOUNDARIES_EXEMPT_PATHS: Tuple[str, ...] = ()
-PACKAGE_INIT_BOUNDARIES_SCAN_ROOTS: Tuple[str, ...] = ()
+PACKAGE_INIT_BOUNDARIES_EXEMPT_PATHS: tuple[str, ...] = ()
+PACKAGE_INIT_BOUNDARIES_SCAN_ROOTS: tuple[str, ...] = ()
 
 # ============================================================================
 # Public API
@@ -43,11 +40,11 @@ PACKAGE_INIT_BOUNDARIES_SCAN_ROOTS: Tuple[str, ...] = ()
 class PackageInitBoundariesPolicy:
     """Loaded package-init boundary policy."""
 
-    exempt_paths: Tuple[str, ...]
-    scan_roots: Tuple[str, ...]
+    exempt_paths: tuple[str, ...]
+    scan_roots: tuple[str, ...]
 
 
-def load_package_init_boundaries_policy(root: Optional[Path] = None) -> PackageInitBoundariesPolicy:
+def load_package_init_boundaries_policy(root: Path | None = None) -> PackageInitBoundariesPolicy:
     """Return the parsed package-init boundaries policy."""
     return load_parsed_toml_policy(
         root=root,
@@ -64,7 +61,7 @@ def load_package_init_boundaries_policy(root: Optional[Path] = None) -> PackageI
 
 
 def _parse_package_init_boundaries_policy(payload: dict) -> PackageInitBoundariesPolicy:
-    values: Dict[str, object] = {}
+    values: dict[str, object] = {}
     bind_path_tuple_fields(
         values,
         payload['scan'],
@@ -78,8 +75,8 @@ def _parse_package_init_boundaries_policy(payload: dict) -> PackageInitBoundarie
         bindings=_SCAN_ROOT_BINDINGS,
     )
     return PackageInitBoundariesPolicy(
-        exempt_paths=cast(Tuple[str, ...], values['exempt_paths']),
-        scan_roots=cast(Tuple[str, ...], values['scan_roots']),
+        exempt_paths=cast(tuple[str, ...], values['exempt_paths']),
+        scan_roots=cast(tuple[str, ...], values['scan_roots']),
     )
 
 
@@ -90,7 +87,7 @@ def _load_import_time_policy() -> PackageInitBoundariesPolicy:
         return load_package_init_boundaries_policy(repo_root())
 
 
-def _resolve_import_time_constants() -> Tuple[Tuple[str, ...], Tuple[str, ...]]:
+def _resolve_import_time_constants() -> tuple[tuple[str, ...], tuple[str, ...]]:
     policy = _load_import_time_policy()
     return (policy.exempt_paths, policy.scan_roots)
 

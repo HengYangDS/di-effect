@@ -368,18 +368,19 @@ projection publishing through injected capabilities.
 - AND the governance package MUST own semantic composition rather than CLI, MCP, CI, or tool
   surfaces reimplementing governance logic locally
 
-### Requirement: Current Epoch Preserves Py36-Compatible Implementation Boundaries
+### Requirement: Current Epoch Uses Python 3.12 Implementation Boundaries
 
-The current LTS epoch MUST preserve Python 3.6-compatible syntax and the existing package topology
-until an explicit Python-floor activation gate changes the implementation contract.
+The current epoch MUST use Python 3.12-compatible syntax and the active package topology after the
+Python-floor activation gate changes the implementation contract.
 
 #### Scenario: P312 targets stay target design before activation
 
 - GIVEN a target-design document selects Python `>=3.12` technologies, package repartition,
   destructive root layout changes, or modern-only tooling
 - WHEN current-epoch implementation work is planned or executed
-- THEN those selections MUST remain target-design or program-planning inputs
-- AND current tracked Python code MUST continue to satisfy the py36 compatibility policy
+- THEN those selections MAY become implementation inputs only after a scoped OpenSpec and proof
+  close the relevant activation gates
+- AND current tracked Python code MUST continue to satisfy the Python 3.12 epoch policy
 - AND root `scripts/` surfaces MUST NOT be recreated as implementation shortcuts
 
 ### Requirement: Dual-Rail Public Experience Uses Profiles Packs Modes And Evidence
@@ -497,8 +498,8 @@ and pack context without requiring users to understand package topology or backe
 
 ### Requirement: Current Epoch Keeps LTS Topology Separate From Terminal Topology
 
-The kernel MUST keep py36+ LTS implementation truth separate from P312 terminal target design until
-an explicit activation gate changes the Python floor and package topology.
+The kernel MUST keep Python 3.12 epoch implementation truth separate from P312 terminal target
+design until an explicit activation gate changes the Python floor and package topology.
 
 #### Scenario: terminal package names stay target design before Gate B
 
@@ -507,7 +508,7 @@ an explicit activation gate changes the Python floor and package topology.
 - WHEN current LTS implementation work is planned
 - THEN those names MUST remain target design
 - AND the current implementation MUST keep using existing package owners unless a governed
-  py36-compatible slice moves semantics without changing the Python floor
+  epoch-compatible slice moves semantics without changing the Python floor
 
 #### Scenario: target frameworks do not become LTS support claims
 
@@ -516,7 +517,7 @@ an explicit activation gate changes the Python floor and package topology.
 - WHEN docs, specs, CLI output, or tests describe current support
 - THEN they MUST classify those choices as target design, pilot, or membrane candidates unless
   current code and proof show active support
-- AND current py36+ code MUST NOT depend on P312-only syntax or APIs
+- AND current Python 3.12+ code MUST NOT depend on P312-only syntax or APIs
 
 ### Requirement: Terminal Objects Require Evidence And Deletion Arguments
 
@@ -813,8 +814,8 @@ surface for humans and agents.
 
 ### Requirement: Current LTS Keeps P312 Preparation Non-Executable
 
-The kernel MUST keep Python 3.12+ target architecture preparation separate from current py36+ LTS
-implementation.
+The kernel MUST keep Python 3.12+ target architecture preparation separate from current Python 3.12
+epoch implementation.
 
 #### Scenario: target engines remain downstream in current-LTS profile scenarios
 
@@ -828,7 +829,7 @@ implementation.
 #### Scenario: design-prep terminal account does not activate P312 material
 
 - GIVEN design-prep terminal accounting finds post-LTS or P312 material
-- WHEN the account is written under the current py36+ LTS epoch
+- WHEN the account is written under the current Python 3.12 epoch epoch
 - THEN the material MUST be marked deferred
 - AND the current LTS runtime MUST NOT depend on Python 3.12-only syntax, package topology, or tool
   selections from that material

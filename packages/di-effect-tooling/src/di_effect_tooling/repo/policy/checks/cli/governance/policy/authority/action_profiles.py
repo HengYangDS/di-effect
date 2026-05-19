@@ -6,12 +6,9 @@
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
 import di_effect_tooling.repo.policy.contracts.action_profiles as action_profile_contracts
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
@@ -45,8 +42,8 @@ class ActionProfileUsage:
 
     loader_imported: bool = False
     loader_called: bool = False
-    profile_id: Optional[str] = None
-    profile_id_ref: Optional[str] = None
+    profile_id: str | None = None
+    profile_id_ref: str | None = None
 
 
 # ============================================================================
@@ -54,11 +51,11 @@ class ActionProfileUsage:
 # ============================================================================
 
 
-def _action_profile_contract_rows() -> Tuple[action_profile_contracts.ActionProfileContract, ...]:
+def _action_profile_contract_rows() -> tuple[action_profile_contracts.ActionProfileContract, ...]:
     return action_profile_contracts.ACTION_PROFILE_CONTRACT_ROWS
 
 
-def _call_name(node: ast.AST) -> Optional[str]:
+def _call_name(node: ast.AST) -> str | None:
     if isinstance(node, ast.Name):
         return node.id
     if isinstance(node, ast.Attribute):
@@ -66,12 +63,12 @@ def _call_name(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _extract_string(node: Optional[ast.AST]) -> Optional[str]:
+def _extract_string(node: ast.AST | None) -> str | None:
     value = string_literal_value(node) if node is not None else None
     return str(value).strip() if value is not None else None
 
 
-def _extract_assignment_name(node: ast.AST) -> Optional[str]:
+def _extract_assignment_name(node: ast.AST) -> str | None:
     if (
         isinstance(node, ast.Assign)
         and len(node.targets) == 1
@@ -83,7 +80,7 @@ def _extract_assignment_name(node: ast.AST) -> Optional[str]:
     return None
 
 
-def _extract_assignment_value(node: ast.AST) -> Optional[ast.AST]:
+def _extract_assignment_value(node: ast.AST) -> ast.AST | None:
     if isinstance(node, ast.Assign):
         return node.value
     if isinstance(node, ast.AnnAssign):
@@ -99,7 +96,7 @@ def _loader_import_is_present(node: ast.AST) -> bool:
     )
 
 
-def _extract_loader_call(module_tree: ast.Module) -> Optional[ast.Call]:
+def _extract_loader_call(module_tree: ast.Module) -> ast.Call | None:
     for node in module_tree.body:
         if _extract_assignment_name(node) not in _PROFILE_LOADER_NAMES:
             continue
@@ -109,8 +106,8 @@ def _extract_loader_call(module_tree: ast.Module) -> Optional[ast.Call]:
     return None
 
 
-def _loader_call_profile_id_ref(call: ast.Call) -> Optional[str]:
-    action_id_node: Optional[ast.AST] = call.args[0] if call.args else None
+def _loader_call_profile_id_ref(call: ast.Call) -> str | None:
+    action_id_node: ast.AST | None = call.args[0] if call.args else None
     for keyword in call.keywords:
         if keyword.arg == 'action_id':
             action_id_node = keyword.value
@@ -120,7 +117,7 @@ def _loader_call_profile_id_ref(call: ast.Call) -> Optional[str]:
     return None
 
 
-def _module_source_path(root: Path, module_name: str) -> Optional[Path]:
+def _module_source_path(root: Path, module_name: str) -> Path | None:
     module_rel = Path(*module_name.split('.'))
     candidates = [
         root / module_rel.with_suffix('.py'),
@@ -141,8 +138,8 @@ def _module_source_path(root: Path, module_name: str) -> Optional[Path]:
     return None
 
 
-def _extract_imported_contract_modules(tree: ast.Module) -> Tuple[str, ...]:
-    modules: List[str] = []
+def _extract_imported_contract_modules(tree: ast.Module) -> tuple[str, ...]:
+    modules: list[str] = []
     for node in ast.walk(tree):
         if not isinstance(node, ast.ImportFrom) or node.level != 0 or not node.module:
             continue
@@ -152,11 +149,11 @@ def _extract_imported_contract_modules(tree: ast.Module) -> Tuple[str, ...]:
     return tuple(modules)
 
 
-def _contract_source_paths(root: Path, surface_path: Path) -> Tuple[Path, ...]:
-    sources: List[Path] = []
+def _contract_source_paths(root: Path, surface_path: Path) -> tuple[Path, ...]:
+    sources: list[Path] = []
     seen = set()
 
-    def _add_source(path: Optional[Path]) -> None:
+    def _add_source(path: Path | None) -> None:
         if path is None or path in seen or not path.is_file():
             return
         seen.add(path)
@@ -181,8 +178,8 @@ def _contract_source_paths(root: Path, surface_path: Path) -> Tuple[Path, ...]:
 def _extract_surface_usage(root: Path, path: Path) -> ActionProfileUsage:
     loader_imported = False
     loader_called = False
-    profile_id: Optional[str] = None
-    profile_id_ref: Optional[str] = None
+    profile_id: str | None = None
+    profile_id_ref: str | None = None
     for source_path in _contract_source_paths(root, path):
         tree = ast.parse(read_text(source_path, encoding='utf-8'), filename=source_path.as_posix())
         loader_imported = loader_imported or any(
@@ -203,7 +200,7 @@ def _extract_surface_usage(root: Path, path: Path) -> ActionProfileUsage:
     )
 
 
-def _resolve_surface_source_path(root: Path, surface: str) -> Optional[Path]:
+def _resolve_surface_source_path(root: Path, surface: str) -> Path | None:
     kind, separator, ref = str(surface or '').partition(':')
     if separator != ':' or not ref:
         return None
@@ -218,8 +215,8 @@ def _resolve_surface_source_path(root: Path, surface: str) -> Optional[Path]:
 def _validate_usage(
     row: action_profile_contracts.ActionProfileContract,
     usage: ActionProfileUsage,
-) -> List[str]:
-    issues: List[str] = []
+) -> list[str]:
+    issues: list[str] = []
     if not usage.loader_imported:
         issues.append(f'{row.surface}: missing direct import for {_ACTION_LOADER_FUNCTION}')
     if not usage.loader_called:
@@ -241,7 +238,7 @@ def _validate_usage(
 def _validate_profile_file(
     root: Path,
     row: action_profile_contracts.ActionProfileContract,
-) -> List[str]:
+) -> list[str]:
     profile_path = root / row.repo_profile
     if not profile_path.is_file():
         return [f'{row.surface}: missing repo override profile {row.repo_profile}']
@@ -254,8 +251,8 @@ def _validate_profile_file(
     return []
 
 
-def _collect_issues(root: Path) -> List[str]:
-    issues: List[str] = []
+def _collect_issues(root: Path) -> list[str]:
+    issues: list[str] = []
     for row in _action_profile_contract_rows():
         source_path = _resolve_surface_source_path(root, row.surface)
         if source_path is None or not source_path.is_file():
@@ -271,7 +268,7 @@ def _collect_issues(root: Path) -> List[str]:
     return issues
 
 
-def _summary_rows(_root: Path) -> Tuple[Tuple[str, object], ...]:
+def _summary_rows(_root: Path) -> tuple[tuple[str, object], ...]:
     return (('Surfaces', len(_action_profile_contract_rows())),)
 
 

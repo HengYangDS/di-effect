@@ -9,15 +9,14 @@ Boundary: static dependency metadata only; no optional backend imports or helper
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 from di_effect_core.optional.registry import registry_ids
 from di_effect_core.optional.registry import registry_record
 from di_effect_core.optional.registry import registry_requirement
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -51,10 +50,10 @@ class StdlibDependency:
 
     dependency_id: str
     package: OptionalDependencyDescriptor
-    capabilities: Tuple[str, ...]
+    capabilities: tuple[str, ...]
 
 
-def dependency_ids() -> Tuple[str, ...]:
+def dependency_ids() -> tuple[str, ...]:
     """Return canonical stdlib optional dependency ids."""
     return registry_ids(_DEPENDENCIES)
 
@@ -188,10 +187,10 @@ _DEPENDENCIES: Mapping[str, StdlibDependency] = {
             'pydantic',
             dependency_id=DEPENDENCY_PYDANTIC,
             optional_extra=DEPENDENCY_PYDANTIC,
-            requirement="pydantic>=1.10.26,<2; python_version >= '3.7'",
+            requirement='pydantic>=1.10.26,<2',
             runtime_version_spec='>=1.7.4,<2',
             selection_rationale=(
-                'stdlib pydantic extra is the v1 compatibility track; '
+                'stdlib pydantic extra is the v1 integration track; '
                 'pydantic-v2 and pydantic-any probes cover runtime-present v2'
             ),
         ),
@@ -213,11 +212,9 @@ _DEPENDENCIES: Mapping[str, StdlibDependency] = {
         package=ecosystem_optional_dependency_descriptor(
             'pydantic',
             dependency_id=DEPENDENCY_PYDANTIC_V2,
-            requirement="pydantic>=2.13.3; python_version >= '3.9'",
+            requirement='pydantic>=2.13.3',
             runtime_version_spec='>=2',
-            selection_rationale=(
-                'py37 retains pydantic>=2.5.3,<2.6; py38 retains pydantic>=2.10.6,<2.11'
-            ),
+            selection_rationale='pydantic-v2 probe tracks the Python 3.12 epoch baseline',
         ),
         capabilities=('validation.pydantic.v2', 'config.pydantic.v2'),
     ),

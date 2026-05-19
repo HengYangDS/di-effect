@@ -4,10 +4,8 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 
 import pytest
 
@@ -31,7 +29,7 @@ def _write_pyproject(
     name: str,
     version: str,
     dependencies: Sequence[str] = (),
-    optional_dependencies: Optional[Dict[str, Sequence[str]]] = None,
+    optional_dependencies: dict[str, Sequence[str]] | None = None,
 ) -> None:
     """Write one minimal pyproject file."""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -60,7 +58,7 @@ def _package_record(
     *,
     version: str,
     dependencies: Sequence[str] = (),
-    optional_dependencies: Optional[Dict[str, Sequence[str]]] = None,
+    optional_dependencies: dict[str, Sequence[str]] | None = None,
 ) -> PackageRecord:
     """Return one tracked package record backed by a minimal pyproject."""
     pyproject_path = root / 'packages' / directory_name / 'pyproject.toml'
@@ -71,7 +69,7 @@ def _package_record(
         dependencies=dependencies,
         optional_dependencies=optional_dependencies,
     )
-    project: Dict[str, object] = {'name': package_name, 'version': version}
+    project: dict[str, object] = {'name': package_name, 'version': version}
     if dependencies:
         project['dependencies'] = list(dependencies)
     if optional_dependencies:
@@ -146,7 +144,7 @@ def test_run_dry_run_reports_bump_plan(monkeypatch: pytest.MonkeyPatch, tmp_path
     compat_package = _package_record(
         tmp_path,
         'compat-local',
-        'di-effect-compat',
+        'di-effect-foundation',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])
@@ -184,7 +182,7 @@ def test_run_updates_packages_and_root(monkeypatch: pytest.MonkeyPatch, tmp_path
     compat_package = _package_record(
         tmp_path,
         'compat-local',
-        'di-effect-compat',
+        'di-effect-foundation',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])
@@ -226,7 +224,7 @@ def test_run_aligns_root_without_rebumping_canonical_version(
     compat_package = _package_record(
         tmp_path,
         'compat-local',
-        'di-effect-compat',
+        'di-effect-foundation',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])
@@ -369,7 +367,7 @@ def test_run_skips_root_when_requested(monkeypatch: pytest.MonkeyPatch, tmp_path
     compat_package = _package_record(
         tmp_path,
         'compat-local',
-        'di-effect-compat',
+        'di-effect-foundation',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])

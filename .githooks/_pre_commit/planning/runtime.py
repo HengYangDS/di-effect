@@ -4,13 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from _hook.planning.steps import _HookStep
 from _hook.planning.steps import _resolve_docker_gate_requirement
@@ -25,7 +22,7 @@ from _pre_commit.planning.environment import _can_scope_autofix_retry
 from _pre_commit.planning.environment import _has_unstaged_overlap
 from _pre_commit.planning.environment import _merge_unique_paths
 from _pre_commit.planning.step_builders.assembly import _build_pre_commit_steps
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -36,14 +33,14 @@ from di_effect_compat.runtime.attrs import frozen
 class _PreCommitPlanningRuntimeBindings:
     """Bound pre-commit planning helpers for one runtime assembly."""
 
-    pre_commit_command: Callable[[], Optional[List[str]]]
+    pre_commit_command: Callable[[], list[str] | None]
     resolve_pre_commit_config_path: Callable[[Path], Path]
     use_scoped_pre_commit_runner: Callable[[Path], bool]
     docker_pre_commit_config_arg: Callable[[Path, Path], str]
-    build_pre_commit_env: Callable[..., Dict[str, str]]
-    build_semantic_gate_env: Callable[..., Dict[str, str]]
-    build_pre_commit_steps: Callable[..., List[_HookStep]]
-    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], List[str]]
+    build_pre_commit_env: Callable[..., dict[str, str]]
+    build_semantic_gate_env: Callable[..., dict[str, str]]
+    build_pre_commit_steps: Callable[..., list[_HookStep]]
+    merge_unique_paths: Callable[[Sequence[str], Sequence[str]], list[str]]
     has_unstaged_overlap: Callable[[Sequence[str], Sequence[str]], bool]
     can_scope_autofix_retry: Callable[[str], bool]
     resolve_docker_gate_requirement: Callable[..., bool]

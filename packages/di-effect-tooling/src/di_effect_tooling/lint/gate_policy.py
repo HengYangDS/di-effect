@@ -9,11 +9,9 @@ Boundary: Parse policy file with strict validation.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
@@ -29,57 +27,56 @@ LINT_GATES_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/lint_gates.toml')
 LINT_GATES_POLICY_PATH = LINT_GATES_POLICY_DEFAULT_PATH.as_posix()
 
 if TYPE_CHECKING:
-    DOC_CHECKS_CODESPELL_SCOPE: Tuple[str, ...]
-    DOC_CHECKS_LYCHEE_SCOPE: Tuple[str, ...]
+    DOC_CHECKS_CODESPELL_SCOPE: tuple[str, ...]
+    DOC_CHECKS_LYCHEE_SCOPE: tuple[str, ...]
     DOC_CHECKS_LOCAL_ANCHORS_ENABLED: bool
     DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY: bool
     DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS: bool
-    DOC_MODULES_DEFAULT_PATHS: Tuple[str, ...]
-    DOC_MODULES_LOCAL_PREFIXES: Tuple[str, ...]
-    DOC_MODULES_EXTRA_SURFACE_FILENAMES: Tuple[str, ...]
-    DOC_MODULES_EXTRA_SURFACE_EXTENSIONS: Tuple[str, ...]
-    DOC_MODULES_EXCLUDE_PREFIXES: Tuple[str, ...]
-    DOC_MODULES_EXCLUDE_FILENAMES: Tuple[str, ...]
-    DOC_MODULES_NONCANONICAL_COMMAND_PATH_ALLOWLIST: Tuple[str, ...]
-    DOC_MODULES_NONCANONICAL_COMMAND_PATH_ROOTS: Tuple[Tuple[str, str], ...]
-    DOC_MODULES_PLACEHOLDER_MARKERS: Tuple[str, ...]
-    DOC_MODULES_PLACEHOLDER_TOKENS: Tuple[str, ...]
+    DOC_MODULES_DEFAULT_PATHS: tuple[str, ...]
+    DOC_MODULES_LOCAL_PREFIXES: tuple[str, ...]
+    DOC_MODULES_EXTRA_SURFACE_FILENAMES: tuple[str, ...]
+    DOC_MODULES_EXTRA_SURFACE_EXTENSIONS: tuple[str, ...]
+    DOC_MODULES_EXCLUDE_PREFIXES: tuple[str, ...]
+    DOC_MODULES_EXCLUDE_FILENAMES: tuple[str, ...]
+    DOC_MODULES_NONCANONICAL_COMMAND_PATH_ALLOWLIST: tuple[str, ...]
+    DOC_MODULES_NONCANONICAL_COMMAND_PATH_ROOTS: tuple[tuple[str, str], ...]
+    DOC_MODULES_PLACEHOLDER_MARKERS: tuple[str, ...]
+    DOC_MODULES_PLACEHOLDER_TOKENS: tuple[str, ...]
     DOC_MODULES_TOKEN_WRAPPERS: str
-    VALE_DEFAULT_PATHS: Tuple[str, ...]
-    VALE_DOC_EXTENSIONS: Tuple[str, ...]
-    VALE_EXCLUDE_PREFIXES: Tuple[str, ...]
+    VALE_DEFAULT_PATHS: tuple[str, ...]
+    VALE_DOC_EXTENSIONS: tuple[str, ...]
+    VALE_EXCLUDE_PREFIXES: tuple[str, ...]
     VALE_INCLUDE_SSOT_DEFAULT: bool
     VALE_BATCH_SIZE: int
     DOC_LINKS_DEFAULT_ROOT: str
-    PYTHON_QUALITY_RUFF_SCOPE: Tuple[str, ...]
-    PYTHON_QUALITY_DOCSTRING_TARGET_DIRS: Tuple[str, ...]
-    PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS: Tuple[str, ...]
-    PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS: Tuple[str, ...]
-    PYTHON_QUALITY_PY36_EXTRA_ROOTS: Tuple[str, ...]
-    POLICY_GATE_IMPORT_LINTER_MODES: Tuple[str, ...]
-    POLICY_GATE_DEPTRY_MODES: Tuple[str, ...]
-    POLICY_GATE_BANDIT_MODES: Tuple[str, ...]
-    POLICY_GATE_PIP_AUDIT_MODES: Tuple[str, ...]
+    PYTHON_QUALITY_RUFF_SCOPE: tuple[str, ...]
+    PYTHON_QUALITY_DOCSTRING_TARGET_DIRS: tuple[str, ...]
+    PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS: tuple[str, ...]
+    PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS: tuple[str, ...]
+    POLICY_GATE_IMPORT_LINTER_MODES: tuple[str, ...]
+    POLICY_GATE_DEPTRY_MODES: tuple[str, ...]
+    POLICY_GATE_BANDIT_MODES: tuple[str, ...]
+    POLICY_GATE_PIP_AUDIT_MODES: tuple[str, ...]
     QUALITY_INVENTORY_OUTPUT_JSON: str
     QUALITY_INVENTORY_OUTPUT_MD: str
-    QUALITY_INVENTORY_POLICY_MODES: Tuple[str, ...]
-    QUALITY_INVENTORY_COVERAGE_MODES: Tuple[str, ...]
+    QUALITY_INVENTORY_POLICY_MODES: tuple[str, ...]
+    QUALITY_INVENTORY_COVERAGE_MODES: tuple[str, ...]
     QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_CHECKS: int
     QUALITY_INVENTORY_COVERAGE_MAX_UNCOVERED_RUNS: int
-    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS: Tuple[str, ...]
-    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS: Tuple[str, ...]
-    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS: Tuple[str, ...]
-    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS: Tuple[str, ...]
-    QUALITY_STRICT_AUDIT_MODES: Tuple[str, ...]
-    QUALITY_STRICT_MODES: Tuple[str, ...]
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECKS: tuple[str, ...]
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_CHECK_GROUPS: tuple[str, ...]
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUNS: tuple[str, ...]
+    QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS: tuple[str, ...]
+    QUALITY_STRICT_AUDIT_MODES: tuple[str, ...]
+    QUALITY_STRICT_MODES: tuple[str, ...]
     QUALITY_STRICT_RUFF_CONFIG: str
-    QUALITY_STRICT_RUFF_SCOPE: Tuple[str, ...]
+    QUALITY_STRICT_RUFF_SCOPE: tuple[str, ...]
     QUALITY_STRICT_MARKDOWNLINT_CONFIG: str
     QUALITY_STRICT_MDFORMAT_CONFIG: str
-    QUALITY_STRICT_MARKDOWN_SCOPE: Tuple[str, ...]
+    QUALITY_STRICT_MARKDOWN_SCOPE: tuple[str, ...]
     QUALITY_STRICT_VALE_CONFIG: str
-    QUALITY_STRICT_VALE_SCOPE: Tuple[str, ...]
-    QUALITY_ADVISORY_MODES: Tuple[str, ...]
+    QUALITY_STRICT_VALE_SCOPE: tuple[str, ...]
+    QUALITY_ADVISORY_MODES: tuple[str, ...]
     QUALITY_ADVISORY_DIFF_COVERAGE_JSON: str
 
 # ============================================================================
@@ -91,7 +88,7 @@ def _normalize_prefix(value: str) -> str:
     return value.replace('\\', '/').strip()
 
 
-def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> Tuple[str, ...]:
+def _as_string_tuple(raw: object, *, normalize_paths: bool = False) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -116,7 +113,7 @@ def _as_int(raw: object, *, minimum: int = 1) -> int:
     return value
 
 
-def _as_extensions(raw: object) -> Tuple[str, ...]:
+def _as_extensions(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     items = []
@@ -132,7 +129,7 @@ def _as_extensions(raw: object) -> Tuple[str, ...]:
     return tuple(items)
 
 
-def _as_command_path_roots(raw: object) -> Tuple[Tuple[str, str], ...]:
+def _as_command_path_roots(raw: object) -> tuple[tuple[str, str], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     roots = []
@@ -151,7 +148,7 @@ def _as_command_path_roots(raw: object) -> Tuple[Tuple[str, str], ...]:
     return tuple(roots)
 
 
-def _as_modes(raw: object) -> Tuple[str, ...]:
+def _as_modes(raw: object) -> tuple[str, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected list, got {type(raw).__name__}')
     values = []
@@ -170,7 +167,7 @@ def _as_rel_path(raw: object, *, field: str) -> str:
     return normalize_rel_path(raw)
 
 
-def _doc_policy_constants(payload: dict) -> Dict[str, object]:
+def _doc_policy_constants(payload: dict) -> dict[str, object]:
     doc_checks = payload['doc_checks']
     doc_modules = payload['doc_modules']
     vale = payload['vale']
@@ -239,7 +236,7 @@ def _doc_policy_constants(payload: dict) -> Dict[str, object]:
     }
 
 
-def _python_policy_constants(payload: dict) -> Dict[str, object]:
+def _python_policy_constants(payload: dict) -> dict[str, object]:
     python_quality = payload['python_quality']
     ruff_scope = _as_string_tuple(python_quality['ruff_scope'], normalize_paths=True)
     docstring_targets = _as_string_tuple(
@@ -263,18 +260,14 @@ def _python_policy_constants(payload: dict) -> Dict[str, object]:
             python_quality['changed_package_roots'],
             normalize_paths=True,
         ),
-        'PYTHON_QUALITY_PY36_EXTRA_ROOTS': _as_string_tuple(
-            python_quality['py36_extra_roots'],
-            normalize_paths=True,
-        ),
     }
 
 
 def _validate_python_quality_scopes(
     *,
-    ruff_scope: Tuple[str, ...],
-    docstring_targets: Tuple[str, ...],
-    docstring_coverage_targets: Tuple[str, ...],
+    ruff_scope: tuple[str, ...],
+    docstring_targets: tuple[str, ...],
+    docstring_coverage_targets: tuple[str, ...],
 ) -> None:
     if not docstring_targets:
         raise ValueError('python_quality.docstring_target_dirs must not be empty')
@@ -298,15 +291,15 @@ def _validate_python_quality_scopes(
         raise ValueError(message)
 
 
-def _roots_not_covered(children: Tuple[str, ...], parents: Tuple[str, ...]) -> Tuple[str, ...]:
+def _roots_not_covered(children: tuple[str, ...], parents: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(child for child in children if not _root_is_covered(child, parents))
 
 
-def _root_is_covered(child: str, parents: Tuple[str, ...]) -> bool:
+def _root_is_covered(child: str, parents: tuple[str, ...]) -> bool:
     return any(child == parent or child.startswith(parent.rstrip('/') + '/') for parent in parents)
 
 
-def _quality_policy_constants(payload: dict) -> Dict[str, object]:
+def _quality_policy_constants(payload: dict) -> dict[str, object]:
     policy_gates = payload['policy_gates']
     quality_inventory = payload['quality_inventory']
     strict_quality = payload['strict_quality']
@@ -390,8 +383,8 @@ def _quality_policy_constants(payload: dict) -> Dict[str, object]:
     }
 
 
-def _policy_constants(payload: dict) -> Dict[str, object]:
-    constants: Dict[str, object] = {}
+def _policy_constants(payload: dict) -> dict[str, object]:
+    constants: dict[str, object] = {}
     constants.update(_doc_policy_constants(payload))
     constants.update(_python_policy_constants(payload))
     constants.update(_quality_policy_constants(payload))

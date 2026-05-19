@@ -9,10 +9,9 @@ Boundary: session binding construction only; no contextvar or cleanup logic.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.context import ScopeContext
 
@@ -30,7 +29,7 @@ class SessionScopeBinding:
 
 
 def build_session_scope_binding(
-    parent_binding: Optional[SessionScopeBinding],
+    parent_binding: SessionScopeBinding | None,
     bindings: Mapping[str, object],
 ) -> SessionScopeBinding:
     """Build a new session binding with optional parent scope."""

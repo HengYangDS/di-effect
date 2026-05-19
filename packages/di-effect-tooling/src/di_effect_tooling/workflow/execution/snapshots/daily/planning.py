@@ -9,10 +9,8 @@ Boundary: command planning only; no subprocess execution.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
 import di_effect_tooling.repo.runtime.commands.execution.builders as shared_command_kernel
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_tool_command,
 )
@@ -27,7 +25,7 @@ class DailySnapshotStep:
     """One planned daily snapshot command step."""
 
     name: str
-    command: Tuple[str, ...]
+    command: tuple[str, ...]
     evidence_suffix: str
     include_evidence_dir: bool = True
 

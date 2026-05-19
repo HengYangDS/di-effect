@@ -9,11 +9,9 @@ Boundary: Does not perform billing or metering.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -47,7 +45,7 @@ def estimate_run_cost(
     duration_s: float,
     cpu: float,
     memory_mb: float,
-    rows: Optional[int],
+    rows: int | None,
     profile: CostProfile,
 ) -> float:
     """Estimate run cost from resource usage."""
@@ -85,13 +83,13 @@ def build_cost_snapshot(
     *,
     cost: float,
     budget: float,
-    decision: Optional[BudgetDecision] = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    decision: BudgetDecision | None = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> Mapping[str, object]:
     """Build a cost snapshot payload."""
     if decision is None:
         decision = evaluate_budget(cost, budget=budget)
-    payload: Dict[str, object] = {
+    payload: dict[str, object] = {
         'cost': cost,
         'budget': budget,
         'status': decision.status,

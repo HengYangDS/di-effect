@@ -6,17 +6,14 @@
 
 import shutil
 import subprocess
+from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import List
-from typing import Optional
 from typing import TextIO
-from typing import Tuple
 
 import _hook.runtime.locking as hook_locking
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -31,9 +28,9 @@ class _DockerGateRuntimeConfig:
     compose_relative: Path
     project_name: str
     service: str
-    env_file_resolver: Callable[[Path], Optional[Path]]
+    env_file_resolver: Callable[[Path], Path | None]
     run_command: Callable[..., int]
-    run_capture: Callable[..., Tuple[int, str, str]]
+    run_capture: Callable[..., tuple[int, str, str]]
     stderr: TextIO
 
 
@@ -51,8 +48,8 @@ def _compose_base_command(
     *,
     compose_relative: Path,
     project_name: str,
-    env_file_resolver: Callable[[Path], Optional[Path]],
-) -> List[str]:
+    env_file_resolver: Callable[[Path], Path | None],
+) -> list[str]:
     """Build the canonical docker compose base command for one hook."""
     command = ['docker', 'compose']
     env_file = env_file_resolver(root)
@@ -109,7 +106,7 @@ def _is_docker_gate_running(root: Path, *, config: _DockerGateRuntimeConfig) -> 
     return config.service in services
 
 
-def _compose_up_command(root: Path, *, config: _DockerGateRuntimeConfig) -> List[str]:
+def _compose_up_command(root: Path, *, config: _DockerGateRuntimeConfig) -> list[str]:
     """Build the canonical compose up command for one gate service."""
     return [
         *_compose_base_command(

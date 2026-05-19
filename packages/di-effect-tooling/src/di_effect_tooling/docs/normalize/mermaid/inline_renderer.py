@@ -9,10 +9,7 @@
 import json
 import re
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_stdlib.io.text import read_lines
@@ -63,10 +60,10 @@ def run(
         '--mermaid-config',
         help='Global Mermaid config path used to resolve the canonical renderer.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize redundant Mermaid inline renderer overrides."""
     return run_local_prepared_command(
@@ -120,7 +117,7 @@ def _run(args: DynamicValue) -> int:
     return 0
 
 
-def _read_global_renderer(*, config_path: Path) -> Optional[str]:
+def _read_global_renderer(*, config_path: Path) -> str | None:
     if not config_path.is_file():
         return None
     try:
@@ -136,8 +133,8 @@ def _read_global_renderer(*, config_path: Path) -> Optional[str]:
     return None
 
 
-def _normalize_lines(lines: List[str], *, global_renderer: str) -> Tuple[List[str], bool, int]:
-    normalized: List[str] = []
+def _normalize_lines(lines: list[str], *, global_renderer: str) -> tuple[list[str], bool, int]:
+    normalized: list[str] = []
     changed = False
     removed = 0
     in_mermaid = False
@@ -183,7 +180,7 @@ def _normalize_init_line(
     line: str,
     *,
     global_renderer: str,
-) -> Tuple[Optional[str], bool, int]:
+) -> tuple[str | None, bool, int]:
     match = INIT_RE.match(line.strip())
     if not match:
         return line, False, 0

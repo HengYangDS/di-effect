@@ -4,16 +4,11 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Set
 from typing import TextIO
-from typing import Tuple
 
 from _hook.planning.steps import _HookStep
 
@@ -26,7 +21,7 @@ from _pre_push.runtime.scope import _ScopePlanResolution
 from _pre_push.runtime.state import _build_state
 from _pre_push.runtime.state import _finish
 from _pre_push.runtime.state import _RunState
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -48,13 +43,11 @@ class _PrePushRuntime:
     reap_stale_index_lock: Callable[[Path], bool]
     read_push_stdin: Callable[[], str]
     run_push_branch_policy: Callable[[str], int]
-    resolve_template_check_scope: Callable[[Path], Tuple[Optional[Set[str]], bool]]
-    resolve_template_check_scope_from_payload: Callable[
-        [Path, str], Tuple[Optional[Set[str]], bool]
-    ]
-    materialize_resolved_governance_facts: Callable[..., Tuple[Dict[str, object], str]]
-    build_shared_env: Callable[..., Dict[str, str]]
-    build_pre_push_steps: Callable[..., List[_HookStep]]
+    resolve_template_check_scope: Callable[[Path], tuple[set[str] | None, bool]]
+    resolve_template_check_scope_from_payload: Callable[[Path, str], tuple[set[str] | None, bool]]
+    materialize_resolved_governance_facts: Callable[..., tuple[dict[str, object], str]]
+    build_shared_env: Callable[..., dict[str, str]]
+    build_pre_push_steps: Callable[..., list[_HookStep]]
     emit_execution_plan: Callable[..., object]
     has_runnable_steps: Callable[[Sequence[_HookStep]], bool]
     resolve_docker_gate_requirement: Callable[..., bool]
@@ -62,10 +55,10 @@ class _PrePushRuntime:
     git_ops_guard: Callable[..., object]
     pre_push_guard: Callable[..., object]
     runnable_group_steps: Callable[[Sequence[_HookStep]], Mapping[str, Sequence[_HookStep]]]
-    materialize_group_steps: Callable[..., List[_HookStep]]
-    parallel_named_commands: Callable[..., List[Tuple[str, Sequence[str]]]]
+    materialize_group_steps: Callable[..., list[_HookStep]]
+    parallel_named_commands: Callable[..., list[tuple[str, Sequence[str]]]]
     run_parallel_named_steps: Callable[..., int]
-    run_serial_named_steps: Callable[..., Tuple[int, Dict[str, float]]]
+    run_serial_named_steps: Callable[..., tuple[int, dict[str, float]]]
     git_ops_guard_relative: Path
 
 

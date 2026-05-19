@@ -3,11 +3,10 @@
 # Do not edit by hand.
 # SSOT: pyproject.toml (project.dependencies).
 
-di-effect-compat>=0.4.0
+di-effect-foundation>=0.4.0
 typing-extensions>=4.0
 packaging>=20.0
-pyrsistent==0.18.0; python_version < '3.7'
-pyrsistent>=0.18.0,<1.0; python_version >= '3.7'
+pyrsistent>=0.18.0,<1.0
 pluggy>=1.0.0
 lazy-object-proxy>=1.6.0
 cachetools>=4.2.0

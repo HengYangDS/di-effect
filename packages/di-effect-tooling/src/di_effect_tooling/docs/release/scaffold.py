@@ -14,17 +14,13 @@ only; no network access.
 
 import re
 import sys
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
+from typing import Protocol
 from typing import cast
 
-from typing_extensions import Protocol
-
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -78,10 +74,10 @@ VERSION_ARGUMENT = typer.Argument(..., help='Semantic version, for example 0.3.1
 def run(  # noqa: PLR0913
     ctx: typer.Context,
     version: str = VERSION_ARGUMENT,
-    release_date: Optional[str] = typer.Option(
+    release_date: str | None = typer.Option(
         None, '--release-date', help='Release date in YYYY-MM-DD format. Defaults to today.'
     ),
-    last_updated: Optional[str] = typer.Option(
+    last_updated: str | None = typer.Option(
         None, '--last-updated', help='Last updated date in YYYY-MM-DD format. Defaults to today.'
     ),
     status: str = typer.Option('Draft', '--status', help='Release notes status label.'),
@@ -95,8 +91,8 @@ def run(  # noqa: PLR0913
         '--refresh-docos/--no-refresh-docos',
         help='Refresh registry, catalog, and docs toctree after writing the file.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the lower-level release-notes scaffold command; prefer `prepare` for normal release flow."""
@@ -113,8 +109,8 @@ def run(  # noqa: PLR0913
 
 class _ReleaseScaffoldArgs(Protocol):
     version: str
-    release_date: Optional[str]
-    last_updated: Optional[str]
+    release_date: str | None
+    last_updated: str | None
     force: bool
     status: str
     merge_commit: str
@@ -185,7 +181,7 @@ def _normalize_version(raw: str) -> str:
     return match.group(1)
 
 
-def _normalize_date(raw: Optional[str]) -> str:
+def _normalize_date(raw: str | None) -> str:
     if raw in (None, ''):
         return _today()
     try:
@@ -196,10 +192,10 @@ def _normalize_date(raw: Optional[str]) -> str:
 
 
 def _today() -> str:
-    return datetime.now(tz=timezone.utc).astimezone().date().isoformat()
+    return datetime.now(tz=UTC).astimezone().date().isoformat()
 
 
-def _resolve_release_package_links(root: Path, version: str) -> Tuple[str, ...]:
+def _resolve_release_package_links(root: Path, version: str) -> tuple[str, ...]:
     changelog_path = root / CHANGELOG_REL_PATH
     if not changelog_path.is_file():
         message = f'missing changelog: {CHANGELOG_REL_PATH.as_posix()}'
@@ -224,7 +220,7 @@ def _render_updated_release_hub_readme(
     *,
     version: str,
     last_updated: str,
-) -> Tuple[Path, str]:
+) -> tuple[Path, str]:
     readme_path = root / RELEASE_HUB_README_REL_PATH
     if not readme_path.is_file():
         message = f'missing release hub README: {RELEASE_HUB_README_REL_PATH.as_posix()}'
@@ -239,7 +235,7 @@ def _render_updated_release_hub_readme(
     return readme_path, updated
 
 
-def _render_package_rows(package_links: Tuple[str, ...]) -> str:
+def _render_package_rows(package_links: tuple[str, ...]) -> str:
     rows = []
     for target in package_links:
         package_name = package_name_from_readme_target(target)
@@ -254,7 +250,7 @@ def _render_release_notes(
     last_updated: str,
     status: str,
     merge_commit: str,
-    package_links: Tuple[str, ...],
+    package_links: tuple[str, ...],
 ) -> str:
     return RELEASE_NOTES_TEMPLATE.format(
         version=version,
@@ -281,7 +277,7 @@ def _refresh_docos_outputs(root: Path, *, rel_path: Path) -> None:
 def _generate_docs_toctree(root: Path) -> None:
     docs_root = root / 'docs'
     output_path = docs_root / '_generated' / 'all_docs.rst'
-    docnames: List[str] = []
+    docnames: list[str] = []
     for path in resolve_doc_paths(
         docs_root,
         repo_root=root,
@@ -296,7 +292,7 @@ def _generate_docs_toctree(root: Path) -> None:
     write_text_path(output_path, content, encoding='utf-8', newline='\n')
 
 
-def _render_toctree(docnames: List[str]) -> str:
+def _render_toctree(docnames: list[str]) -> str:
     lines = [
         'All Docs',
         '========',

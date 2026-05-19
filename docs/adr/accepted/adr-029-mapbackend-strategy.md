@@ -117,9 +117,9 @@ This ADR defines which budgets apply.
   [ADR-008](adr-008-backports-integration.md).
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Python-portability boundary**: MapBackend selection lives in
-  [`di_effect_compat.runtime.map_backend`][ref-1]; core depends on compat directly
+  [`di_effect_foundation.runtime.map_backend`][ref-1]; core depends on compat directly
   ([ADR-032](adr-032-python-portability-boundary.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-2] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-2] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
@@ -139,9 +139,9 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 **Notes**:
 
-- Selection logic is implemented in [`di_effect_compat.runtime.map_backend`][ref-4]
+- Selection logic is implemented in [`di_effect_foundation.runtime.map_backend`][ref-4]
   ([ADR-032](adr-032-python-portability-boundary.md)).
-- Core code imports the compat selector directly; `di-effect-compat` is the public import path.
+- Core code imports the compat selector directly; `di-effect-foundation` is the public import path.
 
 ### Key Properties Coverage
 
@@ -262,7 +262,7 @@ hidden behind the Python-portability boundary.
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
 - **Compat location**: Selector implementation lives in
-  [`di_effect_compat.runtime.map_backend`][ref-9]; core imports compat directly.
+  [`di_effect_foundation.runtime.map_backend`][ref-9]; core imports compat directly.
 
 ---
 
@@ -307,12 +307,12 @@ semantics contract, diagnostics payload, and performance notes.
 | 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
-[ref-2]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-2]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
-[ref-4]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
-[ref-5]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
-[ref-6]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
-[ref-7]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
-[ref-8]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
-[ref-9]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/map_backend.py
+[ref-4]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-5]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-6]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-7]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-8]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-9]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py

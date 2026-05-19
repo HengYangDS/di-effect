@@ -9,18 +9,17 @@ Boundary: No dependency loading or connection construction.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import require_callable
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def normalize_params(params: Optional[Mapping[str, object]]) -> Mapping[str, object]:
+def normalize_params(params: Mapping[str, object] | None) -> Mapping[str, object]:
     """Normalize SQL parameters to a concrete mapping."""
     if params is None:
         return {}

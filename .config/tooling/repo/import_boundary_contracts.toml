@@ -91,7 +91,7 @@ allowed_target_ids = [
   "pkg:di-effect-adapters",
   "pkg:di-effect-ai",
   "pkg:di-effect-cli",
-  "pkg:di-effect-compat",
+  "pkg:di-effect-foundation",
   "pkg:di-effect-contracts",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
@@ -112,7 +112,7 @@ source_surface_role = "reference_narratives"
 path_prefix = "examples/"
 allowed_target_ids = [
   "pkg:di-effect-adapters",
-  "pkg:di-effect-compat",
+  "pkg:di-effect-foundation",
   "pkg:di-effect-core",
   "pkg:di-effect-data",
   "pkg:di-effect-governance",
@@ -126,7 +126,7 @@ source_asset_kind = "EnvironmentShell"
 source_surface_role = "environment_shells"
 path_prefix = "tools/"
 allowed_target_ids = [
-  "pkg:di-effect-compat",
+  "pkg:di-effect-foundation",
   "pkg:di-effect-contracts",
   "pkg:di-effect-data",
   "pkg:di-effect-governance",

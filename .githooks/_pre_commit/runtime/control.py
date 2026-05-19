@@ -4,24 +4,20 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 
 from _hook.planning.steps import _HookStep
 
 from _pre_commit.runtime.groups.execution import _build_step_group_runtime
 from _pre_commit.runtime.groups.execution import _run_pre_commit_step_groups
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.attrs import mutable
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Private Helpers
@@ -39,16 +35,16 @@ class _PreCommitRuntime:
     should_use_host_pre_commit: Callable[[Path], bool]
     force_docker_gates: Callable[[], bool]
     finalize_pre_commit: Callable[..., int]
-    staged_files: Callable[[], List[str]]
-    check_violations: Callable[[Sequence[str]], Dict[str, List[str]]]
+    staged_files: Callable[[], list[str]]
+    check_violations: Callable[[Sequence[str]], dict[str, list[str]]]
     resolve_pre_commit_config_path: Callable[[Path], Path]
     should_run_root_artifact_check: Callable[[Path], bool]
-    build_pre_commit_steps: Callable[..., List[_HookStep]]
+    build_pre_commit_steps: Callable[..., list[_HookStep]]
     emit_execution_plan: Callable[..., object]
     has_runnable_steps: Callable[..., bool]
     resolve_docker_gate_requirement: Callable[..., bool]
     reap_stale_index_lock: Callable[[Path], bool]
-    materialize_resolved_governance_facts: Callable[..., Tuple[Dict[str, object], str]]
+    materialize_resolved_governance_facts: Callable[..., tuple[dict[str, object], str]]
     allow_host_gates: Callable[[], bool]
     run_primary_worktree_branch_guard: Callable[..., int]
     run_primary_worktree_mutation_guard: Callable[..., int]
@@ -56,7 +52,7 @@ class _PreCommitRuntime:
     ensure_docker_gate: Callable[[Path], int]
     git_ops_guard: Callable[..., Any]
     runnable_group_steps: Callable[..., Mapping[str, Sequence[_HookStep]]]
-    build_semantic_gate_env: Callable[..., Dict[str, str]]
+    build_semantic_gate_env: Callable[..., dict[str, str]]
     run_root_artifact_heal: Callable[..., int]
     run_root_artifact_policy: Callable[..., int]
     run_skill_activation_routing: Callable[..., int]
@@ -75,7 +71,7 @@ class _RunState:
     host_mode: bool
     force_docker_mode: bool
     started_total: float
-    stage_seconds: Dict[str, float] = field(
+    stage_seconds: dict[str, float] = field(
         factory=lambda: {
             'docker_gate': 0.0,
             'root_artifact': 0.0,
@@ -83,8 +79,8 @@ class _RunState:
             'total': 0.0,
         }
     )
-    staged_paths: List[str] = field(factory=list)
-    governance_manifest_rel_path: Optional[str] = None
+    staged_paths: list[str] = field(factory=list)
+    governance_manifest_rel_path: str | None = None
 
 
 def _build_state(*, runtime: _PreCommitRuntime) -> _RunState:
@@ -115,7 +111,7 @@ def _fail_violations(
     *,
     runtime: _PreCommitRuntime,
     state: _RunState,
-    violations: Dict[str, List[str]],
+    violations: dict[str, list[str]],
 ) -> int:
     """Report staged-file encoding violations and fail the hook."""
     runtime.stderr.write('ERROR: Staged files must be UTF-8 (no BOM) with LF line endings.\n')
@@ -143,7 +139,7 @@ def _prepare_steps(
     *,
     runtime: _PreCommitRuntime,
     state: _RunState,
-) -> Tuple[Optional[List[_HookStep]], Optional[int]]:
+) -> tuple[list[_HookStep] | None, int | None]:
     """Collect staged inputs and resolve the execution plan."""
     state.staged_paths = runtime.staged_files()
     violations = runtime.check_violations(state.staged_paths)
@@ -170,7 +166,7 @@ def _materialize_scope_manifests(
     runtime: _PreCommitRuntime,
     state: _RunState,
     resolved_paths: Sequence[str],
-) -> Optional[int]:
+) -> int | None:
     """Materialize the authoritative governance manifest for one staged scope."""
     try:
         _, state.governance_manifest_rel_path = runtime.materialize_resolved_governance_facts(
@@ -197,7 +193,7 @@ def _run_worktree_guards(
     *,
     runtime: _PreCommitRuntime,
     state: _RunState,
-) -> Optional[int]:
+) -> int | None:
     """Run primary-worktree safety guards after manifest materialization."""
     guard_code = runtime.run_primary_worktree_branch_guard(
         repo_root=state.repo_root,
@@ -218,7 +214,7 @@ def _prepare_manifest_and_guards(
     *,
     runtime: _PreCommitRuntime,
     state: _RunState,
-) -> Optional[int]:
+) -> int | None:
     """Prepare manifests and enforce worktree safety guards."""
     runtime.reap_stale_index_lock(state.repo_root)
     manifest_exit = _materialize_scope_manifests(
@@ -251,7 +247,7 @@ def _start_docker_gate(
     *,
     runtime: _PreCommitRuntime,
     state: _RunState,
-) -> Optional[int]:
+) -> int | None:
     """Start Docker gate for one already-resolved pre-commit run when needed."""
     started_gate = runtime.monotonic()
     gate_code = runtime.ensure_docker_gate(state.repo_root)
@@ -269,7 +265,7 @@ def _prepare_runtime_gate(
     runtime: _PreCommitRuntime,
     state: _RunState,
     steps: Sequence[_HookStep],
-) -> Optional[int]:
+) -> int | None:
     """Apply pre-step runtime gating policy and start Docker when required."""
     needs_docker_gate = _needs_docker_gate(runtime=runtime, state=state, steps=steps)
     guard_code = _prepare_manifest_and_guards(runtime=runtime, state=state)

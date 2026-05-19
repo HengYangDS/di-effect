@@ -10,10 +10,8 @@ Boundary: command vector construction only; no subprocess execution or workflow 
 # ============================================================================
 
 import sys
-from typing import List
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_module_command,
 )
@@ -31,7 +29,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.selection 
 # Types and Constants
 # ============================================================================
 
-Command = List[str]
+Command = list[str]
 
 # ============================================================================
 # Public API
@@ -58,11 +56,11 @@ class AgenticWorkflowCommandSpec:
 def build_policy_command(
     mode: str,
     *,
-    governance_facts_manifest: Optional[str] = None,
+    governance_facts_manifest: str | None = None,
     working_tree_scope: bool = False,
     frontloaded_scope: bool = False,
     module_entrypoint: bool = True,
-) -> Optional[Command]:
+) -> Command | None:
     """Build the normalized repo policy command for one mode."""
     _ = module_entrypoint
     normalized = str(mode or '').strip().lower()
@@ -92,10 +90,10 @@ def build_policy_command(
 
 def build_policy_cli_command(
     *,
-    policy_mode: Optional[str] = None,
+    policy_mode: str | None = None,
     changed_only: bool = False,
     fast: bool = False,
-    governance_facts_manifest: Optional[str] = None,
+    governance_facts_manifest: str | None = None,
     working_tree_scope: bool = False,
     frontloaded_scope: bool = False,
 ) -> Command:
@@ -132,10 +130,10 @@ def build_test_command(
     mode: str,
     *,
     changed_modes_supported: bool = True,
-    governance_facts_manifest: Optional[str] = None,
+    governance_facts_manifest: str | None = None,
     working_tree_scope: bool = False,
     frontloaded_scope: bool = False,
-) -> Optional[Command]:
+) -> Command | None:
     """Build the repo test command for one mode."""
     if mode == 'none':
         return None
@@ -162,9 +160,9 @@ def build_test_command(
 def build_changed_tests_command(
     *,
     fast: bool = False,
-    workers: Optional[int] = None,
-    fallback: Optional[str] = None,
-    governance_facts_manifest: Optional[str] = None,
+    workers: int | None = None,
+    fallback: str | None = None,
+    governance_facts_manifest: str | None = None,
     working_tree_scope: bool = False,
     frontloaded_scope: bool = False,
 ) -> Command:

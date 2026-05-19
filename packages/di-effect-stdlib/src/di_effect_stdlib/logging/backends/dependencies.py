@@ -9,9 +9,6 @@ Boundary: lazy dependency probing only; no structlog or rich imports.
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
@@ -19,6 +16,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
     build_optional_dependency_probe_mapping_from_records,
 )
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.logging.backends.registry import dependency_descriptor
 from di_effect_stdlib.logging.backends.registry import dependency_ids
 
@@ -38,7 +36,7 @@ def logging_optional_dependency(dependency: str) -> OptionalDependency:
     return logging_dependency_probe(dependency).optional_dependency
 
 
-def logging_dependency_available(dependency: str, override: Optional[bool] = None) -> bool:
+def logging_dependency_available(dependency: str, override: bool | None = None) -> bool:
     """Return whether one stdlib logging optional dependency is available."""
     return optional_available(logging_optional_dependency(dependency), override)
 
@@ -46,9 +44,9 @@ def logging_dependency_available(dependency: str, override: Optional[bool] = Non
 def require_logging_dependency(
     dependency: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
-    module: Optional[object] = None,
+    feature: str | None = None,
+    label: str | None = None,
+    module: object | None = None,
 ) -> DynamicValue:
     """Resolve one stdlib logging optional dependency with normalized errors."""
     descriptor = dependency_descriptor(dependency)

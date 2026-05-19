@@ -14,11 +14,9 @@ side effects.
 import argparse
 import json
 import sys
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 from di_effect_governance.epoch.python312 import build_python312_epoch_readiness
@@ -68,7 +66,7 @@ _CAPABILITY_NEXT_SLICE_ID = 'capability-pack-generalization'
 
 def build_autonomy_execution_capsule(
     *,
-    root: Optional[Path] = None,
+    root: Path | None = None,
     readiness_slice: str = '',
     max_design_prep_slices: int = _DEFAULT_MAX_DESIGN_PREP_SLICES,
     max_worktrees: int = _DEFAULT_MAX_WORKTREES,
@@ -204,7 +202,7 @@ def build_autonomy_execution_capsule(
     }
 
 
-def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> Tuple[str, ...]:
+def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> tuple[str, ...]:
     """Return compact human-readable execution-capsule summary lines."""
     coordination = _mapping(payload.get('coordination'))
     readiness = _mapping(payload.get('readiness'))
@@ -288,7 +286,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
 
 
 def main(
-    args: Optional[Sequence[str]] = None,
+    args: Sequence[str] | None = None,
     *,
     command_name: str = _DEFAULT_COMMAND_NAME,
 ) -> int:
@@ -469,7 +467,7 @@ def _python312_epoch_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'state': target.get('status') or 'unknown',
         'target_epoch': target.get('id') or 'python-312',
         'minimum_python': target.get('minimum_python') or '3.12',
-        'current_lts_floor': target.get('current_lts_floor') or 'py36+',
+        'current_lts_floor': target.get('current_lts_floor') or 'python-312',
         'root_default': root_policy.get('default') or '',
         'root_minimum_python': root_policy.get('min') or '',
         'packages_below_target_count': floors.get('packages_below_target_count') or 0,
@@ -776,7 +774,7 @@ def _next_action(
     }
 
 
-def _validation_commands() -> Tuple[str, ...]:
+def _validation_commands() -> tuple[str, ...]:
     return (
         './di-effect repo autonomy execution-capsule --output summary',
         './di-effect repo autonomy execution-capsule --output json',

@@ -9,9 +9,7 @@ Boundary: pure evaluation of already-parsed branch names; callers keep env and p
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.branch_naming import has_branch_prefix
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_INTEGRATION_BRANCHES
 from di_effect_tooling.repo.branch_promotion.policy import BRANCH_PROMOTION_PROOF_BRANCH_PREFIX
@@ -43,8 +41,8 @@ class BranchPromotionEvaluation:
 
     status: str
     detail: str = ''
-    rows: Tuple[Tuple[str, object], ...] = ()
-    issues: Tuple[str, ...] = ()
+    rows: tuple[tuple[str, object], ...] = ()
+    issues: tuple[str, ...] = ()
 
 
 def evaluate_hosted_branch_promotion(
@@ -117,7 +115,7 @@ def collect_push_publication_violations(
     local_branch: str,
     remote_branch: str,
     branch_policy_bypass: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     """Return branch-publication violations for one normalized push mapping."""
     local = normalize_branch_name(local_branch)
     remote = normalize_branch_name(remote_branch)

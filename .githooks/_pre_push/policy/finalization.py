@@ -4,17 +4,15 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 
 import _hook.runtime.timing as hook_timing
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -25,7 +23,7 @@ from di_effect_compat.runtime.attrs import frozen
 class _PrePushFinalizeRuntimeConfig:
     """Static pre-push timing/finalization dependencies."""
 
-    budget_defaults: Sequence[Tuple[str, float, str]]
+    budget_defaults: Sequence[tuple[str, float, str]]
     timing_default_relative: Path
     hook_timing_enforced: Callable[[], bool]
     shared_finalize_hook: Callable[..., int]
@@ -34,7 +32,7 @@ class _PrePushFinalizeRuntimeConfig:
 
 def _build_pre_push_finalize_hook(
     *,
-    budget_defaults: Sequence[Tuple[str, float, str]],
+    budget_defaults: Sequence[tuple[str, float, str]],
     timing_default_relative: Path,
     hook_timing_enforced: Callable[[], bool],
     stderr: TextIO,
@@ -57,7 +55,7 @@ def _finalize_pre_push(
     root: object,
     host_mode: bool,
     governance_manifest_rel_path: object,
-    stage_seconds: Dict[str, float],
+    stage_seconds: dict[str, float],
     exit_code: int,
     state: object,
     finalize_runtime: _PrePushFinalizeRuntimeConfig,

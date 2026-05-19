@@ -11,10 +11,8 @@ Boundary: CLI/reporting plus subprocess execution only.
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.runtime_support.cache import cache_option
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -69,11 +67,11 @@ _CACHE_OPTION = cache_option('Enable Import Linter cache.', default=True)
 def run_command(
     ctx: typer.Context,
     config: Path = _CONFIG_OPTION,
-    contract: Optional[List[str]] = _CONTRACT_OPTION,
+    contract: list[str] | None = _CONTRACT_OPTION,
     cache_dir: Path = _CACHE_DIR_OPTION,
     cache: bool = _CACHE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
@@ -94,8 +92,8 @@ def build_import_linter_command(
     config_file: Path,
     cache: bool,
     cache_dir: Path,
-    contracts: List[str],
-) -> List[str]:
+    contracts: list[str],
+) -> list[str]:
     """Build the canonical Import Linter argv."""
     command = [executable, '--config', str(config_file)]
     if cache:

@@ -51,7 +51,7 @@ def test_collect_issues_flags_root_scripts_tmp_fixture_markers() -> None:
     assert issues == ['tests/example.py:7 contains root-scripts fixture marker']
 
 
-def test_collect_issues_flags_non_py36_compat_surfaces() -> None:
+def test_collect_issues_flags_retired_compat_surfaces() -> None:
     segment = 'com' + 'pat'
     provider_marker = 'compat' + '-provider marker'
     line_map = {
@@ -67,31 +67,31 @@ def test_collect_issues_flags_non_py36_compat_surfaces() -> None:
     issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
 
     assert issues == [
-        'packages/example.py:3 contains non-py36 compat module marker',
+        'packages/example.py:3 contains retired compat module marker',
         'packages/example.py:4 contains split compat path segment marker',
-        'packages/example.py:5 contains non-py36 compat path marker',
+        'packages/example.py:5 contains retired compat path marker',
         'packages/example.py:6 contains compat-cli-option marker',
         f'packages/example.py:7 contains {provider_marker}',
     ]
 
 
-def test_collect_issues_flags_non_py36_compat_paths() -> None:
+def test_collect_issues_flags_retired_compat_paths() -> None:
     bad_path = 'packages/di-effect-tooling/src/di_effect_tooling/repo/' + 'compat' + '/runtime.py'
     line_map = {
         bad_path: [
             (1, 'VALUE = 1'),
         ],
-        'packages/di-effect-tooling/src/di_effect_tooling/repo/portability/py36/test_compatibility.py': [
+        'packages/di-effect-tooling/src/di_effect_tooling/repo/portability/python312/test_readiness.py': [
             (1, 'VALUE = 2'),
         ],
-        'packages/di-effect-compat/src/di_effect_compat/runtime/cache.py': [
+        'packages/di-effect-foundation/src/di_effect_foundation/runtime/cache.py': [
             (1, 'VALUE = 3'),
         ],
     }
 
     issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
 
-    assert issues == [f'{bad_path}:1 contains non-py36 compat path marker']
+    assert issues == [f'{bad_path}:1 contains retired compat path marker']
 
 
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:

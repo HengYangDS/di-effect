@@ -9,10 +9,9 @@ Boundary: Parse policy only; enforcement belongs to calling checks.
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
-from typing import Mapping
-from typing import Tuple
 from typing import cast
 
 from di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.policy.model.module import (
@@ -80,11 +79,11 @@ def _as_rel_path(raw: object, *, label: str) -> str:
 
 
 def _unique_string_tuple(
-    values: Tuple[str, ...],
+    values: tuple[str, ...],
     *,
     label: str,
     item_label: str,
-) -> Tuple[str, ...]:
+) -> tuple[str, ...]:
     seen = set()
     for token in values:
         if token in seen:
@@ -93,7 +92,7 @@ def _unique_string_tuple(
     return values
 
 
-def _as_token_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
+def _as_token_tuple(raw: object, *, label: str) -> tuple[str, ...]:
     return _unique_string_tuple(
         require_string_tuple(raw, field=label, lower=True),
         label=label,
@@ -101,7 +100,7 @@ def _as_token_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
     )
 
 
-def _as_suffix_tuple(raw: object, *, label: str) -> Tuple[str, ...]:
+def _as_suffix_tuple(raw: object, *, label: str) -> tuple[str, ...]:
     values = _as_token_tuple(raw, label=label)
     for suffix in values:
         if not suffix.startswith('_'):
@@ -130,7 +129,7 @@ def _as_optional_positive_int(raw: object, *, label: str) -> int:
     return require_int(raw, field=label, minimum=1)
 
 
-def _require_table_items(raw: object, *, label: str) -> Tuple[Mapping[str, object], ...]:
+def _require_table_items(raw: object, *, label: str) -> tuple[Mapping[str, object], ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
     items = []
@@ -145,8 +144,8 @@ def _resolve_scan_roots(
     scan: Mapping[str, object],
     *,
     key: str,
-    fallback: Tuple[str, ...],
-) -> Tuple[str, ...]:
+    fallback: tuple[str, ...],
+) -> tuple[str, ...]:
     raw = scan.get(key)
     if raw is None:
         return fallback
@@ -194,7 +193,7 @@ def _module_review_from_item(
     )
 
 
-def _as_module_entry_tuple(raw: object) -> Tuple[SemanticIdentifierModuleReview, ...]:
+def _as_module_entry_tuple(raw: object) -> tuple[SemanticIdentifierModuleReview, ...]:
     entries = []
     seen = set()
     for item in _require_table_items(raw, label='module_entries'):
@@ -202,7 +201,7 @@ def _as_module_entry_tuple(raw: object) -> Tuple[SemanticIdentifierModuleReview,
     return tuple(entries)
 
 
-def _as_symbol_entry_tuple(raw: object) -> Tuple[SemanticIdentifierSymbolReview, ...]:
+def _as_symbol_entry_tuple(raw: object) -> tuple[SemanticIdentifierSymbolReview, ...]:
     entries = []
     seen = set()
     for item in _require_table_items(raw, label='symbol_entries'):
@@ -225,7 +224,7 @@ def _as_symbol_entry_tuple(raw: object) -> Tuple[SemanticIdentifierSymbolReview,
 
 def _as_structured_key_entry_tuple(
     raw: object,
-) -> Tuple[SemanticIdentifierStructuredKeyReview, ...]:
+) -> tuple[SemanticIdentifierStructuredKeyReview, ...]:
     entries = []
     seen = set()
     for item in _require_table_items(raw, label='structured_key_entries'):
@@ -254,7 +253,7 @@ def _as_structured_key_entry_tuple(
 def _apply_payload(payload: dict) -> SemanticIdentifierReviewPolicy:
     if 'compatibility_surface' in payload:
         raise ValueError(
-            'compatibility_surface section is retired; only py36+ compatibility remains supported'
+            'compatibility_surface section is retired; Python 3.12 epoch metadata is governed elsewhere'
         )
     scan = payload['scan']
     scan_python_roots = require_string_tuple(

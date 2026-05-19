@@ -9,10 +9,9 @@ Boundary: No session creation, pooling, or DI provider wiring.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 
@@ -24,7 +23,7 @@ from di_effect_stdlib.resources.resolver import resolve_resource_path
 def run_dolphindb_script(
     session: DynamicValue,
     script_path: str,
-    params: Optional[Mapping[str, object]] = None,
+    params: Mapping[str, object] | None = None,
 ) -> object:
     """Execute a DolphinDB script on an existing session."""
     params = params or {}

@@ -9,14 +9,12 @@ Boundary: callable adapters only; cache resolution mechanics live in sibling mod
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
     bound_cache_entry_matches,
@@ -46,7 +44,7 @@ class EntrypointCacheHitCheck:
     fingerprint_attr: str
     allow_payload: bool = False
 
-    def __call__(self, root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+    def __call__(self, root: Path, step: dict, step_env: dict[str, str]) -> bool:
         """Return whether this entrypoint cache can skip before spawn."""
         return entrypoint_cache_hit(
             root,
@@ -59,9 +57,9 @@ class EntrypointCacheHitCheck:
             allow_payload=self.allow_payload,
         )
 
-    def _fingerprint(self) -> Callable[[Path], Optional[str]]:
+    def _fingerprint(self) -> Callable[[Path], str | None]:
         return cast(
-            Callable[[Path], Optional[str]],
+            Callable[[Path], str | None],
             getattr(self.fingerprint_owner, self.fingerprint_attr),
         )
 
@@ -75,7 +73,7 @@ class PathEntrypointCacheHitCheck:
     fingerprint_owner: object
     fingerprint_attr: str
 
-    def __call__(self, root: Path, step: dict, step_env: Dict[str, str]) -> bool:
+    def __call__(self, root: Path, step: dict, step_env: dict[str, str]) -> bool:
         """Return whether this path-scoped entrypoint cache can skip before spawn."""
         payload = resolve_probe_payload(step, step_env, spec=self.spec)
         if payload is None or any(str(token).startswith('-') for token in payload):
@@ -90,8 +88,8 @@ class PathEntrypointCacheHitCheck:
             fingerprint=self._fingerprint()(root, paths),
         )
 
-    def _fingerprint(self) -> Callable[[Path, Optional[Sequence[str]]], Optional[str]]:
+    def _fingerprint(self) -> Callable[[Path, Sequence[str] | None], str | None]:
         return cast(
-            Callable[[Path, Optional[Sequence[str]]], Optional[str]],
+            Callable[[Path, Sequence[str] | None], str | None],
             getattr(self.fingerprint_owner, self.fingerprint_attr),
         )

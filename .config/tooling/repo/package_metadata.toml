@@ -23,11 +23,11 @@ disposition = "keep"
 reason = "Semantic kernel and canonical host for shared reusable primitives."
 
 [[package]]
-name = "di-effect-compat"
+name = "di-effect-foundation"
 track = "shared"
 role = "foundation"
 disposition = "keep"
-reason = "Python 3.6 portability boundary for backports and runtime selection."
+reason = "Python 3.12 foundation package for shared runtime primitives."
 
 [[package]]
 name = "di-effect-stdlib"

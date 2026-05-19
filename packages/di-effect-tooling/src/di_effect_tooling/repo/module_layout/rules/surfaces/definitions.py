@@ -11,8 +11,6 @@ Boundary: definition-surface analysis only; no size thresholds, schema loading, 
 
 import ast
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 from di_effect_tooling.repo.module_layout.contract import ModuleLayoutContract
 from di_effect_tooling.repo.module_layout.rules.bindings import all_assign_line
@@ -26,7 +24,7 @@ from di_effect_tooling.repo.python_ast.patterns import is_docstring_expr
 # ============================================================================
 
 
-def empty_export_shell_violations(tree: ast.Module, context: str) -> List[str]:
+def empty_export_shell_violations(tree: ast.Module, context: str) -> list[str]:
     """Return violations for empty ``__all__`` shells without a real export contract."""
     if context == 'package_boundary':
         return []
@@ -38,9 +36,9 @@ def empty_export_shell_violations(tree: ast.Module, context: str) -> List[str]:
     ]
 
 
-def import_only_shell_violations(tree: ast.Module, path: Path) -> List[str]:
+def import_only_shell_violations(tree: ast.Module, path: Path) -> list[str]:
     """Return violations for import-only shell modules outside explicit compat/package boundaries."""
-    if path.name == '__init__.py' or 'di_effect_compat' in str(path):
+    if path.name == '__init__.py' or 'di_effect_foundation' in str(path):
         return []
     body = _body_without_docstring(tree)
     if not body:
@@ -65,7 +63,7 @@ def public_export_violations(
     context: str,
     *,
     targeted: bool = False,
-) -> List[str]:
+) -> list[str]:
     """Return violations for explicit export surfaces in concrete modules."""
     _ = targeted
     if context == 'package_boundary':
@@ -77,11 +75,11 @@ def public_export_violations(
     return ['Explicit __all__ export surface is not allowed; expose concrete definitions only']
 
 
-def optional_handle_violations(tree: ast.Module, context: str) -> List[str]:
+def optional_handle_violations(tree: ast.Module, context: str) -> list[str]:
     """Return optional-handle naming violations."""
     if context != 'library':
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     for node in tree.body:
         if not isinstance(node, ast.Assign):
             continue
@@ -99,11 +97,11 @@ def optional_handle_violations(tree: ast.Module, context: str) -> List[str]:
     return issues
 
 
-def trivial_alias_violations(tree: ast.Module, context: str) -> List[str]:
+def trivial_alias_violations(tree: ast.Module, context: str) -> list[str]:
     """Return trivial-alias violations."""
     if context != 'library':
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     for node in tree.body:
         if not isinstance(node, (ast.Assign, ast.AnnAssign)):
             continue
@@ -131,18 +129,18 @@ def trivial_alias_violations(tree: ast.Module, context: str) -> List[str]:
 def pure_forwarding_module_violations(
     tree: ast.Module,
     path: Path,
-    contract: Optional[ModuleLayoutContract],
-) -> List[str]:
+    contract: ModuleLayoutContract | None,
+) -> list[str]:
     """Return pure-forwarding-module violations."""
     if contract is None or contract.reach != 'public':
         return []
-    if 'di_effect_compat' in str(path):
+    if 'di_effect_foundation' in str(path):
         return []
     issue = _pure_forwarding_module_issue(tree)
     return [issue] if issue else []
 
 
-def trivial_wrapper_violations(tree: ast.Module, context: str) -> List[str]:
+def trivial_wrapper_violations(tree: ast.Module, context: str) -> list[str]:
     """Return trivial-wrapper violations."""
     if context != 'library':
         return []
@@ -152,11 +150,11 @@ def trivial_wrapper_violations(tree: ast.Module, context: str) -> List[str]:
     return []
 
 
-def package_boundary_violations(tree: ast.Module, context: str) -> List[str]:
+def package_boundary_violations(tree: ast.Module, context: str) -> list[str]:
     """Return declaration-only boundary violations for package ``__init__`` modules."""
     if context != 'package_boundary':
         return []
-    issues: List[str] = []
+    issues: list[str] = []
     if any(isinstance(node, (ast.Import, ast.ImportFrom)) for node in tree.body):
         issues.append(
             'Package boundary modules must not import or forward symbols; import concrete '
@@ -191,7 +189,7 @@ def _is_optional_call(node: ast.AST) -> bool:
     )
 
 
-def _pure_forwarding_module_issue(tree: ast.Module) -> Optional[str]:
+def _pure_forwarding_module_issue(tree: ast.Module) -> str | None:
     exported_entries = all_entries(tree)
     if not exported_entries:
         return None
@@ -209,7 +207,7 @@ def _is_wrapper_exempt(node: ast.AST) -> bool:
     return bool(node.name.startswith('_') or ast.get_docstring(node) or node.decorator_list)
 
 
-def _wrapper_call(node: ast.AST) -> Optional[ast.Call]:
+def _wrapper_call(node: ast.AST) -> ast.Call | None:
     if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
         return None
     if len(node.body) != 1:
@@ -235,7 +233,7 @@ def _call_matches_params(call: ast.Call, args: ast.arguments) -> bool:
     return params == arg_names
 
 
-def _body_without_docstring(tree: ast.Module) -> List[ast.stmt]:
+def _body_without_docstring(tree: ast.Module) -> list[ast.stmt]:
     body = list(tree.body)
     if not body:
         return body

@@ -9,13 +9,9 @@ Boundary: Owns the dependency-injected file-sync runner and its local validation
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Union
-
 from di_effect_cli.control_plane.payload.coercion import object_list
 from di_effect_cli.control_plane.payload.coercion import object_record_map
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -90,8 +86,8 @@ def _resolve_target_task_ids(
     *,
     deps: DynamicValue,
     agent_id: str,
-    leases: Dict[str, Dict[str, object]],
-) -> Union[List[str], str]:
+    leases: dict[str, dict[str, object]],
+) -> list[str] | str:
     """Return explicit or leased task ids, or one failure message."""
     if args.task_id:
         return [args.task_id]
@@ -120,8 +116,8 @@ def _validate_file_sync_task(
     args: RuntimeNamespace,
     deps: DynamicValue,
     snapshot: DynamicValue,
-    tasks: Dict[str, Dict[str, object]],
-    leases: Dict[str, Dict[str, object]],
+    tasks: dict[str, dict[str, object]],
+    leases: dict[str, dict[str, object]],
     agent_id: str,
 ) -> str:
     """Return one validation failure for a target task, if any."""
@@ -155,7 +151,7 @@ def _resolve_task_files(
     deps: DynamicValue,
     paths: RuntimeNamespace,
     existing: object,
-) -> Union[List[str], str]:
+) -> list[str] | str:
     """Return merged task files for one update, or one failure message."""
     files = deps.normalize_files(args.files)
     if args.from_git:

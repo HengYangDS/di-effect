@@ -107,7 +107,7 @@ The following packages are the active top-level hosts on the current physical su
 | Track        | Role         | Package                   | Current meaning                                                              |
 | ------------ | ------------ | ------------------------- | ---------------------------------------------------------------------------- |
 | `shared`     | `kernel`     | `di-effect-core`          | semantic kernel and canonical shared primitives                              |
-| `shared`     | `foundation` | `di-effect-compat`        | Python portability and compatibility boundary                                |
+| `shared`     | `foundation` | `di-effect-foundation`    | Python portability and compatibility boundary                                |
 | `shared`     | `foundation` | `di-effect-stdlib`        | shared utility substrate                                                     |
 | `shared`     | `contracts`  | `di-effect-contracts`     | provider-neutral declarations, schemas, manifests, and event envelopes       |
 | `shared`     | `surface`    | `di-effect-surface`       | shared invocation context, protocol transport, and interaction contracts     |

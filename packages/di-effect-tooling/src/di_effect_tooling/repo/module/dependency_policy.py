@@ -12,16 +12,12 @@ Boundary: Parse policy file with strict validation and RepoOS cross-checks.
 import os
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.repo_ontology.bindings import repo_asset_kind_prefixes
 from di_effect_tooling.repo.repo_ontology.bindings import resolve_asset_kind_prefix
@@ -70,8 +66,8 @@ class ModuleDependencyContract:
     module_scope: str
     assembly_id: str
     assembly: str
-    owned_paths: Tuple[str, ...]
-    allowed_dependency_ids: Tuple[str, ...]
+    owned_paths: tuple[str, ...]
+    allowed_dependency_ids: tuple[str, ...]
 
 
 @frozen
@@ -80,13 +76,13 @@ class ModuleDependencyPolicyState:
 
     module_asset_kind: str
     assembly_asset_kind: str
-    scope_rows: Tuple[ModuleDependencyContract, ...]
-    allowed_target_ids_by_scope_id: Dict[str, Tuple[str, ...]]
-    owned_paths_by_scope_id: Dict[str, Tuple[str, ...]]
-    scope_ids_by_assembly: Dict[str, Tuple[str, ...]]
+    scope_rows: tuple[ModuleDependencyContract, ...]
+    allowed_target_ids_by_scope_id: dict[str, tuple[str, ...]]
+    owned_paths_by_scope_id: dict[str, tuple[str, ...]]
+    scope_ids_by_assembly: dict[str, tuple[str, ...]]
 
 
-def load_module_dependency_contracts(root: Optional[Path] = None) -> ModuleDependencyPolicyState:
+def load_module_dependency_contracts(root: Path | None = None) -> ModuleDependencyPolicyState:
     """Return the current validated module-dependency policy for one root.
 
     The loader intentionally reparses policy state on each call so contract checks and
@@ -138,14 +134,14 @@ def _parse_rows(
     module_prefix: str,
     assembly_prefix: str,
     root: Path,
-) -> Tuple[ModuleDependencyContract, ...]:
+) -> tuple[ModuleDependencyContract, ...]:
     if not isinstance(raw, list):
         raise TypeError(f'Expected module_scope list, got {type(raw).__name__}')
     rows = []
     for item in raw:
         if not isinstance(item, dict):
             raise TypeError(f'Expected module_scope list[dict], got {type(item).__name__}')
-        item_dict = cast(Dict[str, object], item)
+        item_dict = cast(dict[str, object], item)
         module_scope_id = validate_prefixed_id(
             require_string(item_dict['module_scope_id'], field='module_scope.module_scope_id'),
             prefix=module_prefix,
@@ -219,10 +215,10 @@ def _parse_rows(
     return tuple(rows)
 
 
-def _validate_unique_rows(rows: Tuple[ModuleDependencyContract, ...]) -> None:
+def _validate_unique_rows(rows: tuple[ModuleDependencyContract, ...]) -> None:
     seen_scope_ids = set()
     seen_scope_names = set()
-    seen_owned_paths: List[str] = []
+    seen_owned_paths: list[str] = []
     for row in rows:
         if row.module_scope_id in seen_scope_ids:
             raise ValueError(f'duplicate module_scope_id {row.module_scope_id!r}')
@@ -241,7 +237,7 @@ def _validate_unique_rows(rows: Tuple[ModuleDependencyContract, ...]) -> None:
             seen_owned_paths.append(owned_path)
 
 
-def _relation_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
+def _relation_graph(rows: tuple[ModuleDependencyContract, ...]) -> GraphKernel:
     seen_assembly_ids = set()
     assembly_nodes = []
     for row in rows:
@@ -282,7 +278,7 @@ def _relation_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
     )
 
 
-def _validated_dependency_graph(rows: Tuple[ModuleDependencyContract, ...]) -> GraphKernel:
+def _validated_dependency_graph(rows: tuple[ModuleDependencyContract, ...]) -> GraphKernel:
     kernel = _relation_graph(rows)
     for row in rows:
         for dependency_id in row.allowed_dependency_ids:
@@ -317,14 +313,14 @@ def _validated_dependency_graph(rows: Tuple[ModuleDependencyContract, ...]) -> G
     return kernel
 
 
-def _load_policy_payload() -> Dict[str, object]:
+def _load_policy_payload() -> dict[str, object]:
     return load_toml_policy_strict(
         env_key=MODULE_DEPENDENCY_CONTRACTS_POLICY_ENV,
         default_rel=MODULE_DEPENDENCY_CONTRACTS_POLICY_DEFAULT_PATH,
     )
 
 
-def _load_policy_payload_for_root(root: Optional[Path]) -> Dict[str, object]:
+def _load_policy_payload_for_root(root: Path | None) -> dict[str, object]:
     if root is None or os.environ.get(MODULE_DEPENDENCY_CONTRACTS_POLICY_ENV, '').strip():
         return _load_policy_payload()
 
@@ -347,12 +343,12 @@ def _load_policy_payload_for_root(root: Optional[Path]) -> Dict[str, object]:
 
 
 def _policy_state_from_payload(
-    payload: Dict[str, object],
+    payload: dict[str, object],
     *,
     root: Path,
 ) -> ModuleDependencyPolicyState:
     asset_kind_prefixes = repo_asset_kind_prefixes()
-    contracts = cast(Dict[str, object], payload['contracts'])
+    contracts = cast(dict[str, object], payload['contracts'])
     module_asset_kind = require_string(
         contracts['module_asset_kind'],
         field='contracts.module_asset_kind',
@@ -413,7 +409,7 @@ def _load_default_policy_state_cached() -> ModuleDependencyPolicyState:
     return load_module_dependency_contracts()
 
 
-def _policy_state_values(policy_state: ModuleDependencyPolicyState) -> Dict[str, object]:
+def _policy_state_values(policy_state: ModuleDependencyPolicyState) -> dict[str, object]:
     return {
         'MODULE_DEPENDENCY_CONTRACTS_MODULE_ASSET_KIND': policy_state.module_asset_kind,
         'MODULE_DEPENDENCY_CONTRACTS_ASSEMBLY_ASSET_KIND': policy_state.assembly_asset_kind,
@@ -426,7 +422,7 @@ def _policy_state_values(policy_state: ModuleDependencyPolicyState) -> Dict[str,
     }
 
 
-def _load_default_policy_values() -> Dict[str, object]:
+def _load_default_policy_values() -> dict[str, object]:
     return _policy_state_values(_load_default_policy_state_cached())
 
 

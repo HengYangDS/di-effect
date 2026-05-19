@@ -133,7 +133,7 @@ def test_stage_commands_smoke_selects_smoke_rows(monkeypatch: pytest.MonkeyPatch
         'verify gitlab-ci-local helper image availability',
         'run CI emulators gate',
         'format selection policy check',
-        'py36 compatibility fast gate',
+        'cross-platform portability fast gate',
         'problem-triggered acceptance gate',
         'autonomy lifecycle audit gate',
         'cleanup disposable artifacts',
@@ -159,7 +159,7 @@ def test_stage_commands_full_builds_profile_aware_dynamic_rows(
     refactor_scan = _row(rows, 'scan refactor opportunities')
     memory = _row(rows, 'maintain autonomy memory')
     validation = _row(rows, 'problem-triggered acceptance gate')
-    py36_gate = _row(rows, 'py36 compatibility fast gate')
+    portability_gate = _row(rows, 'cross-platform portability fast gate')
 
     assert '--mode' in ci_parity['command']
     assert 'full' in ci_parity['command']
@@ -168,4 +168,4 @@ def test_stage_commands_full_builds_profile_aware_dynamic_rows(
     assert refactor_scan['command'] == ['di-effect', 'repo', 'opportunity', 'refactor-scan']
     assert memory['command'] == ['service', 'autonomy', 'learning-tune', 'periodic', 'nightly']
     assert validation['command'][-2:] == ['--trigger', 'code_change']
-    assert py36_gate['command'][-1] == '--changed-only'
+    assert portability_gate['command'][-1] == '--changed-only'

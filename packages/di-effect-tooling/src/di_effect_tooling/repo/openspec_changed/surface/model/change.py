@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.openspec_change.model.findings import OpenSpecChangeFinding
 from di_effect_tooling.repo.openspec_change.surface.aggregate import OpenSpecChangeSurfaceAggregate
 from di_effect_tooling.repo.openspec_changed.surface.aggregation import flatten_values
@@ -20,34 +18,34 @@ from di_effect_tooling.repo.openspec_changed.surface.aggregation import flatten_
 class OpenSpecChangedChangeAggregate:
     """Aggregated changed-scope change-completeness view."""
 
-    change_aggregates: Tuple[OpenSpecChangeSurfaceAggregate, ...] = ()
+    change_aggregates: tuple[OpenSpecChangeSurfaceAggregate, ...] = ()
 
     @property
-    def findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return flattened change findings."""
         return flatten_values(aggregate.findings for aggregate in self.change_aggregates)
 
     @property
-    def required_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def required_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return flattened required-scaffold findings."""
         return flatten_values(aggregate.required_findings for aggregate in self.change_aggregates)
 
     @property
-    def proposal_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def proposal_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return flattened proposal consistency findings."""
         return flatten_values(aggregate.proposal_findings for aggregate in self.change_aggregates)
 
     @property
-    def tasks_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def tasks_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return flattened tasks status findings."""
         return flatten_values(aggregate.tasks_findings for aggregate in self.change_aggregates)
 
     @property
-    def advisory_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def advisory_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return flattened advisory findings."""
         return flatten_values(aggregate.advisory_findings for aggregate in self.change_aggregates)
 
     @property
-    def blocking_findings(self) -> Tuple[OpenSpecChangeFinding, ...]:
+    def blocking_findings(self) -> tuple[OpenSpecChangeFinding, ...]:
         """Return flattened blocking change findings."""
         return tuple(finding for finding in self.findings if finding.is_blocking)

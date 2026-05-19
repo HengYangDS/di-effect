@@ -5,16 +5,13 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -31,11 +28,11 @@ class _TextStreamProcess:
 
 def _process_kwargs(
     *,
-    cwd: Optional[Path],
-    env: Optional[Dict[str, str]],
-) -> Dict[str, object]:
+    cwd: Path | None,
+    env: dict[str, str] | None,
+) -> dict[str, object]:
     """Return normalized subprocess keyword arguments for one hook command."""
-    kwargs: Dict[str, object] = {}
+    kwargs: dict[str, object] = {}
     if cwd is not None:
         kwargs['cwd'] = str(cwd)
     if env is not None:
@@ -47,15 +44,15 @@ def _run_result(
     command: Sequence[str],
     *,
     check: bool = False,
-    cwd: Optional[Path] = None,
-    env: Optional[Dict[str, str]] = None,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
     text: bool = False,
     capture: bool = True,
 ) -> subprocess.CompletedProcess:
     """Run one subprocess command and return the completed-process payload."""
     kwargs = _process_kwargs(cwd=cwd, env=env)
     if text:
-        kwargs['universal_newlines'] = True
+        kwargs['text'] = True
     if capture:
         kwargs['stdout'] = subprocess.PIPE
         kwargs['stderr'] = subprocess.PIPE
@@ -65,11 +62,11 @@ def _run_result(
 def _start_text_stream(
     command: Sequence[str],
     *,
-    cwd: Optional[Path] = None,
-    env: Optional[Dict[str, str]] = None,
+    cwd: Path | None = None,
+    env: dict[str, str] | None = None,
     stderr: object = subprocess.STDOUT,
     encoding: str = 'utf-8',
-    errors: Optional[str] = None,
+    errors: str | None = None,
     bufsize: int = 1,
 ) -> _TextStreamProcess:
     """Start one line-buffered text subprocess at the canonical hook boundary."""
@@ -78,7 +75,7 @@ def _start_text_stream(
         {
             'stdout': subprocess.PIPE,
             'stderr': stderr,
-            'universal_newlines': True,
+            'text': True,
             'encoding': encoding,
             'errors': errors,
             'bufsize': bufsize,
@@ -95,7 +92,7 @@ def _run_command(
     command: Sequence[str],
     *,
     cwd: Path,
-    env: Optional[Dict[str, str]] = None,
+    env: dict[str, str] | None = None,
     capture: bool = False,
 ) -> int:
     """Run one subprocess command and return only its exit code."""
@@ -112,8 +109,8 @@ def _run_capture(
     command: Sequence[str],
     *,
     cwd: Path,
-    env: Optional[Dict[str, str]] = None,
-) -> Tuple[int, str, str]:
+    env: dict[str, str] | None = None,
+) -> tuple[int, str, str]:
     """Run one subprocess command and capture text output deterministically."""
     result = _run_result(
         command,
@@ -125,7 +122,7 @@ def _run_capture(
     return int(result.returncode), str(result.stdout or ''), str(result.stderr or '')
 
 
-def _git_executable(*, which: Callable[[str], Optional[str]]) -> str:
+def _git_executable(*, which: Callable[[str], str | None]) -> str:
     """Return the resolved git executable path or the default binary name."""
     git_path = which('git')
     return git_path or 'git'

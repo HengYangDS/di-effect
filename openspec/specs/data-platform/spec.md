@@ -4,9 +4,9 @@
 
 Current data-platform behavior for point-in-time recovery, multi-source fusion, capability-pack
 authoring, quant profile planning, and local evidence boundaries. This capability owns the
-repo-local data and quant semantics that are current on the py36+ LTS line, while target engines,
-provider execution, metadata portals, schedulers, and P312-only backends remain downstream or
-deferred until separately proven.
+repo-local data and quant semantics that are current on the Python 3.12 epoch line, while target
+engines, provider execution, metadata portals, schedulers, and P312-only backends remain downstream
+or deferred until separately proven.
 
 ---
 
@@ -57,13 +57,13 @@ for tools, runtimes, package topology, or platform centers.
 - THEN the plan MUST name the current code surface that will be extended
 - AND it MUST name the missing proof or runtime surface that keeps the target from being current
   support
-- AND it MUST preserve the current py36+ LTS constraint until a gate changes it
+- AND it MUST preserve the current Python 3.12 epoch constraint until a gate changes it
 
 #### Scenario: quant platform target material remains deferred evidence
 
 - GIVEN design-prep material names P312, SeaTunnel, OpenMetadata, Pants, Dagger, or other target
   data-platform roles
-- WHEN the terminal absorption account is built under current py36+ LTS
+- WHEN the terminal absorption account is built under current Python 3.12 epoch
 - THEN those paths MUST be counted in the post-LTS deferred pack
 - AND current data-platform guides or runtime commands MUST NOT present those roles as active LTS
   support

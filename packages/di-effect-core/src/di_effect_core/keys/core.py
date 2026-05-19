@@ -10,19 +10,16 @@ Boundary: No registry mutation.
 # ============================================================================
 
 from typing import Any
-from typing import Optional
-from typing import Tuple
-from typing import Type
 from typing import Union
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.path import normalize_dotted_name
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-Path = Tuple[str, ...]
+Path = tuple[str, ...]
 DepKey = Union['TypeKey', 'NameKey']
 
 # ============================================================================
@@ -34,7 +31,7 @@ DepKey = Union['TypeKey', 'NameKey']
 class TypeKey:
     """Explicit type-based dependency key."""
 
-    dep_type: Type[Any] = attrs.field()
+    dep_type: type[Any] = attrs.field()
 
     @property
     def canonical(self) -> str:
@@ -66,7 +63,7 @@ class NameKey:
     """Explicit name-based dependency key."""
 
     canonical: str = attrs.field()
-    display: Optional[str] = attrs.field(default=None)
+    display: str | None = attrs.field(default=None)
 
     def __attrs_post_init__(self) -> None:
         """Normalize canonical and display names."""

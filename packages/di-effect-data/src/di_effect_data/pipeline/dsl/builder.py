@@ -9,15 +9,11 @@ Boundary: Does not execute or schedule pipelines.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 
-import di_effect_compat.runtime.attrs as attrs
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.pipeline.dsl.steps import _apply_defaults
 from di_effect_data.pipeline.dsl.steps import _fanout_edges_from_steps
@@ -33,6 +29,8 @@ from di_effect_data.pipeline.spec.normalization import _to_edges
 from di_effect_data.pipeline.spec.normalization import _to_tuple
 from di_effect_data.pipeline.spec.normalization import _unique_edges
 from di_effect_data.runtime.context import RunContext
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API
@@ -44,19 +42,19 @@ class PipelineBuilder:
     """Fluent builder for PipelineSpec."""
 
     name: str
-    _steps: Tuple[StepSpec, ...] = attrs.field(factory=tuple)
-    _edges: Tuple[Edge, ...] = attrs.field(factory=tuple)
-    _run_context: Optional[RunContext] = None
-    _schedule: Optional[str] = None
+    _steps: tuple[StepSpec, ...] = attrs.field(factory=tuple)
+    _edges: tuple[Edge, ...] = attrs.field(factory=tuple)
+    _run_context: RunContext | None = None
+    _schedule: str | None = None
     _mode: str = 'batch'
-    _owner: Optional[str] = None
-    _tags: Tuple[str, ...] = attrs.field(factory=tuple)
+    _owner: str | None = None
+    _tags: tuple[str, ...] = attrs.field(factory=tuple)
     _metadata: 'MapBackend' = attrs.field(
         factory=map_backend,
         converter=map_backend,
     )
-    _default_retries: Optional[int] = None
-    _default_timeout_s: Optional[int] = None
+    _default_retries: int | None = None
+    _default_timeout_s: int | None = None
 
     def steps(self, *steps: StepLike) -> 'PipelineBuilder':
         """Set the pipeline steps and return the builder."""
@@ -175,9 +173,9 @@ class PipelineBuilder:
 
 
 def _merge_steps(
-    existing: Tuple[StepSpec, ...],
+    existing: tuple[StepSpec, ...],
     additions: Iterable[StepSpec],
-) -> Tuple[StepSpec, ...]:
+) -> tuple[StepSpec, ...]:
     """Merge steps."""
     if not additions:
         return existing
@@ -193,7 +191,7 @@ def _merge_steps(
     return tuple(ordered)
 
 
-def _resolve_step_ref(value: StepRef, *, field: str) -> Tuple[str, Optional[StepSpec]]:
+def _resolve_step_ref(value: StepRef, *, field: str) -> tuple[str, StepSpec | None]:
     """Resolve step ref."""
     if isinstance(value, str):
         return normalize_non_empty_str(value, field=field), None
@@ -201,7 +199,7 @@ def _resolve_step_ref(value: StepRef, *, field: str) -> Tuple[str, Optional[Step
     return spec.name, spec
 
 
-def _normalize_edge_refs(edges: Sequence[EdgeRef]) -> Tuple[Tuple[Edge, ...], Tuple[StepSpec, ...]]:
+def _normalize_edge_refs(edges: Sequence[EdgeRef]) -> tuple[tuple[Edge, ...], tuple[StepSpec, ...]]:
     """Normalize edge refs."""
     if not edges:
         return (), ()

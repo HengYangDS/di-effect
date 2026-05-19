@@ -10,22 +10,19 @@ Boundary: No external adapters.
 # ============================================================================
 
 import datetime
+import types
 from abc import ABC
 from abc import abstractmethod
+from collections.abc import Callable
+from collections.abc import Iterable
 from contextlib import suppress
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Tuple
+from typing import Final
+from typing import Protocol
 from typing import Union
 from typing import cast as typing_cast
 
-from typing_extensions import Final
-from typing_extensions import Protocol
-
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.policy.strategies import StrategyRegistry
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.casting.converters import _TYPE_CONVERTERS
 from di_effect_stdlib.casting.converters import build_collection
 from di_effect_stdlib.casting.converters import to_dict_value
@@ -40,8 +37,9 @@ from di_effect_stdlib.typeguards.typing import has_type_args
 # Types and Constants
 # ============================================================================
 
-_NestedCaster = Callable[[object, object, str, int, Dict[str, object]], object]
+_NestedCaster = Callable[[object, object, str, int, dict[str, object]], object]
 _CAST_STRATEGY_EXCEPTIONS = (TypeError, ValueError)
+_UNION_ORIGINS = (Union, types.UnionType)
 _BUILTIN_STRATEGIES_READY = False
 
 # ============================================================================
@@ -56,10 +54,10 @@ class CastContext:
     value: object
     target: type
     origin: object
-    args: Tuple[object, ...]
+    args: tuple[object, ...]
     delim: str
     depth: int
-    opts: Dict[str, object]
+    opts: dict[str, object]
     caster: _NestedCaster
 
 
@@ -103,9 +101,9 @@ def register_cast_strategy(strategy: object, *, priority: int = 0) -> None:
     )
 
 
-def list_cast_strategies() -> List[object]:
+def list_cast_strategies() -> list[object]:
     """Return registered strategies in execution order (priority + LIFO)."""
-    return typing_cast(List[object], CUSTOM_STRATEGY_REGISTRY.snapshot())
+    return typing_cast(list[object], CUSTOM_STRATEGY_REGISTRY.snapshot())
 
 
 def reset_cast_strategies(strategies: Iterable[object] = ()) -> None:
@@ -157,7 +155,7 @@ class _ContextCastStrategy(Protocol):
         ...
 
 
-def _try_identity_cast(value: object, target: type) -> Tuple[bool, object]:
+def _try_identity_cast(value: object, target: type) -> tuple[bool, object]:
     """Try identity cast (value already matches type)."""
     if target is datetime.date and isinstance(value, datetime.datetime):
         return False, value
@@ -197,9 +195,9 @@ def _cast_union(ctx: CastContext) -> object:
 
 def _cast_collection_items(
     ctx: CastContext,
-    items: List[object],
+    items: list[object],
     target_type: object,
-) -> List[object]:
+) -> list[object]:
     """Cast collection items."""
     return [ctx.caster(item, target_type, ctx.delim, ctx.depth, ctx.opts) for item in items]
 
@@ -219,12 +217,12 @@ def _cast_collection_generic(
     return build_collection(factory, items)
 
 
-def _cast_list_generic(ctx: CastContext) -> List[object]:
+def _cast_list_generic(ctx: CastContext) -> list[object]:
     """Cast list generic."""
-    return typing_cast(List[object], _cast_collection_generic(ctx, list))
+    return typing_cast(list[object], _cast_collection_generic(ctx, list))
 
 
-def _cast_dict_generic(ctx: CastContext) -> Dict[object, object]:
+def _cast_dict_generic(ctx: CastContext) -> dict[object, object]:
     """Cast dict generic."""
     result = to_dict_value(ctx.value)
     if ctx.args and len(ctx.args) == DICT_TYPE_ARGS:
@@ -239,12 +237,12 @@ def _cast_dict_generic(ctx: CastContext) -> Dict[object, object]:
     return result
 
 
-def _cast_tuple_generic(ctx: CastContext) -> Tuple[object, ...]:
+def _cast_tuple_generic(ctx: CastContext) -> tuple[object, ...]:
     """Cast tuple generic."""
     if ctx.args and len(ctx.args) > 1 and ctx.args[1] is not Ellipsis:
         raise TypeError('Heterogeneous tuples are not supported; use Tuple[T, ...]')
     return typing_cast(
-        Tuple[object, ...],
+        tuple[object, ...],
         _cast_collection_generic(ctx, tuple),
     )
 
@@ -291,7 +289,7 @@ class _IdentityStrategy:
 class _OptionalNoneStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
         """Return True when target allows None and value is None."""
-        return ctx.value is None and ctx.origin is Union and type(None) in ctx.args
+        return ctx.value is None and ctx.origin in _UNION_ORIGINS and type(None) in ctx.args
 
     def cast(self, ctx: CastContext) -> object:
         """Return None for optional targets."""
@@ -302,7 +300,7 @@ class _OptionalNoneStrategy:
 class _UnionStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
         """Return True when target is a Union."""
-        return ctx.origin is Union
+        return ctx.origin in _UNION_ORIGINS
 
     def cast(self, ctx: CastContext) -> object:
         """Attempt union casts until one succeeds."""
@@ -312,7 +310,7 @@ class _UnionStrategy:
 class _GenericStrategy:
     def can_cast(self, ctx: CastContext) -> bool:
         """Return True when target is a supported generic."""
-        return ctx.origin is not None and ctx.origin is not Union
+        return ctx.origin is not None and ctx.origin not in _UNION_ORIGINS
 
     def cast(self, ctx: CastContext) -> object:
         """Cast generic collections using registered converters."""
@@ -351,7 +349,7 @@ class _FallbackStrategy:
 
 CUSTOM_STRATEGY_REGISTRY: StrategyRegistry[_CustomCastStrategy] = StrategyRegistry()
 BUILTIN_STRATEGY_REGISTRY: StrategyRegistry[_ContextCastStrategy] = StrategyRegistry()
-_GENERIC_CONVERTERS: Final[Dict[type, Callable[[CastContext], object]]] = {
+_GENERIC_CONVERTERS: Final[dict[type, Callable[[CastContext], object]]] = {
     list: _cast_list_generic,
     dict: _cast_dict_generic,
     tuple: _cast_tuple_generic,

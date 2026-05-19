@@ -11,15 +11,11 @@ Boundary: only duplicate task/head preservation entries are removable; unique ev
 
 import os
 import shutil
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
@@ -47,9 +43,9 @@ class PreservationGcResult:
     duplicate_task_head_group_count: int
     duplicate_task_entry_count: int
     reclaimable_duplicate_bytes: int
-    planned_removals: Tuple['_PreservationDuplicateRemoval', ...]
-    removed_task_dirs: Tuple[Path, ...]
-    removed_empty_batches: Tuple[Path, ...]
+    planned_removals: tuple['_PreservationDuplicateRemoval', ...]
+    removed_task_dirs: tuple[Path, ...]
+    removed_empty_batches: tuple[Path, ...]
 
     def to_dict(self) -> Mapping[str, object]:
         """Return a JSON-serializable result payload."""
@@ -89,7 +85,7 @@ def default_preservation_root(primary_root: Path) -> Path:
 def inspect_preservation_gc(
     primary_root: Path,
     *,
-    preservation_root: Optional[Path] = None,
+    preservation_root: Path | None = None,
 ) -> PreservationGcResult:
     """Inspect preservation storage and report duplicate task/head evidence."""
     return run_preservation_gc(
@@ -102,7 +98,7 @@ def inspect_preservation_gc(
 def run_preservation_gc(
     primary_root: Path,
     *,
-    preservation_root: Optional[Path] = None,
+    preservation_root: Path | None = None,
     apply: bool = False,
 ) -> PreservationGcResult:
     """Inspect preservation storage and optionally remove duplicate task/head evidence."""
@@ -131,8 +127,8 @@ def run_preservation_gc(
     batches = _batch_dirs(resolved_root)
     entries = _task_entries(batches)
     planned = _duplicate_removals(entries)
-    removed_task_dirs: Tuple[Path, ...] = ()
-    removed_empty_batches: Tuple[Path, ...] = ()
+    removed_task_dirs: tuple[Path, ...] = ()
+    removed_empty_batches: tuple[Path, ...] = ()
     if apply:
         removed_task_dirs = _remove_task_dirs(planned)
         removed_empty_batches = _remove_empty_batches(batches)
@@ -204,7 +200,7 @@ class _PreservationDuplicateRemoval:
     size_bytes: int
 
 
-def _batch_dirs(root: Path) -> Tuple[Path, ...]:
+def _batch_dirs(root: Path) -> tuple[Path, ...]:
     return tuple(
         child
         for child in sorted(root.iterdir(), key=lambda item: item.name)
@@ -212,8 +208,8 @@ def _batch_dirs(root: Path) -> Tuple[Path, ...]:
     )
 
 
-def _task_entries(batches: Sequence[Path]) -> Tuple[_PreservationTaskEntry, ...]:
-    entries: List[_PreservationTaskEntry] = []
+def _task_entries(batches: Sequence[Path]) -> tuple[_PreservationTaskEntry, ...]:
+    entries: list[_PreservationTaskEntry] = []
     for batch in batches:
         for child in sorted(batch.iterdir(), key=lambda item: item.name):
             if not child.is_dir():
@@ -243,8 +239,8 @@ def _read_branch_head(task_dir: Path) -> str:
 
 def _duplicate_removals(
     entries: Sequence[_PreservationTaskEntry],
-) -> Tuple[_PreservationDuplicateRemoval, ...]:
-    planned: List[_PreservationDuplicateRemoval] = []
+) -> tuple[_PreservationDuplicateRemoval, ...]:
+    planned: list[_PreservationDuplicateRemoval] = []
     for _key, grouped in sorted(_task_head_groups(entries).items(), key=lambda item: item[0]):
         if len(grouped) <= 1:
             continue
@@ -266,8 +262,8 @@ def _duplicate_removals(
 
 def _task_head_groups(
     entries: Sequence[_PreservationTaskEntry],
-) -> Mapping[Tuple[str, str], Tuple[_PreservationTaskEntry, ...]]:
-    groups: Dict[Tuple[str, str], List[_PreservationTaskEntry]] = {}
+) -> Mapping[tuple[str, str], tuple[_PreservationTaskEntry, ...]]:
+    groups: dict[tuple[str, str], list[_PreservationTaskEntry]] = {}
     for item in entries:
         if not item.branch_head:
             continue
@@ -280,8 +276,8 @@ def _duplicate_group_count(entries: Sequence[_PreservationTaskEntry]) -> int:
     return sum(1 for value in _task_head_groups(entries).values() if len(value) > 1)
 
 
-def _remove_task_dirs(planned: Sequence[_PreservationDuplicateRemoval]) -> Tuple[Path, ...]:
-    removed: List[Path] = []
+def _remove_task_dirs(planned: Sequence[_PreservationDuplicateRemoval]) -> tuple[Path, ...]:
+    removed: list[Path] = []
     for item in planned:
         if not item.path.is_dir():
             continue
@@ -290,8 +286,8 @@ def _remove_task_dirs(planned: Sequence[_PreservationDuplicateRemoval]) -> Tuple
     return tuple(removed)
 
 
-def _remove_empty_batches(batches: Sequence[Path]) -> Tuple[Path, ...]:
-    removed: List[Path] = []
+def _remove_empty_batches(batches: Sequence[Path]) -> tuple[Path, ...]:
+    removed: list[Path] = []
     for batch in batches:
         if not batch.is_dir():
             continue

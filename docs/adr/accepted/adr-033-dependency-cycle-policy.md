@@ -121,7 +121,7 @@ This ADR defines which budgets apply.
 - **Exceptions**: Use core exception types for cycle errors
   ([ADR-007](adr-007-exceptions-implementation.md)).
 - **Immutability**: Graph structures are immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
@@ -298,7 +298,7 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
 | ------- | ---------- | ------------ | --------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
 | 1.0     | 2026-01-26 | Accepted     | Initial version | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py

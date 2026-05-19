@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_run_id
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_trade_date
 from examples.quant_scenarios._daily_factor_pipeline.runtime import _resolve_airflow_try_number

@@ -4,15 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Set
-from typing import Union
 
-from di_effect_compat.stdlib.shlex import shell_join
+from di_effect_foundation.stdlib.shlex import shell_join
 from di_effect_tooling.cli.command_plane_projection import canonicalize_command_plane_tokens
 
 from ._surface_core import _clean_token
@@ -32,9 +27,9 @@ from .surface_paths import resolve_repo_surface_path
 def normalize_command_tokens(
     command: Sequence[str],
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
-) -> List[str]:
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
+) -> list[str]:
     """Normalize command tokens for cross-platform stable inventory rendering."""
     del known_paths
     root_prefix = f'{root.resolve().as_posix().rstrip("/")}/' if root is not None else ''
@@ -50,8 +45,8 @@ def normalize_command_tokens(
 def normalize_command_string(
     command: str,
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
 ) -> str:
     """Normalize one shell-like command string."""
     text = _clean_token(command)
@@ -68,9 +63,9 @@ def normalize_command_string(
 def command_tokens_to_repo_surface_paths(
     command: Sequence[str],
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
-) -> List[str]:
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
+) -> list[str]:
     """Resolve one command token sequence to canonical repo surface paths."""
     return _normalized_command_surface_paths(
         normalize_command_tokens(command, root=root, known_paths=known_paths),
@@ -82,8 +77,8 @@ def command_tokens_to_repo_surface_paths(
 def command_tokens_to_tool_token(
     command: Sequence[str],
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
 ) -> str:
     """Extract one representative tool token from a command token sequence."""
     return _tool_token_from_normalized_command(
@@ -94,8 +89,8 @@ def command_tokens_to_tool_token(
 def command_string_to_tool_token(
     command: str,
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
 ) -> str:
     """Extract one representative tool token from a shell-like command string."""
     return command_tokens_to_tool_token(
@@ -106,11 +101,11 @@ def command_string_to_tool_token(
 
 
 def describe_command(
-    command: Union[str, Sequence[str]],
+    command: str | Sequence[str],
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
-) -> Dict[str, object]:
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
+) -> dict[str, object]:
     """Normalize one command and collect inventory-facing metadata in one pass."""
     if isinstance(command, str):
         text = _clean_token(command)
@@ -146,9 +141,9 @@ def describe_command(
 def _normalized_command_surface_paths(
     normalized: Sequence[str],
     *,
-    root: Optional[Path] = None,
-    known_paths: Optional[Set[str]] = None,
-) -> List[str]:
+    root: Path | None = None,
+    known_paths: set[str] | None = None,
+) -> list[str]:
     refs = {
         path
         for token in normalized

@@ -10,10 +10,9 @@ Boundary: No time aggregation or metrics backend.
 # ============================================================================
 
 import time
-from typing import Callable
-from typing import Optional
+from collections.abc import Callable
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_stdlib.logging.core import BoundLogger
 from di_effect_stdlib.logging.core import get_logger
@@ -28,7 +27,7 @@ class Timer:
     """Context manager and decorator for measuring execution time."""
 
     name: str
-    logger: Optional[BoundLogger] = None
+    logger: BoundLogger | None = None
     log_level: str = 'info'
     start_time: float = attrs.field(default=0.0, init=False, repr=False)
     duration: float = attrs.field(default=0.0, init=False, repr=False)

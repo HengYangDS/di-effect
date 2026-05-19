@@ -9,8 +9,6 @@ Boundary: Contains static step definitions only; no runtime execution logic.
 # Imports
 # ============================================================================
 
-from typing import List
-
 import di_effect_tooling.repo.policy.contracts.quality_advisory as quality_advisory_policy
 import di_effect_tooling.repo.policy.model.step_identity.contracts.imports as policy_step_identity_contracts
 import di_effect_tooling.repo.policy.model.step_identity.repo.governance as policy_step_identity_governance
@@ -59,10 +57,9 @@ from di_effect_tooling.repo.runtime.commands.checks.repo.portability import (
 # ============================================================================
 
 
-def build_foundation_steps(context: PolicyStepContext) -> List[PolicyStep]:
+def build_foundation_steps(context: PolicyStepContext) -> list[PolicyStep]:
     """Build the foundation policy step slice from prepared context."""
     package_metadata_policy_command = context['package_metadata_policy_command']
-    py36_step = context['py36_step']
     root = context['root']
     include_cli_checks = context['include_cli_checks']
     cli_smoke_command = context['cli_smoke_command']
@@ -220,7 +217,6 @@ def build_foundation_steps(context: PolicyStepContext) -> List[PolicyStep]:
             requires=['packages', 'tests', 'tools', 'examples'],
             step_id=policy_step_identity_text.STEP_ID_TEXT_BOUNDARY_USAGE,
         ),
-        *([py36_step] if py36_step else []),
         build_policy_tool_step(
             'Check CLI framework',
             'repo.check.cli.framework',

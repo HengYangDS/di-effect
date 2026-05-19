@@ -9,10 +9,8 @@ Boundary: Pure target collection only; markdown/text scope helpers live in `text
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 import di_effect_tooling.repo.policy.scope.change_flags as policy_change_flags
 import di_effect_tooling.repo.python.targets as python_targets
@@ -20,7 +18,6 @@ from di_effect_tooling.docs.runtime.paths import is_translation_backup
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
-from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_PY36_EXTRA_ROOTS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_RUFF_SCOPE
 from di_effect_tooling.repo.layout.githooks import GITHOOKS_DIRNAME
 from di_effect_tooling.repo.paths.packages import package_src_paths
@@ -78,8 +75,8 @@ _PUBLIC_IMPORT_CONTRACTS_PYTHON_PREFIXES = (
 
 def collect_module_dependency_contract_targets(
     root: Path,
-    changed_files: Optional[List[str]],
-) -> List[str]:
+    changed_files: list[str] | None,
+) -> list[str]:
     """Return changed package Python targets for module-dependency checks."""
     return _collect_changed_python_targets(
         root,
@@ -97,42 +94,42 @@ def _matches_target_root(path: str, target: str) -> bool:
     return path == target or path.startswith(target + '/')
 
 
-def _requires_full_compat_import_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_compat_import_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
     return any(path in normalized for path in COMPAT_IMPORTS_FULL_SCAN_PATHS)
 
 
-def _requires_full_resource_uri_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_resource_uri_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
     return any(path in normalized for path in RESOURCE_URI_FULL_SCAN_PATHS)
 
 
-def _requires_full_package_import_contracts_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_package_import_contracts_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
     return any(path in normalized for path in PACKAGE_IMPORT_CONTRACTS_FULL_SCAN_PATHS)
 
 
-def _requires_full_public_import_contracts_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_public_import_contracts_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
     return any(path in normalized for path in PUBLIC_IMPORT_CONTRACTS_FULL_SCAN_PATHS)
 
 
-def _requires_full_import_style_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_import_style_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
     return any(path in normalized for path in IMPORT_STYLE_FULL_SCAN_PATHS)
 
 
-def _requires_full_module_layout_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_module_layout_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
@@ -144,7 +141,7 @@ def _requires_full_module_layout_scan(changed_files: Optional[List[str]]) -> boo
 
 
 def _requires_full_execution_surface_private_access_scan(
-    changed_files: Optional[List[str]],
+    changed_files: list[str] | None,
 ) -> bool:
     if not changed_files:
         return False
@@ -152,28 +149,28 @@ def _requires_full_execution_surface_private_access_scan(
     return any(path in normalized for path in EXECUTION_SURFACE_PRIVATE_ACCESS_FULL_SCAN_PATHS)
 
 
-def _requires_full_module_dependency_contracts_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_module_dependency_contracts_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
     return any(path in normalized for path in MODULE_DEPENDENCY_CONTRACTS_FULL_SCAN_PATHS)
 
 
-def _requires_full_doc_registry_sync_scan(changed_files: Optional[List[str]]) -> bool:
+def _requires_full_doc_registry_sync_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
     return any(path in normalized for path in DOC_REGISTRY_SYNC_FULL_SCAN_PATHS)
 
 
-def _collect_compat_import_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_compat_import_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
     package_sources = {
         src.parent.resolve(): src.relative_to(root).as_posix() for src in package_src_paths(root)
     }
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         full_path = (root / Path(path)).resolve()
@@ -199,11 +196,11 @@ def _collect_compat_import_targets(root: Path, changed_files: Optional[List[str]
     return targets
 
 
-def _collect_resource_uri_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_resource_uri_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         if not path.lower().endswith(RESOURCE_URI_SCAN_SUFFIXES):
@@ -220,12 +217,12 @@ def _collect_resource_uri_targets(root: Path, changed_files: Optional[List[str]]
 
 def _collect_package_import_contract_targets(
     root: Path,
-    changed_files: Optional[List[str]],
-) -> List[str]:
+    changed_files: list[str] | None,
+) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         parts = Path(path).parts
@@ -257,11 +254,11 @@ def _is_public_import_contract_target(path: str) -> bool:
     )
 
 
-def _collect_public_import_contract_targets(changed_files: Optional[List[str]]) -> List[str]:
+def _collect_public_import_contract_targets(changed_files: list[str] | None) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         if not _is_public_import_contract_target(path):
@@ -275,12 +272,12 @@ def _collect_public_import_contract_targets(changed_files: Optional[List[str]]) 
 
 def _collect_import_style_targets(
     root: Path,
-    changed_files: Optional[List[str]],
-) -> List[str]:
+    changed_files: list[str] | None,
+) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         if not _is_public_import_contract_target(path):
@@ -297,12 +294,12 @@ def _collect_import_style_targets(
 
 def _collect_execution_surface_private_access_targets(
     root: Path,
-    changed_files: Optional[List[str]],
-) -> List[str]:
+    changed_files: list[str] | None,
+) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         if path in seen or not _is_execution_surface_private_access_target(root, path):
@@ -327,11 +324,11 @@ def _is_execution_surface_private_access_target(root: Path, path: str) -> bool:
     return not (full_path.exists() and full_path.is_dir())
 
 
-def _collect_doc_registry_sync_targets(changed_files: Optional[List[str]]) -> List[str]:
+def _collect_doc_registry_sync_targets(changed_files: list[str] | None) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
+    targets: list[str] = []
     seen = set()
     for path in normalized:
         if not path.startswith('docs/') or not path.lower().endswith('.md'):
@@ -346,15 +343,15 @@ def _collect_doc_registry_sync_targets(changed_files: Optional[List[str]]) -> Li
     return targets
 
 
-def _ruff_default_paths() -> List[str]:
+def _ruff_default_paths() -> list[str]:
     return list(PYTHON_QUALITY_RUFF_SCOPE)
 
 
 def _collect_ruff_targets(
     root: Path,
-    changed_files: Optional[List[str]],
-    flags: Optional[dict],
-) -> List[str]:
+    changed_files: list[str] | None,
+    flags: dict | None,
+) -> list[str]:
     if not changed_files:
         return _ruff_default_paths()
     targets = python_targets.collect_changed_python_targets(
@@ -369,64 +366,21 @@ def _collect_ruff_targets(
     return []
 
 
-def _collect_pydoclint_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_pydoclint_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     return _collect_changed_python_targets(
         root, changed_files, list(PYTHON_QUALITY_DOCSTRING_TARGET_DIRS)
     )
 
 
-def _collect_docstr_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_docstr_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     return _collect_changed_python_targets(
         root, changed_files, list(PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS)
     )
 
 
-def _path_under_roots(path: Path, roots: List[Path]) -> bool:
-    for root in roots:
-        try:
-            path.relative_to(root)
-            return True
-        except ValueError:
-            continue
-    return False
-
-
-def _py36_allowed_roots(root: Path) -> List[Path]:
-    roots = [path.resolve() for path in package_src_paths(root)]
-    for extra in PYTHON_QUALITY_PY36_EXTRA_ROOTS:
-        path = (root / extra).resolve()
-        if path.exists():
-            roots.append(path)
-    return roots
-
-
-def _collect_py36_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
-    if not changed_files:
-        return []
-    allowed_roots = _py36_allowed_roots(root)
-    if not allowed_roots:
-        return []
-    normalized = policy_change_flags._normalize_changed(changed_files)
-    targets: List[str] = []
-    seen = set()
-    for path in normalized:
-        full_path = (root / Path(path)).resolve()
-        if not full_path.is_file():
-            continue
-        if not policy_change_flags._is_python_path(path):
-            continue
-        if not _path_under_roots(full_path, allowed_roots):
-            continue
-        if path in seen:
-            continue
-        seen.add(path)
-        targets.append(path)
-    return targets
-
-
 def _collect_changed_package_python_targets(
-    root: Path, changed_files: Optional[List[str]]
-) -> List[str]:
+    root: Path, changed_files: list[str] | None
+) -> list[str]:
     return _collect_changed_python_targets(
         root,
         changed_files,
@@ -434,7 +388,7 @@ def _collect_changed_package_python_targets(
     )
 
 
-def _collect_process_lifecycle_targets(root: Path, changed_files: Optional[List[str]]) -> List[str]:
+def _collect_process_lifecycle_targets(root: Path, changed_files: list[str] | None) -> list[str]:
     return _collect_changed_python_targets(
         root,
         changed_files,
@@ -444,9 +398,9 @@ def _collect_process_lifecycle_targets(root: Path, changed_files: Optional[List[
 
 def _collect_changed_python_targets(
     root: Path,
-    changed_files: Optional[List[str]],
+    changed_files: list[str] | None,
     roots: Sequence[str],
-) -> List[str]:
+) -> list[str]:
     if not changed_files:
         return []
     return python_targets.collect_changed_python_targets(

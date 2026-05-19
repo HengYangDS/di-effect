@@ -54,7 +54,7 @@ def test_core_constants_reload() -> None:
 
 
 def test_map_backend_reload_roundtrip() -> None:
-    import di_effect_compat.runtime.map_backend as map_backend_module
+    import di_effect_foundation.runtime.map_backend as map_backend_module
 
     map_backend_module = importlib.reload(map_backend_module)
     result = map_backend_module.map_backend({'alpha': 1})

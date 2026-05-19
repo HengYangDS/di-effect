@@ -9,17 +9,15 @@ Boundary: static dependency metadata only; no dataframe, filesystem, scheduler, 
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 from di_effect_core.optional.registry import package_registry_ids
 from di_effect_core.optional.registry import registry_ids
 from di_effect_core.optional.registry import registry_record
 from di_effect_core.optional.registry import registry_requirement
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -56,11 +54,11 @@ class DataRuntimeDependency:
 
     dependency_id: str
     kind: str
-    capabilities: Tuple[str, ...]
-    package: Optional[OptionalDependencyDescriptor] = None
+    capabilities: tuple[str, ...]
+    package: OptionalDependencyDescriptor | None = None
 
 
-def dependency_ids() -> Tuple[str, ...]:
+def dependency_ids() -> tuple[str, ...]:
     """Return canonical data-runtime dependency ids."""
     return registry_ids(_DEPENDENCIES)
 
@@ -70,7 +68,7 @@ def dependency_descriptor(dependency: str) -> DataRuntimeDependency:
     return registry_record(_DEPENDENCIES, dependency, field='dependency')
 
 
-def package_dependency_ids() -> Tuple[str, ...]:
+def package_dependency_ids() -> tuple[str, ...]:
     """Return data-runtime dependencies backed by Python optional packages."""
     return package_registry_ids(_DEPENDENCIES)
 

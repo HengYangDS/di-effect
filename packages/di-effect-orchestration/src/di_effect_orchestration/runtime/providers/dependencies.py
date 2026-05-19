@@ -9,9 +9,6 @@ Boundary: Lazy dependency probing only; no provider SDK imports or adapter proje
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_optional
@@ -19,6 +16,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
     build_optional_dependency_probe_mapping_from_records,
 )
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_orchestration.runtime.providers.registry import provider_descriptor
 from di_effect_orchestration.runtime.providers.registry import provider_ids
 
@@ -38,7 +36,7 @@ def provider_optional_dependency(provider: str) -> OptionalDependency:
     return provider_dependency_probe(provider).optional_dependency
 
 
-def provider_available(provider: str, override: Optional[bool] = None) -> bool:
+def provider_available(provider: str, override: bool | None = None) -> bool:
     """Return whether one provider optional dependency is available."""
     return optional_available(provider_optional_dependency(provider), override)
 
@@ -46,8 +44,8 @@ def provider_available(provider: str, override: Optional[bool] = None) -> bool:
 def require_provider_dependency(
     provider: str,
     *,
-    feature: Optional[str] = None,
-    label: Optional[str] = None,
+    feature: str | None = None,
+    label: str | None = None,
 ) -> DynamicValue:
     """Resolve one provider optional dependency with normalized error handling."""
     descriptor = provider_descriptor(provider)

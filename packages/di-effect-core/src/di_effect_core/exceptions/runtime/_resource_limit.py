@@ -9,11 +9,9 @@ Boundary: base exception state only; concrete error variants live in sibling mod
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
 from di_effect_core.exceptions.configuration.violation import ContractError
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Private Helpers
@@ -35,7 +33,7 @@ class _ResourceLimitError(ContractError):
         limit_name: str,
         limit_value: object,
         actual_value: object,
-        context: Optional[dict] = None,
+        context: dict | None = None,
     ) -> None:
         super().__init__(message)
         self.limit_name = limit_name

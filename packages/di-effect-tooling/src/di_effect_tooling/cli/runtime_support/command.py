@@ -9,19 +9,15 @@ Boundary: constructs and dispatches Typer command wrappers plus callback config 
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Type
 from typing import cast
 
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
 from di_effect_tooling.cli.runtime_support.binding import resolve_callsite_namespace
 from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_callable
 from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_path
@@ -48,14 +44,14 @@ _CONTROL_FIELDS = frozenset({'ctx', 'config_path', 'config_section', 'log_json'}
 def prepare_callback_args(
     command_locals: Mapping[str, object],
     *,
-    script_path: Optional[Path] = None,
-    namespace: Optional[object] = None,
-    prepare_args_attr: Optional[str] = None,
-    prepare_args: Optional[Callable[..., object]] = None,
-    rename: Optional[Mapping[str, str]] = None,
+    script_path: Path | None = None,
+    namespace: object | None = None,
+    prepare_args_attr: str | None = None,
+    prepare_args: Callable[..., object] | None = None,
+    rename: Mapping[str, str] | None = None,
     exclude: Iterable[str] = (),
-    overrides: Optional[Mapping[str, object]] = None,
-    post_prepare: Optional[Callable[[object], object]] = None,
+    overrides: Mapping[str, object] | None = None,
+    post_prepare: Callable[[object], object] | None = None,
 ) -> object:
     """Project callback locals into ``prepare_cli_args(...)`` without dispatching a runner."""
     locals_map = dict(command_locals)
@@ -89,19 +85,19 @@ def prepare_callback_args(
 def run_prepared_command(
     command_locals: Mapping[str, object],
     *,
-    script_path: Optional[Path] = None,
-    namespace: Optional[object] = None,
-    prepare_args_attr: Optional[str] = None,
-    prepare_args: Optional[Callable[..., object]] = None,
-    runner_attr: Optional[str] = None,
-    runner: Optional[Callable[..., int]] = None,
-    rename: Optional[Mapping[str, str]] = None,
+    script_path: Path | None = None,
+    namespace: object | None = None,
+    prepare_args_attr: str | None = None,
+    prepare_args: Callable[..., object] | None = None,
+    runner_attr: str | None = None,
+    runner: Callable[..., int] | None = None,
+    rename: Mapping[str, str] | None = None,
     exclude: Iterable[str] = (),
-    overrides: Optional[Mapping[str, object]] = None,
-    post_prepare: Optional[Callable[[object], object]] = None,
-    bad_parameter_errors: Sequence[Type[Exception]] = (),
+    overrides: Mapping[str, object] | None = None,
+    post_prepare: Callable[[object], object] | None = None,
+    bad_parameter_errors: Sequence[type[Exception]] = (),
     runner_args: Sequence[object] = (),
-    runner_kwargs: Optional[Mapping[str, object]] = None,
+    runner_kwargs: Mapping[str, object] | None = None,
 ) -> int:
     """Project command locals into ``prepare_cli_args(...)`` and dispatch the runner.
 
@@ -146,17 +142,17 @@ def run_local_prepared_command(
     command_locals: Mapping[str, object],
     *,
     runner: Callable[..., int],
-    script_path: Optional[Path] = None,
-    namespace: Optional[object] = None,
-    prepare_args_attr: Optional[str] = None,
-    prepare_args: Optional[Callable[..., object]] = None,
-    rename: Optional[Mapping[str, str]] = None,
+    script_path: Path | None = None,
+    namespace: object | None = None,
+    prepare_args_attr: str | None = None,
+    prepare_args: Callable[..., object] | None = None,
+    rename: Mapping[str, str] | None = None,
     exclude: Iterable[str] = (),
-    overrides: Optional[Mapping[str, object]] = None,
-    post_prepare: Optional[Callable[[object], object]] = None,
-    bad_parameter_errors: Sequence[Type[Exception]] = (),
+    overrides: Mapping[str, object] | None = None,
+    post_prepare: Callable[[object], object] | None = None,
+    bad_parameter_errors: Sequence[type[Exception]] = (),
     runner_args: Sequence[object] = (),
-    runner_kwargs: Optional[Mapping[str, object]] = None,
+    runner_kwargs: Mapping[str, object] | None = None,
 ) -> int:
     """Project command locals into ``prepare_cli_args(...)`` and dispatch one local runner."""
     locals_map = dict(command_locals)
@@ -196,14 +192,14 @@ def run_local_prepared_command(
 def build_check_command(
     *,
     app_help: str,
-    script_path: Optional[Path] = None,
-    namespace: Optional[object] = None,
-    prepare_args_attr: Optional[str] = None,
-    prepare_args: Optional[Callable[..., object]] = None,
-    runner_attr: Optional[str] = None,
-    runner: Optional[Callable[[object], int]] = None,
+    script_path: Path | None = None,
+    namespace: object | None = None,
+    prepare_args_attr: str | None = None,
+    prepare_args: Callable[..., object] | None = None,
+    runner_attr: str | None = None,
+    runner: Callable[[object], int] | None = None,
     check_help: str = 'Check without writing changes.',
-) -> Tuple[object, Callable[..., int]]:
+) -> tuple[object, Callable[..., int]]:
     """Return a Typer app plus its standard ``run(...)`` command wrapper."""
     resolved_namespace = resolve_callsite_namespace(namespace=namespace, stacklevel=1)
     resolved_script_path = resolve_runtime_path(
@@ -217,8 +213,8 @@ def build_check_command(
     def run(
         ctx: typer.Context,
         check: bool = check_option(help_text=check_help),
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Run one standard generate/check command."""
@@ -242,12 +238,12 @@ def build_check_command(
 def build_prepared_command_entrypoint(
     *,
     app_help: str,
-    script_path: Optional[Path] = None,
-    namespace: Optional[object] = None,
-    runner_attr: Optional[str] = None,
-    runner: Optional[Callable[..., int]] = None,
-    command_help: Optional[str] = None,
-) -> Tuple[object, Callable[..., int], Callable[..., int]]:
+    script_path: Path | None = None,
+    namespace: object | None = None,
+    runner_attr: str | None = None,
+    runner: Callable[..., int] | None = None,
+    command_help: str | None = None,
+) -> tuple[object, Callable[..., int], Callable[..., int]]:
     """Return a no-domain-option prepared command app, ``run(...)``, and ``main(...)``."""
     resolved_namespace = resolve_callsite_namespace(namespace=namespace, stacklevel=1)
     resolved_script_path = resolve_runtime_path(
@@ -260,8 +256,8 @@ def build_prepared_command_entrypoint(
     @app.command(help=command_help)
     def run(
         ctx: typer.Context,
-        config_path: Optional[str] = CONFIG_OPTION,
-        config_section: Optional[str] = CONFIG_SECTION_OPTION,
+        config_path: str | None = CONFIG_OPTION,
+        config_section: str | None = CONFIG_SECTION_OPTION,
         log_json: bool = LOG_JSON_OPTION,
     ) -> int:
         """Run one prepared no-domain-option command."""
@@ -287,10 +283,10 @@ def build_single_command_entrypoint(
     app_help: str,
     command: Callable[..., int],
     add_completion: bool = False,
-    command_name: Optional[str] = None,
-    command_kwargs: Optional[Mapping[str, object]] = None,
-    default_script_path: Optional[Path] = None,
-) -> Tuple[object, Callable[..., int], Callable[[], Optional[Path]]]:
+    command_name: str | None = None,
+    command_kwargs: Mapping[str, object] | None = None,
+    default_script_path: Path | None = None,
+) -> tuple[object, Callable[..., int], Callable[[], Path | None]]:
     """Return one single-command Typer app, ``main(...)``, and active entrypoint-path resolver."""
     app = typer.Typer(help=app_help, add_completion=add_completion)
     command_decorator = call_sdk(app.command, name=command_name, **dict(command_kwargs or {}))
@@ -299,16 +295,16 @@ def build_single_command_entrypoint(
     resolved_default_script_path = (
         default_script_path.resolve() if default_script_path is not None else None
     )
-    active_entrypoint_path: Optional[Path] = None
+    active_entrypoint_path: Path | None = None
 
-    def entrypoint_script_path() -> Optional[Path]:
+    def entrypoint_script_path() -> Path | None:
         """Return the currently active script identity for config/env resolution."""
         return active_entrypoint_path or resolved_default_script_path
 
     def main(
-        argv: Optional[Sequence[str]] = None,
+        argv: Sequence[str] | None = None,
         *,
-        entrypoint_path: Optional[Path] = None,
+        entrypoint_path: Path | None = None,
     ) -> int:
         """Run the single-command app with optional argv and forwarded script identity."""
         nonlocal active_entrypoint_path
@@ -333,9 +329,9 @@ def build_single_command_entrypoint(
 
 def _resolve_prepare_args_builder(
     *,
-    namespace: Optional[object],
-    prepare_args_attr: Optional[str],
-    prepare_args: Optional[Callable[..., object]],
+    namespace: object | None,
+    prepare_args_attr: str | None,
+    prepare_args: Callable[..., object] | None,
 ) -> Callable[..., object]:
     args_builder_attr = prepare_args_attr
     args_builder_fallback = prepare_args
@@ -352,13 +348,13 @@ def _resolve_prepare_args_builder(
 
 def _resolve_command_bindings(
     *,
-    namespace: Optional[object],
-    prepare_args_attr: Optional[str],
-    prepare_args: Optional[Callable[..., object]],
-    runner_attr: Optional[str],
-    runner: Optional[Callable[..., int]],
+    namespace: object | None,
+    prepare_args_attr: str | None,
+    prepare_args: Callable[..., object] | None,
+    runner_attr: str | None,
+    runner: Callable[..., int] | None,
     allow_local_boundary_runner: bool = False,
-) -> Tuple[Callable[..., object], Callable[..., int]]:
+) -> tuple[Callable[..., object], Callable[..., int]]:
     if runner is None and runner_attr is None:
         raise ValueError('command runner is required; pass runner= or runner_attr=')
 
@@ -381,7 +377,7 @@ def _resolve_command_bindings(
     return args_builder, command_runner
 
 
-def _apply_post_prepare(args: object, post_prepare: Optional[Callable[[object], object]]) -> object:
+def _apply_post_prepare(args: object, post_prepare: Callable[[object], object] | None) -> object:
     if post_prepare is None:
         return args
     prepared_args = post_prepare(args)
@@ -392,7 +388,7 @@ def _apply_post_prepare(args: object, post_prepare: Optional[Callable[[object], 
 
 def _assert_local_runner_not_cli_boundary(
     *,
-    namespace: Optional[object],
+    namespace: object | None,
     command_runner: Callable[..., int],
 ) -> None:
     if namespace is None:
@@ -417,15 +413,15 @@ def _assert_local_runner_not_cli_boundary(
 def _prepare_callback_args(
     *,
     ctx: object,
-    config_path: Optional[str],
-    config_section: Optional[str],
+    config_path: str | None,
+    config_section: str | None,
     log_json: bool,
     script_path: Path,
     prepare_kwargs: Mapping[str, object],
-    namespace: Optional[object] = None,
-    prepare_args_attr: Optional[str] = None,
-    prepare_args: Optional[Callable[..., object]] = None,
-    post_prepare: Optional[Callable[[object], object]] = None,
+    namespace: object | None = None,
+    prepare_args_attr: str | None = None,
+    prepare_args: Callable[..., object] | None = None,
+    post_prepare: Callable[[object], object] | None = None,
 ) -> object:
     args_builder = _resolve_prepare_args_builder(
         namespace=namespace,
@@ -446,20 +442,20 @@ def _prepare_callback_args(
 def _dispatch_prepared_command(
     *,
     ctx: object,
-    config_path: Optional[str],
-    config_section: Optional[str],
+    config_path: str | None,
+    config_section: str | None,
     log_json: bool,
     script_path: Path,
     prepare_kwargs: Mapping[str, object],
-    namespace: Optional[object] = None,
-    prepare_args_attr: Optional[str] = None,
-    prepare_args: Optional[Callable[..., object]] = None,
-    runner_attr: Optional[str] = None,
-    runner: Optional[Callable[..., int]] = None,
-    post_prepare: Optional[Callable[[object], object]] = None,
-    bad_parameter_errors: Sequence[Type[Exception]] = (),
+    namespace: object | None = None,
+    prepare_args_attr: str | None = None,
+    prepare_args: Callable[..., object] | None = None,
+    runner_attr: str | None = None,
+    runner: Callable[..., int] | None = None,
+    post_prepare: Callable[[object], object] | None = None,
+    bad_parameter_errors: Sequence[type[Exception]] = (),
     runner_args: Sequence[object] = (),
-    runner_kwargs: Optional[Mapping[str, object]] = None,
+    runner_kwargs: Mapping[str, object] | None = None,
     allow_local_boundary_runner: bool = False,
 ) -> int:
     _, command_runner = _resolve_command_bindings(
@@ -491,10 +487,10 @@ def _dispatch_prepared_command(
 def _build_prepare_kwargs(
     command_locals: Mapping[str, object],
     *,
-    rename: Optional[Mapping[str, str]] = None,
+    rename: Mapping[str, str] | None = None,
     exclude: Iterable[str] = (),
-    overrides: Optional[Mapping[str, object]] = None,
-) -> Dict[str, object]:
+    overrides: Mapping[str, object] | None = None,
+) -> dict[str, object]:
     renamed = dict(rename or {})
     excluded = set(_CONTROL_FIELDS)
     excluded.update(exclude)
@@ -509,7 +505,7 @@ def _build_prepare_kwargs(
     return prepare_kwargs
 
 
-def _local_optional_str(command_locals: Mapping[str, object], key: str) -> Optional[str]:
+def _local_optional_str(command_locals: Mapping[str, object], key: str) -> str | None:
     return normalize_optional_str(_local_runtime_default(command_locals.get(key)), field=key)
 
 
@@ -533,7 +529,7 @@ def _is_typer_declaration(value: object) -> bool:
     ) in {'OptionInfo', 'ArgumentInfo'}
 
 
-def _resolve_namespace_name(namespace: object) -> Optional[str]:
+def _resolve_namespace_name(namespace: object) -> str | None:
     if isinstance(namespace, Mapping):
         value = cast(Mapping[object, object], namespace).get('__name__')
     else:

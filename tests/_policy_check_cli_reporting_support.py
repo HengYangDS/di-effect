@@ -7,38 +7,34 @@ Boundary: test-only reporting protocol helpers for policy-check CLI surfaces.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
+from collections.abc import Sequence
 
 import pytest
 
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
-from di_effect_compat.runtime.attrs import evolve
+from di_effect_foundation.runtime.attrs import evolve
 from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
 # Test Data
 # ============================================================================
 
-ReportRecord = Tuple[str, Dict[str, object]]
+ReportRecord = tuple[str, dict[str, object]]
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def capture_lines(monkeypatch: pytest.MonkeyPatch) -> List[str]:
+def capture_lines(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """Capture emitted one-line check output."""
     return capture_emit_lines(monkeypatch, reporting_module)
 
 
-def capture_reports(monkeypatch: pytest.MonkeyPatch) -> List[ReportRecord]:
+def capture_reports(monkeypatch: pytest.MonkeyPatch) -> list[ReportRecord]:
     """Capture emitted structured reports."""
-    reports: List[ReportRecord] = []
+    reports: list[ReportRecord] = []
     monkeypatch.setattr(
         reporting_module,
         'emit_report',
@@ -52,9 +48,9 @@ def patch_fingerprint_cache_hit(
     target: object,
     *,
     attr: str = 'run_fingerprint_issue_check',
-) -> List[str]:
+) -> list[str]:
     """Patch a policy-check fingerprint runner to emit one cache-hit line."""
-    messages: List[str] = []
+    messages: list[str] = []
     monkeypatch.setattr(
         target,
         attr,
@@ -73,7 +69,7 @@ def patch_declared_check(
     module: object,
     check_attr: str,
     *,
-    entrypoint_attr: Optional[str] = None,
+    entrypoint_attr: str | None = None,
     **changes: object,
 ) -> object:
     """Patch one check declaration and its bound entrypoint alias."""
@@ -85,14 +81,14 @@ def patch_declared_check(
 
 
 def assert_failure_report(
-    reports: List[ReportRecord],
+    reports: list[ReportRecord],
     module: object,
-    issues: List[str],
+    issues: list[str],
     *,
-    hint: Optional[str] = None,
+    hint: str | None = None,
     issue_title: str = 'Issues',
     require_sections: bool = False,
-    rows: Sequence[Tuple[str, object]] = (),
+    rows: Sequence[tuple[str, object]] = (),
 ) -> None:
     """Assert a single standard check-failure report."""
     check = _declared_check(module)
@@ -112,7 +108,7 @@ def assert_failure_report(
         assert kwargs['report_sections']
 
 
-def assert_usage_report(reports: List[ReportRecord], module: object) -> None:
+def assert_usage_report(reports: list[ReportRecord], module: object) -> None:
     """Assert a single standard check-usage report."""
     check = _declared_check(module)
     expected_title = _expected_check_title(module, check)
@@ -126,7 +122,7 @@ def assert_usage_report(reports: List[ReportRecord], module: object) -> None:
 # ============================================================================
 
 
-def _expected_check_title(module: object, check: object) -> Optional[str]:
+def _expected_check_title(module: object, check: object) -> str | None:
     """Return the check title using the same precedence as RootIssueCheck."""
     module_title = getattr(module, 'CHECK_TITLE', None)
     if module_title is not None:
@@ -139,7 +135,7 @@ def _expected_check_title(module: object, check: object) -> Optional[str]:
     return getattr(check, 'title', None)
 
 
-def _expected_check_hint(module: object, check: object) -> Optional[str]:
+def _expected_check_hint(module: object, check: object) -> str | None:
     """Return the check hint using the same precedence as RootIssueCheck."""
     module_hint = getattr(module, 'CHECK_HINT', None)
     if module_hint is not None:

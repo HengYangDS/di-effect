@@ -9,9 +9,7 @@ Boundary: group model only; command specs and constants live in sibling modules.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -22,5 +20,5 @@ from di_effect_compat.runtime.attrs import frozen
 class CommandPlaneGroupSpec:
     """One canonical public command group."""
 
-    path: Tuple[str, ...]
+    path: tuple[str, ...]
     help: str

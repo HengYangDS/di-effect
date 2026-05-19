@@ -5,19 +5,15 @@
 ## Fact Boundary
 
 The retained `task/kernel-convergence-design-prep` worktree is a dirty, locked quarry, not current
-`dev` truth. The extraction ledger accounts for 1389 dirty paths:
+`dev` truth. The current terminal slice report accounts for 455 open queued or deferred entries:
 
-| Classification              | Count | Terminal disposition                                    |
-| --------------------------- | ----: | ------------------------------------------------------- |
-| `absorbed_in_dev`           |   399 | closed as already absorbed                              |
-| `useful_design_fact`        |   377 | queued as tracked design facts or small OpenSpec slices |
-| `py36_compatible_candidate` |   274 | queued as current-LTS implementation candidates         |
-| `post_lts_deferred`         |   311 | deferred to the P312/post-LTS pack                      |
-| `obsolete_or_rejected`      |    28 | closed as rejected or deletion candidates               |
+| Disposition              | Count | Terminal disposition                             |
+| ------------------------ | ----: | ------------------------------------------------ |
+| `queued_epoch_candidate` |   153 | queued as Python-epoch implementation candidates |
+| `deferred_post_lts`      |   302 | deferred to post-LTS/backend packs               |
 
-The ledger also reports 388 paths that require OpenSpec before implementation. That count is a
-planning guardrail: future absorption must happen through bounded changes, not by bulk merging the
-dirty quarry.
+The terminal report remains a planning guardrail: future absorption must happen through bounded
+changes, not by bulk merging the dirty quarry.
 
 ---
 
@@ -25,29 +21,29 @@ dirty quarry.
 
 The terminal account converts every ledger classification into a disposition:
 
-| Ledger classification        | Disposition              | Meaning                                                               |
-| ---------------------------- | ------------------------ | --------------------------------------------------------------------- |
-| `absorbed_in_dev`            | `closed_absorbed`        | No further action is needed for this path.                            |
-| `obsolete_or_rejected`       | `closed_rejected`        | Keep as rejection evidence; do not reintroduce.                       |
-| `useful_design_fact`         | `queued_design_fact`     | Mine into tracked docs/specs only through focused OpenSpec changes.   |
-| `py36_compatible_candidate`  | `queued_py36_candidate`  | Eligible for current py36+ LTS work, but only as small proven slices. |
-| `post_lts_deferred`          | `deferred_post_lts`      | Preserve as target evidence for a P312 follow-up epoch.               |
-| `requires_review` or unknown | `manual_review_required` | Human or coordinator review is required before action.                |
+| Ledger classification        | Disposition              | Meaning                                                             |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| `absorbed_in_dev`            | `closed_absorbed`        | No further action is needed for this path.                          |
+| `obsolete_or_rejected`       | `closed_rejected`        | Keep as rejection evidence; do not reintroduce.                     |
+| `useful_design_fact`         | `queued_design_fact`     | Mine into tracked docs/specs only through focused OpenSpec changes. |
+| `python_epoch_candidate`     | `queued_epoch_candidate` | Eligible for current epoch work, but only as small proven slices.   |
+| `post_lts_deferred`          | `deferred_post_lts`      | Preserve as target evidence for a P312 follow-up epoch.             |
+| `requires_review` or unknown | `manual_review_required` | Human or coordinator review is required before action.              |
 
 This closes the unbounded-quarry problem without pretending the queued or deferred material has
 already been implemented.
 
 ---
 
-## Current-LTS Queue
+## Current-Epoch Queue
 
-Current py36+ LTS absorption can only pull from `queued_design_fact` and `queued_py36_candidate`.
-Each slice needs:
+Current Python epoch absorption can only pull from `queued_design_fact` and
+`queued_epoch_candidate`. Each slice needs:
 
 1. A small OpenSpec change that names the subject and affected capabilities.
 1. Code and docs together when the claim is behavioral.
 1. Focused unit or policy proof.
-1. `py36` portability and module-layout gates before closeout.
+1. Python 3.12 epoch readiness and module-layout gates before closeout.
 
 Bulk import from the design-prep worktree is not an allowed path.
 
@@ -59,9 +55,9 @@ Use `di-effect repo task-branch design-prep-slices` as the bounded entry point f
 report groups terminal entries by disposition, top-level path, and OpenSpec requirement.
 
 Default output excludes `closed_absorbed` and `closed_rejected`; add `--include-closed` only for
-audit. Current-LTS implementation should start from slices whose action is `open_design_fact_slice`
-or `open_py36_candidate_slice`. `defer_to_post_lts_pack` remains future epoch evidence, and
-`manual_review_before_slice` must be reviewed before it becomes work.
+audit. Current-epoch implementation should start from slices whose action is
+`open_design_fact_slice` or `open_epoch_candidate_slice`. `defer_to_post_lts_pack` remains future
+epoch evidence, and `manual_review_before_slice` must be reviewed before it becomes work.
 
 ---
 
@@ -153,8 +149,8 @@ evidence only:
 1. It must not be described as active quant/data-platform runtime support.
 1. It requires a governed epoch activation before implementation.
 
-This keeps capability and governance design forward-compatible while preserving the py36+ support
-contract.
+This keeps capability and governance design forward-compatible while preserving the active Python
+3.12 support contract.
 
 ---
 
@@ -177,7 +173,7 @@ The retained design-prep worktree is not ready for deletion merely because this 
 exists. Retirement requires:
 
 1. A current `design-prep-terminal` report.
-1. Useful facts and py36 candidates either implemented or explicitly queued.
+1. Useful facts and epoch candidates either implemented or explicitly queued.
 1. Post-LTS material deferred and non-executable.
 1. Rejected paths recorded as closed evidence.
 1. Dirty worktree state preserved before deletion.

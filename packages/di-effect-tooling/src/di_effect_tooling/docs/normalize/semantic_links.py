@@ -15,14 +15,10 @@ Boundary: Repository-local markdown rewrites only; no network or subprocess usag
 import os
 import re
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Match
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from di_effect_compat.typing.dynamic import DynamicValue
+from collections.abc import Iterable
+from re import Match
+from collections.abc import Sequence
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -36,7 +32,7 @@ from di_effect_tooling.docs.docos.control_plane import resolve_redirect_target
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 
 # ============================================================================
@@ -56,7 +52,7 @@ DEFAULT_PATHS = (
     Path('README.md'),
 )
 DOC_REDIRECTS_PATH = Path('docs/_meta/redirects.toml')
-EXPLICIT_REPO_MAPPINGS: Tuple[Tuple[str, str], ...] = (
+EXPLICIT_REPO_MAPPINGS: tuple[tuple[str, str], ...] = (
     ('docs/studies/vendors/README.md', 'docs/studies/vendors/index.md'),
     ('docs/studies/platform/README.md', 'docs/studies/platform/index.md'),
     ('docs/guides/design/02_1_PAGE_LAYOUT.md', 'docs/guides/design/design-style-guide.md'),
@@ -129,10 +125,10 @@ PATHS_ARGUMENT = typer.Argument(
 def run(
     ctx: typer.Context,
     check: bool = check_option(help_text='Check only; do not modify files.'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Normalize repository documentation links in markdown files."""
     return run_local_prepared_command(locals(), runner=_run)
@@ -153,8 +149,8 @@ class _HistoricalBucket:
 @frozen
 class _HistoricalTree:
     actual_root: str
-    buckets: Tuple[_HistoricalBucket, ...]
-    root_aliases: Tuple[Tuple[str, str], ...] = ()
+    buckets: tuple[_HistoricalBucket, ...]
+    root_aliases: tuple[tuple[str, str], ...] = ()
 
 
 def _run(args: DynamicValue) -> int:
@@ -173,9 +169,9 @@ def _run(args: DynamicValue) -> int:
     return 0
 
 
-def _build_semantic_link_mappings(root: Path) -> Tuple[Dict[Path, Path], Dict[Path, Path]]:
-    historical_to_actual: Dict[Path, Path] = {}
-    actual_to_historical: Dict[Path, Path] = {}
+def _build_semantic_link_mappings(root: Path) -> tuple[dict[Path, Path], dict[Path, Path]]:
+    historical_to_actual: dict[Path, Path] = {}
+    actual_to_historical: dict[Path, Path] = {}
     for old_rel, actual_rel in EXPLICIT_REPO_MAPPINGS:
         old_path = (root / old_rel).resolve()
         actual_path = (root / actual_rel).resolve()
@@ -193,10 +189,10 @@ def _normalize_semantic_links(
     markdown_files: Sequence[Path],
     *,
     check: bool = False,
-) -> List[Path]:
+) -> list[Path]:
     historical_to_actual, actual_to_historical = _build_semantic_link_mappings(root)
     redirect_entries = load_redirect_entries(root / DOC_REDIRECTS_PATH)
-    changed: List[Path] = []
+    changed: list[Path] = []
     for path in markdown_files:
         file_path = path.resolve()
         original = read_text(file_path, encoding='utf-8')
@@ -220,10 +216,10 @@ def _rewrite_semantic_links(
     text: str,
     *,
     current_file: Path,
-    historical_to_actual: Dict[Path, Path],
-    actual_to_historical: Dict[Path, Path],
-    redirect_entries: Sequence[Dict[str, str]] = (),
-    repo_root: Optional[Path] = None,
+    historical_to_actual: dict[Path, Path],
+    actual_to_historical: dict[Path, Path],
+    redirect_entries: Sequence[dict[str, str]] = (),
+    repo_root: Path | None = None,
 ) -> str:
     current_file = current_file.resolve()
     repo_root = (repo_root or ROOT).resolve()
@@ -250,7 +246,7 @@ def _rewrite_semantic_links(
     return PATH_TOKEN_RE.sub(_replace, text)
 
 
-def _iter_markdown_files(paths: Sequence[Path]) -> List[Path]:
+def _iter_markdown_files(paths: Sequence[Path]) -> list[Path]:
     targets = list(paths or DEFAULT_PATHS)
     return resolve_doc_paths(ROOT, paths=targets, repo_root=ROOT, extensions=('.md',))
 
@@ -258,8 +254,8 @@ def _iter_markdown_files(paths: Sequence[Path]) -> List[Path]:
 def _register_tree(
     root: Path,
     tree: _HistoricalTree,
-    historical_to_actual: Dict[Path, Path],
-    actual_to_historical: Dict[Path, Path],
+    historical_to_actual: dict[Path, Path],
+    actual_to_historical: dict[Path, Path],
 ) -> None:
     actual_root = (root / tree.actual_root).resolve()
     for historical_name, actual_name in tree.root_aliases:
@@ -278,8 +274,8 @@ def _register_tree(
 def _register_bucket(
     actual_root: Path,
     bucket: _HistoricalBucket,
-    historical_to_actual: Dict[Path, Path],
-    actual_to_historical: Dict[Path, Path],
+    historical_to_actual: dict[Path, Path],
+    actual_to_historical: dict[Path, Path],
 ) -> None:
     historical_bucket = (actual_root / bucket.old_dir).resolve()
     actual_readme = (actual_root / bucket.readme_actual).resolve()
@@ -299,8 +295,8 @@ def _register_bucket(
 
 def _register_exact_doc_redirects(
     root: Path,
-    historical_to_actual: Dict[Path, Path],
-    actual_to_historical: Dict[Path, Path],
+    historical_to_actual: dict[Path, Path],
+    actual_to_historical: dict[Path, Path],
 ) -> None:
     redirect_entries = load_redirect_entries(root / DOC_REDIRECTS_PATH)
     docs_root = (root / 'docs').resolve()
@@ -319,7 +315,7 @@ def _register_exact_doc_redirects(
         actual_to_historical.setdefault(actual_path, old_path)
 
 
-def _extract_local_historical_targets(path: Path) -> List[str]:
+def _extract_local_historical_targets(path: Path) -> list[str]:
     content = read_text(path, encoding='utf-8')
     targets = {
         _split_anchor(match.group('path'))[0]
@@ -344,7 +340,7 @@ def _bucket_actual_name(prefix: str, historical_name: str) -> str:
     return f'{prefix}-{stem}.md'
 
 
-def _split_anchor(token: str) -> Tuple[str, str]:
+def _split_anchor(token: str) -> tuple[str, str]:
     file_part, separator, anchor = token.partition('#')
     if not separator:
         return token, ''
@@ -355,11 +351,11 @@ def _resolve_target(
     *,
     file_part: str,
     current_file: Path,
-    historical_origin: Optional[Path],
-    historical_to_actual: Dict[Path, Path],
-    redirect_entries: Sequence[Dict[str, str]],
+    historical_origin: Path | None,
+    historical_to_actual: dict[Path, Path],
+    redirect_entries: Sequence[dict[str, str]],
     repo_root: Path,
-) -> Optional[str]:
+) -> str | None:
     current_target = _resolve_candidate_target(
         current_file,
         file_part,
@@ -388,11 +384,11 @@ def _resolve_target(
 def _resolve_candidate_target(
     base_file: Path,
     file_part: str,
-    historical_to_actual: Dict[Path, Path],
+    historical_to_actual: dict[Path, Path],
     *,
-    redirect_entries: Sequence[Dict[str, str]],
+    redirect_entries: Sequence[dict[str, str]],
     repo_root: Path,
-) -> Optional[Path]:
+) -> Path | None:
     candidate = _resolve_candidate_path(
         base_file.parent / file_part,
         historical_to_actual,
@@ -415,11 +411,11 @@ def _resolve_candidate_target(
 
 def _resolve_candidate_path(
     candidate: Path,
-    historical_to_actual: Dict[Path, Path],
+    historical_to_actual: dict[Path, Path],
     *,
-    redirect_entries: Sequence[Dict[str, str]],
+    redirect_entries: Sequence[dict[str, str]],
     repo_root: Path,
-) -> Optional[Path]:
+) -> Path | None:
     try:
         resolved = candidate.resolve()
     except OSError:
@@ -438,8 +434,8 @@ def _resolve_candidate_path(
 def _resolve_doc_redirect_path(
     repo_root: Path,
     candidate: Path,
-    redirect_entries: Sequence[Dict[str, str]],
-) -> Optional[Path]:
+    redirect_entries: Sequence[dict[str, str]],
+) -> Path | None:
     if not redirect_entries:
         return None
     try:
@@ -467,7 +463,7 @@ def _iter_trimmed_parent_paths(file_part: str) -> Iterable[str]:
             yield trimmed
 
 
-def _candidate_bases(current_file: Path, historical_origin: Optional[Path]) -> Iterable[Path]:
+def _candidate_bases(current_file: Path, historical_origin: Path | None) -> Iterable[Path]:
     yielded = set()
     for path in (historical_origin, current_file):
         if path is None:

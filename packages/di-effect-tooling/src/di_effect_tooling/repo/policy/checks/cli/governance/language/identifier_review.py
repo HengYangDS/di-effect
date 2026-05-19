@@ -10,13 +10,8 @@ import ast
 import re
 from collections import Counter
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
-from di_effect_compat.runtime.attrs import frozen
+from collections.abc import Sequence
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
@@ -87,11 +82,11 @@ def compute_semantic_identifier_review_fingerprint(
     root: Path,
     *,
     changed_only: bool = False,
-    base: Optional[str] = None,
-    head: Optional[str] = None,
+    base: str | None = None,
+    head: str | None = None,
     paths: Sequence[str] = (),
-    policy_view: Optional[SemanticIdentifierReviewPolicy] = None,
-) -> Optional[str]:
+    policy_view: SemanticIdentifierReviewPolicy | None = None,
+) -> str | None:
     """Compute the full-scope semantic identifier review cache fingerprint."""
     return review_cache.compute_semantic_identifier_review_fingerprint(
         root,
@@ -111,7 +106,7 @@ def compute_semantic_identifier_review_fingerprint(
 @frozen
 class _ModuleCandidate:
     path: str
-    tokens: Tuple[str, ...]
+    tokens: tuple[str, ...]
     name_length: int
 
 
@@ -120,7 +115,7 @@ class _SymbolCandidate:
     path: str
     symbol: str
     line: int
-    tokens: Tuple[str, ...]
+    tokens: tuple[str, ...]
     name_length: int
 
 
@@ -164,8 +159,8 @@ def _is_scannable_python_path(
 def _iter_default_targets(
     root: Path,
     policy_view: SemanticIdentifierReviewPolicy,
-) -> Tuple[str, ...]:
-    collected: List[str] = []
+) -> tuple[str, ...]:
+    collected: list[str] = []
     for rel_root in policy_view.all_scan_python_roots:
         scan_root = root / rel_root
         if not scan_root.exists():
@@ -182,11 +177,11 @@ def _resolve_targets(
     root: Path,
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     paths: Sequence[str],
     policy_view: SemanticIdentifierReviewPolicy,
-) -> Tuple[Tuple[str, ...], bool]:
+) -> tuple[tuple[str, ...], bool]:
     if paths:
         normalized = []
         for path in paths:
@@ -224,8 +219,8 @@ def _resolve_targets(
     return _iter_default_targets(root, policy_view), True
 
 
-def _identifier_parts(name: str) -> Tuple[str, ...]:
-    parts: List[str] = []
+def _identifier_parts(name: str) -> tuple[str, ...]:
+    parts: list[str] = []
     for segment in name.replace('-', '_').split('_'):
         if not segment:
             continue
@@ -236,7 +231,7 @@ def _identifier_parts(name: str) -> Tuple[str, ...]:
 def _module_candidate(
     path: str,
     policy_view: SemanticIdentifierReviewPolicy,
-) -> Optional[_ModuleCandidate]:
+) -> _ModuleCandidate | None:
     stem = Path(path).stem.lstrip('_')
     parts = _identifier_parts(stem)
     tokens = tuple(token for token in policy_view.module_tokens if token in parts)
@@ -257,8 +252,8 @@ def _module_candidate(
 def _collect_module_candidates(
     targets: Sequence[str],
     policy_view: SemanticIdentifierReviewPolicy,
-) -> Dict[str, _ModuleCandidate]:
-    candidates: Dict[str, _ModuleCandidate] = {}
+) -> dict[str, _ModuleCandidate]:
+    candidates: dict[str, _ModuleCandidate] = {}
     for rel in targets:
         if not _path_in_roots(rel, policy_view.module_scan_python_roots):
             continue
@@ -272,9 +267,9 @@ def _collect_symbol_candidates(
     root: Path,
     targets: Sequence[str],
     policy_view: SemanticIdentifierReviewPolicy,
-) -> Tuple[Dict[Tuple[str, str], _SymbolCandidate], List[str]]:
-    candidates: Dict[Tuple[str, str], _SymbolCandidate] = {}
-    issues: List[str] = []
+) -> tuple[dict[tuple[str, str], _SymbolCandidate], list[str]]:
+    candidates: dict[tuple[str, str], _SymbolCandidate] = {}
+    issues: list[str] = []
     for rel in targets:
         if not _path_in_roots(rel, policy_view.symbol_scan_python_roots):
             continue
@@ -296,8 +291,8 @@ def _collect_symbol_candidates(
     return candidates, issues
 
 
-def _iter_public_symbol_names(tree: ast.AST) -> List[Tuple[str, int]]:
-    symbols: List[Tuple[str, int]] = []
+def _iter_public_symbol_names(tree: ast.AST) -> list[tuple[str, int]]:
+    symbols: list[tuple[str, int]] = []
     for node in getattr(tree, 'body', []):
         line_no = getattr(node, 'lineno', 1)
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
@@ -310,9 +305,9 @@ def _iter_public_symbol_names(tree: ast.AST) -> List[Tuple[str, int]]:
     return symbols
 
 
-def _assignment_symbol_targets(node: Union[ast.Assign, ast.AnnAssign]) -> List[str]:
+def _assignment_symbol_targets(node: ast.Assign | ast.AnnAssign) -> list[str]:
     targets_to_scan = node.targets if isinstance(node, ast.Assign) else [node.target]
-    symbols: List[str] = []
+    symbols: list[str] = []
     for target in targets_to_scan:
         if isinstance(target, ast.Name) and not target.id.startswith('_'):
             symbols.append(target.id)
@@ -325,7 +320,7 @@ def _symbol_candidate(
     symbol: str,
     line: int,
     policy_view: SemanticIdentifierReviewPolicy,
-) -> Optional[_SymbolCandidate]:
+) -> _SymbolCandidate | None:
     parts = _identifier_parts(symbol)
     tokens = tuple(token for token in policy_view.symbol_tokens if token in parts)
     name_length = len(symbol)
@@ -344,19 +339,19 @@ def _symbol_candidate(
 
 def _module_entry_map(
     entries: Sequence[SemanticIdentifierModuleReview],
-) -> Dict[str, SemanticIdentifierModuleReview]:
+) -> dict[str, SemanticIdentifierModuleReview]:
     return {entry.path: entry for entry in entries}
 
 
 def _symbol_entry_map(
     entries: Sequence[SemanticIdentifierSymbolReview],
-) -> Dict[Tuple[str, str], SemanticIdentifierSymbolReview]:
+) -> dict[tuple[str, str], SemanticIdentifierSymbolReview]:
     return {(entry.path, entry.symbol): entry for entry in entries}
 
 
 def _structured_key_entry_map(
     entries: Sequence[SemanticIdentifierStructuredKeyReview],
-) -> Dict[Tuple[str, str], SemanticIdentifierStructuredKeyReview]:
+) -> dict[tuple[str, str], SemanticIdentifierStructuredKeyReview]:
     return {(entry.path, entry.key): entry for entry in entries}
 
 
@@ -413,14 +408,14 @@ def _is_overlong_symbol(
 
 def _validate_module_reviews(
     root: Path,
-    candidates: Dict[str, _ModuleCandidate],
+    candidates: dict[str, _ModuleCandidate],
     *,
     target_paths: Sequence[str],
     full_scan: bool,
     policy_view: SemanticIdentifierReviewPolicy,
-) -> List[str]:
+) -> list[str]:
     entry_map = _module_entry_map(policy_view.module_entries)
-    issues: List[str] = []
+    issues: list[str] = []
     for path, candidate in sorted(candidates.items()):
         if path not in entry_map:
             issues.append(f'{path}: {_module_issue_detail(candidate, policy_view)}')
@@ -438,14 +433,14 @@ def _validate_module_reviews(
 
 def _validate_symbol_reviews(
     root: Path,
-    candidates: Dict[Tuple[str, str], _SymbolCandidate],
+    candidates: dict[tuple[str, str], _SymbolCandidate],
     *,
     target_paths: Sequence[str],
     full_scan: bool,
     policy_view: SemanticIdentifierReviewPolicy,
-) -> List[str]:
+) -> list[str]:
     entry_map = _symbol_entry_map(policy_view.symbol_entries)
-    issues: List[str] = []
+    issues: list[str] = []
     for key, candidate in sorted(candidates.items()):
         if key not in entry_map:
             issues.append(
@@ -470,14 +465,14 @@ def _validate_symbol_reviews(
 
 def _validate_structured_key_reviews(
     root: Path,
-    candidates: Dict[Tuple[str, str], StructuredKeyCandidate],
+    candidates: dict[tuple[str, str], StructuredKeyCandidate],
     *,
     target_paths: Sequence[str],
     full_scan: bool,
     policy_view: SemanticIdentifierReviewPolicy,
-) -> List[str]:
+) -> list[str]:
     entry_map = _structured_key_entry_map(policy_view.structured_key_entries)
-    issues: List[str] = []
+    issues: list[str] = []
     for key, candidate in sorted(candidates.items()):
         if key not in entry_map:
             issues.append(
@@ -507,9 +502,9 @@ def _validate_structured_key_reviews(
     return issues
 
 
-def _collect_issues(root: Path, *, targets: Sequence[str], full_scan: bool) -> List[str]:
+def _collect_issues(root: Path, *, targets: Sequence[str], full_scan: bool) -> list[str]:
     policy_view = review_policy.load_semantic_identifier_review_policy()
-    issues: List[str] = []
+    issues: list[str] = []
     module_candidates = _collect_module_candidates(targets, policy_view)
     structured_key_candidates, structured_key_parse_issues = collect_structured_key_candidates(
         root,

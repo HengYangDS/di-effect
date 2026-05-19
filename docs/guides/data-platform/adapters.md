@@ -365,7 +365,7 @@ projection envelopes, not semantic graph authors.
 ```python
 from typing import Any, Dict
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from dynaconf import Dynaconf
 
 

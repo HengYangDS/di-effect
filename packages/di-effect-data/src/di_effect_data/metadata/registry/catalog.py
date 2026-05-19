@@ -9,15 +9,12 @@ Boundary: packaged-file loading lives in sibling `defaults`; this module owns in
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import Dict
-from typing import Mapping
 from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -26,6 +23,7 @@ from di_effect_data.metadata.registry.definitions.keys import is_valid_metadata_
 from di_effect_data.metadata.registry.definitions.profiles import RegistryRequirements
 from di_effect_data.metadata.registry.definitions.scope_types import ALLOWED_METADATA_SCOPES
 from di_effect_data.metadata.registry.definitions.scope_types import ALLOWED_METADATA_TYPES
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking
@@ -48,21 +46,21 @@ class MetadataRegistry:
     profiles: Mapping[str, RegistryRequirements]
     allow_all: bool = False
 
-    def get_key(self, key: str) -> Optional[RegistryKey]:
+    def get_key(self, key: str) -> RegistryKey | None:
         """Return a registry key by name."""
         return self.keys.get(key)
 
-    def get_profile(self, name: str) -> Optional[RegistryRequirements]:
+    def get_profile(self, name: str) -> RegistryRequirements | None:
         """Return a registry profile by name."""
         return self.profiles.get(name)
 
     def validate(
         self,
-        metadata: Optional[Mapping[object, object]],
+        metadata: Mapping[object, object] | None,
         *,
         strict: bool = False,
-        scope: Optional[str] = None,
-        profile: Optional[str] = None,
+        scope: str | None = None,
+        profile: str | None = None,
         policy_engine: Optional['PolicyEngine'] = None,
     ) -> list:
         """Validate metadata against the registry."""
@@ -98,7 +96,7 @@ class MetadataRegistry:
 
 def _parse_registry_mapping(
     data: Mapping[str, object],
-) -> Tuple[str, Dict[str, RegistryRequirements], Dict[str, RegistryKey]]:
+) -> tuple[str, dict[str, RegistryRequirements], dict[str, RegistryKey]]:
     """Parse one registry mapping into the canonical catalog state."""
     mapping = _ensure_mapping(data, 'policy registry must be a mapping')
     version = _parse_version(mapping)
@@ -149,7 +147,7 @@ def _normalize_type(type_name: object, key: str) -> str:
     )
 
 
-def _normalize_enum(enum_values: object, type_name: str, key: str) -> Tuple[str, ...]:
+def _normalize_enum(enum_values: object, type_name: str, key: str) -> tuple[str, ...]:
     """Return normalized enum values for one registry key."""
     if type_name != 'enum':
         if enum_values:
@@ -166,12 +164,12 @@ def _normalize_enum(enum_values: object, type_name: str, key: str) -> Tuple[str,
     return values
 
 
-def _parse_profiles(data: Mapping[str, object]) -> Dict[str, RegistryRequirements]:
+def _parse_profiles(data: Mapping[str, object]) -> dict[str, RegistryRequirements]:
     """Parse named registry profiles."""
     raw_profiles = _ensure_mapping(
         data.get('profiles', {}), 'policy registry profiles must be a mapping'
     )
-    profiles: Dict[str, RegistryRequirements] = {}
+    profiles: dict[str, RegistryRequirements] = {}
     for name, payload in raw_profiles.items():
         profile_name = normalize_non_empty_str(name, field='policy registry profile name')
         payload_map = _ensure_mapping(
@@ -189,10 +187,10 @@ def _parse_profiles(data: Mapping[str, object]) -> Dict[str, RegistryRequirement
     return profiles
 
 
-def _parse_keys(data: Mapping[str, object]) -> Dict[str, RegistryKey]:
+def _parse_keys(data: Mapping[str, object]) -> dict[str, RegistryKey]:
     """Parse registered metadata-key definitions."""
     raw_keys = _ensure_sequence(data.get('keys'), 'policy registry keys must be a list')
-    keys: Dict[str, RegistryKey] = {}
+    keys: dict[str, RegistryKey] = {}
     for entry in raw_keys:
         entry_map = _ensure_mapping(entry, 'policy registry key entries must be mappings')
         key = normalize_non_empty_str(entry_map.get('key'), field='policy registry key')

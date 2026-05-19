@@ -9,12 +9,10 @@ Boundary: CLI/reporting plus subprocess execution only.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -75,12 +73,12 @@ _TARGETS_ARG = typer.Argument(
 @app.command('run')
 def run_command(
     ctx: typer.Context,
-    targets: Optional[List[Path]] = _TARGETS_ARG,
+    targets: list[Path] | None = _TARGETS_ARG,
     config: Path = _CONFIG_OPTION,
-    output: Optional[Path] = _OUTPUT_OPTION,
+    output: Path | None = _OUTPUT_OPTION,
     format_name: str = _FORMAT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run the command."""
@@ -133,9 +131,9 @@ def build_bandit_command(
     *,
     config_file: Path,
     targets: Sequence[Path],
-    format_name: Optional[str],
-    output_path: Optional[Path],
-) -> List[str]:
+    format_name: str | None,
+    output_path: Path | None,
+) -> list[str]:
     """Build the canonical Bandit argv."""
     command = [executable, '-c', str(config_file), '-r']
     command.extend(str(path) for path in targets)
@@ -151,18 +149,18 @@ def build_bandit_command(
 # ============================================================================
 
 
-def _resolve_targets(root: Path, targets: Optional[Sequence[Path]]) -> List[Path]:
+def _resolve_targets(root: Path, targets: Sequence[Path] | None) -> list[Path]:
     values = targets or list(DEFAULT_TARGETS)
     return [resolve_repo_path(root, str(path)) for path in values]
 
 
-def _resolve_output_path(root: Path, output: Optional[Path]) -> Optional[Path]:
+def _resolve_output_path(root: Path, output: Path | None) -> Path | None:
     if not output:
         return None
     return ensure_output_file(resolve_repo_path(root, str(output)))
 
 
-def _string_or_none(value: object) -> Optional[str]:
+def _string_or_none(value: object) -> str | None:
     text = str(value or '').strip()
     return text or None
 

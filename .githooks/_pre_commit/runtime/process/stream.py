@@ -9,18 +9,14 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 from typing import TextIO
-from typing import Tuple
 
 import _hook.runtime.process as hook_process_module
 from _hook.repo.loading import _load_tooling_commands_module
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -58,8 +54,8 @@ class _StartedStreamCommand:
     """Runtime state for one active streamed pre-commit subprocess."""
 
     proc: subprocess.Popen
-    lines: List[str]
-    stream_queue: 'queue.Queue[Optional[str]]'
+    lines: list[str]
+    stream_queue: 'queue.Queue[str | None]'
     reader: threading.Thread
     started: float
     preview: str
@@ -97,7 +93,7 @@ def _command_preview(command: Sequence[str], *, max_parts: int = 6) -> str:
 
 def _start_stream_reader(
     stdout: TextIO,
-) -> Tuple['queue.Queue[Optional[str]]', threading.Thread]:
+) -> tuple['queue.Queue[str | None]', threading.Thread]:
     """Start one background reader for a subprocess stdout pipe."""
     stream_queue = queue.Queue()  # type: 'queue.Queue[Optional[str]]'
 
@@ -126,7 +122,7 @@ def _stream_command_controls(
     *,
     heartbeat_seconds: float,
     timeout_seconds: float,
-) -> Tuple[float, str, float, float]:
+) -> tuple[float, str, float, float]:
     """Return timing and liveness controls for one streamed command."""
     return (
         time.monotonic(),
@@ -176,7 +172,7 @@ def _should_emit_heartbeat(state: _IdleStreamState, *, now: float) -> bool:
 
 def _handle_idle_stream(
     state: _IdleStreamState,
-) -> Tuple[Optional[subprocess.CompletedProcess], float]:
+) -> tuple[subprocess.CompletedProcess | None, float]:
     """Handle one idle poll interval for a streamed command."""
     now = time.monotonic()
     elapsed = now - state.started
@@ -192,7 +188,7 @@ def _start_stream_command(
     command: Sequence[str],
     *,
     cwd: Path,
-    env: Optional[Dict[str, str]],
+    env: dict[str, str] | None,
     heartbeat_seconds: float,
     timeout_seconds: float,
 ) -> _StartedStreamCommand:
@@ -253,10 +249,10 @@ def _stream_queue_drained(
 
 
 def _consume_stream_item(
-    item: Optional[str],
+    item: str | None,
     *,
     started_command: _StartedStreamCommand,
-) -> Tuple[bool, Optional[float]]:
+) -> tuple[bool, float | None]:
     """Consume one queued stream item and report break/output state."""
     if item is None:
         return started_command.proc.poll() is not None, None
@@ -273,7 +269,7 @@ def _handle_stream_queue_timeout(
     last_output: float,
     last_heartbeat: float,
     timeout_exit_code: int,
-) -> Tuple[Optional[subprocess.CompletedProcess], float, bool]:
+) -> tuple[subprocess.CompletedProcess | None, float, bool]:
     """Handle one queue-timeout poll cycle for a streamed command."""
     timeout_result, next_heartbeat = _handle_idle_stream(
         _idle_stream_state(
@@ -309,7 +305,7 @@ def _stream_command_with_heartbeat(
     command: Sequence[str],
     *,
     cwd: Path,
-    env: Optional[Dict[str, str]] = None,
+    env: dict[str, str] | None = None,
     heartbeat_seconds: float,
     timeout_seconds: float,
     timeout_exit_code: int,
@@ -355,10 +351,10 @@ def _stream_command_with_heartbeat(
 
 
 def _stream_command_runner(
-    command: List[str],
+    command: list[str],
     *,
     cwd: Path,
-    env: Optional[Dict[str, str]] = None,
+    env: dict[str, str] | None = None,
 ) -> subprocess.CompletedProcess:
     """Run one streamed command with the repo-standard heartbeat policy."""
     return _stream_command_with_heartbeat(

@@ -17,23 +17,14 @@ The repository OpenSpec workflow MUST publish one backend-neutral root activatio
 directs hosts to official lifecycle surfaces, tracked shared skills, and machine-readable manifests
 without requiring a vendor-specific wrapper root as repository truth.
 
-#### Scenario: Root activation points to canonical tracked surfaces
+#### Scenario: Python 3.12 epoch guidance does not preserve Python 3.12 epoch as active policy
 
-- GIVEN a host or maintainer opens the repository at the root
-- WHEN it resolves the tracked OpenSpec workflow entrypoint
-- THEN the repository MUST publish a backend-neutral root file such as
-  [`AGENTS.md`](../../../AGENTS.md)
-- AND that entrypoint MUST point to canonical tracked surfaces under [`openspec/`](../../),
-  [`skills/`](../../../skills/), and existing machine-readable manifests instead of vendor-specific
-  wrapper directories
-
-#### Scenario: Backend wrappers stay optional
-
-- GIVEN Codex, OpenAI, or another backend needs local wrapper files
-- WHEN maintainers inspect repository truth
-- THEN backend-specific wrapper roots MUST remain optional consumers or generated views
-- AND the repository MUST NOT require a backend-specific wrapper root or another host-local root as
-  canonical truth
+- GIVEN the repository has completed the Python 3.12 epoch switch
+- WHEN backend-neutral agent guidance describes compatibility boundaries
+- THEN it MUST NOT state that `packages/di-effect-compat` or `.config/tooling/repo/py36_compat.toml`
+  is the active repository-approved compatibility boundary
+- AND it MUST direct future runtime compatibility work through governed epoch changes instead of
+  Python 3.12 epoch wrappers
 
 ### Requirement: Neutral Skill Interface Contract
 

@@ -5,12 +5,10 @@
 # ============================================================================
 
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
-from typing import List
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -25,7 +23,7 @@ class _PreCommitCommandRuntime:
     completed_process: Callable[..., subprocess.CompletedProcess]
     build_pre_commit_env: Callable[..., dict]
     use_scoped_pre_commit_runner: Callable[[Path], bool]
-    pre_commit_command: Callable[[], Optional[List[str]]]
+    pre_commit_command: Callable[[], list[str] | None]
     docker_pre_commit_config_arg: Callable[[Path, Path], str]
     run_docker_shadow_result: Callable[..., subprocess.CompletedProcess]
     run_with_index_lock_retry_result: Callable[..., subprocess.CompletedProcess]
@@ -39,5 +37,5 @@ class _PreCommitRunSpec:
 
     config_path: Path
     pre_commit_env: dict
-    file_args: List[str]
+    file_args: list[str]
     use_scoped_runner: bool

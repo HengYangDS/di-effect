@@ -13,7 +13,7 @@ name = "di-effect-orchestration"
 version = "0.4.0"
 description = "Canonical orchestration, messaging, reactive, and saga surface for di-effect."
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.6,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -25,7 +25,7 @@ dependencies = [
   # Internal Dependencies
   # ---------------------------------------------------------------------------
   "di-effect-core>=0.4.0",
-  "di-effect-compat>=0.4.0",
+  "di-effect-foundation>=0.4.0",
   "di-effect-stdlib>=0.4.0",
   "di-effect-contracts>=0.4.0",
   "di-effect-data>=0.4.0",
@@ -45,19 +45,19 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 airflow = [
-  "apache-airflow>=3.2.1; python_version >= '3.10'",
+  "apache-airflow>=3.2.1",
 ]
 
 dagster = [
-  "dagster>=1.13.3; python_version >= '3.10'",
+  "dagster>=1.13.3",
 ]
 
 dolphinscheduler = [
-  "apache-dolphinscheduler>=4.1.0; python_version >= '3.9'",
+  "apache-dolphinscheduler>=4.1.0",
 ]
 
 prefect = [
-  "prefect>=3.6.29; python_version >= '3.10'",
+  "prefect>=3.6.29",
 ]
 
 kafka = [
@@ -65,15 +65,15 @@ kafka = [
 ]
 
 rabbitmq = [
-  "pika>=1.3.2; python_version >= '3.7'",
+  "pika>=1.3.2",
 ]
 
 rx = [
-  "rx>=3.2.0; python_version >= '3.6'",
+  "rx>=3.2.0",
 ]
 
 temporal = [
-  "temporalio>=1.27.0; python_version >= '3.10'",
+  "temporalio>=1.27.0",
 ]
 
 # ---------------------------------------------------------------------------

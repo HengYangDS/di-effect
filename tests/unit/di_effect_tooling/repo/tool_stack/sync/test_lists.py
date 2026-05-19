@@ -41,7 +41,7 @@ def _seed_repo(tmp_path: Path) -> None:
                     'run': {'source': ['retired']},
                 },
                 'mypy': {
-                    'python_version': '3.6',
+                    'python_version': '3.12',
                     'files': ['packages/retired/src'],
                 },
                 'ty': {
@@ -157,11 +157,11 @@ def test_iter_packages_uses_canonical_package_name_for_directory_alias(tmp_path:
     (package_dir / 'src').mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         package_dir / 'pyproject.toml',
-        '[project]\nname = "di-effect-compat"\nversion = "0.1.0"\n',
+        '[project]\nname = "di-effect-foundation"\nversion = "0.1.0"\n',
     )
 
     assert list(sync_tooling_lists._iter_packages(tmp_path)) == [  # noqa: SLF001
-        ('di-effect-compat', 'di_effect_compat', 'packages/compat-local/src')
+        ('di-effect-foundation', 'di_effect_foundation', 'packages/compat-local/src')
     ]
 
 

@@ -4,6 +4,7 @@
 # SSOT: pyproject.toml (project.dependencies).
 
 di-effect-core>=0.4.0
-di-effect-compat>=0.4.0
+di-effect-foundation>=0.4.0
 di-effect-stdlib>=0.4.0
 di-effect-contracts>=0.4.0
+typing-extensions>=4.0

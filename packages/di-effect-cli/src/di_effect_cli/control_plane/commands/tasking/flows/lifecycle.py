@@ -9,7 +9,7 @@ Boundary: Owns the dependency-injected lifecycle runners for setup and sync.
 # Imports
 # ============================================================================
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================

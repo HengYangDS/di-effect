@@ -5,10 +5,8 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -54,18 +52,18 @@ def run(  # noqa: PLR0913
     ),
     compare_cache: bool = typer.Option(True, '--compare-cache/--no-compare-cache'),
     max_warnings: int = typer.Option(0, '--max-warnings', min=0),
-    max_workflow_seconds: Optional[float] = typer.Option(None, '--max-workflow-seconds', min=0.0),
-    base: Optional[str] = typer.Option(None, '--base'),
-    head: Optional[str] = typer.Option(None, '--head'),
+    max_workflow_seconds: float | None = typer.Option(None, '--max-workflow-seconds', min=0.0),
+    base: str | None = typer.Option(None, '--base'),
+    head: str | None = typer.Option(None, '--head'),
     fallback_full_scope: bool = typer.Option(
         False, '--fallback-full-scope/--no-fallback-full-scope'
     ),
     fail_on_unfixed: bool = typer.Option(False, '--fail-on-unfixed/--allow-unfixed'),
     report_path: str = typer.Option(DEFAULT_REPORT_PATH, '--report-path'),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    paths: List[Path] = PATHS_ARGUMENT,
+    paths: list[Path] = PATHS_ARGUMENT,
 ) -> int:
     """Run the docs auto optimization cycle."""
     args = prepare_cli_args(

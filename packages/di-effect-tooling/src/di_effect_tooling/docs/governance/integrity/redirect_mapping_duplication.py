@@ -9,14 +9,11 @@ Boundary: redirect-mapping validation plus report emission only; CLI parsing sta
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from importlib import import_module
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
@@ -95,13 +92,13 @@ def _check_redirect_mapping_duplication(
     *,
     redirects_file: Path = Path(DEFAULT_REDIRECTS_PATH),
     mapping_sources: Sequence[CompatibilityMappingSource] = DOC_REDIRECT_MAPPING_SOURCES,
-) -> List[str]:
+) -> list[str]:
     redirects_path = root / redirects_file
     if not redirects_path.is_file():
         return [f'Redirects file not found: {redirects_file.as_posix()}']
 
     redirect_entries = load_redirect_entries(redirects_path)
-    issues: List[str] = []
+    issues: list[str] = []
     for source in mapping_sources:
         issues.extend(
             _check_mapping_source_against_redirects(
@@ -119,7 +116,7 @@ def _normalize_path(path: str) -> str:
     return rel
 
 
-def _relevant_scope_paths(redirects_path: str) -> Tuple[str, ...]:
+def _relevant_scope_paths(redirects_path: str) -> tuple[str, ...]:
     return tuple(
         dict.fromkeys(
             [
@@ -134,11 +131,11 @@ def _resolve_scope_paths(
     root: Path,
     *,
     changed_only: bool,
-    base: Optional[str],
-    head: Optional[str],
+    base: str | None,
+    head: str | None,
     paths: Sequence[str],
     redirects_path: str,
-) -> Optional[Tuple[str, ...]]:
+) -> tuple[str, ...] | None:
     relevant = set(_relevant_scope_paths(redirects_path))
     if paths:
         return tuple(
@@ -160,11 +157,11 @@ def _resolve_scope_paths(
 
 
 def _mapping_sources_for_scope(
-    scope_paths: Optional[Sequence[str]],
+    scope_paths: Sequence[str] | None,
     *,
     redirects_path: str,
     mapping_sources: Sequence[CompatibilityMappingSource] = DOC_REDIRECT_MAPPING_SOURCES,
-) -> Tuple[CompatibilityMappingSource, ...]:
+) -> tuple[CompatibilityMappingSource, ...]:
     if scope_paths is None:
         return tuple(mapping_sources)
     normalized = {_normalize_path(path) for path in scope_paths}
@@ -179,7 +176,7 @@ def _check_mapping_source_against_redirects(
     redirect_entries: Sequence[dict],
     *,
     source: CompatibilityMappingSource,
-) -> List[str]:
+) -> list[str]:
     module = import_module(source.module)
     raw = getattr(module, source.attribute, None)
     if raw is None:
@@ -187,7 +184,7 @@ def _check_mapping_source_against_redirects(
     if not isinstance(raw, tuple):
         return [f'{source.label}: expected tuple[(str, str), ...], got {type(raw).__name__}']
 
-    issues: List[str] = []
+    issues: list[str] = []
     for index, entry in enumerate(raw):
         if not isinstance(entry, tuple) or len(entry) != _MAPPING_ROW_WIDTH:
             issues.append(f'{source.label}: invalid mapping row at index {index}')

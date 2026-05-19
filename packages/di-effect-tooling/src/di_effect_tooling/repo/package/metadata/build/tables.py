@@ -10,11 +10,8 @@ Boundary: pyproject table extraction only; no policy comparison or CLI reporting
 # ============================================================================
 
 from collections.abc import Mapping as MappingABC
-from typing import Dict
-from typing import List
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -26,16 +23,16 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 class PackageBuildTargetTables:
     """Resolved Hatch build-target tables for one package."""
 
-    targets: Dict[str, object]
-    wheel: Dict[str, object]
+    targets: dict[str, object]
+    wheel: dict[str, object]
 
 
 def resolve_package_build_target_tables(
-    data: Dict[str, object],
+    data: dict[str, object],
     *,
     rel_path: str,
-    errors: List[str],
-) -> Optional[PackageBuildTargetTables]:
+    errors: list[str],
+) -> PackageBuildTargetTables | None:
     """Return build target tables or append one structural error."""
     tool = mapping_or_empty(data.get('tool'))
     if not tool:
@@ -60,7 +57,7 @@ def resolve_package_build_target_tables(
     return PackageBuildTargetTables(targets=targets, wheel=wheel)
 
 
-def as_list(value: object) -> Optional[List[str]]:
+def as_list(value: object) -> list[str] | None:
     """Return one value as a list of strings when possible."""
     if value is None:
         return None
@@ -71,7 +68,7 @@ def as_list(value: object) -> Optional[List[str]]:
     return [str(item) for item in value]
 
 
-def as_string_mapping(value: object) -> Optional[Dict[str, str]]:
+def as_string_mapping(value: object) -> dict[str, str] | None:
     """Return one value as a string mapping when possible."""
     if value is None:
         return None

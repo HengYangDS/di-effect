@@ -11,11 +11,9 @@ their semantic owners.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -26,6 +24,6 @@ from di_effect_compat.runtime.attrs import frozen
 class ScopedIssueResult:
     """Resolved scoped issue-check data for one policy run."""
 
-    scope_paths: Tuple[Path, ...] = field(factory=tuple, converter=tuple)
-    issues: Tuple[str, ...] = field(factory=tuple, converter=tuple)
-    scope_notice: Optional[str] = None
+    scope_paths: tuple[Path, ...] = field(factory=tuple, converter=tuple)
+    issues: tuple[str, ...] = field(factory=tuple, converter=tuple)
+    scope_notice: str | None = None

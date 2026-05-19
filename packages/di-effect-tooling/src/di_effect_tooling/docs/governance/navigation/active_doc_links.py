@@ -10,17 +10,12 @@ Boundary: content parsing, link validation, and report emission only; CLI parsin
 # ============================================================================
 
 import re
+from collections.abc import Iterable
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import Iterable
-from typing import List
-from typing import Match
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
+from re import Match
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.repo.paths.strings import normalize_repo_path
@@ -88,8 +83,8 @@ def _is_active_doc(rel_path: str) -> bool:
     return normalized.startswith(_ACTIVE_DOC_PREFIXES)
 
 
-def _iter_targets(root: Path, paths: Optional[Sequence[str]] = None) -> Iterable[Path]:
-    candidates: List[Path] = []
+def _iter_targets(root: Path, paths: Sequence[str] | None = None) -> Iterable[Path]:
+    candidates: list[Path] = []
     seen = set()
     if paths:
         raw_paths = [Path(item) for item in paths if str(item).strip()]
@@ -115,11 +110,11 @@ def _iter_targets(root: Path, paths: Optional[Sequence[str]] = None) -> Iterable
     return sorted(candidates)
 
 
-def _frontmatter_lines(text: str) -> List[Tuple[int, str]]:
+def _frontmatter_lines(text: str) -> list[tuple[int, str]]:
     lines = text.splitlines()
     if not lines or lines[0].strip() != _FRONTMATTER_DELIM:
         return []
-    collected: List[Tuple[int, str]] = []
+    collected: list[tuple[int, str]] = []
     for line_no, line in enumerate(lines[1:], 2):
         if line.strip() == _FRONTMATTER_DELIM:
             return collected
@@ -134,7 +129,7 @@ def _strip_quotes(raw: str) -> str:
     return token
 
 
-def _parse_inline_list(raw: str) -> Tuple[str, ...]:
+def _parse_inline_list(raw: str) -> tuple[str, ...]:
     token = str(raw or '').strip()
     if not (token.startswith('[') and token.endswith(']')):
         return ()
@@ -149,12 +144,12 @@ def _parse_inline_list(raw: str) -> Tuple[str, ...]:
     return tuple(values)
 
 
-def _extract_spec_links(text: str) -> List[Tuple[int, str]]:
+def _extract_spec_links(text: str) -> list[tuple[int, str]]:
     lines = _frontmatter_lines(text)
     if not lines:
         return []
 
-    links: List[Tuple[int, str]] = []
+    links: list[tuple[int, str]] = []
     state = _initial_spec_link_state()
 
     for line_no, line in lines:
@@ -184,7 +179,7 @@ def _extract_spec_links(text: str) -> List[Tuple[int, str]]:
     return links
 
 
-def _initial_spec_link_state() -> Dict[str, Union[int, bool]]:
+def _initial_spec_link_state() -> dict[str, int | bool]:
     return {
         'in_links': False,
         'links_indent': -1,
@@ -198,11 +193,11 @@ def _line_indent(line: str) -> int:
 
 
 def _normalize_spec_link_state(
-    state: Dict[str, Union[int, bool]],
+    state: dict[str, int | bool],
     *,
     indent: int,
-    key_match: Optional[Match[str]],
-) -> Dict[str, Union[int, bool]]:
+    key_match: Match[str] | None,
+) -> dict[str, int | bool]:
     if bool(state['in_links']) and key_match is not None and indent <= int(state['links_indent']):
         return _initial_spec_link_state()
     if bool(state['in_specs']) and key_match is not None and indent <= int(state['specs_indent']):
@@ -212,13 +207,13 @@ def _normalize_spec_link_state(
 
 
 def _maybe_enter_links_block(
-    state: Dict[str, Union[int, bool]],
+    state: dict[str, int | bool],
     *,
     line_no: int,
     indent: int,
-    key_match: Optional[Match[str]],
-    links: List[Tuple[int, str]],
-) -> Dict[str, Union[int, bool]]:
+    key_match: Match[str] | None,
+    links: list[tuple[int, str]],
+) -> dict[str, int | bool]:
     if key_match is None or key_match.group('key') != 'links':
         return state
     inline_value = key_match.group('value').strip()
@@ -233,14 +228,14 @@ def _maybe_enter_links_block(
 
 
 def _consume_links_block_line(
-    state: Dict[str, Union[int, bool]],
+    state: dict[str, int | bool],
     *,
     line_no: int,
     stripped: str,
     indent: int,
-    key_match: Optional[Match[str]],
-    links: List[Tuple[int, str]],
-) -> Dict[str, Union[int, bool]]:
+    key_match: Match[str] | None,
+    links: list[tuple[int, str]],
+) -> dict[str, int | bool]:
     if bool(state['in_specs']):
         return _consume_specs_list_item(state, line_no=line_no, stripped=stripped, links=links)
     if key_match is not None and key_match.group('key') == 'spec':
@@ -261,19 +256,19 @@ def _consume_links_block_line(
 
 
 def _consume_specs_list_item(
-    state: Dict[str, Union[int, bool]],
+    state: dict[str, int | bool],
     *,
     line_no: int,
     stripped: str,
-    links: List[Tuple[int, str]],
-) -> Dict[str, Union[int, bool]]:
+    links: list[tuple[int, str]],
+) -> dict[str, int | bool]:
     list_match = _LIST_ITEM_RE.match(stripped)
     if list_match is not None:
         _append_spec_link(links, line_no, list_match.group('value'))
     return state
 
 
-def _append_spec_link(links: List[Tuple[int, str]], line_no: int, raw_value: str) -> None:
+def _append_spec_link(links: list[tuple[int, str]], line_no: int, raw_value: str) -> None:
     value = _strip_quotes(raw_value)
     if value:
         links.append((line_no, value))
@@ -289,8 +284,8 @@ def _body_start_line(text: str) -> int:
     return 1
 
 
-def _extract_body_spec_paths(text: str) -> List[Tuple[int, str]]:
-    matches: List[Tuple[int, str]] = []
+def _extract_body_spec_paths(text: str) -> list[tuple[int, str]]:
+    matches: list[tuple[int, str]] = []
     start_line = _body_start_line(text)
     for line_no, line in enumerate(text.splitlines()[start_line - 1 :], start_line):
         for match in _BODY_SPEC_PATH_RE.finditer(line):
@@ -298,7 +293,7 @@ def _extract_body_spec_paths(text: str) -> List[Tuple[int, str]]:
     return matches
 
 
-def _validate_spec_link(root: Path, rel_path: str, line_no: int, spec_path: str) -> Optional[str]:
+def _validate_spec_link(root: Path, rel_path: str, line_no: int, spec_path: str) -> str | None:
     normalized = normalize_repo_path(spec_path)
     if not normalized.startswith('openspec/specs/'):
         return None
@@ -323,7 +318,7 @@ def _validate_body_spec_reference(
     rel_path: str,
     line_no: int,
     spec_path: str,
-) -> Optional[str]:
+) -> str | None:
     normalized = normalize_repo_path(spec_path)
     match = _BODY_SPEC_PATH_RE.fullmatch(normalized)
     if match is None:
@@ -341,9 +336,9 @@ def _validate_body_spec_reference(
 
 def _collect_active_doc_link_issues(
     root: Path,
-    paths: Optional[Sequence[str]] = None,
-) -> List[str]:
-    issues: List[str] = []
+    paths: Sequence[str] | None = None,
+) -> list[str]:
+    issues: list[str] = []
     for path in _iter_targets(root, paths):
         rel = path.relative_to(root).as_posix()
         text = read_text(path, encoding='utf-8')

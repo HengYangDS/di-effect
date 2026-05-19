@@ -9,7 +9,7 @@ Boundary: No chat message or model invocation logic.
 # Imports
 # ============================================================================
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

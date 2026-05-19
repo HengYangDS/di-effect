@@ -9,8 +9,7 @@ Boundary: No connection pooling or transaction management.
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
+from collections.abc import Mapping
 
 from di_effect_adapters.database.execution.adbc.connection import connect_adbc_dbapi
 from di_effect_adapters.database.execution.adbc.connection import load_optional_dbapi
@@ -23,9 +22,9 @@ from di_effect_adapters.integrations.dependencies import adapter_optional_depend
 from di_effect_adapters.integrations.registry import DEPENDENCY_ADBC_DRIVER_MANAGER
 from di_effect_adapters.integrations.registry import DEPENDENCY_ADBC_DRIVER_POSTGRESQL
 from di_effect_adapters.integrations.registry import DEPENDENCY_ADBC_DRIVER_SQLITE
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.typing.dynamic import DynamicValue
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -46,7 +45,7 @@ class AdbcExecutor:
 
     connection: DynamicValue
 
-    def execute_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> Optional[int]:
+    def execute_sql(self, sql: str, params: Mapping[str, object] | None = None) -> int | None:
         """Execute a SQL statement."""
         sql = normalize_non_empty_str(sql, field='sql')
         params = normalize_params(params)
@@ -57,7 +56,7 @@ class AdbcExecutor:
         finally:
             close_cursor(cursor)
 
-    def fetch_sql(self, sql: str, params: Optional[Mapping[str, object]] = None) -> object:
+    def fetch_sql(self, sql: str, params: Mapping[str, object] | None = None) -> object:
         """Execute a SQL query and fetch results."""
         sql = normalize_non_empty_str(sql, field='sql')
         params = normalize_params(params)
@@ -68,7 +67,7 @@ class AdbcExecutor:
         finally:
             close_cursor(cursor)
 
-    def execute_path(self, path: str, params: Mapping[str, object]) -> Optional[int]:
+    def execute_path(self, path: str, params: Mapping[str, object]) -> int | None:
         """Execute a SQL file from disk."""
         return self.execute_sql(read_sql_file(path), params)
 
@@ -82,7 +81,7 @@ def create_adbc_executor(connection: DynamicValue) -> AdbcExecutor:
     return AdbcExecutor(connection=connection)
 
 
-def load_adbc_dbapi(module: Optional[object] = None) -> object:
+def load_adbc_dbapi(module: object | None = None) -> object:
     """Load the ADBC driver manager DBAPI module."""
     return load_optional_dbapi(
         module=module,
@@ -92,7 +91,7 @@ def load_adbc_dbapi(module: Optional[object] = None) -> object:
     )
 
 
-def load_adbc_postgres_dbapi(module: Optional[object] = None) -> object:
+def load_adbc_postgres_dbapi(module: object | None = None) -> object:
     """Load the ADBC PostgreSQL DBAPI module."""
     return load_optional_dbapi(
         module=module,
@@ -102,7 +101,7 @@ def load_adbc_postgres_dbapi(module: Optional[object] = None) -> object:
     )
 
 
-def load_adbc_sqlite_dbapi(module: Optional[object] = None) -> object:
+def load_adbc_sqlite_dbapi(module: object | None = None) -> object:
     """Load the ADBC SQLite DBAPI module."""
     return load_optional_dbapi(
         module=module,
@@ -114,11 +113,11 @@ def load_adbc_sqlite_dbapi(module: Optional[object] = None) -> object:
 
 def connect_adbc(
     *,
-    driver: Optional[str] = None,
-    uri: Optional[str] = None,
-    db_kwargs: Optional[Mapping[str, object]] = None,
-    conn_kwargs: Optional[Mapping[str, object]] = None,
-    dbapi: Optional[object] = None,
+    driver: str | None = None,
+    uri: str | None = None,
+    db_kwargs: Mapping[str, object] | None = None,
+    conn_kwargs: Mapping[str, object] | None = None,
+    dbapi: object | None = None,
     autocommit: bool = False,
 ) -> object:
     """Connect using ADBC DBAPI."""

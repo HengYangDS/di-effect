@@ -6,17 +6,14 @@
 
 import sys
 import time
+from collections.abc import Callable
+from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 import _pre_push.runtime.step_runners.serial as pre_push_serial
 from _pre_push.runtime.step_runners.parallel import _run_parallel_named_steps
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -29,7 +26,7 @@ class _PrePushExecutionRuntimeBindings:
 
     run_named_step: Callable[..., int]
     run_parallel_named_steps: Callable[..., int]
-    run_serial_named_steps: Callable[..., Tuple[int, Dict[str, float]]]
+    run_serial_named_steps: Callable[..., tuple[int, dict[str, float]]]
 
 
 @frozen
@@ -37,7 +34,7 @@ class _PrePushExecutionRuntimeConfig:
     """Static execution dependencies for one pre-push runtime assembly."""
 
     run_command: Callable[..., int]
-    run_capture: Callable[..., Tuple[int, str, str]]
+    run_capture: Callable[..., tuple[int, str, str]]
     run_docker_shadow: Callable[..., int]
     build_docker_shadow_capture_command: Callable[..., Sequence[str]]
     prepare_docker_shadow: Callable[..., int]
@@ -51,7 +48,7 @@ class _ExecutionRuntime:
     """Execution dependencies shared across pre-push step runners."""
 
     run_command: Callable[..., int]
-    run_capture: Callable[..., Tuple[int, str, str]]
+    run_capture: Callable[..., tuple[int, str, str]]
     run_docker_shadow: Callable[..., int]
     build_docker_shadow_capture_command: Callable[..., Sequence[str]]
     prepare_docker_shadow: Callable[..., int]
@@ -96,9 +93,9 @@ def _run_named_step(
     label: str,
     command: Sequence[str],
     runtime: _ExecutionRuntime,
-    shared_env: Optional[dict] = None,
+    shared_env: dict | None = None,
     soft_fail: bool = False,
-    shadow_root: Optional[str] = None,
+    shadow_root: str | None = None,
     reuse_shadow_root: bool = False,
 ) -> int:
     """Run one named stage with timing output."""

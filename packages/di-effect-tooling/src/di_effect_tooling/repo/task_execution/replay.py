@@ -9,11 +9,9 @@ Boundary: Model declaration only; no store access or transition logic.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API
@@ -25,7 +23,7 @@ class TaskExecutionReplayState:
     """Stable replay-state projection stored beside one execution record."""
 
     status: str = ''
-    conflict_paths: Tuple[str, ...] = ()
+    conflict_paths: tuple[str, ...] = ()
     failure_detail: str = ''
 
 
@@ -44,7 +42,7 @@ def task_execution_replay_state(
 
 
 def normalize_task_execution_replay_state(
-    replay: Optional[TaskExecutionReplayState] = None,
+    replay: TaskExecutionReplayState | None = None,
 ) -> TaskExecutionReplayState:
     """Return the normalized replay projection stored in the registry."""
     candidate = replay or TaskExecutionReplayState()
@@ -64,7 +62,7 @@ def _text_token(value: object) -> str:
     return str(value or '').strip()
 
 
-def _conflict_paths_token(values: Iterable[object]) -> Tuple[str, ...]:
+def _conflict_paths_token(values: Iterable[object]) -> tuple[str, ...]:
     if isinstance(values, (str, bytes)):
         values = (values,)
     normalized = []

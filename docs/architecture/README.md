@@ -53,10 +53,9 @@ manuals are not part of the architecture contract.
 - Keep all active architecture documents at this directory level. Do not add same-named section
   trees, phase folders, generated evidence appendices, or copied API manuals.
 - Use explicit package submodule imports in examples. Package roots export no public API.
-- The only approved compatibility boundary is py36+ support under
-  [`packages/di-effect-compat`](../../packages/di-effect-compat/README.md), governed by
-  [`.config/tooling/repo/py36_compat.toml`][ref-1]. Do not document removed persistent-map aliases
-  or package-root forwarding imports.
+- The only approved foundation boundary is Python 3.12+ support under
+  [`packages/di-effect-foundation`](../../packages/di-effect-foundation/README.md). Do not document
+  removed persistent-map aliases or package-root forwarding imports.
 - Do not place delivery phase plans in architecture. Current change intent belongs in OpenSpec;
   execution plans belong under planning or operations surfaces.
 - Mermaid diagrams are not used in this corpus. If a future architecture change truly requires one,
@@ -82,5 +81,3 @@ Before closeout, run the focused architecture and governance checks:
 ```
 
 Back: [SSOT Design Documentation](../README.md)
-
-[ref-1]: ../../.config/tooling/repo/py36_compat.toml

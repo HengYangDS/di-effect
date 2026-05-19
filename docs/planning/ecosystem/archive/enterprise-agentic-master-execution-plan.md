@@ -70,7 +70,7 @@ Historical runtime brand terms in this file are historical planning residue only
 - One recovery contract: every stage transition emits checkpoint and handoff artifacts.
 - No hidden compatibility residue: accepted replacements remove superseded paths instead of layering
   shims.
-- Explicit exception boundary: retain `di-effect-compat` and py36+ compatibility mechanisms as
+- Explicit exception boundary: retain `di-effect-foundation` and py36+ compatibility mechanisms as
   documented platform constraints.
 
 ---
@@ -89,7 +89,7 @@ Map full-dialog constraints to enforceable rules so planning cannot drift into l
 | Mature-tool reuse, no wheel reinvention | Prefer OpenSpec/SpecFact and provider-native APIs before custom orchestration        | replacement matrix + change evidence + architecture review           |
 | No opaque phase naming                  | Operator-facing planning must use semantic stage IDs                                 | stage ledger docs + opaque marker checks                             |
 | No compatibility residue                | Remove superseded wrappers, shims, re-exports after acceptance                       | no-shims policy checks + historical residue checks                   |
-| Explicit compatibility exception        | `di-effect-compat` and py36+ guards remain only as documented constraints            | scoped policy allowlist + compatibility checks                       |
+| Explicit compatibility exception        | `di-effect-foundation` and py36+ guards remain only as documented constraints        | scoped policy allowlist + compatibility checks                       |
 | Docs-first and recovery-first execution | Every stage transition must emit replayable checkpoint and handoff artifacts         | continuity protocol + checkpoint tooling + rollout evidence contract |
 
 ---

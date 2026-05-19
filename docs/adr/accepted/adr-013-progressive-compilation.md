@@ -113,7 +113,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per [ADR-008](adr-008-backports-integration.md)/
   [ADR-032](adr-032-python-portability-boundary.md).
-- **Project Standard**: Use [`di_effect_compat.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
@@ -325,5 +325,5 @@ Notes:
 | 2.2     | 2026-01-27 | Amended      | Allow precomputed dependency keys/registrations in plans     | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.0     | 2026-01-21 | Accepted     | Initial versioned plan strategy                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-compat/src/di_effect_compat/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

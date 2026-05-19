@@ -9,9 +9,7 @@ Boundary: Pure value modeling only.
 # Imports
 # ============================================================================
 
-from typing import Tuple
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -49,6 +47,6 @@ class OpenSpecSpecFinding:
         return f'{self.relative_path}: {self.message}'
 
 
-def render_spec_findings(findings: Tuple[OpenSpecSpecFinding, ...]) -> Tuple[str, ...]:
+def render_spec_findings(findings: tuple[OpenSpecSpecFinding, ...]) -> tuple[str, ...]:
     """Return stable text lines for spec validation findings."""
     return tuple(finding.text for finding in findings)

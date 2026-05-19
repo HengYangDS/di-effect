@@ -11,14 +11,12 @@ Boundary: No compilation or execution.
 
 import threading
 import time
-from typing import Callable
-from typing import List
-from typing import Optional
+from collections.abc import Callable
 from typing import cast
 
 from cachetools import LRUCache
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.injector.plan_cache.models import PlanCacheEntry
 from di_effect_core.injector.plan_cache.models import PlanCacheStats
@@ -77,7 +75,7 @@ class PlanCache:
         """Initialize the backing LRU cache after attrs construction."""
         self._cache = LRUCache(maxsize=self.maxsize)
 
-    def get(self, key: object) -> Optional[PlanCacheEntry]:
+    def get(self, key: object) -> PlanCacheEntry | None:
         """Return cached entry and update hit metrics."""
         with self._lock:
             if key in self._cache:
@@ -115,15 +113,15 @@ class PlanCache:
             self._misses = 0
             self._evictions = 0
 
-    def entries(self) -> List[PlanCacheEntry]:
+    def entries(self) -> list[PlanCacheEntry]:
         """Return a list of cached entries."""
         with self._lock:
             return list(self._cache.values())
 
-    def prune(self, predicate: Callable[[PlanCacheEntry], bool]) -> List[PlanCacheEntry]:
+    def prune(self, predicate: Callable[[PlanCacheEntry], bool]) -> list[PlanCacheEntry]:
         """Remove entries matching predicate and return them."""
         with self._lock:
-            removed: List[PlanCacheEntry] = []
+            removed: list[PlanCacheEntry] = []
             for key, entry in list(self._cache.items()):
                 if predicate(entry):
                     removed.append(entry)
@@ -140,8 +138,8 @@ class _PlanCacheState:
     __slots__ = ('cache', 'maxsize')
 
     def __init__(self) -> None:
-        self.cache: Optional[PlanCache] = None
-        self.maxsize: Optional[int] = None
+        self.cache: PlanCache | None = None
+        self.maxsize: int | None = None
 
 
 # ============================================================================

@@ -5,15 +5,11 @@
 # ============================================================================
 
 import shlex
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
 from di_effect_cli.control_plane.commands.commit.runtime.models.context import CommitContext
 from di_effect_cli.control_plane.commands.commit.runtime.models.plan import LockedCommitPlan
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -24,7 +20,7 @@ def load_locked_commit_plan(
     *,
     deps: Mapping[str, DynamicValue],
     context: CommitContext,
-) -> Tuple[Optional[LockedCommitPlan], str, bool]:
+) -> tuple[LockedCommitPlan | None, str, bool]:
     """Resolve a commit plan, pre-commit mutations, target branch, and push gate."""
     if context.config.get('require_index_clean') and deps['git_has_staged_changes'](
         cwd=context.paths.root
@@ -63,7 +59,7 @@ def load_locked_commit_plan(
 
 def _commit_plan_or_error(
     *, deps: Mapping[str, DynamicValue], context: CommitContext
-) -> Tuple[Optional[Dict[str, object]], str]:
+) -> tuple[dict[str, object] | None, str]:
     """Build a commit plan or return the canonical error string."""
     plan, error_message = deps['build_commit_plan'](
         context.task_data,
@@ -101,7 +97,7 @@ def _has_pre_commit_commands(context: CommitContext) -> bool:
     return bool(context.config.get('pre_commit_commands'))
 
 
-def _resolve_pre_commit_command(command: object) -> List[str]:
+def _resolve_pre_commit_command(command: object) -> list[str]:
     """Normalize a configured pre-commit command into argv tokens."""
     if isinstance(command, (list, tuple)):
         return [str(item) for item in command if str(item)]
@@ -112,7 +108,7 @@ def _resolve_pre_commit_command(command: object) -> List[str]:
 
 def _resolve_commit_branch(
     *, deps: Mapping[str, DynamicValue], context: CommitContext
-) -> Tuple[str, str, bool]:
+) -> tuple[str, str, bool]:
     """Resolve and prepare the target branch for commit execution."""
     branch_name, branch_error = _commit_branch_name(context)
     if branch_error:
@@ -127,7 +123,7 @@ def _resolve_commit_branch(
     return branch_name, '', False
 
 
-def _commit_branch_name(context: CommitContext) -> Tuple[str, str]:
+def _commit_branch_name(context: CommitContext) -> tuple[str, str]:
     """Return the configured commit branch name and validation error."""
     branch_strategy = context.config.get('branch_strategy') or 'task'
     if branch_strategy == 'task':
@@ -142,7 +138,7 @@ def _ensure_commit_branch_ready(
     deps: Mapping[str, DynamicValue],
     context: CommitContext,
     branch_name: str,
-) -> Tuple[str, bool]:
+) -> tuple[str, bool]:
     """Ensure worktree coordination allows the commit branch."""
     current_branch = deps['git_current_branch'](cwd=context.paths.root)
     coordination_error = deps['task_worktree_coordination_error'](

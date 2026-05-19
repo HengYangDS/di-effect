@@ -12,11 +12,8 @@ Boundary: Filesystem reads only for explicit policy paths; no process execution 
 import os
 from datetime import date
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.stdlib.datetime import date_fromisoformat
+from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
@@ -142,8 +139,8 @@ def load_policy(config_path: Path) -> Policy:
 def load_exceptions(
     path: Path,
     *,
-    default_path: Optional[Path] = None,
-) -> Tuple[Tuple[SectionException, ...], Tuple[str, ...]]:
+    default_path: Path | None = None,
+) -> tuple[tuple[SectionException, ...], tuple[str, ...]]:
     """Load scoped section-governance exceptions from one registry path."""
     if not path.is_file():
         if _paths_match(path, default_path):
@@ -161,8 +158,8 @@ def load_exceptions(
     if not isinstance(raw_entries, list):
         return (), (f'exception registry must use [[exceptions]] list: {path.as_posix()}',)
 
-    entries: List[SectionException] = []
-    issues: List[str] = []
+    entries: list[SectionException] = []
+    issues: list[str] = []
     today = utc_today()
     for index, raw in enumerate(raw_entries, start=1):
         entry, issue = _parse_exception_entry(raw, index=index, today=today)
@@ -175,7 +172,7 @@ def load_exceptions(
     return tuple(entries), tuple(issues)
 
 
-def resolve_env_policy_defaults() -> Tuple[Optional[str], Optional[str], Optional[str]]:
+def resolve_env_policy_defaults() -> tuple[str | None, str | None, str | None]:
     """Resolve default-path overrides from an explicit external policy file."""
     raw = os.environ.get(SECTION_GOVERNANCE_POLICY_ENV, '').strip()
     if not raw:
@@ -202,8 +199,8 @@ def _as_table(value: object) -> dict:
     return {}
 
 
-def _normalize_globs(values: Tuple[str, ...]) -> Tuple[str, ...]:
-    globs: List[str] = []
+def _normalize_globs(values: tuple[str, ...]) -> tuple[str, ...]:
+    globs: list[str] = []
     seen = set()
     for value in values:
         token = value.strip().replace('\\', '/')
@@ -217,10 +214,10 @@ def _normalize_globs(values: Tuple[str, ...]) -> Tuple[str, ...]:
     return tuple(globs)
 
 
-def _as_string_tuple(value: object) -> Tuple[str, ...]:
+def _as_string_tuple(value: object) -> tuple[str, ...]:
     if not isinstance(value, list):
         return ()
-    items: List[str] = []
+    items: list[str] = []
     for raw in value:
         if not isinstance(raw, str):
             continue
@@ -249,11 +246,11 @@ def _read_toml(path: Path) -> dict:
         raise ValueError(f'Unable to read governance config {path}: {exc}') from exc
 
 
-def _load_profiles(payload: dict) -> Tuple[Profile, ...]:
+def _load_profiles(payload: dict) -> tuple[Profile, ...]:
     raw_profiles = payload.get('profiles')
     if not isinstance(raw_profiles, list):
         return ()
-    profiles: List[Profile] = []
+    profiles: list[Profile] = []
     for raw in raw_profiles:
         if not isinstance(raw, dict):
             continue
@@ -279,7 +276,7 @@ def _load_profiles(payload: dict) -> Tuple[Profile, ...]:
     return tuple(profiles)
 
 
-def _paths_match(path: Path, other: Optional[Path]) -> bool:
+def _paths_match(path: Path, other: Path | None) -> bool:
     if other is None:
         return False
     try:
@@ -288,14 +285,14 @@ def _paths_match(path: Path, other: Optional[Path]) -> bool:
         return path.as_posix() == other.as_posix()
 
 
-def _as_optional_rel_path(raw: object) -> Optional[str]:
+def _as_optional_rel_path(raw: object) -> str | None:
     if not isinstance(raw, str):
         return None
     token = normalize_rel_path(raw)
     return token or None
 
 
-def _as_optional_name(raw: object) -> Optional[str]:
+def _as_optional_name(raw: object) -> str | None:
     if not isinstance(raw, str):
         return None
     token = raw.strip()
@@ -307,7 +304,7 @@ def _parse_exception_entry(
     *,
     index: int,
     today: date,
-) -> Tuple[Optional[SectionException], Optional[str]]:
+) -> tuple[SectionException | None, str | None]:
     if not isinstance(raw, dict):
         return None, f'exceptions[{index}] must be a TOML table'
     fields, issue = _extract_exception_fields(raw, index=index)
@@ -342,11 +339,11 @@ def _parse_exception_entry(
     )
 
 
-def _as_lower_string_tuple(value: object) -> Tuple[str, ...]:
+def _as_lower_string_tuple(value: object) -> tuple[str, ...]:
     return tuple(item.lower() for item in _as_string_tuple(value))
 
 
-def _as_optional_char(value: object) -> Optional[str]:
+def _as_optional_char(value: object) -> str | None:
     if not isinstance(value, str):
         return None
     token = value.strip()
@@ -355,7 +352,7 @@ def _as_optional_char(value: object) -> Optional[str]:
     return token
 
 
-def _as_optional_int(value: object) -> Optional[int]:
+def _as_optional_int(value: object) -> int | None:
     if not isinstance(value, int):
         return None
     if value <= 0:
@@ -363,7 +360,7 @@ def _as_optional_int(value: object) -> Optional[int]:
     return value
 
 
-def _parse_iso_date(raw: object) -> Optional[date]:
+def _parse_iso_date(raw: object) -> date | None:
     if not isinstance(raw, str):
         return None
     token = raw.strip()
@@ -379,7 +376,7 @@ def _extract_exception_fields(
     raw: dict,
     *,
     index: int,
-) -> Tuple[Optional[Tuple[str, str, str, date, Tuple[str, ...], Tuple[str, ...]]], Optional[str]]:
+) -> tuple[tuple[str, str, str, date, tuple[str, ...], tuple[str, ...]] | None, str | None]:
     identity, issue = _extract_exception_identity(raw, index=index)
     if issue is not None:
         return None, issue
@@ -411,7 +408,7 @@ def _extract_exception_identity(
     raw: dict,
     *,
     index: int,
-) -> Tuple[Optional[Tuple[str, str, str]], Optional[str]]:
+) -> tuple[tuple[str, str, str] | None, str | None]:
     raw_path, issue = _require_non_empty_string(raw, 'path', index=index)
     if issue is not None:
         return None, issue
@@ -431,7 +428,7 @@ def _require_non_empty_string(
     field: str,
     *,
     index: int,
-) -> Tuple[Optional[str], Optional[str]]:
+) -> tuple[str | None, str | None]:
     value = raw.get(field)
     if not isinstance(value, str) or not value.strip():
         return None, f'exceptions[{index}] missing required string field: {field}'
@@ -451,7 +448,7 @@ def _validate_exception_expiry(
     normalized_path: str,
     expires_on: date,
     today: date,
-) -> Optional[str]:
+) -> str | None:
     if expires_on >= today:
         return None
     return f'exceptions[{index}] expired on {expires_on.isoformat()}: {normalized_path}'
@@ -460,8 +457,8 @@ def _validate_exception_expiry(
 def _validate_exception_rules(
     *,
     index: int,
-    rules: Tuple[str, ...],
-) -> Optional[str]:
+    rules: tuple[str, ...],
+) -> str | None:
     unknown_rules = sorted(rule for rule in rules if rule not in _KNOWN_RULE_CODES)
     if not unknown_rules:
         return None
@@ -471,5 +468,5 @@ def _validate_exception_rules(
     )
 
 
-def _unique_values(values: Tuple[str, ...]) -> Tuple[str, ...]:
+def _unique_values(values: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(values))

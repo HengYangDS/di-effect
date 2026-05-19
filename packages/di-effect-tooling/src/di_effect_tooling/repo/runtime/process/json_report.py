@@ -9,11 +9,10 @@ Boundary: JSON payload persistence only; domain-specific status and summary sema
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import Mapping
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.artifacts.writing.json_document import (
     write_json_document_output,
 )
@@ -27,7 +26,7 @@ from di_effect_tooling.repo.runtime.artifacts.writing.json_document import (
 class PersistedJsonReport:
     """Normalized outcome for one persisted JSON payload."""
 
-    payload: Dict[str, object]
+    payload: dict[str, object]
     status: str
     exit_code: int
     output_path: Path

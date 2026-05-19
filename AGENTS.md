@@ -10,8 +10,7 @@ without making any vendor-specific wrapper root canonical.
 - Active repo-wide directives: [rules/agents/directives.md](rules/agents/directives.md)
 - Shared and repo-local tracked skills: [skills/README.md](skills/README.md)
 - Machine-readable agent manifest: [docs/\_meta/agent_manifest.json](docs/_meta/agent_manifest.json)
-- Active directive payload:
-  [docs/\_meta/agent_directives/command_plane_convergence.json][ref-1]
+- Active directive payload: [docs/\_meta/agent_directives/command_plane_convergence.json][ref-1]
 - OpenSpec change workflow and lifecycle guidance:
   [openspec/changes/README.md](openspec/changes/README.md)
 - MCP runtime and bridge guidance: [tools/mcp/README.md](tools/mcp/README.md)
@@ -20,8 +19,8 @@ without making any vendor-specific wrapper root canonical.
 
 ## Operating Rules
 
-- Treat [system/tao.md](system/tao.md) as the source text for judgment,
-  compression, boundary, and evidence interpretation.
+- Treat [system/tao.md](system/tao.md) as the source text for judgment, compression, boundary, and
+  evidence interpretation.
 - Treat official OpenSpec CLI semantics as primary for change lifecycle operations.
 - Treat [skills/README.md](skills/README.md) and `skills/<skill>/agents/interface.yaml` as the
   tracked shared skill layer.
@@ -37,12 +36,9 @@ without making any vendor-specific wrapper root canonical.
   `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.
 - Use canonical concrete modules instead of forwarding layers; do not add export-forwarding shells,
   alias shells, or `retired_*` / `deprecated_*` wrappers as caller-preservation shields.
-- The only repository-approved compatibility boundary is py36+ support under
-  [`packages/di-effect-compat`](packages/di-effect-compat) plus
-  [`.config/tooling/repo/py36_compat.toml`](.config/tooling/repo/py36_compat.toml). Do not add any
-  other compatibility surfaces, split-authority modules, forwarding wrappers, or temporary exception
-  budgets.
-- Canonical symbol names are part of the contract. Do not import canonical compat helpers under
+- Python 3.12 is the active runtime floor. Do not add compatibility surfaces, split-authority
+  modules, forwarding wrappers, or temporary exception budgets.
+- Canonical symbol names are part of the contract. Do not import canonical foundation helpers under
   removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain
   removed naming.
 - Do not add executable-surface alias shells such as `from x import y as main` or `main = run_y`;

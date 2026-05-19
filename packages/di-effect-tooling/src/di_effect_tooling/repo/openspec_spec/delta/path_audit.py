@@ -9,11 +9,10 @@ Boundary: Local filesystem inspection only; no subprocess or network access.
 # Imports
 # ============================================================================
 
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.openspec_spec.validation.checks import validate_delta_spec_findings
 from di_effect_tooling.repo.openspec_spec.validation.checks import (
@@ -39,10 +38,10 @@ class OpenSpecSpecPathAudit:
     """Audit result for one OpenSpec markdown path."""
 
     relative_path: str
-    findings: Tuple[OpenSpecSpecFinding, ...] = ()
+    findings: tuple[OpenSpecSpecFinding, ...] = ()
 
     @property
-    def issues(self) -> Tuple[str, ...]:
+    def issues(self) -> tuple[str, ...]:
         """Return rendered finding lines for property callers."""
         return render_spec_findings(self.findings)
 
@@ -73,7 +72,7 @@ def audit_openspec_markdown_path(root: Path, path: str) -> OpenSpecSpecPathAudit
 def audit_openspec_markdown_paths(
     root: Path,
     paths: Iterable[str],
-) -> Tuple[OpenSpecSpecPathAudit, ...]:
+) -> tuple[OpenSpecSpecPathAudit, ...]:
     """Audit candidate OpenSpec markdown paths from one changed path set."""
     audits = []
     for path in paths:

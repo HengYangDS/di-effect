@@ -4,9 +4,7 @@
 # Imports
 # ============================================================================
 
-from typing import Optional
-
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Fakes
@@ -27,8 +25,8 @@ class DummyEntryPoint:
 
     name: str
     _target: object
-    value: Optional[str] = None
-    dist: Optional[object] = None
+    value: str | None = None
+    dist: object | None = None
 
     def load(self) -> object:
         if isinstance(self._target, Exception):

@@ -4,20 +4,18 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from datetime import UTC
 from datetime import datetime
-from datetime import timezone
 from pathlib import Path
-from typing import List
-from typing import Mapping
-from typing import Optional
 
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.attrs import mutable
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime.context import RunContext
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import mutable
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _connect_dolphindb_from_env
@@ -49,9 +47,9 @@ class _E2ERunState:
     run_context: RunContext
     as_of_ts: str
     mysql_conn: object
-    ddb_session: Optional[object]
+    ddb_session: object | None
     ddb_enabled: bool
-    ddb_error: Optional[str]
+    ddb_error: str | None
 
 
 @frozen
@@ -60,14 +58,14 @@ class _E2EPayloadParts:
 
     spec: PipelineSpec
     result: object
-    expanded_zipper: List[Row]
-    factor_rows: List[FactorRow]
+    expanded_zipper: list[Row]
+    factor_rows: list[FactorRow]
     factor_stats: Mapping[str, object]
     quality_snapshot: Mapping[str, object]
     quality_factor: Mapping[str, object]
     airflow_payload: Mapping[str, object]
     code_artifacts_info: Mapping[str, object]
-    ddb_error: Optional[str]
+    ddb_error: str | None
 
 
 def _ensure_pymysql_available() -> None:
@@ -78,7 +76,7 @@ def _ensure_pymysql_available() -> None:
 
 def _prepare_e2e_state() -> _E2ERunState:
     """Prepare e2e state."""
-    trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=timezone.utc))
+    trade_date = _trade_date(datetime(2026, 1, 2, tzinfo=UTC))
     base_dir, keep_artifacts = _resolve_artifacts_dir(trade_date)
     checkpoint_path = base_dir / 'snapshot_checkpoint.json'
     mysql_conn = _connect_mysql_from_env()
@@ -91,9 +89,7 @@ def _prepare_e2e_state() -> _E2ERunState:
         symbology_id='INTERNAL_V1',
     )
     as_of_ts = as_of_ts_from_context(run_context)
-    prev_rows, _ = _seed_mysql_snapshots(
-        mysql_conn, TABLE_NAME, datetime(2026, 1, 2, tzinfo=timezone.utc)
-    )
+    prev_rows, _ = _seed_mysql_snapshots(mysql_conn, TABLE_NAME, datetime(2026, 1, 2, tzinfo=UTC))
     store = FileCheckpointStore(str(checkpoint_path))
     store.save(CHECKPOINT_KEY, {'rows': prev_rows, 'updated_at': _ts_for(trade_date, 2)})
 

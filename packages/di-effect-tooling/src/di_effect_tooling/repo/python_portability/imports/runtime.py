@@ -9,19 +9,15 @@ Boundary: runtime orchestration and cache mutation only; no CLI output or report
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from typing import cast
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
 import di_effect_tooling.repo.policy.contracts.imports.portability as portability_imports_policy
 import di_effect_tooling.repo.python_portability.imports.cache_inputs as portability_import_cache_inputs
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_state
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.python_portability.imports.inspection import collect_scan_violations
 from di_effect_tooling.repo.python_portability.imports.inspection import (
@@ -48,20 +44,20 @@ DEFAULT_CACHE_PATH = portability_import_cache_inputs.DEFAULT_CACHE_PATH
 class PortabilityImportCheckResult:
     """Resolved portability-import check state for one repository root."""
 
-    violations: Tuple[Tuple[Path, int, str], ...]
-    disallowed_portability_module_paths: Tuple[Path, ...]
-    dependency_violations: Tuple[Path, ...]
-    targets: Tuple[Path, ...]
+    violations: tuple[tuple[Path, int, str], ...]
+    disallowed_portability_module_paths: tuple[Path, ...]
+    dependency_violations: tuple[Path, ...]
+    targets: tuple[Path, ...]
     cache_hit: bool = False
-    cache_path: Optional[Path] = None
-    cache_entries: Optional[dict] = None
-    fingerprint: Optional[str] = None
-    repo_state: Optional[dict] = None
+    cache_path: Path | None = None
+    cache_entries: dict | None = None
+    fingerprint: str | None = None
+    repo_state: dict | None = None
 
 
 def collect_portability_import_check_result(
     root: Path,
-    requested_paths: Optional[Sequence[Path]],
+    requested_paths: Sequence[Path] | None,
     *,
     script_path: Path,
 ) -> PortabilityImportCheckResult:
@@ -157,24 +153,24 @@ def _resolve_cache_path(root: Path) -> Path:
     )
 
 
-def _resolve_package_targets(root: Path) -> List[Tuple[Path, Path]]:
+def _resolve_package_targets(root: Path) -> list[tuple[Path, Path]]:
     return [(src.resolve(), src.parent.resolve()) for src in package_src_paths(root)]
 
 
 def _resolve_cache_context(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[Tuple[Path, Path]],
+    package_targets: Sequence[tuple[Path, Path]],
     *,
     script_path: Path,
-) -> Tuple[Optional[Path], Optional[dict], Optional[str], Optional[dict], bool]:
+) -> tuple[Path | None, dict | None, str | None, dict | None, bool]:
     if not _resolve_cache_enabled():
         return None, None, None, None, False
 
     cache_path = _resolve_cache_path(root)
     cache_entries = workflow_cache.load_cache_entries(cache_path, expected_version=CACHE_VERSION)
     cached = cache_entries.get(portability_imports_policy.cache_key(targets), {})
-    cached_entry = cast(Dict[str, object], cached) if isinstance(cached, dict) else {}
+    cached_entry = cast(dict[str, object], cached) if isinstance(cached, dict) else {}
     scope = portability_imports_policy.portability_repo_state_scope(
         root,
         targets,
@@ -224,9 +220,9 @@ def _resolve_cache_context(
 
 def _collect_dependency_violations(
     packages_using_typing_extensions: Sequence[Path],
-) -> List[Path]:
+) -> list[Path]:
     defaults = _defaults()
-    dependency_violations: List[Path] = []
+    dependency_violations: list[Path] = []
     if not defaults.required_typing_extensions_dependency:
         return dependency_violations
     for package_dir in sorted(packages_using_typing_extensions):

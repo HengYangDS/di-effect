@@ -9,11 +9,10 @@ Boundary: Package-resource reads only; no parsing or filesystem writes.
 # Imports
 # ============================================================================
 
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
-from di_effect_compat.packaging.resources import files
 from di_effect_core.constants import DEFAULT_ENCODING
+from di_effect_foundation.packaging.resources import files
 from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
@@ -32,9 +31,9 @@ def read_package_resource_text(
     *,
     required: bool,
     missing_prefix: str,
-    missing_target: Optional[str] = None,
+    missing_target: str | None = None,
     encoding: str = DEFAULT_ENCODING,
-) -> Optional[str]:
+) -> str | None:
     """Read one packaged text resource."""
     target = missing_target or '/'.join(rel_parts)
     resource = files(package).joinpath(*rel_parts)

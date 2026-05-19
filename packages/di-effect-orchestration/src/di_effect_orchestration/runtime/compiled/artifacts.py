@@ -9,16 +9,14 @@ Boundary: artifact normalization only; compiled task, plan, and source wrappers 
 # Imports
 # ============================================================================
 
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Mapping
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -36,7 +34,7 @@ class CompiledAssetBinding:
     """Lineage binding for one task input or output."""
 
     name: str
-    key: Tuple[str, ...] = field(factory=tuple)
+    key: tuple[str, ...] = field(factory=tuple)
     kind: str = 'value'
 
     def __attrs_post_init__(self) -> None:
@@ -69,17 +67,17 @@ class CompiledOrchestrationTrigger:
     """Compiled trigger semantics shared across provider projections."""
 
     kind: str = 'manual'
-    schedule: Optional[str] = None
-    source: Optional[str] = None
-    event: Optional[str] = None
-    partition_key: Optional[str] = None
-    partition_granularity: Optional[str] = None
-    partition_timezone: Optional[str] = None
-    backfill_window: Optional[str] = None
-    backfill_event_window: Optional[str] = None
-    dedup_key: Optional[str] = None
-    late_policy: Optional[str] = None
-    run_key: Optional[str] = None
+    schedule: str | None = None
+    source: str | None = None
+    event: str | None = None
+    partition_key: str | None = None
+    partition_granularity: str | None = None
+    partition_timezone: str | None = None
+    backfill_window: str | None = None
+    backfill_event_window: str | None = None
+    dedup_key: str | None = None
+    late_policy: str | None = None
+    run_key: str | None = None
 
     def __attrs_post_init__(self) -> None:
         """Normalize trigger fields."""

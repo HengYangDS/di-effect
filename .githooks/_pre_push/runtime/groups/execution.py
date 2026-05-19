@@ -4,17 +4,14 @@
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
+from collections.abc import Sequence
 
 import _hook.runtime.timing as hook_timing
 from _hook.planning.steps import _HookStep
 
 from _pre_push.runtime.state import _finish
 from _pre_push.runtime.state import _RunState
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers
@@ -27,14 +24,14 @@ class _PrePushGroupExecutionContext:
 
     runtime: object
     state: _RunState
-    shared_env: Dict[str, str]
+    shared_env: dict[str, str]
 
 
 def _build_group_execution_context(
     *,
     runtime: object,
     state: _RunState,
-    shared_env: Dict[str, str],
+    shared_env: dict[str, str],
 ) -> _PrePushGroupExecutionContext:
     """Build one shared pre-push grouped execution context."""
     return _PrePushGroupExecutionContext(
@@ -48,7 +45,7 @@ def _run_parallel_group_steps(
     *,
     context: _PrePushGroupExecutionContext,
     runtime_steps: Sequence[_HookStep],
-) -> Optional[int]:
+) -> int | None:
     """Run one fully parallel-safe pre-push step group."""
     runtime = context.runtime
     state = context.state
@@ -76,7 +73,7 @@ def _run_serial_group_steps(
     *,
     context: _PrePushGroupExecutionContext,
     runtime_steps: Sequence[_HookStep],
-) -> Optional[int]:
+) -> int | None:
     """Run one serialized pre-push step group and record per-stage timings."""
     serial_code, serial_stage_seconds = context.runtime.run_serial_named_steps(
         context.state.root,
@@ -98,7 +95,7 @@ def _run_group_steps(
     *,
     context: _PrePushGroupExecutionContext,
     runtime_steps: Sequence[_HookStep],
-) -> Optional[int]:
+) -> int | None:
     """Run one materialized step group using parallel or serial execution."""
     if len(runtime_steps) > 1 and all(bool(step.get('parallel_safe')) for step in runtime_steps):
         return _run_parallel_group_steps(
@@ -116,7 +113,7 @@ def _materialize_group_runtime_steps(
     context: _PrePushGroupExecutionContext,
     group: str,
     group_steps: Sequence[_HookStep],
-) -> List[_HookStep]:
+) -> list[_HookStep]:
     """Materialize one named group into executable pre-push runtime steps."""
     return list(
         context.runtime.materialize_group_steps(
@@ -133,7 +130,7 @@ def _run_group_iteration(
     context: _PrePushGroupExecutionContext,
     group: str,
     group_steps: Sequence[_HookStep],
-) -> Optional[int]:
+) -> int | None:
     """Run one named pre-push step group inside the active guards."""
     context.runtime.stdout.write(f'[pre-push][{group}] running {len(group_steps)} step(s)...\n')
     runtime_steps = _materialize_group_runtime_steps(
@@ -175,10 +172,11 @@ def _run_guarded_group_iterations(
     *,
     context: _PrePushGroupExecutionContext,
     steps: Sequence[_HookStep],
-) -> Optional[int]:
+) -> int | None:
     """Run grouped iterations under the git and pre-push guards."""
-    with context.runtime.git_ops_guard(context.state.root), context.runtime.pre_push_guard(
-        context.state.root
+    with (
+        context.runtime.git_ops_guard(context.state.root),
+        context.runtime.pre_push_guard(context.state.root),
     ):
         for group, group_steps in context.runtime.runnable_group_steps(steps).items():
             if not group_steps:

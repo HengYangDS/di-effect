@@ -10,12 +10,10 @@ Boundary: CLI option binding plus small local helpers; core validation stays in 
 # ============================================================================
 
 from pathlib import Path
-from typing import List
-from typing import Optional
 
 import di_effect_tooling.docs.content.markdown.line_breaks.validation as markdown_line_break_validation
 import di_effect_tooling.docs.content.runtime as content_runtime
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
 from di_effect_tooling.cli.runtime_support.cache import cache_option
@@ -164,16 +162,16 @@ _SIDECAR_REGISTRY_OPTION = typer.Option(
 @app.command(name='doc-format')
 def _doc_format(  # noqa: PLR0913
     ctx: typer.Context,
-    baseline: Optional[str] = _DOC_FORMAT_BASELINE_OPTION,
+    baseline: str | None = _DOC_FORMAT_BASELINE_OPTION,
     update_baseline: bool = _DOC_FORMAT_UPDATE_BASELINE_OPTION,
     no_baseline: bool = _DOC_FORMAT_NO_BASELINE_OPTION,
     warn_only: bool = _DOC_FORMAT_WARN_ONLY_OPTION,
     jobs: int = _DOC_FORMAT_JOBS_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    paths: List[Path] = _FORMAT_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    paths: list[Path] = _FORMAT_PATHS_ARGUMENT,
 ) -> int:
     baseline_is_default = param_uses_default(ctx, 'baseline')
     return run_prepared_command(
@@ -186,14 +184,14 @@ def _doc_format(  # noqa: PLR0913
 @app.command(name='markdown-line-breaks')
 def _markdown_line_breaks(
     ctx: typer.Context,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    cache: Optional[bool] = cache_option(
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: bool | None = cache_option(
         'Use cache to skip markdown line-break checks when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -206,14 +204,14 @@ def _markdown_line_breaks(
 @app.command(name='markdown-math-formulas')
 def _markdown_math_formulas(
     ctx: typer.Context,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    cache: Optional[bool] = cache_option(
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: bool | None = cache_option(
         'Use cache to skip markdown math checks when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -226,10 +224,10 @@ def _markdown_math_formulas(
 @app.command(name='native-markdown')
 def _native_markdown(
     ctx: typer.Context,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -268,10 +266,10 @@ def _doc_anchors(  # noqa: PLR0913
         '--redirects',
         help='Redirect map TOML path for migrated docs.',
     ),
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -285,8 +283,8 @@ def _doc_anchors(  # noqa: PLR0913
 def _heading_numbering(
     ctx: typer.Context,
     root: str = _HEADING_NUMBERING_ROOT_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=heading_numbering_validation.run)
@@ -296,8 +294,8 @@ def _heading_numbering(
 def _doc_sidecars(
     ctx: typer.Context,
     registry: str = _SIDECAR_REGISTRY_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(locals(), runner=sidecar_validation.run)
@@ -306,14 +304,14 @@ def _doc_sidecars(
 @app.command(name='markdown-structure')
 def _markdown_structure(
     ctx: typer.Context,
-    paths: List[Path] = _COMMON_PATHS_ARGUMENT,
-    cache: Optional[bool] = cache_option(
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: bool | None = cache_option(
         'Use cache to skip markdown structure checks when inputs are unchanged.',
     ),
-    cache_path: Optional[str] = CACHE_PATH_OPTION,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    cache_path: str | None = CACHE_PATH_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -328,10 +326,10 @@ def _mermaid_label_length(
     ctx: typer.Context,
     root: str = typer.Option('.', '--root', help='Root directory to scan.'),
     max_len: int = typer.Option(18, '--max-len', help='Max label length.'),
-    paths: List[Path] = _LABEL_LENGTH_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = _LABEL_LENGTH_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -345,10 +343,10 @@ def _mermaid_label_length(
 @app.command(name='doc-imports')
 def _doc_imports(
     ctx: typer.Context,
-    paths: Optional[List[str]] = _IMPORT_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] | None = _IMPORT_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(
@@ -361,10 +359,10 @@ def _doc_imports(
 @app.command(name='doc-modules')
 def _doc_modules(
     ctx: typer.Context,
-    paths: Optional[List[str]] = _IMPORT_PATHS_ARGUMENT,
-    targets_file: Optional[Path] = TARGETS_FILE_OPTION,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[str] | None = _IMPORT_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_prepared_command(

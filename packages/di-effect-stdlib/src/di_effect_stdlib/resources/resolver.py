@@ -11,15 +11,13 @@ Boundary: Read-only IO for resolution and verification.
 
 import hashlib
 import os
+from collections.abc import Sequence
 from contextlib import suppress
 from pathlib import Path
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -53,11 +51,11 @@ _MIN_GENERIC_SEGMENTS = 2
 class ResourceResolverConfig:
     """Runtime configuration for resource resolution."""
 
-    packs_root: Optional[Path] = None
-    registry_path: Optional[Path] = None
-    lock_path: Optional[Path] = None
-    extra_packs_roots: Tuple[Path, ...] = ()
-    roots: Tuple[Path, ...] = ()
+    packs_root: Path | None = None
+    registry_path: Path | None = None
+    lock_path: Path | None = None
+    extra_packs_roots: tuple[Path, ...] = ()
+    roots: tuple[Path, ...] = ()
     strict: bool = False
     verify: bool = True
 
@@ -145,15 +143,15 @@ class ResourceResolver:
     def __init__(
         self,
         *,
-        config: Optional[ResourceResolverConfig] = None,
-        registry: Optional[ResourceRegistry] = None,
+        config: ResourceResolverConfig | None = None,
+        registry: ResourceRegistry | None = None,
     ) -> None:
         """Initialize the resolver."""
         self.config = config or ResourceResolverConfig.from_env()
         self._registry = registry
 
     @property
-    def registry(self) -> Optional[ResourceRegistry]:
+    def registry(self) -> ResourceRegistry | None:
         """Return the registry, loading it lazily if present."""
         if self._registry is not None:
             return self._registry
@@ -163,7 +161,7 @@ class ResourceResolver:
         self._registry = ResourceRegistry.load_json(str(path))
         return self._registry
 
-    def resolve(self, value: str, *, resource_type: Optional[str] = None) -> ResolvedResource:
+    def resolve(self, value: str, *, resource_type: str | None = None) -> ResolvedResource:
         """Resolve a resource identifier to a local file."""
         value = normalize_non_empty_str(value, field='resource')
         if is_resource_uri(value):
@@ -243,7 +241,7 @@ class ResourceResolver:
             raise FileNotFoundError(f'resource path not found: {path}')
         return path
 
-    def _resolve_relative(self, value: str) -> Optional[Path]:
+    def _resolve_relative(self, value: str) -> Path | None:
         normalized = _normalize_rel_path(value)
         for root in self._candidate_roots():
             candidate = root / normalized
@@ -262,7 +260,7 @@ class ResourceResolver:
         path = Path(path_value)
         return ResolvedResource(value=value, path=path, source='file')
 
-    def _registry_path(self) -> Optional[Path]:
+    def _registry_path(self) -> Path | None:
         if self.config.registry_path is not None:
             return self.config.registry_path
         packs_root = self.config.packs_root
@@ -270,7 +268,7 @@ class ResourceResolver:
             return None
         return packs_root.parent / 'registry' / 'resources.json'
 
-    def _pack_root(self, pack: str) -> Optional[Path]:
+    def _pack_root(self, pack: str) -> Path | None:
         packs_root = self.config.packs_root
         candidates = []
         if packs_root is not None:
@@ -318,9 +316,9 @@ class ResourceResolver:
 def resolve_resource_path(
     value: str,
     *,
-    resource_type: Optional[str] = None,
-    config: Optional[ResourceResolverConfig] = None,
-    registry: Optional[ResourceRegistry] = None,
+    resource_type: str | None = None,
+    config: ResourceResolverConfig | None = None,
+    registry: ResourceRegistry | None = None,
 ) -> Path:
     """Resolve a resource identifier to a filesystem path."""
     resolver = ResourceResolver(config=config, registry=registry)
@@ -339,7 +337,7 @@ def _normalize_type(value: str) -> str:
     return value
 
 
-def _split_name_version(raw: str) -> Tuple[str, Optional[str]]:
+def _split_name_version(raw: str) -> tuple[str, str | None]:
     if '@' not in raw:
         return raw, None
     name, version = raw.split('@', 1)
@@ -353,12 +351,12 @@ def _env_flag(name: str) -> bool:
     return str(raw).strip().lower() in ('1', 'true', 'yes', 'on')
 
 
-def _env_path(name: str) -> Optional[Path]:
+def _env_path(name: str) -> Path | None:
     paths = _env_paths(name)
     return paths[0] if paths else None
 
 
-def _env_paths(name: str) -> Tuple[Path, ...]:
+def _env_paths(name: str) -> tuple[Path, ...]:
     raw = os.getenv(name)
     if not raw:
         return ()
@@ -372,7 +370,7 @@ def _env_paths(name: str) -> Tuple[Path, ...]:
     return tuple(resolved)
 
 
-def _load_pack_sources_payload(path: Path) -> Optional[dict]:
+def _load_pack_sources_payload(path: Path) -> dict | None:
     try:
         payload = load_json_mapping(path) if path.suffix == '.json' else load_toml_mapping(path)
     except (OSError, TypeError, ValueError, ConfigError):
@@ -380,7 +378,7 @@ def _load_pack_sources_payload(path: Path) -> Optional[dict]:
     return payload
 
 
-def _extract_pack_source_roots(payload: dict) -> Tuple[str, ...]:
+def _extract_pack_source_roots(payload: dict) -> tuple[str, ...]:
     roots = []
     raw_roots = payload.get('roots')
     if isinstance(raw_roots, list):
@@ -396,7 +394,7 @@ def _extract_pack_source_roots(payload: dict) -> Tuple[str, ...]:
     return tuple(roots)
 
 
-def _resolve_pack_source_paths(roots: Sequence[str], base: Path) -> Tuple[Path, ...]:
+def _resolve_pack_source_paths(roots: Sequence[str], base: Path) -> tuple[Path, ...]:
     resolved = []
     for item in roots:
         value = Path(item).expanduser()
@@ -408,7 +406,7 @@ def _resolve_pack_source_paths(roots: Sequence[str], base: Path) -> Tuple[Path, 
     return tuple(resolved)
 
 
-def _load_pack_sources_file(path: Path) -> Tuple[Path, ...]:
+def _load_pack_sources_file(path: Path) -> tuple[Path, ...]:
     payload = _load_pack_sources_payload(path)
     if payload is None:
         return ()
@@ -418,7 +416,7 @@ def _load_pack_sources_file(path: Path) -> Tuple[Path, ...]:
     return _resolve_pack_source_paths(roots, path.parent)
 
 
-def _find_packs_root(start: Path) -> Optional[Path]:
+def _find_packs_root(start: Path) -> Path | None:
     for parent in (start, *start.parents):
         candidate = parent / 'resources' / 'packs'
         if candidate.exists():

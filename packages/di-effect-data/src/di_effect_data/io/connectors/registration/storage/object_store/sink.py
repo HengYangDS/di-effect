@@ -9,14 +9,12 @@ Boundary: No public registration API ownership.
 # Imports
 # ============================================================================
 
-from typing import Callable
-from typing import Mapping
-from typing import Optional
+from collections.abc import Callable
+from collections.abc import Mapping
 
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_adapters.storage.oss import write_oss_object
 from di_effect_adapters.storage.s3 import write_s3_object
-from di_effect_compat.runtime.attrs import frozen
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.io.connectors.access import resolve_params
 from di_effect_data.io.connectors.network.ftp.io import write_ftp_object
@@ -35,6 +33,7 @@ from di_effect_data.io.connectors.tabular.rows import count_rows
 from di_effect_data.io.connectors.tabular.rows import mapping_rows
 from di_effect_data.io.runtime.handlers import SinkHandler
 from di_effect_data.io.tabular.formats.csv.rows import write_csv_payload
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 
 # ============================================================================
@@ -44,13 +43,13 @@ from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 
 def build_object_store_sink_handler(
     *,
-    s3_client: Optional[object] = None,
-    oss_bucket: Optional[object] = None,
-    ftp_class: Optional[object] = None,
-    sftp_client: Optional[object] = None,
-    boto3_module: Optional[object] = None,
-    oss2_module: Optional[object] = None,
-    paramiko_module: Optional[object] = None,
+    s3_client: object | None = None,
+    oss_bucket: object | None = None,
+    ftp_class: object | None = None,
+    sftp_client: object | None = None,
+    boto3_module: object | None = None,
+    oss2_module: object | None = None,
+    paramiko_module: object | None = None,
 ) -> SinkHandler:
     """Build one object-store sink handler."""
     runtime = _ObjectStoreSinkRuntime(
@@ -82,13 +81,13 @@ def build_object_store_sink_handler(
 class _ObjectStoreSinkRuntime:
     """Injected object-store backend handles."""
 
-    s3_client: Optional[object]
-    oss_bucket: Optional[object]
-    ftp_class: Optional[object]
-    sftp_client: Optional[object]
-    boto3_module: Optional[object]
-    oss2_module: Optional[object]
-    paramiko_module: Optional[object]
+    s3_client: object | None
+    oss_bucket: object | None
+    ftp_class: object | None
+    sftp_client: object | None
+    boto3_module: object | None
+    oss2_module: object | None
+    paramiko_module: object | None
 
 
 def _write_object_store_sink(
@@ -155,7 +154,7 @@ def _write_object_store_payload(
     uri: str,
     payload: object,
     *,
-    rows_count: Optional[int],
+    rows_count: int | None,
     params: Mapping[str, object],
     runtime: _ObjectStoreSinkRuntime,
 ) -> int:

@@ -7,12 +7,9 @@
 # ============================================================================
 
 import re
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -83,15 +80,15 @@ def run(  # noqa: PLR0913
     ),
     output_json: str = typer.Option(DEFAULT_OUTPUT_JSON, '--output-json', help='JSON report path.'),
     output_md: str = typer.Option(DEFAULT_OUTPUT_MD, '--output-md', help='Markdown report path.'),
-    exclude_glob: Optional[List[str]] = EXCLUDE_GLOB_OPTION,
+    exclude_glob: list[str] | None = EXCLUDE_GLOB_OPTION,
     fail_on_findings: bool = typer.Option(
         False,
         '--fail-on-findings',
         help='Return non-zero when any finding exists.',
     ),
-    paths: List[Path] = PATHS_ARGUMENT,
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    paths: list[Path] = PATHS_ARGUMENT,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run rebalance analysis."""
@@ -155,7 +152,7 @@ def _run(args: DynamicValue) -> int:
 
 
 def _collect_findings(  # noqa: PLR0913
-    docs: List[Path],
+    docs: list[Path],
     *,
     root: Path,
     min_lines: int,
@@ -166,9 +163,9 @@ def _collect_findings(  # noqa: PLR0913
     max_directory_depth: int,
     max_flat_files: int,
     max_flat_subdirs: int,
-    exclude_glob: List[str],
-) -> List[Dict[str, object]]:
-    findings: List[Dict[str, object]] = []
+    exclude_glob: list[str],
+) -> list[dict[str, object]]:
+    findings: list[dict[str, object]] = []
     selected_docs = _filter_excluded_docs(docs, root=root, exclude_glob=exclude_glob)
     profiles = _build_directory_profiles(selected_docs, root=root)
     for path in selected_docs:
@@ -227,8 +224,8 @@ def _collect_findings(  # noqa: PLR0913
     return sorted(findings, key=lambda item: (str(item.get('path', '')), str(item.get('kind', ''))))
 
 
-def _filter_excluded_docs(docs: List[Path], *, root: Path, exclude_glob: List[str]) -> List[Path]:
-    selected: List[Path] = []
+def _filter_excluded_docs(docs: list[Path], *, root: Path, exclude_glob: list[str]) -> list[Path]:
+    selected: list[Path] = []
     for path in docs:
         rel = path.relative_to(root).as_posix()
         if matches_any_path_glob(rel, exclude_glob):
@@ -238,16 +235,16 @@ def _filter_excluded_docs(docs: List[Path], *, root: Path, exclude_glob: List[st
 
 
 def _collect_directory_findings(
-    profiles: Dict[str, Dict[str, object]],
+    profiles: dict[str, dict[str, object]],
     *,
     max_directory_depth: int,
     max_flat_files: int,
     max_flat_subdirs: int,
-) -> List[Dict[str, object]]:
-    findings: List[Dict[str, object]] = []
+) -> list[dict[str, object]]:
+    findings: list[dict[str, object]] = []
     for directory, profile in sorted(profiles.items()):
         depth = _directory_depth(directory)
-        total = int(profile.get('total', 0))
+        total = _profile_int(profile, 'total')
         child_dirs = _profile_child_dirs(profile)
         if depth > max_directory_depth:
             findings.append(
@@ -279,25 +276,25 @@ def _collect_directory_findings(
     return findings
 
 
-def _build_directory_profiles(docs: List[Path], *, root: Path) -> Dict[str, Dict[str, object]]:
-    profiles: Dict[str, Dict[str, object]] = {}
+def _build_directory_profiles(docs: list[Path], *, root: Path) -> dict[str, dict[str, object]]:
+    profiles: dict[str, dict[str, object]] = {}
     for path in docs:
         directory = path.parent.relative_to(root).as_posix()
         profile = profiles.setdefault(
             directory,
             {'total': 0, 'numeric': 0, 'has_index': 0, 'child_dirs': set()},
         )
-        profile['total'] = int(profile.get('total', 0)) + 1
+        profile['total'] = _profile_int(profile, 'total') + 1
         name = path.name
         if name == 'README.md' or name.endswith('_index.md'):
             profile['has_index'] = 1
         if NUMERIC_STEM_RE.match(path.stem):
-            profile['numeric'] = int(profile.get('numeric', 0)) + 1
+            profile['numeric'] = _profile_int(profile, 'numeric') + 1
         _record_child_directories(profiles, path.parent.relative_to(root))
     return profiles
 
 
-def _record_child_directories(profiles: Dict[str, Dict[str, object]], directory: Path) -> None:
+def _record_child_directories(profiles: dict[str, dict[str, object]], directory: Path) -> None:
     parts = directory.parts
     for index in range(len(parts)):
         parent_parts = parts[:index]
@@ -310,11 +307,20 @@ def _record_child_directories(profiles: Dict[str, Dict[str, object]], directory:
         _profile_child_dirs(profile).add(child)
 
 
-def _profile_child_dirs(profile: Dict[str, object]) -> Set[str]:
+def _profile_child_dirs(profile: dict[str, object]) -> set[str]:
     child_dirs = profile.setdefault('child_dirs', set())
     if isinstance(child_dirs, set):
-        return child_dirs
+        return {str(child) for child in child_dirs}
     return set()
+
+
+def _profile_int(profile: Mapping[str, object], key: str) -> int:
+    value = profile.get(key, 0)
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        return int(value)
+    return 0
 
 
 def _directory_depth(directory: str) -> int:
@@ -323,11 +329,11 @@ def _directory_depth(directory: str) -> int:
     return len(Path(directory).parts)
 
 
-def _is_sharded_directory(directory: str, profiles: Dict[str, Dict[str, object]]) -> bool:
+def _is_sharded_directory(directory: str, profiles: dict[str, dict[str, object]]) -> bool:
     profile = profiles.get(directory)
     if not profile:
         return False
-    numeric = int(profile.get('numeric', 0))
+    numeric = _profile_int(profile, 'numeric')
     has_index = bool(profile.get('has_index', 0))
     return numeric >= 8 or (numeric >= 5 and has_index)  # noqa: PLR2004
 

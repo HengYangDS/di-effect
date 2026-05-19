@@ -10,16 +10,12 @@ Boundary: File IO plus AST parsing only; no policy loading or CLI reporting.
 # ============================================================================
 
 import ast
+from collections.abc import Callable
+from collections.abc import Iterable
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import Iterable
-from typing import Iterator
-from typing import List
-from typing import Optional
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.io.text import read_text
 
@@ -45,10 +41,10 @@ class ParsedPythonModuleCache:
     def __init__(self, root: Path) -> None:
         """Initialize an empty cache rooted at one repository path."""
         self._root = root
-        self._modules: Dict[Path, ParsedPythonModule] = {}
-        self._sources: Dict[Path, str] = {}
-        self._source_token_hits: Dict[Path, Dict[str, bool]] = {}
-        self._path_sets: Dict[Tuple[Tuple[str, ...], Tuple[str, ...]], Tuple[Path, ...]] = {}
+        self._modules: dict[Path, ParsedPythonModule] = {}
+        self._sources: dict[Path, str] = {}
+        self._source_token_hits: dict[Path, dict[str, bool]] = {}
+        self._path_sets: dict[tuple[tuple[str, ...], tuple[str, ...]], tuple[Path, ...]] = {}
 
     def parse(self, path: Path) -> ParsedPythonModule:
         """Return one parsed module, reusing earlier reads in this cache."""
@@ -114,7 +110,7 @@ class ParsedPythonModuleCache:
         rel_roots: Iterable[Path],
         *,
         include_extensionless_roots: Iterable[Path] = (),
-    ) -> Tuple[Path, ...]:
+    ) -> tuple[Path, ...]:
         """Return cached repo Python paths for one governed root set."""
         root_tokens = tuple(str(Path(item)) for item in rel_roots)
         extensionless_tokens = tuple(str(Path(item)) for item in include_extensionless_roots)
@@ -185,9 +181,7 @@ def iter_repo_python_paths(
         )
 
 
-def parse_python_module(
-    root: Path, path: Path, *, source: Optional[str] = None
-) -> ParsedPythonModule:
+def parse_python_module(root: Path, path: Path, *, source: str | None = None) -> ParsedPythonModule:
     """Parse one Python module and return its normalized metadata."""
     rel_path = path.relative_to(root)
     rel_path_text = rel_path.as_posix()
@@ -207,10 +201,10 @@ def collect_python_ast_issues(
     *,
     target_paths: Iterable[Path],
     collector: Callable[[ParsedPythonModule], Iterable[str]],
-    module_cache: Optional[ParsedPythonModuleCache] = None,
-) -> List[str]:
+    module_cache: ParsedPythonModuleCache | None = None,
+) -> list[str]:
     """Collect issues from parsed Python modules with normalized parse-error handling."""
-    issues: List[str] = []
+    issues: list[str] = []
     for path in sorted(target_paths, key=lambda item: item.as_posix()):
         rel_path = path.relative_to(root)
         rel_path_text = rel_path.as_posix()

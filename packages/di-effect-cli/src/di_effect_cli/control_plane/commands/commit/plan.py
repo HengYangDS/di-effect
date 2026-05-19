@@ -10,11 +10,6 @@ Boundary: Does not stage or commit changes; reads git status only.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Set
-from typing import Tuple
 
 from di_effect_cli.control_plane.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.control_plane.git.diff import git_count_file_lines
@@ -22,14 +17,14 @@ from di_effect_cli.control_plane.git.diff import git_diff_numstat
 from di_effect_cli.control_plane.git.status import git_status_entries
 from di_effect_cli.control_plane.io.paths import get_paths
 from di_effect_cli.control_plane.state.analysis.control.coordination import build_coordination_state
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-_Payload = Dict[str, DynamicValue]
+_Payload = dict[str, DynamicValue]
 
 # ============================================================================
 # Public API
@@ -37,14 +32,14 @@ _Payload = Dict[str, DynamicValue]
 
 
 def build_commit_plan(
-    task_data: Optional[_Payload],
+    task_data: _Payload | None,
     config: _Payload,
     *,
     task_id: str = '',
-    tasks: Optional[Dict[str, _Payload]] = None,
-    leases: Optional[Dict[str, _Payload]] = None,
-    root: Optional[object] = None,
-) -> Tuple[Optional[Dict[str, object]], Optional[str]]:
+    tasks: dict[str, _Payload] | None = None,
+    leases: dict[str, _Payload] | None = None,
+    root: object | None = None,
+) -> tuple[dict[str, object] | None, str | None]:
     """Build a commit plan from git status and config."""
     snapshot, snapshot_error = _collect_status_snapshot(task_data=task_data, root=root)
     if snapshot is None:
@@ -83,16 +78,16 @@ def build_commit_plan(
 @frozen
 class _CommitStatusSnapshot:
     repo_root: Path
-    entries: List[_Payload]
-    entry_map: Dict[str, _Payload]
-    task_files: Set[str]
+    entries: list[_Payload]
+    entry_map: dict[str, _Payload]
+    task_files: set[str]
 
 
 def _collect_status_snapshot(
     *,
-    task_data: Optional[_Payload],
-    root: Optional[object],
-) -> Tuple[Optional[_CommitStatusSnapshot], str]:
+    task_data: _Payload | None,
+    root: object | None,
+) -> tuple[_CommitStatusSnapshot | None, str]:
     if task_data is None:
         return None, 'Task context missing.'
     repo_root = _resolve_repo_root(root)
@@ -113,8 +108,8 @@ def _collect_status_snapshot(
     )
 
 
-def _entry_map(entries: List[_Payload]) -> Dict[str, _Payload]:
-    entry_map: Dict[str, _Payload] = {}
+def _entry_map(entries: list[_Payload]) -> dict[str, _Payload]:
+    entry_map: dict[str, _Payload] = {}
     for entry in entries:
         path = str(entry.get('path') or '').strip()
         if path:
@@ -122,7 +117,7 @@ def _entry_map(entries: List[_Payload]) -> Dict[str, _Payload]:
     return entry_map
 
 
-def _candidate_paths(snapshot: _CommitStatusSnapshot) -> Tuple[List[str], str]:
+def _candidate_paths(snapshot: _CommitStatusSnapshot) -> tuple[list[str], str]:
     candidates = _matching_candidate_paths(snapshot.entries, snapshot.task_files)
     if not candidates:
         return [], 'No matching git changes for task files. Sync task files first.'
@@ -136,10 +131,10 @@ def _candidate_paths(snapshot: _CommitStatusSnapshot) -> Tuple[List[str], str]:
 
 
 def _matching_candidate_paths(
-    entries: List[_Payload],
-    task_files: Set[str],
-) -> List[str]:
-    candidates: List[str] = []
+    entries: list[_Payload],
+    task_files: set[str],
+) -> list[str]:
+    candidates: list[str] = []
     for entry in entries:
         path = str(entry.get('path') or '').strip()
         rename_from = str(entry.get('rename_from') or '').strip()
@@ -150,14 +145,14 @@ def _matching_candidate_paths(
     return _unique_paths(candidates)
 
 
-def _untracked_scope_error(entries: List[_Payload], task_files: Set[str]) -> str:
+def _untracked_scope_error(entries: list[_Payload], task_files: set[str]) -> str:
     outside_untracked = [path for path in _untracked_paths(entries) if path not in task_files]
     if not outside_untracked:
         return ''
     return f'Untracked files outside task scope: {_preview(outside_untracked)}. Add to task.files or clean them.'
 
 
-def _untracked_paths(entries: List[_Payload]) -> List[str]:
+def _untracked_paths(entries: list[_Payload]) -> list[str]:
     return [
         path
         for entry in entries
@@ -167,8 +162,8 @@ def _untracked_paths(entries: List[_Payload]) -> List[str]:
     ]
 
 
-def _outside_scope_paths(entries: List[_Payload], task_files: Set[str]) -> List[str]:
-    outside: List[str] = []
+def _outside_scope_paths(entries: list[_Payload], task_files: set[str]) -> list[str]:
+    outside: list[str] = []
     for entry in entries:
         path = str(entry.get('path') or '').strip()
         rename_from = str(entry.get('rename_from') or '').strip()
@@ -185,9 +180,9 @@ def _outside_scope_paths(entries: List[_Payload], task_files: Set[str]) -> List[
 def _coordination_validation_error(
     *,
     task_id: str,
-    tasks: Optional[Dict[str, _Payload]],
-    leases: Optional[Dict[str, _Payload]],
-    candidates: List[str],
+    tasks: dict[str, _Payload] | None,
+    leases: dict[str, _Payload] | None,
+    candidates: list[str],
 ) -> str:
     if not task_id or tasks is None or leases is None:
         return ''
@@ -204,7 +199,7 @@ def _coordination_validation_error(
 
 def _invalid_shared_ownership_error(
     task_coordination: _Payload,
-    candidates: List[str],
+    candidates: list[str],
 ) -> str:
     invalid_candidates = [
         path
@@ -219,7 +214,7 @@ def _invalid_shared_ownership_error(
 def _shared_non_owner_error(
     coordination: _Payload,
     task_coordination: _Payload,
-    candidates: List[str],
+    candidates: list[str],
 ) -> str:
     shared_non_owner = [
         path
@@ -242,11 +237,11 @@ def _shared_non_owner_error(
 def _blocked_overlap_error(
     coordination: _Payload,
     task_coordination: _Payload,
-    candidates: List[str],
+    candidates: list[str],
     task_id: str,
 ) -> str:
-    blocked_paths: List[str] = []
-    foreign_tasks: List[str] = []
+    blocked_paths: list[str] = []
+    foreign_tasks: list[str] = []
     blocked_overlap_files = task_coordination.get('blocked_overlap_files') or []
     for path in candidates:
         if path not in blocked_overlap_files:
@@ -266,7 +261,7 @@ def _blocked_overlap_error(
     )
 
 
-def _active_foreign_task_ids(file_report: _Payload, task_id: str) -> List[str]:
+def _active_foreign_task_ids(file_report: _Payload, task_id: str) -> list[str]:
     return [
         foreign_task_id
         for foreign_task_id in file_report.get('active_task_ids') or []
@@ -276,10 +271,10 @@ def _active_foreign_task_ids(file_report: _Payload, task_id: str) -> List[str]:
 
 def _candidate_total_lines_with_limit(
     *,
-    candidates: List[str],
+    candidates: list[str],
     snapshot: _CommitStatusSnapshot,
     config: _Payload,
-) -> Tuple[int, str]:
+) -> tuple[int, str]:
     max_files = int(config.get('max_files') or 0)
     if max_files and len(candidates) > max_files:
         return 0, f'Too many files to commit ({len(candidates)} > {max_files}).'
@@ -294,7 +289,7 @@ def _candidate_total_lines_with_limit(
 
 def _candidate_total_lines(
     *,
-    candidates: List[str],
+    candidates: list[str],
     snapshot: _CommitStatusSnapshot,
     max_lines: int,
 ) -> int:
@@ -315,15 +310,15 @@ def _candidate_total_lines(
     return total_lines
 
 
-def _unique_paths(paths: List[str]) -> List[str]:
+def _unique_paths(paths: list[str]) -> list[str]:
     return list(dict.fromkeys(path for path in paths if path))
 
 
-def _preview(items: List[str]) -> str:
+def _preview(items: list[str]) -> str:
     return ', '.join(sorted(items)[:OVERLAP_PREVIEW_LIMIT])
 
 
-def _resolve_repo_root(root: Optional[object]) -> Path:
+def _resolve_repo_root(root: object | None) -> Path:
     if root is not None:
         return Path(str(root)).resolve()
     return Path(str(get_paths().root)).resolve()

@@ -10,11 +10,9 @@ Boundary: CLI/report orchestration only; git inspection lives in the surface own
 # ============================================================================
 
 import os
-from typing import Optional
-from typing import Sequence
-from typing import Union
+from collections.abc import Sequence
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.checks.snapshot import run_snapshot_issue_check_cli
 from di_effect_tooling.cli.runtime_support.parsing.arguments import (
     parse_compact_cli_args_with_integer_options,
@@ -94,7 +92,7 @@ class _ParsedArgs:
     top: int
 
 
-def _parse_convergence_args(tokens: Sequence[str]) -> Union[str, _ParsedArgs]:
+def _parse_convergence_args(tokens: Sequence[str]) -> str | _ParsedArgs:
     parsed = parse_compact_cli_args_with_integer_options(
         tokens,
         flag_options=_FLAG_OPTIONS,
@@ -128,7 +126,7 @@ def _strict_from_env() -> bool:
 
 
 def main(
-    argv: Optional[Sequence[str]] = None,
+    argv: Sequence[str] | None = None,
     *,
     command_name: str = _USAGE,
 ) -> int:

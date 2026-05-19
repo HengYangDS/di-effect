@@ -10,10 +10,8 @@ Boundary: Reads root pyproject.toml only; no writes or subprocess execution.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import Tuple
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.config.pyproject import find_repo_pyproject_value
 from di_effect_tooling.repo.config.pyproject import require_pyproject_mapping_value
 from di_effect_tooling.repo.config.pyproject import require_pyproject_str_tuple
@@ -28,19 +26,19 @@ from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mappi
 class OptionalRequirementGroupsConfig:
     """Normalized optional requirement group config."""
 
-    pydantic2_extras: Tuple[str, ...]
-    pydantic1_exclude_extras: Tuple[str, ...]
-    pydantic2_include: Tuple[str, ...]
-    pydantic1_exclude: Tuple[str, ...]
-    pydantic2_profiles: Dict[str, Tuple[str, ...]]
+    pydantic2_extras: tuple[str, ...]
+    pydantic1_exclude_extras: tuple[str, ...]
+    pydantic2_include: tuple[str, ...]
+    pydantic1_exclude: tuple[str, ...]
+    pydantic2_profiles: dict[str, tuple[str, ...]]
 
 
 @frozen
 class OptionalRequirementConstraintsConfig:
     """Normalized optional requirement constraint config."""
 
-    pydantic1: Tuple[str, ...]
-    pydantic2: Tuple[str, ...]
+    pydantic1: tuple[str, ...]
+    pydantic2: tuple[str, ...]
 
 
 def load_optional_requirement_groups_config(root: Path) -> OptionalRequirementGroupsConfig:
@@ -52,7 +50,7 @@ def load_optional_requirement_groups_config(root: Path) -> OptionalRequirementGr
         message='pyproject.toml pydantic2_profiles must be a table of string lists',
     )
 
-    profiles: Dict[str, Tuple[str, ...]] = {}
+    profiles: dict[str, tuple[str, ...]] = {}
     for profile, extras in pydantic2_profiles.items():
         if not isinstance(profile, str) or not profile.strip():
             raise TypeError('pyproject.toml pydantic2_profiles keys must be non-empty strings')
@@ -120,7 +118,7 @@ def load_optional_requirement_constraints_config(
 # ============================================================================
 
 
-def _load_optional_requirement_groups_section(root: Path) -> Dict[str, object]:
+def _load_optional_requirement_groups_section(root: Path) -> dict[str, object]:
     return require_repo_pyproject_mapping(
         root,
         path=('tool', 'di_effect', 'optional_requirements_groups'),

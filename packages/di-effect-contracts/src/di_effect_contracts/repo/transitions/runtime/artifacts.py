@@ -11,15 +11,14 @@ Boundary: artifact value construction only; no backend execution or IO.
 # Imports
 # ============================================================================
 
-from typing import Iterable
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
+from collections.abc import Iterable
+from collections.abc import Mapping
+from typing import cast
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.map_backend import MapBackend
-from di_effect_compat.runtime.map_backend import map_backend
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_foundation.runtime.map_backend import map_backend
 
 from .normalization import normalize_transition_runtime_text
 from .normalization import normalize_transition_runtime_tokens
@@ -35,11 +34,11 @@ class TransitionArtifact:
 
     artifact_id: str
     kind: str
-    subject_refs: Tuple[str, ...] = field(
+    subject_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    source_refs: Tuple[str, ...] = field(
+    source_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -47,11 +46,11 @@ class TransitionArtifact:
     normalized_hash: str = ''
     compiler_id: str = ''
     compiler_version: str = ''
-    projection_refs: Tuple[str, ...] = field(
+    projection_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
-    evidence_refs: Tuple[str, ...] = field(
+    evidence_refs: tuple[str, ...] = field(
         factory=tuple,
         converter=normalize_transition_runtime_tokens,
     )
@@ -92,7 +91,7 @@ def build_transition_artifact(  # noqa: PLR0913
     compiler_version: str = '',
     projection_refs: object = None,
     evidence_refs: object = None,
-    metadata: Optional[Mapping[str, object]] = None,
+    metadata: Mapping[str, object] | None = None,
 ) -> TransitionArtifact:
     """Build one normalized transition artifact."""
     return TransitionArtifact(
@@ -116,22 +115,23 @@ def coerce_transition_artifact(value: object) -> TransitionArtifact:
         return value
     if not isinstance(value, Mapping):
         raise TypeError('transition artifact must be a TransitionArtifact or mapping')
+    row = cast(Mapping[str, object], value)
     return build_transition_artifact(
-        artifact_id=str(value.get('artifact_id') or value.get('id') or ''),
-        kind=str(value.get('kind') or ''),
-        subject_refs=value.get('subject_refs'),
-        source_refs=value.get('source_refs'),
-        source_digest=str(value.get('source_digest') or ''),
-        normalized_hash=str(value.get('normalized_hash') or ''),
-        compiler_id=str(value.get('compiler_id') or ''),
-        compiler_version=str(value.get('compiler_version') or ''),
-        projection_refs=value.get('projection_refs'),
-        evidence_refs=value.get('evidence_refs'),
-        metadata=_metadata_mapping(value),
+        artifact_id=str(row.get('artifact_id') or row.get('id') or ''),
+        kind=str(row.get('kind') or ''),
+        subject_refs=row.get('subject_refs'),
+        source_refs=row.get('source_refs'),
+        source_digest=str(row.get('source_digest') or ''),
+        normalized_hash=str(row.get('normalized_hash') or ''),
+        compiler_id=str(row.get('compiler_id') or ''),
+        compiler_version=str(row.get('compiler_version') or ''),
+        projection_refs=row.get('projection_refs'),
+        evidence_refs=row.get('evidence_refs'),
+        metadata=_metadata_mapping(row),
     )
 
 
-def coerce_transition_artifacts(value: object) -> Tuple[TransitionArtifact, ...]:
+def coerce_transition_artifacts(value: object) -> tuple[TransitionArtifact, ...]:
     """Return normalized transition artifacts from an iterable source."""
     if value in (None, ''):
         return ()
@@ -163,5 +163,5 @@ def build_transition_artifact_id(
 def _metadata_mapping(value: Mapping[str, object]) -> Mapping[str, object]:
     metadata = value.get('metadata')
     if isinstance(metadata, Mapping):
-        return metadata
+        return cast(Mapping[str, object], metadata)
     return {}

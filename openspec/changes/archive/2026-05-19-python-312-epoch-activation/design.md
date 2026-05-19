@@ -45,7 +45,7 @@ This slice does not claim Python 3.12 package support. It exposes the blockers t
 current support line is still py36+:
 
 1. package floors still allow pre-3.12 runtimes;
-1. `packages/di-effect-compat` and `.config/tooling/repo/py36_compat.toml` still exist;
+1. `packages/di-effect-foundation` and `.config/tooling/repo/py36_compat.toml` still exist;
 1. provider execution and Rust hot-path runtime are still gated.
 
 ## Follow-Up

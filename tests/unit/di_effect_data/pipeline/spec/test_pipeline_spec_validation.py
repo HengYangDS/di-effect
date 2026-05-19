@@ -4,11 +4,10 @@
 # Imports
 # ============================================================================
 
-from typing import Callable
+from collections.abc import Callable
 
 import pytest
 
-from di_effect_compat.stdlib.graphlib import CycleError
 from di_effect_core.markers.injection import Inject
 from di_effect_core.markers.injection import Param
 from di_effect_core.result.base import Result
@@ -17,6 +16,7 @@ from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
+from di_effect_foundation.stdlib.graphlib import CycleError
 
 # ============================================================================
 # Private Helpers

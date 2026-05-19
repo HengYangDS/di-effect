@@ -11,11 +11,8 @@ dedicated workflow lanes.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import FrozenSet
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.config.loaders.formats.jsonl.append import append_jsonl_mapping
 from di_effect_stdlib.runtime.time import utc_now_iso
@@ -88,8 +85,8 @@ def command(  # noqa: PLR0913 - stable public CLI surface
         '--events-log-path',
         help='Cycle event log path.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Run one governed single-agent autonomy cycle."""
@@ -118,7 +115,7 @@ def run(args: DynamicValue) -> int:
 # ============================================================================
 
 
-def _build_cycle_payload(args: DynamicValue) -> Dict[str, object]:
+def _build_cycle_payload(args: DynamicValue) -> dict[str, object]:
     stage = _validate_token(str(args.stage), allowed=_VALID_STAGES, field='stage')
     verify_mode = _validate_token(
         str(args.verify_mode),
@@ -155,7 +152,7 @@ def _build_cycle_payload(args: DynamicValue) -> Dict[str, object]:
     }
 
 
-def _validate_token(value: str, *, allowed: FrozenSet[str], field: str) -> str:
+def _validate_token(value: str, *, allowed: frozenset[str], field: str) -> str:
     normalized = _normalize_token(value, default='')
     if normalized in allowed:
         return normalized
@@ -173,7 +170,7 @@ def _repo_path(root: Path, value: str) -> Path:
     return path if path.is_absolute() else root / path
 
 
-def _write_json(path: Path, payload: Dict[str, object]) -> None:
+def _write_json(path: Path, payload: dict[str, object]) -> None:
     write_json_document(
         path,
         payload,
@@ -184,7 +181,7 @@ def _write_json(path: Path, payload: Dict[str, object]) -> None:
     )
 
 
-def _append_event(path: Path, payload: Dict[str, object]) -> None:
+def _append_event(path: Path, payload: dict[str, object]) -> None:
     append_jsonl_mapping(
         path,
         {'event': 'single_agent.cycle', **payload},

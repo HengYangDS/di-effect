@@ -9,10 +9,7 @@ Boundary: No resolution logic; only metric aggregation.
 # Imports
 # ============================================================================
 
-from typing import List
-from typing import Optional
-
-import di_effect_compat.runtime.attrs as attrs
+import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 
 # ============================================================================
@@ -34,7 +31,7 @@ class AggregatedMetrics:
     max_graph_size: int
     max_cache_pressure: float
     max_singleton_count: int
-    max_singletons_limit: Optional[int]
+    max_singletons_limit: int | None
     avg_resolution_time_ms: float
     avg_cache_hit_rate: float
     p50_resolution_time_ms: float
@@ -81,7 +78,7 @@ class MetricsAggregator:
 
     def __init__(self) -> None:
         """Initialize metrics aggregator."""
-        self._metrics: List[ResolutionMetrics] = []
+        self._metrics: list[ResolutionMetrics] = []
 
     def record(self, metrics: ResolutionMetrics) -> None:
         """Record metrics from a resolution operation."""
@@ -160,7 +157,7 @@ class MetricsAggregator:
 # ============================================================================
 
 
-def _percentile(sorted_values: List[float], percentile: int) -> float:
+def _percentile(sorted_values: list[float], percentile: int) -> float:
     """Calculate percentile from sorted values."""
     if not sorted_values:
         return 0.0

@@ -9,17 +9,14 @@ Boundary: coordinates root resolution and report emission only; no check logic.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import Callable
-from typing import Mapping
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
-from typing import Union
 
-from di_effect_compat.runtime.attrs import field
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import field
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import handle_no_arg_check_cli
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.lifecycle.targets import expand_targets_file_args
@@ -41,43 +38,43 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 class RootIssueCheck:
     """Declarative contract for repo-root issue-check CLIs."""
 
-    title: Optional[str] = None
-    title_provider: Optional[Callable[[], str]] = None
-    collect_issues: Optional[Callable[[Path], Sequence[str]]] = None
-    collect_issues_with_args: Optional[Callable[[Path, Sequence[str]], Sequence[str]]] = None
-    rows: Sequence[Tuple[str, Any]] = field(factory=tuple, converter=tuple)
-    rows_provider: Optional[Callable[[Path], Sequence[Tuple[str, Any]]]] = None
-    hint: Optional[str] = None
-    hint_provider: Optional[Callable[[], Optional[str]]] = None
-    hint_from_issues: Optional[Callable[[Path, Sequence[str]], Optional[str]]] = None
+    title: str | None = None
+    title_provider: Callable[[], str] | None = None
+    collect_issues: Callable[[Path], Sequence[str]] | None = None
+    collect_issues_with_args: Callable[[Path, Sequence[str]], Sequence[str]] | None = None
+    rows: Sequence[tuple[str, Any]] = field(factory=tuple, converter=tuple)
+    rows_provider: Callable[[Path], Sequence[tuple[str, Any]]] | None = None
+    hint: str | None = None
+    hint_provider: Callable[[], str | None] | None = None
+    hint_from_issues: Callable[[Path, Sequence[str]], str | None] | None = None
     issue_title: str = 'Issues'
-    success_title: Optional[str] = None
-    success_detail: Optional[str] = None
-    skip_when: Optional[Callable[[Path], bool]] = None
-    skip_reason: Optional[str] = None
-    resolve_root: Optional[Callable[[], Path]] = None
-    usage: Optional[str] = None
-    description: Optional[str] = None
+    success_title: str | None = None
+    success_detail: str | None = None
+    skip_when: Callable[[Path], bool] | None = None
+    skip_reason: str | None = None
+    resolve_root: Callable[[], Path] | None = None
+    usage: str | None = None
+    description: str | None = None
     allow_positional_args: bool = False
     error_exit_code: int = 2
-    cache: Optional[FingerprintIssueCheckCache] = None
-    cache_provider: Optional[Callable[[Sequence[str]], FingerprintIssueCheckCache]] = None
+    cache: FingerprintIssueCheckCache | None = None
+    cache_provider: Callable[[Sequence[str]], FingerprintIssueCheckCache] | None = None
 
     def __call__(
         self,
-        argv: Optional[Sequence[str]] = None,
+        argv: Sequence[str] | None = None,
         *,
-        command_name: Optional[str] = None,
+        command_name: str | None = None,
     ) -> int:
         """Execute this declaration as a command-plane callable."""
         return self.run(argv=argv, usage=command_name)
 
     def run(
         self,
-        argv: Optional[Sequence[str]] = None,
+        argv: Sequence[str] | None = None,
         *,
-        usage: Optional[str] = None,
-        description: Optional[str] = None,
+        usage: str | None = None,
+        description: str | None = None,
     ) -> int:
         """Execute this declared issue-check CLI."""
         title = self.title_provider() if self.title_provider is not None else self.title
@@ -140,21 +137,21 @@ class ScopedIssueCheck:
 
     title: str
     collect_result: Callable[..., object]
-    hint: Optional[str] = None
-    hint_provider: Optional[Callable[[], Optional[str]]] = None
+    hint: str | None = None
+    hint_provider: Callable[[], str | None] | None = None
     issue_title: str = 'Issues'
-    success_detail: Optional[str] = None
+    success_detail: str | None = None
     resolve_root: Callable[[], Path] = repo_root
-    cache_provider: Optional[Callable[[object], Optional[FingerprintIssueCheckCache]]] = None
-    usage: Optional[str] = None
-    description: Optional[str] = None
+    cache_provider: Callable[[object], FingerprintIssueCheckCache | None] | None = None
+    usage: str | None = None
+    description: str | None = None
     error_exit_code: int = 2
 
     def __call__(
         self,
-        argv: Optional[Sequence[str]] = None,
+        argv: Sequence[str] | None = None,
         *,
-        command_name: Optional[str] = None,
+        command_name: str | None = None,
     ) -> int:
         """Execute this declaration as a command-plane callable."""
         usage = command_name or self.usage
@@ -214,15 +211,15 @@ class ScopedIssueCheck:
 
 
 def issue_check_dispatch_main(
-    checks_by_command: Mapping[str, Union[RootIssueCheck, Callable[[], RootIssueCheck]]],
+    checks_by_command: Mapping[str, RootIssueCheck | Callable[[], RootIssueCheck]],
 ) -> Callable[..., int]:
     """Return one ``main(argv=None)`` callable for a family of declared issue checks."""
     checks = {_normalize_command_name(key): value for key, value in checks_by_command.items()}
 
     def main(
-        argv: Optional[Sequence[str]] = None,
+        argv: Sequence[str] | None = None,
         *,
-        command_name: Optional[str] = None,
+        command_name: str | None = None,
     ) -> int:
         """CLI entrypoint."""
         check = checks.get(_normalize_command_name(command_name or ''))
@@ -258,15 +255,15 @@ def _evaluate_root_issue_check(
     title: str,
     root: Path,
     issue_collector: Callable[[Path], Sequence[str]],
-    rows: Sequence[Tuple[str, Any]],
-    row_collector: Optional[Callable[[Path], Sequence[Tuple[str, Any]]]],
-    hint: Optional[str],
-    issue_hint_provider: Optional[Callable[[Path, Sequence[str]], Optional[str]]],
+    rows: Sequence[tuple[str, Any]],
+    row_collector: Callable[[Path], Sequence[tuple[str, Any]]] | None,
+    hint: str | None,
+    issue_hint_provider: Callable[[Path, Sequence[str]], str | None] | None,
     issue_title: str,
-    success_title: Optional[str],
-    success_detail: Optional[str],
+    success_title: str | None,
+    success_detail: str | None,
     error_exit_code: int,
-    cache: Optional[FingerprintIssueCheckCache],
+    cache: FingerprintIssueCheckCache | None,
 ) -> int:
     def _collect_required_issues(subject: Path) -> Sequence[str]:
         collected = issue_collector(subject)

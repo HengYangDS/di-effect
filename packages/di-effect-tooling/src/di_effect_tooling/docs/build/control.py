@@ -10,9 +10,8 @@ Boundary: repository-local docs-build orchestration only; no CLI parsing.
 # ============================================================================
 
 from pathlib import Path
-from typing import Optional
 
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.location import validate_evidence_options
@@ -129,8 +128,8 @@ def _record_copy_source_assumption(
     evidence: EvidenceSession,
     *,
     copy_source_override: bool,
-    copy_source_estimate: Optional[int],
-    copy_source_max: Optional[int],
+    copy_source_estimate: int | None,
+    copy_source_max: int | None,
 ) -> None:
     if not copy_source_override or not evidence.evidence_dir:
         return

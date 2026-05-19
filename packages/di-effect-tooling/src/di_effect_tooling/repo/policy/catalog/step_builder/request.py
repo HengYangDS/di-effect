@@ -12,16 +12,12 @@ or execution.
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Callable
-from typing import Dict
-from typing import List
-from typing import Mapping
-from typing import Optional
-from typing import Tuple
 from typing import cast
 
-from di_effect_compat.runtime.attrs import frozen
+from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants
@@ -58,32 +54,32 @@ _POLICY_STEP_REQUEST_FIELDS = (
 @frozen
 class _PolicyStepBuildRequest:
     changed_only: bool
-    base: Optional[str]
-    head: Optional[str]
+    base: str | None
+    head: str | None
     root: Path
-    changed_files: Optional[List[str]]
-    docs_scoped_files: Optional[List[str]]
+    changed_files: list[str] | None
+    docs_scoped_files: list[str] | None
     docs_changed_only: bool
     mypy_changed_only: bool
     cli_changed_only: bool
-    flags: Dict[str, bool]
+    flags: dict[str, bool]
     policy_mode: str
-    mermaid_jobs: Optional[int]
-    mermaid_cache: Optional[bool]
-    mermaid_config: Optional[str]
+    mermaid_jobs: int | None
+    mermaid_cache: bool | None
+    mermaid_config: str | None
     work_tracking_lock_strict_readiness: bool = False
     active_scope_retired_terms_enabled: bool = False
     planning_archive_candidate_queue_dry_run_enabled: bool = False
     non_semantic_naming_enabled: bool = False
-    env_get: Optional[Callable[[str, Optional[str]], Optional[str]]] = None
-    env_get_bool_fn: Optional[Callable[[str, bool], bool]] = None
+    env_get: Callable[[str, str | None], str | None] | None = None
+    env_get_bool_fn: Callable[[str, bool], bool] | None = None
 
 
 def _resolve_policy_step_request(
     *,
-    args: Tuple[object, ...],
-    request: Optional[_PolicyStepBuildRequest],
-    kwargs: Dict[str, object],
+    args: tuple[object, ...],
+    request: _PolicyStepBuildRequest | None,
+    kwargs: dict[str, object],
 ) -> _PolicyStepBuildRequest:
     if request is not None:
         if args or kwargs:
@@ -92,7 +88,7 @@ def _resolve_policy_step_request(
     if args:
         if len(args) > len(_POLICY_STEP_REQUEST_FIELDS):
             raise TypeError('too many positional fields for _PolicyStepBuildRequest')
-        payload = dict(zip(_POLICY_STEP_REQUEST_FIELDS, args))
+        payload = dict(zip(_POLICY_STEP_REQUEST_FIELDS, args, strict=False))
         overlap = sorted(name for name in kwargs if name in payload)
         if overlap:
             message = 'duplicate policy-step request fields: {}'.format(', '.join(overlap))
@@ -171,8 +167,8 @@ def _optional_bool(
     payload: Mapping[str, object],
     field: str,
     *,
-    default: Optional[bool] = None,
-) -> Optional[bool]:
+    default: bool | None = None,
+) -> bool | None:
     value = _optional_value(payload, field, default)
     if value is None or isinstance(value, bool):
         return value
@@ -193,14 +189,14 @@ def _required_str(payload: Mapping[str, object], field: str) -> str:
     raise _type_error(field, 'str', value)
 
 
-def _optional_str(payload: Mapping[str, object], field: str) -> Optional[str]:
+def _optional_str(payload: Mapping[str, object], field: str) -> str | None:
     value = _optional_value(payload, field, None)
     if value is None or isinstance(value, str):
         return value
     raise _type_error(field, 'str or None', value)
 
 
-def _optional_int(payload: Mapping[str, object], field: str) -> Optional[int]:
+def _optional_int(payload: Mapping[str, object], field: str) -> int | None:
     value = _optional_value(payload, field, None)
     if value is None:
         return None
@@ -216,12 +212,12 @@ def _required_path(payload: Mapping[str, object], field: str) -> Path:
     raise _type_error(field, 'Path', value)
 
 
-def _optional_str_list(payload: Mapping[str, object], field: str) -> Optional[List[str]]:
+def _optional_str_list(payload: Mapping[str, object], field: str) -> list[str] | None:
     value = _optional_value(payload, field, None)
     if value is None:
         return None
     if isinstance(value, list):
-        items: List[str] = []
+        items: list[str] = []
         for item in value:
             if not isinstance(item, str):
                 raise _type_error(field, 'list[str] or None', value)
@@ -230,11 +226,11 @@ def _optional_str_list(payload: Mapping[str, object], field: str) -> Optional[Li
     raise _type_error(field, 'list[str] or None', value)
 
 
-def _required_bool_flags(payload: Mapping[str, object], field: str) -> Dict[str, bool]:
+def _required_bool_flags(payload: Mapping[str, object], field: str) -> dict[str, bool]:
     value = _required_value(payload, field)
     if not isinstance(value, Mapping):
         raise _type_error(field, 'mapping[str, bool]', value)
-    flags: Dict[str, bool] = {}
+    flags: dict[str, bool] = {}
     for key, item in value.items():
         if not isinstance(key, str) or not isinstance(item, bool):
             raise _type_error(field, 'mapping[str, bool]', value)
@@ -245,19 +241,19 @@ def _required_bool_flags(payload: Mapping[str, object], field: str) -> Dict[str,
 def _optional_env_get(
     payload: Mapping[str, object],
     field: str,
-) -> Optional[Callable[[str, Optional[str]], Optional[str]]]:
+) -> Callable[[str, str | None], str | None] | None:
     value = _optional_value(payload, field, None)
     if value is None:
         return None
     if callable(value):
-        return cast(Callable[[str, Optional[str]], Optional[str]], value)
+        return cast(Callable[[str, str | None], str | None], value)
     raise _type_error(field, 'callable or None', value)
 
 
 def _optional_env_get_bool(
     payload: Mapping[str, object],
     field: str,
-) -> Optional[Callable[[str, bool], bool]]:
+) -> Callable[[str, bool], bool] | None:
     value = _optional_value(payload, field, None)
     if value is None:
         return None

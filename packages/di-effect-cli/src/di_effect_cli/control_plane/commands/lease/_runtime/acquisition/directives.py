@@ -9,9 +9,7 @@ Boundary: directive patching only; callers own snapshots, persistence, and final
 # Imports
 # ============================================================================
 
-from typing import Dict
-
-from di_effect_compat.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API
@@ -21,12 +19,12 @@ from di_effect_compat.typing.dynamic import DynamicValue
 def converge_task_to_active_directive(
     *,
     task_id: str,
-    task: Dict,
+    task: dict,
     agent_id: str,
-    directive: Dict[str, object],
+    directive: dict[str, object],
     paths: DynamicValue,
     deps: DynamicValue,
-) -> Dict:
+) -> dict:
     """Apply active directive defaults to one task before lease acquisition."""
     patch = deps.build_task_directive_kernel_patch(task, directive)
     if not patch:

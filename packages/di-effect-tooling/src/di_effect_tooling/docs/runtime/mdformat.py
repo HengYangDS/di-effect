@@ -12,21 +12,17 @@ Boundary: No filesystem writes; formatting is in-memory only.
 
 import importlib
 import re
+from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
+from re import Match
 from types import MappingProxyType
-from typing import List
-from typing import Mapping
-from typing import Match
-from typing import Optional
-from typing import Tuple
-from typing import Type
 
-from di_effect_compat.runtime.attrs import define
-from di_effect_compat.runtime.attrs import frozen
-from di_effect_compat.runtime.boundaries.sdk import call_sdk
-from di_effect_compat.typing.dynamic import DynamicValue
-from di_effect_compat.typing.dynamic import as_dynamic
+from di_effect_foundation.runtime.attrs import define
+from di_effect_foundation.runtime.attrs import frozen
+from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_foundation.typing.dynamic import as_dynamic
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.lint.paths.markdown import MDFORMAT_CONFIG
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -63,7 +59,7 @@ def override_thematic_break_renderer() -> None:
     )
 
 
-def resolve_mdformat_config_path(root: Path) -> Optional[Path]:
+def resolve_mdformat_config_path(root: Path) -> Path | None:
     """Return the tracked mdformat config file when present."""
     lint_config = root / MDFORMAT_CONFIG
     candidates = (
@@ -76,7 +72,7 @@ def resolve_mdformat_config_path(root: Path) -> Optional[Path]:
     return None
 
 
-def resolve_mdformat_config_dir(root: Path) -> Optional[Path]:
+def resolve_mdformat_config_dir(root: Path) -> Path | None:
     """Return mdformat config directory when present."""
     config_path = resolve_mdformat_config_path(root)
     if config_path is not None:
@@ -87,9 +83,9 @@ def resolve_mdformat_config_dir(root: Path) -> Optional[Path]:
 def ensure_mdformat_runtime(
     root: Path,
     *,
-    probe_path: Optional[Path] = None,
+    probe_path: Path | None = None,
     content: str = '# Formatter Runtime Probe\n',
-    config_dir: Optional[Path] = None,
+    config_dir: Path | None = None,
 ) -> None:
     """Fail early when the canonical mdformat runtime is unavailable."""
     candidate = probe_path or root / 'docs' / '_formatter_runtime_probe.md'
@@ -103,8 +99,8 @@ def format_markdown(
     path: Path,
     content: str,
     *,
-    config_dir: Optional[Path],
-    config_path: Optional[Path] = None,
+    config_dir: Path | None,
+    config_path: Path | None = None,
 ) -> str:
     """Format markdown text using repo config."""
     try:
@@ -159,8 +155,8 @@ def format_strict_markdown(
     path: Path,
     content: str,
     *,
-    config_dir: Optional[Path],
-    config_path: Optional[Path] = None,
+    config_dir: Path | None,
+    config_path: Path | None = None,
 ) -> str:
     """Format Markdown with the full repository strict-format pipeline."""
     formatted = format_markdown(
@@ -179,8 +175,8 @@ def format_strict_markdown_with_runtime_fallback(
     path: Path,
     content: str,
     *,
-    config_dir: Optional[Path],
-    config_path: Optional[Path] = None,
+    config_dir: Path | None,
+    config_path: Path | None = None,
 ) -> str:
     """Format strict Markdown when mdformat is installed; otherwise preserve text."""
     try:
@@ -206,7 +202,7 @@ def mdformat_runtime_unavailable(exc: RuntimeError) -> bool:
 # ============================================================================
 
 
-def _string_list(value: object) -> List[str]:
+def _string_list(value: object) -> list[str]:
     if not isinstance(value, (list, tuple)):
         return []
     return [str(item) for item in value]
@@ -223,7 +219,7 @@ class _MdformatRuntime:
     conf: DynamicValue
     util: DynamicValue
     default_opts: Mapping[str, object]
-    invalid_conf_error: Type[Exception]
+    invalid_conf_error: type[Exception]
     detect_newline_type: DynamicValue
 
 
@@ -277,8 +273,8 @@ def _read_toml_opts(
     mdformat_conf: DynamicValue,
     *,
     config_dir: Path,
-    config_path: Optional[Path],
-) -> Tuple[Mapping[str, object], Optional[Path]]:
+    config_path: Path | None,
+) -> tuple[Mapping[str, object], Path | None]:
     if config_path is not None:
         return _read_explicit_toml_opts(mdformat_conf, config_path)
     return _read_supported_toml_opts(mdformat_conf, config_dir)
@@ -287,8 +283,8 @@ def _read_toml_opts(
 def _read_cached_toml_opts(
     *,
     config_dir: Path,
-    config_path: Optional[Path],
-) -> Tuple[Mapping[str, object], Optional[Path]]:
+    config_path: Path | None,
+) -> tuple[Mapping[str, object], Path | None]:
     return _read_cached_toml_opts_keyed(
         _path_cache_key(config_dir),
         _optional_path_cache_key(config_path),
@@ -300,8 +296,8 @@ def _read_cached_toml_opts(
 def _read_cached_toml_opts_keyed(
     config_dir_key: str,
     config_path_key: str,
-    cache_token: Tuple[str, ...],
-) -> Tuple[Mapping[str, object], Optional[Path]]:
+    cache_token: tuple[str, ...],
+) -> tuple[Mapping[str, object], Path | None]:
     _ = cache_token
     runtime = _load_mdformat_runtime()
     config_dir = Path(config_dir_key)
@@ -316,8 +312,8 @@ def _read_cached_toml_opts_keyed(
 def _toml_opts_cache_token(
     *,
     config_dir: Path,
-    config_path: Optional[Path],
-) -> Tuple[str, ...]:
+    config_path: Path | None,
+) -> tuple[str, ...]:
     if config_path is not None and not config_path.is_dir():
         return (_path_stat_cache_token(config_path),)
     return tuple(
@@ -334,7 +330,7 @@ def _path_cache_key(path: Path) -> str:
         return path.as_posix()
 
 
-def _optional_path_cache_key(path: Optional[Path]) -> str:
+def _optional_path_cache_key(path: Path | None) -> str:
     return '' if path is None else _path_cache_key(path)
 
 
@@ -349,7 +345,7 @@ def _path_stat_cache_token(path: Path) -> str:
 def _read_explicit_toml_opts(
     mdformat_conf: DynamicValue,
     config_path: Path,
-) -> Tuple[Mapping[str, object], Optional[Path]]:
+) -> tuple[Mapping[str, object], Path | None]:
     if config_path.is_dir():
         return _read_supported_toml_opts(mdformat_conf, config_path)
     if not config_path.exists():
@@ -361,7 +357,7 @@ def _read_explicit_toml_opts(
 def _read_supported_toml_opts(
     mdformat_conf: DynamicValue,
     config_dir: Path,
-) -> Tuple[Mapping[str, object], Optional[Path]]:
+) -> tuple[Mapping[str, object], Path | None]:
     for directory in _config_search_dirs(config_dir):
         for name in _MDFORMAT_CONFIG_NAMES:
             config_path = directory / name
@@ -371,13 +367,13 @@ def _read_supported_toml_opts(
     return {}, None
 
 
-def _config_search_dirs(config_dir: Path) -> Tuple[Path, ...]:
+def _config_search_dirs(config_dir: Path) -> tuple[Path, ...]:
     return tuple(Path(key) for key in _config_search_dir_keys(_path_cache_key(config_dir)))
 
 
 @lru_cache(maxsize=128)
-def _config_search_dir_keys(config_dir_key: str) -> Tuple[str, ...]:
-    dirs: List[str] = []
+def _config_search_dir_keys(config_dir_key: str) -> tuple[str, ...]:
+    dirs: list[str] = []
     current = Path(config_dir_key)
     while True:
         dirs.append(current.as_posix())
@@ -390,7 +386,7 @@ def _config_search_dir_keys(config_dir_key: str) -> Tuple[str, ...]:
 def _load_toml_opts(
     mdformat_conf: DynamicValue,
     config_path: Path,
-) -> Tuple[Mapping[str, object], Optional[Path]]:
+) -> tuple[Mapping[str, object], Path | None]:
     invalid_conf_error = mdformat_conf.InvalidConfError
     validate_keys = mdformat_conf._validate_keys
     validate_values = mdformat_conf._validate_values
@@ -404,8 +400,8 @@ def _load_toml_opts(
     return toml_opts, config_path
 
 
-def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
-    blocks: List[str] = []
+def _protect_math_blocks(markdown: str) -> tuple[str, list[str]]:
+    blocks: list[str] = []
 
     def _replace(match: Match[str]) -> str:
         idx = len(blocks)
@@ -416,7 +412,7 @@ def _protect_math_blocks(markdown: str) -> Tuple[str, List[str]]:
     return protected, blocks
 
 
-def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
+def _restore_math_blocks(markdown: str, blocks: list[str]) -> str:
     restored = markdown
     for idx, block in enumerate(blocks):
         restored = restored.replace(f'@@DI_EFFECT_MATH_BLOCK_{idx}@@', block)
@@ -426,10 +422,10 @@ def _restore_math_blocks(markdown: str, blocks: List[str]) -> str:
 @define(slots=True)
 class _MarkdownProtectionState:
     in_frontmatter: bool = False
-    fence: Optional[str] = None
+    fence: str | None = None
     fence_len: int = 0
 
-    def consume_collapsed(self, idx: int, stripped: str, line: str, lines: List[str]) -> bool:
+    def consume_collapsed(self, idx: int, stripped: str, line: str, lines: list[str]) -> bool:
         if self._consume_frontmatter(idx, stripped, line, lines):
             return True
         is_fence = self._consume_fence_line(line)
@@ -443,10 +439,10 @@ class _MarkdownProtectionState:
         idx: int,
         stripped: str,
         line: str,
-        lines: List[str],
+        lines: list[str],
         *,
         next_nonblank: str,
-    ) -> Optional[str]:
+    ) -> str | None:
         if self._consume_frontmatter(idx, stripped, line, lines):
             return 'frontmatter'
         active_fence = self.fence
@@ -473,7 +469,7 @@ class _MarkdownProtectionState:
         idx: int,
         stripped: str,
         line: str,
-        lines: List[str],
+        lines: list[str],
     ) -> bool:
         if idx == 0 and stripped == '---':
             lines.append(line)
@@ -494,7 +490,7 @@ class _MarkdownProtectionState:
         return is_fence
 
 
-def _build_next_nonblank_lines(lines: List[str]) -> List[str]:
+def _build_next_nonblank_lines(lines: list[str]) -> list[str]:
     next_nonblank = [''] * len(lines)
     future_nonblank = ''
     for idx in range(len(lines) - 1, -1, -1):
@@ -510,9 +506,9 @@ def _collapse_extra_blank_lines(markdown: str) -> str:
 
     lines = markdown.split('\n')
     next_nonblank_lines = _build_next_nonblank_lines(lines)
-    collapsed: List[str] = []
+    collapsed: list[str] = []
     protected = _MarkdownProtectionState()
-    current_list_item: Optional[Tuple[str, int]] = None
+    current_list_item: tuple[str, int] | None = None
 
     for idx, line in enumerate(lines):
         stripped = line.strip()
@@ -545,10 +541,10 @@ def _restore_required_blank_lines(markdown: str) -> str:
         return markdown
 
     lines = markdown.split('\n')
-    restored: List[str] = []
+    restored: list[str] = []
     protected = _MarkdownProtectionState()
     previous_kind = ''
-    previous_list_item: Optional[Tuple[str, int]] = None
+    previous_list_item: tuple[str, int] | None = None
 
     for idx, line in enumerate(lines):
         stripped = line.strip()
@@ -603,28 +599,28 @@ def _restore_required_blank_lines(markdown: str) -> str:
     return '\n'.join(restored)
 
 
-def _append_required_blank_line(lines: List[str]) -> None:
+def _append_required_blank_line(lines: list[str]) -> None:
     if not lines:
         return
     if lines[-1].strip():
         lines.append('')
 
 
-def _append_optional_blank_line(lines: List[str], line: str) -> None:
+def _append_optional_blank_line(lines: list[str], line: str) -> None:
     if not lines:
         return
     if lines[-1].strip():
         lines.append(line)
 
 
-def _next_nonblank_line(lines: List[str], *, start: int) -> str:
+def _next_nonblank_line(lines: list[str], *, start: int) -> str:
     for idx in range(start, len(lines)):
         if lines[idx].strip():
             return lines[idx]
     return ''
 
 
-def _parse_list_item(line: str) -> Optional[Tuple[str, int]]:
+def _parse_list_item(line: str) -> tuple[str, int] | None:
     match = _LIST_ITEM_RE.match(line)
     if match is None:
         return None
@@ -637,16 +633,16 @@ def _leading_indent_width(line: str) -> int:
     return len(line) - len(line.lstrip())
 
 
-def _line_continues_list_item(line: str, list_item: Tuple[str, int]) -> bool:
+def _line_continues_list_item(line: str, list_item: tuple[str, int]) -> bool:
     return _leading_indent_width(line) > list_item[1]
 
 
 def _needs_blank_before_list(
-    lines: List[str],
+    lines: list[str],
     *,
     previous_kind: str,
-    previous_list_item: Optional[Tuple[str, int]],
-    current_list_item: Tuple[str, int],
+    previous_list_item: tuple[str, int] | None,
+    current_list_item: tuple[str, int],
 ) -> bool:
     if not lines or not lines[-1].strip():
         return False
@@ -658,10 +654,10 @@ def _needs_blank_before_list(
 
 
 def _needs_blank_before_other(
-    lines: List[str],
+    lines: list[str],
     *,
     previous_kind: str,
-    previous_list_item: Optional[Tuple[str, int]],
+    previous_list_item: tuple[str, int] | None,
     current_line: str,
 ) -> bool:
     if not lines or not lines[-1].strip():
