@@ -157,6 +157,31 @@ def test_transition_profile_template_quant_data_platform_scenario() -> None:
     )
 
 
+def test_transition_profile_template_quant_research_workcell_scenario() -> None:
+    payload = build_transition_profile_template(scenario='quant-research-workcell')
+
+    assert payload['profile_id'] == 'profile.quant-research-workcell'
+    assert payload['rail'] == 'capability'
+    assert payload['pack_id'] == 'data-pipeline'
+    assert payload['subject_refs'] == [
+        'pipeline.quant.dataset',
+        'pipeline.quant.feature_set',
+        'pipeline.quant.backtest',
+    ]
+    assert payload['proof_set_ids'] == ['quant-research-workcell-smoke']
+    assert payload['command_refs'] == [
+        './di-effect repo transition profile-template '
+        '--scenario quant-research-workcell --output json'
+    ]
+    assert payload['evidence_sink_refs'] == ['var/evidence/quant-research-workcell']
+    assert payload['metadata']['scenario.id'] == 'quant-research-workcell'
+    assert payload['metadata']['scenario.data_temporality'] == 'research-workcell'
+    assert payload['metadata']['scenario.current_lts_execution'] == (
+        'local proof/evidence closure only'
+    )
+    assert payload['metadata']['scenario.target_engine_execution'] == 'unsupported-current-lts'
+
+
 def test_transition_profile_template_quant_specific_scenario() -> None:
     payload = build_transition_profile_template(scenario='quant-minute-bars')
 

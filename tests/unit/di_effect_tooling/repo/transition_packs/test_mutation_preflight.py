@@ -113,6 +113,8 @@ def test_mutation_preflight_blocks_dirty_peer() -> None:
     assert payload['status'] == 'blocked'
     assert payload['promotion_allowed'] is False
     assert 'dirty peer worktree: /tmp/peer' in payload['blockers']
+    assert payload['gate_summary']['blocked_gate_ids'] == ['peer-worktrees']
+    assert 'dirty peer worktree: /tmp/peer' in payload['gate_summary']['blocker_refs']
 
 
 def test_mutation_preflight_blocks_missing_rollback_gate() -> None:
@@ -148,6 +150,15 @@ def test_mutation_preflight_allows_synthetic_happy_path_without_executing_mutati
     assert payload['mutation_supported'] is True
     assert payload['mutation_executed'] is False
     assert payload['blockers'] == []
+    assert payload['gate_summary']['gate_count'] == 8
+    assert payload['gate_summary']['ready_gate_count'] == 8
+    assert payload['gate_summary']['blocked_gate_count'] == 0
+    assert payload['gate_summary']['evidence_refs'] == [
+        'rollback.plan',
+        'mutation-proof',
+        'var/evidence/mutation',
+        'repo.transition.mutation',
+    ]
     assert {row['gate_id'] for row in payload['readiness_gate']['gates']} == {
         'transition-plan',
         'coordination',

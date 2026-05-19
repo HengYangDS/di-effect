@@ -132,6 +132,7 @@ def build_transition_mutation_preflight_payload(
         'provider_persistence_supported': bool(membrane.get('provider_persistence_supported')),
         'required_gates': list(_REQUIRED_MUTATION_GATES),
         'readiness_gate': readiness_gate,
+        'gate_summary': _gate_summary(readiness_gate),
         'blockers': list(blockers),
         'provider_membrane': membrane,
         'execution_diagnostics': _mapping(execution.get('diagnostics')),
@@ -352,6 +353,25 @@ def _provider_membrane_gate(membrane: Mapping[str, object]) -> Mapping[str, obje
     return _gate_payload('provider-membrane', _status_from_blockers(blockers), blockers)
 
 
+def _gate_summary(readiness_gate: Mapping[str, object]) -> Mapping[str, object]:
+    gates = tuple(_mapping(row) for row in _tokens_or_rows(readiness_gate.get('gates')))
+    ready = tuple(row for row in gates if bool(row.get('ready')))
+    blocked = tuple(row for row in gates if not bool(row.get('ready')))
+    refs = _dedupe(ref for row in gates for ref in _tokens(row.get('refs')))
+    blockers = _dedupe(blocker for row in gates for blocker in _tokens(row.get('blockers')))
+    return {
+        'schema_version': 'di-effect.transition-mutation-gate-summary.v1',
+        'gate_count': len(gates),
+        'ready_gate_count': len(ready),
+        'blocked_gate_count': len(blocked),
+        'ready_gate_ids': [str(row.get('gate_id') or '') for row in ready],
+        'blocked_gate_ids': [str(row.get('gate_id') or '') for row in blocked],
+        'evidence_refs': list(refs),
+        'blocker_refs': list(blockers),
+        'promotion_allowed': bool(readiness_gate.get('promotion_allowed')),
+    }
+
+
 def _gate_payload(
     gate_id: str,
     status: str,
@@ -461,6 +481,12 @@ def _tokens(value: object) -> Tuple[str, ...]:
     if not token:
         return ()
     return (token,)
+
+
+def _tokens_or_rows(value: object) -> Tuple[object, ...]:
+    if isinstance(value, (list, tuple)):
+        return tuple(value)
+    return ()
 
 
 def _mapping(value: object) -> Mapping[str, object]:

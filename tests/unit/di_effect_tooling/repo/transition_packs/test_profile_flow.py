@@ -114,6 +114,20 @@ def _write_quant_data_platform_apply_profile(tmp_path: Path) -> Path:
     return profile_path
 
 
+def _write_quant_research_workcell_apply_profile(tmp_path: Path) -> Path:
+    profile_path = tmp_path / 'quant-research-workcell-profile.json'
+    write_json_mapping_file(
+        profile_path,
+        dict(
+            build_transition_profile_template(
+                scenario='quant-research-workcell',
+                command_refs=[f'{sys.executable} -c "print(456)"'],
+            )
+        ),
+    )
+    return profile_path
+
+
 def _write_external_governance_profile(tmp_path: Path) -> Path:
     project_root = tmp_path / 'external_project'
     source_dir = project_root / 'src'
@@ -478,6 +492,41 @@ def test_quant_data_platform_profile_runs_local_apply_without_target_backend(
     assert payload['provider_membrane']['provider_execution_supported'] is False
     assert payload['transition_workcell']['semantics']['proof_did_run'] is True
     assert payload['transition_workcell']['semantics']['mutation_did_run'] is False
+    for ref in payload['outcome']['evidence_bundle']['evidence_refs']:
+        assert Path(ref).exists()
+
+
+def test_quant_research_workcell_profile_closes_local_evidence_only(
+    tmp_path: Path,
+) -> None:
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_quant_research_workcell_apply_profile(tmp_path),
+            effect_level='apply',
+            filesystem_runtime=True,
+        )
+    )
+
+    profile_metadata = payload['plan_payload']['profile']['metadata']
+
+    assert payload['status'] == 'succeeded'
+    assert payload['selected']['subject_refs'] == [
+        'pipeline.quant.dataset',
+        'pipeline.quant.feature_set',
+        'pipeline.quant.backtest',
+    ]
+    assert payload['plan']['proof_set_ids'] == ['quant-research-workcell-smoke']
+    assert profile_metadata['scenario.id'] == 'quant-research-workcell'
+    assert profile_metadata['scenario.data_temporality'] == 'research-workcell'
+    assert profile_metadata['scenario.current_lts_execution'] == (
+        'local proof/evidence closure only'
+    )
+    assert profile_metadata['scenario.target_engine_execution'] == 'unsupported-current-lts'
+    assert payload['runtime_posture']['did_execute_proofs'] is True
+    assert payload['runtime_posture']['did_write_evidence'] is True
+    assert payload['runtime_posture']['did_execute_provider'] is False
+    assert payload['runtime_posture']['did_mutate'] is False
+    assert payload['provider_membrane']['provider_execution_supported'] is False
     for ref in payload['outcome']['evidence_bundle']['evidence_refs']:
         assert Path(ref).exists()
 

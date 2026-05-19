@@ -126,6 +126,42 @@ def test_design_prep_resolution_for_path_prefers_exact_before_prefix() -> None:
     assert resolution['decision'] == 'rejected'
 
 
+def test_design_prep_resolution_for_entry_honors_match_filters() -> None:
+    rules = (
+        {
+            'path_prefix': 'docs/',
+            'selector_kind': 'path_prefix',
+            'selector': 'docs/',
+            'match_classification': 'useful_design_fact',
+            'match_top_level': 'docs',
+            'match_requires_openspec': False,
+            'decision': 'absorbed',
+        },
+    )
+
+    matched = module.resolution_for_entry(
+        {
+            'path': 'docs/adr/accepted/adr-001-immutability.md',
+            'classification': 'useful_design_fact',
+            'top_level': 'docs',
+            'requires_openspec': False,
+        },
+        rules,
+    )
+    deferred = module.resolution_for_entry(
+        {
+            'path': 'docs/guides/future.md',
+            'classification': 'post_lts_deferred',
+            'top_level': 'docs',
+            'requires_openspec': False,
+        },
+        rules,
+    )
+
+    assert matched['decision'] == 'absorbed'
+    assert deferred == {}
+
+
 def _ledger(tmp_path: Path, *, entries: object = ()) -> object:
     return {
         'schema_version': 'di-effect.design-prep-extraction-ledger.v1',

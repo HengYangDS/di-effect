@@ -279,6 +279,15 @@ runtime-plan, evidence, and Chronicle substrate.
 - THEN the preflight MUST report the gate as ready
 - AND it MUST still report that no mutation was executed by the preflight itself
 
+#### Scenario: mutation preflight emits compact gate summary refs
+
+- GIVEN a transition preflight evaluates mutation promotion readiness
+- WHEN it emits a readiness payload
+- THEN the payload MUST include a compact gate summary with gate counts, ready gate ids, blocked
+  gate ids, evidence refs, blocker refs, and promotion status
+- AND the summary MUST remain a read-only audit projection that does not execute mutation,
+  rollback, provider execution, provider persistence, or target-backend execution
+
 ### Requirement: Transition Runs Use Controlled Effect Levels
 
 The shared transition runtime MUST expose effect levels as an explicit pack contract and MUST fail

@@ -96,6 +96,16 @@ def _design_prep_payload() -> object:
                 'current_lts_actionable': True,
                 'path_preview': ['docs/adr/accepted/adr-001-immutability.md'],
                 'omitted_path_count': 248,
+                'absorption_batch': {
+                    'schema_version': 'di-effect.design-prep-absorption-batch.v1',
+                    'slice_id': 'design-prep/queued-design-fact/docs/no-openspec',
+                    'entry_count': 249,
+                    'report_ref': ('var/artifacts/coordination/design_prep_terminal_slices.json'),
+                    'resolution_policy_ref': ('.config/tooling/repo/design_prep_resolutions.toml'),
+                    'suggested_task_branch': (
+                        'task/design-prep-absorb-queued-design-fact-docs-no-openspec'
+                    ),
+                },
             }
         ],
         'policy': {
@@ -191,6 +201,7 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     assert payload['design_prep']['visible_slices'][0]['path_preview'] == [
         'docs/adr/accepted/adr-001-immutability.md'
     ]
+    assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['policy']['mutates_worktrees'] is False
@@ -229,6 +240,9 @@ def test_execution_capsule_skips_landed_dual_rail_slices_to_design_prep(
     assert payload['next_action']['kind'] == 'open-design-prep-slice'
     assert payload['next_action']['selected_slice_id'] == (
         'design-prep/queued-design-fact/docs/no-openspec'
+    )
+    assert payload['next_action']['absorption_batch']['suggested_task_branch'] == (
+        'task/design-prep-absorb-queued-design-fact-docs-no-openspec'
     )
 
 

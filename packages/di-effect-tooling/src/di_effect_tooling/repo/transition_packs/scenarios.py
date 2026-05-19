@@ -18,6 +18,7 @@ from typing import Mapping
 TRANSITION_PROFILE_SCENARIO_GENERIC = 'generic'
 TRANSITION_PROFILE_SCENARIO_EXTERNAL_PROJECT = 'external-project'
 TRANSITION_PROFILE_SCENARIO_QUANT_DATA_PLATFORM = 'quant-data-platform'
+TRANSITION_PROFILE_SCENARIO_QUANT_RESEARCH_WORKCELL = 'quant-research-workcell'
 TRANSITION_PROFILE_SCENARIO_QUANT_DAILY_FACTOR = 'quant-daily-factor'
 TRANSITION_PROFILE_SCENARIO_QUANT_FUNDAMENTAL_PIT = 'quant-fundamental-pit'
 TRANSITION_PROFILE_SCENARIO_QUANT_MINUTE_BARS = 'quant-minute-bars'
@@ -26,6 +27,7 @@ TRANSITION_PROFILE_SCENARIOS = (
     TRANSITION_PROFILE_SCENARIO_GENERIC,
     TRANSITION_PROFILE_SCENARIO_EXTERNAL_PROJECT,
     TRANSITION_PROFILE_SCENARIO_QUANT_DATA_PLATFORM,
+    TRANSITION_PROFILE_SCENARIO_QUANT_RESEARCH_WORKCELL,
     TRANSITION_PROFILE_SCENARIO_QUANT_DAILY_FACTOR,
     TRANSITION_PROFILE_SCENARIO_QUANT_FUNDAMENTAL_PIT,
     TRANSITION_PROFILE_SCENARIO_QUANT_MINUTE_BARS,
@@ -80,6 +82,24 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
                 'tests/unit/di_effect_orchestration/test_compiled_runtime_plans.py',
             ),
             evidence_sink='var/evidence/quant-data-platform',
+        )
+    if scenario_id == TRANSITION_PROFILE_SCENARIO_QUANT_RESEARCH_WORKCELL:
+        return _quant_scenario(
+            scenario_id=scenario_id,
+            summary='dataset feature backtest research workcell over the current pipeline pack',
+            data_temporality='research-workcell',
+            profile_id='profile.quant-research-workcell',
+            subject_refs=(
+                'pipeline.quant.dataset',
+                'pipeline.quant.feature_set',
+                'pipeline.quant.backtest',
+            ),
+            proof_set_ids=('quant-research-workcell-smoke',),
+            command_refs=(
+                './di-effect repo transition profile-template '
+                '--scenario quant-research-workcell --output json',
+            ),
+            evidence_sink='var/evidence/quant-research-workcell',
         )
     if scenario_id == TRANSITION_PROFILE_SCENARIO_QUANT_DAILY_FACTOR:
         return _quant_scenario(

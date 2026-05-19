@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-18"
+updated = "2026-05-19"
 
 [[resolution]]
 path_prefix = "scripts/"
@@ -18,6 +18,147 @@ evidence = [
 ]
 resolved_by = "agentic-design-prep-scope-resolution"
 date = "2026-05-18"
+
+[[resolution]]
+path_prefix = "docs/adr/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep ADR facts are absorbed as bounded decision evidence; current LTS authority is the live ADR tree plus kernel, data-platform, and agent-surface specs backed by dual-rail implementation tests."
+evidence = [
+  "docs/adr/",
+  "openspec/specs/kernel/spec.md",
+  "openspec/specs/data-platform/spec.md",
+  "openspec/specs/agent-surface-contracts/spec.md",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/execution_capsule.py",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/architecture/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep architecture facts are absorbed as bounded evidence only; current LTS executable authority stays in package-owned DI/EFFECT modules, transition packs, and live specs."
+evidence = [
+  "docs/architecture/",
+  "docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md",
+  "packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/capability_packs.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/guides/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep guide facts are absorbed as usage evidence after current command-plane and capsule surfaces made the executable path machine-readable; branch-local guide variants are not copied over live command authority."
+evidence = [
+  "docs/guides/",
+  "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/execution_capsule.py",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/operations/blueprint/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep blueprint facts are absorbed through the active dual-rail blueprint and the landed governance/capability code paths; blueprint history remains evidence, not a second authority."
+evidence = [
+  "docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md",
+  "openspec/specs/kernel/spec.md",
+  "openspec/specs/data-platform/spec.md",
+  "openspec/specs/agent-surface-contracts/spec.md",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/planning/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep planning facts are absorbed into the tracked terminal-resolution ledger and active capsule next-action flow; current work must continue through task worktrees and OpenSpec where behavior changes."
+evidence = [
+  "docs/planning/design-prep/terminal-absorption.md",
+  ".config/tooling/repo/design_prep_resolutions.toml",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/resolutions.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/slices.py",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/dec/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep decision-record facts are absorbed as decision governance evidence; live DEC/ADR code-link checks and active specs remain the current authority."
+evidence = [
+  "docs/dec/",
+  "docs/adr/",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/decisions/",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/onboarding/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep onboarding facts are absorbed as operator-context evidence; active agent entrypoints and command-plane guidance remain canonical for execution."
+evidence = [
+  "docs/onboarding/",
+  "AGENTS.md",
+  "rules/agents/agents.md",
+  "docs/_meta/agent_manifest.json",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/studies/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep studies are absorbed as historical research evidence only; current LTS implementation claims require live specs, tests, and package code evidence."
+evidence = [
+  "docs/studies/",
+  "openspec/specs/kernel/spec.md",
+  "openspec/specs/data-platform/spec.md",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
+
+[[resolution]]
+path_prefix = "docs/zones/"
+match_classification = "useful_design_fact"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained design-prep zone facts are absorbed as documentation taxonomy evidence; live DocOS/catalog generation remains the current machine-readable authority."
+evidence = [
+  "docs/zones/",
+  "docs/_meta/catalog.json",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/",
+]
+resolved_by = "agentic-dual-rail-continuation-batch"
+date = "2026-05-19"
 
 [[resolution]]
 path_prefix = "openspec/changes/archive/"

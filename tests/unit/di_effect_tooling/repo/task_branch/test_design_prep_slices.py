@@ -46,6 +46,16 @@ def test_design_prep_slices_group_open_terminal_entries(
     assert slices['design-prep/queued-design-fact/docs/openspec']['path_preview'] == ('docs/a.md',)
     assert slices['design-prep/queued-design-fact/docs/openspec']['omitted_path_count'] == 1
     assert (
+        slices['design-prep/queued-design-fact/docs/openspec']['absorption_batch']['entry_count']
+        == 2
+    )
+    assert (
+        slices['design-prep/queued-design-fact/docs/openspec']['absorption_batch'][
+            'resolution_policy_ref'
+        ]
+        == '.config/tooling/repo/design_prep_resolutions.toml'
+    )
+    assert (
         slices['design-prep/queued-py36-candidate/packages/openspec']['current_lts_actionable']
         is True
     )

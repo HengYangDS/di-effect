@@ -57,14 +57,12 @@ def build_design_prep_resolution_ledger(
         design_prep_root=design_prep_root,
         max_entries=-1,
     )
-    terminal_paths = tuple(
-        str(entry.get('path') or '') for entry in _mappings(terminal.get('entries'))
-    )
+    terminal_entries = tuple(_mappings(terminal.get('entries')))
     entries = tuple(
         _project_resolution_entry(
             entry,
             duplicate_selectors=duplicate_paths,
-            terminal_paths=terminal_paths,
+            terminal_entries=terminal_entries,
         )
         for entry in source_entries
     )
@@ -148,14 +146,23 @@ def resolution_for_path(
     rules: Sequence[Mapping[str, object]],
 ) -> Mapping[str, object]:
     """Return the most specific tracked resolution that applies to a terminal path."""
+    return resolution_for_entry({'path': path}, rules)
+
+
+def resolution_for_entry(
+    entry: Mapping[str, object],
+    rules: Sequence[Mapping[str, object]],
+) -> Mapping[str, object]:
+    """Return the most specific tracked resolution that applies to one terminal entry."""
+    path = str(entry.get('path') or '')
     matches = [
-        (_resolution_specificity(path, rule), rule)
+        (_resolution_specificity(path, rule), _resolution_filter_specificity(rule), rule)
         for rule in rules
-        if _resolution_matches_path(path, rule)
+        if _resolution_matches_entry(entry, rule)
     ]
     if not matches:
         return {}
-    return sorted(matches, key=lambda item: item[0], reverse=True)[0][1]
+    return sorted(matches, key=lambda item: (item[0], item[1]), reverse=True)[0][2]
 
 
 def disposition_for_resolution(entry: Mapping[str, object]) -> str:
@@ -196,6 +203,9 @@ def _parse_resolution_row(row: object) -> Mapping[str, object]:
     evidence = tuple(_strings(_sequence(data.get('evidence'))))
     resolved_by = str(data.get('resolved_by') or '').strip()
     date = str(data.get('date') or '').strip()
+    match_classification = str(data.get('match_classification') or '').strip()
+    match_top_level = _normalize_match_token(data.get('match_top_level'))
+    match_requires_openspec = _optional_bool_token(data.get('match_requires_openspec'))
     selector_kind, selector = _selector(path=path, path_prefix=path_prefix)
     errors = _entry_errors(
         path=path,
@@ -205,12 +215,17 @@ def _parse_resolution_row(row: object) -> Mapping[str, object]:
         evidence=evidence,
         resolved_by=resolved_by,
         date=date,
+        match_requires_openspec=match_requires_openspec,
+        raw_match_requires_openspec=data.get('match_requires_openspec'),
     )
     return {
         'path': path,
         'path_prefix': path_prefix,
         'selector_kind': selector_kind,
         'selector': selector,
+        'match_classification': match_classification,
+        'match_top_level': match_top_level,
+        'match_requires_openspec': match_requires_openspec,
         'decision': decision,
         'disposition': _DECISION_TO_DISPOSITION.get(decision, ''),
         'reason': reason,
@@ -225,14 +240,18 @@ def _project_resolution_entry(
     entry: Mapping[str, object],
     *,
     duplicate_selectors: Sequence[str],
-    terminal_paths: Sequence[str],
+    terminal_entries: Sequence[Mapping[str, object]],
 ) -> Mapping[str, object]:
     selector_key = _selector_key(entry)
     errors = list(_strings(_sequence(entry.get('errors'))))
     if selector_key in duplicate_selectors:
         errors.append(f'duplicate resolution selector: {selector_key}')
     has_errors = bool(errors)
-    matched_paths = tuple(path for path in terminal_paths if _resolution_matches_path(path, entry))
+    matched_paths = tuple(
+        str(terminal.get('path') or '')
+        for terminal in terminal_entries
+        if _resolution_matches_entry(terminal, entry)
+    )
     applied = bool(matched_paths) and not has_errors
     stale = bool(selector_key) and not has_errors and not matched_paths
     result = dict(entry)
@@ -253,6 +272,8 @@ def _entry_errors(
     evidence: Sequence[str],
     resolved_by: str,
     date: str,
+    match_requires_openspec: Optional[bool],
+    raw_match_requires_openspec: object,
 ) -> Tuple[str, ...]:
     errors: List[str] = []
     selector_count = sum(1 for value in (path, path_prefix) if value)
@@ -276,6 +297,8 @@ def _entry_errors(
         errors.append(
             'resolution date is required for {}'.format(path or path_prefix or '<unknown>')
         )
+    if raw_match_requires_openspec not in (None, '') and match_requires_openspec is None:
+        errors.append('match_requires_openspec must be a boolean when provided')
     return tuple(errors)
 
 
@@ -302,7 +325,15 @@ def _selector_key(entry: Mapping[str, object]) -> str:
     selector = str(entry.get('selector') or '')
     if not selector_kind or not selector:
         return ''
-    return f'{selector_kind}:{selector}'
+    filters = (
+        str(entry.get('match_classification') or ''),
+        str(entry.get('match_top_level') or ''),
+        str(entry.get('match_requires_openspec'))
+        if entry.get('match_requires_openspec') is not None
+        else '',
+    )
+    filter_key = '|'.join(filters)
+    return f'{selector_kind}:{selector}:{filter_key}'
 
 
 def _resolution_matches_path(path: str, entry: Mapping[str, object]) -> bool:
@@ -315,6 +346,29 @@ def _resolution_matches_path(path: str, entry: Mapping[str, object]) -> bool:
     return False
 
 
+def _resolution_matches_entry(
+    terminal_entry: Mapping[str, object],
+    resolution_entry: Mapping[str, object],
+) -> bool:
+    path = str(terminal_entry.get('path') or '')
+    if not _resolution_matches_path(path, resolution_entry):
+        return False
+    match_classification = str(resolution_entry.get('match_classification') or '')
+    if (
+        match_classification
+        and str(terminal_entry.get('classification') or '') != match_classification
+    ):
+        return False
+    match_top_level = str(resolution_entry.get('match_top_level') or '')
+    if match_top_level and str(terminal_entry.get('top_level') or '') != match_top_level:
+        return False
+    return not (
+        resolution_entry.get('match_requires_openspec') is not None
+        and bool(terminal_entry.get('requires_openspec'))
+        is not bool(resolution_entry.get('match_requires_openspec'))
+    )
+
+
 def _resolution_specificity(path: str, entry: Mapping[str, object]) -> Tuple[int, int, str]:
     selector_kind = str(entry.get('selector_kind') or '')
     selector = str(entry.get('selector') or '')
@@ -323,6 +377,23 @@ def _resolution_specificity(path: str, entry: Mapping[str, object]) -> Tuple[int
     if selector_kind == 'path_prefix' and path.startswith(selector):
         return (1, len(selector), selector)
     return (0, 0, '')
+
+
+def _resolution_filter_specificity(entry: Mapping[str, object]) -> Tuple[int, str, str]:
+    filter_count = sum(
+        1
+        for value in (
+            entry.get('match_classification'),
+            entry.get('match_top_level'),
+            entry.get('match_requires_openspec'),
+        )
+        if value not in (None, '')
+    )
+    return (
+        filter_count,
+        str(entry.get('match_classification') or ''),
+        str(entry.get('match_top_level') or ''),
+    )
 
 
 def _normalize_path(value: object) -> str:
@@ -335,6 +406,23 @@ def _normalize_path(value: object) -> str:
     if any(part == '..' for part in parts):
         return ''
     return '/'.join(parts)
+
+
+def _normalize_match_token(value: object) -> str:
+    return str(value or '').strip().replace('\\', '/')
+
+
+def _optional_bool_token(value: object) -> Optional[bool]:
+    if value in (None, ''):
+        return None
+    if isinstance(value, bool):
+        return value
+    text = str(value).strip().lower()
+    if text in ('true', '1', 'yes'):
+        return True
+    if text in ('false', '0', 'no'):
+        return False
+    return None
 
 
 def _normalize_path_prefix(value: object) -> str:

@@ -368,7 +368,7 @@ current data-pipeline capability pack without claiming unimplemented target back
 
 ### Requirement: Quant Data-Platform Profile Proves Current Runtime Plans
 
-The quant data-platform profile preset MUST bind current LTS support to repository-owned data and
+The quant data-platform profile presets MUST bind current LTS support to repository-owned data and
 orchestration runtime-plan proof commands and MUST label downstream data engines as outside the
 local filesystem closure.
 
@@ -392,6 +392,15 @@ local filesystem closure.
 - AND it MUST seed a quant-like pipeline subject, proof ids, and an evidence sink
 - AND it MUST NOT claim current execution support for target schedulers, portals, warehouses,
   lineage systems, or model registries
+
+#### Scenario: quant research workcell closes local evidence only
+
+- GIVEN an operator renders the quant research workcell profile preset
+- WHEN the profile is run through explicit local filesystem apply closure
+- THEN the selected subjects MUST cover dataset, feature-set, and backtest workcell refs
+- AND the run MUST produce local workcell and evidence refs through declared proof commands
+- AND provider execution, mutation, and target engine execution MUST remain unsupported in current
+  LTS
 
 ### Requirement: Quant Capability Profiles Stay Current-LTS And Target-Aware
 

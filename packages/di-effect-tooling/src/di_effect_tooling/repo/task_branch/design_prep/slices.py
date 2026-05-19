@@ -28,6 +28,8 @@ from di_effect_tooling.repo.task_branch.design_prep.terminal import (
 # ============================================================================
 
 DESIGN_PREP_SLICE_QUEUE_SCHEMA_VERSION = 'di-effect.design-prep-terminal-slices.v1'
+DESIGN_PREP_SLICE_REPORT_REF = 'var/artifacts/coordination/design_prep_terminal_slices.json'
+DESIGN_PREP_RESOLUTION_POLICY_REF = '.config/tooling/repo/design_prep_resolutions.toml'
 _DEFAULT_MAX_PATHS_PER_SLICE = 12
 _DEFAULT_MAX_SLICES = 80
 _CLOSED_DISPOSITIONS = frozenset(('closed_absorbed', 'closed_rejected'))
@@ -165,9 +167,11 @@ def _slice_entries(
         ordered_paths = sorted(str(entry.get('path') or '') for entry in bucket)
         preview = ordered_paths if path_limit is None else ordered_paths[:path_limit]
         action = _ACTION_BY_DISPOSITION.get(disposition, 'manual_review_before_slice')
+        slice_id = _slice_id(disposition, top_level, requires_openspec)
+        current_lts_actionable = disposition in _ACTIONABLE_DISPOSITIONS
         rows.append(
             {
-                'slice_id': _slice_id(disposition, top_level, requires_openspec),
+                'slice_id': slice_id,
                 'disposition': disposition,
                 'top_level': top_level,
                 'requires_openspec': bool(requires_openspec),
@@ -176,9 +180,18 @@ def _slice_entries(
                     1 for entry in bucket if bool(entry.get('requires_openspec'))
                 ),
                 'action': action,
-                'current_lts_actionable': disposition in _ACTIONABLE_DISPOSITIONS,
+                'current_lts_actionable': current_lts_actionable,
                 'path_preview': tuple(preview),
                 'omitted_path_count': max(0, len(ordered_paths) - len(preview)),
+                'absorption_batch': _absorption_batch(
+                    slice_id=slice_id,
+                    action=action,
+                    count=len(bucket),
+                    requires_openspec=bool(requires_openspec),
+                    current_lts_actionable=current_lts_actionable,
+                    path_preview=tuple(preview),
+                    omitted_path_count=max(0, len(ordered_paths) - len(preview)),
+                ),
             }
         )
     return tuple(rows)
@@ -204,6 +217,34 @@ def _slice_id(disposition: str, top_level: str, requires_openspec: bool) -> str:
         _slug(top_level or 'unknown'),
         'openspec' if requires_openspec else 'no-openspec',
     )
+
+
+def _absorption_batch(
+    *,
+    slice_id: str,
+    action: str,
+    count: int,
+    requires_openspec: bool,
+    current_lts_actionable: bool,
+    path_preview: Sequence[str],
+    omitted_path_count: int,
+) -> Mapping[str, object]:
+    branch_slug = _slug(slice_id.replace('design-prep/', 'design-prep-absorb-'))
+    return {
+        'schema_version': 'di-effect.design-prep-absorption-batch.v1',
+        'slice_id': slice_id,
+        'action': action,
+        'entry_count': count,
+        'requires_openspec': bool(requires_openspec),
+        'current_lts_actionable': bool(current_lts_actionable),
+        'report_ref': DESIGN_PREP_SLICE_REPORT_REF,
+        'resolution_policy_ref': DESIGN_PREP_RESOLUTION_POLICY_REF,
+        'suggested_task_branch': 'task/{}'.format(branch_slug),
+        'path_preview': tuple(path_preview),
+        'omitted_path_count': omitted_path_count,
+        'retains_design_prep_worktree': True,
+        'mutates_design_prep': False,
+    }
 
 
 def _slug(value: str) -> str:

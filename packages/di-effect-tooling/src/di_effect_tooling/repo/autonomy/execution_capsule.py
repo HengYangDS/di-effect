@@ -172,6 +172,9 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             design_prep.get('visible_slice_count') or 0,
             str(bool(design_prep.get('ready_for_deletion'))).lower(),
         ),
+        'design_prep_batch: {}'.format(
+            _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
+        ),
         'next_action: {}'.format(next_action.get('summary') or '-'),
         'autocontinue: {}'.format(str(bool(next_action.get('autocontinue_allowed'))).lower()),
         'deep_refs: coordination readiness capability design-prep',
@@ -287,6 +290,11 @@ def _readiness_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
 
 
 def _design_prep_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    slices = [_slice_ref(row) for row in _sequence(payload.get('slices'))]
+    active_batch = _active_absorption_batch(
+        slices=slices,
+        recommended_slice_ids=_sequence(payload.get('recommended_slice_ids')),
+    )
     return {
         'schema_version': payload.get('schema_version') or '',
         'design_prep_branch': payload.get('design_prep_branch') or '',
@@ -297,7 +305,8 @@ def _design_prep_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'omitted_slice_count': payload.get('omitted_slice_count') or 0,
         'current_lts_actionable_count': payload.get('current_lts_actionable_count') or 0,
         'recommended_slice_ids': list(_sequence(payload.get('recommended_slice_ids'))),
-        'visible_slices': [_slice_ref(row) for row in _sequence(payload.get('slices'))],
+        'visible_slices': slices,
+        'active_absorption_batch': active_batch,
         'ready_for_deletion': False,
         'policy': dict(_mapping(payload.get('policy'))),
     }
@@ -315,7 +324,24 @@ def _slice_ref(value: object) -> Mapping[str, object]:
         'current_lts_actionable': bool(row.get('current_lts_actionable')),
         'path_preview': list(_sequence(row.get('path_preview'))),
         'omitted_path_count': row.get('omitted_path_count') or 0,
+        'absorption_batch': dict(_mapping(row.get('absorption_batch'))),
     }
+
+
+def _active_absorption_batch(
+    *,
+    slices: Sequence[Mapping[str, object]],
+    recommended_slice_ids: Sequence[object],
+) -> Mapping[str, object]:
+    recommended = tuple(str(item or '') for item in recommended_slice_ids if str(item or ''))
+    for slice_id in recommended:
+        for row in slices:
+            if row.get('slice_id') == slice_id:
+                return dict(_mapping(row.get('absorption_batch')))
+    for row in slices:
+        if bool(row.get('current_lts_actionable')):
+            return dict(_mapping(row.get('absorption_batch')))
+    return {}
 
 
 def _next_action(
@@ -369,15 +395,18 @@ def _next_action(
         }
     if _int_token(design_prep_queue.get('current_lts_actionable_count')) > 0:
         recommended = _sequence(design_prep_queue.get('recommended_slice_ids'))
+        active_batch = _mapping(_design_prep_ref(design_prep_queue).get('active_absorption_batch'))
         return {
             'kind': 'open-design-prep-slice',
-            'summary': 'open bounded design-prep slice {}'.format(
-                recommended[0] if recommended else 'from queue'
+            'summary': 'open bounded design-prep slice {} (entries={})'.format(
+                recommended[0] if recommended else 'from queue',
+                active_batch.get('entry_count') or 0,
             ),
             'authority': 'design-prep-terminal-slices',
             'autocontinue_allowed': True,
             'requires_human': False,
             'selected_slice_id': recommended[0] if recommended else '',
+            'absorption_batch': active_batch,
         }
     return {
         'kind': 'inspect-global-state',

@@ -27,7 +27,7 @@ from di_effect_tooling.repo.task_branch.design_prep.resolutions import dispositi
 from di_effect_tooling.repo.task_branch.design_prep.resolutions import (
     load_design_prep_resolution_rules,
 )
-from di_effect_tooling.repo.task_branch.design_prep.resolutions import resolution_for_path
+from di_effect_tooling.repo.task_branch.design_prep.resolutions import resolution_for_entry
 from di_effect_tooling.repo.task_branch.design_prep_ledger import (
     build_design_prep_extraction_ledger,
 )
@@ -140,7 +140,9 @@ def _terminal_entry(
     classification = str(entry.get('classification') or 'requires_review')
     disposition = _DISPOSITION_BY_CLASSIFICATION.get(classification, 'manual_review_required')
     path = str(entry.get('path') or '')
-    resolution = _mapping(resolution_for_path(path, resolution_rules))
+    resolution_input = dict(entry)
+    resolution_input['disposition'] = disposition
+    resolution = _mapping(resolution_for_entry(resolution_input, resolution_rules))
     resolution_disposition = disposition_for_resolution(resolution) if resolution else ''
     if resolution_disposition:
         disposition = resolution_disposition

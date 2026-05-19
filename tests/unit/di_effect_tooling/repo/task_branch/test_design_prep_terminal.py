@@ -216,6 +216,64 @@ def test_design_prep_terminal_applies_prefix_resolution_rules(
     assert payload['entries'][0]['resolution_decision'] == 'rejected'
 
 
+def test_design_prep_terminal_applies_filtered_prefix_resolution_rules(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    primary_root = tmp_path / 'repo'
+    design_root = tmp_path / 'design-prep'
+    primary_root.mkdir()
+    design_root.mkdir()
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_extraction_ledger',
+        lambda _primary_root, **_kwargs: {
+            'schema_version': 'di-effect.design-prep-extraction-ledger.v1',
+            'primary_root': primary_root.as_posix(),
+            'design_prep_root': design_root.as_posix(),
+            'design_prep_branch': 'task/kernel-convergence-design-prep',
+            'present': True,
+            'entry_count': 2,
+            'summary': {
+                'classification_counts': {
+                    'useful_design_fact': 1,
+                    'post_lts_deferred': 1,
+                }
+            },
+            'entries': (
+                _entry('docs/adr/fact.md', 'useful_design_fact', False),
+                _entry('docs/future/fact.md', 'post_lts_deferred', False),
+            ),
+        },
+    )
+    monkeypatch.setattr(module, '_git_command', lambda _root, _args: '')
+    monkeypatch.setattr(
+        module,
+        'load_design_prep_resolution_rules',
+        lambda _root, **_kwargs: (
+            {
+                'path_prefix': 'docs/',
+                'selector_kind': 'path_prefix',
+                'selector': 'docs/',
+                'match_classification': 'useful_design_fact',
+                'match_top_level': 'docs',
+                'match_requires_openspec': False,
+                'decision': 'absorbed',
+                'reason': 'absorbed bounded docs fact slice',
+                'evidence': ('docs/planning/design-prep/terminal-absorption.md',),
+                'resolved_by': 'test',
+                'date': '2026-05-19',
+            },
+        ),
+    )
+
+    payload = module.build_design_prep_terminal_account(primary_root)
+
+    assert payload['disposition_counts']['closed_absorbed'] == 1
+    assert payload['disposition_counts']['deferred_post_lts'] == 1
+    assert 'queued_design_fact' not in payload['disposition_counts']
+
+
 def _entry(path: str, classification: str, requires_openspec: bool) -> object:
     return {
         'path': path,
