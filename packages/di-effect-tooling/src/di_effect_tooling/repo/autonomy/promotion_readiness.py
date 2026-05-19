@@ -18,10 +18,10 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Callable
+from typing import Dict
 from typing import Iterable
 from typing import List
 from typing import Mapping
-from typing import NamedTuple
 from typing import Optional
 from typing import Sequence
 from typing import Tuple
@@ -34,11 +34,17 @@ from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
-from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
-    build_command_plane_tool_text,
+from di_effect_tooling.repo.autonomy.promotion_readiness_gates import ArtifactGraphEntry
+from di_effect_tooling.repo.autonomy.promotion_readiness_gates import CheckCommand
+from di_effect_tooling.repo.autonomy.promotion_readiness_gates import artifact_graph_entries
+from di_effect_tooling.repo.autonomy.promotion_readiness_gates import check_commands
+from di_effect_tooling.repo.autonomy.promotion_readiness_gates import repo_local_command_from_text
+from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
+from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
+    record_promotion_readiness_proof,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
-    build_required_command_plane_tool_command,
+    build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
@@ -57,129 +63,9 @@ _GIT_STATUS_MIN_PATH_LINE_LENGTH = 4
 _GIT_STATUS_PATH_OFFSET = 3
 CommandRunner = Callable[[Sequence[str], Path], object]
 
-
-class ArtifactGraphEntry(NamedTuple):
-    """Machine-readable generated-artifact readiness edge."""
-
-    artifact_id: str
-    phase: str
-    source_refs: Tuple[str, ...]
-    artifact_refs: Tuple[str, ...]
-    generator_command: str
-    check_command: str
-    strict_push_risk: str
-
-
-class CheckCommand(NamedTuple):
-    """One read-only command gate for promotion readiness."""
-
-    gate_id: str
-    command: Tuple[str, ...]
-    remediation_command: str
-    description: str
-
-
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def artifact_graph_entries() -> Tuple[ArtifactGraphEntry, ...]:
-    """Return the strict-push generated-artifact graph used by readiness checks."""
-    return (
-        ArtifactGraphEntry(
-            artifact_id='docos-control',
-            phase='post-archive-artifact-sync',
-            source_refs=(
-                'docs/_meta/registry.toml',
-                'docs/_meta/collections.toml',
-                'openspec/changes/archive',
-                'rules',
-                'skills',
-            ),
-            artifact_refs=('docs/_meta/catalog.json', 'docs/_meta/agent_manifest.json'),
-            generator_command=build_command_plane_tool_text('docs.artifacts.control'),
-            check_command=build_command_plane_tool_text('docs.artifacts.control', '--check'),
-            strict_push_risk='catalog or agent manifest drift after OpenSpec archive or closeout',
-        ),
-        ArtifactGraphEntry(
-            artifact_id='runbook-inventory',
-            phase='post-command-surface-change',
-            source_refs=(
-                'packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry',
-                'packages/di-effect-tooling/src',
-            ),
-            artifact_refs=('docs/guides/reference/runbook-registry.md',),
-            generator_command=build_command_plane_tool_text('docs.inventory.sync'),
-            check_command=build_command_plane_tool_text('docs.inventory.check'),
-            strict_push_risk='runbook CLI inventory drift after command registration changes',
-        ),
-        ArtifactGraphEntry(
-            artifact_id='hosted-ci-templates',
-            phase='pre-publication-template-sync',
-            source_refs=(
-                '.config/ci/github-actions.yml.template',
-                '.config/ci/gitlab-ci.yml.template',
-            ),
-            artifact_refs=('.github/workflows/ci.yml', '.gitlab-ci.yml'),
-            generator_command=build_command_plane_tool_text(
-                'ci.templates.sync',
-                '--target',
-                'github,gitlab',
-                '--force',
-            ),
-            check_command=build_command_plane_tool_text(
-                'ci.templates.sync',
-                '--target',
-                'github,gitlab',
-                '--check',
-                '--require-present',
-            ),
-            strict_push_risk='hosted CI projection drift at strict pre-push integration stage',
-        ),
-        ArtifactGraphEntry(
-            artifact_id='cli-completions',
-            phase='post-command-surface-change',
-            source_refs=(
-                'packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry',
-                'packages/di-effect-tooling/src',
-            ),
-            artifact_refs=('var/artifacts/cli/completions',),
-            generator_command=build_command_plane_tool_text('repo.workspace.completions'),
-            check_command=build_command_plane_tool_text('repo.workspace.completions', '--check'),
-            strict_push_risk='tracked completion drift after public command changes',
-        ),
-        ArtifactGraphEntry(
-            artifact_id='repo-ontology',
-            phase='post-governance-surface-change',
-            source_refs=('.config/tooling/repo/meta', 'docs', 'openspec', 'packages'),
-            artifact_refs=('docs/_generated/repo_ontology_summary.md',),
-            generator_command=build_command_plane_tool_text('repo.ontology.generate'),
-            check_command=build_command_plane_tool_text('repo.ontology.generate', '--check'),
-            strict_push_risk='compiled RepoOS ontology drift after governance surface edits',
-        ),
-        ArtifactGraphEntry(
-            artifact_id='quality-tool-inventory',
-            phase='post-command-or-policy-change',
-            source_refs=('.config/tooling/repo/lint_gates.toml', 'packages', 'docs'),
-            artifact_refs=(
-                'docs/_generated/quality_tooling_inventory.md',
-                'var/artifacts/repo/quality_tooling_inventory.json',
-            ),
-            generator_command=build_command_plane_tool_text('repo.quality-inventory.generate'),
-            check_command=build_command_plane_tool_text('repo.quality-inventory.check'),
-            strict_push_risk='quality-tool inventory drift after gate or command changes',
-        ),
-        ArtifactGraphEntry(
-            artifact_id='openspec-archive-layout',
-            phase='post-openspec-archive',
-            source_refs=('openspec/changes/archive',),
-            artifact_refs=('openspec/changes/archive',),
-            generator_command=build_command_plane_tool_text('repo.openspec.official', 'archive'),
-            check_command=build_command_plane_tool_text('repo.openspec.archive-layout', '--check'),
-            strict_push_risk='archived OpenSpec layout drift after official archive',
-        ),
-    )
 
 
 def build_promotion_readiness_payload(
@@ -285,6 +171,7 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
     host_env = _mapping(payload.get('host_env'))
     workspace = _mapping(payload.get('workspace'))
     coordination = _mapping(payload.get('coordination'))
+    proof_record = _mapping(payload.get('proof_record'))
     gate_results = _sequence(payload.get('gate_results'))
     blockers = _sequence(payload.get('blocking_gates'))
     failed = [
@@ -292,7 +179,7 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
         for row in gate_results
         if _mapping(row).get('status') == 'failed'
     ]
-    return (
+    lines = (
         'schema: {}'.format(payload.get('schema_version') or PROMOTION_READINESS_SCHEMA_VERSION),
         'scope: {}'.format(payload.get('scope') or 'strict-promotion-readiness'),
         'stage: {}'.format(payload.get('stage') or _PUBLICATION_STAGE),
@@ -326,6 +213,15 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
             (_sequence(payload.get('required_actions')) or ('promotion readiness satisfied',))[0]
         ),
     )
+    if proof_record:
+        lines = (
+            *lines,
+            'proof_record: status={} ref={}'.format(
+                proof_record.get('status') or 'unknown',
+                proof_record.get('proof_ref') or PROMOTION_READINESS_PROOF_REF,
+            ),
+        )
+    return lines
 
 
 def main(
@@ -335,11 +231,19 @@ def main(
 ) -> int:
     """Run the promotion-readiness command."""
     namespace = _parser(command_name).parse_args(list(args or ()))
-    payload = build_promotion_readiness_payload(
-        stage=namespace.stage,
-        run_checks=namespace.run_checks,
-        max_output_lines=namespace.max_output_lines,
+    payload = dict(
+        build_promotion_readiness_payload(
+            stage=namespace.stage,
+            run_checks=namespace.run_checks,
+            max_output_lines=namespace.max_output_lines,
+        )
     )
+    if namespace.record_proof:
+        payload = _payload_with_proof_record(
+            payload,
+            run_checks=bool(namespace.run_checks),
+            command_text=_proof_command_text(namespace),
+        )
     if namespace.output == 'json':
         sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True))
         sys.stdout.write('\n')
@@ -378,6 +282,11 @@ def _parser(command_name: str) -> argparse.ArgumentParser:
         help='Return non-zero when promotion readiness is blocked.',
     )
     parser.add_argument(
+        '--record-proof',
+        action='store_true',
+        help='Persist a bounded latest proof artifact after explicit read-only checks.',
+    )
+    parser.add_argument(
         '--max-output-lines',
         type=int,
         default=_DEFAULT_MAX_OUTPUT_LINES,
@@ -397,6 +306,64 @@ def _normalize_stage(value: str) -> str:
     return token if token in _STAGES else _PUBLICATION_STAGE
 
 
+def _payload_with_proof_record(
+    payload: Mapping[str, object],
+    *,
+    run_checks: bool,
+    command_text: str,
+) -> Dict[str, object]:
+    updated = dict(payload)
+    policy = dict(_mapping(updated.get('policy')))
+    policy['proof_recording_requested'] = True
+    if not run_checks:
+        updated['proof_record'] = {
+            'status': 'skipped',
+            'proof_ref': PROMOTION_READINESS_PROOF_REF,
+            'reason': 'run-checks-required',
+        }
+        policy['writes_artifacts'] = False
+        updated['policy'] = policy
+        return updated
+    try:
+        proof_record = record_promotion_readiness_proof(updated, command_text=command_text)
+    except OSError as exc:
+        blockers = list(_sequence(updated.get('blocking_gates')))
+        blockers.append('proof-record-write-failed')
+        updated['blocking_gates'] = tuple(_dedupe(str(item) for item in blockers))
+        updated['promotion_ready'] = False
+        updated['status'] = 'blocked'
+        actions = list(_sequence(updated.get('required_actions')))
+        actions.append('resolve promotion-readiness proof artifact sink')
+        updated['required_actions'] = tuple(_dedupe(str(item) for item in actions))
+        updated['proof_record'] = {
+            'status': 'failed',
+            'proof_ref': PROMOTION_READINESS_PROOF_REF,
+            'reason': str(exc),
+        }
+        policy['writes_artifacts'] = False
+        updated['policy'] = policy
+        return updated
+    updated['proof_record'] = proof_record
+    policy['writes_artifacts'] = True
+    updated['policy'] = policy
+    return updated
+
+
+def _proof_command_text(namespace: argparse.Namespace) -> str:
+    args = ['--stage', str(namespace.stage or _PUBLICATION_STAGE)]
+    if bool(namespace.run_checks):
+        args.append('--run-checks')
+    if bool(namespace.record_proof):
+        args.append('--record-proof')
+    if bool(namespace.strict):
+        args.append('--strict')
+    if int(namespace.max_output_lines) != _DEFAULT_MAX_OUTPUT_LINES:
+        args.extend(('--max-output-lines', str(namespace.max_output_lines)))
+    if str(namespace.output or 'summary') != 'summary':
+        args.extend(('--output', str(namespace.output)))
+    return build_command_plane_tool_text('repo.autonomy.promotion-readiness', *args)
+
+
 def _promotion_root(*, effective_root: Path, primary_root: Path, stage: str) -> Path:
     if stage == _TASK_CLOSEOUT_STAGE:
         return effective_root
@@ -406,7 +373,7 @@ def _promotion_root(*, effective_root: Path, primary_root: Path, stage: str) -> 
 def _host_env_ref(root: Path) -> Mapping[str, object]:
     try:
         result = run_command(
-            _repo_local_command_from_text(build_command_plane_tool_text('env.doctor')),
+            repo_local_command_from_text(build_command_plane_tool_text('env.doctor')),
             cwd=root,
             env=_command_env(root),
             stdout=subprocess.PIPE,
@@ -426,13 +393,18 @@ def _host_env_ref(root: Path) -> Mapping[str, object]:
         }
     detail = command_detail(result)
     fields = _key_value_fields(detail)
-    ready = bool(command_ok(result) and fields.get('status') == 'ready')
-    issues = () if ready else tuple(_bounded_detail(detail, max_output_lines=3).splitlines())
+    ready = _host_env_fields_ready(fields)
+    issues = (
+        (_non_key_detail_lines(detail, max_output_lines=3) if not command_ok(result) else ())
+        if ready
+        else tuple(_bounded_detail(detail, max_output_lines=3).splitlines())
+    )
     return {
         'ready': ready,
         'env_exists': bool(fields.get('python_path')),
         'command_ready': fields.get('command_status') == 'ready',
         'requirements_synced': fields.get('requirements_status') == 'ready',
+        'doctor_exit_code': command_exit_code(result),
         'python_path': fields.get('python_path') or '',
         'sync_proof_path': fields.get('requirements_proof') or '',
         'requirements_path': fields.get('requirements') or '',
@@ -482,93 +454,6 @@ def _artifact_graph_row(entry: ArtifactGraphEntry) -> Mapping[str, object]:
         'check_command': entry.check_command,
         'strict_push_risk': entry.strict_push_risk,
     }
-
-
-def _check_commands(
-    graph: Sequence[ArtifactGraphEntry],
-    *,
-    markdown_targets: Sequence[str] = (),
-) -> Tuple[CheckCommand, ...]:
-    artifact_commands = tuple(
-        CheckCommand(
-            gate_id=entry.artifact_id,
-            command=_repo_local_command_from_text(entry.check_command),
-            remediation_command=entry.generator_command,
-            description=entry.strict_push_risk,
-        )
-        for entry in graph
-    )
-    markdown_commands = (
-        (
-            CheckCommand(
-                gate_id='strict-mdformat',
-                command=_repo_local_command_from_text(
-                    build_command_plane_tool_text(
-                        'docs.check.quality',
-                        'markdown-format',
-                        '--cache',
-                        *markdown_targets,
-                    )
-                ),
-                remediation_command=build_command_plane_tool_text(
-                    'docs.format.markdown',
-                    '--include-ssot',
-                    *markdown_targets,
-                ),
-                description='strict push rejects Markdown formatting drift in changed files',
-            ),
-        )
-        if markdown_targets
-        else ()
-    )
-    return (
-        *artifact_commands,
-        CheckCommand(
-            gate_id='openspec-official-list',
-            command=_repo_local_command_from_text(
-                build_command_plane_tool_text('repo.openspec.official', 'list')
-            ),
-            remediation_command=build_command_plane_tool_text('repo.openspec.official', 'archive'),
-            description='active OpenSpec changes must be archived before publication',
-        ),
-        *markdown_commands,
-        CheckCommand(
-            gate_id='module-dependency-contracts',
-            command=_repo_local_command_from_text(
-                build_command_plane_tool_text(
-                    'repo.check.dependencies.module-contracts',
-                    '--changed-only',
-                )
-            ),
-            remediation_command=build_command_plane_tool_text(
-                'repo.check.dependencies.module-contracts'
-            ),
-            description='strict push rejects module dependency contract violations',
-        ),
-        CheckCommand(
-            gate_id='git-diff-check',
-            command=('git', 'diff', '--check'),
-            remediation_command='fix whitespace errors in the changed diff',
-            description='strict push rejects whitespace errors',
-        ),
-        CheckCommand(
-            gate_id='changed-tests',
-            command=_repo_local_command(build_required_command_plane_tool_command('test.changed')),
-            remediation_command=build_command_plane_tool_text('test.changed'),
-            description='strict push runs changed tests after policy gates',
-        ),
-    )
-
-
-def _repo_local_command_from_text(value: str) -> Tuple[str, ...]:
-    return _repo_local_command(tuple(value.split()))
-
-
-def _repo_local_command(command: Sequence[str]) -> Tuple[str, ...]:
-    row = tuple(command)
-    if row and row[0] == 'di-effect':
-        return ('./di-effect', *row[1:])
-    return row
 
 
 def _git_text(root: Path, command: Sequence[str]) -> str:
@@ -666,7 +551,7 @@ def _gate_results(
     command_runner: Optional[CommandRunner],
 ) -> List[Mapping[str, object]]:
     rows = []
-    for gate in _check_commands(graph, markdown_targets=markdown_targets):
+    for gate in check_commands(graph, markdown_targets=markdown_targets):
         if not run_checks:
             rows.append(_skipped_gate(gate, reason=skipped_reason or 'checks-not-requested'))
             continue
@@ -822,6 +707,25 @@ def _key_value_fields(value: str) -> Mapping[str, str]:
         if token:
             fields[token] = raw_value.strip()
     return fields
+
+
+def _host_env_fields_ready(fields: Mapping[str, str]) -> bool:
+    return bool(
+        fields.get('status') == 'ready'
+        and fields.get('command_status') == 'ready'
+        and fields.get('requirements_status') == 'ready'
+        and fields.get('python_path')
+    )
+
+
+def _non_key_detail_lines(value: str, *, max_output_lines: int) -> Tuple[str, ...]:
+    rows: List[str] = []
+    for line in str(value or '').splitlines():
+        token = line.strip()
+        if not token or '=' in token or token.startswith('Checked repo-local MCP config:'):
+            continue
+        rows.append(token)
+    return tuple(rows[: max(0, int(max_output_lines))])
 
 
 def _dedupe(values: Iterable[str]) -> List[str]:

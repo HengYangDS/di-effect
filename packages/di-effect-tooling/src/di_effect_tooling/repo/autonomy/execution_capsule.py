@@ -24,6 +24,10 @@ from typing import cast
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
 from di_effect_tooling.repo.autonomy.promotion_readiness import build_promotion_readiness_payload
+from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
+from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
+    build_latest_promotion_readiness_proof_ref,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -92,6 +96,10 @@ def build_autonomy_execution_capsule(
         root=primary_root,
         run_checks=False,
     )
+    promotion_readiness_proof = build_latest_promotion_readiness_proof_ref(
+        root=primary_root,
+        readiness_payload=promotion_readiness,
+    )
     next_action = _next_action(
         coordination=coordination,
         governance_readiness=governance_readiness,
@@ -116,7 +124,10 @@ def build_autonomy_execution_capsule(
         },
         'design_prep': _design_prep_ref(design_prep_queue),
         'design_prep_deferred_packs': _design_prep_deferred_pack_ref(design_prep_deferred_packs),
-        'promotion_readiness': _promotion_readiness_ref(promotion_readiness),
+        'promotion_readiness': _promotion_readiness_ref(
+            promotion_readiness,
+            latest_proof=promotion_readiness_proof,
+        ),
         'next_action': next_action,
         'validation_commands': _validation_commands(),
         'deep_context_refs': {
@@ -150,8 +161,10 @@ def build_autonomy_execution_capsule(
             'promotion_readiness_command': build_command_plane_tool_text(
                 'repo.autonomy.promotion-readiness',
                 '--run-checks',
+                '--record-proof',
                 '--strict',
             ),
+            'promotion_readiness_proof_ref': PROMOTION_READINESS_PROOF_REF,
         },
         'policy': {
             'read_only': True,
@@ -208,10 +221,11 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             deferred_packs.get('pack_count') or 0,
             deferred_packs.get('entry_count') or 0,
         ),
-        'promotion_readiness: status={} ready={} blockers={}'.format(
+        'promotion_readiness: status={} ready={} blockers={} proof={}'.format(
             promotion_readiness.get('status') or 'blocked',
             str(bool(promotion_readiness.get('promotion_ready'))).lower(),
             promotion_readiness.get('blocking_gate_count') or 0,
+            _mapping(promotion_readiness.get('latest_proof')).get('status') or 'missing',
         ),
         'design_prep_batch: {}'.format(
             _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
@@ -393,7 +407,11 @@ def _design_prep_deferred_pack_ref(payload: Mapping[str, object]) -> Mapping[str
     }
 
 
-def _promotion_readiness_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+def _promotion_readiness_ref(
+    payload: Mapping[str, object],
+    *,
+    latest_proof: Mapping[str, object],
+) -> Mapping[str, object]:
     return {
         'schema_version': payload.get('schema_version') or '',
         'status': payload.get('status') or 'blocked',
@@ -404,6 +422,7 @@ def _promotion_readiness_ref(payload: Mapping[str, object]) -> Mapping[str, obje
         'required_actions': list(_sequence(payload.get('required_actions'))),
         'artifact_graph_entry_count': len(_sequence(payload.get('artifact_graph'))),
         'evidence_refs': list(_sequence(payload.get('evidence_refs'))),
+        'latest_proof': dict(latest_proof),
         'policy': dict(_mapping(payload.get('policy'))),
     }
 
@@ -532,6 +551,7 @@ def _validation_commands() -> Tuple[str, ...]:
     return (
         './di-effect repo autonomy execution-capsule --output summary',
         './di-effect repo autonomy execution-capsule --output json',
+        './di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict',
         './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_execution_capsule.py',
     )
 

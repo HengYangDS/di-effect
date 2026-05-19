@@ -321,6 +321,16 @@ the current subject and proof closure.
   output
 - AND deeper proof details MUST remain behind the promotion-readiness command ref
 
+#### Scenario: execution capsule reports latest promotion-readiness proof freshness
+
+- GIVEN a latest promotion-readiness proof artifact exists
+- WHEN the global execution capsule is emitted
+- THEN the capsule MUST include a bounded latest proof ref with proof artifact path, status,
+  freshness reason, stage, recorded timestamp, verdict, and evidence refs
+- AND a proof MUST be fresh only when schema, stage, primary root, promotion root, workspace HEAD,
+  and dirty state match the current promotion-readiness payload
+- AND the capsule MUST NOT execute checks or write artifacts while reading the proof ref
+
 ### Requirement: Human Gates Are Explicit And Sparse
 
 Agentic surfaces MUST ask humans only at judgment, authority, destructive, security, public API,

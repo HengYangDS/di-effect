@@ -10,6 +10,9 @@ from typing import Sequence
 import pytest
 
 import di_effect_tooling.repo.autonomy.promotion_readiness as module
+import di_effect_tooling.repo.autonomy.promotion_readiness_gates as gates_module
+import di_effect_tooling.repo.autonomy.promotion_readiness_proof as proof_module
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
@@ -79,7 +82,7 @@ def _patch_common(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
 
 
 def test_artifact_graph_exposes_generators_checks_and_catalog_refs() -> None:
-    graph = module.artifact_graph_entries()
+    graph = gates_module.artifact_graph_entries()
     docos = next(entry for entry in graph if entry.artifact_id == 'docos-control')
 
     assert 'docs/_meta/catalog.json' in docos.artifact_refs
@@ -88,8 +91,8 @@ def test_artifact_graph_exposes_generators_checks_and_catalog_refs() -> None:
 
 
 def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
-    gates = module._check_commands(
-        module.artifact_graph_entries(),
+    gates = gates_module.check_commands(
+        gates_module.artifact_graph_entries(),
         markdown_targets=('docs/example.md',),
     )
     gate_ids = [gate.gate_id for gate in gates]
@@ -245,6 +248,114 @@ def test_readiness_reports_module_dependency_gate_failure(
     assert 'di-effect repo check dependencies module-contracts' in payload['required_actions']
 
 
+def test_record_proof_requires_explicit_checks(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    _patch_common(monkeypatch, tmp_path)
+
+    exit_code = module.main(['--record-proof', '--output', 'json'])
+
+    assert exit_code == 0
+    payload = parse_json_mapping_text(capsys.readouterr().out)
+    assert payload['proof_record']['status'] == 'skipped'
+    assert payload['proof_record']['reason'] == 'run-checks-required'
+    assert not (tmp_path / module.PROMOTION_READINESS_PROOF_REF).exists()
+
+
+def test_record_proof_writes_fresh_bounded_latest_for_passed_checks(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_common(monkeypatch, tmp_path)
+
+    payload = module.build_promotion_readiness_payload(
+        root=tmp_path,
+        run_checks=True,
+        generated_at='2026-05-19T00:00:00Z',
+        command_runner=lambda _command, _root: command_result(returncode=0, stdout='ok'),
+    )
+    record = proof_module.record_promotion_readiness_proof(
+        payload,
+        command_text='di-effect repo autonomy promotion-readiness --run-checks --record-proof',
+    )
+    proof_path = tmp_path / proof_module.PROMOTION_READINESS_PROOF_REF
+    proof = load_json_mapping(proof_path)
+    ref = proof_module.build_latest_promotion_readiness_proof_ref(
+        root=tmp_path,
+        readiness_payload=payload,
+    )
+
+    assert record['status'] == 'recorded'
+    assert record['proof_ref'] == proof_module.PROMOTION_READINESS_PROOF_REF
+    assert proof['schema_version'] == 'di-effect.autonomy-promotion-readiness-proof.v1'
+    assert proof['status'] == 'passed'
+    assert proof['promotion_ready'] is True
+    assert proof['workspace']['head'] == 'abc1234'
+    assert proof['gate_result_count'] == len(payload['gate_results'])
+    assert proof['policy']['contains_full_transcript'] is False
+    assert ref['status'] == 'passed'
+    assert ref['fresh'] is True
+    assert ref['promotion_ready'] is True
+
+
+def test_record_proof_preserves_failed_verdict(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_common(monkeypatch, tmp_path)
+
+    def _runner(command: Sequence[str], _root: Path) -> object:
+        if tuple(command[:4]) == ('./di-effect', 'docs', 'artifacts', 'control'):
+            return command_result(returncode=1, stdout='Out of date: docs/_meta/catalog.json')
+        return command_result(returncode=0, stdout='ok')
+
+    payload = module.build_promotion_readiness_payload(
+        root=tmp_path,
+        run_checks=True,
+        command_runner=_runner,
+    )
+    proof_module.record_promotion_readiness_proof(payload, command_text='proof command')
+    ref = proof_module.build_latest_promotion_readiness_proof_ref(
+        root=tmp_path,
+        readiness_payload=payload,
+    )
+
+    assert payload['promotion_ready'] is False
+    assert ref['status'] == 'failed'
+    assert ref['fresh'] is True
+    assert ref['promotion_ready'] is False
+    assert ref['blocking_gate_count'] == 1
+
+
+def test_latest_proof_ref_reports_stale_on_head_mismatch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_common(monkeypatch, tmp_path)
+    payload = module.build_promotion_readiness_payload(
+        root=tmp_path,
+        run_checks=True,
+        command_runner=lambda _command, _root: command_result(returncode=0, stdout='ok'),
+    )
+    proof_module.record_promotion_readiness_proof(payload, command_text='proof command')
+    changed_payload = dict(payload)
+    changed_workspace = dict(payload['workspace'])
+    changed_workspace['head'] = 'def5678'
+    changed_payload['workspace'] = changed_workspace
+
+    ref = proof_module.build_latest_promotion_readiness_proof_ref(
+        root=tmp_path,
+        readiness_payload=changed_payload,
+    )
+
+    assert ref['status'] == 'stale'
+    assert ref['fresh'] is False
+    assert ref['promotion_ready'] is False
+    assert ref['reason'] == 'head-mismatch'
+
+
 def test_publication_stage_blocks_active_openspec_change(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -370,6 +481,41 @@ def test_host_env_ref_uses_env_doctor_process_boundary(
     assert payload['command_ready'] is True
     assert payload['requirements_synced'] is True
     assert payload['sync_proof_path'] == '/repo/.pixi/host_env/proofs/di-effect/dev.json'
+
+
+def test_host_env_ref_accepts_ready_status_with_auxiliary_doctor_exit(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def _run_command(_command: Sequence[str], **_kwargs: object) -> object:
+        return command_result(
+            returncode=1,
+            stdout='\n'.join(
+                (
+                    'manager=/opt/homebrew/bin/pixi',
+                    'env_name=di-effect',
+                    'python_expected=3.12',
+                    'python_actual=3.12.13',
+                    'python_path=/repo/.pixi/envs/di-effect/bin/python3.12',
+                    'requirements=/repo/.config/requirements/requirements-dev.lock',
+                    'requirements_status=ready',
+                    'requirements_proof=/repo/.pixi/host_env/proofs/di-effect/dev.json',
+                    'command_path=/repo/.pixi/envs/di-effect/bin/di-effect',
+                    'command_status=ready',
+                    'status=ready',
+                    'Checked repo-local MCP config: /repo/var/tools/mcp/agentic/mcp.json',
+                    'changed:/repo/.idea/codeStyles/Project.xml',
+                )
+            ),
+        )
+
+    monkeypatch.setattr(module, 'run_command', _run_command)
+
+    payload = module._host_env_ref(tmp_path)
+
+    assert payload['ready'] is True
+    assert payload['doctor_exit_code'] == 1
+    assert payload['issues'] == ('changed:/repo/.idea/codeStyles/Project.xml',)
 
 
 def test_promotion_readiness_command_plane_registration_is_importable() -> None:

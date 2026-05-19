@@ -328,6 +328,7 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     assert payload['design_prep_deferred_packs']['pack_count'] == 0
     assert payload['promotion_readiness']['status'] == 'blocked'
     assert payload['promotion_readiness']['blocking_gate_count'] == 1
+    assert payload['promotion_readiness']['latest_proof']['status'] == 'missing'
     assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
@@ -395,8 +396,40 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert payload['design_prep_deferred_packs']['packs'][0]['claims_current_support'] is False
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
     assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
-    assert 'promotion_readiness: status=blocked ready=false blockers=1' in lines
+    assert 'promotion_readiness: status=blocked ready=false blockers=1 proof=missing' in lines
     assert 'deep_refs: coordination readiness capability design-prep promotion-readiness' in lines
+
+
+def test_execution_capsule_reports_latest_promotion_readiness_proof(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_sources(monkeypatch)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+    monkeypatch.setattr(
+        module,
+        'build_latest_promotion_readiness_proof_ref',
+        lambda **_kwargs: {
+            'schema_version': 'di-effect.autonomy-promotion-readiness-proof.v1',
+            'proof_ref': 'var/artifacts/autonomy/promotion_readiness/latest.json',
+            'status': 'passed',
+            'fresh': True,
+            'reason': 'fresh',
+            'promotion_ready': True,
+            'recorded_at': '2026-05-19T00:00:00Z',
+            'evidence_refs': ['di-effect test changed'],
+        },
+    )
+
+    payload = module.build_autonomy_execution_capsule(root=tmp_path)
+    lines = module.autonomy_execution_capsule_summary_lines(payload)
+
+    assert payload['promotion_readiness']['latest_proof']['status'] == 'passed'
+    assert payload['promotion_readiness']['latest_proof']['promotion_ready'] is True
+    assert payload['deep_context_refs']['promotion_readiness_proof_ref'] == (
+        'var/artifacts/autonomy/promotion_readiness/latest.json'
+    )
+    assert 'promotion_readiness: status=blocked ready=false blockers=1 proof=passed' in lines
 
 
 def test_execution_capsule_cli_emits_json(
