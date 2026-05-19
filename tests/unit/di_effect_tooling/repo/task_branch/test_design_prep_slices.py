@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.repo.task_branch.design_prep import slices as module
+import di_effect_tooling.repo.task_branch.design_prep.slices as module
 
 # ============================================================================
 # Tests

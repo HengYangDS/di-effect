@@ -2039,6 +2039,14 @@ allowed relative same-package imports.
 - AND it MUST NOT bind that namespace through
   `from di_effect_tooling.repo.transition_packs.readiness import cli as readiness_cli`
 
+#### Scenario: design-prep tests bind concrete module namespaces
+
+- GIVEN a changed design-prep test imports a concrete design-prep module namespace for direct calls
+  or monkeypatching
+- WHEN strict branch publication evaluates import-style governance
+- THEN the test MUST bind that namespace through the concrete full module path
+- AND it MUST NOT bind that namespace through the parent `design_prep` package projection
+
 ### Requirement: Strict Push Convergence Shape Avoids Private Passthrough Helpers
 
 Strict push proof lanes MUST keep changed convergence-sensitive surfaces free of private helpers

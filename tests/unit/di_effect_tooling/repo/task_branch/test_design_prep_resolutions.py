@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from di_effect_tooling.repo.task_branch.design_prep import resolutions as module
+import di_effect_tooling.repo.task_branch.design_prep.resolutions as module
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
