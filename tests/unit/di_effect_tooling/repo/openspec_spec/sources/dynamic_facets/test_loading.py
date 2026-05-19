@@ -22,3 +22,9 @@ def test_repo_dynamic_facet_registry_uses_execution_axis() -> None:
     assert axes['execution'] == ('host', 'container')
     assert 'docker' not in axes['surface']
     assert axes['authority'] == ('official', 'repo-local', 'derived')
+    assert axes['support_status'] == ('current-lts', 'target-design', 'deferred-post-lts')
+    assert axes['backend_boundary'] == (
+        'repo-owned-ir',
+        'adapter-projection',
+        'external-runtime',
+    )

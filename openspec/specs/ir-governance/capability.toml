@@ -1,7 +1,7 @@
 family = "ir"
 owner_object = "ir-structure-hashing"
-primary_invariant = "Bit-identical IR hashing and cross-language consistency."
-routing_question = "Does this change affect IR structure, canonicalization, or cross-language hashing?"
+primary_invariant = "bit-identical IR canonicalization and cross-language digest consistency"
+routing_question = "Does this change alter IR structure, canonical serialization, digest parity, or Python/Rust canonicalizer behavior?"
 decision_axes = ["lifecycle", "authority"]
 aliases = []
 

@@ -54,6 +54,37 @@ def test_git_diff_files(monkeypatch: pytest.MonkeyPatch) -> None:
     }
 
 
+def test_git_diff_text(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = {}
+
+    def fake_git_output(root: object, args: object) -> str:
+        captured['root'] = root
+        captured['args'] = args
+        return 'diff body'
+
+    monkeypatch.setattr(git_files, '_git_output', fake_git_output)  # noqa: SLF001
+
+    text = git_files.git_diff_text(ROOT, ['--unified=0', '--', 'openspec/specs'])
+
+    assert text == 'diff body'
+    assert captured == {
+        'root': ROOT,
+        'args': ['diff', '--unified=0', '--', 'openspec/specs'],
+    }
+
+
+def test_git_untracked_files_filters_suffixes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        git_files,
+        '_git_lines',
+        lambda _root, _args: ['openspec/changes/demo/spec.md', 'openspec/changes/demo/tmp.txt'],
+    )
+
+    paths = git_files.git_untracked_files(ROOT, ['openspec/changes'], suffixes=('.md',))
+
+    assert paths == [ROOT / 'openspec/changes/demo/spec.md']
+
+
 def test_private_git_lines() -> None:
     lines = git_files._git_lines(ROOT, ['log', '--oneline', '-1'])  # noqa: SLF001
     assert lines is not None

@@ -27,6 +27,7 @@ git_reader_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/normalization/control.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/runtime.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/surface/workspace_consistency.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/live_spec_diff.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/package/boundaries/init/collection.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/package/layout/payload/collection.py",
@@ -60,6 +61,7 @@ control_plane_reader_paths = [
 git_reader_tokens = [
   "git_changed_files",
   "git_diff_files",
+  "git_diff_text",
 ]
 control_plane_reader_tokens = [
   "load_changed_scope_paths",

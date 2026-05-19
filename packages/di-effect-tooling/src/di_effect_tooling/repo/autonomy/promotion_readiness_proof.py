@@ -165,6 +165,7 @@ def _proof_gate_row(value: object) -> Dict[str, object]:
     result: Dict[str, object] = {
         'gate_id': str(row.get('gate_id') or ''),
         'status': str(row.get('status') or 'unknown'),
+        'failure_class': str(row.get('failure_class') or ''),
         'exit_code': row.get('exit_code'),
         'command': str(row.get('command') or ''),
         'remediation_command': str(row.get('remediation_command') or ''),

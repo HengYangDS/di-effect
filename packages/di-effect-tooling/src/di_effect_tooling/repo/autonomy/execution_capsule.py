@@ -431,6 +431,8 @@ def _promotion_readiness_ref(
         'artifact_graph_entry_count': len(_sequence(payload.get('artifact_graph'))),
         'evidence_refs': list(_sequence(payload.get('evidence_refs'))),
         'host_env': host_env,
+        'failure_summary': dict(_mapping(payload.get('failure_summary'))),
+        'local_artifact_sinks': dict(_mapping(payload.get('local_artifact_sinks'))),
         'latest_proof': dict(latest_proof),
         'iteration_preflight': _iteration_preflight_ref(
             payload,

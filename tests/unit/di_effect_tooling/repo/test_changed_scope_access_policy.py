@@ -26,6 +26,7 @@ def test_defaults_are_loaded() -> None:
     assert '.py' in policy.scan_suffixes
     assert 'git_changed_files' in policy.git_reader_tokens
     assert 'git_diff_files' in policy.git_reader_tokens
+    assert 'git_diff_text' in policy.git_reader_tokens
     assert 'load_changed_scope_paths' in policy.control_plane_reader_tokens
     assert 'load_frontloaded_changed_scope_paths' in policy.control_plane_reader_tokens
     assert policy.fail_on_stale_allowlist is True

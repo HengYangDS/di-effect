@@ -1,9 +1,10 @@
 family = "architecture"
 owner_object = "data-ir"
-primary_invariant = "engine-agnostic pipeline intermediate representation"
-routing_question = "Does the change involve the pipeline IR substrate or Substrait logical mapping?"
-decision_axes = ["lifecycle", "surface"]
+primary_invariant = "engine-agnostic pipeline IR lowering before backend-specific projection"
+routing_question = "Does the change alter PipelineSpec lowering, query IR, audit envelopes, compiled orchestration sources, adapter projections, or backend payload boundaries?"
+decision_axes = ["lifecycle", "surface", "backend_boundary"]
 
 [recommended_facets]
 lifecycle = ["authoring", "validation", "runtime"]
 surface = ["cli", "docs"]
+backend_boundary = ["repo-owned-ir", "adapter-projection", "external-runtime"]

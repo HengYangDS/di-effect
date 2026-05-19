@@ -2,8 +2,11 @@
 
 ## Purpose
 
-TBD: created by archiving change `data-platform-stage-2`. Update this Purpose section after archive
-review completes.
+Current data-platform behavior for point-in-time recovery, multi-source fusion, capability-pack
+authoring, quant profile planning, and local evidence boundaries. This capability owns the
+repo-local data and quant semantics that are current on the py36+ LTS line, while target engines,
+provider execution, metadata portals, schedulers, and P312-only backends remain downstream or
+deferred until separately proven.
 
 ---
 

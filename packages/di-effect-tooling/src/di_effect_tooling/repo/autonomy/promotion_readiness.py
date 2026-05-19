@@ -101,6 +101,8 @@ def build_promotion_readiness_payload(
         max_output_lines=max_output_lines,
         command_runner=command_runner,
     )
+    failure_summary = _failure_summary(gate_results)
+    local_artifact_sinks = _local_artifact_sink_summary(promotion_root, graph)
     blockers = _blockers(
         stage=normalized_stage,
         run_checks=run_checks,
@@ -124,8 +126,10 @@ def build_promotion_readiness_payload(
         'workspace': workspace,
         'coordination': _coordination_ref(coordination),
         'artifact_graph': [_artifact_graph_row(entry) for entry in graph],
+        'local_artifact_sinks': local_artifact_sinks,
         'changed_markdown_targets': list(changed_markdown_targets),
         'gate_results': gate_results,
+        'failure_summary': failure_summary,
         'blocking_gates': blockers,
         'required_actions': _required_actions(
             run_checks=run_checks,
@@ -174,6 +178,8 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
     proof_record = _mapping(payload.get('proof_record'))
     gate_results = _sequence(payload.get('gate_results'))
     blockers = _sequence(payload.get('blocking_gates'))
+    failure_summary = _mapping(payload.get('failure_summary'))
+    local_artifact_sinks = _mapping(payload.get('local_artifact_sinks'))
     failed = [
         _mapping(row).get('gate_id') or ''
         for row in gate_results
@@ -209,6 +215,14 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
         ),
         'blocking_gates: {}'.format(len(blockers)),
         'failed_gate_ids: {}'.format(','.join(str(item) for item in failed if item) or '-'),
+        'failed_classes: {}'.format(
+            ','.join(str(item) for item in _sequence(failure_summary.get('failed_classes'))) or '-'
+        ),
+        'local_artifact_sinks: total={} missing={} commands={}'.format(
+            local_artifact_sinks.get('sink_count') or 0,
+            local_artifact_sinks.get('missing_sink_count') or 0,
+            len(_sequence(local_artifact_sinks.get('bootstrap_commands'))),
+        ),
         'next_action: {}'.format(
             (_sequence(payload.get('required_actions')) or ('promotion readiness satisfied',))[0]
         ),
@@ -560,6 +574,7 @@ def _gate_results(
             {
                 'gate_id': gate.gate_id,
                 'status': 'passed' if command_ok(result) else 'failed',
+                'failure_class': gate.failure_class,
                 'exit_code': command_exit_code(result),
                 'command': ' '.join(gate.command),
                 'remediation_command': gate.remediation_command,
@@ -600,6 +615,7 @@ def _skipped_gate(gate: CheckCommand, *, reason: str) -> Mapping[str, object]:
     return {
         'gate_id': gate.gate_id,
         'status': 'skipped',
+        'failure_class': gate.failure_class,
         'exit_code': None,
         'command': ' '.join(gate.command),
         'remediation_command': gate.remediation_command,
@@ -688,6 +704,54 @@ def _evidence_refs(gate_results: Sequence[Mapping[str, object]]) -> Tuple[str, .
         for row in gate_results
         if _mapping(row).get('status') == 'passed'
     )
+
+
+def _failure_summary(gate_results: Sequence[Mapping[str, object]]) -> Mapping[str, object]:
+    failed_rows = [_mapping(row) for row in gate_results if _mapping(row).get('status') == 'failed']
+    failed_classes = _dedupe(str(row.get('failure_class') or 'unknown') for row in failed_rows)
+    return {
+        'failed_gate_count': len(failed_rows),
+        'failed_classes': failed_classes,
+        'first_failed_gate_id': str(failed_rows[0].get('gate_id') or '') if failed_rows else '',
+        'first_remediation_command': (
+            str(failed_rows[0].get('remediation_command') or '') if failed_rows else ''
+        ),
+    }
+
+
+def _local_artifact_sink_summary(
+    root: Path,
+    graph: Sequence[ArtifactGraphEntry],
+) -> Mapping[str, object]:
+    sink_rows = []
+    bootstrap_commands: List[str] = []
+    for entry in graph:
+        refs = tuple(ref for ref in entry.artifact_refs if ref.startswith('var/artifacts/'))
+        if not refs:
+            continue
+        missing_refs = tuple(ref for ref in refs if not (root / ref).exists())
+        sink_rows.append(
+            {
+                'artifact_id': entry.artifact_id,
+                'artifact_refs': list(refs),
+                'missing_refs': list(missing_refs),
+                'status': 'missing' if missing_refs else 'present',
+                'bootstrap_command': entry.generator_command,
+            }
+        )
+        if missing_refs:
+            bootstrap_commands.append(entry.generator_command)
+    return {
+        'sink_count': len(sink_rows),
+        'missing_sink_count': len([row for row in sink_rows if row['status'] == 'missing']),
+        'sinks': sink_rows,
+        'missing_refs': [ref for row in sink_rows for ref in _sequence(row.get('missing_refs'))],
+        'bootstrap_commands': _dedupe(bootstrap_commands),
+        'policy': {
+            'advisory_until_gate_failure': True,
+            'writes_artifacts': False,
+        },
+    }
 
 
 def _bounded_detail(value: str, *, max_output_lines: int) -> str:

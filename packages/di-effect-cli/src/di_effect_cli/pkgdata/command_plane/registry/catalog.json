@@ -2959,6 +2959,17 @@
         "repo",
         "openspec",
         "check",
+        "live-spec-diff"
+      ],
+      "module": "di_effect_tooling.repo.openspec_spec.cli.checks.live_spec_diff",
+      "help": "Fail when live OpenSpec scenarios are removed without explicit removal or rename deltas.",
+      "example": "di-effect repo openspec check live-spec-diff"
+    },
+    {
+      "path": [
+        "repo",
+        "openspec",
+        "check",
         "spec-deltas"
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas",

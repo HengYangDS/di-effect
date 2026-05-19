@@ -43,6 +43,11 @@ def git_diff_files(
     return _git_lines(root, args)
 
 
+def git_diff_text(root: Path, args: Sequence[str]) -> Optional[str]:
+    """Return raw git diff text for read-only validation."""
+    return _git_output(root, ['diff', *args])
+
+
 def git_ls_files(
     root: Path,
     pathspecs: Sequence[str],
@@ -75,12 +80,34 @@ def git_ls_files(
     return [root / entry for entry in filtered]
 
 
+def git_untracked_files(
+    root: Path,
+    pathspecs: Sequence[str],
+    *,
+    suffixes: Optional[Sequence[str]] = None,
+) -> Optional[List[Path]]:
+    """Return untracked git-visible files under pathspecs."""
+    entries = _git_lines(root, ['ls-files', '--others', '--exclude-standard', '--', *pathspecs])
+    if entries is None:
+        return None
+    filtered: List[str] = []
+    seen = set()
+    for entry in entries:
+        if not entry or entry in seen:
+            continue
+        if suffixes is not None and not any(entry.endswith(suffix) for suffix in suffixes):
+            continue
+        seen.add(entry)
+        filtered.append(entry)
+    return [root / entry for entry in filtered]
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _git_lines(root: Path, args: List[str]) -> Optional[List[str]]:
+def _git_output(root: Path, args: List[str]) -> Optional[str]:
     result = run_command(
         ['git', *args],
         cwd=root,
@@ -90,4 +117,11 @@ def _git_lines(root: Path, args: List[str]) -> Optional[List[str]]:
     )
     if not command_ok(result):
         return None
-    return [line.strip() for line in command_stdout(result).splitlines() if line.strip()]
+    return command_stdout(result)
+
+
+def _git_lines(root: Path, args: List[str]) -> Optional[List[str]]:
+    output = _git_output(root, args)
+    if output is None:
+        return None
+    return [line.strip() for line in output.splitlines() if line.strip()]

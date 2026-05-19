@@ -45,6 +45,7 @@ class CheckCommand(NamedTuple):
     command: Tuple[str, ...]
     remediation_command: str
     description: str
+    failure_class: str
 
 
 def artifact_graph_entries() -> Tuple[ArtifactGraphEntry, ...]:
@@ -107,7 +108,7 @@ def artifact_graph_entries() -> Tuple[ArtifactGraphEntry, ...]:
                 'packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry',
                 'packages/di-effect-tooling/src',
             ),
-            artifact_refs=('var/artifacts/cli/completions',),
+            artifact_refs=('var/artifacts/completions',),
             generator_command=build_command_plane_tool_text('repo.workspace.completions'),
             check_command=build_command_plane_tool_text('repo.workspace.completions', '--check'),
             strict_push_risk='tracked completion drift after public command changes',
@@ -157,6 +158,7 @@ def check_commands(
             command=repo_local_command_from_text(entry.check_command),
             remediation_command=entry.generator_command,
             description=entry.strict_push_risk,
+            failure_class=_artifact_failure_class(entry),
         )
         for entry in graph
     )
@@ -178,6 +180,7 @@ def check_commands(
                     *markdown_targets,
                 ),
                 description='strict push rejects Markdown formatting drift in changed files',
+                failure_class='markdown-format',
             ),
         )
         if markdown_targets
@@ -192,6 +195,19 @@ def check_commands(
             ),
             remediation_command=build_command_plane_tool_text('repo.openspec.official', 'archive'),
             description='active OpenSpec changes must be archived before publication',
+            failure_class='openspec-lifecycle',
+        ),
+        CheckCommand(
+            gate_id='openspec-live-spec-diff',
+            command=repo_local_command_from_text(
+                build_command_plane_tool_text('repo.openspec.check.live-spec-diff')
+            ),
+            remediation_command=(
+                'restore accidentally removed scenarios or add explicit OpenSpec REMOVED/RENAMED '
+                'delta'
+            ),
+            description='strict push rejects accidental live spec scenario deletion after archive',
+            failure_class='openspec-lifecycle',
         ),
         *markdown_commands,
         CheckCommand(
@@ -206,18 +222,21 @@ def check_commands(
                 'repo.check.dependencies.module-contracts'
             ),
             description='strict push rejects module dependency contract violations',
+            failure_class='dependency-contract',
         ),
         CheckCommand(
             gate_id='git-diff-check',
             command=('git', 'diff', '--check'),
             remediation_command='fix whitespace errors in the changed diff',
             description='strict push rejects whitespace errors',
+            failure_class='whitespace',
         ),
         CheckCommand(
             gate_id='changed-tests',
             command=repo_local_command(build_required_command_plane_tool_command('test.changed')),
             remediation_command=build_command_plane_tool_text('test.changed'),
             description='strict push runs changed tests after policy gates',
+            failure_class='changed-tests',
         ),
     )
 
@@ -233,3 +252,14 @@ def repo_local_command(command: Sequence[str]) -> Tuple[str, ...]:
     if row and row[0] == 'di-effect':
         return ('./di-effect', *row[1:])
     return row
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _artifact_failure_class(entry: ArtifactGraphEntry) -> str:
+    if entry.artifact_id.startswith('openspec-'):
+        return 'openspec-lifecycle'
+    return 'generated-artifact'

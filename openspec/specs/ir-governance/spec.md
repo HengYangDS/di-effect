@@ -2,8 +2,10 @@
 
 ## Purpose
 
-TBD: created by archiving change `ir-execution-stages-3-4`. Update this Purpose section after
-archive review completes.
+Intermediate Representation governance for deterministic canonicalization, hashing parity, and
+cross-language consistency. This capability owns IR structure and digest truth so Python and Rust
+implementations can be checked against the same semantic contract without moving ownership into
+provider runtimes.
 
 ---
 

@@ -99,10 +99,12 @@ def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
 
     assert 'strict-mdformat' in gate_ids
     assert 'module-dependency-contracts' in gate_ids
+    assert 'openspec-live-spec-diff' in gate_ids
     strict_mdformat = next(gate for gate in gates if gate.gate_id == 'strict-mdformat')
     module_dependency = next(
         gate for gate in gates if gate.gate_id == 'module-dependency-contracts'
     )
+    live_spec_diff = next(gate for gate in gates if gate.gate_id == 'openspec-live-spec-diff')
     assert strict_mdformat.command == (
         './di-effect',
         'docs',
@@ -123,6 +125,14 @@ def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
         'module-contracts',
         '--changed-only',
     )
+    assert live_spec_diff.command == (
+        './di-effect',
+        'repo',
+        'openspec',
+        'check',
+        'live-spec-diff',
+    )
+    assert live_spec_diff.failure_class == 'openspec-lifecycle'
 
 
 def test_changed_markdown_targets_use_upstream_diff_and_status(
@@ -216,7 +226,30 @@ def test_readiness_reports_failed_gate_with_remediation_command(
     assert 'di-effect docs artifacts control' in payload['required_actions']
     failed = [row for row in payload['gate_results'] if row['status'] == 'failed']
     assert failed[0]['gate_id'] == 'docos-control'
+    assert failed[0]['failure_class'] == 'generated-artifact'
     assert failed[0]['detail'] == 'Out of date: docs/_meta/catalog.json'
+    assert payload['failure_summary']['failed_classes'] == ['generated-artifact']
+    assert payload['failure_summary']['first_failed_gate_id'] == 'docos-control'
+
+
+def test_readiness_reports_local_artifact_sink_posture(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_common(monkeypatch, tmp_path)
+    (tmp_path / 'var' / 'artifacts' / 'completions').mkdir(parents=True)
+
+    payload = module.build_promotion_readiness_payload(
+        root=tmp_path,
+        run_checks=True,
+        command_runner=lambda _command, _root: command_result(returncode=0, stdout='ok'),
+    )
+
+    sinks = payload['local_artifact_sinks']
+    assert sinks['sink_count'] == 2
+    assert sinks['missing_sink_count'] == 1
+    assert sinks['missing_refs'] == ['var/artifacts/repo/quality_tooling_inventory.json']
+    assert sinks['bootstrap_commands'] == ['di-effect repo quality-inventory generate']
 
 
 def test_readiness_reports_module_dependency_gate_failure(

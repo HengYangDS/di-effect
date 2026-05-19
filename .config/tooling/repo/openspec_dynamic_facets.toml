@@ -35,3 +35,11 @@ values = ["human", "agent", "hybrid"]
 [axes.authority]
 description = "Which layer is authoritative for the behavior."
 values = ["official", "repo-local", "derived"]
+
+[axes.support_status]
+description = "Whether a capability claim is current LTS support, target design, or deferred post-LTS material."
+values = ["current-lts", "target-design", "deferred-post-lts"]
+
+[axes.backend_boundary]
+description = "Where backend-specific responsibility starts relative to repo-owned semantic truth."
+values = ["repo-owned-ir", "adapter-projection", "external-runtime"]
