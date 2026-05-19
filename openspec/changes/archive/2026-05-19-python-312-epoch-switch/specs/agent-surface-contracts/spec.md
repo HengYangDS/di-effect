@@ -16,3 +16,14 @@ without requiring a vendor-specific wrapper root as repository truth.
   is the active repository-approved compatibility boundary
 - AND it MUST direct future runtime compatibility work through governed epoch changes instead of
   Python 3.12 epoch wrappers
+
+## REMOVED Requirements
+
+### Requirement: Pre-Epoch Backend Wrapper Activation Scenarios
+
+- Reason: The Python 3.12 epoch switch replaces the py36-era wrapper-boundary framing with a
+  backend-neutral agent contract that does not preserve Python 3.12 epoch wrappers as active policy.
+- Migration: Retain the `Backend-Neutral Root Activation` requirement and the
+  `Python 3.12 epoch guidance does not preserve Python 3.12 epoch as active policy` scenario as the
+  current behavior. The removed scenario titles were
+  `Root activation points to canonical tracked surfaces` and `Backend wrappers stay optional`.
