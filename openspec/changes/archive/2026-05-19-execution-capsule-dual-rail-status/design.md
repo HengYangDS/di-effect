@@ -15,8 +15,7 @@ so it should use that status before selecting the next action.
 
 **Goals:**
 
-- Add machine-readable `implementation_status`, evidence refs, and blocker refs to readiness
-  slices.
+- Add machine-readable `implementation_status`, evidence refs, and blocker refs to readiness slices.
 - Make execution capsule next-action selection skip landed current-LTS slices.
 - Expose bounded coordination summary facts without embedding full coordination history.
 

@@ -56,5 +56,5 @@ No new capability is introduced.
 - Interfaces, migrations, or operational risks:
 
   - No public CLI syntax changes.
-  - Full command-literal governance can run cleanly before later agentic transition work touches
-    these files.
+  - Full command-literal governance can run cleanly before post-change agentic transition work
+    touches these files.

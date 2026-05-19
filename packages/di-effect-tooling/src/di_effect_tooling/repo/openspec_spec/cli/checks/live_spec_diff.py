@@ -99,10 +99,8 @@ def collect_live_spec_diff_issues(
     if _declares_explicit_removal_or_rename(deltas):
         return ()
     return tuple(
-        '{} removed `{}` without `## REMOVED Requirements` or `## RENAMED Requirements` delta'.format(
-            path,
-            scenario,
-        )
+        f'{path} removed `{scenario}` without `## REMOVED Requirements` or '
+        '`## RENAMED Requirements` delta'
         for path, scenario in removed
     )
 

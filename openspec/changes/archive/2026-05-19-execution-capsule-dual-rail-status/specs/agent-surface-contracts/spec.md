@@ -28,7 +28,7 @@ the current subject and proof closure.
 
 #### Scenario: long-run capsule can be loaded without deep context
 
-- GIVEN a later agent resumes a long-running repository task
+- GIVEN a follow-up agent resumes a long-running repository task
 - WHEN it loads the long-run capsule
 - THEN it MUST get the current role, owner surface, allowed paths, next action, proof commands,
   validation commands, blockers, assumptions, and artifact references

@@ -44,8 +44,8 @@ None.
 
 ### Modified Capabilities
 
-- `kernel`: subject=transition-local-filesystem-observe-advise; reuse=extend; change=explicit
-  local filesystem advise runs MUST produce bounded adapter refs through the same workcell/capsule
+- `kernel`: subject=transition-local-filesystem-observe-advise; reuse=extend; change=explicit local
+  filesystem advise runs MUST produce bounded adapter refs through the same workcell/capsule
   contract as local apply while projection-only advise stays side-effect-free;
   facet:surface=cli,schema; facet:consumer=agent,human; facet:authority=repo-local
 - `provider-boundaries`: subject=local-filesystem-provider-membrane; reuse=extend; change=local
@@ -60,13 +60,33 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/execution.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/execution.py
+    ```
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/running.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/runtime/local_filesystem.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/runtime/local_filesystem.py
+    ```
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/run_cli.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/workcell/cli.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/workcell/cli.py
+    ```
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/readiness/projection.py`
-  - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/providers.py`
+  - Path:
+
+    ```text
+    packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/providers.py
+    ```
+
   - `tests/unit/di_effect_tooling/repo/transition_packs/test_profile_flow.py`
   - `tests/unit/di_effect_tooling/repo/transition_packs/test_readiness.py`
 

@@ -253,7 +253,7 @@ def _coordination_gate(value: object) -> Mapping[str, object]:
     elif status and status not in _READY_STATUSES:
         blockers.append('coordination state not safe{}'.format(f': {status}' if status else ''))
     if status in _BLOCKED_STATUSES:
-        blockers.append('coordination state not safe: {}'.format(status))
+        blockers.append(f'coordination state not safe: {status}')
     return _gate_payload('coordination', _status_from_blockers(blockers), blockers)
 
 
@@ -271,7 +271,7 @@ def _peer_worktree_gate(value: object) -> Mapping[str, object]:
     blockers = []
     for row in rows:
         if _peer_dirty(row):
-            blockers.append('dirty peer worktree: {}'.format(_peer_label(row)))
+            blockers.append(f'dirty peer worktree: {_peer_label(row)}')
     return _gate_payload('peer-worktrees', _status_from_blockers(blockers), blockers)
 
 

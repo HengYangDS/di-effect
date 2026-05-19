@@ -15,5 +15,5 @@ with governance controlling authority and mutation, and capability controlling u
 - WHEN it emits a readiness payload
 - THEN the payload MUST include a compact gate summary with gate counts, ready gate ids, blocked
   gate ids, evidence refs, blocker refs, and promotion status
-- AND the summary MUST remain a read-only audit projection that does not execute mutation,
-  rollback, provider execution, provider persistence, or target-backend execution
+- AND the summary MUST remain a read-only audit projection that does not execute mutation, rollback,
+  provider execution, provider persistence, or target-backend execution

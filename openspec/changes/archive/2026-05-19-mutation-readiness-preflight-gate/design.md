@@ -8,7 +8,7 @@
 and Chronicle evidence. `docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md`
 states that current LTS governance is planning plus observe/advise/local proof closure, not a
 mutation runtime. The existing mutation preflight module already blocks mutation, but it does not
-separate the blocking reasons into promotion gates that later code and agents can consume.
+separate the blocking reasons into promotion gates that follow-up code and agents can consume.
 
 The implementation owner stays in the existing transition pack mutation preflight projection. That
 module is already read-only and called by controlled transition runs, so extending it keeps one
@@ -58,8 +58,8 @@ semantic owner for preflight readiness.
   over the shared kernel, not a separate governance product.
 - Keep gate inputs as structured projection data. Missing inputs block readiness; supplied test or
   future caller inputs can prove readiness without causing side effects.
-- Preserve provider membrane checks as one gate. Even if coordination, rollback, evidence, and
-  scope gates pass, current LTS provider membranes still block mutation unless explicitly modeled as
+- Preserve provider membrane checks as one gate. Even if coordination, rollback, evidence, and scope
+  gates pass, current LTS provider membranes still block mutation unless explicitly modeled as
   supporting execution, persistence, mutation, and rollback.
 - Keep the CLI read-only. It reports the gate and exits nonzero when blocked unless
   `--allow-blocked` is supplied.
@@ -71,8 +71,8 @@ semantic owner for preflight readiness.
 - More detailed blockers may look like partial mutation support. Mitigation: payload fields keep
   `mutation_executed=false`, current provider membranes remain blocked, and OpenSpec/spec text
   explicitly excludes runtime mutation.
-- Gate inputs are currently projection data rather than a live control-plane mutation lock. This is
-  intentional for current LTS and keeps the surface usable by tests and future callers without
+- Gate inputs are current-LTS projection data rather than a live control-plane mutation lock. This
+  is intentional for current LTS and keeps the surface usable by tests and future callers without
   creating hidden authority.
 
 ---
@@ -87,5 +87,5 @@ semantic owner for preflight readiness.
 
 ## Open Questions
 
-- None for current LTS. Live coordination/lease acquisition can be wired into this gate only after
-  a future governed mutation runtime slice exists.
+- None for current LTS. Live coordination/lease acquisition can be wired into this gate only after a
+  future governed mutation runtime slice exists.

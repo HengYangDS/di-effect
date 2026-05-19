@@ -96,7 +96,7 @@ def test_design_prep_deferred_pack_command_is_registered() -> None:
 
 def _slice(top_level: str, *paths: str, count: int) -> object:
     return {
-        'slice_id': 'design-prep/deferred-post-lts/{}/openspec'.format(top_level),
+        'slice_id': f'design-prep/deferred-post-lts/{top_level}/openspec',
         'disposition': 'deferred_post_lts',
         'top_level': top_level,
         'requires_openspec': top_level == 'openspec',

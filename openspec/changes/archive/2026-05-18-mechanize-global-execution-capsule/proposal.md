@@ -4,10 +4,10 @@
 
 ## Why
 
-Long-running agentic work currently has separate compact surfaces for coordination status,
-transition readiness, design-prep quarry accounting, and long-run checkpoints. Those surfaces are
-useful individually, but an agent can still lose global vision by following only the local warning or
-implementation failure in front of it.
+Long-running agentic work has separate compact surfaces on the current-LTS line for coordination
+status, transition readiness, design-prep quarry accounting, and long-run checkpoints. Those
+surfaces are useful individually, but an agent can still lose global vision by following only the
+local warning or implementation failure in front of it.
 
 The next continuation surface should combine those facts into one bounded read-only capsule: current
 coordination safety, governance readiness, capability readiness, design-prep queue pressure, and the
@@ -60,7 +60,11 @@ None.
 - Affected package surfaces:
 
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/execution_capsule.py`
-  - `packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/autonomy_runtime.json`
+  - Path:
+
+    ```text
+    packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/autonomy_runtime.json
+    ```
 
 - Interfaces, migrations, or operational risks:
 

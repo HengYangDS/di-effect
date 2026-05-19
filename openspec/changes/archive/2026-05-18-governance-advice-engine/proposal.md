@@ -19,8 +19,7 @@ what evidence was considered, and which actions remain unsupported.
 
 In scope:
 
-- Add a built-in `FilesystemAdviceProducer` that writes deterministic bounded JSON advice
-  artifacts.
+- Add a built-in `FilesystemAdviceProducer` that writes deterministic bounded JSON advice artifacts.
 - Wire the external governance filesystem runtime to inject that advice producer explicitly.
 - Project advice refs through filesystem runtime tests, external CLI JSON, and compact summary
   output.

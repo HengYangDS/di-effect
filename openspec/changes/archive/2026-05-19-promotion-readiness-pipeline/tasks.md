@@ -16,5 +16,5 @@
 - [x] P3 Connect promotion-readiness status into the global execution capsule.
 - [x] P4 Serialize root-wrapper host-env bootstrap writes.
 - [x] P5 Add focused unit and command-plane tests.
-- [x] P6 Run validation, sync generated artifacts, archive the OpenSpec change, close out, and strict
-  push.
+- [x] P6 Run validation, sync generated artifacts, archive the OpenSpec change, close out, and
+  strict push.

@@ -25,7 +25,7 @@ production, proof running, evidence publishing, Chronicle publishing, and projec
 - WHEN the outcome is projected
 - THEN advice refs MUST be represented as advice refs only
 - AND provider execution, provider persistence, mutation, rollback, block mode, and auto mode MUST
-  remain unsupported unless a later governed change implements those gates
+  remain unsupported unless a post-LTS governed change implements those gates
 
 #### Scenario: adapter methods fail closed
 

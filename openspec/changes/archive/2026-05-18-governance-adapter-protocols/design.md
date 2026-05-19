@@ -13,7 +13,7 @@ The missing current-LTS piece is not a new runtime. It is a clearer adapter memb
 - adapter roles need named protocol contracts for humans, agents, and future typed API consumers;
 - advice must be a first-class bounded ref stream, separate from scanning and proof execution; and
 - all adapter output must keep flowing through evidence refs and metadata rather than expanding
-large payloads inline.
+  large payloads inline.
 
 ---
 

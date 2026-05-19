@@ -35,4 +35,4 @@ closing implementation candidate slices.
 - AND those entries are classified as `py36_compatible_candidate`
 - WHEN design-fact owner-surface resolutions are applied
 - THEN those implementation candidate entries MUST NOT match the design-fact resolutions
-- AND the slice queue MUST keep them visible for later proofed implementation work
+- AND the slice queue MUST keep them visible for post-LTS proofed implementation work

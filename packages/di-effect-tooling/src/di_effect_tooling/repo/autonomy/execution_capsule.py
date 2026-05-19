@@ -630,8 +630,9 @@ def _next_action(
         return {
             'kind': 'current-lts-terminal-posture',
             'summary': (
-                'current-LTS design-prep queue closed; {} deferred post-LTS entries retained'
-            ).format(deferred_count),
+                f'current-LTS design-prep queue closed; {deferred_count} deferred post-LTS '
+                'entries retained'
+            ),
             'authority': 'design-prep-terminal-slices',
             'autocontinue_allowed': False,
             'requires_human': False,

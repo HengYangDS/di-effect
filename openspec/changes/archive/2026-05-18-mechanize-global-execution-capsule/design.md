@@ -26,22 +26,18 @@ surfaces visible together before a long-running agent chooses the next implement
 
    This is an agentic execution control surface, not a transition runtime, task-branch mutation, or
    OpenSpec lifecycle command.
-
 1. Keep the capsule read-only.
 
    The command may inspect repository state and build in-memory projections, but it must not write
    artifacts, mutate worktrees, execute proof commands, run providers, or close branches.
-
 1. Prefer deep refs over embedded reports.
 
    The capsule includes compact refs and summary rows, then points to canonical commands for full
    coordination status, readiness, capability readiness, and design-prep slice details.
-
 1. Treat coordination attention as the first gate.
 
    If coordination status reports an attention-required state, the capsule blocks autocontinuation
    before selecting governance, capability, or design-prep work.
-
 1. Keep dual rails visible in the same payload.
 
    The capsule carries both governance and capability readiness refs so a coordinator does not

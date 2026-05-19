@@ -31,8 +31,8 @@ The guard is repo-local validation. It does not replace official OpenSpec archiv
 ### Taxonomy cleanup
 
 Taxonomy changes stay inside capability metadata and live spec purpose text. They do not introduce
-new families or capability owners in this batch. Routing examples and split signals can come later
-after the current placeholders and unclear purposes are removed.
+new families or capability owners in this batch. Routing examples and split signals can land in
+post-LTS governed slices after the current placeholders and unclear purposes are removed.
 
 ## Rollback
 

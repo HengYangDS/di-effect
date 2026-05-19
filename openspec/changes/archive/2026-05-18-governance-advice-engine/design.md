@@ -28,8 +28,8 @@ a mutation gate.
    refs, unsupported actions, and deterministic recommendations.
 1. Cap evidence refs and replay commands in the advice payload to keep agent context and CLI
    artifacts bounded.
-1. Make the external CLI inject the advice producer only behind `--filesystem-runtime`, matching
-   the existing scanner/proof/evidence/Chronicle/projection policy.
+1. Make the external CLI inject the advice producer only behind `--filesystem-runtime`, matching the
+   existing scanner/proof/evidence/Chronicle/projection policy.
 1. Extend compact summary output with an `advice` flag because humans and agents should not parse
    JSON just to know whether an advice artifact was produced.
 
@@ -38,8 +38,8 @@ a mutation gate.
 ## Boundaries
 
 - Advice is an evidence artifact, not provider persistence.
-- Advice does not execute providers, mutate files, roll back changes, block execution, or enter
-  auto mode.
+- Advice does not execute providers, mutate files, roll back changes, block execution, or enter auto
+  mode.
 - The producer is deterministic and local; AI/model-backed advice remains a future adapter behind
   the same bounded-ref membrane.
 - No compatibility wrapper, alias module, or forwarding shell is introduced.

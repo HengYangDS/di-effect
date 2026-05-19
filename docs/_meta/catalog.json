@@ -2021,7 +2021,7 @@
       "path": "operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 33997,
+      "size_bytes": 34048,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

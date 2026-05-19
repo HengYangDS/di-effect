@@ -9,9 +9,9 @@ controlled transition runs. The local filesystem apply closure writes state, adv
 evidence, Chronicle, and projection artifacts, but workcells and capsules still exist only inside
 the returned payload or stdout rendering.
 
-That leaves long-running agents and later human handoffs without stable refs to the compact context
-that should be used for resumption. The next step is to persist those compact context views as
-bounded JSON artifacts alongside the existing local evidence sink.
+That leaves long-running agents and follow-up human handoffs without stable refs to the compact
+context that should be used for resumption. The next step is to persist those compact context views
+as bounded JSON artifacts alongside the existing local evidence sink.
 
 ---
 

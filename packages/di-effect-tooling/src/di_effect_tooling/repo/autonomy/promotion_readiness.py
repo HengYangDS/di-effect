@@ -213,7 +213,7 @@ def promotion_readiness_summary_lines(payload: Mapping[str, object]) -> Tuple[st
             len(failed),
             len([row for row in gate_results if _mapping(row).get('status') == 'skipped']),
         ),
-        'blocking_gates: {}'.format(len(blockers)),
+        f'blocking_gates: {len(blockers)}',
         'failed_gate_ids: {}'.format(','.join(str(item) for item in failed if item) or '-'),
         'failed_classes: {}'.format(
             ','.join(str(item) for item in _sequence(failure_summary.get('failed_classes'))) or '-'

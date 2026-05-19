@@ -5,8 +5,8 @@
 ## Why
 
 The capability pack authoring contract now exposes quant/data-platform authoring and lowering refs.
-The repo needs a tracked proof that the quant data-platform scenario reaches local apply,
-workcell, and evidence closure without treating target backends as current support.
+The repo needs a tracked proof that the quant data-platform scenario reaches local apply, workcell,
+and evidence closure without treating target backends as current support.
 
 ---
 
@@ -32,9 +32,9 @@ None.
 
 ### Modified Capabilities
 
-- `data-platform`: subject=quant-capability-profile-proof; reuse=extend;
-  change=quant data-platform profile proof must exercise current-LTS local workcell/evidence
-  closure without target backend execution; facet:lifecycle=validation
+- `data-platform`: subject=quant-capability-profile-proof; reuse=extend; change=quant data-platform
+  profile proof must exercise current-LTS local workcell/evidence closure without target backend
+  execution; facet:lifecycle=validation
 
 ---
 

@@ -2,9 +2,9 @@
 
 ## Context
 
-`di-effect repo autonomy execution-capsule` is intentionally read-only and calls promotion
-readiness with `run_checks=False`. That preserves bounded continuation behavior, but it also means
-the capsule cannot distinguish "no proof has run" from "a strict preflight proof passed moments ago".
+`di-effect repo autonomy execution-capsule` is intentionally read-only and calls promotion readiness
+with `run_checks=False`. That preserves bounded continuation behavior, but it also means the capsule
+cannot distinguish "no proof has run" from "a strict preflight proof passed moments ago".
 
 ## Approach
 

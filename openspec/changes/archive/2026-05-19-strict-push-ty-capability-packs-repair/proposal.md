@@ -36,9 +36,9 @@ None.
 
 ### Modified Capabilities
 
-- `data-platform`: subject=capability-pack-authoring-contract; reuse=repair;
-  change=current LTS capability pack metadata overlays must remain object-valued and strict-gate
-  type-checkable; facet:lifecycle=validation
+- `data-platform`: subject=capability-pack-authoring-contract; reuse=repair; change=current LTS
+  capability pack metadata overlays must remain object-valued and strict-gate type-checkable;
+  facet:lifecycle=validation
 
 ---
 
@@ -46,7 +46,12 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/capability_packs.py`
+  - Path:
+
+    ```text
+    packages/di-effect-contracts/src/di_effect_contracts/repo/transitions/runtime/context/capability_packs.py
+    ```
+
   - `openspec/specs/data-platform/spec.md`
 
 - Interfaces, migrations, or operational risks:

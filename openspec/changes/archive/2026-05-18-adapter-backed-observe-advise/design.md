@@ -6,11 +6,11 @@
 
 Current code evidence shows three relevant paths:
 
-1. `run_transition_profile_path(...)` already chooses `local-filesystem` when
-   `--filesystem-runtime` is passed.
+1. `run_transition_profile_path(...)` already chooses `local-filesystem` when `--filesystem-runtime`
+   is passed.
 1. `_should_run_local_filesystem_runtime(...)` previously admitted only `effect_level == "apply"`.
-1. `run_local_transition_filesystem_runtime(...)` already injects scanner, advice producer,
-   proof runner, evidence publisher, Chronicle publisher, and projection publisher.
+1. `run_local_transition_filesystem_runtime(...)` already injects scanner, advice producer, proof
+   runner, evidence publisher, Chronicle publisher, and projection publisher.
 
 The missing piece is not a new adapter model. It is the transaction gate that lets explicit local
 advise runs use the existing adapter-backed runtime without changing provider or mutation posture.
@@ -30,8 +30,8 @@ advise runs use the existing adapter-backed runtime without changing provider or
    `advise` artifacts do not falsely claim `apply`.
 1. Extend the provider membrane from local `apply` to local `advise/apply`, but keep provider
    execution, provider persistence, mutation, rollback, block, and auto support false.
-1. Move the default governance readiness capsule to `mutation-gate-promotion` so long-running
-   agents do not loop on the now-landed adapter-backed observe/advise slice.
+1. Move the default governance readiness capsule to `mutation-gate-promotion` so long-running agents
+   do not loop on the now-landed adapter-backed observe/advise slice.
 
 ## Boundaries
 

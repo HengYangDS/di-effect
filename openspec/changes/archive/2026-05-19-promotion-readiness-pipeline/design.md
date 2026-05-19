@@ -11,13 +11,13 @@ discovery earlier:
 task proof -> archive -> closeout/replay -> promotion readiness -> strict push
 ```
 
-The readiness command is fail-closed. If read-only checks have not run, the payload says promotion is
-blocked and points to the strict readiness command. If host-env readiness is false, external command
-gates are skipped so the readiness command does not trigger another bootstrap race.
+The readiness command is fail-closed. If read-only checks have not run, the payload says promotion
+is blocked and points to the strict readiness command. If host-env readiness is false, external
+command gates are skipped so the readiness command does not trigger another bootstrap race.
 
 ## Host Environment Boundary
 
-The root `di-effect` wrapper previously serialized the later Python host-env reconciliation but not
+The root `di-effect` wrapper previously serialized the Python host-env reconciliation phase but not
 the earlier pixi or pip bootstrap path. Concurrent help or probe commands could therefore write the
 same `.pixi/envs/di-effect` tree at the same time. The wrapper now holds a worktree-local bootstrap
 lock around pixi install and locked-requirements pip sync, then re-checks import readiness before

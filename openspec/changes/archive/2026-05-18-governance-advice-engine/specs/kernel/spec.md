@@ -13,8 +13,8 @@ and pack context without requiring users to understand package topology or backe
 
 - GIVEN a transition plan has already been built from a governance or capability declaration
 - WHEN a profile or pack manifest is applied
-- THEN the runtime context MAY resolve mode, profile id, pack id, proof ids, command refs,
-  evidence sink refs, owner surfaces, and metadata
+- THEN the runtime context MAY resolve mode, profile id, pack id, proof ids, command refs, evidence
+  sink refs, owner surfaces, and metadata
 - AND it MUST NOT replace the underlying transition contract, artifact hashes, or semantic subject
   ownership
 
@@ -45,8 +45,8 @@ and pack context without requiring users to understand package topology or backe
 - THEN the runtime MUST build a governance intent, resolve profile-backed subjects, apply the
   transition profile, select replay commands, and return a transition outcome
 - AND the runtime MUST continue to mark mutation as not executed
-- AND scanner, advice, proof, evidence, Chronicle, and projection execution MUST remain not
-  executed unless explicit observe/advise runtime adapters are injected and return refs
+- AND scanner, advice, proof, evidence, Chronicle, and projection execution MUST remain not executed
+  unless explicit observe/advise runtime adapters are injected and return refs
 
 #### Scenario: external project governance has a command-plane entrypoint
 
@@ -63,8 +63,8 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 
 #### Scenario: observe and advise planning envelope is labeled as incomplete runtime
 
-- GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`,
-  `TransitionRun`, `EvidenceBundle`, and `TransitionOutcome` records
+- GIVEN a governance runtime can lower a `GovernancePlan` into `TransitionPlan`, `TransitionRun`,
+  `EvidenceBundle`, and `TransitionOutcome` records
 - WHEN that runtime has no explicit scanner, advice-producer, proof-runner, Chronicle-writer, or
   projection-publisher adapters injected
 - THEN its output MUST record the runtime scope as planning
@@ -75,8 +75,7 @@ The kernel MUST distinguish planning support from full governance runtime suppor
 #### Scenario: optional observe and advise adapters remain explicit and ref-based
 
 - GIVEN a governance runtime has explicit scanner, advice-producer, proof-runner,
-  evidence-publisher,
-  Chronicle-publisher, or projection-publisher adapters injected
+  evidence-publisher, Chronicle-publisher, or projection-publisher adapters injected
 - WHEN observe or advise planning succeeds
 - THEN adapter invocation MUST happen only after the planning outcome exists
 - AND adapter outputs MUST be represented as refs merged into the evidence bundle, run backend refs,
@@ -102,7 +101,7 @@ explicit unsupported-mode posture without implying mutation, block, auto, or rol
 - AND it MUST preserve run id, plan id, profile id, subject ids, backend refs, evidence refs, and
   advice refs when present
 - AND it MUST include runtime support flags that mark mutation, block, auto, and rollback as
-  unsupported unless those capabilities are implemented by a later governed change
+  unsupported unless those capabilities are implemented by a post-LTS governed change
 - AND it MUST state whether advice production and proof execution actually ran through injected
   adapters
 

@@ -4,9 +4,9 @@
 
 ## Why
 
-The governance and capability readiness slices now have current-LTS implementation evidence, but
-the global execution capsule still treats them as open implementation work. That makes the next
-action stale and forces agents to infer progress from chat history or broad repo search.
+The governance and capability readiness slices now have current-LTS implementation evidence, but the
+global execution capsule still treats them as open implementation work. That makes the next action
+stale and forces agents to infer progress from chat history or broad repo search.
 
 The capsule should carry bounded landed/evidence/blocker refs for both rails and then select the
 next safe action from remaining design-prep or future-gated work.
@@ -39,9 +39,9 @@ None.
 
 ### Modified Capabilities
 
-- `agent-surface-contracts`: subject=execution-capsule-dual-rail-status; reuse=extend;
-  change=global execution capsule must expose landed slice evidence and bounded coordination
-  summary before selecting the next action; facet:consumer=agent
+- `agent-surface-contracts`: subject=execution-capsule-dual-rail-status; reuse=extend; change=global
+  execution capsule must expose landed slice evidence and bounded coordination summary before
+  selecting the next action; facet:consumer=agent
 
 ---
 

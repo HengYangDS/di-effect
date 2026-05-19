@@ -19,7 +19,7 @@ auto, or rollback support.
 - AND it MUST preserve run id, plan id, profile id, subject ids, backend refs, evidence refs, and
   advice refs when present
 - AND it MUST include runtime support flags that mark mutation, block, auto, and rollback as
-  unsupported unless those capabilities are implemented by a later governed change
+  unsupported unless those capabilities are implemented by a post-LTS governed change
 - AND it MUST state whether advice production and proof execution actually ran through injected
   adapters
 

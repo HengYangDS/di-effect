@@ -18,8 +18,8 @@ backends, rollback, or target data engines.
 
 In scope:
 
-- Add a structured fail-closed mutation readiness gate to the existing transition mutation
-  preflight projection.
+- Add a structured fail-closed mutation readiness gate to the existing transition mutation preflight
+  projection.
 - Report gate-specific blockers for coordination safety, peer worktree cleanliness, rollback
   evidence, proof/evidence availability, allowed target scope, and provider membrane readiness.
 - Keep the current command-plane preflight read-only and blocked unless all promotion gates are
@@ -41,9 +41,9 @@ None.
 
 ### Modified Capabilities
 
-- `kernel`: subject=transition-mutation-preflight-gate; reuse=extend;
-  change=transition mutation promotion readiness must fail closed on explicit coordination,
-  rollback, evidence, scope, proof, and provider membrane gates; facet:lifecycle=runtime
+- `kernel`: subject=transition-mutation-preflight-gate; reuse=extend; change=transition mutation
+  promotion readiness must fail closed on explicit coordination, rollback, evidence, scope, proof,
+  and provider membrane gates; facet:lifecycle=runtime
 
 ---
 
@@ -51,7 +51,12 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/mutation/preflight.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/mutation/preflight.py
+    ```
+
   - `tests/unit/di_effect_tooling/repo/transition_packs/test_mutation_preflight.py`
   - `tests/unit/di_effect_tooling/repo/transition_packs/test_profile_flow.py`
   - `openspec/specs/kernel/spec.md`

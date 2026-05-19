@@ -100,11 +100,13 @@ def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
     assert 'strict-mdformat' in gate_ids
     assert 'module-dependency-contracts' in gate_ids
     assert 'openspec-live-spec-diff' in gate_ids
+    assert 'strict-quality-audits' in gate_ids
     strict_mdformat = next(gate for gate in gates if gate.gate_id == 'strict-mdformat')
     module_dependency = next(
         gate for gate in gates if gate.gate_id == 'module-dependency-contracts'
     )
     live_spec_diff = next(gate for gate in gates if gate.gate_id == 'openspec-live-spec-diff')
+    strict_quality = next(gate for gate in gates if gate.gate_id == 'strict-quality-audits')
     assert strict_mdformat.command == (
         './di-effect',
         'docs',
@@ -133,6 +135,15 @@ def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
         'live-spec-diff',
     )
     assert live_spec_diff.failure_class == 'openspec-lifecycle'
+    assert strict_quality.command == (
+        './di-effect',
+        'repo',
+        'check',
+        'quality',
+        'strict-audits',
+        '--cache',
+    )
+    assert strict_quality.failure_class == 'strict-quality-profile'
 
 
 def test_changed_markdown_targets_use_upstream_diff_and_status(

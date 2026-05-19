@@ -26,6 +26,6 @@ marked host-safe, rather than routing the same proof back through Docker-first C
   environment is missing or import-incomplete
 - WHEN pixi install or locked-requirements sync is needed
 - THEN the wrapper MUST serialize bootstrap writes with a worktree-local lock
-- AND a later entrant MUST re-check import readiness after acquiring the lock before installing
+- AND a follow-up entrant MUST re-check import readiness after acquiring the lock before installing
   requirements
 - AND command probes MUST NOT concurrently write the same pixi host environment

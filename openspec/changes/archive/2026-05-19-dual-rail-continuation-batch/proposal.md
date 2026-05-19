@@ -40,15 +40,13 @@ None.
 
 ### Modified Capabilities
 
-- `agent-surface-contracts`: subject=execution-capsule; reuse=extend;
-  change=design-prep slices and capsule next actions expose bounded absorption batch refs;
-  facet:lifecycle=coordination
-- `kernel`: subject=mutation-preflight; reuse=extend;
-  change=mutation readiness payloads include compact gate summaries for audit and repair;
-  facet:lifecycle=validation
-- `data-platform`: subject=quant-research-workcell-profile; reuse=extend;
-  change=current-LTS quant dataset/feature/backtest profiles lower through local proof/evidence
-  workcells without target backend execution; facet:lifecycle=runtime
+- `agent-surface-contracts`: subject=execution-capsule; reuse=extend; change=design-prep slices and
+  capsule next actions expose bounded absorption batch refs; facet:lifecycle=coordination
+- `kernel`: subject=mutation-preflight; reuse=extend; change=mutation readiness payloads include
+  compact gate summaries for audit and repair; facet:lifecycle=validation
+- `data-platform`: subject=quant-research-workcell-profile; reuse=extend; change=current-LTS quant
+  dataset/feature/backtest profiles lower through local proof/evidence workcells without target
+  backend execution; facet:lifecycle=runtime
 
 ---
 

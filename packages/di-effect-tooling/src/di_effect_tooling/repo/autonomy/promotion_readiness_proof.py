@@ -86,7 +86,7 @@ def build_promotion_readiness_proof_ref(
         ref.update(
             {
                 'status': 'invalid',
-                'reason': 'proof-unreadable:{}'.format(type(exc).__name__),
+                'reason': f'proof-unreadable:{type(exc).__name__}',
             }
         )
         return ref

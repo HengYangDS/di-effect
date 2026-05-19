@@ -16,8 +16,8 @@ refs.
 
 **Goals:**
 
-- Make the current LTS capability authoring lifecycle explicit:
-  declare -> compose -> validate -> evidence -> lower-runtime-plan.
+- Make the current LTS capability authoring lifecycle explicit: declare -> compose -> validate ->
+  evidence -> lower-runtime-plan.
 - Reuse pack manifests and existing runtime-plan lowering functions as the source of refs.
 - Carry compact refs into agent-facing surfaces without embedding large manifests.
 
@@ -44,15 +44,15 @@ refs.
 
 - Rejected parallel workflow:
 
-  - A new authoring registry is rejected because pack manifests already carry subject kinds,
-    profile fields, modes, effects, proof ids, evidence refs, and lowering entrypoints.
+  - A new authoring registry is rejected because pack manifests already carry subject kinds, profile
+    fields, modes, effects, proof ids, evidence refs, and lowering entrypoints.
 
 ---
 
 ## Decisions
 
-- Extend the existing contract with additive fields only: `authoring_stages`,
-  `composition_refs`, `validation_refs`, and `runtime_plan_lowering_refs`.
+- Extend the existing contract with additive fields only: `authoring_stages`, `composition_refs`,
+  `validation_refs`, and `runtime_plan_lowering_refs`.
 - Derive lowering refs from manifest entrypoints containing runtime-plan builders. If a pack lacks a
   specific lowering function, retain the provider-neutral runtime-plan boundary as the fallback ref.
 - Keep quant/data-platform proof in the existing scenario/template/profile-check path. The proof
@@ -79,5 +79,5 @@ refs.
 
 ## Open Questions
 
-- None for current LTS. Target backend activation remains deferred to a later governed topology
+- None for current LTS. Target backend activation remains deferred to a post-LTS governed topology
   gate.

@@ -35,9 +35,9 @@ None.
 
 ### Modified Capabilities
 
-- `repo-ontology-governance`: subject=module-dependency-contracts; reuse=extend;
-  change=Autonomy execution capsules consume transition readiness only through a declared
-  transition-pack projection module scope; facet:surface=schema; facet:lifecycle=validation
+- `repo-ontology-governance`: subject=module-dependency-contracts; reuse=extend; change=Autonomy
+  execution capsules consume transition readiness only through a declared transition-pack projection
+  module scope; facet:surface=schema; facet:lifecycle=validation
 
 ---
 

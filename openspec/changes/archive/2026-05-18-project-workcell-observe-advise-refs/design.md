@@ -7,7 +7,7 @@
 `apply_governance_runtime_adapter_result` already writes role-specific refs into outcome metadata:
 `scanner.refs`, `advice.refs`, `proof.refs`, `evidence.refs`, `chronicle.refs`, and
 `projection.refs`. It also merges every adapter ref into the evidence bundle. Workcell builders
-currently consume the merged evidence refs and state/advice booleans, but they discard the
+consume the current merged evidence refs and state/advice booleans, but they discard the
 role-specific scanner/advice refs.
 
 That means the compact handoff surface knows state/advice ran, but it does not show where the state

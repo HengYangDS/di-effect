@@ -62,7 +62,12 @@ changes or separately classified change units before implementation.
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/runtime.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/observe_protocols.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/proof_protocols.py`
-  - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/publication_protocols.py`
+  - Path:
+
+    ```text
+    packages/di-effect-governance/src/di_effect_governance/kernel/adapters/publication_protocols.py
+    ```
+
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/projection_protocols.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/payloads.py`
   - `packages/di-effect-governance/pyproject.toml`
@@ -72,7 +77,7 @@ changes or separately classified change units before implementation.
 - Interfaces, migrations, or operational risks:
 
   - `GovernanceRuntimeAdapters` gains an additive optional `advice_producer` field.
-  - `di-effect-governance` declares `typing-extensions` directly because its protocol modules
-    import the py36-compatible typing backport at runtime.
+  - `di-effect-governance` declares `typing-extensions` directly because its protocol modules import
+    the py36-compatible typing backport at runtime.
   - Existing adapters remain compatible because absent adapters still normalize to empty refs.
   - Advice refs are bounded refs only; they do not authorize provider execution or mutation.

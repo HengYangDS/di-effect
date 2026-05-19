@@ -32,9 +32,9 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: subject=strict-push-import-style; reuse=extend;
-  change=design-prep tests bind concrete design-prep module namespaces through direct full-module
-  imports; facet:surface=tests
+- `proof-lane-execution`: subject=strict-push-import-style; reuse=extend; change=design-prep tests
+  bind concrete design-prep module namespaces through direct full-module imports;
+  facet:surface=tests
 
 ---
 

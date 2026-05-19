@@ -32,8 +32,8 @@ envelope, plan compilation, orchestration source compilation, and adapter projec
 - WHEN the projection bundle is normalized for runtime planning
 - THEN it MUST lower into a transition plan with projection subject refs, projection contract ids,
   owner surfaces, artifact hashes, projection refs, proof ids, profile context, and pack metadata
-- AND provider scheduler execution MUST remain out of scope until a later runtime adapter, evidence
-  sink, and rollback proof are implemented
+- AND provider scheduler execution MUST remain out of scope until a post-LTS runtime adapter,
+  evidence sink, and rollback proof are implemented
 
 #### Scenario: capability packs carry evidence sink refs
 

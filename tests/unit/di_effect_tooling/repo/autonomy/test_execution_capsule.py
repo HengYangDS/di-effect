@@ -61,7 +61,7 @@ def _readiness_payload(*, rail: str, slice_id: str) -> object:
         'selected_slice': {
             'slice_id': slice_id,
             'rail': rail,
-            'summary': 'continue {}'.format(slice_id),
+            'summary': f'continue {slice_id}',
             'requires': ['proof'],
             'promotes': ['runtime'],
         },
@@ -71,7 +71,7 @@ def _readiness_payload(*, rail: str, slice_id: str) -> object:
             'provider_execution_supported': False,
         },
         'next_action': {
-            'summary': 'implement {}'.format(slice_id),
+            'summary': f'implement {slice_id}',
         },
         'blocked_runtime_actions': ['mutation'],
         'target_only': ['python>=3.12-topology'],

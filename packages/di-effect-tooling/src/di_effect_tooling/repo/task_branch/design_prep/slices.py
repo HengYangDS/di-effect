@@ -239,7 +239,7 @@ def _absorption_batch(
         'current_lts_actionable': bool(current_lts_actionable),
         'report_ref': DESIGN_PREP_SLICE_REPORT_REF,
         'resolution_policy_ref': DESIGN_PREP_RESOLUTION_POLICY_REF,
-        'suggested_task_branch': 'task/{}'.format(branch_slug),
+        'suggested_task_branch': f'task/{branch_slug}',
         'path_preview': tuple(path_preview),
         'omitted_path_count': omitted_path_count,
         'retains_design_prep_worktree': True,

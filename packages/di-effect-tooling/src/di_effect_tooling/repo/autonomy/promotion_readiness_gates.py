@@ -232,6 +232,22 @@ def check_commands(
             failure_class='whitespace',
         ),
         CheckCommand(
+            gate_id='strict-quality-audits',
+            command=repo_local_command_from_text(
+                build_command_plane_tool_text(
+                    'repo.check.quality.strict-audits',
+                    '--cache',
+                )
+            ),
+            remediation_command=build_command_plane_tool_text(
+                'repo.check.quality.strict-audits',
+                '--no-cache',
+                '--continue-on-failure',
+            ),
+            description='strict push rejects full-profile Ruff, Markdown, mdformat, or Vale drift',
+            failure_class='strict-quality-profile',
+        ),
+        CheckCommand(
             gate_id='changed-tests',
             command=repo_local_command(build_required_command_plane_tool_command('test.changed')),
             remediation_command=build_command_plane_tool_text('test.changed'),
