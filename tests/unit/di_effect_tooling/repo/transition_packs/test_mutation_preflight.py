@@ -153,6 +153,11 @@ def test_mutation_preflight_allows_synthetic_happy_path_without_executing_mutati
     assert payload['gate_summary']['gate_count'] == 8
     assert payload['gate_summary']['ready_gate_count'] == 8
     assert payload['gate_summary']['blocked_gate_count'] == 0
+    assert payload['promotion_contract']['status'] == 'ready'
+    assert payload['promotion_contract']['promotion_allowed'] is True
+    assert payload['promotion_contract']['mutation_execution_current_lts'] is False
+    assert payload['promotion_contract']['pilot_mode'] == 'synthetic-preflight-only'
+    assert payload['promotion_contract']['policy']['executes_mutation'] is False
     assert payload['gate_summary']['evidence_refs'] == [
         'rollback.plan',
         'mutation-proof',
@@ -169,3 +174,13 @@ def test_mutation_preflight_allows_synthetic_happy_path_without_executing_mutati
         'target-scope',
         'provider-membrane',
     }
+
+
+def test_mutation_preflight_promotion_contract_fails_closed_on_blockers() -> None:
+    payload = _preflight(rollback_gate=None)
+
+    assert payload['status'] == 'blocked'
+    assert payload['promotion_contract']['fail_closed'] is True
+    assert payload['promotion_contract']['promotion_allowed'] is False
+    assert payload['promotion_contract']['blocked_gate_ids'] == ['rollback-evidence']
+    assert 'rollback evidence gate missing' in payload['promotion_contract']['blocker_refs']

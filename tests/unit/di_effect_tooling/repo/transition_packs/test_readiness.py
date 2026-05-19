@@ -65,6 +65,13 @@ def test_transition_readiness_payload_reports_dual_rail_current_lts() -> None:
     assert payload['summary']['provider_execution_supported'] is False
     assert payload['summary']['mutation_supported'] is False
     assert 'python>=3.12-topology' in payload['support_boundaries']['target_only']
+    assert payload['support_boundaries']['post_lts_backend_activation']['status'] == (
+        'deferred-post-lts'
+    )
+    assert (
+        payload['support_boundaries']['post_lts_backend_activation']['current_lts_support_claim']
+        is False
+    )
 
 
 def test_transition_readiness_pack_rows_are_honest_about_unsupported_actions() -> None:
@@ -147,6 +154,9 @@ def test_transition_readiness_capsule_selects_capability_slice() -> None:
     assert 'openspec/specs/data-platform/spec.md' in capsule['selected_slice']['evidence_refs']
     assert capsule['current_state']['governance_pack_count'] == 0
     assert capsule['current_state']['capability_pack_count'] == 3
+    assert capsule['current_state']['post_lts_backend_activation']['status'] == (
+        'deferred-post-lts'
+    )
     assert {row['rail'] for row in capsule['pack_refs']} == {'capability'}
     assert {row['runtime_plan_boundary'] for row in capsule['pack_refs']} == {
         'provider-neutral-transition-plan'
@@ -163,6 +173,15 @@ def test_transition_readiness_capsule_selects_capability_slice() -> None:
         ('declare', 'compose', 'validate', 'evidence', 'lower-runtime-plan')
     }
     assert all(row['runtime_plan_lowering_refs'] for row in capsule['pack_refs'])
+    assert {row['runtime_plan_registry_status'] for row in capsule['pack_refs']} == {
+        'current-lts-provider-neutral'
+    }
+    assert all(row['runtime_plan_registry_refs'] for row in capsule['pack_refs'])
+    assert all('runtime-plan' in row['composition_graph_nodes'] for row in capsule['pack_refs'])
+    assert all(
+        'runtime-plan -> downstream-boundary' in row['composition_graph_edges']
+        for row in capsule['pack_refs']
+    )
 
 
 def test_transition_readiness_capsule_summary_is_bounded() -> None:

@@ -100,6 +100,10 @@ def test_autonomy_coordination_status_summarizes_worktrees_openspec_and_longrun(
     assert payload['storage']['preservation_present'] is False
     assert payload['storage']['sibling_residue_count'] == 1
     assert payload['storage']['sibling_residue_preview'] == [residue_path.resolve().as_posix()]
+    assert payload['bounded_history']['status'] == 'bounded'
+    assert payload['bounded_history']['summary_strategy'] == 'count-and-reference'
+    assert payload['bounded_history']['policy']['embeds_full_history'] is False
+    assert 'openspec/changes/archive' in payload['bounded_history']['archive_refs']
     assert payload['attention']['reason'] == 'dirty-peer-worktree'
     assert payload['policy']['mutates_repository'] is False
 

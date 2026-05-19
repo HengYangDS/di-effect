@@ -38,6 +38,10 @@ def _coordination_payload(*, state: str = 'clear') -> object:
             'status': 'missing',
             'active_phase_id': '',
         },
+        'bounded_history': {
+            'status': 'bounded',
+            'archive_refs': ['openspec/changes/archive'],
+        },
         'attention': {
             'state': state,
             'reason': 'dirty-peer-worktree' if state == 'attention-required' else '',
@@ -155,6 +159,40 @@ def _deferred_design_prep_payload() -> object:
     }
 
 
+def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> object:
+    packs = []
+    if pack_count:
+        packs.append(
+            {
+                'pack_id': 'post-lts/docs-taxonomy-and-architecture',
+                'summary': 'future architecture material',
+                'entry_count': entry_count,
+                'top_levels': ['docs'],
+                'requires': ['post-LTS compatibility floor decision'],
+                'path_preview': ['docs/README.md'],
+                'omitted_path_count': max(0, entry_count - 1),
+                'current_lts_actionable': False,
+                'claims_current_support': False,
+                'next_action': 'keep deferred until post-LTS prerequisites close',
+            }
+        )
+    return {
+        'schema_version': 'di-effect.design-prep-deferred-pack-ledger.v1',
+        'entry_count': entry_count,
+        'pack_count': pack_count,
+        'current_lts_actionable_count': 0,
+        'current_lts_terminal': True,
+        'deferred_post_lts_count': entry_count,
+        'pack_ids': [row['pack_id'] for row in packs],
+        'packs': packs,
+        'policy': {
+            'read_only': True,
+            'promotes_deferred_to_current_lts': False,
+            'retains_design_prep_worktree': True,
+        },
+    }
+
+
 def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str = 'clear') -> None:
     monkeypatch.setattr(
         module,
@@ -165,6 +203,11 @@ def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str =
         module,
         'build_design_prep_terminal_slice_queue',
         lambda *_args, **_kwargs: _design_prep_payload(),
+    )
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_deferred_pack_ledger',
+        lambda *_args, **_kwargs: _deferred_pack_payload(),
     )
 
     def _readiness(*, rail: str = '', pack_id: str = '', slice_id: str = '') -> object:
@@ -223,6 +266,11 @@ def _patch_landed_deferred_sources(monkeypatch: pytest.MonkeyPatch) -> None:
         'build_design_prep_terminal_slice_queue',
         lambda *_args, **_kwargs: _deferred_design_prep_payload(),
     )
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_deferred_pack_ledger',
+        lambda *_args, **_kwargs: _deferred_pack_payload(pack_count=6, entry_count=302),
+    )
 
 
 # ============================================================================
@@ -245,12 +293,15 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     assert payload['schema_version'] == 'di-effect.autonomy-execution-capsule.v1'
     assert payload['scope'] == 'agentic-global-execution-capsule'
     assert payload['coordination']['attention_state'] == 'clear'
+    assert payload['coordination']['bounded_history_status'] == 'bounded'
+    assert payload['coordination']['bounded_history_archive_refs'] == ['openspec/changes/archive']
     assert payload['readiness']['governance']['slice_id'] == 'mutation-gate-promotion'
     assert payload['readiness']['capability']['slice_id'] == 'capability-pack-generalization'
     assert payload['design_prep']['current_lts_actionable_count'] == 2
     assert payload['design_prep']['visible_slices'][0]['path_preview'] == [
         'docs/adr/accepted/adr-001-immutability.md'
     ]
+    assert payload['design_prep_deferred_packs']['pack_count'] == 0
     assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
@@ -313,7 +364,11 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert payload['next_action']['autocontinue_allowed'] is False
     assert payload['next_action']['requires_human'] is False
     assert payload['next_action']['deferred_post_lts_count'] == 302
+    assert payload['design_prep_deferred_packs']['pack_count'] == 6
+    assert payload['design_prep_deferred_packs']['entry_count'] == 302
+    assert payload['design_prep_deferred_packs']['packs'][0]['claims_current_support'] is False
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
+    assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
 
 
 def test_execution_capsule_cli_emits_json(

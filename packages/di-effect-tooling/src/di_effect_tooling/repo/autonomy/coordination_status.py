@@ -92,6 +92,10 @@ def build_autonomy_coordination_status(
         },
         'longrun': longrun,
         'storage': _storage_health_payload(effective_root, all_worktrees),
+        'bounded_history': _bounded_history_payload(
+            active_changes=active_changes,
+            worktree_count=len(all_worktrees),
+        ),
         'attention': attention,
         'policy': {
             'read_only': True,
@@ -111,6 +115,7 @@ def autonomy_coordination_status_summary_lines(payload: Mapping[str, object]) ->
     openspec = _mapping(payload.get('openspec'))
     longrun = _mapping(payload.get('longrun'))
     storage = _mapping(payload.get('storage'))
+    bounded_history = _mapping(payload.get('bounded_history'))
     attention = _mapping(payload.get('attention'))
     return (
         'schema: {}'.format(
@@ -135,6 +140,10 @@ def autonomy_coordination_status_summary_lines(payload: Mapping[str, object]) ->
             _bytes_to_mb(_int_token(storage.get('preservation_size_bytes'))),
             _bytes_to_mb(_int_token(storage.get('var_size_bytes'))),
             storage.get('sibling_residue_count') or 0,
+        ),
+        'bounded_history: status={} archive_refs={}'.format(
+            bounded_history.get('status') or 'bounded',
+            len(_sequence(bounded_history.get('archive_refs'))),
         ),
         'attention: {} next_action={}'.format(
             attention.get('state') or 'clear',
@@ -353,6 +362,38 @@ def _storage_health_payload(
             '.gitlab-ci-local/cache',
             '.gitlab-ci-local/output',
         ),
+    }
+
+
+def _bounded_history_payload(
+    *,
+    active_changes: Sequence[str],
+    worktree_count: int,
+) -> Mapping[str, object]:
+    return {
+        'schema_version': 'di-effect.autonomy-coordination-bounded-history.v1',
+        'status': 'bounded',
+        'worktree_row_limit': _DEFAULT_WORKTREE_LIMIT,
+        'change_row_limit': _DEFAULT_CHANGE_LIMIT,
+        'path_preview_limit': _DEFAULT_PATH_PREVIEW_LIMIT,
+        'worktree_count': worktree_count,
+        'active_change_count': len(active_changes),
+        'archive_refs': [
+            'openspec/changes/archive',
+            'var/artifacts/coordination',
+            AUTONOMY_LONGRUN_LATEST_CHECKPOINT_JSON,
+        ],
+        'summary_strategy': 'count-and-reference',
+        'deep_context_commands': [
+            build_command_plane_tool_text('repo.autonomy.coordination-status', '--output', 'json'),
+            build_command_plane_tool_text('repo.openspec.official', 'list'),
+        ],
+        'policy': {
+            'read_only': True,
+            'embeds_full_history': False,
+            'deletes_history': False,
+            'archives_before_cleanup': True,
+        },
     }
 
 

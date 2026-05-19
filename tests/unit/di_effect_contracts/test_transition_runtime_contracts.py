@@ -14,7 +14,13 @@ import pytest
 from di_effect_contracts.repo.transitions.runtime.artifacts import build_transition_artifact
 from di_effect_contracts.repo.transitions.runtime.artifacts import coerce_transition_artifacts
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    CAPABILITY_COMPOSITION_GRAPH_SCHEMA_VERSION,
+)
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
     CAPABILITY_PACK_CONTRACT_SCHEMA_VERSION,
+)
+from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
+    CAPABILITY_RUNTIME_PLAN_REGISTRY_SCHEMA_VERSION,
 )
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
     build_capability_pack_contract,
@@ -268,6 +274,17 @@ def test_capability_pack_contract_projects_authoring_boundary() -> None:
         'di-effect repo transition profile-check',
         'di-effect repo transition readiness --capsule --rail capability',
     ]
+    assert payload['runtime_plan_registry']['schema_version'] == (
+        CAPABILITY_RUNTIME_PLAN_REGISTRY_SCHEMA_VERSION
+    )
+    assert payload['runtime_plan_registry']['lowering_refs'] == ['provider-neutral-transition-plan']
+    assert payload['runtime_plan_registry']['target_backend_execution_supported'] is False
+    assert payload['composition_graph']['schema_version'] == (
+        CAPABILITY_COMPOSITION_GRAPH_SCHEMA_VERSION
+    )
+    assert payload['composition_graph']['current_lts_composable'] is True
+    assert payload['composition_graph']['target_backend_execution_supported'] is False
+    assert 'runtime-plan -> downstream-boundary' in payload['composition_graph']['edges']
     assert payload['owned_semantics']['entrypoint_refs'] == [
         'di_effect_data.pipeline.plan.compiler.compile_pipeline'
     ]

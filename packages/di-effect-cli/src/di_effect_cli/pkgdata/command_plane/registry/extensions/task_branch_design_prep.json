@@ -51,6 +51,16 @@
       "module": "di_effect_tooling.repo.task_branch.cli.design_prep.triage",
       "help": "Build a semantic triage report for retained design-prep material.",
       "example": "di-effect repo task-branch design-prep-triage --max-paths-per-bucket 20"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "design-prep-deferred-packs"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.design_prep.deferred_packs",
+      "help": "Build a read-only deferred post-LTS pack ledger for retained design-prep material.",
+      "example": "di-effect repo task-branch design-prep-deferred-packs --max-paths-per-pack 8"
     }
   ]
 }

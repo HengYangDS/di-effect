@@ -288,6 +288,25 @@ runtime-plan, evidence, and Chronicle substrate.
 - AND the summary MUST remain a read-only audit projection that does not execute mutation, rollback,
   provider execution, provider persistence, or target-backend execution
 
+#### Scenario: mutation preflight emits a promotion contract
+
+- GIVEN a transition preflight evaluates mutation promotion readiness
+- WHEN it emits a readiness payload
+- THEN the payload MUST include a fail-closed promotion contract with required gate ids, ready gate
+  ids, blocked gate ids, evidence refs, blocker refs, and promotion status
+- AND the contract MUST state that current-LTS mutation execution is not enabled by the preflight
+  itself
+- AND the contract MUST remain read-only and MUST NOT execute mutation, rollback, provider
+  execution, or provider persistence
+
+#### Scenario: mutation pilot remains synthetic until runtime gates close
+
+- GIVEN all mutation readiness gates are supplied as explicit evidence
+- WHEN the preflight reports promotion readiness
+- THEN it MAY report synthetic preflight readiness
+- BUT it MUST keep the pilot mode scoped to synthetic preflight only
+- AND it MUST report that no mutation was executed
+
 ### Requirement: Transition Runs Use Controlled Effect Levels
 
 The shared transition runtime MUST expose effect levels as an explicit pack contract and MUST fail

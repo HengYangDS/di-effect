@@ -133,6 +133,7 @@ def build_transition_mutation_preflight_payload(
         'required_gates': list(_REQUIRED_MUTATION_GATES),
         'readiness_gate': readiness_gate,
         'gate_summary': _gate_summary(readiness_gate),
+        'promotion_contract': _promotion_contract(readiness_gate),
         'blockers': list(blockers),
         'provider_membrane': membrane,
         'execution_diagnostics': _mapping(execution.get('diagnostics')),
@@ -369,6 +370,32 @@ def _gate_summary(readiness_gate: Mapping[str, object]) -> Mapping[str, object]:
         'evidence_refs': list(refs),
         'blocker_refs': list(blockers),
         'promotion_allowed': bool(readiness_gate.get('promotion_allowed')),
+    }
+
+
+def _promotion_contract(readiness_gate: Mapping[str, object]) -> Mapping[str, object]:
+    """Return the explicit current-LTS contract for mutation promotion preflight."""
+    summary = _gate_summary(readiness_gate)
+    return {
+        'schema_version': 'di-effect.transition-mutation-promotion-contract.v1',
+        'scope': 'mutation-promotion-readiness-contract',
+        'status': readiness_gate.get('status') or 'blocked',
+        'fail_closed': True,
+        'promotion_allowed': bool(readiness_gate.get('promotion_allowed')),
+        'mutation_execution_current_lts': False,
+        'pilot_mode': 'synthetic-preflight-only',
+        'required_gates': list(_REQUIRED_MUTATION_GATES),
+        'ready_gate_ids': list(_tokens(summary.get('ready_gate_ids'))),
+        'blocked_gate_ids': list(_tokens(summary.get('blocked_gate_ids'))),
+        'evidence_refs': list(_tokens(summary.get('evidence_refs'))),
+        'blocker_refs': list(_tokens(summary.get('blocker_refs'))),
+        'policy': {
+            'read_only': True,
+            'executes_mutation': False,
+            'executes_rollback': False,
+            'executes_provider': False,
+            'persists_provider_state': False,
+        },
     }
 
 

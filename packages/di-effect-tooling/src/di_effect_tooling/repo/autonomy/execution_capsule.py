@@ -28,6 +28,12 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
+from di_effect_tooling.repo.task_branch.design_prep.deferred_packs import (
+    DESIGN_PREP_DEFERRED_PACK_REPORT_REF,
+)
+from di_effect_tooling.repo.task_branch.design_prep.deferred_packs import (
+    build_design_prep_deferred_pack_ledger,
+)
 from di_effect_tooling.repo.task_branch.design_prep.slices import (
     build_design_prep_terminal_slice_queue,
 )
@@ -43,6 +49,7 @@ AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION = 'di-effect.autonomy-execution-capsul
 _DEFAULT_COMMAND_NAME = build_command_plane_tool_text('repo.autonomy.execution-capsule')
 _DEFAULT_MAX_DESIGN_PREP_SLICES = 6
 _DEFAULT_MAX_DESIGN_PREP_PATHS = 6
+_DEFAULT_MAX_DEFERRED_PACK_PATHS = 4
 _DEFAULT_MAX_WORKTREES = 8
 _CAPABILITY_NEXT_SLICE_ID = 'capability-pack-generalization'
 
@@ -76,6 +83,10 @@ def build_autonomy_execution_capsule(
         max_paths_per_slice=_DEFAULT_MAX_DESIGN_PREP_PATHS,
         max_slices=max_design_prep_slices,
     )
+    design_prep_deferred_packs = build_design_prep_deferred_pack_ledger(
+        primary_root,
+        max_paths_per_pack=_DEFAULT_MAX_DEFERRED_PACK_PATHS,
+    )
     next_action = _next_action(
         coordination=coordination,
         governance_readiness=governance_readiness,
@@ -99,6 +110,7 @@ def build_autonomy_execution_capsule(
             'target_only': list(_sequence(governance_readiness.get('target_only'))),
         },
         'design_prep': _design_prep_ref(design_prep_queue),
+        'design_prep_deferred_packs': _design_prep_deferred_pack_ref(design_prep_deferred_packs),
         'next_action': next_action,
         'validation_commands': _validation_commands(),
         'deep_context_refs': {
@@ -126,6 +138,9 @@ def build_autonomy_execution_capsule(
                 '--max-slices',
                 str(max_design_prep_slices),
             ),
+            'design_prep_deferred_packs_command': build_command_plane_tool_text(
+                'repo.task-branch.design-prep-deferred-packs',
+            ),
         },
         'policy': {
             'read_only': True,
@@ -147,6 +162,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
     coordination = _mapping(payload.get('coordination'))
     readiness = _mapping(payload.get('readiness'))
     design_prep = _mapping(payload.get('design_prep'))
+    deferred_packs = _mapping(payload.get('design_prep_deferred_packs'))
     next_action = _mapping(payload.get('next_action'))
     governance = _mapping(readiness.get('governance'))
     capability = _mapping(readiness.get('capability'))
@@ -175,6 +191,10 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
         'design_prep_terminal: current_lts_closed={} deferred_post_lts={}'.format(
             str(bool(design_prep.get('current_lts_terminal'))).lower(),
             design_prep.get('deferred_post_lts_count') or 0,
+        ),
+        'design_prep_deferred_packs: packs={} entries={}'.format(
+            deferred_packs.get('pack_count') or 0,
+            deferred_packs.get('entry_count') or 0,
         ),
         'design_prep_batch: {}'.format(
             _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
@@ -249,6 +269,7 @@ def _coordination_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
     openspec = _mapping(payload.get('openspec'))
     longrun = _mapping(payload.get('longrun'))
     storage = _mapping(payload.get('storage'))
+    bounded_history = _mapping(payload.get('bounded_history'))
     worktree_rows = _sequence(worktrees.get('rows'))
     return {
         'status_schema': payload.get('schema_version') or '',
@@ -265,6 +286,8 @@ def _coordination_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'storage_preservation_size_bytes': storage.get('preservation_size_bytes') or 0,
         'storage_var_size_bytes': storage.get('var_size_bytes') or 0,
         'storage_sibling_residue_count': storage.get('sibling_residue_count') or 0,
+        'bounded_history_status': bounded_history.get('status') or '',
+        'bounded_history_archive_refs': list(_sequence(bounded_history.get('archive_refs'))),
         'attention_state': attention.get('state') or 'clear',
         'attention_reason': attention.get('reason') or '',
         'attention_next_action': attention.get('next_action') or '',
@@ -332,6 +355,40 @@ def _slice_ref(value: object) -> Mapping[str, object]:
         'path_preview': list(_sequence(row.get('path_preview'))),
         'omitted_path_count': row.get('omitted_path_count') or 0,
         'absorption_batch': dict(_mapping(row.get('absorption_batch'))),
+    }
+
+
+def _design_prep_deferred_pack_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    packs = [_deferred_pack_row_ref(row) for row in _sequence(payload.get('packs'))]
+    return {
+        'schema_version': payload.get('schema_version') or '',
+        'report_ref': DESIGN_PREP_DEFERRED_PACK_REPORT_REF,
+        'source_report_ref': payload.get('source_report_ref') or '',
+        'resolution_policy_ref': payload.get('resolution_policy_ref') or '',
+        'entry_count': payload.get('entry_count') or 0,
+        'pack_count': payload.get('pack_count') or 0,
+        'current_lts_actionable_count': payload.get('current_lts_actionable_count') or 0,
+        'current_lts_terminal': bool(payload.get('current_lts_terminal')),
+        'deferred_post_lts_count': payload.get('deferred_post_lts_count') or 0,
+        'pack_ids': list(_sequence(payload.get('pack_ids'))),
+        'packs': packs,
+        'policy': dict(_mapping(payload.get('policy'))),
+    }
+
+
+def _deferred_pack_row_ref(value: object) -> Mapping[str, object]:
+    row = _mapping(value)
+    return {
+        'pack_id': row.get('pack_id') or '',
+        'summary': row.get('summary') or '',
+        'entry_count': row.get('entry_count') or 0,
+        'top_levels': list(_sequence(row.get('top_levels'))),
+        'requires': list(_sequence(row.get('requires'))),
+        'path_preview': list(_sequence(row.get('path_preview'))),
+        'omitted_path_count': row.get('omitted_path_count') or 0,
+        'claims_current_support': bool(row.get('claims_current_support')),
+        'current_lts_actionable': bool(row.get('current_lts_actionable')),
+        'next_action': row.get('next_action') or '',
     }
 
 

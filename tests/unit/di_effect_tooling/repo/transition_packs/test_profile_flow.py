@@ -496,6 +496,39 @@ def test_quant_data_platform_profile_runs_local_apply_without_target_backend(
         assert Path(ref).exists()
 
 
+def test_quant_data_platform_profile_runs_local_advise_with_advice_card(
+    tmp_path: Path,
+) -> None:
+    payload = _json_payload(
+        run_transition_profile_path(
+            _write_quant_data_platform_apply_profile(tmp_path),
+            effect_level='advise',
+            filesystem_runtime=True,
+        )
+    )
+
+    card = _json_payload(transition_advice_card(payload))
+    profile_metadata = payload['plan_payload']['profile']['metadata']
+
+    assert payload['status'] == 'succeeded'
+    assert payload['runtime_posture']['did_scan_state'] is True
+    assert payload['runtime_posture']['did_produce_advice'] is True
+    assert payload['runtime_posture']['did_execute_provider'] is False
+    assert payload['runtime_posture']['did_mutate'] is False
+    assert payload['provider_membrane']['provider_execution_supported'] is False
+    assert profile_metadata['scenario.target_engine_execution'] == 'unsupported-current-lts'
+    assert profile_metadata['capability.runtime_plan_lowering_refs'] == [
+        'di_effect_data.pipeline.plan.runtime_plans.build_pipeline_runtime_plan'
+    ]
+    assert card['status'] == 'ready'
+    assert card['rail'] == 'capability'
+    assert card['pack_id'] == 'data-pipeline'
+    assert card['action_row_count'] > 0
+    assert card['next_action']['evidence_anchor']
+    for ref in payload['transition_workcell']['advice_refs']:
+        assert Path(ref).exists()
+
+
 def test_quant_research_workcell_profile_closes_local_evidence_only(
     tmp_path: Path,
 ) -> None:

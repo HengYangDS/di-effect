@@ -94,6 +94,18 @@ without scanning the full board or relying on chat-local memory.
 - AND it MUST include recent coordination events in plain text
 - AND operators MUST NOT need to inspect raw chronicle rows just to understand parallel work
 
+#### Scenario: coordination status reports bounded history policy
+
+- GIVEN coordination state includes worktrees, OpenSpec changes, long-run checkpoints, artifacts, or
+  archived history
+- WHEN `di-effect repo autonomy coordination-status --output json` is emitted
+- THEN the payload MUST include a bounded-history section with row limits, archive refs, summary
+  strategy, and deep context commands
+- AND stale or archived state MUST be referenced through archive refs rather than embedded as full
+  historical text
+- AND the bounded-history section MUST be read-only and MUST NOT delete or mutate coordination
+  history
+
 ### Requirement: Task Contracts Use One `responsible_agent_id`
 
 The control-plane MUST encode task-contract accountability with `responsible_agent_id`. This field

@@ -33,6 +33,8 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 # ============================================================================
 
 CAPABILITY_PACK_CONTRACT_SCHEMA_VERSION = 'di-effect.capability-pack-contract.v1'
+CAPABILITY_RUNTIME_PLAN_REGISTRY_SCHEMA_VERSION = 'di-effect.capability-runtime-plan-registry.v1'
+CAPABILITY_COMPOSITION_GRAPH_SCHEMA_VERSION = 'di-effect.capability-composition-graph.v1'
 CAPABILITY_PACK_CONTRACT_SCOPE = 'current-lts-capability-authoring-contract'
 CAPABILITY_RAIL = 'capability'
 PROVIDER_NEUTRAL_RUNTIME_PLAN_BOUNDARY = 'provider-neutral-transition-plan'
@@ -212,6 +214,8 @@ class CapabilityPackContract:
                 'evidence_sink_refs': list(self.evidence_sink_refs),
                 'runtime_plan_lowering_refs': list(self.runtime_plan_lowering_refs),
             },
+            'runtime_plan_registry': capability_pack_runtime_plan_registry(self),
+            'composition_graph': capability_pack_composition_graph(self),
             'owned_semantics': {
                 'owner_surfaces': list(self.owner_surfaces),
                 'entrypoint_refs': list(self.entrypoint_refs),
@@ -284,6 +288,66 @@ def capability_pack_contract_status(contract: CapabilityPackContract) -> str:
     return 'contract-only'
 
 
+def capability_pack_runtime_plan_registry(value: object) -> Mapping[str, object]:
+    """Return the current-LTS runtime-plan lowering registry for one capability pack."""
+    contract = _coerce_capability_contract(value)
+    return {
+        'schema_version': CAPABILITY_RUNTIME_PLAN_REGISTRY_SCHEMA_VERSION,
+        'scope': 'current-lts-capability-runtime-plan-lowering-registry',
+        'pack_id': contract.pack_id,
+        'contract_id': contract.contract_id,
+        'runtime_plan_boundary': contract.runtime_plan_boundary,
+        'current_lts_closure': contract.current_lts_closure,
+        'lowering_refs': list(contract.runtime_plan_lowering_refs),
+        'subject_kinds': list(contract.subject_kinds),
+        'contract_ids': list(contract.contract_ids),
+        'proof_set_ids': list(contract.proof_set_ids),
+        'evidence_sink_refs': list(contract.evidence_sink_refs),
+        'provider_execution_supported': False,
+        'target_backend_execution_supported': False,
+        'status': 'current-lts-provider-neutral',
+        'policy': {
+            'read_only': True,
+            'executes_provider': False,
+            'executes_target_backend': False,
+            'mutates_repository': False,
+        },
+    }
+
+
+def capability_pack_composition_graph(value: object) -> Mapping[str, object]:
+    """Return a compact authoring composition graph for one capability pack."""
+    contract = _coerce_capability_contract(value)
+    nodes = (
+        'capability-pack',
+        'transition-profile',
+        'runtime-plan',
+        'proof-set',
+        'evidence-sink',
+        'downstream-boundary',
+    )
+    return {
+        'schema_version': CAPABILITY_COMPOSITION_GRAPH_SCHEMA_VERSION,
+        'scope': 'current-lts-capability-authoring-composition',
+        'pack_id': contract.pack_id,
+        'contract_id': contract.contract_id,
+        'nodes': list(nodes),
+        'edges': [
+            'capability-pack -> transition-profile',
+            'transition-profile -> runtime-plan',
+            'runtime-plan -> proof-set',
+            'proof-set -> evidence-sink',
+            'runtime-plan -> downstream-boundary',
+        ],
+        'composition_refs': list(contract.composition_refs),
+        'validation_refs': list(contract.validation_refs),
+        'runtime_plan_lowering_refs': list(contract.runtime_plan_lowering_refs),
+        'downstream_boundaries': list(contract.downstream_boundaries),
+        'current_lts_composable': True,
+        'target_backend_execution_supported': False,
+    }
+
+
 def capability_pack_runtime_plan_lowering_refs(pack_manifest: object) -> Tuple[str, ...]:
     """Return compact refs that lower one capability pack into runtime-plan space."""
     manifest = coerce_transition_pack_manifest(pack_manifest)
@@ -297,3 +361,14 @@ def capability_pack_runtime_plan_lowering_refs(pack_manifest: object) -> Tuple[s
     if refs:
         return tuple(refs)
     return (PROVIDER_NEUTRAL_RUNTIME_PLAN_BOUNDARY,)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _coerce_capability_contract(value: object) -> CapabilityPackContract:
+    if isinstance(value, CapabilityPackContract):
+        return value
+    return build_capability_pack_contract(value)

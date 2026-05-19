@@ -172,6 +172,19 @@ def transition_readiness_payload(
                 'profile-driven planning plus explicit local observe/advise and proof/evidence '
                 'closure'
             ),
+            'post_lts_backend_activation': {
+                'status': 'deferred-post-lts',
+                'requires': [
+                    'python floor activation',
+                    'tracked provider adapters',
+                    'provider proof lanes',
+                    'rollback evidence',
+                ],
+                'deferred_pack_report_ref': (
+                    'var/artifacts/coordination/design_prep_deferred_packs.json'
+                ),
+                'current_lts_support_claim': False,
+            },
             'target_only': list(_TARGET_ONLY_BOUNDARIES),
             'unsupported_runtime_actions': list(_UNSUPPORTED_RUNTIME_ACTIONS),
             'does_not_execute': [
@@ -432,6 +445,9 @@ def _capsule_current_state(readiness: Mapping[str, object]) -> Mapping[str, obje
         'capability_pack_count': summary.get('capability_pack_count') or 0,
         'current_epoch': boundaries.get('current_epoch') or 'py36+ LTS',
         'current_support_claim': boundaries.get('current_support_claim') or '',
+        'post_lts_backend_activation': dict(
+            _mapping(boundaries.get('post_lts_backend_activation'))
+        ),
         'provider_execution_supported': bool(summary.get('provider_execution_supported')),
         'mutation_supported': bool(summary.get('mutation_supported')),
         'block_auto_supported': bool(summary.get('block_auto_supported')),
@@ -443,6 +459,8 @@ def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
     for pack in packs:
         current = _mapping(pack.get('current_support'))
         contract = _mapping(pack.get('capability_contract'))
+        runtime_registry = _mapping(contract.get('runtime_plan_registry'))
+        composition_graph = _mapping(contract.get('composition_graph'))
         rows.append(
             {
                 'pack_id': pack.get('pack_id') or '',
@@ -459,6 +477,12 @@ def _capsule_pack_refs(packs: Tuple[Mapping[str, object], ...]) -> list:
                         _mapping(contract.get('authoring_flow')).get('runtime_plan_lowering_refs')
                     )
                 ),
+                'runtime_plan_registry_status': runtime_registry.get('status') or '',
+                'runtime_plan_registry_refs': list(
+                    _iter_text(runtime_registry.get('lowering_refs'))
+                ),
+                'composition_graph_nodes': list(_iter_text(composition_graph.get('nodes'))),
+                'composition_graph_edges': list(_iter_text(composition_graph.get('edges'))),
                 'authoring_stages': list(
                     _iter_text(_mapping(contract.get('authoring_flow')).get('stages'))
                 ),
