@@ -432,26 +432,13 @@ The global execution capsule MUST expose a bounded Tao convergence object so age
 from anchor, coordinate, subject closure, gate graph, evidence, and residual posture without reading
 full chat history.
 
-#### Scenario: capsule exposes bounded Tao convergence
+#### Scenario: capsule promotes terminal current-LTS posture into Python 3.12 epoch action
 
-- GIVEN `di-effect repo autonomy execution-capsule --output json` is emitted
-- WHEN the payload contains current coordination, readiness, design-prep, and promotion refs
-- THEN it MUST also include a `tao_convergence` object with anchor, coordinate, subject closure,
-  gate graph, Chronicle-first evidence, OpenSpec upgrade, and residual evolution summaries
-- AND deeper facts MUST remain behind existing owner commands or proof refs
-
-#### Scenario: capsule summary stays compact
-
-- GIVEN `di-effect repo autonomy execution-capsule --output summary` is emitted
-- WHEN the Tao convergence payload is present
-- THEN the summary MUST include one compact convergence line
-- AND it MUST NOT embed full transition pack manifests, proof logs, or design-prep path lists
-
-#### Scenario: capsule keeps OpenSpec upgrade and post-LTS packs out of current-LTS mechanism claims
-
-- GIVEN the current-LTS governance and capability rails are landed
-- AND design-prep contains only deferred post-LTS entries
-- WHEN the capsule reports Tao convergence and next action
-- THEN current-LTS iteration mechanisms MUST NOT claim OpenSpec version upgrade, target backend
-  execution, or deferred post-LTS pack implementation
-- AND those residuals MUST remain visible as bounded deferred taxonomy coordinates or residuals
+- GIVEN governance and capability current-LTS slices are landed
+- AND design-prep has no current-LTS actionable entries
+- AND design-prep still has deferred post-LTS entries
+- WHEN the execution capsule is emitted
+- THEN the capsule MUST include a bounded `python312_epoch` readiness projection
+- AND the next action MUST point at opening or executing the governed Python 3.12 epoch transition
+- AND the capsule MUST keep design-prep deferred entries visible as quarry evidence rather than
+  claiming current-LTS support

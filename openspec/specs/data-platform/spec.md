@@ -40,42 +40,14 @@ Data-platform and quant-platform documentation MUST distinguish current implemen
 active program sequencing, selected target design, and archive-only evidence before claiming support
 for tools, runtimes, package topology, or platform centers.
 
-#### Scenario: selected target centers are not current support claims
+#### Scenario: post-LTS design-prep packs feed epoch readiness without becoming current support
 
-- GIVEN a target design selects SeaTunnel, OpenMetadata, Pants, Dagger, Python `>=3.12`, or another
-  future platform center
-- WHEN current-epoch docs, CLI output, or implementation plans describe repository support
-- THEN the claim MUST state whether the center is current-active, program-active, target-design, or
-  absent
-- AND target-design selections MUST NOT be presented as implemented support until tracked code, tool
-  surfaces, and proof lanes exist
-
-#### Scenario: gap registers bind target ambition to current code evidence
-
-- GIVEN a data-platform target is stronger than current implementation reality
-- WHEN maintainers plan a landing slice
-- THEN the plan MUST name the current code surface that will be extended
-- AND it MUST name the missing proof or runtime surface that keeps the target from being current
-  support
-- AND it MUST preserve the current py36+ LTS constraint until a gate changes it
-
-#### Scenario: quant platform target material remains deferred evidence
-
-- GIVEN design-prep material names P312, SeaTunnel, OpenMetadata, Pants, Dagger, or other target
-  data-platform roles
-- WHEN the terminal absorption account is built under current py36+ LTS
-- THEN those paths MUST be counted in the post-LTS deferred pack
-- AND current data-platform guides or runtime commands MUST NOT present those roles as active LTS
-  support
-
-#### Scenario: post-LTS backend activation remains machine-readable but deferred
-
-- GIVEN readiness or execution capsules mention target backend activation
-- WHEN current-LTS support is described
-- THEN post-LTS backend activation MUST be represented as a deferred boundary with prerequisites and
-  report refs
-- AND the payload MUST NOT claim current support for provider execution, target data engines, target
-  schedulers, metadata portals, lineage systems, or model registries
+- GIVEN design-prep contains deferred P312, Rust, data-platform, provider, or target-backend
+  material
+- WHEN Python 3.12 epoch readiness consumes deferred-pack facts
+- THEN the readiness payload MUST treat those packs as post-LTS quarry evidence
+- AND it MUST NOT claim current provider execution, target data-engine execution, or active
+  data-platform backend support until a later owner task implements and proves those adapters
 
 ### Requirement: Quant Platform Capability Lowers Through Repo-Owned Semantics First
 

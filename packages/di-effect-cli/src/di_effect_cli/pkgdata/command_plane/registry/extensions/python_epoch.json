@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/python_epoch.json",
+  "groups": [
+    {
+      "path": [
+        "repo",
+        "epoch"
+      ],
+      "help": "Repository epoch activation readiness surfaces."
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "epoch",
+        "python312-readiness"
+      ],
+      "kind": "callable",
+      "module": "di_effect_governance.epoch.python312_cli",
+      "help": "Emit a read-only Python 3.12 epoch activation readiness record.",
+      "example": "di-effect repo epoch python312-readiness --output summary"
+    }
+  ]
+}

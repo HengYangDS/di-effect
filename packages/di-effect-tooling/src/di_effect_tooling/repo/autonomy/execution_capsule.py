@@ -21,6 +21,7 @@ from typing import Sequence
 from typing import Tuple
 from typing import cast
 
+from di_effect_governance.epoch.python312 import build_python312_epoch_readiness
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
 from di_effect_tooling.repo.autonomy.promotion_readiness import build_promotion_readiness_payload
@@ -94,6 +95,10 @@ def build_autonomy_execution_capsule(
         primary_root,
         max_paths_per_pack=_DEFAULT_MAX_DEFERRED_PACK_PATHS,
     )
+    python312_epoch = build_python312_epoch_readiness(
+        primary_root,
+        design_prep_deferred_packs=design_prep_deferred_packs,
+    )
     promotion_readiness = build_promotion_readiness_payload(
         root=primary_root,
         run_checks=False,
@@ -134,6 +139,7 @@ def build_autonomy_execution_capsule(
         },
         'design_prep': _design_prep_ref(design_prep_queue),
         'design_prep_deferred_packs': _design_prep_deferred_pack_ref(design_prep_deferred_packs),
+        'python312_epoch': _python312_epoch_ref(python312_epoch),
         'promotion_readiness': _promotion_readiness_ref(
             promotion_readiness,
             latest_proof=promotion_readiness_proof,
@@ -169,6 +175,11 @@ def build_autonomy_execution_capsule(
             'design_prep_deferred_packs_command': build_command_plane_tool_text(
                 'repo.task-branch.design-prep-deferred-packs',
             ),
+            'python312_epoch_command': build_command_plane_tool_text(
+                'repo.epoch.python312-readiness',
+                '--output',
+                'json',
+            ),
             'promotion_readiness_command': build_command_plane_tool_text(
                 'repo.autonomy.promotion-readiness',
                 '--run-checks',
@@ -199,6 +210,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
     readiness = _mapping(payload.get('readiness'))
     design_prep = _mapping(payload.get('design_prep'))
     deferred_packs = _mapping(payload.get('design_prep_deferred_packs'))
+    python312_epoch = _mapping(payload.get('python312_epoch'))
     promotion_readiness = _mapping(payload.get('promotion_readiness'))
     tao_convergence = _mapping(payload.get('tao_convergence'))
     next_action = _mapping(payload.get('next_action'))
@@ -236,6 +248,12 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             deferred_packs.get('pack_count') or 0,
             deferred_packs.get('entry_count') or 0,
         ),
+        'python312_epoch: state={} root_default={} package_below_target={} blockers={}'.format(
+            python312_epoch.get('state') or 'unknown',
+            python312_epoch.get('root_default') or '-',
+            python312_epoch.get('packages_below_target_count') or 0,
+            python312_epoch.get('blocking_gate_count') or 0,
+        ),
         'promotion_readiness: effective={} payload={} proof={} unresolved={}'.format(
             promotion_readiness.get('effective_state') or 'blocked',
             promotion_readiness.get('status') or 'blocked',
@@ -265,7 +283,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
         ),
         'next_action: {}'.format(next_action.get('summary') or '-'),
         'autocontinue: {}'.format(str(bool(next_action.get('autocontinue_allowed'))).lower()),
-        'deep_refs: coordination readiness capability design-prep promotion-readiness',
+        'deep_refs: coordination readiness capability design-prep python312 promotion-readiness',
     )
 
 
@@ -437,6 +455,31 @@ def _design_prep_deferred_pack_ref(payload: Mapping[str, object]) -> Mapping[str
         'pack_ids': list(_sequence(payload.get('pack_ids'))),
         'packs': packs,
         'policy': dict(_mapping(payload.get('policy'))),
+    }
+
+
+def _python312_epoch_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    target = _mapping(payload.get('target_epoch'))
+    root_policy = _mapping(payload.get('root_python_policy'))
+    floors = _mapping(payload.get('package_python_floors'))
+    design_prep = _mapping(payload.get('design_prep'))
+    blockers = _sequence(payload.get('activation_blockers'))
+    return {
+        'schema_version': payload.get('schema_version') or '',
+        'state': target.get('status') or 'unknown',
+        'target_epoch': target.get('id') or 'python-312',
+        'minimum_python': target.get('minimum_python') or '3.12',
+        'current_lts_floor': target.get('current_lts_floor') or 'py36+',
+        'root_default': root_policy.get('default') or '',
+        'root_minimum_python': root_policy.get('min') or '',
+        'packages_below_target_count': floors.get('packages_below_target_count') or 0,
+        'packages_at_target_count': floors.get('packages_at_target_count') or 0,
+        'deferred_post_lts_count': design_prep.get('deferred_post_lts_count') or 0,
+        'deferred_pack_count': design_prep.get('deferred_pack_count') or 0,
+        'blocking_gate_count': len(blockers),
+        'blocking_gates': [str(_mapping(row).get('gate') or '') for row in blockers],
+        'next_action': _mapping(payload.get('next_action')),
+        'validation_commands': list(_sequence(payload.get('validation_commands'))),
     }
 
 
@@ -712,13 +755,13 @@ def _next_action(
     if bool(design_prep_ref.get('current_lts_terminal')):
         deferred_count = _int_token(design_prep_ref.get('deferred_post_lts_count'))
         return {
-            'kind': 'current-lts-terminal-posture',
+            'kind': 'open-python312-epoch-transition',
             'summary': (
-                f'current-LTS design-prep queue closed; {deferred_count} deferred post-LTS '
-                'entries retained'
+                f'current-LTS design-prep queue closed; open Python 3.12 epoch transition for '
+                f'{deferred_count} deferred post-LTS entries'
             ),
-            'authority': 'design-prep-terminal-slices',
-            'autocontinue_allowed': False,
+            'authority': 'python312-epoch-readiness',
+            'autocontinue_allowed': True,
             'requires_human': False,
             'selected_slice_id': '',
             'deferred_post_lts_count': deferred_count,
@@ -737,8 +780,10 @@ def _validation_commands() -> Tuple[str, ...]:
     return (
         './di-effect repo autonomy execution-capsule --output summary',
         './di-effect repo autonomy execution-capsule --output json',
+        './di-effect repo epoch python312-readiness --output summary',
         './di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict',
         './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_execution_capsule.py',
+        './di-effect test run --fast tests/unit/di_effect_governance/test_python312_epoch.py',
         './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_tao_convergence.py',
     )
 

@@ -193,6 +193,41 @@ def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> obje
     }
 
 
+def _python312_epoch_payload() -> object:
+    return {
+        'schema_version': 'di-effect.python312-epoch-readiness.v1',
+        'target_epoch': {
+            'id': 'python-312',
+            'minimum_python': '3.12',
+            'status': 'activation-required',
+            'current_lts_floor': 'py36+',
+        },
+        'root_python_policy': {
+            'min': '3.6',
+            'default': '3.12',
+        },
+        'package_python_floors': {
+            'packages_below_target_count': 15,
+            'packages_at_target_count': 0,
+        },
+        'design_prep': {
+            'deferred_post_lts_count': 302,
+            'deferred_pack_count': 6,
+        },
+        'activation_blockers': [
+            {'gate': 'package-runtime-floors'},
+            {'gate': 'py36-compat-boundary'},
+        ],
+        'next_action': {
+            'kind': 'open-python312-epoch-transition',
+            'summary': 'open a governed Python 3.12 epoch transition',
+        },
+        'validation_commands': [
+            './di-effect repo epoch python312-readiness --output summary',
+        ],
+    }
+
+
 def _promotion_readiness_payload() -> object:
     return {
         'schema_version': 'di-effect.autonomy-promotion-readiness.v1',
@@ -249,6 +284,11 @@ def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str =
         module,
         'build_design_prep_deferred_pack_ledger',
         lambda *_args, **_kwargs: _deferred_pack_payload(),
+    )
+    monkeypatch.setattr(
+        module,
+        'build_python312_epoch_readiness',
+        lambda *_args, **_kwargs: _python312_epoch_payload(),
     )
 
     def _readiness(*, rail: str = '', pack_id: str = '', slice_id: str = '') -> object:
@@ -368,6 +408,9 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
     ]
     assert payload['tao_convergence']['gate_graph']['full_policy_left_shifted'] is True
     assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
+    assert payload['python312_epoch']['state'] == 'activation-required'
+    assert payload['python312_epoch']['root_default'] == '3.12'
+    assert payload['python312_epoch']['packages_below_target_count'] == 15
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['policy']['mutates_worktrees'] is False
@@ -425,8 +468,8 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert payload['design_prep']['current_lts_actionable_count'] == 0
     assert payload['design_prep']['current_lts_terminal'] is True
     assert payload['design_prep']['deferred_post_lts_count'] == 302
-    assert payload['next_action']['kind'] == 'current-lts-terminal-posture'
-    assert payload['next_action']['autocontinue_allowed'] is False
+    assert payload['next_action']['kind'] == 'open-python312-epoch-transition'
+    assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['next_action']['requires_human'] is False
     assert payload['next_action']['deferred_post_lts_count'] == 302
     assert payload['design_prep_deferred_packs']['pack_count'] == 6
@@ -434,6 +477,10 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert payload['design_prep_deferred_packs']['packs'][0]['claims_current_support'] is False
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
     assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
+    assert (
+        'python312_epoch: state=activation-required root_default=3.12 package_below_target=15 blockers=2'
+        in (lines)
+    )
     assert 'promotion_readiness: effective=not-run payload=blocked proof=missing unresolved=0' in (
         lines
     )
@@ -446,7 +493,10 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
         'tao_convergence: anchors=4 coordinates=4 subjects=4 gates=15 '
         'residual=refresh-promotion-proof'
     ) in lines
-    assert 'deep_refs: coordination readiness capability design-prep promotion-readiness' in lines
+    assert (
+        'deep_refs: coordination readiness capability design-prep python312 promotion-readiness'
+        in (lines)
+    )
 
 
 def test_execution_capsule_reports_latest_promotion_readiness_proof(
@@ -592,3 +642,12 @@ def test_execution_capsule_command_plane_registration_is_importable() -> None:
     assert spec.path == ('repo', 'autonomy', 'execution-capsule')
     assert spec.kind == 'callable'
     assert spec.module == 'di_effect_tooling.repo.autonomy.execution_capsule'
+
+
+def test_python312_epoch_command_plane_registration_is_importable() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.epoch.python312-readiness')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'epoch', 'python312-readiness')
+    assert spec.kind == 'callable'
+    assert spec.module == 'di_effect_governance.epoch.python312_cli'
