@@ -280,6 +280,17 @@ the current subject and proof closure.
 - AND detailed design-prep history MUST remain behind machine-readable report refs instead of
   expanded into capsule summary text
 
+#### Scenario: global execution capsule reports terminal current-LTS posture
+
+- GIVEN governance and capability readiness slices have landed for current LTS
+- AND the retained design-prep queue has zero current-LTS actionable slices
+- AND the visible terminal queue contains only deferred post-LTS entries
+- WHEN the global execution capsule selects the next action
+- THEN the capsule MUST set `next_action.kind` to `current-lts-terminal-posture`
+- AND it MUST set `next_action.autocontinue_allowed` to false
+- AND it MUST set `next_action.requires_human` to false
+- AND it MUST expose the deferred post-LTS entry count in bounded machine-readable fields
+
 ### Requirement: Human Gates Are Explicit And Sparse
 
 Agentic surfaces MUST ask humans only at judgment, authority, destructive, security, public API,

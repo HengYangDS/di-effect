@@ -83,6 +83,7 @@ def _design_prep_payload() -> object:
         'slice_count': 12,
         'visible_slice_count': 2,
         'omitted_slice_count': 10,
+        'disposition_counts': {'queued_design_fact': 249, 'queued_py36_candidate': 153},
         'current_lts_actionable_count': 2,
         'recommended_slice_ids': ['design-prep/queued-design-fact/docs/no-openspec'],
         'slices': [
@@ -105,6 +106,46 @@ def _design_prep_payload() -> object:
                     'suggested_task_branch': (
                         'task/design-prep-absorb-queued-design-fact-docs-no-openspec'
                     ),
+                },
+            }
+        ],
+        'policy': {
+            'read_only': True,
+        },
+    }
+
+
+def _deferred_design_prep_payload() -> object:
+    return {
+        'schema_version': 'di-effect.design-prep-terminal-slices.v1',
+        'design_prep_branch': 'task/kernel-convergence-design-prep',
+        'terminal_accounted_entry_count': 1389,
+        'entry_count': 302,
+        'slice_count': 6,
+        'visible_slice_count': 1,
+        'omitted_slice_count': 5,
+        'disposition_counts': {'deferred_post_lts': 302},
+        'current_lts_actionable_count': 0,
+        'recommended_slice_ids': [],
+        'slices': [
+            {
+                'slice_id': 'design-prep/deferred-post-lts/docs/no-openspec',
+                'disposition': 'deferred_post_lts',
+                'top_level': 'docs',
+                'requires_openspec': False,
+                'count': 282,
+                'action': 'defer_to_post_lts_pack',
+                'current_lts_actionable': False,
+                'path_preview': ['docs/README.md'],
+                'omitted_path_count': 281,
+                'absorption_batch': {
+                    'schema_version': 'di-effect.design-prep-absorption-batch.v1',
+                    'slice_id': 'design-prep/deferred-post-lts/docs/no-openspec',
+                    'entry_count': 282,
+                    'report_ref': ('var/artifacts/coordination/design_prep_terminal_slices.json'),
+                    'resolution_policy_ref': ('.config/tooling/repo/design_prep_resolutions.toml'),
+                    'retains_design_prep_worktree': True,
+                    'mutates_design_prep': False,
                 },
             }
         ],
@@ -173,6 +214,15 @@ def _patch_landed_sources(monkeypatch: pytest.MonkeyPatch) -> None:
         return payload
 
     monkeypatch.setattr(module, 'transition_readiness_capsule_payload', _readiness)
+
+
+def _patch_landed_deferred_sources(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_landed_sources(monkeypatch)
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_terminal_slice_queue',
+        lambda *_args, **_kwargs: _deferred_design_prep_payload(),
+    )
 
 
 # ============================================================================
@@ -244,6 +294,26 @@ def test_execution_capsule_skips_landed_dual_rail_slices_to_design_prep(
     assert payload['next_action']['absorption_batch']['suggested_task_branch'] == (
         'task/design-prep-absorb-queued-design-fact-docs-no-openspec'
     )
+
+
+def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_prep(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_landed_deferred_sources(monkeypatch)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+
+    payload = module.build_autonomy_execution_capsule(root=tmp_path)
+    lines = module.autonomy_execution_capsule_summary_lines(payload)
+
+    assert payload['design_prep']['current_lts_actionable_count'] == 0
+    assert payload['design_prep']['current_lts_terminal'] is True
+    assert payload['design_prep']['deferred_post_lts_count'] == 302
+    assert payload['next_action']['kind'] == 'current-lts-terminal-posture'
+    assert payload['next_action']['autocontinue_allowed'] is False
+    assert payload['next_action']['requires_human'] is False
+    assert payload['next_action']['deferred_post_lts_count'] == 302
+    assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
 
 
 def test_execution_capsule_cli_emits_json(

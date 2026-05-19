@@ -172,6 +172,10 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             design_prep.get('visible_slice_count') or 0,
             str(bool(design_prep.get('ready_for_deletion'))).lower(),
         ),
+        'design_prep_terminal: current_lts_closed={} deferred_post_lts={}'.format(
+            str(bool(design_prep.get('current_lts_terminal'))).lower(),
+            design_prep.get('deferred_post_lts_count') or 0,
+        ),
         'design_prep_batch: {}'.format(
             _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
         ),
@@ -303,7 +307,10 @@ def _design_prep_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'slice_count': payload.get('slice_count') or 0,
         'visible_slice_count': payload.get('visible_slice_count') or 0,
         'omitted_slice_count': payload.get('omitted_slice_count') or 0,
+        'disposition_counts': dict(_mapping(payload.get('disposition_counts'))),
+        'deferred_post_lts_count': _deferred_post_lts_count(payload),
         'current_lts_actionable_count': payload.get('current_lts_actionable_count') or 0,
+        'current_lts_terminal': _current_lts_terminal(payload),
         'recommended_slice_ids': list(_sequence(payload.get('recommended_slice_ids'))),
         'visible_slices': slices,
         'active_absorption_batch': active_batch,
@@ -408,6 +415,20 @@ def _next_action(
             'selected_slice_id': recommended[0] if recommended else '',
             'absorption_batch': active_batch,
         }
+    design_prep_ref = _design_prep_ref(design_prep_queue)
+    if bool(design_prep_ref.get('current_lts_terminal')):
+        deferred_count = _int_token(design_prep_ref.get('deferred_post_lts_count'))
+        return {
+            'kind': 'current-lts-terminal-posture',
+            'summary': (
+                'current-LTS design-prep queue closed; {} deferred post-LTS entries retained'
+            ).format(deferred_count),
+            'authority': 'design-prep-terminal-slices',
+            'autocontinue_allowed': False,
+            'requires_human': False,
+            'selected_slice_id': '',
+            'deferred_post_lts_count': deferred_count,
+        }
     return {
         'kind': 'inspect-global-state',
         'summary': 'inspect coordination, readiness, and design-prep queue',
@@ -429,6 +450,24 @@ def _validation_commands() -> Tuple[str, ...]:
 def _readiness_slice_landed(readiness_ref: Mapping[str, object]) -> bool:
     status = str(readiness_ref.get('implementation_status') or '').strip()
     return status.startswith('landed-current-lts')
+
+
+def _current_lts_terminal(payload: Mapping[str, object]) -> bool:
+    if _int_token(payload.get('current_lts_actionable_count')) > 0:
+        return False
+    disposition_counts = _mapping(payload.get('disposition_counts'))
+    if not disposition_counts:
+        return False
+    non_deferred = [
+        key
+        for key, value in disposition_counts.items()
+        if str(key) != 'deferred_post_lts' and _int_token(value) > 0
+    ]
+    return not non_deferred
+
+
+def _deferred_post_lts_count(payload: Mapping[str, object]) -> int:
+    return _int_token(_mapping(payload.get('disposition_counts')).get('deferred_post_lts'))
 
 
 def _dirty_worktree_count(rows: Sequence[object]) -> int:
