@@ -116,6 +116,8 @@ def _render_taxonomy_projection(
     facet_catalog: Mapping[str, object],
 ) -> str:
     lines = _family_catalog_lines(rows)
+    lines.extend(['', '### Coordinate Model', ''])
+    lines.extend(_coordinate_model_lines())
     lines.extend(['', '### Capability Catalog', ''])
     lines.extend(_capability_catalog_lines(rows))
     lines.extend(['', '### Routing Questions', ''])
@@ -127,6 +129,20 @@ def _render_taxonomy_projection(
     lines.extend(['', '### Recommended Facets', ''])
     lines.extend(_recommended_facet_lines(rows))
     return '\n'.join(lines).rstrip() + '\n'
+
+
+def _coordinate_model_lines() -> List[str]:
+    return [
+        'Taxonomy coordinates classify derived routing and review context. They do not replace live',
+        '`openspec/specs/<capability>/spec.md` ownership or sibling `capability.toml` metadata.',
+        '',
+        '| Axis | Meaning |',
+        '| --- | --- |',
+        '| `subject_kind` | Governed object class such as capability pack, governance gate, or design-prep residual. |',
+        '| `rail` | Shared-kernel rail such as governance, capability, coordination, or proof. |',
+        '| `lifecycle_stage` | Current transition posture such as authoring, validation, current-LTS landed, or deferred post-LTS. |',
+        '| `evidence_state` | Proof, evidence, Chronicle, or deferred-ledger state used for safe continuation. |',
+    ]
 
 
 def _family_catalog_lines(rows: Tuple[CapabilityOverview, ...]) -> List[str]:

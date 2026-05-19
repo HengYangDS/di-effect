@@ -341,6 +341,14 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
         'changed:/repo/.idea/codeStyles/Project.xml'
     ]
     assert payload['promotion_readiness']['iteration_preflight']['strict_push_ready'] is False
+    assert payload['tao_convergence']['schema_version'] == 'di-effect.tao-convergence.v1'
+    assert payload['tao_convergence']['taxonomy_coordinate_model']['axes'] == [
+        'subject_kind',
+        'rail',
+        'lifecycle_stage',
+        'evidence_state',
+    ]
+    assert payload['tao_convergence']['gate_graph']['full_policy_left_shifted'] is True
     assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
@@ -413,6 +421,10 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
         'iteration_preflight: status=blocked strict_push_ready=false host_env=true issues=1'
         in lines
     )
+    assert (
+        'tao_convergence: anchors=4 coordinates=4 subjects=4 gates=14 '
+        'residual=refresh-promotion-proof'
+    ) in lines
     assert 'deep_refs: coordination readiness capability design-prep promotion-readiness' in lines
 
 
@@ -453,6 +465,9 @@ def test_execution_capsule_reports_latest_promotion_readiness_proof(
     )
     assert payload['deep_context_refs']['promotion_readiness_proof_ref'] == (
         'var/artifacts/autonomy/promotion_readiness/latest.json'
+    )
+    assert (
+        payload['deep_context_refs']['tao_convergence_ref'] == 'execution_capsule.tao_convergence'
     )
     assert 'promotion_readiness: status=blocked ready=false blockers=1 proof=passed' in lines
     assert (

@@ -91,6 +91,18 @@ The table below is a derived projection of the live capability specs under [`ope
 | `runtime`         | Capabilities that govern runtime loading, readiness, and scheduled execution behavior.                         | `runtime-boundary-loading`, `runtime-readiness`, `schedule-maintenance`                                                                 |
 | `spec-governance` | Capabilities that govern OpenSpec lifecycle authority, topology, and validation.                               | `change-lifecycle`, `official-surface-reuse`, `openspec-validation`, `taxonomy-governance`                                              |
 
+### Coordinate Model
+
+Taxonomy coordinates classify derived routing and review context. They do not replace live
+`openspec/specs/<capability>/spec.md` ownership or sibling `capability.toml` metadata.
+
+| Axis              | Meaning                                                                                             |
+| ----------------- | --------------------------------------------------------------------------------------------------- |
+| `subject_kind`    | Governed object class such as capability pack, governance gate, or design-prep residual.            |
+| `rail`            | Shared-kernel rail such as governance, capability, coordination, or proof.                          |
+| `lifecycle_stage` | Current transition posture such as authoring, validation, current-LTS landed, or deferred post-LTS. |
+| `evidence_state`  | Proof, evidence, Chronicle, or deferred-ledger state used for safe continuation.                    |
+
 ### Capability Catalog
 
 | Capability                     | Family            | Owner Object                      | Primary Invariant                                                         | Purpose                                                                                                                                                                                                                                                                                                                                                                                                                      |

@@ -28,6 +28,8 @@ from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
     build_promotion_readiness_proof_ref,
 )
+from di_effect_tooling.repo.autonomy.tao_convergence import build_tao_convergence_payload
+from di_effect_tooling.repo.autonomy.tao_convergence import tao_convergence_summary_line
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -100,6 +102,14 @@ def build_autonomy_execution_capsule(
         root=primary_root,
         readiness_payload=promotion_readiness,
     )
+    tao_convergence = build_tao_convergence_payload(
+        governance_readiness=governance_readiness,
+        capability_readiness=capability_readiness,
+        design_prep_queue=design_prep_queue,
+        design_prep_deferred_packs=design_prep_deferred_packs,
+        promotion_readiness=promotion_readiness,
+        latest_promotion_proof=promotion_readiness_proof,
+    )
     next_action = _next_action(
         coordination=coordination,
         governance_readiness=governance_readiness,
@@ -128,6 +138,7 @@ def build_autonomy_execution_capsule(
             promotion_readiness,
             latest_proof=promotion_readiness_proof,
         ),
+        'tao_convergence': tao_convergence,
         'next_action': next_action,
         'validation_commands': _validation_commands(),
         'deep_context_refs': {
@@ -165,6 +176,7 @@ def build_autonomy_execution_capsule(
                 '--strict',
             ),
             'promotion_readiness_proof_ref': PROMOTION_READINESS_PROOF_REF,
+            'tao_convergence_ref': 'execution_capsule.tao_convergence',
         },
         'policy': {
             'read_only': True,
@@ -188,6 +200,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
     design_prep = _mapping(payload.get('design_prep'))
     deferred_packs = _mapping(payload.get('design_prep_deferred_packs'))
     promotion_readiness = _mapping(payload.get('promotion_readiness'))
+    tao_convergence = _mapping(payload.get('tao_convergence'))
     next_action = _mapping(payload.get('next_action'))
     governance = _mapping(readiness.get('governance'))
     capability = _mapping(readiness.get('capability'))
@@ -234,6 +247,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
             str(bool(iteration_preflight.get('host_env_ready'))).lower(),
             iteration_preflight.get('host_env_issue_count') or 0,
         ),
+        tao_convergence_summary_line(tao_convergence),
         'design_prep_batch: {}'.format(
             _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
         ),
@@ -655,6 +669,7 @@ def _validation_commands() -> Tuple[str, ...]:
         './di-effect repo autonomy execution-capsule --output json',
         './di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict',
         './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_execution_capsule.py',
+        './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_tao_convergence.py',
     )
 
 

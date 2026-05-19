@@ -11,6 +11,7 @@ import pytest
 import di_effect_tooling.repo.openspec_spec.cli.taxonomy.check as check_module
 import di_effect_tooling.repo.openspec_spec.cli.taxonomy.sync as sync_module
 import di_effect_tooling.repo.openspec_spec.sources.taxonomy.control as control_module
+import di_effect_tooling.repo.openspec_spec.sources.taxonomy.rendering as rendering_module
 from di_effect_tooling.repo.openspec_spec.sources.taxonomy.rendering import (
     OPENSPEC_TAXONOMY_OVERVIEW_BEGIN,
 )
@@ -176,6 +177,16 @@ def test_sync_taxonomy_overview_returns_false_when_already_current(
     )
 
     assert control_module.sync_taxonomy_overview(tmp_path) is False
+
+
+def test_taxonomy_coordinate_model_is_rendered_as_derived_classification() -> None:
+    lines = rendering_module._coordinate_model_lines()  # noqa: SLF001
+
+    assert '`subject_kind`' in '\n'.join(lines)
+    assert '`rail`' in '\n'.join(lines)
+    assert '`lifecycle_stage`' in '\n'.join(lines)
+    assert '`evidence_state`' in '\n'.join(lines)
+    assert 'do not replace live' in lines[0]
 
 
 def test_taxonomy_sync_main_reports_update_and_error(
