@@ -59,6 +59,17 @@
       "path": [
         "repo",
         "autonomy",
+        "promotion-readiness"
+      ],
+      "kind": "callable",
+      "module": "di_effect_tooling.repo.autonomy.promotion_readiness",
+      "help": "Emit fail-closed strict-promotion readiness before task closeout or push.",
+      "example": "di-effect repo autonomy promotion-readiness --run-checks --strict"
+    },
+    {
+      "path": [
+        "repo",
+        "autonomy",
         "container",
         "bootstrap"
       ],

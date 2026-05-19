@@ -193,6 +193,25 @@ def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> obje
     }
 
 
+def _promotion_readiness_payload() -> object:
+    return {
+        'schema_version': 'di-effect.autonomy-promotion-readiness.v1',
+        'status': 'blocked',
+        'stage': 'publication',
+        'promotion_ready': False,
+        'blocking_gates': ['strict-readiness-checks-not-run'],
+        'required_actions': [
+            'di-effect repo autonomy promotion-readiness --run-checks --strict',
+        ],
+        'artifact_graph': [{'artifact_id': 'docos-control'}],
+        'evidence_refs': [],
+        'policy': {
+            'read_only': True,
+            'fail_closed_without_checks': True,
+        },
+    }
+
+
 def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str = 'clear') -> None:
     monkeypatch.setattr(
         module,
@@ -223,6 +242,11 @@ def _patch_sources(monkeypatch: pytest.MonkeyPatch, *, coordination_state: str =
         )
 
     monkeypatch.setattr(module, 'transition_readiness_capsule_payload', _readiness)
+    monkeypatch.setattr(
+        module,
+        'build_promotion_readiness_payload',
+        lambda **_kwargs: _promotion_readiness_payload(),
+    )
 
 
 def _patch_landed_sources(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -302,6 +326,8 @@ def test_execution_capsule_combines_coordination_readiness_and_design_prep(
         'docs/adr/accepted/adr-001-immutability.md'
     ]
     assert payload['design_prep_deferred_packs']['pack_count'] == 0
+    assert payload['promotion_readiness']['status'] == 'blocked'
+    assert payload['promotion_readiness']['blocking_gate_count'] == 1
     assert payload['design_prep']['active_absorption_batch']['entry_count'] == 249
     assert payload['next_action']['kind'] == 'implement-governance-readiness-slice'
     assert payload['next_action']['autocontinue_allowed'] is True
@@ -369,6 +395,7 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert payload['design_prep_deferred_packs']['packs'][0]['claims_current_support'] is False
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
     assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
+    assert 'promotion_readiness: status=blocked ready=false blockers=1' in lines
 
 
 def test_execution_capsule_cli_emits_json(

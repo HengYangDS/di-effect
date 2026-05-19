@@ -23,6 +23,7 @@ from typing import cast
 
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
+from di_effect_tooling.repo.autonomy.promotion_readiness import build_promotion_readiness_payload
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -87,6 +88,10 @@ def build_autonomy_execution_capsule(
         primary_root,
         max_paths_per_pack=_DEFAULT_MAX_DEFERRED_PACK_PATHS,
     )
+    promotion_readiness = build_promotion_readiness_payload(
+        root=primary_root,
+        run_checks=False,
+    )
     next_action = _next_action(
         coordination=coordination,
         governance_readiness=governance_readiness,
@@ -111,6 +116,7 @@ def build_autonomy_execution_capsule(
         },
         'design_prep': _design_prep_ref(design_prep_queue),
         'design_prep_deferred_packs': _design_prep_deferred_pack_ref(design_prep_deferred_packs),
+        'promotion_readiness': _promotion_readiness_ref(promotion_readiness),
         'next_action': next_action,
         'validation_commands': _validation_commands(),
         'deep_context_refs': {
@@ -141,6 +147,11 @@ def build_autonomy_execution_capsule(
             'design_prep_deferred_packs_command': build_command_plane_tool_text(
                 'repo.task-branch.design-prep-deferred-packs',
             ),
+            'promotion_readiness_command': build_command_plane_tool_text(
+                'repo.autonomy.promotion-readiness',
+                '--run-checks',
+                '--strict',
+            ),
         },
         'policy': {
             'read_only': True,
@@ -163,6 +174,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
     readiness = _mapping(payload.get('readiness'))
     design_prep = _mapping(payload.get('design_prep'))
     deferred_packs = _mapping(payload.get('design_prep_deferred_packs'))
+    promotion_readiness = _mapping(payload.get('promotion_readiness'))
     next_action = _mapping(payload.get('next_action'))
     governance = _mapping(readiness.get('governance'))
     capability = _mapping(readiness.get('capability'))
@@ -195,6 +207,11 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> T
         'design_prep_deferred_packs: packs={} entries={}'.format(
             deferred_packs.get('pack_count') or 0,
             deferred_packs.get('entry_count') or 0,
+        ),
+        'promotion_readiness: status={} ready={} blockers={}'.format(
+            promotion_readiness.get('status') or 'blocked',
+            str(bool(promotion_readiness.get('promotion_ready'))).lower(),
+            promotion_readiness.get('blocking_gate_count') or 0,
         ),
         'design_prep_batch: {}'.format(
             _mapping(design_prep.get('active_absorption_batch')).get('slice_id') or '-'
@@ -372,6 +389,21 @@ def _design_prep_deferred_pack_ref(payload: Mapping[str, object]) -> Mapping[str
         'deferred_post_lts_count': payload.get('deferred_post_lts_count') or 0,
         'pack_ids': list(_sequence(payload.get('pack_ids'))),
         'packs': packs,
+        'policy': dict(_mapping(payload.get('policy'))),
+    }
+
+
+def _promotion_readiness_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
+    return {
+        'schema_version': payload.get('schema_version') or '',
+        'status': payload.get('status') or 'blocked',
+        'stage': payload.get('stage') or 'publication',
+        'promotion_ready': bool(payload.get('promotion_ready')),
+        'blocking_gate_count': len(_sequence(payload.get('blocking_gates'))),
+        'blocking_gates': list(_sequence(payload.get('blocking_gates'))),
+        'required_actions': list(_sequence(payload.get('required_actions'))),
+        'artifact_graph_entry_count': len(_sequence(payload.get('artifact_graph'))),
+        'evidence_refs': list(_sequence(payload.get('evidence_refs'))),
         'policy': dict(_mapping(payload.get('policy'))),
     }
 

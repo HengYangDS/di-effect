@@ -258,6 +258,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'autonomy', 'promotion-readiness', '--help'],
+            (
+                'Emit fail-closed strict-promotion readiness before task closeout or push.',
+                '--run-checks',
+            ),
+        ),
+        (
             ['repo', 'transition', 'explain-profile', '--help'],
             (
                 'Explain a governance or capability transition profile without running it.',
