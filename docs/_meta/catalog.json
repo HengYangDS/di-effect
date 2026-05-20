@@ -1427,7 +1427,7 @@
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 17573,
+      "size_bytes": 17574,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",

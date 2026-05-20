@@ -19,13 +19,14 @@ from tests._namespace import command_result
 
 
 def test_parse_versions_deduplicates_and_preserves_order() -> None:
-    values = module.parse_versions('3.12,3.12, 3.13')
-    assert values == ['3.12', '3.13']
+    values = module.parse_versions('3.12,3.12, 3.13, 3.14')
+    assert values == ['3.12', '3.13', '3.14']
 
 
 def test_version_to_tox_env_maps_supported_minor_versions() -> None:
     assert module.version_to_tox_env('3.12') == 'py312'
     assert module.version_to_tox_env('3.13') == 'py313'
+    assert module.version_to_tox_env('3.14') == 'py314'
 
 
 def test_build_docker_command_without_pull(tmp_path: Path) -> None:

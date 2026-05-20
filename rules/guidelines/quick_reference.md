@@ -59,7 +59,7 @@ Evidence-first optimization: profile before optimizing.
 ## Runtime Contracts
 
 ```text
-Python 3.12-3.13 supported; use native 3.12 syntax where it improves clarity.
+Python 3.12-3.14 supported; use native 3.12 syntax where it improves clarity.
 Use modern generic forms for new code unless a local API contract requires legacy spelling.
 Result[E, T] is the business failure channel.
 Effect/Injector handlers return Result.

@@ -5,4 +5,4 @@
 
 di-effect-core>=0.4.0
 di-effect-foundation>=0.4.0
-typing-extensions>=4.0
+typing-extensions>=4.15.0

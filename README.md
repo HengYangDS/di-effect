@@ -173,7 +173,7 @@ and artifact policy.
 
 ## Compatibility
 
-- Supported Python: 3.12-3.13 (tested on 3.12-3.13).
+- Supported Python: 3.12-3.14 (tested on 3.12-3.14).
 - Default dev Python: 3.12 (SSOT: `tool.di_effect.python.default`).
 - Python 3.12 foundation helpers live in di-effect-foundation; no re-exports.
 

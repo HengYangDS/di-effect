@@ -26,7 +26,7 @@ schema, or runbook owners.
 
 ### Python-Portability Policy
 
-- Python 3.12-3.13 compatibility is a design boundary, not a local patch.
+- Python 3.12-3.14 compatibility is a design boundary, not a local patch.
 - Use the Python-portability boundary and typing backports from the
   [SSOT Reference Map](appendices/ssot_reference_map.md).
 - Do not add direct backport imports or call-site version checks.

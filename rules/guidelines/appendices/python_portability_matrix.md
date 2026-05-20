@@ -1,6 +1,6 @@
 # Python Portability Matrix
 
-Project-specific reference for Python 3.12-3.13 support; keep import paths stable.
+Project-specific reference for Python 3.12-3.14 support; keep import paths stable.
 
 ---
 

@@ -35,7 +35,10 @@ _DESIGN_PREP_DEFERRED_PACK_REPORT = Path(
 )
 _DESIGN_PREP_SLICE_REPORT = Path('var/artifacts/coordination/design_prep_terminal_slices.json')
 _TARGET_FLOOR = (3, 12)
-_VERSION_RE = re.compile(r'>=\s*([0-9]+)\.([0-9]+)')
+_TARGET_MAX = (3, 14)
+_MIN_VERSION_RE = re.compile(r'>=\s*([0-9]+)\.([0-9]+)')
+_LT_VERSION_RE = re.compile(r'<\s*([0-9]+)\.([0-9]+)')
+_LTE_VERSION_RE = re.compile(r'<=\s*([0-9]+)\.([0-9]+)')
 
 # ============================================================================
 # Public API
@@ -78,6 +81,7 @@ def build_python312_epoch_readiness(
         'target_epoch': {
             'id': 'python-312',
             'minimum_python': '3.12',
+            'maximum_python': '3.14',
             'status': state,
             'current_lts_floor': 'python-312',
         },
@@ -86,6 +90,9 @@ def build_python312_epoch_readiness(
             'package_count': len(package_rows),
             'packages_below_target_count': len(
                 [row for row in package_rows if bool(row.get('below_target_floor'))]
+            ),
+            'packages_excluding_target_max_count': len(
+                [row for row in package_rows if bool(row.get('excludes_target_max'))]
             ),
             'packages_at_target_count': len(
                 [row for row in package_rows if bool(row.get('at_target_floor'))]
@@ -147,6 +154,10 @@ def python312_epoch_summary_lines(payload: Mapping[str, object]) -> tuple[str, .
             floors.get('packages_below_target_count') or 0,
             len(blockers),
         ),
+        'python312_terminal_window: root_max={} package_excluding_target_max={}'.format(
+            root_policy.get('max') or '-',
+            floors.get('packages_excluding_target_max_count') or 0,
+        ),
         'design_prep_epoch_evidence: deferred_entries={} deferred_packs={}'.format(
             design_prep.get('deferred_post_lts_count') or 0,
             design_prep.get('deferred_pack_count') or 0,
@@ -169,13 +180,21 @@ def _root_python_policy(root: Path) -> Mapping[str, object]:
     return {
         'requires_python': str(project.get('requires-python') or ''),
         'requires_python_floor': _version_text(_minimum_version(project.get('requires-python'))),
+        'requires_python_upper_bound': _version_text(
+            _maximum_inclusive_version(project.get('requires-python'))
+        ),
         'min': str(python_policy.get('min') or ''),
         'max': str(python_policy.get('max') or ''),
         'default': str(python_policy.get('default') or ''),
         'default_is_python312': str(python_policy.get('default') or '') == '3.12',
+        'max_is_python314': str(python_policy.get('max') or '') == '3.14',
         'declares_python312_project_floor': _version_at_least(
             _minimum_version(project.get('requires-python')),
             _TARGET_FLOOR,
+        ),
+        'declares_python314_project_ceiling': _version_at_least(
+            _maximum_inclusive_version(project.get('requires-python')),
+            _TARGET_MAX,
         ),
         'retains_retired_lts_floor': str(python_policy.get('min') or '') == '3.6',
     }
@@ -194,14 +213,19 @@ def _package_python_rows(root: Path) -> list[Mapping[str, object]]:
         project = _mapping(payload.get('project'))
         requires_python = str(project.get('requires-python') or '')
         floor = _minimum_version(requires_python)
+        upper_bound = _maximum_inclusive_version(requires_python)
         rows.append(
             {
                 'package': package_dir.name,
                 'pyproject_ref': pyproject.relative_to(root).as_posix(),
                 'requires_python': requires_python,
                 'floor': _version_text(floor),
+                'upper_bound': _version_text(upper_bound),
                 'below_target_floor': bool(floor and not _version_at_least(floor, _TARGET_FLOOR)),
                 'at_target_floor': _version_at_least(floor, _TARGET_FLOOR),
+                'excludes_target_max': bool(
+                    upper_bound and not _version_at_least(upper_bound, _TARGET_MAX)
+                ),
             }
         )
     return rows
@@ -241,6 +265,16 @@ def _activation_blockers(
                 'evidence_ref': _ROOT_PYPROJECT.as_posix(),
             }
         )
+    if not bool(root_policy.get('max_is_python314')) or not bool(
+        root_policy.get('declares_python314_project_ceiling')
+    ):
+        blockers.append(
+            {
+                'gate': 'root-project-upper-bound',
+                'reason': 'root project policy does not include Python 3.14',
+                'evidence_ref': _ROOT_PYPROJECT.as_posix(),
+            }
+        )
     below_target = [row for row in package_rows if bool(row.get('below_target_floor'))]
     if below_target:
         blockers.append(
@@ -249,6 +283,20 @@ def _activation_blockers(
                 'reason': 'package runtime floors still include pre-3.12 support',
                 'count': len(below_target),
                 'evidence_ref': 'packages/*/pyproject.toml',
+            }
+        )
+    excludes_target_max = [row for row in package_rows if bool(row.get('excludes_target_max'))]
+    if excludes_target_max:
+        blockers.append(
+            {
+                'gate': 'package-runtime-upper-bounds',
+                'reason': 'package runtime upper bounds exclude Python 3.14',
+                'count': len(excludes_target_max),
+                'evidence_refs': [
+                    str(row.get('pyproject_ref') or '')
+                    for row in excludes_target_max
+                    if row.get('pyproject_ref')
+                ],
             }
         )
     if (repo_root / _RETIRED_DI_EFFECT_COMPAT_PACKAGE).exists() or (
@@ -283,6 +331,10 @@ def _activation_gates(
             'status': 'blocked' if 'package-runtime-floors' in blocker_gates else 'passed',
         },
         {
+            'gate': 'package-upper-bound-window',
+            'status': 'blocked' if 'package-runtime-upper-bounds' in blocker_gates else 'passed',
+        },
+        {
             'gate': 'compat-boundary-retirement',
             'status': 'blocked' if 'retired-compat-boundary' in blocker_gates else 'passed',
         },
@@ -306,6 +358,7 @@ def _activation_criteria() -> tuple[str, ...]:
         'accepted OpenSpec epoch change with package floor and compatibility removal scope',
         'Python 3.12 test and policy failure ledger recorded before destructive edits',
         'package requires-python floors switched through tracked owner changes',
+        'package requires-python upper bounds include the active Python 3.14 maximum',
         'retired compatibility boundary removed without forwarding or deprecated wrappers',
         'design-prep deferred evidence promoted only through epoch-gated owner tasks',
         'Rust hot-path runtime boundary defined before becoming a required execution substrate',
@@ -347,10 +400,24 @@ def _next_action(
 
 def _minimum_version(value: object) -> tuple[int, int]:
     text = str(value or '')
-    match = _VERSION_RE.search(text)
+    match = _MIN_VERSION_RE.search(text)
     if not match:
         return (0, 0)
     return (int(match.group(1)), int(match.group(2)))
+
+
+def _maximum_inclusive_version(value: object) -> tuple[int, int]:
+    text = str(value or '')
+    lte_match = _LTE_VERSION_RE.search(text)
+    if lte_match:
+        return int(lte_match.group(1)), int(lte_match.group(2))
+    lt_match = _LT_VERSION_RE.search(text)
+    if not lt_match:
+        return (0, 0)
+    major, minor = int(lt_match.group(1)), int(lt_match.group(2))
+    if minor == 0:
+        return major - 1, 99
+    return major, minor - 1
 
 
 def _version_at_least(value: tuple[int, int], target: tuple[int, int]) -> bool:

@@ -49,12 +49,12 @@ spec = "jsonschema>=4.20.0"
 [[runtime_attr_checks]]
 module = "attrs"
 attr = "field"
-spec = "attrs>=22.2.0"
+spec = "attrs>=26.1.0"
 
 [[runtime_attr_checks]]
 module = "click"
 attr = "exceptions"
-spec = "click>=7.0"
+spec = "click>=8.4.0"
 
 [[runtime_attr_checks]]
 module = "typer"

@@ -13,7 +13,7 @@ name = "di-effect-observability"
 version = "0.4.0"
 description = "Observability extensions for di-effect"
 readme = { file = "README.md", content-type = "text/markdown" }
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.12,<3.15"
 license = { text = "Apache-2.0" }
 authors = [{ name = "di-effect contributors" }]
 
@@ -30,7 +30,7 @@ dependencies = [
   # ---------------------------------------------------------------------------
   # Foundation (Type System + Metadata)
   # ---------------------------------------------------------------------------
-  "typing-extensions>=4.0",
+  "typing-extensions>=4.15.0",
 ]
 
 # ==============================================================================

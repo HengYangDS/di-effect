@@ -1,6 +1,6 @@
 ---
 name: di-effect-feature-delivery
-description: Implement and refactor code in the di-effect monorepo with SSOT-first guardrails, module-layout normalization, package-boundary discipline, and required quality gates. Use when tasks change Python code under packages/, tests/, examples/, tools/, or .githooks/, and require correct validation flow (governed-python, module-layout, RUN-01, RUN-10, RUN-90, RUN-91, RUN-92) plus compatibility constraints (Python 3.12-3.13).
+description: Implement and refactor code in the di-effect monorepo with SSOT-first guardrails, module-layout normalization, package-boundary discipline, and required quality gates. Use when tasks change Python code under packages/, tests/, examples/, tools/, or .githooks/, and require correct validation flow (governed-python, module-layout, RUN-01, RUN-10, RUN-90, RUN-91, RUN-92) plus compatibility constraints (Python 3.12-3.14).
 ---
 
 # di-effect Feature Delivery

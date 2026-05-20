@@ -38,7 +38,7 @@ from di_effect_tooling.workflow.opportunity.reporting import build_report_payloa
 # Types and Constants
 # ============================================================================
 
-SUPPORTED_VERSIONS: Sequence[str] = ('3.12', '3.13')
+SUPPORTED_VERSIONS: Sequence[str] = ('3.12', '3.13', '3.14')
 _VERSION_PARTS = 2
 _PYTHON_MAJOR = 3
 _MIN_SUPPORTED_MINOR = 12
@@ -72,7 +72,7 @@ def command(  # noqa: PLR0913
     versions: str = typer.Option(
         DEFAULTS.versions,
         '--versions',
-        help='Comma-separated Python versions (for example: 3.12,3.13).',
+        help='Comma-separated Python versions (for example: 3.12,3.13,3.14).',
     ),
     report_path: str = typer.Option(
         DEFAULTS.report_path,

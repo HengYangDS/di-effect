@@ -4,9 +4,9 @@
 # SSOT: pyproject.toml (project.dependencies).
 
 di-effect-foundation>=0.4.0
-typing-extensions>=4.0
-packaging>=20.0
-pyrsistent>=0.18.0,<1.0
-pluggy>=1.0.0
-lazy-object-proxy>=1.6.0
-cachetools>=4.2.0
+typing-extensions>=4.15.0
+packaging>=26.2
+pyrsistent>=0.20.0,<1.0
+pluggy>=1.6.0
+lazy-object-proxy>=1.12.0
+cachetools>=7.1.3

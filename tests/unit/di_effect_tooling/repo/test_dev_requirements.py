@@ -53,7 +53,7 @@ def test_collect_dev_requirements_supports_flat_requirements_list(tmp_path: Path
                     'dev_requirements': {
                         'requirements': [
                             'pytest>=8',
-                            "build>=1.2; python_version >= '3.9'",
+                            "build>=1.5.0; python_version >= '3.9'",
                         ]
                     }
                 }
@@ -63,7 +63,7 @@ def test_collect_dev_requirements_supports_flat_requirements_list(tmp_path: Path
 
     requirements = collect_dev_requirements(tmp_path)
 
-    assert requirements == ['pytest>=8', "build>=1.2; python_version >= '3.9'"]
+    assert requirements == ['pytest>=8', "build>=1.5.0; python_version >= '3.9'"]
 
 
 def test_collect_dev_requirements_flattens_base_and_markers(tmp_path: Path) -> None:
@@ -75,7 +75,7 @@ def test_collect_dev_requirements_flattens_base_and_markers(tmp_path: Path) -> N
                     'dev_requirements': {
                         'base': ['pytest>=8'],
                         'markers': {
-                            "python_version >= '3.9'": ['build>=1.2', 'ruff==0.15.1'],
+                            "python_version >= '3.9'": ['build>=1.5.0', 'ruff==0.15.1'],
                         },
                     }
                 }
@@ -87,7 +87,7 @@ def test_collect_dev_requirements_flattens_base_and_markers(tmp_path: Path) -> N
 
     assert requirements == [
         'pytest>=8',
-        "build>=1.2; python_version >= '3.9'",
+        "build>=1.5.0; python_version >= '3.9'",
         "ruff==0.15.1; python_version >= '3.9'",
     ]
 
@@ -102,7 +102,7 @@ def test_collect_dev_requirements_requires_valid_section(tmp_path: Path) -> None
 def test_iter_dev_requirements_rejects_inline_markers_in_marker_groups() -> None:
     config = DevRequirementsConfig(
         base=(),
-        markers={"python_version >= '3.9'": ("build>=1.2; python_version >= '3.8'",)},
+        markers={"python_version >= '3.9'": ("build>=1.5.0; python_version >= '3.8'",)},
     )
 
     with pytest.raises(ValueError, match='should not include markers'):
@@ -112,7 +112,7 @@ def test_iter_dev_requirements_rejects_inline_markers_in_marker_groups() -> None
 def test_repo_dev_requirements_include_tomli_w_for_toml_writing() -> None:
     requirements = collect_dev_requirements(Path.cwd())
 
-    assert "tomli-w>=1.2.0; python_version >= '3.12' and python_version < '3.14'" in requirements
+    assert "tomli-w>=1.2.0; python_version >= '3.12' and python_version < '3.15'" in requirements
 
 
 def test_repo_dev_requirements_use_python312_duckdb_floor() -> None:

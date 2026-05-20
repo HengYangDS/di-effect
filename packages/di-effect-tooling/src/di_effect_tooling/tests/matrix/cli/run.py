@@ -25,6 +25,7 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_s
 _DEFAULTS = test_run_args.test_run_defaults(
     python312=None,
     python313=None,
+    python314=None,
     envlist=None,
     reports_dir='var/reports/tests/matrix',
     stop_on_failure=False,
@@ -57,6 +58,11 @@ def run(
         _DEFAULTS.python313,
         '--python313',
         help='Python 3.13 executable path.',
+    ),
+    python314: str | None = typer.Option(
+        _DEFAULTS.python314,
+        '--python314',
+        help='Python 3.14 executable path.',
     ),
     envlist: str | None = typer.Option(
         _DEFAULTS.envlist,

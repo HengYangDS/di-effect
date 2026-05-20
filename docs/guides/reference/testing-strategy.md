@@ -10,7 +10,7 @@ Back: [Guides - Reference](README.md)
 
 ## Goals
 
-- Keep core tests deterministic and fast across Python 3.12-3.13.
+- Keep core tests deterministic and fast across Python 3.12-3.14.
 - Add modern property-based checks without breaking the Python-version matrix.
 - Validate end-to-end data-platform scenarios that mirror A-share workflows.
 - Make failures observable (artifacts + optional Allure), not only red/green.
@@ -54,7 +54,7 @@ Policy gate `check_test_layout` enforces that layer roots contain only component
 ## Property-Based Tests (Hypothesis)
 
 - Enabled only when `DI_EFFECT_PROPERTY_TESTS=1`.
-- This avoids skips in the 3.12-3.13 matrix while still using modern tooling in 3.10+.
+- This avoids skips in the 3.12-3.14 matrix while still using modern tooling in 3.10+.
 - Property tests must be deterministic: fixed settings, explicit assumptions, no time-based input.
 - Do not import Hypothesis at module import time (avoid import errors when deselected).
 

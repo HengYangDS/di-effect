@@ -22,6 +22,7 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
         module,
         run_kwargs={
             'python312': '/usr/bin/python3.12',
+            'python314': '/usr/bin/python3.14',
             'envlist': 'py312',
             'fast': True,
             'evidence_dir': 'var/evidence/matrix',
@@ -29,6 +30,7 @@ def test_run_prepares_cli_args_before_dispatch(monkeypatch: pytest.MonkeyPatch) 
         },
         expected_fields={
             'python312': '/usr/bin/python3.12',
+            'python314': '/usr/bin/python3.14',
             'envlist': 'py312',
             'fast': True,
             'evidence_dir': 'var/evidence/matrix',
@@ -51,6 +53,7 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         module,
         run_kwargs={
             'python312': '/usr/bin/python3.12',
+            'python314': '/usr/bin/python3.14',
             'envlist': 'py312',
             'fast': True,
             'evidence_dir': 'var/evidence/matrix',
@@ -58,6 +61,7 @@ def test_run_passes_explicit_runtime_runner(monkeypatch: pytest.MonkeyPatch) -> 
         },
         expected_fields={
             'python312': '/usr/bin/python3.12',
+            'python314': '/usr/bin/python3.14',
             'envlist': 'py312',
             'fast': True,
             'evidence_dir': 'var/evidence/matrix',

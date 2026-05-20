@@ -70,7 +70,7 @@ points to the domain map (or the parent document for split sections).
 ### Package Metadata
 
 - Build system: `hatchling`.
-- `requires-python`: `>=3.6,<3.14`.
+- `requires-python`: `>=3.12,<3.15`.
 - Wheel targets: `include = ["/src/<module>"]`, `sources = ["src"]`.
 
 ### Dependency Import Policy
@@ -109,7 +109,7 @@ points to the domain map (or the parent document for split sections).
 - Fast iteration: [RUN-11](../../../docs/guides/reference/runbook-registry.md#tests) (no coverage,
   maxfail=1).
 - Diff selection: [RUN-12](../../../docs/guides/reference/runbook-registry.md#tests).
-- Matrix: [RUN-13](../../../docs/guides/reference/runbook-registry.md#tests) (3.12-3.13).
+- Matrix: [RUN-13](../../../docs/guides/reference/runbook-registry.md#tests) (3.12-3.14).
 - Python 3.12 syntax:
   [RUN-06](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates).
 - Type check: [RUN-90](../../../docs/guides/reference/runbook-registry.md#code-quality-local)

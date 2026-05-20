@@ -136,7 +136,7 @@ def test_read_python_policy_reads_shared_python_policy(tmp_path: Path) -> None:
             [
                 '[tool.di_effect.python]',
                 'min = "3.10"',
-                'max = "3.13"',
+                'max = "3.14"',
                 'default = "3.12"',
             ]
         )
@@ -145,7 +145,7 @@ def test_read_python_policy_reads_shared_python_policy(tmp_path: Path) -> None:
 
     assert auto_blocks_render._read_python_policy(pyproject) == {  # noqa: SLF001
         'min': '3.10',
-        'max': '3.13',
+        'max': '3.14',
         'default': '3.12',
     }
 
@@ -251,7 +251,7 @@ def test_render_status_metrics_reports_threshold_and_report_identity(
     monkeypatch.setattr(
         auto_blocks_render,
         '_read_python_policy',
-        lambda _path: {'min': '3.6', 'max': '3.13', 'default': '3.12'},
+        lambda _path: {'min': '3.12', 'max': '3.14', 'default': '3.12'},
     )
     monkeypatch.setattr(
         auto_blocks_render,

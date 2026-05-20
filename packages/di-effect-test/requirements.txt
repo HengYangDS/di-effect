@@ -4,5 +4,5 @@
 # SSOT: pyproject.toml (project.dependencies).
 
 di-effect-core>=0.4.0
-pluggy>=1.0.0
-pytest>=6.0
+pluggy>=1.6.0
+pytest>=9.0.3

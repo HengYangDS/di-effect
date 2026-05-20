@@ -80,7 +80,7 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
                         'file': 'README.md',
                         'content-type': 'text/markdown',
                     },
-                    'requires-python': '>=3.12,<3.14',
+                    'requires-python': '>=3.12,<3.15',
                     'dependencies': [
                         'di-effect-core>=0.4.0',
                         'typer>=0.25.1',

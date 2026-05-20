@@ -33,11 +33,12 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 _DEFAULT_ENVLIST = [
     'py312',
     'py313',
+    'py314',
 ]
 _PYTHON_SHORT_LEN = 2
 _PYTHON_VERSION_PARTS = 2
 _SUPPORTED_MIN = (3, 12)
-_SUPPORTED_MAX = (3, 13)
+_SUPPORTED_MAX = (3, 14)
 _REQUIRES_PYTHON_PATTERN = re.compile(r'requires-python\s*=\s*[\'"]([^\'"]+)[\'"]')
 _MATRIX_ENV_ROOTS_ENV = 'DI_EFFECT_MATRIX_ENV_ROOTS'
 
@@ -267,6 +268,7 @@ def _explicit_python_map(args: RuntimeNamespace) -> dict[str, object]:
     return {
         'py312': args.python312,
         'py313': args.python313,
+        'py314': args.python314,
     }
 
 
