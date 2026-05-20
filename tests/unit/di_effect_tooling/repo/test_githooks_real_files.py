@@ -358,6 +358,18 @@ def test_hook_switch_ignores_internal_tuning_keys(monkeypatch: pytest.MonkeyPatc
     assert hook_reading.read_hook_settings().values == {'runtime': 'host'}
 
 
+def test_hook_timing_budget_ignores_bounded_jitter() -> None:
+    module = load_repo_githook_module(
+        'hook_runtime_timing_budget_test',
+        Path('.githooks/_hook/runtime/timing.py'),
+    )
+
+    assert module._budget_violations((('serial_steps', 120.0, 120.10),)) == []  # noqa: SLF001
+    assert module._budget_violations((('serial_steps', 120.0, 122.0),)) == [  # noqa: SLF001
+        'serial_steps=122.00s > budget=120.00s',
+    ]
+
+
 def test_hook_repo_settings_surface_loads_canonical_parser() -> None:
     module = load_repo_githook_module(
         '_test_hook_repo_settings_surface',

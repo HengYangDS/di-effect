@@ -18,6 +18,9 @@ from di_effect_stdlib.runtime.time import utc_now
 # Private Helpers
 # ============================================================================
 
+_BUDGET_JITTER_FLOOR_SECONDS = 0.25
+_BUDGET_JITTER_RATIO = 0.01
+
 
 @frozen
 class _HookTimingFinalizeConfig:
@@ -59,9 +62,21 @@ def _budget_violations(budget_checks: Sequence[tuple[str, float, float]]) -> lis
     """Return budget violations for one hook timing payload."""
     violations: list[str] = []
     for stage, budget, elapsed in budget_checks:
-        if budget > 0 and elapsed > budget:
+        if _budget_exceeded(budget=budget, elapsed=elapsed):
             violations.append(f'{stage}={elapsed:.2f}s > budget={budget:.2f}s')
     return violations
+
+
+def _budget_exceeded(*, budget: float, elapsed: float) -> bool:
+    """Return whether one timing row materially exceeds its configured budget."""
+    if budget <= 0:
+        return False
+    return elapsed > budget + _budget_jitter_tolerance_seconds(budget)
+
+
+def _budget_jitter_tolerance_seconds(budget: float) -> float:
+    """Return the governed timing jitter tolerance for one budget."""
+    return max(_BUDGET_JITTER_FLOOR_SECONDS, budget * _BUDGET_JITTER_RATIO)
 
 
 def _add_stage_seconds(stage_seconds: dict[str, float], stage_key: str, elapsed: float) -> None:
