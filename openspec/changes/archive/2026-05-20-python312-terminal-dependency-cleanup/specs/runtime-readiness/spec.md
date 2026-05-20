@@ -24,3 +24,12 @@ the repository claims those runtimes as current support.
 - WHEN Python 3.12 epoch readiness is emitted
 - THEN the payload MUST report `activation-required`
 - AND it MUST include a `package-runtime-upper-bounds` blocker with the stale package path
+
+## RENAMED Requirements
+
+### Requirement: Runtime Readiness Separates Current LTS From Future Runtime Activation
+
+- FROM: Python 3.12 epoch readiness reports ready after the epoch switch
+- TO: Python 3.12 epoch readiness reports terminal support window readiness
+- Reason: The terminal Python 3.12 window makes the readiness scenario include the validated maximum
+  Python version and package upper-bound checks rather than only the post-switch floor state.
