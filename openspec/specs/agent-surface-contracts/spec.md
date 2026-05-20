@@ -534,3 +534,15 @@ payload is active and design-prep deferred evidence is empty.
 - THEN the next action MUST be `open-post-lts-target-topology`
 - AND it MUST preserve Rust hot-path runtime, provider execution, and target backend support as
   future governed work until code and proof exist
+
+### Requirement: Python 3.12 Capsule Projection Is Type-Checkable
+
+Python 3.12 execution-capsule refs MUST remain bounded mapping projections that pass the repository
+static type gates.
+
+#### Scenario: mapping normalization is explicit
+
+- GIVEN the execution capsule projects a Python 3.12 readiness payload
+- WHEN nested payload values are normalized into bounded mapping refs
+- THEN the projection helper MUST expose type-checkable `Mapping[str, object]` values
+- AND strict publication type gates MUST NOT need to infer unchecked mapping key/value types
