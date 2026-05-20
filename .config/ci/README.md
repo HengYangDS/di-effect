@@ -328,7 +328,7 @@ instead of pushing a task branch.
 - Additional jobs validate pydantic v1 vs v2 behavior using optional lockfiles in an isolated smoke
   venv. Optional dependency lockfiles must not mutate the interpreter that runs the `di-effect`
   command plane.
-- Pydantic2 profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in
+- Pydantic profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in
   CI to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
@@ -401,7 +401,7 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 - When remote failures land in the hosted test stage, reproduce the exact job through the hosted
   template before pushing another fix, for example:
   `di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests` and
-  `di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic1`.
+  `di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic`.
 - GitLab command-plane bootstrap paths and downloaded helper binaries live under `var/tools/ci/bin`,
   not `var/tmp`. Policy and cleanup gates may prune disposable temp state before later script blocks
   re-enter `di-effect`, while hosted shells can keep resolved command paths for the job lifetime.

@@ -44,9 +44,8 @@
   "pip_requirements": {
     "fileMatch": [
       "(^|/)requirements-dev\\.txt$",
-      "(^|/)requirements-optional-pydantic1\\.txt$",
-      "(^|/)requirements-optional-pydantic2\\.txt$",
-      "(^|/)requirements-optional-pydantic2-.*\\.txt$"
+      "(^|/)requirements-optional-pydantic\\.txt$",
+      "(^|/)requirements-optional-pydantic-.*\\.txt$"
     ]
   },
   "python": {

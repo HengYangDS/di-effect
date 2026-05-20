@@ -54,7 +54,7 @@ def test_integration_registry_is_pyproject_optional_dependency_authority() -> No
 
 def test_generated_orchestration_requirements_follow_integration_registry() -> None:
     text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic2-orchestration.txt'
+        repository_root() / '.config/requirements/requirements-optional-pydantic-orchestration.txt'
     ).read_text(encoding='utf-8')
 
     for integration in integration_ids():

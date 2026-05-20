@@ -12,9 +12,7 @@ Boundary: No file parsing implementation.
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
-from typing import Any
 from typing import TypeVar
-from typing import cast
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.exceptions.resolution.optional import DependencyError
@@ -28,8 +26,6 @@ from di_effect_stdlib.config.sources.core import build_config_sources
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
 from di_effect_stdlib.registry import DEPENDENCY_DYNACONF
 from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC
-from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC_ANY
-from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC_V2
 
 # ============================================================================
 # Types and Constants
@@ -37,8 +33,6 @@ from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC_V2
 
 _DYNACONF = stdlib_optional_dependency(DEPENDENCY_DYNACONF)
 _PYDANTIC = stdlib_optional_dependency(DEPENDENCY_PYDANTIC)
-_PYDANTIC_V2 = stdlib_optional_dependency(DEPENDENCY_PYDANTIC_V2)
-_PYDANTIC_ANY = stdlib_optional_dependency(DEPENDENCY_PYDANTIC_ANY)
 _C = TypeVar('_C', bound='BaseConfig')
 _CONFIG_PARSE_EXCEPTIONS = (AttributeError, RuntimeError, TypeError, ValueError)
 _CONFIG_OPTIONAL_EXCEPTIONS = (DependencyError, *_CONFIG_PARSE_EXCEPTIONS)
@@ -65,49 +59,10 @@ def load_dynaconf_settings(settings_files: Sequence[str], **kwargs: object) -> d
 
 
 def load_pydantic_model(model_cls: type, data: Mapping[str, object]) -> object:
-    """Validate a config mapping with pydantic v1."""
+    """Validate a config mapping with pydantic."""
     if not optional_available(_PYDANTIC):
-        raise ConfigError('pydantic<2 is required for validation', dependency='pydantic')
-    pydantic = _PYDANTIC.require('load_pydantic_model')
-    pydantic_error = resolve_pydantic_error(pydantic)
-    pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
-
-    try:
-        model = cast(Any, model_cls)
-        return model.parse_obj(dict(data))
-    except pydantic_exceptions as exc:
-        raise ConfigError(
-            'Failed to validate config with pydantic',
-            model=getattr(model_cls, '__name__', 'model'),
-        ) from exc
-
-
-def load_pydantic2_model(model_cls: type, data: Mapping[str, object]) -> object:
-    """Validate a config mapping with pydantic v2."""
-    if not optional_available(_PYDANTIC_V2):
         raise ConfigError('pydantic>=2 is required for validation', dependency='pydantic')
-    pydantic = _PYDANTIC_V2.require('load_pydantic2_model')
-    pydantic_error = resolve_pydantic_error(pydantic)
-    pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
-
-    try:
-        model = cast(Any, model_cls)
-        return model.model_validate(dict(data))
-    except pydantic_exceptions as exc:
-        raise ConfigError(
-            'Failed to validate config with pydantic',
-            model=getattr(model_cls, '__name__', 'model'),
-        ) from exc
-
-
-def load_pydantic_any_model(model_cls: type, data: Mapping[str, object]) -> object:
-    """Validate a config mapping with pydantic v1 or v2.
-
-    Uses model capabilities to select the validation method.
-    """
-    if not optional_available(_PYDANTIC_ANY):
-        raise ConfigError('pydantic is required for validation', dependency='pydantic')
-    pydantic = _PYDANTIC_ANY.require('load_pydantic_any_model')
+    pydantic = _PYDANTIC.require('load_pydantic_model')
     pydantic_error = resolve_pydantic_error(pydantic)
     pydantic_exceptions = (pydantic_error, *_CONFIG_PYDANTIC_EXCEPTIONS)
     model_name = getattr(model_cls, '__name__', 'model')
@@ -116,7 +71,7 @@ def load_pydantic_any_model(model_cls: type, data: Mapping[str, object]) -> obje
         _unused, validator = resolve_model_validator(model_cls)
     except AttributeError as exc:
         raise ConfigError(
-            'Unsupported pydantic model; expected model_validate or parse_obj',
+            'Unsupported pydantic model; expected model_validate',
             model=model_name,
             dependency='pydantic',
         ) from exc

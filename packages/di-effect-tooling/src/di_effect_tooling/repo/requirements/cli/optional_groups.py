@@ -120,7 +120,7 @@ def _build_profile_lookup(profile_sets: dict[str, set[str]]) -> dict[str, str]:
         for extra in extras:
             if extra in lookup:
                 raise TypeError(
-                    f'pyproject.toml pydantic2_profiles duplicate extra: {extra} '
+                    f'pyproject.toml optional requirements profiles duplicate extra: {extra} '
                     f'(profiles: {lookup[extra]}, {profile})'
                 )
             lookup[extra] = profile
@@ -132,52 +132,25 @@ def _normalize_profiles(profiles: Mapping[str, Sequence[str]]) -> dict[str, set[
     for profile, extras in profiles.items():
         extras_set = _normalize_set(extras)
         if not extras_set:
-            raise TypeError(f'pyproject.toml pydantic2_profiles[{profile}] is empty')
+            raise TypeError(f'pyproject.toml optional requirements profiles[{profile}] is empty')
         normalized[profile] = extras_set
     return normalized
 
 
 def _build_group_sets(
     groups: OptionalRequirementGroupsConfig,
-) -> tuple[set[str], set[str], set[str], set[str], dict[str, set[str]]]:
-    return (
-        _normalize_set(groups.pydantic2_extras),
-        _normalize_set(groups.pydantic1_exclude_extras),
-        _normalize_set(groups.pydantic2_include),
-        _normalize_set(groups.pydantic1_exclude),
-        _normalize_profiles(groups.pydantic2_profiles),
-    )
-
-
-def _classify_requirement(
-    *,
-    extra_key: str,
-    name: str | None,
-    pydantic2_extras_set: set[str],
-    pydantic1_exclude_extras_set: set[str],
-    pydantic2_names: set[str],
-    pydantic1_exclude_names: set[str],
-) -> str:
-    if extra_key in pydantic1_exclude_extras_set or (name and name in pydantic1_exclude_names):
-        return 'skip'
-    if extra_key in pydantic2_extras_set or (name and name in pydantic2_names):
-        return 'pydantic2'
-    return 'pydantic1'
+) -> dict[str, set[str]]:
+    return _normalize_profiles(groups.profiles)
 
 
 def _collect_requirements(
     package_records: list[PackageRecord],
     internal: set[str],
     *,
-    pydantic2_extras_set: set[str],
-    pydantic1_exclude_extras_set: set[str],
-    pydantic2_names: set[str],
-    pydantic1_exclude_names: set[str],
-) -> tuple[list[str], list[str]]:
-    pydantic1_requirements: list[str] = []
-    pydantic2_requirements: list[str] = []
-    seen_pydantic1: set[str] = set()
-    seen_pydantic2: set[str] = set()
+    profile_extras: set[str],
+) -> list[str]:
+    requirements: list[str] = []
+    seen: set[str] = set()
 
     for package in package_records:
         for extra, requirement in _iter_optional_dependencies(package):
@@ -185,28 +158,14 @@ def _collect_requirements(
             if name and name in internal:
                 continue
             extra_key = extra.strip().lower()
-            bucket = _classify_requirement(
-                extra_key=extra_key,
-                name=name,
-                pydantic2_extras_set=pydantic2_extras_set,
-                pydantic1_exclude_extras_set=pydantic1_exclude_extras_set,
-                pydantic2_names=pydantic2_names,
-                pydantic1_exclude_names=pydantic1_exclude_names,
-            )
-            if bucket == 'skip':
+            if extra_key in profile_extras:
                 continue
-            if bucket == 'pydantic2':
-                if requirement in seen_pydantic2:
-                    continue
-                seen_pydantic2.add(requirement)
-                pydantic2_requirements.append(requirement)
+            if requirement in seen:
                 continue
-            if requirement in seen_pydantic2 or requirement in seen_pydantic1:
-                continue
-            seen_pydantic1.add(requirement)
-            pydantic1_requirements.append(requirement)
+            seen.add(requirement)
+            requirements.append(requirement)
 
-    return pydantic1_requirements, pydantic2_requirements
+    return requirements
 
 
 def _collect_profile_requirements(
@@ -279,60 +238,38 @@ def _run(args: object) -> int:
     requirements_dir = root / '.config' / 'requirements'
     package_records = collect_package_records_or_raise(root=root)
     internal = collect_internal_package_names(package_records)
-    group_sets = _build_group_sets(load_optional_requirement_groups_config(root))
+    profiles = _build_group_sets(load_optional_requirement_groups_config(root))
     constraints_config = load_optional_requirement_constraints_config(root)
-    pydantic1_constraints = list(constraints_config.pydantic1)
-    pydantic2_constraints = list(constraints_config.pydantic2)
-    pydantic2_extras_set = group_sets[0]
-    pydantic1_exclude_extras_set = group_sets[1]
-    pydantic2_names = group_sets[2]
-    pydantic1_exclude_names = group_sets[3]
-    pydantic2_profiles = group_sets[4]
-    profile_lookup = _build_profile_lookup(pydantic2_profiles)
-    overlap = pydantic2_extras_set.intersection(profile_lookup)
-    if overlap:
-        raise TypeError(
-            'pyproject.toml pydantic2_extras overlaps pydantic2_profiles: '
-            + ', '.join(sorted(overlap))
-        )
-    pydantic1_requirements, pydantic2_requirements = _collect_requirements(
+    pydantic_constraints = list(constraints_config.pydantic)
+    profile_lookup = _build_profile_lookup(profiles)
+    pydantic_requirements = _collect_requirements(
         package_records,
         internal,
-        pydantic2_extras_set=pydantic2_extras_set,
-        pydantic1_exclude_extras_set=pydantic1_exclude_extras_set,
-        pydantic2_names=pydantic2_names,
-        pydantic1_exclude_names=pydantic1_exclude_names,
+        profile_extras=set(profile_lookup),
     )
-    pydantic1_requirements = _sort_requirements(pydantic1_requirements)
-    pydantic2_requirements = _sort_requirements(pydantic2_requirements)
+    pydantic_requirements = _sort_requirements(pydantic_requirements)
     profile_requirements = _collect_profile_requirements(
         package_records,
         internal,
         profile_lookup,
-        pydantic2_profiles,
+        profiles,
     )
 
     outputs = [
         (
-            requirements_dir / 'requirements-optional-pydantic1.txt',
-            'optional-pydantic1',
-            pydantic1_requirements,
-            pydantic1_constraints,
-        ),
-        (
-            requirements_dir / 'requirements-optional-pydantic2.txt',
-            'optional-pydantic2',
-            pydantic2_requirements,
-            pydantic2_constraints,
+            requirements_dir / 'requirements-optional-pydantic.txt',
+            'optional-pydantic',
+            pydantic_requirements,
+            pydantic_constraints,
         ),
     ]
     for profile in sorted(profile_requirements):
         outputs.append(
             (
-                requirements_dir / f'requirements-optional-pydantic2-{profile}.txt',
-                f'optional-pydantic2-{profile}',
+                requirements_dir / f'requirements-optional-pydantic-{profile}.txt',
+                f'optional-pydantic-{profile}',
                 profile_requirements[profile],
-                pydantic2_constraints,
+                pydantic_constraints,
             )
         )
 

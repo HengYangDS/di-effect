@@ -27,16 +27,12 @@ from di_effect_core.result.outcomes import Success
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
 from di_effect_stdlib.registry import DEPENDENCY_MARSHMALLOW
 from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC
-from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC_ANY
-from di_effect_stdlib.registry import DEPENDENCY_PYDANTIC_V2
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _PYDANTIC = stdlib_optional_dependency(DEPENDENCY_PYDANTIC)
-_PYDANTIC_V2 = stdlib_optional_dependency(DEPENDENCY_PYDANTIC_V2)
-_PYDANTIC_ANY = stdlib_optional_dependency(DEPENDENCY_PYDANTIC_ANY)
 _MARSHMALLOW = stdlib_optional_dependency(DEPENDENCY_MARSHMALLOW)
 
 # ============================================================================
@@ -46,14 +42,6 @@ _MARSHMALLOW = stdlib_optional_dependency(DEPENDENCY_MARSHMALLOW)
 
 def report_from_pydantic_error(error: Exception) -> ValidationReport:
     """Build a report from a pydantic ValidationError."""
-    return _report_from_pydantic_entries(
-        normalize_pydantic_errors(error),
-        fallback_error=error,
-    )
-
-
-def report_from_pydantic2_error(error: Exception) -> ValidationReport:
-    """Build a report from a pydantic v2 ValidationError."""
     return _report_from_pydantic_entries(
         normalize_pydantic_errors(error),
         fallback_error=error,
@@ -88,54 +76,14 @@ def report_from_marshmallow_error(error: Exception) -> ValidationReport:
 def validate_pydantic(
     model_cls: object, data: Mapping[str, object]
 ) -> Result[ValidationReport, object]:
-    """Validate input mapping using pydantic v1."""
+    """Validate input mapping using pydantic."""
     pydantic = _PYDANTIC.require('di_effect_stdlib.interop.validation.pydantic')
     pydantic_error = resolve_pydantic_error(pydantic)
-    parse_obj = require_callable(
-        getattr(model_cls, 'parse_obj', None),
-        message='pydantic model parse_obj not found',
-    )
-
-    try:
-        model = parse_obj(dict(data))
-    except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
-        return Failure(report_from_pydantic_error(exc))
-    return Success(model)
-
-
-def validate_pydantic2(
-    model_cls: object, data: Mapping[str, object]
-) -> Result[ValidationReport, object]:
-    """Validate input mapping using pydantic v2."""
-    pydantic = _PYDANTIC_V2.require('di_effect_stdlib.interop.validation.pydantic2')
-    pydantic_error = resolve_pydantic_error(pydantic)
-    model_validate = require_callable(
-        getattr(model_cls, 'model_validate', None),
-        message='pydantic model_validate not found',
-    )
-
-    try:
-        model = model_validate(dict(data))
-    except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
-        return Failure(report_from_pydantic2_error(exc))
-    return Success(model)
-
-
-def validate_pydantic_any(
-    model_cls: object, data: Mapping[str, object]
-) -> Result[ValidationReport, object]:
-    """Validate input mapping using pydantic v1 or v2."""
-    pydantic = _PYDANTIC_ANY.require('di_effect_stdlib.interop.validation.pydantic_any')
-    pydantic_error = resolve_pydantic_error(pydantic)
-    errors = (pydantic_error, RuntimeError, TypeError, ValueError)
-
-    version, validator = resolve_model_validator(model_cls)
+    _unused, validator = resolve_model_validator(model_cls)
 
     try:
         model = validator(dict(data))
-    except errors as exc:
-        if version == 'v2':
-            return Failure(report_from_pydantic2_error(exc))
+    except (pydantic_error, RuntimeError, TypeError, ValueError) as exc:
         return Failure(report_from_pydantic_error(exc))
     return Success(model)
 

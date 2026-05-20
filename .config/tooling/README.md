@@ -88,7 +88,7 @@ Developer tooling environment contracts and related manifests (not runtime `.env
 - Lint/doc gates policy: [`.config/tooling/repo/lint_gates.toml`](repo/lint_gates.toml).
 - Autonomous learning config (SSOT):
   [`.config/tooling/automation/learning.toml`](automation/learning.toml).
-- Optional deps (pydantic split and pydantic2 profiles) are installed after env creation.
+- Optional deps (pydantic base and profiles) are installed after env creation.
 
 ---
 

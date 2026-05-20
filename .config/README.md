@@ -74,8 +74,8 @@ by policy gates and CI templates but optional for day-to-day development.
   `di-effect ci pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
   (same command surface, stricter hosted-template contract).
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
-- Templates include optional pydantic1/2 test jobs to validate cross-version behavior.
-- Pydantic2 profiles are separate jobs gated by `ENABLE_PYDANTIC2_PROFILES` in CI.
+- Templates include optional pydantic test jobs for the Python 3.12 terminal runtime.
+- Pydantic profiles are separate jobs gated by `ENABLE_PYDANTIC_PROFILES` in CI.
 
 ### Requirements
 
@@ -88,7 +88,7 @@ by policy gates and CI templates but optional for day-to-day development.
   `requirements-optional-pydantic*.txt` and matching `.lock` files
   ([RUN-63](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
   [RUN-73][ref-4]).
-- Pydantic2 profiles are `requirements-optional-pydantic2-*.txt`; use one per env.
+- Pydantic profiles are `requirements-optional-pydantic-*.txt`; use one per env.
 
 ---
 

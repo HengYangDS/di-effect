@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-19"
+updated = "2026-05-20"
 
 [[resolution]]
 path_prefix = "scripts/"
@@ -35,6 +35,54 @@ evidence = [
 ]
 resolved_by = "agentic-dual-rail-continuation-batch"
 date = "2026-05-19"
+
+[[resolution]]
+path_prefix = ".config/requirements/requirements-optional-pydantic1"
+match_classification = "deferred_post_lts"
+match_top_level = ".config"
+match_requires_openspec = true
+decision = "rejected"
+reason = "Retained design-prep Pydantic 1 optional requirements belonged to the historical Python 3.6 compatibility era. The Python 3.12 terminal epoch now uses one pydantic requirement/proof lane backed by Pydantic 2 and does not keep pydantic1 or pydantic2 split artifacts as current authority."
+evidence = [
+  "openspec/changes/archive/2026-05-20-retire-pydantic1-terminal-support/",
+  "pyproject.toml",
+  ".config/requirements/requirements-optional-pydantic.txt",
+  "packages/di-effect-stdlib/src/di_effect_stdlib/registry.py",
+]
+resolved_by = "retire-pydantic1-terminal-support"
+date = "2026-05-20"
+
+[[resolution]]
+path_prefix = ".config/ci/"
+match_classification = "deferred_post_lts"
+match_top_level = ".config"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained design-prep optional pydantic CI facts are absorbed only as historical proof evidence. Live hosted templates now expose terminal `tests-pydantic` and `tests-pydantic-profiles` lanes without Pydantic 1/Pydantic 2 split jobs."
+evidence = [
+  "openspec/changes/archive/2026-05-20-retire-pydantic1-terminal-support/",
+  ".config/ci/github-actions.yml.template",
+  ".config/ci/gitlab-ci.yml.template",
+  ".config/ci/run_optional_pydantic_smoke.sh",
+]
+resolved_by = "retire-pydantic1-terminal-support"
+date = "2026-05-20"
+
+[[resolution]]
+path = "docs/adr/accepted/adr-021-config-dsl-syntax-sugar.md"
+match_classification = "deferred_post_lts"
+match_top_level = "docs"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained design-prep ADR-021 Pydantic v1 guidance is decision-time evidence only. Current terminal runtime accepts Pydantic 2 `model_validate` models through the unversioned stdlib pydantic loader and validator surfaces."
+evidence = [
+  "openspec/changes/archive/2026-05-20-retire-pydantic1-terminal-support/",
+  "packages/di-effect-core/src/di_effect_core/optional/frameworks/pydantic.py",
+  "packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/core.py",
+  "packages/di-effect-stdlib/src/di_effect_stdlib/interop/validation.py",
+]
+resolved_by = "retire-pydantic1-terminal-support"
+date = "2026-05-20"
 
 [[resolution]]
 path_prefix = "docs/architecture/"

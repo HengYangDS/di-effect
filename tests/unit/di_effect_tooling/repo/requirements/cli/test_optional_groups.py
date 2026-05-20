@@ -70,17 +70,13 @@ def test_collect_requirements_uses_package_catalog_records(tmp_path: Path) -> No
     ]
     internal = {'di-effect-core', 'di-effect-foundation'}
 
-    pydantic1_requirements, pydantic2_requirements = module._collect_requirements(  # noqa: SLF001
+    requirements = module._collect_requirements(  # noqa: SLF001
         package_records,
         internal,
-        pydantic2_extras_set={'pydantic'},
-        pydantic1_exclude_extras_set=set(),
-        pydantic2_names=set(),
-        pydantic1_exclude_names=set(),
+        profile_extras={'redis'},
     )
 
-    assert pydantic1_requirements == ['redis>=5', 'structlog>=24', 'psycopg>=3']
-    assert pydantic2_requirements == ['pydantic>=2']
+    assert requirements == ['pydantic>=2', 'structlog>=24', 'psycopg>=3']
 
 
 def test_collect_profile_requirements_uses_package_catalog_records(tmp_path: Path) -> None:
@@ -127,15 +123,15 @@ def test_write_outputs_uses_shared_text_helper(
     capsys: pytest.CaptureFixture[str],
     tmp_path: Path,
 ) -> None:
-    output_path = tmp_path / '.config' / 'requirements' / 'requirements-optional-pydantic1.txt'
+    output_path = tmp_path / '.config' / 'requirements' / 'requirements-optional-pydantic.txt'
 
     exit_code = module._write_outputs(  # noqa: SLF001
         [
             (
                 output_path,
-                'optional-pydantic1',
+                'optional-pydantic',
                 ['redis>=5'],
-                ['pydantic<2'],
+                ['pydantic>=2'],
             )
         ]
     )
@@ -143,7 +139,7 @@ def test_write_outputs_uses_shared_text_helper(
     assert exit_code == 0
     assert output_path.read_text(encoding='utf-8') == module._format_requirements(  # noqa: SLF001
         ['redis>=5'],
-        'optional-pydantic1',
-        constraints=['pydantic<2'],
+        'optional-pydantic',
+        constraints=['pydantic>=2'],
     )
     assert capsys.readouterr().out.splitlines() == [f'Wrote {output_path}']

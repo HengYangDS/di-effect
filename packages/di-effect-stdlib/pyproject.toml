@@ -70,7 +70,7 @@ orjson = [
 ]
 
 pydantic = [
-  "pydantic>=1.10.26,<2",
+  "pydantic>=2.13.3",
 ]
 
 marshmallow = [

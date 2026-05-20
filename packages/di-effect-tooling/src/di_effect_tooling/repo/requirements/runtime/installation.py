@@ -30,12 +30,11 @@ from di_effect_tooling.process.commands.results.access import command_stdout
 
 _GROUP_STEMS = {
     'dev': 'requirements-dev',
-    'optional-pydantic1': 'requirements-optional-pydantic1',
-    'optional-pydantic2': 'requirements-optional-pydantic2',
-    'optional-pydantic2-orchestration': 'requirements-optional-pydantic2-orchestration',
-    'optional-pydantic2-governance': 'requirements-optional-pydantic2-governance',
-    'optional-pydantic2-db': 'requirements-optional-pydantic2-db',
-    'optional-pydantic2-dataeng': 'requirements-optional-pydantic2-dataeng',
+    'optional-pydantic': 'requirements-optional-pydantic',
+    'optional-pydantic-orchestration': 'requirements-optional-pydantic-orchestration',
+    'optional-pydantic-governance': 'requirements-optional-pydantic-governance',
+    'optional-pydantic-db': 'requirements-optional-pydantic-db',
+    'optional-pydantic-dataeng': 'requirements-optional-pydantic-dataeng',
 }
 _INSTALLERS = ('pip', 'uv-sync', 'uv-install')
 _REQUIREMENTS_REL = Path('.config') / 'requirements'

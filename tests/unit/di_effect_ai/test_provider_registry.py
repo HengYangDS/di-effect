@@ -50,7 +50,7 @@ def test_ai_registry_is_pyproject_optional_dependency_authority() -> None:
 
 def test_generated_ai_requirements_follow_registry() -> None:
     text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic2.txt'
+        repository_root() / '.config/requirements/requirements-optional-pydantic.txt'
     ).read_text(encoding='utf-8')
 
     for provider in provider_ids():

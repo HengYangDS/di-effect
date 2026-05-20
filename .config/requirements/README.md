@@ -25,29 +25,25 @@ development manifest.
 - [`requirements-dev.txt`](requirements-dev.txt): dev requirements
   ([RUN-61](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-dev.lock`](requirements-dev.lock): dev lockfile ([RUN-72][ref-1]).
-- [`requirements-optional-pydantic1.txt`](requirements-optional-pydantic1.txt): optional pydantic\<2
+- [`requirements-optional-pydantic.txt`](requirements-optional-pydantic.txt): optional pydantic
+  base
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic1.lock`](requirements-optional-pydantic1.lock): optional
-  pydantic\<2 lockfile ([RUN-72][ref-2]).
-- [`requirements-optional-pydantic2.txt`](requirements-optional-pydantic2.txt): optional pydantic>=2
-  base (AI/LLM)
+- [`requirements-optional-pydantic.lock`](requirements-optional-pydantic.lock): optional
+  pydantic base lockfile ([RUN-72][ref-3]).
+- [`requirements-optional-pydantic-orchestration.txt`][ref-4]: airflow/dagster/prefect
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2.lock`](requirements-optional-pydantic2.lock): optional
-  pydantic>=2 base lockfile ([RUN-72][ref-3]).
-- [`requirements-optional-pydantic2-orchestration.txt`][ref-4]: airflow/dagster/prefect
-  ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-orchestration.lock`][ref-5]: orchestration lockfile
+- [`requirements-optional-pydantic-orchestration.lock`][ref-5]: orchestration lockfile
   ([RUN-72][ref-6]).
-- [`requirements-optional-pydantic2-governance.txt`][ref-7]: datahub
+- [`requirements-optional-pydantic-governance.txt`][ref-7]: datahub
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-governance.lock`][ref-8]: governance lockfile ([RUN-72][ref-9]).
-- [`requirements-optional-pydantic2-db.txt`](requirements-optional-pydantic2-db.txt): dolphindb
+- [`requirements-optional-pydantic-governance.lock`][ref-8]: governance lockfile ([RUN-72][ref-9]).
+- [`requirements-optional-pydantic-db.txt`](requirements-optional-pydantic-db.txt): dolphindb
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-db.lock`](requirements-optional-pydantic2-db.lock): db lockfile
+- [`requirements-optional-pydantic-db.lock`](requirements-optional-pydantic-db.lock): db lockfile
   ([RUN-72][ref-10]).
-- [`requirements-optional-pydantic2-dataeng.txt`](requirements-optional-pydantic2-dataeng.txt): soda
+- [`requirements-optional-pydantic-dataeng.txt`](requirements-optional-pydantic-dataeng.txt): soda
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic2-dataeng.lock`][ref-11]: dataeng lockfile ([RUN-72][ref-12]).
+- [`requirements-optional-pydantic-dataeng.lock`][ref-11]: dataeng lockfile ([RUN-72][ref-12]).
 
 ---
 
@@ -64,26 +60,26 @@ development manifest.
 
 ## Notes
 
-- Optional splits are mutually exclusive; choose one per environment.
-- Pydantic2 profiles are isolated to avoid dependency conflicts. Use the base file plus at most one
+- Optional profiles are mutually exclusive; choose one per environment.
+- Pydantic profiles are isolated to avoid dependency conflicts. Use the base file plus at most one
   profile per environment.
-- Pydantic2 manifests include constraints from [`pyproject.toml`](../../pyproject.toml)
+- Pydantic manifests include constraints from [`pyproject.toml`](../../pyproject.toml)
   (`tool.di_effect.optional_requirements_constraints`) to keep dev tooling compatible (for example
-  `markdown-it-py<4`, `packaging>=25,<26`).
+  `packaging>=25,<26`).
 - The dataeng profile is generated for the active Python 3.12 epoch and includes the `soda` extra in
   the default manifest and lock.
 
 [ref-1]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-10]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-11]: requirements-optional-pydantic2-dataeng.lock
+[ref-11]: requirements-optional-pydantic-dataeng.lock
 [ref-12]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-13]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-14]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-2]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-3]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-4]: requirements-optional-pydantic2-orchestration.txt
-[ref-5]: requirements-optional-pydantic2-orchestration.lock
+[ref-4]: requirements-optional-pydantic-orchestration.txt
+[ref-5]: requirements-optional-pydantic-orchestration.lock
 [ref-6]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-7]: requirements-optional-pydantic2-governance.txt
-[ref-8]: requirements-optional-pydantic2-governance.lock
+[ref-7]: requirements-optional-pydantic-governance.txt
+[ref-8]: requirements-optional-pydantic-governance.lock
 [ref-9]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts

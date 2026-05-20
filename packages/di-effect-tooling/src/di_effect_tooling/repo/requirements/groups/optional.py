@@ -26,58 +26,37 @@ from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mappi
 class OptionalRequirementGroupsConfig:
     """Normalized optional requirement group config."""
 
-    pydantic2_extras: tuple[str, ...]
-    pydantic1_exclude_extras: tuple[str, ...]
-    pydantic2_include: tuple[str, ...]
-    pydantic1_exclude: tuple[str, ...]
-    pydantic2_profiles: dict[str, tuple[str, ...]]
+    profiles: dict[str, tuple[str, ...]]
 
 
 @frozen
 class OptionalRequirementConstraintsConfig:
     """Normalized optional requirement constraint config."""
 
-    pydantic1: tuple[str, ...]
-    pydantic2: tuple[str, ...]
+    pydantic: tuple[str, ...]
 
 
 def load_optional_requirement_groups_config(root: Path) -> OptionalRequirementGroupsConfig:
     """Return normalized optional requirement group config."""
     current = _load_optional_requirement_groups_section(root)
-    pydantic2_profiles = current.get('pydantic2_profiles') or {}
-    pydantic2_profiles = require_pyproject_mapping_value(
-        pydantic2_profiles,
-        message='pyproject.toml pydantic2_profiles must be a table of string lists',
+    profiles_value = current.get('profiles') or {}
+    profiles_value = require_pyproject_mapping_value(
+        profiles_value,
+        message='pyproject.toml optional requirements profiles must be a table of string lists',
     )
 
     profiles: dict[str, tuple[str, ...]] = {}
-    for profile, extras in pydantic2_profiles.items():
+    for profile, extras in profiles_value.items():
         if not isinstance(profile, str) or not profile.strip():
-            raise TypeError('pyproject.toml pydantic2_profiles keys must be non-empty strings')
+            raise TypeError(
+                'pyproject.toml optional requirements profile keys must be non-empty strings'
+            )
         profiles[profile] = require_pyproject_str_tuple(
             extras,
-            message='pyproject.toml pydantic2_profiles values must be lists of strings',
+            message='pyproject.toml optional requirements profile values must be lists of strings',
         )
 
-    return OptionalRequirementGroupsConfig(
-        pydantic2_extras=require_pyproject_str_tuple(
-            current.get('pydantic2_extras') or [],
-            message='pyproject.toml pydantic2_extras must be a list of strings',
-        ),
-        pydantic1_exclude_extras=require_pyproject_str_tuple(
-            current.get('pydantic1_exclude_extras') or [],
-            message='pyproject.toml pydantic1_exclude_extras must be a list of strings',
-        ),
-        pydantic2_include=require_pyproject_str_tuple(
-            current.get('pydantic2_include') or [],
-            message='pyproject.toml pydantic2_include must be a list of strings',
-        ),
-        pydantic1_exclude=require_pyproject_str_tuple(
-            current.get('pydantic1_exclude') or [],
-            message='pyproject.toml pydantic1_exclude must be a list of strings',
-        ),
-        pydantic2_profiles=profiles,
-    )
+    return OptionalRequirementGroupsConfig(profiles=profiles)
 
 
 def load_optional_requirement_constraints_config(
@@ -86,25 +65,16 @@ def load_optional_requirement_constraints_config(
     """Return normalized optional requirement constraints config."""
     current = _load_optional_requirement_constraints_section(root)
     if current is None:
-        return OptionalRequirementConstraintsConfig(pydantic1=(), pydantic2=())
+        return OptionalRequirementConstraintsConfig(pydantic=())
     current = require_pyproject_mapping_value(
         current,
         message='pyproject.toml optional requirements constraints section is invalid',
     )
     return OptionalRequirementConstraintsConfig(
-        pydantic1=require_pyproject_str_tuple(
-            current.get('pydantic1') or [],
+        pydantic=require_pyproject_str_tuple(
+            current.get('pydantic') or [],
             message=(
-                'pyproject.toml optional requirements constraints pydantic1 '
-                'must be a list of strings'
-            ),
-            strip=True,
-            drop_empty=True,
-        ),
-        pydantic2=require_pyproject_str_tuple(
-            current.get('pydantic2') or [],
-            message=(
-                'pyproject.toml optional requirements constraints pydantic2 '
+                'pyproject.toml optional requirements constraints pydantic '
                 'must be a list of strings'
             ),
             strip=True,

@@ -238,11 +238,11 @@ def test_hosted_default_test_stage_keeps_coverage_artifacts_without_fail_under(
 def test_hosted_optional_pydantic_lanes_use_isolated_smoke(surface: Path) -> None:
     content = _read_surface(surface)
 
-    assert 'run_optional_pydantic_smoke.sh optional-pydantic1' in content
-    assert 'run_optional_pydantic_smoke.sh optional-pydantic2 ' in content
-    assert 'run_optional_pydantic_smoke.sh optional-pydantic2-' in content
-    assert 'requirements-optional-pydantic1.lock 1' in content
-    assert 'requirements-optional-pydantic2.lock 2' in content
+    assert 'run_optional_pydantic_smoke.sh optional-pydantic ' in content
+    assert 'run_optional_pydantic_smoke.sh optional-pydantic-' in content
+    assert 'requirements-optional-pydantic.lock' in content
+    assert 'requirements-optional-' + 'pydantic' + '1' not in content
+    assert 'requirements-optional-' + 'pydantic' + '2' not in content
 
 
 def test_optional_pydantic_smoke_isolates_dependency_lock_runtime() -> None:

@@ -1,6 +1,6 @@
 """Pydantic optional-integration helpers.
 
-Responsibility: Normalize pydantic v1/v2 access behind dependency-free helpers.
+Responsibility: Normalize pydantic access behind dependency-free helpers.
 Usage: Import from stdlib or validators when bridging optional pydantic models.
 Boundary: No direct pydantic import or dependency ownership.
 """
@@ -39,11 +39,8 @@ def normalize_pydantic_errors(error: Exception) -> Sequence[Mapping[str, object]
 def resolve_model_validator(
     model_cls: object,
 ) -> tuple[str, Callable[[Mapping[str, object]], object]]:
-    """Return the validator callable and version label for a pydantic model."""
+    """Return the validator callable and runtime label for a pydantic model."""
     model_validate = getattr(model_cls, 'model_validate', None)
     if callable(model_validate):
-        return 'v2', cast(Callable[[Mapping[str, object]], object], model_validate)
-    parse_obj = getattr(model_cls, 'parse_obj', None)
-    if callable(parse_obj):
-        return 'v1', cast(Callable[[Mapping[str, object]], object], parse_obj)
-    raise AttributeError('Pydantic model must define model_validate or parse_obj')
+        return 'pydantic', cast(Callable[[Mapping[str, object]], object], model_validate)
+    raise AttributeError('Pydantic model must define model_validate')

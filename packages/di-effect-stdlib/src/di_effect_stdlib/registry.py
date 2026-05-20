@@ -35,8 +35,6 @@ DEPENDENCY_MSGPACK = 'msgpack'
 DEPENDENCY_MSGSPEC = 'msgspec'
 DEPENDENCY_ORJSON = 'orjson'
 DEPENDENCY_PYDANTIC = 'pydantic'
-DEPENDENCY_PYDANTIC_ANY = 'pydantic-any'
-DEPENDENCY_PYDANTIC_V2 = 'pydantic-v2'
 DEPENDENCY_TOMLI_W = 'tomli-w'
 
 # ============================================================================
@@ -187,36 +185,11 @@ _DEPENDENCIES: Mapping[str, StdlibDependency] = {
             'pydantic',
             dependency_id=DEPENDENCY_PYDANTIC,
             optional_extra=DEPENDENCY_PYDANTIC,
-            requirement='pydantic>=1.10.26,<2',
-            runtime_version_spec='>=1.7.4,<2',
-            selection_rationale=(
-                'stdlib pydantic extra is the v1 integration track; '
-                'pydantic-v2 and pydantic-any probes cover runtime-present v2'
-            ),
-        ),
-        capabilities=('validation.pydantic.v1', 'config.pydantic.v1'),
-    ),
-    DEPENDENCY_PYDANTIC_ANY: StdlibDependency(
-        dependency_id=DEPENDENCY_PYDANTIC_ANY,
-        package=ecosystem_optional_dependency_descriptor(
-            'pydantic',
-            dependency_id=DEPENDENCY_PYDANTIC_ANY,
-            requirement='pydantic>=1.7.4',
-            runtime_version_spec='>=1.7.4',
-            selection_rationale='runtime probe accepts either pydantic v1 or v2',
-        ),
-        capabilities=('validation.pydantic.any', 'config.pydantic.any'),
-    ),
-    DEPENDENCY_PYDANTIC_V2: StdlibDependency(
-        dependency_id=DEPENDENCY_PYDANTIC_V2,
-        package=ecosystem_optional_dependency_descriptor(
-            'pydantic',
-            dependency_id=DEPENDENCY_PYDANTIC_V2,
             requirement='pydantic>=2.13.3',
             runtime_version_spec='>=2',
-            selection_rationale='pydantic-v2 probe tracks the Python 3.12 epoch baseline',
+            selection_rationale='pydantic tracks the Python 3.12 terminal runtime baseline',
         ),
-        capabilities=('validation.pydantic.v2', 'config.pydantic.v2'),
+        capabilities=('validation.pydantic', 'config.pydantic'),
     ),
     DEPENDENCY_TOMLI_W: StdlibDependency(
         dependency_id=DEPENDENCY_TOMLI_W,

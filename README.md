@@ -205,14 +205,12 @@ and artifact policy.
 - Dev deps bundle: [ENV-03](docs/guides/reference/runbook-registry.md) (lock-first) and
   [ENV-04](docs/guides/reference/runbook-registry.md) (floating fallback). SSOT:
   [`pyproject.toml`](pyproject.toml) `tool.di_effect.dev_requirements`.
-- Optional deps: [`.config/requirements/requirements-optional-pydantic1.txt`][ref-3] (pydantic\<2).
-- Optional deps (pydantic>=2 base):
-  [`.config/requirements/requirements-optional-pydantic2.txt`][ref-4].
-- Optional deps (pydantic>=2 profiles, install in separate envs):
-  [`.config/requirements/requirements-optional-pydantic2-orchestration.txt`][ref-5],
-  [`.config/requirements/requirements-optional-pydantic2-governance.txt`][ref-6],
-  [`.config/requirements/requirements-optional-pydantic2-db.txt`][ref-7],
-  [`.config/requirements/requirements-optional-pydantic2-dataeng.txt`][ref-8].
+- Optional deps (pydantic base): [`.config/requirements/requirements-optional-pydantic.txt`][ref-3].
+- Optional deps (pydantic profiles, install in separate envs):
+  [`.config/requirements/requirements-optional-pydantic-orchestration.txt`][ref-4],
+  [`.config/requirements/requirements-optional-pydantic-governance.txt`][ref-5],
+  [`.config/requirements/requirements-optional-pydantic-db.txt`][ref-6],
+  [`.config/requirements/requirements-optional-pydantic-dataeng.txt`][ref-7].
 - Use [RUN-73](docs/guides/reference/runbook-registry.md) for optional lockfiles.
 - Dev lockfile: [`.config/requirements/requirements-dev.lock`][ref-9] (plus optional lockfiles via
   [RUN-72](docs/guides/reference/runbook-registry.md)).
@@ -313,10 +311,9 @@ See [docs/planning/archive/eco-001-ecosystem-plan.md][ref-14] for the ecosystem 
 [ref-13]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
 [ref-14]: docs/planning/archive/eco-001-ecosystem-plan.md
 [ref-2]: docs/guides/reference/runbook-registry.md
-[ref-3]: .config/requirements/requirements-optional-pydantic1.txt
-[ref-4]: .config/requirements/requirements-optional-pydantic2.txt
-[ref-5]: .config/requirements/requirements-optional-pydantic2-orchestration.txt
-[ref-6]: .config/requirements/requirements-optional-pydantic2-governance.txt
-[ref-7]: .config/requirements/requirements-optional-pydantic2-db.txt
-[ref-8]: .config/requirements/requirements-optional-pydantic2-dataeng.txt
+[ref-3]: .config/requirements/requirements-optional-pydantic.txt
+[ref-4]: .config/requirements/requirements-optional-pydantic-orchestration.txt
+[ref-5]: .config/requirements/requirements-optional-pydantic-governance.txt
+[ref-6]: .config/requirements/requirements-optional-pydantic-db.txt
+[ref-7]: .config/requirements/requirements-optional-pydantic-dataeng.txt
 [ref-9]: .config/requirements/requirements-dev.lock

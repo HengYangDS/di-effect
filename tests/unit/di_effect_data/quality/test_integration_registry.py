@@ -50,7 +50,7 @@ def test_quality_registry_is_pyproject_optional_dependency_authority() -> None:
 
 def test_generated_dataeng_requirements_follow_quality_registry() -> None:
     text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic2-dataeng.txt'
+        repository_root() / '.config/requirements/requirements-optional-pydantic-dataeng.txt'
     ).read_text(encoding='utf-8')
 
     for integration in integration_ids():
@@ -60,10 +60,10 @@ def test_generated_dataeng_requirements_follow_quality_registry() -> None:
 def test_py312_dataeng_lock_includes_soda_profile() -> None:
     root = repository_root()
     manifest_text = (
-        root / '.config/requirements/requirements-optional-pydantic2-dataeng.txt'
+        root / '.config/requirements/requirements-optional-pydantic-dataeng.txt'
     ).read_text(encoding='utf-8')
     lock_text = (
-        root / '.config/requirements/requirements-optional-pydantic2-dataeng.lock'
+        root / '.config/requirements/requirements-optional-pydantic-dataeng.lock'
     ).read_text(encoding='utf-8')
     expected_requirement = 'soda-core-pandas-dask>=3.5.6'
 

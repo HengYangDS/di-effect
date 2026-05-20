@@ -616,21 +616,14 @@ python-portability:
   script:
   - di-effect test run --fast --no-coverage --no-cov-fail
 
-tests-pydantic1:
+tests-pydantic:
   stage: test
   variables:
     PYTHON_VERSION: "3.12"
   script:
-  - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic1 .config/requirements/requirements-optional-pydantic1.lock 1
+  - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic .config/requirements/requirements-optional-pydantic.lock
 
-tests-pydantic2:
-  stage: test
-  variables:
-    PYTHON_VERSION: "3.12"
-  script:
-  - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic2 .config/requirements/requirements-optional-pydantic2.lock 2
-
-tests-pydantic2-profiles:
+tests-pydantic-profiles:
   stage: test
   variables:
     PYTHON_VERSION: "3.12"
@@ -641,9 +634,9 @@ tests-pydantic2-profiles:
     - PROFILE: "db"
     - PROFILE: "dataeng"
   rules:
-  - if: '$ENABLE_PYDANTIC2_PROFILES == "1"'
+  - if: '$ENABLE_PYDANTIC_PROFILES == "1"'
   script:
-  - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic2-${PROFILE} .config/requirements/requirements-optional-pydantic2-${PROFILE}.lock 2
+  - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic-${PROFILE} .config/requirements/requirements-optional-pydantic-${PROFILE}.lock
 
 tests:
   stage: test

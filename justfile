@@ -325,23 +325,20 @@ dev-install:
     # resolves .config/requirements/requirements-dev.lock (fallback: .config/requirements/requirements-dev.txt)
     di-effect env install --group dev
 
-optional-install-pydantic1:
-    di-effect env install --group optional-pydantic1
+optional-install-pydantic:
+    di-effect env install --group optional-pydantic
 
-optional-install-pydantic2:
-    di-effect env install --group optional-pydantic2
+optional-install-pydantic-orchestration:
+    di-effect env install --group optional-pydantic-orchestration
 
-optional-install-pydantic2-orchestration:
-    di-effect env install --group optional-pydantic2-orchestration
+optional-install-pydantic-governance:
+    di-effect env install --group optional-pydantic-governance
 
-optional-install-pydantic2-governance:
-    di-effect env install --group optional-pydantic2-governance
+optional-install-pydantic-db:
+    di-effect env install --group optional-pydantic-db
 
-optional-install-pydantic2-db:
-    di-effect env install --group optional-pydantic2-db
-
-optional-install-pydantic2-dataeng:
-    di-effect env install --group optional-pydantic2-dataeng
+optional-install-pydantic-dataeng:
+    di-effect env install --group optional-pydantic-dataeng
 
 host-env-doctor:
     di-effect env doctor
@@ -364,7 +361,7 @@ env-help:
       'di-effect env apply' \
       'di-effect env python --ensure' \
       'di-effect env install --group dev' \
-      'di-effect env install --group optional-pydantic2-governance' \
+      'di-effect env install --group optional-pydantic-governance' \
       'di-effect env doctor --work-provider <provider> --mcp-profile <profile>' \
       'di-effect env apply --work-provider <provider> --mcp-profile <profile>'
 
@@ -376,25 +373,22 @@ lock: lock-dev lock-optional
 lock-dev:
     uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock
 
-lock-optional: lock-optional-pydantic1 lock-optional-pydantic2 lock-optional-pydantic2-orchestration lock-optional-pydantic2-governance lock-optional-pydantic2-db lock-optional-pydantic2-dataeng
+lock-optional: lock-optional-pydantic lock-optional-pydantic-orchestration lock-optional-pydantic-governance lock-optional-pydantic-db lock-optional-pydantic-dataeng
 
-lock-optional-pydantic1:
-    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic1.txt -o .config/requirements/requirements-optional-pydantic1.lock
+lock-optional-pydantic:
+    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic.txt -o .config/requirements/requirements-optional-pydantic.lock
 
-lock-optional-pydantic2:
-    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2.txt -o .config/requirements/requirements-optional-pydantic2.lock
+lock-optional-pydantic-orchestration:
+    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic-orchestration.txt -o .config/requirements/requirements-optional-pydantic-orchestration.lock
 
-lock-optional-pydantic2-orchestration:
-    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-orchestration.txt -o .config/requirements/requirements-optional-pydantic2-orchestration.lock
+lock-optional-pydantic-governance:
+    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic-governance.txt -o .config/requirements/requirements-optional-pydantic-governance.lock
 
-lock-optional-pydantic2-governance:
-    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-governance.txt -o .config/requirements/requirements-optional-pydantic2-governance.lock
+lock-optional-pydantic-db:
+    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic-db.txt -o .config/requirements/requirements-optional-pydantic-db.lock
 
-lock-optional-pydantic2-db:
-    uv pip compile --python {{ python_default }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-db.txt -o .config/requirements/requirements-optional-pydantic2-db.lock
-
-lock-optional-pydantic2-dataeng:
-    uv pip compile --python {{ python_dataeng_lock }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic2-dataeng.txt -o .config/requirements/requirements-optional-pydantic2-dataeng.lock
+lock-optional-pydantic-dataeng:
+    uv pip compile --python {{ python_dataeng_lock }} --universal --no-strip-markers .config/requirements/requirements-optional-pydantic-dataeng.txt -o .config/requirements/requirements-optional-pydantic-dataeng.lock
 
 # ==============================================================================
 # Repository Maintenance

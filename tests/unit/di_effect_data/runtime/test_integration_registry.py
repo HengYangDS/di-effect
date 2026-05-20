@@ -85,7 +85,7 @@ def test_generated_requirements_follow_data_runtime_registry() -> None:
         text = profile_text.setdefault(
             profile,
             (
-                root / '.config/requirements' / f'requirements-optional-pydantic2-{profile}.txt'
+                root / '.config/requirements' / f'requirements-optional-pydantic-{profile}.txt'
             ).read_text(encoding='utf-8'),
         )
         assert descriptor.package.requirement in text

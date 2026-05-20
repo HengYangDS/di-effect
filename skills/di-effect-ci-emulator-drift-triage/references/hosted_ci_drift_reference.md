@@ -14,8 +14,7 @@ di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.matrix.yml 
 di-effect ci act --job ci-fast
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job python-portability
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests
-di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic1
-di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic2
+di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests-pydantic
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job docs
 di-effect ci templates sync --target github,gitlab --check --require-present
 di-effect docs sync registry --check

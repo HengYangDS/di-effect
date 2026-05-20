@@ -26,19 +26,18 @@ def test_resolve_model_validator_prefers_model_validate() -> None:
             return {'fallback': dict(data)}
 
     version, validator = compat.resolve_model_validator(DummyModel)
-    assert version == 'v2'
+    assert version == 'pydantic'
     assert validator({'x': 1}) == {'x': 1}
 
 
-def test_resolve_model_validator_parse_obj() -> None:
+def test_resolve_model_validator_rejects_parse_obj_only_model() -> None:
     class DummyModel:
         @classmethod
         def parse_obj(cls, data: object) -> object:
             return dict(data)
 
-    version, validator = compat.resolve_model_validator(DummyModel)
-    assert version == 'v1'
-    assert validator({'x': 2}) == {'x': 2}
+    with pytest.raises(AttributeError, match='model_validate'):
+        compat.resolve_model_validator(DummyModel)
 
 
 def test_resolve_model_validator_missing() -> None:

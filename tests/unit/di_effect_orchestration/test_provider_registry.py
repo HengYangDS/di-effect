@@ -125,7 +125,7 @@ def test_provider_registry_is_pyproject_optional_dependency_authority() -> None:
 
 def test_generated_orchestration_requirements_follow_provider_registry() -> None:
     text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic2-orchestration.txt'
+        repository_root() / '.config/requirements/requirements-optional-pydantic-orchestration.txt'
     ).read_text(encoding='utf-8')
 
     for provider in provider_ids():
@@ -150,15 +150,15 @@ def test_tool_stack_runtime_versions_follow_provider_registry() -> None:
         assert requirement in dagster_dockerfile
 
 
-def test_pydantic2_requirements_exclude_yanked_grpc_resolution() -> None:
+def test_pydantic_requirements_exclude_yanked_grpc_resolution() -> None:
     root = repository_root()
     pyproject = load_toml_mapping(root / 'pyproject.toml', encoding='utf-8')
-    constraints = pyproject['tool']['di_effect']['optional_requirements_constraints']['pydantic2']
+    constraints = pyproject['tool']['di_effect']['optional_requirements_constraints']['pydantic']
 
     assert 'grpcio!=1.78.1' in constraints
     assert 'grpcio-health-checking!=1.78.1' in constraints
     for path in sorted(
-        (root / '.config/requirements').glob('requirements-optional-pydantic2*.lock')
+        (root / '.config/requirements').glob('requirements-optional-pydantic*.lock')
     ):
         text = path.read_text(encoding='utf-8')
         assert 'grpcio==1.78.1' not in text

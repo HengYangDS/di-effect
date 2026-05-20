@@ -30,11 +30,7 @@ def test_load_optional_requirement_groups_config_normalizes_sections(tmp_path: P
             'tool': {
                 'di_effect': {
                     'optional_requirements_groups': {
-                        'pydantic2_extras': ['langchain'],
-                        'pydantic1_exclude_extras': ['airflow'],
-                        'pydantic2_include': ['openai'],
-                        'pydantic1_exclude': ['packaging'],
-                        'pydantic2_profiles': {
+                        'profiles': {
                             'orchestration': ['airflow', 'dagster'],
                         },
                     }
@@ -46,11 +42,7 @@ def test_load_optional_requirement_groups_config_normalizes_sections(tmp_path: P
     config = load_optional_requirement_groups_config(tmp_path)
 
     assert config == OptionalRequirementGroupsConfig(
-        pydantic2_extras=('langchain',),
-        pydantic1_exclude_extras=('airflow',),
-        pydantic2_include=('openai',),
-        pydantic1_exclude=('packaging',),
-        pydantic2_profiles={'orchestration': ('airflow', 'dagster')},
+        profiles={'orchestration': ('airflow', 'dagster')},
     )
 
 
@@ -70,14 +62,14 @@ def test_load_optional_requirement_groups_config_rejects_invalid_profile_values(
             'tool': {
                 'di_effect': {
                     'optional_requirements_groups': {
-                        'pydantic2_profiles': {'orchestration': 'airflow'},
+                        'profiles': {'orchestration': 'airflow'},
                     }
                 }
             }
         },
     )
 
-    with pytest.raises(TypeError, match='pydantic2_profiles values must be lists of strings'):
+    with pytest.raises(TypeError, match='profile values must be lists of strings'):
         load_optional_requirement_groups_config(tmp_path)
 
 
@@ -88,7 +80,7 @@ def test_load_optional_requirement_constraints_config_returns_empty_when_missing
 
     config = load_optional_requirement_constraints_config(tmp_path)
 
-    assert config == OptionalRequirementConstraintsConfig(pydantic1=(), pydantic2=())
+    assert config == OptionalRequirementConstraintsConfig(pydantic=())
 
 
 def test_load_optional_requirement_constraints_config_normalizes_values(tmp_path: Path) -> None:
@@ -98,8 +90,7 @@ def test_load_optional_requirement_constraints_config_normalizes_values(tmp_path
             'tool': {
                 'di_effect': {
                     'optional_requirements_constraints': {
-                        'pydantic1': ['', 'packaging<26', '  '],
-                        'pydantic2': [' markdown-it-py<4 ', 'packaging>=26'],
+                        'pydantic': [' markdown-it-py<4 ', 'packaging>=26'],
                     }
                 }
             }
@@ -109,8 +100,7 @@ def test_load_optional_requirement_constraints_config_normalizes_values(tmp_path
     config = load_optional_requirement_constraints_config(tmp_path)
 
     assert config == OptionalRequirementConstraintsConfig(
-        pydantic1=('packaging<26',),
-        pydantic2=('markdown-it-py<4', 'packaging>=26'),
+        pydantic=('markdown-it-py<4', 'packaging>=26'),
     )
 
 
@@ -123,7 +113,7 @@ def test_load_optional_requirement_constraints_config_rejects_invalid_shape(
             'tool': {
                 'di_effect': {
                     'optional_requirements_constraints': {
-                        'pydantic2': 'markdown-it-py<4',
+                        'pydantic': 'markdown-it-py<4',
                     }
                 }
             }
@@ -132,6 +122,6 @@ def test_load_optional_requirement_constraints_config_rejects_invalid_shape(
 
     with pytest.raises(
         TypeError,
-        match='optional requirements constraints pydantic2 must be a list of strings',
+        match='optional requirements constraints pydantic must be a list of strings',
     ):
         load_optional_requirement_constraints_config(tmp_path)

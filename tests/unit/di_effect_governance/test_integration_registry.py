@@ -71,7 +71,7 @@ def test_governance_registry_is_pyproject_optional_dependency_authority() -> Non
 
 def test_generated_governance_requirements_follow_registry() -> None:
     text = (
-        repository_root() / '.config/requirements/requirements-optional-pydantic2-governance.txt'
+        repository_root() / '.config/requirements/requirements-optional-pydantic-governance.txt'
     ).read_text(encoding='utf-8')
 
     for integration in package_integration_ids():

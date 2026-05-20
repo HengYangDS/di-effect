@@ -372,8 +372,6 @@ def test_load_dynaconf_missing_dependency(monkeypatch: pytest.MonkeyPatch) -> No
     'loader_func',
     [
         loaders_core.load_pydantic_model,
-        loaders_core.load_pydantic2_model,
-        loaders_core.load_pydantic_any_model,
     ],
 )
 def test_load_pydantic_missing_dependency(
@@ -385,14 +383,14 @@ def test_load_pydantic_missing_dependency(
     assert exc.value.context.get('dependency') == 'pydantic'
 
 
-def test_load_pydantic_any_model_unsupported(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_load_pydantic_model_unsupported(monkeypatch: pytest.MonkeyPatch) -> None:
     class DummyOptional:
         available = True
 
         def require(self, _feature: object) -> object:
             return object()
 
-    monkeypatch.setattr(loaders_core, '_PYDANTIC_ANY', DummyOptional())
+    monkeypatch.setattr(loaders_core, '_PYDANTIC', DummyOptional())
     monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: True)
 
     def _raise(_model: object) -> NoReturn:
@@ -400,7 +398,7 @@ def test_load_pydantic_any_model_unsupported(monkeypatch: pytest.MonkeyPatch) ->
 
     monkeypatch.setattr(loaders_core, 'resolve_model_validator', _raise)
     with pytest.raises(ConfigError) as exc:
-        loaders_core.load_pydantic_any_model(object, {})
+        loaders_core.load_pydantic_model(object, {})
     assert exc.value.context.get('dependency') == 'pydantic'
 
 
@@ -415,7 +413,7 @@ def test_load_pydantic_model_validation_error(monkeypatch: pytest.MonkeyPatch) -
         __name__ = 'DummyModel'
 
         @staticmethod
-        def parse_obj(_payload: object) -> NoReturn:
+        def model_validate(_payload: object) -> NoReturn:
             raise ValueError('boom')
 
     monkeypatch.setattr(loaders_core, '_PYDANTIC', DummyOptional())
@@ -423,26 +421,4 @@ def test_load_pydantic_model_validation_error(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setattr(loaders_core, 'resolve_pydantic_error', lambda _p: ValueError)
     with pytest.raises(ConfigError) as exc:
         loaders_core.load_pydantic_model(DummyModel, {'x': 1})
-    assert exc.value.context.get('model') == 'DummyModel'
-
-
-def test_load_pydantic2_model_validation_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    class DummyOptional:
-        available = True
-
-        def require(self, _feature: object) -> object:
-            return object()
-
-    class DummyModel:
-        __name__ = 'DummyModel'
-
-        @staticmethod
-        def model_validate(_payload: object) -> NoReturn:
-            raise TypeError('boom')
-
-    monkeypatch.setattr(loaders_core, '_PYDANTIC_V2', DummyOptional())
-    monkeypatch.setattr(loaders_core, 'optional_available', lambda _opt: True)
-    monkeypatch.setattr(loaders_core, 'resolve_pydantic_error', lambda _p: ValueError)
-    with pytest.raises(ConfigError) as exc:
-        loaders_core.load_pydantic2_model(DummyModel, {'x': 1})
     assert exc.value.context.get('model') == 'DummyModel'

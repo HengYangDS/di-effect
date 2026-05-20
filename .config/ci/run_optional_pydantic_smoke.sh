@@ -1,17 +1,16 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 3 ]; then
-  echo "usage: sh .config/ci/run_optional_pydantic_smoke.sh <group> <lockfile> <expected-major>" >&2
+if [ "$#" -ne 2 ]; then
+  echo "usage: sh .config/ci/run_optional_pydantic_smoke.sh <group> <lockfile>" >&2
   exit 2
 fi
 
 group="$1"
 requirements_path="$2"
-expected_major="$3"
 
 case "${group}" in
-  optional-pydantic1 | optional-pydantic2 | optional-pydantic2-*) ;;
+  optional-pydantic | optional-pydantic-*) ;;
   *)
     echo "unsupported optional pydantic group: ${group}" >&2
     exit 2
@@ -22,14 +21,6 @@ case "${requirements_path}" in
   .config/requirements/requirements-optional-pydantic*.lock) ;;
   *)
     echo "unsupported optional pydantic lockfile: ${requirements_path}" >&2
-    exit 2
-    ;;
-esac
-
-case "${expected_major}" in
-  1 | 2) ;;
-  *)
-    echo "expected pydantic major must be 1 or 2: ${expected_major}" >&2
     exit 2
     ;;
 esac
@@ -75,8 +66,8 @@ done
 actual_major="$(
   "${venv_python}" -c "import pydantic; print(str(getattr(pydantic, 'VERSION', getattr(pydantic, '__version__', '0'))).split('.', 1)[0])"
 )"
-if [ "${actual_major}" != "${expected_major}" ]; then
-  echo "optional pydantic smoke expected major ${expected_major}, got ${actual_major}" >&2
+if [ "${actual_major}" != "2" ]; then
+  echo "optional pydantic smoke expected major 2, got ${actual_major}" >&2
   exit 1
 fi
 
