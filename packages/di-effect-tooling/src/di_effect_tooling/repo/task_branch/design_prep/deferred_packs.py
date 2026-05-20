@@ -231,7 +231,7 @@ def _pack_rows(
                 'selected_for_transition': False,
                 'current_lts_actionable': False,
                 'claims_current_support': False,
-                'next_action': 'open {} after prerequisites close'.format(suggested_task_branch),
+                'next_action': f'open {suggested_task_branch} after prerequisites close',
             }
         )
     ranked = sorted(packs, key=lambda row: (_int_token(row.get('transition_rank')), row['pack_id']))
@@ -252,11 +252,11 @@ def _transition_rank(pack_id: str) -> int:
 
 
 def _transition_candidate_id(pack_id: str) -> str:
-    return 'python312-epoch/{}'.format(_pack_slug(pack_id))
+    return f'python312-epoch/{_pack_slug(pack_id)}'
 
 
 def _suggested_task_branch(pack_id: str) -> str:
-    return 'task/{}-transition'.format(_pack_slug(pack_id))
+    return f'task/{_pack_slug(pack_id)}-transition'
 
 
 def _pack_slug(pack_id: str) -> str:

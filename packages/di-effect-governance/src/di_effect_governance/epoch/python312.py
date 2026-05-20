@@ -495,10 +495,8 @@ def _complete_deferred_pack_candidate(pack: Mapping[str, object]) -> Mapping[str
     )
     return dict(
         pack,
-        transition_candidate_id=transition_candidate_id
-        or 'python312-epoch/{}'.format(_pack_slug(pack_id)),
-        suggested_task_branch=suggested_task_branch
-        or 'task/{}-transition'.format(_pack_slug(pack_id)),
+        transition_candidate_id=transition_candidate_id or f'python312-epoch/{_pack_slug(pack_id)}',
+        suggested_task_branch=suggested_task_branch or f'task/{_pack_slug(pack_id)}-transition',
         prerequisite_refs=list(prerequisite_refs),
         evidence_refs=list(evidence_refs),
         selected_for_transition=True,

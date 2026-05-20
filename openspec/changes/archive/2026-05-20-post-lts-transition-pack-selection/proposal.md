@@ -5,8 +5,8 @@
 ## Why
 
 The Python 3.12 floor is now active, but the retained design-prep worktree still contains 302
-post-LTS entries. The global capsule currently exposes the count, not the next bounded transition
-candidate, so agents fall back to long prompt history when deciding where to resume.
+post-LTS entries. As of 2026-05-20, the global capsule exposes the count, not the next bounded
+transition candidate, so agents fall back to long prompt history when deciding where to resume.
 
 This change turns the deferred pack ledger into a deterministic transition selector. The selector
 keeps deferred material out of current support claims while making the next post-LTS work package,
