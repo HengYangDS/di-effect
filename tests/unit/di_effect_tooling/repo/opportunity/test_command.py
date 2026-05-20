@@ -20,6 +20,66 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup imp
 )
 
 # ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write_clean_demo_skill(tmp_path: Path) -> None:
+    skill_root = tmp_path / 'skills' / 'demo'
+    (skill_root / 'agents').mkdir(parents=True)
+    (skill_root / 'SKILL.md').write_text(
+        (
+            '---\n'
+            'name: demo\n'
+            'description: Demo skill. Use when validating skill discovery.\n'
+            '---\n\n'
+            '# Demo\n\n'
+            '## References\n\n'
+            'No bundled references.\n'
+        ),
+        encoding='utf-8',
+    )
+    (skill_root / 'agents' / 'interface.yaml').write_text(
+        (
+            'interface:\n'
+            '  display_name: "Demo"\n'
+            '  short_description: "Demo"\n'
+            '  default_prompt: "Use $demo to validate skill discovery."\n'
+        ),
+        encoding='utf-8',
+    )
+
+
+def _write_minimal_skill_contract(tmp_path: Path, *, path_globs: list[str]) -> None:
+    policy_root = tmp_path / '.config' / 'tooling' / 'repo'
+    policy_root.mkdir(parents=True)
+    path_globs_text = ''.join(f'  "{path_glob}",\n' for path_glob in path_globs)
+    (policy_root / 'skill_activation_contracts.toml').write_text(
+        (
+            '[meta]\n'
+            'version = 1\n'
+            'owner = "test"\n'
+            'updated = "2026-05-21"\n\n'
+            '[coverage]\n'
+            'required_roots = ["skills"]\n\n'
+            '[[skill]]\n'
+            'name = "demo"\n'
+            'priority = 10\n'
+            'intent_tokens = ["demo"]\n'
+            'path_globs = [\n'
+            f'{path_globs_text}'
+            ']\n'
+            'pre_reads = ["skills/demo/SKILL.md"]\n'
+            'during_rules = ["test"]\n'
+            'post_checks = ["test"]\n'
+            'broadcast_targets = ["knowledge"]\n'
+            'closure_artifacts = ["test"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+
+# ============================================================================
 # Tests
 # ============================================================================
 
@@ -100,6 +160,71 @@ def test_build_skill_opportunity_report_catches_interface_identity_drift(tmp_pat
     assert [row['issue'] for row in rows] == [
         'interface_prompt_mismatch',
         'interface_foreign_skill_token',
+    ]
+
+
+def test_build_skill_opportunity_report_mines_unknown_skill_evidence(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'assumptions.json').write_text(
+        '{"note": "User correction: missing skill: data-platform. Use $di-effect-data-platform."}',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:di-effect-data-platform:unmapped_skill_invocation',
+            'skill': 'candidate:di-effect-data-platform',
+            'issue': 'unmapped_skill_invocation',
+            'severity': 45,
+            'evidence': (
+                '1 evidence source(s) mention unknown skill $di-effect-data-platform: '
+                'var/evidence/run-1/assumptions.json'
+            ),
+            'category': 'evidence_new_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/run-1/assumptions.json'],
+        }
+    ]
+
+
+def test_build_skill_opportunity_report_requires_repeated_uncovered_path_evidence(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
+    for run_id in ('run-1', 'run-2'):
+        evidence_root = tmp_path / 'var' / 'evidence' / run_id
+        evidence_root.mkdir(parents=True)
+        (evidence_root / 'notes.md').write_text(
+            'Repeated routing miss for docs/new-surface.md during closeout.',
+            encoding='utf-8',
+        )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:path:docs-new-surface.md:uncovered_path_evidence',
+            'skill': 'candidate:path:docs/new-surface.md',
+            'issue': 'uncovered_path_evidence',
+            'severity': 30,
+            'evidence': (
+                '2 evidence source(s) mention uncovered path docs/new-surface.md: '
+                'var/evidence/run-1/notes.md, var/evidence/run-2/notes.md'
+            ),
+            'category': 'evidence_contract_gap',
+            'source_count': 2,
+            'sources': ['var/evidence/run-1/notes.md', 'var/evidence/run-2/notes.md'],
+        }
     ]
 
 

@@ -34,6 +34,7 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_task_proj
 from di_effect_tooling.repo.opportunity.refactor import refactor_opportunity_weights
 from di_effect_tooling.repo.opportunity.refactor import refactor_sync_policy
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+from di_effect_tooling.repo.opportunity.skill_evidence import collect_skill_evidence_opportunities
 from di_effect_tooling.repo.opportunity.skill_scan import collect_skill_opportunities
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_path
@@ -65,6 +66,8 @@ _DEFAULT_WEIGHTS = {
     'reference_missing_contents': 20,
     'interface_prompt_mismatch': 35,
     'interface_foreign_skill_token': 35,
+    'unmapped_skill_invocation': 45,
+    'uncovered_path_evidence': 30,
     'stale_token': 40,
     'oversized_skill': 15,
     'missing_reference': 10,
@@ -396,6 +399,7 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
         if not skill_md.is_file():
             continue
         rows.extend(collect_skill_opportunities(root=root, skill_dir=skill_dir, skill_md=skill_md))
+    rows.extend(collect_skill_evidence_opportunities(root=root, skills_root=skills_root))
     return {
         'version': 1,
         'skills_root': _repo_rel(root, resolved_root),
@@ -460,6 +464,8 @@ def build_skill_task_projection(
                 'source_opportunity': row_mapping.get('id'),
                 'severity': row_mapping.get('severity'),
                 'evidence': row_mapping.get('evidence'),
+                'category': row_mapping.get('category'),
+                'source_count': row_mapping.get('source_count'),
             }
         )
     return {

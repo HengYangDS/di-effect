@@ -1,0 +1,254 @@
+"""Skill opportunity evidence mining.
+
+Responsibility: derive skill-opportunity rows from bounded runtime evidence.
+Usage: called by the opportunity CLI after portfolio-structure scanning.
+Boundary: reads local evidence files and the canonical skill-activation contract only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from collections import defaultdict
+from collections.abc import Mapping
+from collections.abc import Sequence
+from pathlib import Path
+
+from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
+from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
+from di_effect_tooling.repo.runtime.skill_activation.model.scope import match_skill_names
+from di_effect_tooling.runtime.shape import mapping_sequence
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_SKILL_INVOCATION_TOKEN_RE = re.compile(r'\$[a-z0-9][a-z0-9-]*')
+_SKILL_GAP_MARKER_RE = re.compile(
+    r'\b(?:missing|needed|candidate|new)\s+skill(?:\s+opportunity)?\s*[:=]\s*'
+    r'([a-z0-9][a-z0-9-]*)',
+    re.IGNORECASE,
+)
+_REPO_PATH_RE = re.compile(
+    r'(?<![\w./$-])'
+    r'(?:AGENTS\.md|README\.md|di-effect|\.config|\.github|\.gitlab|\.githooks|docs|examples|'
+    r'openspec|packages|resources|rules|skills|system|tests|tools|var)'
+    r'(?:/[A-Za-z0-9][A-Za-z0-9_./@{}+=,:~-]*)?'
+)
+_EVIDENCE_FILE_SUFFIXES = frozenset(('.json', '.jsonl', '.log', '.md', '.txt'))
+_EVIDENCE_ROOTS = (
+    Path('var/evidence'),
+    Path(SKILLS_HISTORY_DIR),
+)
+_EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'),)
+_MAX_EVIDENCE_FILE_BYTES = 200_000
+_MAX_EVIDENCE_SOURCES_PER_ROW = 5
+_MIN_UNCOVERED_PATH_SOURCES = 2
+_IGNORED_EVIDENCE_PATH_PREFIXES = (
+    'var/artifacts/skills/',
+    'var/tools/control_plane/',
+)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def collect_skill_evidence_opportunities(
+    *,
+    root: Path,
+    skills_root: Path,
+) -> list[dict[str, object]]:
+    """Collect skill opportunities from runtime evidence and historical scan artifacts."""
+    evidence_files = _iter_evidence_files(root)
+    if not evidence_files:
+        return []
+    contract_rows = _load_contract_rows(root)
+    known_skill_names = _known_skill_names(root=root, skills_root=skills_root, rows=contract_rows)
+    unknown_skill_sources, uncovered_path_sources = _collect_evidence_sources(
+        root=root,
+        evidence_files=evidence_files,
+        contract_rows=contract_rows,
+        known_skill_names=known_skill_names,
+    )
+    return [
+        *_unknown_skill_rows(unknown_skill_sources),
+        *_uncovered_path_rows(uncovered_path_sources),
+    ]
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _collect_evidence_sources(
+    *,
+    root: Path,
+    evidence_files: Sequence[Path],
+    contract_rows: Sequence[Mapping[str, object]],
+    known_skill_names: frozenset[str],
+) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    unknown_skill_sources: dict[str, set[str]] = defaultdict(set)
+    uncovered_path_sources: dict[str, set[str]] = defaultdict(set)
+    for evidence_file in evidence_files:
+        rel_source = _repo_rel(root, evidence_file)
+        text = _read_limited_text(evidence_file)
+        if not text:
+            continue
+        for skill_name in _evidence_skill_names(text):
+            if skill_name not in known_skill_names:
+                unknown_skill_sources[skill_name].add(rel_source)
+        for rel_path in _evidence_repo_paths(text):
+            if _is_ignored_evidence_path(rel_path):
+                continue
+            if contract_rows and match_skill_names(contract_rows, rel_path):
+                continue
+            uncovered_path_sources[rel_path].add(rel_source)
+    return unknown_skill_sources, uncovered_path_sources
+
+
+def _unknown_skill_rows(
+    unknown_skill_sources: Mapping[str, set[str]],
+) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for skill_name, sources in sorted(unknown_skill_sources.items()):
+        rows.append(
+            _row(
+                f'candidate:{skill_name}',
+                'unmapped_skill_invocation',
+                45,
+                _evidence_summary(f'unknown skill ${skill_name}', sources),
+                category='evidence_new_skill',
+                source_count=len(sources),
+                sources=tuple(sorted(sources)),
+            )
+        )
+    return rows
+
+
+def _uncovered_path_rows(
+    uncovered_path_sources: Mapping[str, set[str]],
+) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for rel_path, sources in sorted(uncovered_path_sources.items()):
+        if len(sources) < _MIN_UNCOVERED_PATH_SOURCES:
+            continue
+        rows.append(
+            _row(
+                f'candidate:path:{rel_path}',
+                'uncovered_path_evidence',
+                30,
+                _evidence_summary(f'uncovered path {rel_path}', sources),
+                category='evidence_contract_gap',
+                source_count=len(sources),
+                sources=tuple(sorted(sources)),
+            )
+        )
+    return rows
+
+
+def _row(
+    skill: str,
+    issue: str,
+    severity: int,
+    evidence: str,
+    *,
+    category: str,
+    source_count: int,
+    sources: Sequence[str],
+) -> dict[str, object]:
+    return {
+        'id': re.sub(r'[^A-Za-z0-9_.:-]+', '-', f'{skill}:{issue}').strip('-'),
+        'skill': skill,
+        'issue': issue,
+        'severity': severity,
+        'evidence': evidence,
+        'category': category,
+        'source_count': source_count,
+        'sources': list(sources),
+    }
+
+
+def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
+    files: list[Path] = []
+    for relative_root in _EVIDENCE_ROOTS:
+        evidence_root = root / relative_root
+        if not evidence_root.is_dir():
+            continue
+        for path in evidence_root.rglob('*'):
+            if not path.is_file() or path.suffix.lower() not in _EVIDENCE_FILE_SUFFIXES:
+                continue
+            files.append(path)
+    for relative_file in _EVIDENCE_FILES:
+        path = root / relative_file
+        if path.is_file():
+            files.append(path)
+    return tuple(sorted(set(files)))
+
+
+def _read_limited_text(path: Path) -> str:
+    if path.stat().st_size > _MAX_EVIDENCE_FILE_BYTES:
+        return ''
+    return path.read_text(encoding='utf-8', errors='replace')
+
+
+def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:
+    try:
+        payload = load_contract_payload(root)
+    except (OSError, TypeError, ValueError):
+        return ()
+    return tuple(mapping_sequence(payload.get('skills')))
+
+
+def _known_skill_names(
+    *,
+    root: Path,
+    skills_root: Path,
+    rows: Sequence[Mapping[str, object]],
+) -> frozenset[str]:
+    resolved_skills_root = root / skills_root
+    names = {str(row['name']) for row in rows if isinstance(row.get('name'), str)}
+    if resolved_skills_root.is_dir():
+        for skill_dir in resolved_skills_root.iterdir():
+            if skill_dir.is_dir() and (skill_dir / 'SKILL.md').is_file():
+                names.add(skill_dir.name)
+    return frozenset(names)
+
+
+def _evidence_skill_names(text: str) -> tuple[str, ...]:
+    names = {token[1:] for token in _SKILL_INVOCATION_TOKEN_RE.findall(text)}
+    names.update(match.group(1).lower() for match in _SKILL_GAP_MARKER_RE.finditer(text))
+    normalized_names = {
+        name for name in names if name.startswith('di-effect-') or f'di-effect-{name}' not in names
+    }
+    return tuple(sorted(normalized_names))
+
+
+def _evidence_repo_paths(text: str) -> tuple[str, ...]:
+    paths = set()
+    for match in _REPO_PATH_RE.finditer(text):
+        rel_path = match.group(0).rstrip('.,;:)]}"\'')
+        if '/' not in rel_path and rel_path not in {'AGENTS.md', 'README.md', 'di-effect'}:
+            continue
+        paths.add(rel_path)
+    return tuple(sorted(paths))
+
+
+def _is_ignored_evidence_path(rel_path: str) -> bool:
+    return rel_path == 'var' or any(
+        rel_path.startswith(prefix) for prefix in _IGNORED_EVIDENCE_PATH_PREFIXES
+    )
+
+
+def _evidence_summary(subject: str, sources: set[str]) -> str:
+    ordered_sources = sorted(sources)
+    preview = ', '.join(ordered_sources[:_MAX_EVIDENCE_SOURCES_PER_ROW])
+    if len(ordered_sources) > _MAX_EVIDENCE_SOURCES_PER_ROW:
+        preview = f'{preview}, ...'
+    return f'{len(ordered_sources)} evidence source(s) mention {subject}: {preview}'
+
+
+def _repo_rel(root: Path, path: Path) -> str:
+    return path.resolve().relative_to(root.resolve()).as_posix()

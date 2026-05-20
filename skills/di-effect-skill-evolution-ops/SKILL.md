@@ -24,7 +24,9 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. Use repeated misses, stale commands, gate failures, coordination friction, and
    `var/evidence/**/assumptions.json` as signals.
 1. If the skill-opportunity command surface resolves, run it through `di-effect ... --help` first,
-   then use `skill-scan`, `skill-tune-*`, and `skill-sync` outputs as supporting evidence.
+   then use `skill-scan`, `skill-tune-*`, and `skill-sync` outputs as supporting evidence. Treat
+   `skill-scan` as the canonical local scanner for both portfolio-contract drift and runtime
+   evidence signals.
 1. If the command surface is absent or its module mapping fails, do not follow stale aliases; record
    the exact blocker, patch active skill guidance immediately, and patch the command registry only
    in a feature-delivery slice that owns the deleted/renamed module.
@@ -67,6 +69,10 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
   `Use when` trigger guidance, and interface `default_prompt` must start with `Use $<skill-name>`.
 - A retained skill must answer: distinct trigger, authority order, minimum pre-reads, stop
   conditions, validation command, and closure evidence.
+- Treat `.config/tooling/repo/skill_activation_contracts.toml` as the SSOT for coverage. Evidence
+  mining can propose updates or new skills, but it must not create a parallel routing registry.
+- Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
+  evidence-backed coverage gaps are separate opportunity categories.
 - Reference files over 100 lines must include `## Contents` near the top and stay one level below
   `references/`.
 - If a public command listed by a skill fails to import, remove it from the default path or mark it

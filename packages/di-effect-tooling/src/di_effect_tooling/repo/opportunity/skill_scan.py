@@ -202,9 +202,14 @@ def _has_reference_toc(reference_lines: Sequence[str]) -> bool:
     return any(line.strip() in _REFERENCE_TOC_HEADERS for line in reference_lines[:30])
 
 
-def _row(skill: str, issue: str, severity: int, evidence: str) -> dict[str, object]:
+def _row(
+    skill: str,
+    issue: str,
+    severity: int,
+    evidence: str,
+) -> dict[str, object]:
     return {
-        'id': f'{skill}:{issue}'.replace(' ', '-'),
+        'id': re.sub(r'[^A-Za-z0-9_.:-]+', '-', f'{skill}:{issue}').strip('-'),
         'skill': skill,
         'issue': issue,
         'severity': severity,
