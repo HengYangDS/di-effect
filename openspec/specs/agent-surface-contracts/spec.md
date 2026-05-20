@@ -8,7 +8,9 @@ Backend-neutral repository agent entrypoints, shared workflow skills, canonical 
 and neutral agent defaults.
 
 ---
+
 ## Requirements
+
 ### Requirement: Backend-Neutral Root Activation
 
 The repository OpenSpec workflow MUST publish one backend-neutral root activation entrypoint that
