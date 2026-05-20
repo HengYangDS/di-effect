@@ -65,7 +65,7 @@ links:
 
 ## Background
 
-di-effect-core must support Python 3.6+ while keeping the core codebase clean and maintainable.
+di-effect-core must support Python 3.12+ while keeping the core codebase clean and maintainable.
 Several stdlib features are missing on older versions, and distributing ad-hoc version checks across
 the codebase increases complexity and behavior drift risk.
 
@@ -82,7 +82,7 @@ backport packages only when the relevant scope requires it.
 ## Problem Statement
 
 **Core Question**: How should di-effect-core integrate runtime backports in a zero-overhead,
-consistent, and maintainable way across Python 3.6+?
+consistent, and maintainable way across Python 3.12+?
 
 ### First-Principles Requirements - Invariants
 
@@ -143,7 +143,7 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
+- **Compatibility**: Python 3.12+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
   [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed for runtime stdlib/feature gaps; typing backports only via
   `typing_extensions`.
@@ -264,8 +264,8 @@ stdlib-first, backport-fallback imports; keep importlib metadata helpers in
 1. If a capability already has a canonical authority, do not add secondary wrappers or duplicate
    fallback implementations on governed surfaces.
 1. Add the capability to `__all__` and update the Public API Mapping table.
-1. For `asyncio.run`/`create_task` on Python 3.6, use a repo-owned helper (event loop +
-   `ensure_future`) in tests/tools.
+1. For retired legacy runtimes that lack `asyncio.run`/`create_task`, use a repo-owned helper (event
+   loop + `ensure_future`) in tests/tools.
 
 ### Derivation Steps - From Invariants to Design
 
@@ -345,9 +345,9 @@ and [`di_effect_foundation.packaging.distribution`][ref-28]; core modules import
   ([ADR-025](adr-025-optional-dependencies.md)).
 - **Graphlib import path**: `graphlib_backport` supplies stdlib import semantics on Python < 3.9; do
   not re-export.
-- **Asyncio helpers**: For Python 3.6, replace `asyncio.run` with `loop.run_until_complete` and
-  `asyncio.create_task` with `asyncio.ensure_future` in repo-owned helpers (tests/tools). No new
-  python portability module is introduced unless reused widely.
+- **Asyncio helpers**: For retired legacy runtimes, replace `asyncio.run` with
+  `loop.run_until_complete` and `asyncio.create_task` with `asyncio.ensure_future` in repo-owned
+  helpers (tests/tools). No new python portability module is introduced unless reused widely.
 
 ---
 

@@ -107,8 +107,8 @@ This ADR defines which budgets apply.
 
 - **Isolation**: Default Injector maintains independent caches.
 - **Thread Safety**: Global cache must be concurrency safe.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).

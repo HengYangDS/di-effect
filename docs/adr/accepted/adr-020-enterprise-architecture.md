@@ -125,8 +125,8 @@ This ADR defines which budgets apply.
 - **Stdlib boundary**: Core does not depend on
   [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib depends on compat and
   may depend on core types.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a design goal.

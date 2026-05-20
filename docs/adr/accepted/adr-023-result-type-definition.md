@@ -145,8 +145,8 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 - **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-4] with slots; no
   dataclasses; follow [Guidelines: Context + Rationale (Docs Mirror)][ref-5].
@@ -261,8 +261,8 @@ encoder contract.
 #### Schema-Driven Serialization - pydantic/marshmallow
 
 - **Strengths**: Strong validation and rich ecosystems.
-- **Constraints**: Heavy dependency footprint and not aligned with lightweight log safety; pydantic
-  v2 does not support Python 3.6.
+- **Constraints**: Heavy dependency footprint and not aligned with lightweight log safety; Pydantic
+  remains an optional validation concern rather than the Result core definition.
 
 #### Typing.Union as Result Definition
 

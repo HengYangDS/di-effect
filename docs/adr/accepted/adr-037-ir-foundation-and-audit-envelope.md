@@ -108,7 +108,7 @@ duplicate target values here.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix is SSOT in [`tox.ini`](../../../tox.ini).
+- **Compatibility**: Python 3.12-3.14; CI matrix is SSOT in [`tox.ini`](../../../tox.ini).
 - **Core boundary**: No changes to
   [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /

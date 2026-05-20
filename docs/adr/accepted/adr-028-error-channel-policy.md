@@ -112,8 +112,8 @@ This ADR defines which budgets apply.
   [ADR-007](adr-007-exceptions-implementation.md).
 - **Safe encoding**: Structured logs use [ADR-026](adr-026-serialization-strategy.md) safe encoding.
 - **Hook safety**: Hook errors are swallowed ([ADR-027](adr-027-hook-contracts.md)).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).

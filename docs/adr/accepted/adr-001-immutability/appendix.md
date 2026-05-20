@@ -189,10 +189,10 @@ MapBackend semantics contract and parity assertions are defined in
 
 - Compiler must normalize unordered inputs (maps/sets) into stable, ordered representations (e.g.,
   sorted tuples).
-- Do not rely on dict insertion order (not guaranteed in Python 3.6).
+- Do not rely on incidental dict insertion ordering for cross-runtime stability.
 - Tokens must be hashable and deterministic; no mutable objects or process-randomized identifiers.
 - Canonicalization must be verified via property tests across backends and Python versions
-  (3.6-3.13).
+  (3.12-3.14).
 
 #### Backend Diagnostics Payload - moved
 

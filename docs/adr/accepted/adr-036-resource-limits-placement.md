@@ -150,7 +150,7 @@ This ADR defines which budgets apply to each package tier.
   ([ADR-020](adr-020-enterprise-architecture.md))
 - **Hook-based extensibility**: Extensions integrate through hooks
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md))
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
 ---

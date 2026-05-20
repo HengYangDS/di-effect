@@ -114,11 +114,10 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
-- **Context Isolation**: Request scope uses `contextvars`; Python 3.6 uses the `contextvars`
-  backport with the same import path (no compat wrapper), per
-  [ADR-008](adr-008-backports-integration.md).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
+- **Context Isolation**: Request scope uses stdlib `contextvars`; retired compatibility-lane
+  backport notes remain in [ADR-008](adr-008-backports-integration.md) as historical context.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value

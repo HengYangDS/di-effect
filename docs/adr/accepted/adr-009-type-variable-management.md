@@ -73,7 +73,7 @@ integrations, and ambiguous type intent. A single, principled governance model i
 ## Problem Statement
 
 **Core Question**: How do we govern TypeVar definitions so that core APIs remain variance-correct,
-composable, and stable across modules under Python 3.6-3.13?
+composable, and stable across modules under Python 3.12-3.14?
 
 ### First-Principles Requirements - Invariants
 
@@ -124,8 +124,8 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
   handled in [ADR-008](adr-008-backports-integration.md).
 - **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2]; no PEP 695
@@ -183,7 +183,7 @@ The registry module is the only SSOT for core TypeVars.
 ### PEP 695 Syntax
 
 - **Strengths**: Cleaner syntax.
-- **Constraints**: Not available in Python 3.6-3.13 support window.
+- **Constraints**: Not available in Python 3.12-3.14 support window.
 
 ### TypeVar Registry - Selected
 

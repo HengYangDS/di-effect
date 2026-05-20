@@ -121,8 +121,8 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
@@ -138,8 +138,8 @@ targets while supporting version management, concurrency safety, and deep immuta
   bespoke frameworks.
 - **Dependency Versions**: Minimums are attrs >= 22.2.0, pyrsistent >= 0.18; MapBackend backend
   versions (immutables) are defined in [ADR-029](adr-029-mapbackend-strategy.md); pins/ranges and
-  env markers are SSOT in [pyproject.toml](../../../pyproject.toml); Python 3.6 uses pinned
-  versions, Python 3.7+ uses compatible ranges.
+  env markers are SSOT in [pyproject.toml](../../../pyproject.toml); active Python 3.12-3.14 lanes
+  use compatible ranges.
 - **SSOT**: Dependencies/compatibility/versions/CI are only referenced here, not duplicated.
 
 ---
@@ -216,7 +216,7 @@ See [`di_effect_foundation.runtime.attrs.frozen`][ref-8].
   collections.
 - **Uniform style**: Project standard uses attrs via [`di_effect_foundation.runtime.attrs`][ref-5]
   only, avoids dual stacks.
-- **Decision note**: Compared with dataclasses, attrs is richer in Python 3.6 (no backport needed)
+- **Decision note**: Compared with dataclasses, attrs keeps the project on one value-object model
   and matches project standards.
 - **Compatibility**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-6]; compat only disables
   slots for Generic classes when the runtime cannot support slots + Generic. `cached_property`
@@ -329,14 +329,15 @@ targets are defined in Performance and Stability Targets and validated at implem
 
 **Acceptance**: Implementation stage only.
 
-1. CI install verification: [ENV-12](../../guides/reference/runbook-registry.md) covers Python 3.6
-   and 3.7+ (dependencies constrained by [`pyproject.toml`](../../../pyproject.toml) markers).
+1. CI install verification: [ENV-12](../../guides/reference/runbook-registry.md) covers active
+   Python 3.12-3.14 lanes (dependencies constrained by [`pyproject.toml`](../../../pyproject.toml)
+   markers).
 1. Version retention test: after 100 generations and releasing all scopes, \<= 1 retained after GC;
    default retention window (current + previous) enforced.
 1. Scope version binding test: Scope does not mix instances across registry versions; switching
    versions requires new Scope or explicit reset.
 1. Deterministic plan normalization test: identical logical plan yields the same dependency token
-   ordering across backends and Python versions (3.6-3.13).
+   ordering across backends and Python versions (3.12-3.14).
 1. MapBackend selection, parity, and diagnostics acceptance criteria are defined in
    [ADR-029](adr-029-mapbackend-strategy.md).
 
@@ -352,12 +353,12 @@ retention.
 
 ## Alternatives
 
-| Option          | Assessment                                                                      | Conclusion                               |
-| --------------- | ------------------------------------------------------------------------------- | ---------------------------------------- |
-| dataclasses     | Python 3.6 requires backport; shallow immutability; weaker ecosystem than attrs | Not adopted                              |
-| Pure pyrsistent | Clear abstraction but slower on hot paths                                       | Use only off the hot path                |
-| Pure immutables | Fast but low-level API                                                          | Not suitable for complex object modeling |
-| Custom stores   | Controllable but high maintenance cost                                          | Not recommended                          |
+| Option          | Assessment                                                                  | Conclusion                               |
+| --------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
+| dataclasses     | legacy runtime backports; shallow immutability; weaker ecosystem than attrs | Not adopted                              |
+| Pure pyrsistent | Clear abstraction but slower on hot paths                                   | Use only off the hot path                |
+| Pure immutables | Fast but low-level API                                                      | Not suitable for complex object modeling |
+| Custom stores   | Controllable but high maintenance cost                                      | Not recommended                          |
 
 ---
 

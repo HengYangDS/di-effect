@@ -604,7 +604,7 @@ Recommended integrations:
 | Area       | Options                         | Notes             |
 | ---------- | ------------------------------- | ----------------- |
 | Validation | Great Expectations, Soda Core   | adapter-owned     |
-| Contracts  | Pydantic v1, marshmallow        | schema validation |
+| Contracts  | Pydantic 2, marshmallow         | schema validation |
 | Catalog    | DataHub, OpenMetadata, Amundsen | metadata registry |
 | Lineage    | OpenLineage                     | dataset lineage   |
 

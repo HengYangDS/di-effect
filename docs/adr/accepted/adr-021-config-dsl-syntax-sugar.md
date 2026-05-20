@@ -65,7 +65,7 @@ Enterprises often require configuration-driven DI and policy setup. A pure DSL c
 safety, while pure code can be too rigid for configuration-heavy environments.
 
 The ecosystem already provides mature configuration and validation libraries (dynaconf,
-python-dotenv, marshmallow, pydantic v1). Reusing those reduces risk and accelerates adoption.
+python-dotenv, marshmallow, Pydantic 2). Reusing those reduces risk and accelerates adoption.
 
 ---
 
@@ -113,9 +113,9 @@ This ADR defines which budgets apply.
 
 - **Core typing**: Public APIs keep explicit type hints.
 - **Boundary placement**: Configuration is an extension layer, not core.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
-- **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or pydantic v1
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
+- **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or Pydantic 2
   for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors ([ADR-028](adr-028-error-channel-policy.md))
   and must be safe-loggable ([ADR-011](adr-011-observability-strategy.md),
@@ -245,7 +245,7 @@ the Injector.
 **Continued**:
 
 - marshmallow: <https://marshmallow.readthedocs.io/en/latest/>
-- pydantic v1: <https://pypi.org/project/pydantic/1.10.24/>
+- Pydantic: <https://pypi.org/project/pydantic/>
 
 ---
 
@@ -348,7 +348,7 @@ Notes:
 - Use dynaconf/python-dotenv for layered config; no bespoke parser.
 - Keep merge order explicit (base < env < secrets).
 
-#### Pydantic v1 Adapter Sketch - Illustrative Only
+#### Pydantic 2 Adapter Sketch - Illustrative Only
 
 ```python
 from pydantic import BaseModel
@@ -361,10 +361,10 @@ class ApiConfig(BaseModel):
 
 Notes:
 
-- Pydantic v1 is the validated option for Python 3.6 compatibility.
-- Pydantic v1 is optional and stays outside core; map to
+- Pydantic 2 is the validated option for Python 3.12+ runtime validation.
+- Pydantic 2 is optional and stays outside core; map to
   [`di_effect_foundation.runtime.attrs.frozen`][ref-8] if the relevant scope requires it.
-- Avoid pydantic v2 in core due to Python 3.6 support constraints.
+- Keep Pydantic out of core unless a governed adapter profile selects it explicitly.
 
 ---
 

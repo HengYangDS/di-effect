@@ -101,8 +101,8 @@ This ADR defines which budgets apply.
 
 - **GIL**: Threads do not scale CPU-bound work.
 - **Determinism**: Resolution must remain deterministic.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over
   custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`

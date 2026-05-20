@@ -104,14 +104,14 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Runtime**: Use asyncio only; no alternative event loops.
-- **Backports**: Use the repo-owned `run_sync_callable` helper (executor-backed) on Python 3.6-3.8;
-  shared backports must follow [ADR-008](adr-008-backports-integration.md).
+- **Backports**: Use the repo-owned `run_sync_callable` helper (executor-backed) for legacy runtime
+  notes; shared backports must follow [ADR-008](adr-008-backports-integration.md).
 - **Async context managers**: Use `asynccontextmanager` from
   [ADR-008](adr-008-backports-integration.md) (async-generator backport on Python < 3.7).
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
@@ -160,7 +160,8 @@ relevant scope requires it.
 ### Derivation Steps - From Invariants to Design
 
 1. Semantic parity -> AsyncInjector mirrors sync behavior.
-1. Compatibility -> use asyncio with the repo-owned `run_sync_callable` helper on Python 3.6-3.8.
+1. Compatibility -> use asyncio with the repo-owned `run_sync_callable` helper where sync providers
+   need executor-backed bridging.
 
 ---
 
@@ -199,11 +200,11 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                       | Impact                                          | Level  | Mitigation                                                         |
-| -------------------------- | ----------------------------------------------- | ------ | ------------------------------------------------------------------ |
-| Context switching overhead | Lower gains for CPU work                        | Medium | Document suitable scenarios                                        |
-| Version gaps               | Older runtimes need py36+-safe executor offload | Medium | Canonical repo helper `run_sync_callable` plus event-loop fallback |
-| Ordering ambiguity         | Non-deterministic resolution                    | Medium | Preserve gather order and stable plan ordering                     |
+| Risk                       | Impact                               | Level  | Mitigation                                                         |
+| -------------------------- | ------------------------------------ | ------ | ------------------------------------------------------------------ |
+| Context switching overhead | Lower gains for CPU work             | Medium | Document suitable scenarios                                        |
+| Version gaps               | Older runtimes need executor offload | Medium | Canonical repo helper `run_sync_callable` plus event-loop fallback |
+| Ordering ambiguity         | Non-deterministic resolution         | Medium | Preserve gather order and stable plan ordering                     |
 
 ---
 
@@ -211,8 +212,8 @@ flowchart LR
 
 - **Default path**: Sync Injector remains the primary API.
 - **Async path**: AsyncInjector is optional and explicit.
-- **Fallback**: Provide the repo-owned executor-backed `run_sync_callable` helper on Python 3.6-3.8;
-  any shared backport must follow [ADR-008](adr-008-backports-integration.md).
+- **Fallback**: Provide the repo-owned executor-backed `run_sync_callable` helper where needed; any
+  shared backport must follow [ADR-008](adr-008-backports-integration.md).
 
 ---
 

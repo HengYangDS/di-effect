@@ -379,7 +379,7 @@ examples, not replace them.
 **Q: Can I use VS Code instead of Jupyter?** A: Yes! VS Code has excellent notebook support.
 
 **Q: Which Python version is required?** A: Python 3.12+ recommended for notebooks. Core library
-supports 3.6-3.13.
+supports 3.12-3.14.
 
 **Q: Can I run notebooks in Google Colab?** A: Yes, but Colab usually cannot reach private
 repository endpoints directly. Use a public fork or a wheel:

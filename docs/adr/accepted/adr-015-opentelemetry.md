@@ -115,8 +115,8 @@ This ADR defines which budgets apply.
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md)).
 - **Extension index**: Official extensions are listed in
   [ADR-020](adr-020-enterprise-architecture.md).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value

@@ -110,8 +110,8 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9
   ([ADR-008](adr-008-backports-integration.md)).
 - **DepKey identity**: Dependency identity uses DepKey wrappers

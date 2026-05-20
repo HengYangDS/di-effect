@@ -115,8 +115,8 @@ This ADR defines which budgets apply.
 - **Immutability**: Core objects favor [`di_effect_foundation.runtime.attrs.frozen`][ref-2] where
   appropriate ([ADR-001](adr-001-immutability.md)).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-3] for simple value

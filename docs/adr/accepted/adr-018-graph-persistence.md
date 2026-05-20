@@ -86,7 +86,7 @@ automated tooling, and diagnostics?
 - Structured JSON for CI and tooling.
 - Structured statistics for monitoring and diagnostics.
 - Stable dependencies and straightforward testing.
-- Explicit sorting for deterministic output (Python 3.6 dict order not guaranteed).
+- Explicit sorting for deterministic output across runtime versions.
 - Preserve DepKey identity metadata (key type and canonical string) in exports.
 
 ### Assumptions
@@ -111,8 +111,8 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Immutability**: Export must not modify graph state ([ADR-001](adr-001-immutability.md)).
 - **Scope semantics**: Scope naming follows [ADR-005](adr-005-scope-abstraction.md).
 - **DepKey identity**: Key metadata follows [ADR-030](adr-030-dependency-key-policy.md).

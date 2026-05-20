@@ -306,6 +306,12 @@ def _collect_issues(line_map: dict[str, list[tuple[int, str]]]) -> list[str]:
             if scoped_issue:
                 issues.append(scoped_issue)
                 continue
+            active_epoch_issue = _active_epoch_residue_issue(path, line_no, text)
+            if active_epoch_issue:
+                issues.append(active_epoch_issue)
+                continue
+            if _is_active_document_surface(path):
+                continue
             for label, pattern in _MARKERS:
                 if pattern.search(text):
                     issues.append(f'{path}:{line_no} contains {label}')
@@ -330,6 +336,22 @@ def _scoped_line_residue_issue(path: str, line_no: int, text: str) -> str:
     if _OWNER_ALIAS_RE.search(text):
         return f'{path}:{line_no} contains retired responsible-agent alias marker'
     return ''
+
+
+def _active_epoch_residue_issue(path: str, line_no: int, text: str) -> str:
+    if path.startswith(tuple(_ACTIVE_EPOCH_EXCLUDED_PREFIXES)):
+        return ''
+    if _ACTIVE_PYTHON36_SUPPORT_RE.search(text):
+        return f'{path}:{line_no} contains retired Python 3.6 support marker'
+    if _ACTIVE_PY36_RE.search(text):
+        return f'{path}:{line_no} contains retired py36 support marker'
+    if _ACTIVE_PYDANTIC1_RE.search(text):
+        return f'{path}:{line_no} contains retired Pydantic 1 support marker'
+    return ''
+
+
+def _is_active_document_surface(path: str) -> bool:
+    return path.startswith(tuple(_ACTIVE_DOCUMENT_PREFIXES))
 
 
 def _git_diff_patch(
@@ -513,7 +535,7 @@ CHECK_TITLE = 'Residue boundary'
 CHECK_HINT = 'remove residue surface instead of extending it'
 CACHE_ENV = 'DI_EFFECT_RESIDUE_BOUNDARY_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_RESIDUE_BOUNDARY_CACHE_PATH'
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 DEFAULT_CACHE_PATH = Path('var/cache/repo/residue_boundary.json')
 CACHE_KEY = 'residue-boundary'
 _SCAN_SUFFIXES: Sequence[str] = ('.py', '.pyi', '.md', '.toml', '.json', '.yaml', '.yml')
@@ -524,6 +546,10 @@ _INCLUDE_PREFIXES: Sequence[str] = (
     'tests/',
     'skills/',
     '.githooks/',
+    'docs/adr/accepted/',
+    'docs/guides/data-platform/',
+    'docs/operations/blueprint/',
+    'docs/planning/design-prep/',
 )
 _ALLOWLISTED_PATHS = frozenset(
     {
@@ -544,6 +570,24 @@ _FOUNDATION_COMPAT_PATH_PREFIXES: Sequence[str] = (
 )
 _COMPAT_PATH_RE = re.compile(r'(^|[/_.-])compat(?:ibility)?([/_.-]|$)')
 _OWNER_ALIAS_RE = re.compile(r'--owner\b|\bowner\b')
+_ACTIVE_DOCUMENT_PREFIXES: Sequence[str] = (
+    'docs/adr/accepted/',
+    'docs/guides/data-platform/',
+    'docs/operations/blueprint/',
+    'docs/planning/design-prep/',
+)
+_ACTIVE_EPOCH_EXCLUDED_PREFIXES: Sequence[str] = (
+    'tests/',
+    'openspec/changes/archive/',
+    'docs/release',
+    'docs/changelog',
+)
+_ACTIVE_PYTHON36_SUPPORT_RE = re.compile(
+    r'\b(?:Python\s+3\.6(?:[-+]\d?\.?\d*)?|3\.6-3\.13)\b',
+    re.I,
+)
+_ACTIVE_PY36_RE = re.compile(r'\bpy36\+?(?:-safe)?\b', re.I)
+_ACTIVE_PYDANTIC1_RE = re.compile(r'\bpydantic(?:\s+v?1|1)\b', re.I)
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
     ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),

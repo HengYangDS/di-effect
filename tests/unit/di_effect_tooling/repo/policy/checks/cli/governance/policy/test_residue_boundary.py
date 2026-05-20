@@ -75,6 +75,39 @@ def test_collect_issues_flags_retired_compat_surfaces() -> None:
     ]
 
 
+def test_collect_issues_flags_active_epoch_residue_markers() -> None:
+    line_map = {
+        'packages/example.py': [
+            (3, 'supports ' + 'Python 3.6-3.13'),
+            (4, 'requires ' + 'py36+-safe executor offload'),
+            (5, 'adapter = "' + 'pydantic v1' + '"'),
+        ]
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/example.py:3 contains retired Python 3.6 support marker',
+        'packages/example.py:4 contains retired py36 support marker',
+        'packages/example.py:5 contains retired Pydantic 1 support marker',
+    ]
+
+
+def test_collect_issues_checks_active_docs_for_epoch_residue_without_generic_noise() -> None:
+    line_map = {
+        'docs/adr/accepted/adr-example.md': [
+            (7, 'The rejected option kept a ' + 'deprecated ' + 'alias.'),
+            (8, 'The live compatibility row still says ' + 'Python 3.6+'),
+        ]
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'docs/adr/accepted/adr-example.md:8 contains retired Python 3.6 support marker'
+    ]
+
+
 def test_collect_issues_flags_retired_compat_paths() -> None:
     bad_path = 'packages/di-effect-tooling/src/di_effect_tooling/repo/' + 'compat' + '/runtime.py'
     line_map = {

@@ -69,49 +69,49 @@ Capture these fields before changing strategy:
 
 Prefer mechanism fixes for these patterns:
 
-| Symptom                                                          | Mechanism to inspect                                                                      |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Empty changed scope in emulator                                  | Host governance facts transport and copied workspace baseline                             |
-| MCP dependency missing in hosted Python                          | MCP smoke client re-exec and repo-local MCP venv selection                                |
-| MCP smoke `deadline exceeded` after venv re-exec                 | Outer smoke deadline must include init, list-tools, and tool-call time                    |
-| Startup `sitecustomize` noise during pip or venv bootstrap       | Optional startup hook imports and dependency timing                                       |
-| Hosted gitleaks says no hook exists in stage `manual`            | Align full pre-commit config selection, templates, and local CLI stage                    |
-| Hosted policy passes, then `var/tmp/ci/bin/di-effect` is missing | Keep CI command-plane bootstrap and helper binaries under stable `var/tools/ci/bin`       |
-| Test fails only in `act` checkout                                | Thin git history, `HEAD~1` assumptions, or host-specific optional deps                    |
-| Generated docs/policy drift late in CI                           | Command-plane sync/check for generated artifacts                                          |
-| Hosted docs reports auto blocks out of date                      | Run `di-effect docs auto-blocks` and keep `--check` in local closeout                     |
-| Hosted docs reports reference-break normalization                | Run `di-effect docs normalize markdown reference-breaks` before closeout                  |
-| Hosted docs cannot find `markdownlint-cli2`                      | Use tracked `npx` fallback and run the hosted docs job locally before closeout            |
-| GitLab local rsync reports `mkstempsock` in primary checkout     | Exclude root `.git/` from gitlab-ci-local materialization; fsmonitor sockets are not CI   |
-| GitLab local logs `fatal: not a git repository` in a task tree   | Repair copied linked-worktree git metadata and fail closed on changed-path filters        |
-| GitLab local warns about a missing cache/artifact path           | Align declared cache/artifact paths with non-hidden sentinel files in bootstrap/finalizer |
-| Hosted GitLab warns `no matching files` for policy artifacts     | Finalize artifact roots after cleanup-capable policy gates, then upload/fail closed       |
-| Hosted architecture warns `var/artifacts/diagrams` is missing    | Changed-only graphs may skip outputs; finalize declared artifact roots in `after_script`  |
-| Hosted policy fails on a completed active OpenSpec change        | Archive the change through official OpenSpec semantics before remote verification         |
-| Hosted policy warns that OpenSpec archive paths are pending      | Pending lifecycle means real worktree/index state, not a bound CI changed-scope manifest  |
-| GitLab local docs sees the whole repo as changed                 | Consume frontloaded governance-facts scope before synthetic baseline git fallback         |
-| pip/uv emits cache, deprecation, or hardlink warnings            | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE`       |
-| Optional lychee checks emit a required-tool error                | Use quiet optional executable probes and an explicit skipped-check fallback               |
-| Hosted tests pass, then coverage fail-under fails the job        | Keep coverage artifacts but disable fail-under unless a dedicated coverage lane owns it   |
-| Optional pydantic lane breaks `di-effect` after lock install     | Run optional locks in an isolated smoke venv; do not mutate the command-plane interpreter |
-| Optional lock install emits resolver conflict warnings           | Add `pip check` inside the isolated lane and fix/own conflicts there before remote push   |
-| Optional profile falls back to native source build in py312 CI   | Align the package optional-dependency Python marker, generated manifest, and lockfile     |
-| Optional profile emits a third-party runtime warning             | Run smoke tests with warnings-as-errors and narrowly allowlist only classified warnings   |
-| Hosted portability matrix fails across all Python lanes          | Treat it as shared bootstrap/planning drift before patching per-version symptoms          |
-| Retired interpreter startup reports typing-extension errors      | Confirm the lane was intentionally retired before patching active runtime code            |
-| Retired interpreter startup reports generic-runtime errors       | Confirm the lane was intentionally retired before adding compatibility constraints        |
-| A dev tool such as `pre-commit` cannot resolve                   | Align requirement markers and dev-toolchain checks with the active interpreter            |
-| Python planning tests require missing Node or `npx`              | Keep command construction pure and defer executable absence to execution lanes            |
-| xdist source scans race under `var/reports/tests/pytest-temp`    | Exclude runtime residue such as `var/` from source-boundary scans                         |
-| GitHub act emits `actions/setup-python` `punycode` deprecation   | Classify as external action/runtime noise after repo-owned bootstrap warnings clear       |
-| Docs job emits `xdg-utils` missing manpage warning               | Classify as external Debian post-install noise when browser-backed docs checks pass       |
-| Py36 gate catches new test syntax                                | Use typing-compatible annotations in governed paths                                       |
-| Import-time consumers miss lazy policy constants                 | Prebind policy attributes through the shared helper instead of relying on module fallback |
-| Optional service import test fails across all Python lanes       | Patch the repo-owned lazy import boundary instead of module-level implementation details  |
-| Py36 `subprocess.run` rejects `stdin=None` with `input`          | Omit `stdin` when command kwargs already pass `input`                                     |
-| Old Git rejects `git apply --allow-empty`                        | Detect the option failure and retry the shared handoff apply without that flag            |
-| Missing worktree path is not marked `prunable`                   | Treat absent paths as prunable/ref-only before closeout audit runs git in them            |
-| Py36 pip emits root-user warnings despite env vars               | Use the CI pip wrapper; preserve exit status and filter only the known warning line       |
+| Symptom                                                                | Mechanism to inspect                                                                      |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Empty changed scope in emulator                                        | Host governance facts transport and copied workspace baseline                             |
+| MCP dependency missing in hosted Python                                | MCP smoke client re-exec and repo-local MCP venv selection                                |
+| MCP smoke `deadline exceeded` after venv re-exec                       | Outer smoke deadline must include init, list-tools, and tool-call time                    |
+| Startup `sitecustomize` noise during pip or venv bootstrap             | Optional startup hook imports and dependency timing                                       |
+| Hosted gitleaks says no hook exists in stage `manual`                  | Align full pre-commit config selection, templates, and local CLI stage                    |
+| Hosted policy passes, then `var/tmp/ci/bin/di-effect` is missing       | Keep CI command-plane bootstrap and helper binaries under stable `var/tools/ci/bin`       |
+| Test fails only in `act` checkout                                      | Thin git history, `HEAD~1` assumptions, or host-specific optional deps                    |
+| Generated docs/policy drift late in CI                                 | Command-plane sync/check for generated artifacts                                          |
+| Hosted docs reports auto blocks out of date                            | Run `di-effect docs auto-blocks` and keep `--check` in local closeout                     |
+| Hosted docs reports reference-break normalization                      | Run `di-effect docs normalize markdown reference-breaks` before closeout                  |
+| Hosted docs cannot find `markdownlint-cli2`                            | Use tracked `npx` fallback and run the hosted docs job locally before closeout            |
+| GitLab local rsync reports `mkstempsock` in primary checkout           | Exclude root `.git/` from gitlab-ci-local materialization; fsmonitor sockets are not CI   |
+| GitLab local logs `fatal: not a git repository` in a task tree         | Repair copied linked-worktree git metadata and fail closed on changed-path filters        |
+| GitLab local warns about a missing cache/artifact path                 | Align declared cache/artifact paths with non-hidden sentinel files in bootstrap/finalizer |
+| Hosted GitLab warns `no matching files` for policy artifacts           | Finalize artifact roots after cleanup-capable policy gates, then upload/fail closed       |
+| Hosted architecture warns `var/artifacts/diagrams` is missing          | Changed-only graphs may skip outputs; finalize declared artifact roots in `after_script`  |
+| Hosted policy fails on a completed active OpenSpec change              | Archive the change through official OpenSpec semantics before remote verification         |
+| Hosted policy warns that OpenSpec archive paths are pending            | Pending lifecycle means real worktree/index state, not a bound CI changed-scope manifest  |
+| GitLab local docs sees the whole repo as changed                       | Consume frontloaded governance-facts scope before synthetic baseline git fallback         |
+| pip/uv emits cache, deprecation, or hardlink warnings                  | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE`       |
+| Optional lychee checks emit a required-tool error                      | Use quiet optional executable probes and an explicit skipped-check fallback               |
+| Hosted tests pass, then coverage fail-under fails the job              | Keep coverage artifacts but disable fail-under unless a dedicated coverage lane owns it   |
+| Optional pydantic lane breaks `di-effect` after lock install           | Run optional locks in an isolated smoke venv; do not mutate the command-plane interpreter |
+| Optional lock install emits resolver conflict warnings                 | Add `pip check` inside the isolated lane and fix/own conflicts there before remote push   |
+| Optional profile falls back to native source build in py312 CI         | Align the package optional-dependency Python marker, generated manifest, and lockfile     |
+| Optional profile emits a third-party runtime warning                   | Run smoke tests with warnings-as-errors and narrowly allowlist only classified warnings   |
+| Hosted portability matrix fails across all Python lanes                | Treat it as shared bootstrap/planning drift before patching per-version symptoms          |
+| Retired interpreter startup reports typing-extension errors            | Confirm the lane was intentionally retired before patching active runtime code            |
+| Retired interpreter startup reports generic-runtime errors             | Confirm the lane was intentionally retired before adding compatibility constraints        |
+| A dev tool such as `pre-commit` cannot resolve                         | Align requirement markers and dev-toolchain checks with the active interpreter            |
+| Python planning tests require missing Node or `npx`                    | Keep command construction pure and defer executable absence to execution lanes            |
+| xdist source scans race under `var/reports/tests/pytest-temp`          | Exclude runtime residue such as `var/` from source-boundary scans                         |
+| GitHub act emits `actions/setup-python` `punycode` deprecation         | Classify as external action/runtime noise after repo-owned bootstrap warnings clear       |
+| Docs job emits `xdg-utils` missing manpage warning                     | Classify as external Debian post-install noise when browser-backed docs checks pass       |
+| Retired interpreter gate catches new test syntax                       | Use typing-compatible annotations in governed paths                                       |
+| Import-time consumers miss lazy policy constants                       | Prebind policy attributes through the shared helper instead of relying on module fallback |
+| Optional service import test fails across all Python lanes             | Patch the repo-owned lazy import boundary instead of module-level implementation details  |
+| Retired interpreter `subprocess.run` rejects `stdin=None` with `input` | Omit `stdin` when command kwargs already pass `input`                                     |
+| Old Git rejects `git apply --allow-empty`                              | Detect the option failure and retry the shared handoff apply without that flag            |
+| Missing worktree path is not marked `prunable`                         | Treat absent paths as prunable/ref-only before closeout audit runs git in them            |
+| Retired interpreter pip emits root-user warnings despite env vars      | Use the CI pip wrapper; preserve exit status and filter only the known warning line       |
 
 ## Mechanism Lessons
 

@@ -103,8 +103,8 @@ This ADR defines which budgets apply.
 
 - **Immutability**: Core structures are immutable ([ADR-001](adr-001-immutability.md)).
 - **Scope writes**: Locks apply to mutable Scope store only.
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value

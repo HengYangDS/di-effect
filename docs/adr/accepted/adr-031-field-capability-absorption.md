@@ -112,8 +112,8 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.6-3.13; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+  (see [tox.ini](../../../tox.ini)).
 - **DepKey identity**: Use DepKey wrappers ([ADR-030](adr-030-dependency-key-policy.md)).
 - **Error policy**: Framework failures are exceptions; business failures use Result
   ([ADR-028](adr-028-error-channel-policy.md), [ADR-023](adr-023-result-type-definition.md)).
