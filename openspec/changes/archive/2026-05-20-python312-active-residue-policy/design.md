@@ -9,8 +9,8 @@ Use the existing residue-boundary gate as the epoch-residue authority:
 - active docs are added to the scan target set;
 - Python 3.6, py36, and Pydantic 1 support markers are first-class residue markers;
 - generic forwarding/alias/compat markers keep their current package/test/githook behavior;
-- active documentation receives only the targeted epoch-residue markers to avoid broad prose
-  false positives.
+- active documentation receives only the targeted epoch-residue markers to avoid broad prose false
+  positives.
 
 This keeps one policy authority and avoids a new command, wrapper, or second scanner.
 

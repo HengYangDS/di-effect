@@ -42,10 +42,9 @@ None.
 
 ### Modified Capabilities
 
-- `proof-baseline`: subject=python312-active-residue-policy; reuse=extend; change=full-scope
-  residue proof must fail active-surface Python 3.6, py36, and Pydantic 1 support claims while
-  preserving archived historical records; facet:lifecycle=validation,governance;
-  facet:surface=cli,docs
+- `proof-baseline`: subject=python312-active-residue-policy; reuse=extend; change=full-scope residue
+  proof must fail active-surface Python 3.6, py36, and Pydantic 1 support claims while preserving
+  archived historical records; facet:lifecycle=validation,governance; facet:surface=cli,docs
 
 ---
 
@@ -53,7 +52,8 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/boundaries/residue.py`
+  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/`
+    `boundaries/residue.py`
   - `tests/unit/di_effect_tooling/repo/policy/checks/cli/governance/policy/test_residue_boundary.py`
   - active ADRs under `docs/adr/accepted/`
   - `docs/guides/data-platform/governance-observability.md`
@@ -63,6 +63,6 @@ None.
 
 - Operational risk:
 
-  - The full-scope residue gate now sees more active prose. The implementation limits generic
-    marker scans on active docs and adds targeted epoch markers so the check blocks stale runtime
-    claims without turning ADR rationale into noise.
+  - The full-scope residue gate now sees more active prose. The implementation limits generic marker
+    scans on active docs and adds targeted epoch markers so the check blocks stale runtime claims
+    without turning ADR rationale into noise.
