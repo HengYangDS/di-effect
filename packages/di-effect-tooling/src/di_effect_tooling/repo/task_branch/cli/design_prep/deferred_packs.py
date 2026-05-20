@@ -96,10 +96,14 @@ def _run(args: object, *, current_root: Path) -> int:
         exit_code=0,
     )
     emit_line(
-        'Design-prep deferred packs: packs={} entries={} current_lts_actionable={} report={}'.format(
+        (
+            'Design-prep deferred packs: packs={} entries={} current_lts_actionable={} '
+            'next={} report={}'
+        ).format(
             _int_token(payload.get('pack_count')),
             _int_token(payload.get('entry_count')),
             _int_token(payload.get('current_lts_actionable_count')),
+            payload.get('recommended_pack_id') or '-',
             report.output_path,
         )
     )

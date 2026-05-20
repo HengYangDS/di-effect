@@ -51,10 +51,28 @@ def test_design_prep_deferred_pack_ledger_groups_terminal_deferred_slices(
     assert payload['pack_count'] == 3
     assert payload['current_lts_terminal'] is True
     assert payload['current_lts_actionable_count'] == 0
+    assert payload['recommended_pack_id'] == 'post-lts/target-capability-proposals'
+    assert payload['recommended_transition_candidate_id'] == (
+        'python312-epoch/post-lts-target-capability-proposals'
+    )
+    assert payload['recommended_task_branch'] == (
+        'task/post-lts-target-capability-proposals-transition'
+    )
     assert packs['post-lts/docs-taxonomy-and-architecture']['entry_count'] == 2
     assert packs['post-lts/docs-taxonomy-and-architecture']['path_preview'] == ['docs/a.md']
     assert packs['post-lts/docs-taxonomy-and-architecture']['omitted_path_count'] == 1
     assert packs['post-lts/target-capability-proposals']['requires_openspec'] is True
+    assert packs['post-lts/target-capability-proposals']['transition_rank'] == 10
+    assert packs['post-lts/target-capability-proposals']['selected_for_transition'] is True
+    assert packs['post-lts/target-capability-proposals']['prerequisite_refs'] == [
+        'post-LTS backend boundary',
+        'provider execution proof lanes',
+        'Python floor activation decision',
+    ]
+    assert (
+        module.DESIGN_PREP_DEFERRED_PACK_REPORT_REF
+        in (packs['post-lts/target-capability-proposals']['evidence_refs'])
+    )
     assert packs['post-lts/future-proof-lanes']['claims_current_support'] is False
     assert payload['policy']['promotes_deferred_to_current_lts'] is False
     assert payload['policy']['retains_design_prep_worktree'] is True
@@ -80,7 +98,12 @@ def test_design_prep_deferred_pack_summary_is_bounded(
 
     assert lines[0] == 'schema: di-effect.design-prep-deferred-pack-ledger.v1'
     assert lines[1] == 'packs: 1 entries=1 current_lts_actionable=0'
-    assert lines[-1].startswith('- post-lts/repo-narrative entries=1')
+    assert lines[3] == (
+        'recommended: post-lts/repo-narrative '
+        'candidate=python312-epoch/post-lts-repo-narrative '
+        'branch=task/post-lts-repo-narrative-transition'
+    )
+    assert lines[-1].startswith('- post-lts/repo-narrative rank=60 entries=1')
 
 
 def test_design_prep_deferred_pack_command_is_registered() -> None:

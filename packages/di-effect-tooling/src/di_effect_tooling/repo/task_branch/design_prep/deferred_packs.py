@@ -81,6 +81,16 @@ _PACK_BY_TOP_LEVEL = {
         ),
     },
 }
+_PACK_TRANSITION_PRIORITY = {
+    'post-lts/target-capability-proposals': 10,
+    'post-lts/tooling-config-platform': 20,
+    'post-lts/future-proof-lanes': 30,
+    'post-lts/example-portfolios': 40,
+    'post-lts/docs-taxonomy-and-architecture': 50,
+    'post-lts/repo-narrative': 60,
+    'post-lts/other': 90,
+}
+_TRANSITION_STAGE = 'python312-epoch-transition'
 
 # ============================================================================
 # Public API
@@ -105,6 +115,7 @@ def build_design_prep_deferred_pack_ledger(
     )
     slices = tuple(_mappings(queue.get('slices')))
     packs = _pack_rows(slices, max_paths_per_pack=max_paths_per_pack)
+    recommended_pack = _recommended_pack(packs)
     return {
         'schema_version': DESIGN_PREP_DEFERRED_PACK_LEDGER_SCHEMA_VERSION,
         'primary_root': str(queue.get('primary_root') or Path(primary_root).resolve()),
@@ -119,6 +130,12 @@ def build_design_prep_deferred_pack_ledger(
         'current_lts_terminal': _int_token(queue.get('current_lts_actionable_count')) == 0,
         'deferred_post_lts_count': _int_token(queue.get('entry_count')),
         'pack_ids': [str(pack.get('pack_id') or '') for pack in packs],
+        'recommended_pack_id': recommended_pack.get('pack_id') or '',
+        'recommended_transition_candidate_id': (
+            recommended_pack.get('transition_candidate_id') or ''
+        ),
+        'recommended_task_branch': recommended_pack.get('suggested_task_branch') or '',
+        'recommended_pack': dict(recommended_pack) if recommended_pack else {},
         'packs': list(packs),
         'policy': {
             'read_only': True,
@@ -146,10 +163,19 @@ def design_prep_deferred_pack_summary_lines(payload: Mapping[str, object]) -> tu
         ),
         'deferred_post_lts: {}'.format(payload.get('deferred_post_lts_count') or 0),
     ]
+    if payload.get('recommended_pack_id'):
+        lines.append(
+            'recommended: {} candidate={} branch={}'.format(
+                payload.get('recommended_pack_id') or '-',
+                payload.get('recommended_transition_candidate_id') or '-',
+                payload.get('recommended_task_branch') or '-',
+            )
+        )
     for pack in _mappings(payload.get('packs')):
         lines.append(
-            '- {} entries={} top_levels={} current_lts={}'.format(
+            '- {} rank={} entries={} top_levels={} current_lts={}'.format(
                 pack.get('pack_id') or '-',
+                pack.get('transition_rank') or 0,
                 pack.get('entry_count') or 0,
                 ','.join(_tokens(pack.get('top_levels'))) or '-',
                 str(bool(pack.get('current_lts_actionable'))).lower(),
@@ -178,6 +204,9 @@ def _pack_rows(
         definition = _pack_definition(str(rows[0].get('top_level') or '')) if rows else {}
         paths = tuple(path for row in rows for path in _tokens(row.get('path_preview')))
         preview = _limit_paths(paths, max_paths_per_pack=max_paths_per_pack)
+        transition_rank = _transition_rank(pack_id)
+        transition_candidate_id = _transition_candidate_id(pack_id)
+        suggested_task_branch = _suggested_task_branch(pack_id)
         packs.append(
             {
                 'pack_id': pack_id,
@@ -187,14 +216,51 @@ def _pack_rows(
                 'top_levels': sorted({str(row.get('top_level') or '') for row in rows}),
                 'requires_openspec': any(bool(row.get('requires_openspec')) for row in rows),
                 'requires': list(_tokens(definition.get('requires'))),
+                'prerequisite_refs': list(_tokens(definition.get('requires'))),
                 'path_preview': list(preview),
                 'omitted_path_count': max(0, len(paths) - len(preview)),
+                'transition_rank': transition_rank,
+                'transition_candidate_id': transition_candidate_id,
+                'activation_stage': _TRANSITION_STAGE,
+                'suggested_task_branch': suggested_task_branch,
+                'evidence_refs': [
+                    DESIGN_PREP_DEFERRED_PACK_REPORT_REF,
+                    DESIGN_PREP_SLICE_REPORT_REF,
+                    DESIGN_PREP_RESOLUTION_POLICY_REF,
+                ],
+                'selected_for_transition': False,
                 'current_lts_actionable': False,
                 'claims_current_support': False,
-                'next_action': 'keep deferred until post-LTS prerequisites close',
+                'next_action': 'open {} after prerequisites close'.format(suggested_task_branch),
             }
         )
-    return tuple(packs)
+    ranked = sorted(packs, key=lambda row: (_int_token(row.get('transition_rank')), row['pack_id']))
+    if ranked:
+        ranked[0] = dict(ranked[0], selected_for_transition=True)
+    return tuple(ranked)
+
+
+def _recommended_pack(packs: Sequence[Mapping[str, object]]) -> Mapping[str, object]:
+    for pack in packs:
+        if bool(pack.get('selected_for_transition')):
+            return pack
+    return packs[0] if packs else {}
+
+
+def _transition_rank(pack_id: str) -> int:
+    return int(_PACK_TRANSITION_PRIORITY.get(pack_id, _PACK_TRANSITION_PRIORITY['post-lts/other']))
+
+
+def _transition_candidate_id(pack_id: str) -> str:
+    return 'python312-epoch/{}'.format(_pack_slug(pack_id))
+
+
+def _suggested_task_branch(pack_id: str) -> str:
+    return 'task/{}-transition'.format(_pack_slug(pack_id))
+
+
+def _pack_slug(pack_id: str) -> str:
+    return pack_id.replace('/', '-')
 
 
 def _pack_definition(top_level: str) -> Mapping[str, object]:

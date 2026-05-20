@@ -164,16 +164,29 @@ def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> obje
     if pack_count:
         packs.append(
             {
-                'pack_id': 'post-lts/docs-taxonomy-and-architecture',
-                'summary': 'future architecture material',
+                'pack_id': 'post-lts/target-capability-proposals',
+                'summary': 'future target capability proposals',
                 'entry_count': entry_count,
-                'top_levels': ['docs'],
-                'requires': ['post-LTS compatibility floor decision'],
-                'path_preview': ['docs/README.md'],
+                'top_levels': ['openspec'],
+                'requires': ['post-LTS backend boundary'],
+                'prerequisite_refs': ['post-LTS backend boundary'],
+                'path_preview': ['openspec/changes/example/specs/data-platform/spec.md'],
                 'omitted_path_count': max(0, entry_count - 1),
+                'transition_rank': 10,
+                'transition_candidate_id': ('python312-epoch/post-lts-target-capability-proposals'),
+                'activation_stage': 'python312-epoch-transition',
+                'suggested_task_branch': ('task/post-lts-target-capability-proposals-transition'),
+                'evidence_refs': [
+                    'var/artifacts/coordination/design_prep_deferred_packs.json',
+                    'var/artifacts/coordination/design_prep_terminal_slices.json',
+                ],
+                'selected_for_transition': True,
                 'current_lts_actionable': False,
                 'claims_current_support': False,
-                'next_action': 'keep deferred until post-LTS prerequisites close',
+                'next_action': (
+                    'open task/post-lts-target-capability-proposals-transition after '
+                    'prerequisites close'
+                ),
             }
         )
     return {
@@ -184,6 +197,12 @@ def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> obje
         'current_lts_terminal': True,
         'deferred_post_lts_count': entry_count,
         'pack_ids': [row['pack_id'] for row in packs],
+        'recommended_pack_id': packs[0]['pack_id'] if packs else '',
+        'recommended_transition_candidate_id': (
+            packs[0]['transition_candidate_id'] if packs else ''
+        ),
+        'recommended_task_branch': packs[0]['suggested_task_branch'] if packs else '',
+        'recommended_pack': packs[0] if packs else {},
         'packs': packs,
         'policy': {
             'read_only': True,
@@ -469,11 +488,31 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['next_action']['requires_human'] is False
     assert payload['next_action']['deferred_post_lts_count'] == 302
+    assert payload['next_action']['selected_pack_id'] == 'post-lts/target-capability-proposals'
+    assert payload['next_action']['transition_candidate_id'] == (
+        'python312-epoch/post-lts-target-capability-proposals'
+    )
+    assert payload['next_action']['suggested_task_branch'] == (
+        'task/post-lts-target-capability-proposals-transition'
+    )
+    assert payload['next_action']['prerequisite_refs'] == ['post-LTS backend boundary']
+    assert payload['next_action']['evidence_refs'] == [
+        'var/artifacts/coordination/design_prep_deferred_packs.json',
+        'var/artifacts/coordination/design_prep_terminal_slices.json',
+    ]
     assert payload['design_prep_deferred_packs']['pack_count'] == 6
     assert payload['design_prep_deferred_packs']['entry_count'] == 302
+    assert payload['design_prep_deferred_packs']['recommended_pack_id'] == (
+        'post-lts/target-capability-proposals'
+    )
+    assert payload['design_prep_deferred_packs']['recommended_transition_candidate_id'] == (
+        'python312-epoch/post-lts-target-capability-proposals'
+    )
     assert payload['design_prep_deferred_packs']['packs'][0]['claims_current_support'] is False
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=302' in lines
-    assert 'design_prep_deferred_packs: packs=6 entries=302' in lines
+    assert (
+        'design_prep_deferred_packs: packs=6 entries=302 next=post-lts/target-capability-proposals'
+    ) in lines
     assert (
         'python312_epoch: state=ready-for-epoch-switch root_default=3.12 package_below_target=0 blockers=0'
         in (lines)
@@ -494,6 +533,10 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
         'deep_refs: coordination readiness capability design-prep python312 promotion-readiness'
         in (lines)
     )
+    assert (
+        'next_action: current-LTS design-prep queue closed; open Python 3.12 epoch transition '
+        'pack post-lts/target-capability-proposals for 302 deferred post-LTS entries'
+    ) in lines
 
 
 def test_execution_capsule_reports_latest_promotion_readiness_proof(

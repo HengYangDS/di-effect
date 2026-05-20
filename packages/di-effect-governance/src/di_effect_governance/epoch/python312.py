@@ -34,6 +34,15 @@ _DESIGN_PREP_DEFERRED_PACK_REPORT = Path(
     'var/artifacts/coordination/design_prep_deferred_packs.json'
 )
 _DESIGN_PREP_SLICE_REPORT = Path('var/artifacts/coordination/design_prep_terminal_slices.json')
+_DEFERRED_PACK_FALLBACK_PRIORITY = {
+    'post-lts/target-capability-proposals': 10,
+    'post-lts/tooling-config-platform': 20,
+    'post-lts/future-proof-lanes': 30,
+    'post-lts/example-portfolios': 40,
+    'post-lts/docs-taxonomy-and-architecture': 50,
+    'post-lts/repo-narrative': 60,
+    'post-lts/other': 90,
+}
 _TARGET_FLOOR = (3, 12)
 _TARGET_MAX = (3, 14)
 _MIN_VERSION_RE = re.compile(r'>=\s*([0-9]+)\.([0-9]+)')
@@ -66,8 +75,10 @@ def build_python312_epoch_readiness(
         if design_prep_deferred_packs is not None
         else _load_deferred_pack_report(coordination_artifact_root)
     )
-    deferred_count = _int_token(_mapping(deferred_packs).get('deferred_post_lts_count'))
-    deferred_pack_count = _int_token(_mapping(deferred_packs).get('pack_count'))
+    deferred_pack_payload = _mapping(deferred_packs)
+    deferred_count = _int_token(deferred_pack_payload.get('deferred_post_lts_count'))
+    deferred_pack_count = _int_token(deferred_pack_payload.get('pack_count'))
+    recommended_pack = _recommended_deferred_pack(deferred_pack_payload)
     blockers = _activation_blockers(
         root_policy=root_policy,
         package_rows=package_rows,
@@ -112,6 +123,16 @@ def build_python312_epoch_readiness(
             'deferred_pack_report_ref': _DESIGN_PREP_DEFERRED_PACK_REPORT.as_posix(),
             'slice_report_ref': _DESIGN_PREP_SLICE_REPORT.as_posix(),
             'quarry_source': 'task/kernel-convergence-design-prep',
+            'recommended_pack_id': recommended_pack.get('pack_id') or '',
+            'recommended_transition_candidate_id': (
+                recommended_pack.get('transition_candidate_id') or ''
+            ),
+            'recommended_task_branch': recommended_pack.get('suggested_task_branch') or '',
+            'recommended_prerequisite_refs': list(
+                _sequence(recommended_pack.get('prerequisite_refs'))
+                or _sequence(recommended_pack.get('requires'))
+            ),
+            'recommended_evidence_refs': list(_sequence(recommended_pack.get('evidence_refs'))),
             'promotes_deferred_to_current_support': False,
         },
         'activation_gates': _activation_gates(
@@ -121,7 +142,11 @@ def build_python312_epoch_readiness(
         'activation_blockers': blockers,
         'activation_criteria': _activation_criteria(),
         'validation_commands': _validation_commands(),
-        'next_action': _next_action(state=state, blockers=blockers),
+        'next_action': _next_action(
+            state=state,
+            blockers=blockers,
+            recommended_pack=recommended_pack,
+        ),
         'policy': {
             'read_only': True,
             'writes_artifacts': False,
@@ -161,6 +186,11 @@ def python312_epoch_summary_lines(payload: Mapping[str, object]) -> tuple[str, .
         'design_prep_epoch_evidence: deferred_entries={} deferred_packs={}'.format(
             design_prep.get('deferred_post_lts_count') or 0,
             design_prep.get('deferred_pack_count') or 0,
+        ),
+        'design_prep_epoch_candidate: pack={} candidate={} branch={}'.format(
+            design_prep.get('recommended_pack_id') or '-',
+            design_prep.get('recommended_transition_candidate_id') or '-',
+            design_prep.get('recommended_task_branch') or '-',
         ),
         'next_action: {}'.format(_mapping(payload.get('next_action')).get('summary') or '-'),
     )
@@ -379,8 +409,27 @@ def _next_action(
     *,
     state: str,
     blockers: Sequence[Mapping[str, object]],
+    recommended_pack: Mapping[str, object],
 ) -> Mapping[str, object]:
     if state == 'ready-for-epoch-switch':
+        if recommended_pack:
+            return {
+                'kind': 'open-python312-epoch-transition',
+                'summary': 'open post-LTS transition pack {} via {}'.format(
+                    recommended_pack.get('pack_id') or 'deferred pack',
+                    recommended_pack.get('suggested_task_branch') or 'task branch',
+                ),
+                'autocontinue_allowed': True,
+                'requires_human': False,
+                'selected_pack_id': recommended_pack.get('pack_id') or '',
+                'transition_candidate_id': recommended_pack.get('transition_candidate_id') or '',
+                'suggested_task_branch': recommended_pack.get('suggested_task_branch') or '',
+                'prerequisite_refs': list(
+                    _sequence(recommended_pack.get('prerequisite_refs'))
+                    or _sequence(recommended_pack.get('requires'))
+                ),
+                'evidence_refs': list(_sequence(recommended_pack.get('evidence_refs'))),
+            }
         return {
             'kind': 'switch-python312-epoch',
             'summary': 'run the governed Python 3.12 epoch switch and retire compatibility residue',
@@ -395,7 +444,79 @@ def _next_action(
         ),
         'autocontinue_allowed': True,
         'requires_human': False,
+        'selected_pack_id': recommended_pack.get('pack_id') or '',
+        'transition_candidate_id': recommended_pack.get('transition_candidate_id') or '',
+        'suggested_task_branch': recommended_pack.get('suggested_task_branch') or '',
     }
+
+
+def _recommended_deferred_pack(payload: Mapping[str, object]) -> Mapping[str, object]:
+    recommended = _mapping(payload.get('recommended_pack'))
+    if recommended:
+        return _complete_deferred_pack_candidate(recommended)
+    recommended_pack_id = str(payload.get('recommended_pack_id') or '').strip()
+    packs = [_mapping(row) for row in _sequence(payload.get('packs'))]
+    if recommended_pack_id:
+        for pack in packs:
+            if pack.get('pack_id') == recommended_pack_id:
+                return _complete_deferred_pack_candidate(pack)
+        return _complete_deferred_pack_candidate(
+            {
+                'pack_id': recommended_pack_id,
+                'transition_candidate_id': (
+                    payload.get('recommended_transition_candidate_id') or ''
+                ),
+                'suggested_task_branch': payload.get('recommended_task_branch') or '',
+            }
+        )
+    for pack in packs:
+        if bool(pack.get('selected_for_transition')):
+            return _complete_deferred_pack_candidate(pack)
+    ranked = sorted(
+        packs,
+        key=lambda pack: (
+            _int_token(pack.get('transition_rank')) or _fallback_transition_rank(pack),
+            str(pack.get('pack_id') or ''),
+        ),
+    )
+    return _complete_deferred_pack_candidate(ranked[0]) if ranked else {}
+
+
+def _complete_deferred_pack_candidate(pack: Mapping[str, object]) -> Mapping[str, object]:
+    pack_id = str(pack.get('pack_id') or '').strip()
+    if not pack_id:
+        return {}
+    transition_candidate_id = str(pack.get('transition_candidate_id') or '').strip()
+    suggested_task_branch = str(pack.get('suggested_task_branch') or '').strip()
+    prerequisite_refs = _sequence(pack.get('prerequisite_refs')) or _sequence(pack.get('requires'))
+    evidence_refs = _sequence(pack.get('evidence_refs')) or (
+        _DESIGN_PREP_DEFERRED_PACK_REPORT.as_posix(),
+        _DESIGN_PREP_SLICE_REPORT.as_posix(),
+    )
+    return dict(
+        pack,
+        transition_candidate_id=transition_candidate_id
+        or 'python312-epoch/{}'.format(_pack_slug(pack_id)),
+        suggested_task_branch=suggested_task_branch
+        or 'task/{}-transition'.format(_pack_slug(pack_id)),
+        prerequisite_refs=list(prerequisite_refs),
+        evidence_refs=list(evidence_refs),
+        selected_for_transition=True,
+    )
+
+
+def _fallback_transition_rank(pack: Mapping[str, object]) -> int:
+    pack_id = str(pack.get('pack_id') or '').strip()
+    return int(
+        _DEFERRED_PACK_FALLBACK_PRIORITY.get(
+            pack_id,
+            _DEFERRED_PACK_FALLBACK_PRIORITY['post-lts/other'],
+        )
+    )
+
+
+def _pack_slug(pack_id: str) -> str:
+    return pack_id.replace('/', '-')
 
 
 def _minimum_version(value: object) -> tuple[int, int]:

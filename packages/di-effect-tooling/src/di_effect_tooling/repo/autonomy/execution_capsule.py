@@ -22,6 +22,7 @@ from typing import cast
 from di_effect_governance.epoch.python312 import build_python312_epoch_readiness
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
+from di_effect_tooling.repo.autonomy.deferred_pack_selection import build_deferred_pack_capsule_ref
 from di_effect_tooling.repo.autonomy.promotion_readiness import build_promotion_readiness_payload
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
@@ -34,9 +35,6 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
-from di_effect_tooling.repo.task_branch.design_prep.deferred_packs import (
-    DESIGN_PREP_DEFERRED_PACK_REPORT_REF,
-)
 from di_effect_tooling.repo.task_branch.design_prep.deferred_packs import (
     build_design_prep_deferred_pack_ledger,
 )
@@ -118,6 +116,7 @@ def build_autonomy_execution_capsule(
         governance_readiness=governance_readiness,
         capability_readiness=capability_readiness,
         design_prep_queue=design_prep_queue,
+        design_prep_deferred_packs=design_prep_deferred_packs,
     )
     return {
         'schema_version': AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION,
@@ -136,7 +135,7 @@ def build_autonomy_execution_capsule(
             'target_only': list(_sequence(governance_readiness.get('target_only'))),
         },
         'design_prep': _design_prep_ref(design_prep_queue),
-        'design_prep_deferred_packs': _design_prep_deferred_pack_ref(design_prep_deferred_packs),
+        'design_prep_deferred_packs': build_deferred_pack_capsule_ref(design_prep_deferred_packs),
         'python312_epoch': _python312_epoch_ref(python312_epoch),
         'promotion_readiness': _promotion_readiness_ref(
             promotion_readiness,
@@ -242,9 +241,10 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
             str(bool(design_prep.get('current_lts_terminal'))).lower(),
             design_prep.get('deferred_post_lts_count') or 0,
         ),
-        'design_prep_deferred_packs: packs={} entries={}'.format(
+        'design_prep_deferred_packs: packs={} entries={} next={}'.format(
             deferred_packs.get('pack_count') or 0,
             deferred_packs.get('entry_count') or 0,
+            deferred_packs.get('recommended_pack_id') or '-',
         ),
         'python312_epoch: state={} root_default={} package_below_target={} blockers={}'.format(
             python312_epoch.get('state') or 'unknown',
@@ -438,24 +438,6 @@ def _slice_ref(value: object) -> Mapping[str, object]:
     }
 
 
-def _design_prep_deferred_pack_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
-    packs = [_deferred_pack_row_ref(row) for row in _sequence(payload.get('packs'))]
-    return {
-        'schema_version': payload.get('schema_version') or '',
-        'report_ref': DESIGN_PREP_DEFERRED_PACK_REPORT_REF,
-        'source_report_ref': payload.get('source_report_ref') or '',
-        'resolution_policy_ref': payload.get('resolution_policy_ref') or '',
-        'entry_count': payload.get('entry_count') or 0,
-        'pack_count': payload.get('pack_count') or 0,
-        'current_lts_actionable_count': payload.get('current_lts_actionable_count') or 0,
-        'current_lts_terminal': bool(payload.get('current_lts_terminal')),
-        'deferred_post_lts_count': payload.get('deferred_post_lts_count') or 0,
-        'pack_ids': list(_sequence(payload.get('pack_ids'))),
-        'packs': packs,
-        'policy': dict(_mapping(payload.get('policy'))),
-    }
-
-
 def _python312_epoch_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
     target = _mapping(payload.get('target_epoch'))
     root_policy = _mapping(payload.get('root_python_policy'))
@@ -474,6 +456,15 @@ def _python312_epoch_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
         'packages_at_target_count': floors.get('packages_at_target_count') or 0,
         'deferred_post_lts_count': design_prep.get('deferred_post_lts_count') or 0,
         'deferred_pack_count': design_prep.get('deferred_pack_count') or 0,
+        'recommended_pack_id': design_prep.get('recommended_pack_id') or '',
+        'recommended_transition_candidate_id': (
+            design_prep.get('recommended_transition_candidate_id') or ''
+        ),
+        'recommended_task_branch': design_prep.get('recommended_task_branch') or '',
+        'recommended_prerequisite_refs': list(
+            _sequence(design_prep.get('recommended_prerequisite_refs'))
+        ),
+        'recommended_evidence_refs': list(_sequence(design_prep.get('recommended_evidence_refs'))),
         'blocking_gate_count': len(blockers),
         'blocking_gates': [str(_mapping(row).get('gate') or '') for row in blockers],
         'next_action': _mapping(payload.get('next_action')),
@@ -653,22 +644,6 @@ def _local_setup_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
     }
 
 
-def _deferred_pack_row_ref(value: object) -> Mapping[str, object]:
-    row = _mapping(value)
-    return {
-        'pack_id': row.get('pack_id') or '',
-        'summary': row.get('summary') or '',
-        'entry_count': row.get('entry_count') or 0,
-        'top_levels': list(_sequence(row.get('top_levels'))),
-        'requires': list(_sequence(row.get('requires'))),
-        'path_preview': list(_sequence(row.get('path_preview'))),
-        'omitted_path_count': row.get('omitted_path_count') or 0,
-        'claims_current_support': bool(row.get('claims_current_support')),
-        'current_lts_actionable': bool(row.get('current_lts_actionable')),
-        'next_action': row.get('next_action') or '',
-    }
-
-
 def _active_absorption_batch(
     *,
     slices: Sequence[Mapping[str, object]],
@@ -691,6 +666,7 @@ def _next_action(
     governance_readiness: Mapping[str, object],
     capability_readiness: Mapping[str, object],
     design_prep_queue: Mapping[str, object],
+    design_prep_deferred_packs: Mapping[str, object],
 ) -> Mapping[str, object]:
     coordination_ref = _coordination_ref(coordination)
     if coordination_ref.get('attention_state') == 'attention-required':
@@ -752,16 +728,29 @@ def _next_action(
     design_prep_ref = _design_prep_ref(design_prep_queue)
     if bool(design_prep_ref.get('current_lts_terminal')):
         deferred_count = _int_token(design_prep_ref.get('deferred_post_lts_count'))
+        deferred_ref = build_deferred_pack_capsule_ref(design_prep_deferred_packs)
+        recommended_pack = _mapping(deferred_ref.get('recommended_pack'))
+        selected_pack_id = str(recommended_pack.get('pack_id') or '').strip()
+        transition_candidate_id = str(recommended_pack.get('transition_candidate_id') or '').strip()
+        suggested_task_branch = str(recommended_pack.get('suggested_task_branch') or '').strip()
         return {
             'kind': 'open-python312-epoch-transition',
             'summary': (
-                f'current-LTS design-prep queue closed; open Python 3.12 epoch transition for '
-                f'{deferred_count} deferred post-LTS entries'
+                'current-LTS design-prep queue closed; open Python 3.12 epoch transition '
+                'pack {} for {} deferred post-LTS entries'.format(
+                    selected_pack_id or 'from deferred ledger',
+                    deferred_count,
+                )
             ),
             'authority': 'python312-epoch-readiness',
             'autocontinue_allowed': True,
             'requires_human': False,
             'selected_slice_id': '',
+            'selected_pack_id': selected_pack_id,
+            'transition_candidate_id': transition_candidate_id,
+            'suggested_task_branch': suggested_task_branch,
+            'prerequisite_refs': list(_sequence(recommended_pack.get('prerequisite_refs'))),
+            'evidence_refs': list(_sequence(recommended_pack.get('evidence_refs'))),
             'deferred_post_lts_count': deferred_count,
         }
     return {

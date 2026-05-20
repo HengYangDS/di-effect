@@ -121,6 +121,88 @@ def test_python312_epoch_readiness_can_be_ready_after_floor_switch(tmp_path: Pat
     assert payload['next_action']['kind'] == 'switch-python312-epoch'
 
 
+def test_python312_epoch_readiness_projects_deferred_transition_candidate(
+    tmp_path: Path,
+) -> None:
+    _write_repo_policy(tmp_path, min_python='3.12', default_python='3.12')
+    _write_package_pyproject(tmp_path, 'di-effect-core', requires_python='>=3.12,<3.15')
+
+    payload = build_python312_epoch_readiness(
+        tmp_path,
+        design_prep_deferred_packs={
+            'deferred_post_lts_count': 302,
+            'pack_count': 6,
+            'recommended_pack_id': 'post-lts/target-capability-proposals',
+            'recommended_transition_candidate_id': (
+                'python312-epoch/post-lts-target-capability-proposals'
+            ),
+            'recommended_task_branch': 'task/post-lts-target-capability-proposals-transition',
+            'recommended_pack': {
+                'pack_id': 'post-lts/target-capability-proposals',
+                'transition_candidate_id': ('python312-epoch/post-lts-target-capability-proposals'),
+                'suggested_task_branch': ('task/post-lts-target-capability-proposals-transition'),
+                'prerequisite_refs': ['post-LTS backend boundary'],
+                'evidence_refs': ['var/artifacts/coordination/design_prep_deferred_packs.json'],
+            },
+        },
+    )
+    lines = python312_epoch_summary_lines(payload)
+
+    assert payload['target_epoch']['status'] == 'ready-for-epoch-switch'
+    assert payload['design_prep']['recommended_pack_id'] == ('post-lts/target-capability-proposals')
+    assert payload['design_prep']['recommended_transition_candidate_id'] == (
+        'python312-epoch/post-lts-target-capability-proposals'
+    )
+    assert payload['design_prep']['recommended_task_branch'] == (
+        'task/post-lts-target-capability-proposals-transition'
+    )
+    assert payload['design_prep']['recommended_prerequisite_refs'] == ['post-LTS backend boundary']
+    assert payload['design_prep']['recommended_evidence_refs'] == [
+        'var/artifacts/coordination/design_prep_deferred_packs.json'
+    ]
+    assert payload['next_action']['kind'] == 'open-python312-epoch-transition'
+    assert payload['next_action']['selected_pack_id'] == ('post-lts/target-capability-proposals')
+    assert payload['next_action']['suggested_task_branch'] == (
+        'task/post-lts-target-capability-proposals-transition'
+    )
+    assert (
+        'design_prep_epoch_candidate: pack=post-lts/target-capability-proposals '
+        'candidate=python312-epoch/post-lts-target-capability-proposals '
+        'branch=task/post-lts-target-capability-proposals-transition'
+    ) in lines
+
+
+def test_python312_epoch_readiness_derives_candidate_from_stale_pack_artifact(
+    tmp_path: Path,
+) -> None:
+    _write_repo_policy(tmp_path, min_python='3.12', default_python='3.12')
+    _write_package_pyproject(tmp_path, 'di-effect-core', requires_python='>=3.12,<3.15')
+
+    payload = build_python312_epoch_readiness(
+        tmp_path,
+        design_prep_deferred_packs={
+            'deferred_post_lts_count': 284,
+            'pack_count': 2,
+            'packs': [
+                {'pack_id': 'post-lts/docs-taxonomy-and-architecture'},
+                {
+                    'pack_id': 'post-lts/target-capability-proposals',
+                    'requires': ['post-LTS backend boundary'],
+                },
+            ],
+        },
+    )
+
+    assert payload['design_prep']['recommended_pack_id'] == ('post-lts/target-capability-proposals')
+    assert payload['design_prep']['recommended_transition_candidate_id'] == (
+        'python312-epoch/post-lts-target-capability-proposals'
+    )
+    assert payload['design_prep']['recommended_task_branch'] == (
+        'task/post-lts-target-capability-proposals-transition'
+    )
+    assert payload['design_prep']['recommended_prerequisite_refs'] == ['post-LTS backend boundary']
+
+
 def test_python312_epoch_readiness_blocks_stale_upper_bounds(tmp_path: Path) -> None:
     _write_repo_policy(tmp_path, min_python='3.12', default_python='3.12')
     _write_package_pyproject(tmp_path, 'di-effect-core', requires_python='>=3.12,<3.14')
