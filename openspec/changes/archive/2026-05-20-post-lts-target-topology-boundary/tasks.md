@@ -28,6 +28,6 @@
 ## Closeout
 
 - [x] Archive OpenSpec change.
-- [x] Run archive/layout/docs artifact checks as required.
+- [x] Run archive-layout, Markdown format, and OpenSpec spec validation after archive.
 - [x] Record task worktree closeout and strict-push as repository closeout protocol steps outside
   the archived OpenSpec lifecycle.

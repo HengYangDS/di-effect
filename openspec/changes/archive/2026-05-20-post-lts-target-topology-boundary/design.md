@@ -6,8 +6,9 @@
 
 The active Python 3.12 epoch removes the old LTS blocker. Existing target truth lives in
 `di_effect_data.platform.target_architecture`, which selects the quant platform target and role
-membranes while explicitly claiming `target-contract-only` support. Execution capsule continuation
-currently points to post-LTS topology work but does not expose a structured boundary record.
+membranes while explicitly claiming `target-contract-only` support. Before this 2026-05-20 change,
+execution capsule continuation pointed to post-LTS topology work without exposing a structured
+boundary record.
 
 ---
 
