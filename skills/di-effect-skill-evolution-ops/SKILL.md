@@ -52,6 +52,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
   repeatable workflow, and validation path.
 - Prefer updating a narrow reference file over bloating `SKILL.md` when detailed mechanics are not
   needed on every activation.
+- Keep `## References` explicit in every skill. Link each bundled `references/*` file from
+  `SKILL.md`, or declare `No bundled references` when the skill intentionally stays inline-only.
 - Treat repeated domain signals without a mapped skill as `create` candidates only after evidence
   appears in more than one run or source.
 - Do not auto-retire skills in one pass; mark the candidate, look for current references and
@@ -61,8 +63,12 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Activation contract globs must match tracked paths and must not point at removed packages.
 - Interface prompts must reflect the current `SKILL.md`; update `agents/interface.yaml` in the same
   change when the trigger or default execution path changes.
+- Frontmatter `name` must match the skill directory, frontmatter `description` must carry explicit
+  `Use when` trigger guidance, and interface `default_prompt` must start with `Use $<skill-name>`.
 - A retained skill must answer: distinct trigger, authority order, minimum pre-reads, stop
   conditions, validation command, and closure evidence.
+- Reference files over 100 lines must include `## Contents` near the top and stay one level below
+  `references/`.
 - If a public command listed by a skill fails to import, remove it from the default path or mark it
   as `--help`-gated with a validated fallback; do not present it as a normal instruction.
 

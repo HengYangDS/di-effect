@@ -51,3 +51,8 @@ instructions.
   overwriting it.
 - If CLI status or instruction payloads conflict with remembered repo conventions, the CLI payload
   wins until the schema or artifact is repaired.
+
+## References
+
+No bundled references. Keep this skill inline-only because official `openspec status` and
+`openspec instructions` payloads provide the detailed workflow state at execution time.

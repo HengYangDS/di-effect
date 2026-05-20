@@ -55,15 +55,52 @@ def test_build_skill_opportunity_report_is_deterministic(tmp_path: Path) -> None
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['skills_root'] == 'skills'
-    assert payload['opportunity_count'] == 3
+    assert payload['opportunity_count'] == 4
     rows = payload['opportunities']
     assert isinstance(rows, list)
     assert [row['issue'] for row in rows] == [
         'missing_description',
         'missing_interface',
+        'missing_references_section',
         'stale_token',
     ]
     assert {row['path'] for row in rows} == {'skills/demo/SKILL.md'}
+
+
+def test_build_skill_opportunity_report_catches_interface_identity_drift(tmp_path: Path) -> None:
+    skills_root = tmp_path / 'skills'
+    skill_root = skills_root / 'demo'
+    (skill_root / 'agents').mkdir(parents=True)
+    (skill_root / 'SKILL.md').write_text(
+        (
+            '---\n'
+            'name: demo\n'
+            'description: Demo skill. Use when validating skill discovery.\n'
+            '---\n\n'
+            '# Demo\n\n'
+            '## References\n\n'
+            'No bundled references.\n'
+        ),
+        encoding='utf-8',
+    )
+    (skill_root / 'agents' / 'interface.yaml').write_text(
+        (
+            'interface:\n'
+            '  display_name: "Demo"\n'
+            '  short_description: "Demo"\n'
+            '  default_prompt: "Use $other-skill"\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == [
+        'interface_prompt_mismatch',
+        'interface_foreign_skill_token',
+    ]
 
 
 def test_render_skill_opportunity_markdown_escapes_table_cells() -> None:

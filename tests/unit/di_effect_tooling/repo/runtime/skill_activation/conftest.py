@@ -25,9 +25,25 @@ def write_skill() -> Callable[[Path, str], None]:
     def _write_skill(root: Path, name: str) -> None:
         skill_dir = root / 'skills' / name
         (skill_dir / 'agents').mkdir(parents=True, exist_ok=True)
-        (skill_dir / 'SKILL.md').write_text('# Demo skill\n', encoding='utf-8')
+        (skill_dir / 'SKILL.md').write_text(
+            (
+                '---\n'
+                f'name: {name}\n'
+                'description: Demo skill. Use when testing skill activation contracts.\n'
+                '---\n\n'
+                '# Demo skill\n\n'
+                '## References\n\n'
+                'No bundled references.\n'
+            ),
+            encoding='utf-8',
+        )
         (skill_dir / 'agents' / 'interface.yaml').write_text(
-            'interface:\n  display_name: "Demo"\n  short_description: "Demo"\n  default_prompt: "Use demo"\n',
+            (
+                'interface:\n'
+                '  display_name: "Demo"\n'
+                '  short_description: "Demo"\n'
+                f'  default_prompt: "Use ${name}"\n'
+            ),
             encoding='utf-8',
         )
 

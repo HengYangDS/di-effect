@@ -35,6 +35,14 @@ layer for this repository.
   repository source of truth.
 - Repository skills must stay tool-neutral where possible and describe how they extend official
   capabilities.
+- Every `SKILL.md` must include `## References`. When `references/` exists, that section links each
+  bundled reference directly. When no bundled reference is needed, the section must declare
+  `No bundled references` and explain the live authority to read instead.
+- Keep `references/` one level deep. Reference files over 100 lines include a `## Contents` section
+  near the top so agents can choose the needed detail without loading the whole file blindly.
+- `SKILL.md` frontmatter `name` must match its directory, and `description` must include explicit
+  `Use when` trigger guidance. The interface `default_prompt` must start with `Use $<skill-name>` so
+  host-facing skill chips invoke the same canonical skill identity as the body.
 
 ---
 

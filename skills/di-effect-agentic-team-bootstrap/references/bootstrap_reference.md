@@ -2,6 +2,18 @@
 
 ---
 
+## Contents
+
+- [Current Bootstrap Tuple](#current-bootstrap-tuple)
+- [Projection Boundary](#projection-boundary)
+- [MCP Verification](#mcp-verification)
+- [Role Matrix Materialization](#role-matrix-materialization)
+- [Critical Inputs](#critical-inputs)
+- [Stale Surface Rule](#stale-surface-rule)
+- [Stop Conditions](#stop-conditions)
+
+---
+
 ## Current Bootstrap Tuple
 
 ```bash

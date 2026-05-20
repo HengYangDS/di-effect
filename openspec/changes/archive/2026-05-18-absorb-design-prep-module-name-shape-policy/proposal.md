@@ -63,7 +63,7 @@ None.
 
   - `rules/lint/module_layout.schema.json`
   - `rules/lint/README.md`
-  - [rules/guidelines/context_rationale.md](../../../../rules/guidelines/context_rationale.md)
+  - [rules/guidelines/context_rationale.md][ref-1]
   - `tests/unit/di_effect_tooling/repo/policy/checks/cli/layout/test_module_layout_name_shape.py`
   - `.config/tooling/repo/design_prep_resolutions.toml`
   - `docs/planning/design-prep/terminal-absorption.md`
@@ -72,3 +72,5 @@ None.
 
   - The new rule is `targeted_only` by default, so it prevents new or touched suffix-heavy library
     modules without converting the existing repository into an unrelated bulk rename task.
+
+[ref-1]: ../../../../rules/guidelines/context_rationale.md

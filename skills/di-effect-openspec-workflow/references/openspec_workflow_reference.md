@@ -2,6 +2,17 @@
 
 ---
 
+## Contents
+
+- [Canonical Surfaces](#canonical-surfaces)
+- [Official Commands](#official-commands)
+- [Repo-Local Validation](#repo-local-validation)
+- [Archive Closeout](#archive-closeout)
+- [Capability Promotion Test](#capability-promotion-test)
+- [Closure Checklist](#closure-checklist)
+
+---
+
 ## Canonical Surfaces
 
 - Live current truth: [`openspec/specs/`](../../../openspec/specs/README.md)
@@ -12,8 +23,7 @@
   (`openspec/changes/<slug>/`)
 - Archive: [`openspec/changes/archive/`](../../../openspec/changes/archive/)
   (`openspec/changes/archive/<date-slug>/`)
-- Default project-local schema:
-  [`openspec/schemas/di-effect-spec-driven/`][ref-1]
+- Default project-local schema: [`openspec/schemas/di-effect-spec-driven/`][ref-1]
 - Shared tracked action skills: [`skills/openspec-propose/`](../../openspec-propose/SKILL.md),
   [`skills/openspec-apply-change/`](../../openspec-apply-change/SKILL.md),
   [`skills/openspec-archive-change/`](../../openspec-archive-change/SKILL.md),

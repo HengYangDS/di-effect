@@ -44,3 +44,8 @@ Use the official OpenSpec apply contract to determine what must be read before e
 - Do not keep coding once the change is already complete; archive it instead.
 - If CLI status, instruction context, and local memory disagree, re-read the artifact named by the
   CLI payload and treat the payload as authoritative.
+
+## References
+
+No bundled references. Keep this skill inline-only because official `openspec instructions apply`
+payloads supply the context files and remaining work for each active change.

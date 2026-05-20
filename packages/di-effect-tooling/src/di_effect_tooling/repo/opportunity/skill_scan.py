@@ -1,0 +1,236 @@
+"""Skill opportunity discovery.
+
+Responsibility: find actionable portfolio-quality issues in tracked skill folders.
+Usage: called by the opportunity CLI to build deterministic skill scan rows.
+Boundary: reads local skill Markdown, references, and interface YAML only.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import re
+from collections.abc import Mapping
+from collections.abc import Mapping as MappingABC
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+from typing import cast
+
+import yaml
+
+from di_effect_stdlib.io.text import read_text_lines
+from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_STALE_SKILL_TOKENS = (
+    'python -m scripts',
+    'agentic-team-' + 'gitlab',
+    'YouTrack',
+    'youtrack',
+    '.config/tooling/agents',
+    'tools/youtrack',
+)
+_LONG_SKILL_LINE_THRESHOLD = 120
+_FRONTMATTER_MIN_LINES = 3
+_REFERENCE_FILE_RELATIVE_PARTS = 2
+_REFERENCE_TOC_LINE_THRESHOLD = 100
+_REFERENCE_TOC_HEADERS = ('## Contents', '## Table of Contents')
+_SKILL_INVOCATION_TOKEN_RE = re.compile(r'\$[a-z0-9][a-z0-9-]*')
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def collect_skill_opportunities(
+    *,
+    root: Path,
+    skill_dir: Path,
+    skill_md: Path,
+) -> list[dict[str, object]]:
+    """Collect deterministic opportunity rows for one skill directory."""
+    text, lines = read_text_lines(skill_md, encoding='utf-8')
+    metadata = _parse_frontmatter(lines)
+    metadata_name = str(metadata.get('name') or '').strip()
+    skill_name = metadata_name or skill_dir.name
+    rows = []
+    if not metadata_name:
+        rows.append(_row(skill_name, 'missing_name', 50, 'SKILL.md frontmatter name'))
+    elif metadata_name != skill_dir.name:
+        rows.append(
+            _row(
+                skill_name,
+                'frontmatter_name_mismatch',
+                45,
+                f'SKILL.md name {metadata_name!r} != directory {skill_dir.name!r}',
+            )
+        )
+    description = str(metadata.get('description') or '').strip()
+    if not description:
+        rows.append(_row(skill_name, 'missing_description', 50, 'SKILL.md frontmatter'))
+    elif 'use when' not in description.lower():
+        rows.append(
+            _row(
+                skill_name,
+                'missing_trigger_guidance',
+                35,
+                'SKILL.md frontmatter description lacks Use when trigger guidance',
+            )
+        )
+    interface_path = skill_dir / 'agents' / 'interface.yaml'
+    if not interface_path.is_file():
+        rows.append(_row(skill_name, 'missing_interface', 30, 'agents/interface.yaml'))
+    else:
+        rows.extend(
+            _interface_opportunities(
+                root=root,
+                skill_name=skill_dir.name,
+                interface_path=interface_path,
+            )
+        )
+    references = tuple(sorted((skill_dir / 'references').rglob('*.md')))
+    rows.extend(_reference_opportunities(root=root, skill_dir=skill_dir, text=text))
+    if len(lines) > _LONG_SKILL_LINE_THRESHOLD and not references:
+        rows.append(_row(skill_name, 'missing_reference', 10, 'long SKILL.md without reference'))
+    for token in _STALE_SKILL_TOKENS:
+        if token in text:
+            rows.append(_row(skill_name, 'stale_token', 40, token))
+    for row in rows:
+        row['path'] = _repo_rel(root, skill_md)
+    return rows
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _interface_opportunities(
+    *,
+    root: Path,
+    skill_name: str,
+    interface_path: Path,
+) -> list[dict[str, object]]:
+    payload = _parse_yaml_mapping(interface_path)
+    interface = payload.get('interface')
+    if not isinstance(interface, MappingABC):
+        return [
+            _row(skill_name, 'missing_interface', 30, 'agents/interface.yaml interface mapping')
+        ]
+    default_prompt = str(interface.get('default_prompt') or '').strip()
+    rows = []
+    expected_prefix = f'Use ${skill_name}'
+    if not default_prompt.startswith(expected_prefix):
+        rows.append(
+            _row(
+                skill_name,
+                'interface_prompt_mismatch',
+                35,
+                f'{_repo_rel(root, interface_path)} default_prompt must start {expected_prefix!r}',
+            )
+        )
+    expected_token = f'${skill_name}'
+    for token in sorted(set(_SKILL_INVOCATION_TOKEN_RE.findall(default_prompt))):
+        if token == expected_token:
+            continue
+        rows.append(
+            _row(
+                skill_name,
+                'interface_foreign_skill_token',
+                35,
+                f'{_repo_rel(root, interface_path)} default_prompt invokes {token!r}',
+            )
+        )
+    return rows
+
+
+def _reference_opportunities(
+    *,
+    root: Path,
+    skill_dir: Path,
+    text: str,
+) -> list[dict[str, object]]:
+    skill_name = skill_dir.name
+    rows = []
+    references = tuple(sorted((skill_dir / 'references').rglob('*.md')))
+    if '## References' not in text:
+        rows.append(_row(skill_name, 'missing_references_section', 35, 'SKILL.md ## References'))
+    if not references:
+        if '## References' in text and 'No bundled references' not in text:
+            rows.append(
+                _row(
+                    skill_name,
+                    'missing_inline_reference_marker',
+                    25,
+                    'SKILL.md ## References lacks No bundled references',
+                )
+            )
+        return rows
+    for reference_path in references:
+        reference_rel = _repo_rel(skill_dir, reference_path)
+        if len(reference_path.relative_to(skill_dir).parts) != _REFERENCE_FILE_RELATIVE_PARTS:
+            rows.append(_row(skill_name, 'nested_reference', 25, _repo_rel(root, reference_path)))
+        if reference_rel not in text:
+            rows.append(
+                _row(
+                    skill_name,
+                    'missing_reference_link',
+                    25,
+                    f'SKILL.md does not link {reference_rel}',
+                )
+            )
+        reference_lines = reference_path.read_text(encoding='utf-8').splitlines()
+        if len(reference_lines) > _REFERENCE_TOC_LINE_THRESHOLD and not _has_reference_toc(
+            reference_lines
+        ):
+            rows.append(
+                _row(
+                    skill_name,
+                    'reference_missing_contents',
+                    20,
+                    _repo_rel(root, reference_path),
+                )
+            )
+    return rows
+
+
+def _has_reference_toc(reference_lines: Sequence[str]) -> bool:
+    return any(line.strip() in _REFERENCE_TOC_HEADERS for line in reference_lines[:30])
+
+
+def _row(skill: str, issue: str, severity: int, evidence: str) -> dict[str, object]:
+    return {
+        'id': f'{skill}:{issue}'.replace(' ', '-'),
+        'skill': skill,
+        'issue': issue,
+        'severity': severity,
+        'evidence': evidence,
+    }
+
+
+def _parse_frontmatter(lines: Sequence[str]) -> dict[str, object]:
+    if len(lines) < _FRONTMATTER_MIN_LINES or lines[0].strip() != '---':
+        return {}
+    for index, line in enumerate(lines[1:], start=1):
+        if line.strip() != '---':
+            continue
+        payload = _yaml_safe_load('\n'.join(lines[1:index])) or {}
+        return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
+    return {}
+
+
+def _parse_yaml_mapping(path: Path) -> Mapping[str, object]:
+    payload = _yaml_safe_load(path.read_text(encoding='utf-8')) or {}
+    return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
+
+
+def _yaml_safe_load(text: str) -> object:
+    return cast(Any, yaml.safe_load(text))
+
+
+def _repo_rel(root: Path, path: Path) -> str:
+    return path.resolve().relative_to(root.resolve()).as_posix()

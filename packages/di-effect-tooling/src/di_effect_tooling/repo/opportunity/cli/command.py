@@ -9,19 +9,14 @@ Boundary: local artifact production only; provider mutation stays in work-tracki
 # Imports
 # ============================================================================
 
-import importlib
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
-from typing import cast
 
 import di_effect_tooling.repo.runtime.artifacts.refactor_opportunities as refactor_paths
 import di_effect_tooling.repo.runtime.artifacts.skill_opportunities as skill_paths
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
-from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -39,6 +34,7 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_task_proj
 from di_effect_tooling.repo.opportunity.refactor import refactor_opportunity_weights
 from di_effect_tooling.repo.opportunity.refactor import refactor_sync_policy
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+from di_effect_tooling.repo.opportunity.skill_scan import collect_skill_opportunities
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_path
 from di_effect_tooling.repo.runtime.arguments.access import namespace_str
@@ -56,17 +52,19 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # Types and Constants
 # ============================================================================
 
-_STALE_SKILL_TOKENS = (
-    'python -m scripts',
-    'agentic-team-' + 'gitlab',
-    'YouTrack',
-    'youtrack',
-    '.config/tooling/agents',
-    'tools/youtrack',
-)
 _DEFAULT_WEIGHTS = {
     'missing_interface': 30,
     'missing_description': 50,
+    'missing_name': 50,
+    'frontmatter_name_mismatch': 45,
+    'missing_trigger_guidance': 35,
+    'missing_references_section': 35,
+    'missing_inline_reference_marker': 25,
+    'missing_reference_link': 25,
+    'nested_reference': 25,
+    'reference_missing_contents': 20,
+    'interface_prompt_mismatch': 35,
+    'interface_foreign_skill_token': 35,
     'stale_token': 40,
     'oversized_skill': 15,
     'missing_reference': 10,
@@ -81,8 +79,6 @@ _ARTIFACT_CHECK_REPORT = ArtifactCheckReport(
     failure_message='Artifact drift: {label}',
     match_message='Artifact up to date: {label}',
 )
-_LONG_SKILL_LINE_THRESHOLD = 120
-_FRONTMATTER_MIN_LINES = 3
 
 # ============================================================================
 # CLI
@@ -399,7 +395,7 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
         skill_md = skill_dir / 'SKILL.md'
         if not skill_md.is_file():
             continue
-        rows.extend(_skill_opportunities(root=root, skill_dir=skill_dir, skill_md=skill_md))
+        rows.extend(collect_skill_opportunities(root=root, skill_dir=skill_dir, skill_md=skill_md))
     return {
         'version': 1,
         'skills_root': _repo_rel(root, resolved_root),
@@ -628,47 +624,6 @@ def _run_refactor_artifact(
     )
 
 
-def _skill_opportunities(*, root: Path, skill_dir: Path, skill_md: Path) -> list[dict[str, object]]:
-    text, lines = read_text_lines(skill_md, encoding='utf-8')
-    metadata = _parse_frontmatter(lines)
-    skill_name = str(metadata.get('name') or skill_dir.name)
-    rows = []
-    if not str(metadata.get('description') or '').strip():
-        rows.append(_row(skill_name, 'missing_description', 50, 'SKILL.md frontmatter'))
-    if not (skill_dir / 'agents' / 'interface.yaml').is_file():
-        rows.append(_row(skill_name, 'missing_interface', 30, 'agents/interface.yaml'))
-    references = tuple((skill_dir / 'references').glob('*.md'))
-    if len(lines) > _LONG_SKILL_LINE_THRESHOLD and not references:
-        rows.append(_row(skill_name, 'missing_reference', 10, 'long SKILL.md without reference'))
-    for token in _STALE_SKILL_TOKENS:
-        if token in text:
-            rows.append(_row(skill_name, 'stale_token', 40, token))
-    for row in rows:
-        row['path'] = _repo_rel(root, skill_md)
-    return rows
-
-
-def _row(skill: str, issue: str, severity: int, evidence: str) -> dict[str, object]:
-    return {
-        'id': f'{skill}:{issue}'.replace(' ', '-'),
-        'skill': skill,
-        'issue': issue,
-        'severity': severity,
-        'evidence': evidence,
-    }
-
-
-def _parse_frontmatter(lines: Sequence[str]) -> dict[str, object]:
-    if len(lines) < _FRONTMATTER_MIN_LINES or lines[0].strip() != '---':
-        return {}
-    for index, line in enumerate(lines[1:], start=1):
-        if line.strip() != '---':
-            continue
-        payload = _yaml_safe_load('\n'.join(lines[1:index])) or {}
-        return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
-    return {}
-
-
 def _resolve_repo_relative(root: Path, path: Path) -> Path:
     candidate = path if path.is_absolute() else root / path
     resolved = candidate.resolve()
@@ -779,11 +734,6 @@ def _inactive_opportunity_command(name: str) -> int:
 
 def _run_inactive_opportunity_command(args: object) -> int:
     return _inactive_opportunity_command(str(getattr(args, 'name', 'opportunity')))
-
-
-def _yaml_safe_load(text: str) -> object:
-    yaml_module = cast(Any, importlib.import_module('yaml'))
-    return cast(object, yaml_module.safe_load(text))
 
 
 def _escape_table_cell(value: object) -> str:

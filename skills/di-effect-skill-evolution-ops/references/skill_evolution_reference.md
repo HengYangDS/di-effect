@@ -2,6 +2,18 @@
 
 ---
 
+## Contents
+
+- [Evidence Inputs](#evidence-inputs)
+- [Classification](#classification)
+- [Automation Surface](#automation-surface)
+- [Validation](#validation)
+- [Stale Surface Scans](#stale-surface-scans)
+- [Portfolio Quality Contract](#portfolio-quality-contract)
+- [Quality Bar](#quality-bar)
+
+---
+
 ## Evidence Inputs
 
 Use concrete signals before changing the skill portfolio:
@@ -19,12 +31,12 @@ Use concrete signals before changing the skill portfolio:
 
 ## Classification
 
-| Action   | Use when                                                                 | Required closure                                                                 |
-| -------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
-| `update` | Existing skill is useful but stale, too soft, too broad, or missing flow | Patch `SKILL.md`, references, interface prompt, and activation row as needed      |
-| `create` | Repeated evidence shows an uncovered domain with distinct workflow       | Add skill folder, canonical interface, sidecar metadata, README entry, row        |
-| `retire` | Skill is redundant, misleading, or no longer maps to tracked surfaces    | Confirm no live references need it, then remove skill, README entry, and row      |
-| `split`  | Skill mixes unrelated triggers or forces noisy routing                   | Keep common policy small and move domain mechanics into narrower skills/refs      |
+| Action   | Use when                                                                 | Required closure                                                             |
+| -------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| `update` | Existing skill is useful but stale, too soft, too broad, or missing flow | Patch `SKILL.md`, references, interface prompt, and activation row as needed |
+| `create` | Repeated evidence shows an uncovered domain with distinct workflow       | Add skill folder, canonical interface, sidecar metadata, README entry, row   |
+| `retire` | Skill is redundant, misleading, or no longer maps to tracked surfaces    | Confirm no live references need it, then remove skill, README entry, and row |
+| `split`  | Skill mixes unrelated triggers or forces noisy routing                   | Keep common policy small and move domain mechanics into narrower skills/refs |
 
 Do not retire from a single weak signal. Mark the candidate, search current references, and remove
 only after the second pass confirms the workflow is obsolete.
@@ -60,8 +72,8 @@ di-effect repo opportunity skill-tune-sync-policy
 di-effect repo opportunity skill-sync --apply --provider control_plane
 ```
 
-Review `var/artifacts/skills/opportunities.md`, `opportunities.json`, and
-`opportunity_tasks.json` before patching skills.
+Review `var/artifacts/skills/opportunities.md`, `opportunities.json`, and `opportunity_tasks.json`
+before patching skills.
 
 ---
 
@@ -85,8 +97,8 @@ otherwise use reachable governance checks and record the fast-doc command-plane 
 
 ## Stale Surface Scans
 
-Prefer the productized governance gates before ad hoc `rg` scans when editing skill text,
-activation contracts, command examples, or role/profile references:
+Prefer the productized governance gates before ad hoc `rg` scans when editing skill text, activation
+contracts, command examples, or role/profile references:
 
 ```bash
 di-effect repo check policy command-literals --changed-only
@@ -113,15 +125,16 @@ surfaces as current instructions.
 
 Every retained skill should have these properties:
 
-| Property              | Required proof                                                                  |
-| --------------------- | ------------------------------------------------------------------------------- |
-| Distinct trigger      | Frontmatter names the task shape and excludes neighboring skills where needed   |
-| Authority order       | Body says which repo surfaces or upstream CLIs win when guidance conflicts      |
-| Lean loading          | `SKILL.md` carries only core workflow; detailed mechanics sit in references     |
-| Validation path       | At least one deterministic command or explicit blocker path proves the surface  |
-| Stop conditions       | The skill says when to pause, reroute, repair commands, or retire the workflow  |
-| Interface alignment   | Canonical interface default prompt matches current workflow and trigger         |
-| Activation coverage   | Contract row has tracked globs, pre-reads, phase rules, and closure artifacts   |
+| Property             | Required proof                                                                     |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| Distinct trigger     | Frontmatter names the task shape and excludes neighboring skills where needed      |
+| Authority order      | Body says which repo surfaces or upstream CLIs win when guidance conflicts         |
+| Lean loading         | `SKILL.md` carries only core workflow; detailed mechanics sit in references        |
+| Reference navigation | `## References` links each bundled reference or declares `No bundled references`   |
+| Validation path      | At least one deterministic command or explicit blocker path proves the surface     |
+| Stop conditions      | The skill says when to pause, reroute, repair commands, or retire the workflow     |
+| Interface alignment  | Frontmatter name, trigger description, and default prompt share one skill identity |
+| Activation coverage  | Contract row has tracked globs, pre-reads, phase rules, and closure artifacts      |
 
 Do not optimize wording before these properties are true.
 
@@ -131,6 +144,14 @@ Do not optimize wording before these properties are true.
 
 - Frontmatter descriptions stay trigger-focused and concise.
 - `SKILL.md` carries the core workflow; detailed mechanics live in references.
+- Every `SKILL.md` has an explicit `## References` section.
+- If `references/` exists, every bundled reference is linked from `SKILL.md` and stays one level
+  below the directory.
+- If `references/` does not exist, the skill states `No bundled references` and names the live
+  authority source instead.
+- Reference files over 100 lines include `## Contents` near the top.
+- Frontmatter `name` matches the skill directory, `description` includes `Use when` trigger
+  guidance, and the canonical interface prompt starts `default_prompt` with `Use $<skill-name>`.
 - Command examples must be public `di-effect ...` surfaces and must match current `--help`.
 - Activation `path_globs` must match tracked paths; no row should point at deleted packages.
 - Interface prompts must match the updated workflow.

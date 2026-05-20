@@ -51,3 +51,8 @@ archive layout.
   updates or explain why no live spec update is required.
 - Stop when `openspec status` says tasks or required artifacts remain incomplete; return to apply or
   propose mode instead of archiving around the official lifecycle.
+
+## References
+
+No bundled references. Keep this skill inline-only because archive-specific state comes from
+official `openspec status` and the active change artifacts.

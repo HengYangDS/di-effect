@@ -62,6 +62,47 @@ def _write_minimal_mcp_assembly(
     write_toml_text_file(assembly_path, '\n'.join(lines), ensure_parent=True)
 
 
+def _write_single_skill_policy(root: Path, skill_name: str) -> None:
+    policy_path = root / module.POLICY_PATH
+    policy_path.parent.mkdir(parents=True, exist_ok=True)
+    write_toml_mapping_text_file(
+        policy_path,
+        '\n'.join(
+            [
+                '[meta]',
+                'version = 1',
+                'owner = "architecture-committee"',
+                'updated = "2026-05-20"',
+                '',
+                '[coverage]',
+                'required_roots = ["skills"]',
+                '',
+                '[[skill]]',
+                f'name = "{skill_name}"',
+                'priority = 10',
+                'intent_tokens = ["skill"]',
+                f'path_globs = ["skills/{skill_name}/**"]',
+                f'pre_reads = ["skills/{skill_name}/SKILL.md"]',
+                'during_rules = ["keep skill guidance aligned"]',
+                'post_checks = ["pytest"]',
+                'broadcast_targets = ["knowledge"]',
+                'closure_artifacts = ["skill evidence"]',
+                '',
+            ]
+        ),
+    )
+
+
+def _skill_text(skill_name: str, body: str) -> str:
+    return (
+        '---\n'
+        f'name: {skill_name}\n'
+        'description: Demo skill. Use when testing skill activation contracts.\n'
+        '---\n\n'
+        f'{body}'
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -216,6 +257,170 @@ def test_collect_contract_report_enforces_phase_contract(
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
             "contract 'di-effect-ssot-doc-governance' uses unsupported broadcast "
             "target 'chat'"
+        ),
+    ]
+
+
+def test_collect_contract_issues_requires_inline_only_reference_marker(
+    tmp_path: Path,
+    write_skill: Callable[[Path, str], None],
+) -> None:
+    skill_name = 'di-effect-skill-evolution-ops'
+    write_skill(tmp_path, skill_name)
+    (tmp_path / 'skills' / skill_name / 'SKILL.md').write_text(
+        _skill_text(skill_name, '# Demo skill\n'),
+        encoding='utf-8',
+    )
+    _write_single_skill_policy(tmp_path, skill_name)
+
+    messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
+
+    assert messages == [
+        (
+            f'skills/{skill_name}/SKILL.md: inline-only skill must include ## References with '
+            "'No bundled references'"
+        )
+    ]
+
+
+def test_collect_contract_issues_requires_reference_navigation_links(
+    tmp_path: Path,
+    write_skill: Callable[[Path, str], None],
+) -> None:
+    skill_name = 'di-effect-skill-evolution-ops'
+    skill_dir = tmp_path / 'skills' / skill_name
+    write_skill(tmp_path, skill_name)
+    (skill_dir / 'SKILL.md').write_text(
+        _skill_text(
+            skill_name,
+            '# Demo skill\n\n## References\n\n- Details are available when needed.\n',
+        ),
+        encoding='utf-8',
+    )
+    (skill_dir / 'references').mkdir(parents=True, exist_ok=True)
+    (skill_dir / 'references' / 'detail.md').write_text('# Detail\n', encoding='utf-8')
+    _write_single_skill_policy(tmp_path, skill_name)
+
+    messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
+
+    assert messages == [
+        (
+            f'skills/{skill_name}/SKILL.md: missing navigation link to bundled reference '
+            "'references/detail.md'"
+        )
+    ]
+
+
+def test_collect_contract_issues_requires_contents_for_long_reference(
+    tmp_path: Path,
+    write_skill: Callable[[Path, str], None],
+) -> None:
+    skill_name = 'di-effect-skill-evolution-ops'
+    skill_dir = tmp_path / 'skills' / skill_name
+    write_skill(tmp_path, skill_name)
+    (skill_dir / 'SKILL.md').write_text(
+        _skill_text(
+            skill_name,
+            '# Demo skill\n\n## References\n\n- Details: [references/detail.md](references/detail.md)\n',
+        ),
+        encoding='utf-8',
+    )
+    (skill_dir / 'references').mkdir(parents=True, exist_ok=True)
+    (skill_dir / 'references' / 'detail.md').write_text(
+        '\n'.join(['# Detail', ''] + [f'Line {index}' for index in range(101)]),
+        encoding='utf-8',
+    )
+    _write_single_skill_policy(tmp_path, skill_name)
+
+    messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
+
+    assert messages == [
+        (
+            f'skills/{skill_name}/references/detail.md: reference files over 100 lines '
+            'must include ## Contents or ## Table of Contents near the top'
+        )
+    ]
+
+
+def test_collect_contract_issues_requires_frontmatter_name_to_match_directory(
+    tmp_path: Path,
+    write_skill: Callable[[Path, str], None],
+) -> None:
+    skill_name = 'di-effect-skill-evolution-ops'
+    write_skill(tmp_path, skill_name)
+    (tmp_path / 'skills' / skill_name / 'SKILL.md').write_text(
+        _skill_text(
+            'di-effect-other-skill',
+            '# Demo skill\n\n## References\n\nNo bundled references.\n',
+        ),
+        encoding='utf-8',
+    )
+    _write_single_skill_policy(tmp_path, skill_name)
+
+    messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
+
+    assert messages == [
+        (
+            f"skills/{skill_name}/SKILL.md: frontmatter name 'di-effect-other-skill' "
+            f"must match skill directory '{skill_name}'"
+        )
+    ]
+
+
+def test_collect_contract_issues_requires_frontmatter_trigger_guidance(
+    tmp_path: Path,
+    write_skill: Callable[[Path, str], None],
+) -> None:
+    skill_name = 'di-effect-skill-evolution-ops'
+    write_skill(tmp_path, skill_name)
+    (tmp_path / 'skills' / skill_name / 'SKILL.md').write_text(
+        (
+            '---\n'
+            f'name: {skill_name}\n'
+            'description: Demo skill without trigger phrase.\n'
+            '---\n\n'
+            '# Demo skill\n\n'
+            '## References\n\n'
+            'No bundled references.\n'
+        ),
+        encoding='utf-8',
+    )
+    _write_single_skill_policy(tmp_path, skill_name)
+
+    messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
+
+    assert messages == [
+        f'skills/{skill_name}/SKILL.md: frontmatter description must include Use when trigger guidance'
+    ]
+
+
+def test_collect_contract_issues_requires_interface_prompt_to_invoke_own_skill(
+    tmp_path: Path,
+    write_skill: Callable[[Path, str], None],
+) -> None:
+    skill_name = 'di-effect-skill-evolution-ops'
+    write_skill(tmp_path, skill_name)
+    (tmp_path / 'skills' / skill_name / 'agents' / 'interface.yaml').write_text(
+        (
+            'interface:\n'
+            '  display_name: "Demo"\n'
+            '  short_description: "Demo"\n'
+            '  default_prompt: "Use $di-effect-other-skill"\n'
+        ),
+        encoding='utf-8',
+    )
+    _write_single_skill_policy(tmp_path, skill_name)
+
+    messages = module.collect_contract_issues(tmp_path, enforce_repo_closure=False)
+
+    assert messages == [
+        (
+            f'skills/{skill_name}/agents/interface.yaml: interface.default_prompt must start '
+            f"with 'Use ${skill_name}'"
+        ),
+        (
+            f'skills/{skill_name}/agents/interface.yaml: interface.default_prompt must not '
+            "invoke non-own skill token '$di-effect-other-skill'"
         ),
     ]
 

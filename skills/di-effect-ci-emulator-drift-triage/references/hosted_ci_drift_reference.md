@@ -2,6 +2,16 @@
 
 ---
 
+## Contents
+
+- [Closeout Gate Order](#closeout-gate-order)
+- [Hardening Loop](#hardening-loop)
+- [Failure Record](#failure-record)
+- [Root-Cause Patterns](#root-cause-patterns)
+- [Mechanism Lessons](#mechanism-lessons)
+
+---
+
 ## Closeout Gate Order
 
 Run these gates in this order for hosted CI bootstrap or emulator drift fixes:

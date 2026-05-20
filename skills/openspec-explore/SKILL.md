@@ -33,3 +33,8 @@ propose or apply.
 - Keep capability decisions anchored on one primary invariant and one live owner.
 - If exploration identifies a concrete implementation task, stop and switch to propose or apply
   rather than silently widening explore mode.
+
+## References
+
+No bundled references. Keep this skill inline-only because exploration should read the live OpenSpec
+artifacts named by the current question instead of loading static reference material.

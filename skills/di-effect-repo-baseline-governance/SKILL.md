@@ -56,3 +56,10 @@ routes, validates, or projects itself.
   one SSOT bundle; do not update one without checking the others for stale guidance.
 - Stop when a projection root changes without identifying the tracked owner surface that regenerates
   or justifies it.
+
+---
+
+## References
+
+No bundled references. Keep this skill inline-only because baseline authority lives in the tracked
+owner surfaces named by the active task and activation contract.

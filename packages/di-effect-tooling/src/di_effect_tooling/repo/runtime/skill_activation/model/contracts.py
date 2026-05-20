@@ -33,6 +33,8 @@ from di_effect_tooling.repo.runtime.skill_activation.policy.module_layout_front_
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 
+from ._interface_alignment import collect_interface_alignment_issues
+from ._reference_navigation import collect_reference_navigation_issues
 from .events import emit_contract_report
 from .mcp_profiles import collect_mcp_profile_token_ownership_issues
 from .post_checks import collect_post_check_command_issues
@@ -61,6 +63,8 @@ _PHASE_CONTRACT_RULE = 'phase_contract'
 _REQUIRED_SCOPE_RULE = 'required_scope_coverage'
 _REQUESTED_PATH_RULE = 'requested_path_coverage'
 _REPO_CLOSURE_RULE = 'repo_path_closure'
+_INTERFACE_ALIGNMENT_RULE = 'interface_alignment'
+_REFERENCE_NAVIGATION_RULE = 'reference_navigation'
 _ALLOWED_BROADCAST_TARGETS = frozenset(
     (
         'build',
@@ -256,6 +260,14 @@ def _contract_issue_engine() -> PolicyEngine:
         priority=35,
     )
     engine.register(
+        PolicyRule(name=_INTERFACE_ALIGNMENT_RULE, handler=_interface_alignment_rule),
+        priority=34,
+    )
+    engine.register(
+        PolicyRule(name=_REFERENCE_NAVIGATION_RULE, handler=_reference_navigation_rule),
+        priority=33,
+    )
+    engine.register(
         PolicyRule(name=_REQUIRED_SCOPE_RULE, handler=_required_scope_rule),
         priority=30,
     )
@@ -307,6 +319,28 @@ def _phase_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
         _collect_phase_contract_issues(root, rows, policy_path=POLICY_PATH),
         code='skill_activation_contract.phase_contract',
         key=_PHASE_CONTRACT_RULE,
+    )
+
+
+def _interface_alignment_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
+    root = context.get('root')
+    if not isinstance(root, Path):
+        return ()
+    return _issues_from_messages(
+        collect_interface_alignment_issues(root),
+        code='skill_activation_contract.interface_alignment',
+        key=_INTERFACE_ALIGNMENT_RULE,
+    )
+
+
+def _reference_navigation_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
+    root = context.get('root')
+    if not isinstance(root, Path):
+        return ()
+    return _issues_from_messages(
+        collect_reference_navigation_issues(root),
+        code='skill_activation_contract.reference_navigation',
+        key=_REFERENCE_NAVIGATION_RULE,
     )
 
 
@@ -518,6 +552,8 @@ def _iter_repo_skill_names(root: Path, *, required_skill_prefix: str) -> tuple[s
         if not skill_dir.is_dir():
             continue
         if not (skill_dir / 'SKILL.md').is_file():
+            continue
+        if not skill_dir.name.startswith(required_skill_prefix):
             continue
         names.append(skill_dir.name)
     return tuple(names)

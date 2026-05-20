@@ -76,8 +76,7 @@ Developer tooling environment contracts and related manifests (not runtime `.env
   [`.config/tooling/repo/noncanonical_artifact_paths.toml`][ref-2].
 - Governance reporting policy:
   [`.config/tooling/repo/governance_reporting.toml`](repo/governance_reporting.toml).
-- Python 3.12 epoch policy:
-  [`.config/tooling/repo/python_portability_authority.toml`](repo/python_portability_authority.toml).
+- Python 3.12 epoch policy: [`.config/tooling/repo/python_portability_authority.toml`][ref-3].
 - Optional format exception registry: `.config/tooling/repo/format_exceptions.toml` (create only
   when [`.config/tooling/repo/format_selection.toml`](repo/format_selection.toml) adds explicit
   `txt` file exceptions).
@@ -128,3 +127,4 @@ Developer tooling environment contracts and related manifests (not runtime `.env
 
 [ref-1]: repo/python_portability_authority.toml
 [ref-2]: repo/noncanonical_artifact_paths.toml
+[ref-3]: repo/python_portability_authority.toml
