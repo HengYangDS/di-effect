@@ -46,7 +46,7 @@ class ChangedScopeClosure:
     test_ids: tuple[str, ...] = field(factory=tuple, converter=tuple)
     skipped_targets: tuple[str, ...] = field(factory=tuple, converter=tuple)
     target_ids: tuple[str, ...] = field(factory=tuple, converter=tuple)
-    metadata: Mapping[str, object] = field(factory=dict, converter=dict)
+    metadata: Mapping[str, object] = field(factory=dict)
 
     def __attrs_post_init__(self) -> None:
         """Normalize closure token fields after construction."""
@@ -54,6 +54,9 @@ class ChangedScopeClosure:
         object.__setattr__(self, 'test_ids', _tokens(self.test_ids))
         object.__setattr__(self, 'skipped_targets', _tokens(self.skipped_targets))
         object.__setattr__(self, 'target_ids', _tokens(self.target_ids))
+        if not isinstance(self.metadata, Mapping):
+            raise TypeError('metadata must be a mapping')
+        object.__setattr__(self, 'metadata', dict(self.metadata))
 
     def to_dict(self) -> dict:
         """Return a JSON-friendly closure projection."""
@@ -161,7 +164,7 @@ def build_changed_scope_proof_graph_packet(
         'role_membrane': membrane.to_dict(),
         'rule_artifact': {
             'rule_id': RULE_SOURCE_EXACTLY_ONE,
-            'canonical_owner': 'repo-owned-rule-artifact',
+            'canonical_authority_ref': 'repo-owned-rule-artifact',
             'backend_native_truth': False,
         },
         'proof_seed': {

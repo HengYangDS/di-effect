@@ -7,7 +7,9 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
+
 ## Requirements
+
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do
@@ -2422,3 +2424,15 @@ backend can move beyond advisory status.
 - WHEN changed-scope proof execution continues
 - THEN the repo-local changed-scope planner MUST remain executable
 - AND no public command MAY require the candidate backend for proof closure
+
+### Requirement: Changed-Scope Proof Graph Uses Reviewed Authority Keys
+
+Changed-scope proof graph packets MUST use reviewed structured authority identifiers for repo-owned
+rule artifact authority refs.
+
+#### Scenario: rule artifact authority key is reviewed
+
+- GIVEN a changed-scope proof graph packet emits a RuleArtifact section
+- WHEN the packet names the repo-owned rule artifact authority
+- THEN the key MUST be `canonical_authority_ref`
+- AND the packet MUST NOT expose unreviewed generic owner suffix keys

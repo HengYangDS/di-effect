@@ -31,6 +31,16 @@ def test_changed_scope_proof_graph_blocks_false_negative_promotion() -> None:
     assert comparison['false_negative_count'] == 2
 
 
+def test_changed_scope_closure_normalizes_metadata_mapping() -> None:
+    closure = ChangedScopeClosure(
+        source='repo-local',
+        metadata={'target': 'pkg:di-effect-tooling'},
+    )
+
+    assert closure.metadata == {'target': 'pkg:di-effect-tooling'}
+    assert closure.to_dict()['metadata'] == {'target': 'pkg:di-effect-tooling'}
+
+
 def test_changed_scope_proof_graph_packet_preserves_repo_local_truth() -> None:
     baseline = ChangedScopeClosure(
         source='repo-local',
@@ -63,6 +73,7 @@ def test_changed_scope_proof_graph_packet_preserves_repo_local_truth() -> None:
     ]
     assert packet['promotion_allowed'] is True
     assert packet['active_runtime_truth'] is False
+    assert packet['rule_artifact']['canonical_authority_ref'] == 'repo-owned-rule-artifact'
     assert packet['role_membrane']['forbidden_ownership'] == [
         'subject-identity',
         'package-ownership',
