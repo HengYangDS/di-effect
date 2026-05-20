@@ -163,6 +163,92 @@ def test_build_skill_opportunity_report_catches_interface_identity_drift(tmp_pat
     ]
 
 
+def test_build_skill_opportunity_report_requires_eval_for_meta_skill_guidance(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    skill_md = tmp_path / 'skills' / 'demo' / 'SKILL.md'
+    skill_md.write_text(
+        skill_md.read_text(encoding='utf-8')
+        + '\nA retained meta skill needs trigger accuracy and negative control proof.\n',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == ['missing_eval_contract']
+    assert rows[0]['evidence'] == 'skills/<skill>/eval.yaml'
+
+
+def test_build_skill_opportunity_report_validates_skill_eval_contract(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 2\n'
+            '  skill: other\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Improve the skill portfolio from evidence."\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == [
+        'eval_version_mismatch',
+        'eval_skill_mismatch',
+        'eval_case_missing_expected_skill',
+        'eval_case_missing_forbidden_skill',
+        'eval_case_missing_validation',
+    ]
+    assert {row['path'] for row in rows} == {'skills/demo/eval.yaml'}
+
+
+def test_build_skill_opportunity_report_accepts_clean_skill_eval_contract(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['opportunity_count'] == 0
+    assert payload['opportunities'] == []
+
+
 def test_build_skill_opportunity_report_mines_unknown_skill_evidence(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])

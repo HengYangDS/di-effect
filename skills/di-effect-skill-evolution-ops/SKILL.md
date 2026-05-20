@@ -71,12 +71,17 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
   conditions, validation command, and closure evidence.
 - Treat `.config/tooling/repo/skill_activation_contracts.toml` as the SSOT for coverage. Evidence
   mining can propose updates or new skills, but it must not create a parallel routing registry.
+- Treat `skills/<skill>/eval.yaml` as the optional SSOT for repeatable skill behavior proof. It
+  validates activation fit, negative controls, boundary routing, and closure commands; it does not
+  replace `SKILL.md`, `agents/interface.yaml`, or activation coverage contracts.
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
   evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
   separate second-order category, not as an ordinary domain-skill create request.
 - A meta skill is justified only when evidence concerns managing other skills: composition,
   evaluation, lifecycle, representation, or safety. Otherwise classify it as an ordinary skill or
   contract update.
+- Meta-skill or skill-evaluation guidance must have `eval.yaml` coverage so the portfolio can prove
+  the trigger, non-trigger, boundary, and closure behavior it expects from agents.
 - Reference files over 100 lines must include `## Contents` near the top and stay one level below
   `references/`.
 - If a public command listed by a skill fails to import, remove it from the default path or mark it

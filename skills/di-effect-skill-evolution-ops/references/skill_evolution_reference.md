@@ -9,6 +9,7 @@
 - [Automation Surface](#automation-surface)
 - [Evidence Mining Semantics](#evidence-mining-semantics)
 - [Meta Skill Semantics](#meta-skill-semantics)
+- [Skill Eval Harness Semantics](#skill-eval-harness-semantics)
 - [Validation](#validation)
 - [Stale Surface Scans](#stale-surface-scans)
 - [Portfolio Quality Contract](#portfolio-quality-contract)
@@ -136,6 +137,34 @@ database skill,” that is ordinary `evidence_new_skill`; if it says “create a
 
 Do not let meta skills become catch-alls. A retained meta skill must still name its trigger,
 authority order, non-goals, validation path, and stop conditions.
+
+---
+
+## Skill Eval Harness Semantics
+
+`skills/<skill>/eval.yaml` is the optional behavior-proof contract for a retained skill. It is not a
+routing registry and must not duplicate the activation coverage SSOT in
+[`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]. Use it when the skill has
+second-order impact, repeated routing ambiguity, high-risk boundaries, or evidence that trigger
+accuracy needs repeatable proof.
+
+Keep the evaluation contract MECE:
+
+| Case kind             | Meaning                                                      | Required proof                                   |
+| --------------------- | ------------------------------------------------------------ | ------------------------------------------------ |
+| `positive_activation` | A realistic prompt should activate the skill                 | `expected_skills` includes the skill             |
+| `negative_activation` | A neighboring prompt should not activate the skill           | `forbidden_skills` includes the skill            |
+| `boundary_activation` | A prompt sits near another skill or workflow boundary        | Expected or forbidden skills name the boundary   |
+| `closure_validation`  | A skill edit has deterministic commands or evidence to close | `validation_commands` names the closure commands |
+
+The contract may also name `expected_pre_reads`, `stop_conditions`, and `acceptance` statements when
+they clarify the proof surface. Keep those fields behavioral; do not copy full `SKILL.md` prose into
+the eval file.
+
+`di-effect repo opportunity skill-scan` validates eval contracts when they are present and requires
+one when active skill guidance talks about meta skills, skill evaluation, trigger accuracy, negative
+controls, or forward tests. This keeps high-blast-radius skill governance testable without forcing
+every small domain skill to carry a premature harness.
 
 ---
 
