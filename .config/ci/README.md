@@ -328,8 +328,8 @@ instead of pushing a task branch.
 - Additional jobs validate pydantic v1 vs v2 behavior using optional lockfiles in an isolated smoke
   venv. Optional dependency lockfiles must not mutate the interpreter that runs the `di-effect`
   command plane.
-- Pydantic profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in
-  CI to avoid dependency conflicts.
+- Pydantic profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in CI
+  to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
 - Format-selection gates are always blocking; `local`/`fast` use changed-only scope and

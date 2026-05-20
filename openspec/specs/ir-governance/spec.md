@@ -8,7 +8,9 @@ implementations can be checked against the same semantic contract without moving
 provider runtimes.
 
 ---
+
 ## Requirements
+
 ### Requirement: REQ-IR-002
 
 The system MUST support Rust-backed IR hashing.

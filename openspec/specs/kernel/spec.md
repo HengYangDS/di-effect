@@ -9,7 +9,9 @@ the authoritative bootstrap and execution environment, while the bare-repo boots
 thin and bootstrap-safe.
 
 ---
+
 ## Requirements
+
 ### Requirement: Governance Package Core
 
 The core runtime MUST enforce mandatory IR emission and audit envelope wrapping for all

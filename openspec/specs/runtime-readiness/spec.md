@@ -7,7 +7,9 @@
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
 ---
+
 ## Requirements
+
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose without requiring local

@@ -25,11 +25,10 @@ development manifest.
 - [`requirements-dev.txt`](requirements-dev.txt): dev requirements
   ([RUN-61](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-dev.lock`](requirements-dev.lock): dev lockfile ([RUN-72][ref-1]).
-- [`requirements-optional-pydantic.txt`](requirements-optional-pydantic.txt): optional pydantic
-  base
+- [`requirements-optional-pydantic.txt`](requirements-optional-pydantic.txt): optional pydantic base
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic.lock`](requirements-optional-pydantic.lock): optional
-  pydantic base lockfile ([RUN-72][ref-3]).
+- [`requirements-optional-pydantic.lock`](requirements-optional-pydantic.lock): optional pydantic
+  base lockfile ([RUN-72][ref-3]).
 - [`requirements-optional-pydantic-orchestration.txt`][ref-4]: airflow/dagster/prefect
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-optional-pydantic-orchestration.lock`][ref-5]: orchestration lockfile
@@ -75,7 +74,6 @@ development manifest.
 [ref-12]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-13]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-14]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-2]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-3]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
 [ref-4]: requirements-optional-pydantic-orchestration.txt
 [ref-5]: requirements-optional-pydantic-orchestration.lock

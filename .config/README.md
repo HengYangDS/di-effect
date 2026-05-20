@@ -62,8 +62,7 @@ by policy gates and CI templates but optional for day-to-day development.
 ### CI templates
 
 - GitHub/GitLab templates live in [`.config/ci/`](ci/README.md).
-- Generate hosted files on demand with `di-effect ci templates sync`
-  ([`ci/templates.py`][ref-1]).
+- Generate hosted files on demand with `di-effect ci templates sync` ([`ci/templates.py`][ref-1]).
 - Validate generated files against templates with
   `di-effect ci templates sync --target github,gitlab --check`.
 - Enforce generated hosted file presence with
