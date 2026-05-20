@@ -271,9 +271,9 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
             str(bool(iteration_preflight.get('host_env_ready'))).lower(),
             iteration_preflight.get('host_env_issue_count') or 0,
         ),
-        'promotion_payload: ready={} blockers={}'.format(
-            str(bool(promotion_readiness.get('promotion_ready'))).lower(),
-            promotion_readiness.get('blocking_gate_count') or 0,
+        'promotion_effective: ready={} blockers={}'.format(
+            str(bool(promotion_readiness.get('effective_promotion_ready'))).lower(),
+            promotion_readiness.get('effective_blocking_gate_count') or 0,
         ),
         tao_convergence_summary_line(tao_convergence),
         'design_prep_batch: {}'.format(
@@ -485,14 +485,19 @@ def _promotion_readiness_ref(
         host_env=host_env,
         local_setup=local_setup,
     )
+    effective_blocking_gates = list(_sequence(iteration_preflight.get('unresolved_blocking_gates')))
+    effective_promotion_ready = bool(iteration_preflight.get('strict_push_ready'))
     return {
         'schema_version': payload.get('schema_version') or '',
         'status': payload.get('status') or 'blocked',
         'stage': payload.get('stage') or 'publication',
         'promotion_ready': bool(payload.get('promotion_ready')),
+        'effective_promotion_ready': effective_promotion_ready,
         'effective_state': iteration_preflight.get('readiness_state') or 'blocked',
         'blocking_gate_count': len(_sequence(payload.get('blocking_gates'))),
         'blocking_gates': list(_sequence(payload.get('blocking_gates'))),
+        'effective_blocking_gate_count': len(effective_blocking_gates),
+        'effective_blocking_gates': effective_blocking_gates,
         'required_actions': list(_sequence(payload.get('required_actions'))),
         'artifact_graph_entry_count': len(_sequence(payload.get('artifact_graph'))),
         'evidence_refs': list(_sequence(payload.get('evidence_refs'))),

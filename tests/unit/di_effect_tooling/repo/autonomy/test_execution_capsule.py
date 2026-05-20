@@ -566,6 +566,10 @@ def test_execution_capsule_reports_latest_promotion_readiness_proof(
     assert payload['promotion_readiness']['latest_proof']['status'] == 'passed'
     assert payload['promotion_readiness']['latest_proof']['promotion_ready'] is True
     assert payload['promotion_readiness']['effective_state'] == 'fresh-ready'
+    assert payload['promotion_readiness']['promotion_ready'] is False
+    assert payload['promotion_readiness']['effective_promotion_ready'] is True
+    assert payload['promotion_readiness']['effective_blocking_gate_count'] == 0
+    assert payload['promotion_readiness']['effective_blocking_gates'] == []
     assert payload['promotion_readiness']['iteration_preflight']['status'] == (
         'ready-with-fresh-proof'
     )
@@ -588,6 +592,7 @@ def test_execution_capsule_reports_latest_promotion_readiness_proof(
         'promotion_readiness: effective=fresh-ready payload=blocked proof=passed unresolved=0'
         in (lines)
     )
+    assert 'promotion_effective: ready=true blockers=0' in lines
     assert (
         'iteration_preflight: state=fresh-ready status=ready-with-fresh-proof '
         'strict_push_ready=true host_env=true issues=1'

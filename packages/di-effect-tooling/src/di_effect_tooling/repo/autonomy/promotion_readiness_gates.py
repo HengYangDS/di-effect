@@ -242,7 +242,6 @@ def check_commands(
                     build_command_plane_tool_text(
                         'docs.check.quality',
                         'markdown-format',
-                        '--cache',
                         *markdown_targets,
                     )
                 ),

@@ -120,7 +120,6 @@ def test_readiness_gate_graph_frontloads_late_strict_push_repairs() -> None:
         'check',
         'quality',
         'markdown-format',
-        '--cache',
         'docs/example.md',
     )
     assert strict_mdformat.remediation_command == (
