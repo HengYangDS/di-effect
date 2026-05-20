@@ -1,0 +1,73 @@
+"""Tests for changed-scope proof graph comparison packets."""
+
+from di_effect_tooling.repo.runtime.changed_scope.proof_graph.packet import ChangedScopeClosure
+from di_effect_tooling.repo.runtime.changed_scope.proof_graph.packet import (
+    build_changed_scope_proof_graph_packet,
+)
+from di_effect_tooling.repo.runtime.changed_scope.proof_graph.packet import (
+    compare_changed_scope_proof_closures,
+)
+
+
+def test_changed_scope_proof_graph_blocks_false_negative_promotion() -> None:
+    baseline = ChangedScopeClosure(
+        source='repo-local',
+        policy_gates=('module-layout', 'openspec-delta'),
+        test_ids=('tests/unit/test_changed.py',),
+        target_ids=('pkg:di-effect-tooling',),
+    )
+    candidate = ChangedScopeClosure(
+        source='pants-advisory',
+        policy_gates=('module-layout',),
+        test_ids=(),
+        target_ids=('pkg:di-effect-tooling',),
+    )
+
+    comparison = compare_changed_scope_proof_closures(baseline=baseline, candidate=candidate)
+
+    assert comparison['promotion_status'] == 'blocked'
+    assert comparison['missing_policy_gates'] == ['openspec-delta']
+    assert comparison['missing_tests'] == ['tests/unit/test_changed.py']
+    assert comparison['false_negative_count'] == 2
+
+
+def test_changed_scope_proof_graph_packet_preserves_repo_local_truth() -> None:
+    baseline = ChangedScopeClosure(
+        source='repo-local',
+        policy_gates=('module-layout',),
+        test_ids=('tests/unit/test_changed.py',),
+        skipped_targets=('docs-only',),
+        target_ids=('pkg:di-effect-tooling',),
+    )
+    candidate = ChangedScopeClosure(
+        source='pants-advisory',
+        policy_gates=('module-layout',),
+        test_ids=('tests/unit/test_changed.py',),
+        skipped_targets=('docs-only',),
+        target_ids=('pkg:di-effect-tooling',),
+    )
+
+    packet = build_changed_scope_proof_graph_packet(
+        backend_id='pants',
+        baseline=baseline,
+        candidate=candidate,
+    )
+
+    assert packet['artifact_packet_kinds'] == [
+        'SubjectCard',
+        'RoleMembrane',
+        'RuleArtifact',
+        'ProofSeed',
+        'EvidenceBundle',
+        'AgentCapsule',
+    ]
+    assert packet['promotion_allowed'] is True
+    assert packet['active_runtime_truth'] is False
+    assert packet['role_membrane']['forbidden_ownership'] == [
+        'subject-identity',
+        'package-ownership',
+        'policy-meaning',
+        'python-epoch-truth',
+        'chronicle-facts',
+    ]
+    assert packet['evidence_bundle']['rollback_path'] == 'repo-local changed-scope planner'

@@ -38,7 +38,7 @@ date = "2026-05-19"
 
 [[resolution]]
 path_prefix = ".config/requirements/requirements-optional-pydantic1"
-match_classification = "deferred_post_lts"
+match_classification = "post_lts_deferred"
 match_top_level = ".config"
 match_requires_openspec = true
 decision = "rejected"
@@ -53,8 +53,101 @@ resolved_by = "retire-pydantic1-terminal-support"
 date = "2026-05-20"
 
 [[resolution]]
+path_prefix = ".config/"
+match_classification = "post_lts_deferred"
+match_top_level = ".config"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained post-LTS config material is absorbed as target-pack evidence after the Python 3.12 target architecture and proof-graph contracts became tracked. The quarry copies are not copied wholesale and do not claim target backend runtime support."
+evidence = [
+  "openspec/changes/archive/2026-05-20-promote-post-lts-target-capability-proposals/",
+  "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/changed_scope/proof_graph/packet.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/deferred_packs.py",
+]
+resolved_by = "promote-post-lts-target-capability-proposals"
+date = "2026-05-20"
+
+[[resolution]]
+path = "README.md"
+match_classification = "post_lts_deferred"
+match_top_level = "README.md"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "The retained post-LTS README narrative is absorbed by the tracked target architecture contract and live execution capsule posture. README text is not copied from the quarry because package code, specs, and generated docs now carry the machine-readable target evidence."
+evidence = [
+  "openspec/changes/archive/2026-05-20-promote-post-lts-target-capability-proposals/",
+  "docs/operations/blueprint/bp-033-dual-rail-architecture-and-roadmap.md",
+  "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py",
+]
+resolved_by = "promote-post-lts-target-capability-proposals"
+date = "2026-05-20"
+
+[[resolution]]
+path_prefix = "docs/"
+match_classification = "post_lts_deferred"
+match_top_level = "docs"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained post-LTS docs taxonomy and architecture material is absorbed as target-pack evidence. Current authority is the live spec set plus structured target architecture and proof graph contracts; branch-local document variants remain historical evidence rather than copied prose."
+evidence = [
+  "openspec/changes/archive/2026-05-20-promote-post-lts-target-capability-proposals/",
+  "openspec/specs/data-platform/spec.md",
+  "openspec/specs/ir-governance/spec.md",
+  "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py",
+]
+resolved_by = "promote-post-lts-target-capability-proposals"
+date = "2026-05-20"
+
+[[resolution]]
+path_prefix = "examples/"
+match_classification = "post_lts_deferred"
+match_top_level = "examples"
+match_requires_openspec = false
+decision = "absorbed"
+reason = "Retained post-LTS example portfolio material is absorbed into the structured target architecture and role membrane contract. Example copies are not promoted until a future backend execution proof exists."
+evidence = [
+  "openspec/changes/archive/2026-05-20-promote-post-lts-target-capability-proposals/",
+  "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py",
+  "tests/unit/di_effect_data/platform/test_target_architecture.py",
+]
+resolved_by = "promote-post-lts-target-capability-proposals"
+date = "2026-05-20"
+
+[[resolution]]
+path_prefix = "openspec/"
+match_classification = "post_lts_deferred"
+match_top_level = "openspec"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "The retained post-LTS OpenSpec seeds for target architecture and changed-scope proof graph are absorbed into the tracked promote-post-lts-target-capability-proposals OpenSpec change, implementation contracts, and focused tests."
+evidence = [
+  "openspec/changes/archive/2026-05-20-promote-post-lts-target-capability-proposals/",
+  "packages/di-effect-data/src/di_effect_data/platform/target_architecture.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/changed_scope/proof_graph/packet.py",
+  "tests/unit/di_effect_tooling/repo/runtime/changed_scope/proof_graph/test_packet.py",
+]
+resolved_by = "promote-post-lts-target-capability-proposals"
+date = "2026-05-20"
+
+[[resolution]]
+path_prefix = "tests/"
+match_classification = "post_lts_deferred"
+match_top_level = "tests"
+match_requires_openspec = true
+decision = "absorbed"
+reason = "Retained post-LTS proof-lane test material is absorbed by focused target architecture and changed-scope proof graph tests. Future backend fixture policy remains separate from active runtime truth."
+evidence = [
+  "openspec/changes/archive/2026-05-20-promote-post-lts-target-capability-proposals/",
+  "tests/unit/di_effect_data/platform/test_target_architecture.py",
+  "tests/unit/di_effect_tooling/repo/runtime/changed_scope/proof_graph/test_packet.py",
+]
+resolved_by = "promote-post-lts-target-capability-proposals"
+date = "2026-05-20"
+
+[[resolution]]
 path_prefix = ".config/ci/"
-match_classification = "deferred_post_lts"
+match_classification = "post_lts_deferred"
 match_top_level = ".config"
 match_requires_openspec = true
 decision = "absorbed"
@@ -70,7 +163,7 @@ date = "2026-05-20"
 
 [[resolution]]
 path = "docs/adr/accepted/adr-021-config-dsl-syntax-sugar.md"
-match_classification = "deferred_post_lts"
+match_classification = "post_lts_deferred"
 match_top_level = "docs"
 match_requires_openspec = true
 decision = "absorbed"
