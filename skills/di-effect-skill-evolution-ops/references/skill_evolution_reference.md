@@ -8,6 +8,7 @@
 - [Classification](#classification)
 - [Automation Surface](#automation-surface)
 - [Evidence Mining Semantics](#evidence-mining-semantics)
+- [Meta Skill Semantics](#meta-skill-semantics)
 - [Validation](#validation)
 - [Stale Surface Scans](#stale-surface-scans)
 - [Portfolio Quality Contract](#portfolio-quality-contract)
@@ -100,6 +101,7 @@ It classifies evidence rows separately from structural portfolio drift:
 | `portfolio_contract`    | structural drift            | Missing frontmatter, stale command text, missing reference link, or interface mismatch    | Patch the existing skill or contract             |
 | `evidence_new_skill`    | `unmapped_skill_invocation` | Evidence mentions an unknown `$skill` token or explicit `missing skill: <name>` marker    | Evaluate create/update candidate with examples   |
 | `evidence_contract_gap` | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match | Update coverage or split/create a narrower skill |
+| `evidence_meta_skill`   | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills               | Evaluate as second-order portfolio mechanism     |
 
 The repeated-source rule is intentional: a single uncovered path mention is usually routing noise,
 while two independent evidence sources justify a backlog row. Unknown `$skill` invocations are
@@ -109,6 +111,31 @@ human validation before creating a skill.
 Do not feed the live `var/artifacts/skills/opportunities.*` output back into the same scan. Use
 history snapshots or concrete execution evidence so the loop discovers new signals rather than
 amplifying its previous output.
+
+---
+
+## Meta Skill Semantics
+
+Meta skills are second-order workflow contracts. They do not primarily operate on a product domain;
+they operate on the skill system itself. Keep them rare and explicit because a bad meta skill can
+distort routing across the whole portfolio.
+
+Classify meta-skill evidence into one of these MECE families before creating or changing a skill:
+
+| Family      | Signal                                                                  | Typical closure                                                    |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `compose`   | Agents struggle to choose, order, or combine multiple applicable skills | Add composition rules, conflict resolution, or a narrow router     |
+| `evaluate`  | Skill behavior cannot be forward-tested or measured repeatably          | Add eval prompts, negative controls, expected pre-reads, or gates  |
+| `lifecycle` | Skills need split, merge, retire, migrate, or version decisions         | Patch lifecycle policy, archive path, or split/retire checklist    |
+| `represent` | Skills need structured inventory, schema, manifest, or metadata         | Extend machine-readable contracts without duplicating prose truth  |
+| `safety`    | Skill loading, trust, injection, or supply-chain concerns appear        | Add trust boundaries, source provenance, or unsafe-reference gates |
+
+Use `meta skill: <name>` only for an explicit second-order candidate. If the evidence says “create a
+database skill,” that is ordinary `evidence_new_skill`; if it says “create a skill evaluator,” it is
+`evidence_meta_skill`.
+
+Do not let meta skills become catch-alls. A retained meta skill must still name its trigger,
+authority order, non-goals, validation path, and stop conditions.
 
 ---
 

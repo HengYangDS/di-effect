@@ -68,6 +68,7 @@ _DEFAULT_WEIGHTS = {
     'interface_foreign_skill_token': 35,
     'unmapped_skill_invocation': 45,
     'uncovered_path_evidence': 30,
+    'meta_skill_evidence': 50,
     'stale_token': 40,
     'oversized_skill': 15,
     'missing_reference': 10,

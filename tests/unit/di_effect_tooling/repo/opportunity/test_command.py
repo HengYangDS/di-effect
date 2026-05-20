@@ -228,6 +228,69 @@ def test_build_skill_opportunity_report_requires_repeated_uncovered_path_evidenc
     ]
 
 
+def test_build_skill_opportunity_report_classifies_meta_skill_evidence(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        (
+            'Need meta skill: skill-eval-harness.\n'
+            'Repeated skill composition and trigger accuracy misses in fresh-agent validation.'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:meta:compose:meta_skill_evidence',
+            'skill': 'candidate:meta:compose',
+            'issue': 'meta_skill_evidence',
+            'severity': 50,
+            'evidence': (
+                '1 evidence source(s) mention meta-skill signal compose: '
+                'var/evidence/run-1/notes.md'
+            ),
+            'category': 'evidence_meta_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/run-1/notes.md'],
+            'meta_skill_kind': 'compose',
+        },
+        {
+            'id': 'candidate:meta:evaluate:meta_skill_evidence',
+            'skill': 'candidate:meta:evaluate',
+            'issue': 'meta_skill_evidence',
+            'severity': 50,
+            'evidence': (
+                '1 evidence source(s) mention meta-skill signal evaluate: '
+                'var/evidence/run-1/notes.md'
+            ),
+            'category': 'evidence_meta_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/run-1/notes.md'],
+            'meta_skill_kind': 'evaluate',
+        },
+        {
+            'id': 'candidate:meta:skill-eval-harness:meta_skill_evidence',
+            'skill': 'candidate:meta:skill-eval-harness',
+            'issue': 'meta_skill_evidence',
+            'severity': 50,
+            'evidence': (
+                '1 evidence source(s) mention meta-skill signal skill-eval-harness: '
+                'var/evidence/run-1/notes.md'
+            ),
+            'category': 'evidence_meta_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/run-1/notes.md'],
+            'meta_skill_kind': 'skill-eval-harness',
+        },
+    ]
+
+
 def test_render_skill_opportunity_markdown_escapes_table_cells() -> None:
     markdown = render_skill_opportunity_markdown(
         {

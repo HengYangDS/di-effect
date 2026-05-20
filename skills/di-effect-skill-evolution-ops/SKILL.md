@@ -72,7 +72,11 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Treat `.config/tooling/repo/skill_activation_contracts.toml` as the SSOT for coverage. Evidence
   mining can propose updates or new skills, but it must not create a parallel routing registry.
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
-  evidence-backed coverage gaps are separate opportunity categories.
+  evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
+  separate second-order category, not as an ordinary domain-skill create request.
+- A meta skill is justified only when evidence concerns managing other skills: composition,
+  evaluation, lifecycle, representation, or safety. Otherwise classify it as an ordinary skill or
+  contract update.
 - Reference files over 100 lines must include `## Contents` near the top and stay one level below
   `references/`.
 - If a public command listed by a skill fails to import, remove it from the default path or mark it

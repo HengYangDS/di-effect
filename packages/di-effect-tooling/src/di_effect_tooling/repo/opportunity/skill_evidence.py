@@ -30,6 +30,52 @@ _SKILL_GAP_MARKER_RE = re.compile(
     r'([a-z0-9][a-z0-9-]*)',
     re.IGNORECASE,
 )
+_META_SKILL_MARKER_RE = re.compile(
+    r'\b(?:missing|needed|candidate|new)?\s*meta[-\s]?skill(?:\s+opportunity)?\s*[:=]\s*'
+    r'([a-z0-9][a-z0-9-]*)',
+    re.IGNORECASE,
+)
+_META_SKILL_SIGNAL_GROUPS = {
+    'compose': (
+        'compose skills',
+        'skill composition',
+        'skill orchestration',
+        'chain skills',
+        'skill conflict',
+        'multi-skill',
+    ),
+    'evaluate': (
+        'skill eval',
+        'skill evaluation',
+        'forward-test',
+        'negative control',
+        'trigger accuracy',
+        'fresh-agent',
+        'overfit audit',
+    ),
+    'lifecycle': (
+        'split skill',
+        'retire skill',
+        'merge skill',
+        'skill migration',
+        'skill version',
+        'skill lifecycle',
+    ),
+    'represent': (
+        'skill schema',
+        'structured skill',
+        'machine-readable skill',
+        'skill representation',
+        'skill inventory',
+    ),
+    'safety': (
+        'skill security',
+        'skill supply-chain',
+        'malicious skill',
+        'skill trust',
+        'skill injection',
+    ),
+}
 _REPO_PATH_RE = re.compile(
     r'(?<![\w./$-])'
     r'(?:AGENTS\.md|README\.md|di-effect|\.config|\.github|\.gitlab|\.githooks|docs|examples|'
@@ -66,7 +112,7 @@ def collect_skill_evidence_opportunities(
         return []
     contract_rows = _load_contract_rows(root)
     known_skill_names = _known_skill_names(root=root, skills_root=skills_root, rows=contract_rows)
-    unknown_skill_sources, uncovered_path_sources = _collect_evidence_sources(
+    unknown_skill_sources, uncovered_path_sources, meta_skill_sources = _collect_evidence_sources(
         root=root,
         evidence_files=evidence_files,
         contract_rows=contract_rows,
@@ -75,6 +121,7 @@ def collect_skill_evidence_opportunities(
     return [
         *_unknown_skill_rows(unknown_skill_sources),
         *_uncovered_path_rows(uncovered_path_sources),
+        *_meta_skill_rows(meta_skill_sources),
     ]
 
 
@@ -89,14 +136,17 @@ def _collect_evidence_sources(
     evidence_files: Sequence[Path],
     contract_rows: Sequence[Mapping[str, object]],
     known_skill_names: frozenset[str],
-) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[str, set[str]]]:
     unknown_skill_sources: dict[str, set[str]] = defaultdict(set)
     uncovered_path_sources: dict[str, set[str]] = defaultdict(set)
+    meta_skill_sources: dict[str, set[str]] = defaultdict(set)
     for evidence_file in evidence_files:
         rel_source = _repo_rel(root, evidence_file)
         text = _read_limited_text(evidence_file)
         if not text:
             continue
+        for meta_skill_key in _evidence_meta_skill_keys(text):
+            meta_skill_sources[meta_skill_key].add(rel_source)
         for skill_name in _evidence_skill_names(text):
             if skill_name not in known_skill_names:
                 unknown_skill_sources[skill_name].add(rel_source)
@@ -106,7 +156,7 @@ def _collect_evidence_sources(
             if contract_rows and match_skill_names(contract_rows, rel_path):
                 continue
             uncovered_path_sources[rel_path].add(rel_source)
-    return unknown_skill_sources, uncovered_path_sources
+    return unknown_skill_sources, uncovered_path_sources, meta_skill_sources
 
 
 def _unknown_skill_rows(
@@ -149,6 +199,24 @@ def _uncovered_path_rows(
     return rows
 
 
+def _meta_skill_rows(meta_skill_sources: Mapping[str, set[str]]) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for meta_skill_key, sources in sorted(meta_skill_sources.items()):
+        rows.append(
+            _row(
+                f'candidate:meta:{meta_skill_key}',
+                'meta_skill_evidence',
+                50,
+                _evidence_summary(f'meta-skill signal {meta_skill_key}', sources),
+                category='evidence_meta_skill',
+                source_count=len(sources),
+                sources=tuple(sorted(sources)),
+                extra={'meta_skill_kind': meta_skill_key},
+            )
+        )
+    return rows
+
+
 def _row(
     skill: str,
     issue: str,
@@ -158,8 +226,9 @@ def _row(
     category: str,
     source_count: int,
     sources: Sequence[str],
+    extra: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
-    return {
+    row: dict[str, object] = {
         'id': re.sub(r'[^A-Za-z0-9_.:-]+', '-', f'{skill}:{issue}').strip('-'),
         'skill': skill,
         'issue': issue,
@@ -169,6 +238,9 @@ def _row(
         'source_count': source_count,
         'sources': list(sources),
     }
+    if extra:
+        row.update(extra)
+    return row
 
 
 def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
@@ -220,10 +292,22 @@ def _known_skill_names(
 def _evidence_skill_names(text: str) -> tuple[str, ...]:
     names = {token[1:] for token in _SKILL_INVOCATION_TOKEN_RE.findall(text)}
     names.update(match.group(1).lower() for match in _SKILL_GAP_MARKER_RE.finditer(text))
+    names.difference_update(
+        match.group(1).lower() for match in _META_SKILL_MARKER_RE.finditer(text)
+    )
     normalized_names = {
         name for name in names if name.startswith('di-effect-') or f'di-effect-{name}' not in names
     }
     return tuple(sorted(normalized_names))
+
+
+def _evidence_meta_skill_keys(text: str) -> tuple[str, ...]:
+    lowered_text = text.lower()
+    keys = {match.group(1).lower() for match in _META_SKILL_MARKER_RE.finditer(text)}
+    for key, tokens in _META_SKILL_SIGNAL_GROUPS.items():
+        if any(token in lowered_text for token in tokens):
+            keys.add(key)
+    return tuple(sorted(keys))
 
 
 def _evidence_repo_paths(text: str) -> tuple[str, ...]:
