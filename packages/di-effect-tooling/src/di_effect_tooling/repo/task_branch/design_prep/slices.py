@@ -84,6 +84,15 @@ def build_design_prep_terminal_slice_queue(
     ordered = _ordered_slices(slices)
     limit = _limit(max_slices)
     visible_slices = ordered if limit is None else ordered[:limit]
+    current_lts_actionable_count = sum(
+        1 for item in ordered if bool(item.get('current_lts_actionable'))
+    )
+    current_lts_terminal = _current_lts_terminal(
+        design_prep_root=str(terminal.get('design_prep_root') or ''),
+        entry_count=len(entries),
+        current_lts_actionable_count=current_lts_actionable_count,
+        disposition_counts=_counts(str(entry.get('disposition') or '') for entry in entries),
+    )
     return {
         'schema_version': DESIGN_PREP_SLICE_QUEUE_SCHEMA_VERSION,
         'primary_root': str(terminal.get('primary_root') or Path(primary_root).resolve()),
@@ -102,9 +111,8 @@ def build_design_prep_terminal_slice_queue(
         'omitted_slice_count': max(0, len(ordered) - len(visible_slices)),
         'disposition_counts': _counts(str(entry.get('disposition') or '') for entry in entries),
         'action_counts': _counts(str(item.get('action') or '') for item in ordered),
-        'current_lts_actionable_count': sum(
-            1 for item in ordered if bool(item.get('current_lts_actionable'))
-        ),
+        'current_lts_actionable_count': current_lts_actionable_count,
+        'current_lts_terminal': current_lts_terminal,
         'recommended_slice_ids': tuple(
             str(item.get('slice_id') or '')
             for item in ordered
@@ -273,6 +281,25 @@ def _counts(values: Iterable[str]) -> Mapping[str, int]:
         key = value or 'unknown'
         counts[key] = counts.get(key, 0) + 1
     return {key: counts[key] for key in sorted(counts)}
+
+
+def _current_lts_terminal(
+    *,
+    design_prep_root: str,
+    entry_count: int,
+    current_lts_actionable_count: int,
+    disposition_counts: Mapping[str, int],
+) -> bool:
+    if current_lts_actionable_count > 0:
+        return False
+    if entry_count == 0:
+        return bool(str(design_prep_root or '').strip())
+    non_deferred = [
+        key
+        for key, value in disposition_counts.items()
+        if key != 'deferred_post_lts' and _int_token(value) > 0
+    ]
+    return not non_deferred
 
 
 def _mapping(value: object) -> Mapping[str, object]:

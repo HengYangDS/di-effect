@@ -86,6 +86,7 @@ def test_design_prep_slices_group_open_terminal_entries(
         is True
     )
     assert slices['design-prep/deferred-post-lts/docs/openspec']['current_lts_actionable'] is False
+    assert payload['current_lts_terminal'] is False
     assert payload['policy']['mutates_design_prep'] is False
 
 
@@ -140,3 +141,20 @@ def test_design_prep_slices_limits_visible_slice_rows(
     assert payload['visible_slice_count'] == 2
     assert payload['omitted_slice_count'] == 1
     assert len(payload['recommended_slice_ids']) == 3
+
+
+def test_design_prep_slices_treat_empty_retained_queue_as_current_lts_terminal(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    terminal = _terminal_payload(tmp_path, entries=())
+    monkeypatch.setattr(
+        module, 'build_design_prep_terminal_account', lambda *_args, **_kwargs: terminal
+    )
+
+    payload = module.build_design_prep_terminal_slice_queue(tmp_path)
+
+    assert payload['entry_count'] == 0
+    assert payload['slice_count'] == 0
+    assert payload['current_lts_actionable_count'] == 0
+    assert payload['current_lts_terminal'] is True

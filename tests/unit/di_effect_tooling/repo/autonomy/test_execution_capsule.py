@@ -159,6 +159,27 @@ def _deferred_design_prep_payload() -> object:
     }
 
 
+def _empty_terminal_design_prep_payload() -> object:
+    return {
+        'schema_version': 'di-effect.design-prep-terminal-slices.v1',
+        'design_prep_branch': 'task/kernel-convergence-design-prep',
+        'design_prep_root': '/repo-design-prep',
+        'terminal_accounted_entry_count': 0,
+        'entry_count': 0,
+        'slice_count': 0,
+        'visible_slice_count': 0,
+        'omitted_slice_count': 0,
+        'disposition_counts': {},
+        'current_lts_actionable_count': 0,
+        'current_lts_terminal': True,
+        'recommended_slice_ids': [],
+        'slices': [],
+        'policy': {
+            'read_only': True,
+        },
+    }
+
+
 def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> object:
     packs = []
     if pack_count:
@@ -375,6 +396,20 @@ def _patch_landed_deferred_sources(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
+def _patch_landed_empty_terminal_sources(monkeypatch: pytest.MonkeyPatch) -> None:
+    _patch_landed_sources(monkeypatch)
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_terminal_slice_queue',
+        lambda *_args, **_kwargs: _empty_terminal_design_prep_payload(),
+    )
+    monkeypatch.setattr(
+        module,
+        'build_design_prep_deferred_pack_ledger',
+        lambda *_args, **_kwargs: _deferred_pack_payload(),
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -536,6 +571,30 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     assert (
         'next_action: current-LTS design-prep queue closed; open Python 3.12 epoch transition '
         'pack post-lts/target-capability-proposals for 302 deferred post-LTS entries'
+    ) in lines
+
+
+def test_execution_capsule_switches_epoch_when_design_prep_queue_is_empty(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _patch_landed_empty_terminal_sources(monkeypatch)
+    monkeypatch.setattr(module, 'resolve_primary_checkout_root', lambda root: root)
+
+    payload = module.build_autonomy_execution_capsule(root=tmp_path)
+    lines = module.autonomy_execution_capsule_summary_lines(payload)
+
+    assert payload['design_prep']['current_lts_actionable_count'] == 0
+    assert payload['design_prep']['current_lts_terminal'] is True
+    assert payload['design_prep_deferred_packs']['entry_count'] == 0
+    assert payload['next_action']['kind'] == 'switch-python312-epoch'
+    assert payload['next_action']['deferred_post_lts_count'] == 0
+    assert payload['next_action']['autocontinue_allowed'] is True
+    assert payload['next_action']['requires_human'] is False
+    assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=0' in lines
+    assert (
+        'next_action: current-LTS design-prep queue closed with no deferred post-LTS entries; '
+        'run the governed Python 3.12 epoch switch'
     ) in lines
 
 

@@ -118,6 +118,10 @@ def test_python312_epoch_readiness_can_be_ready_after_floor_switch(tmp_path: Pat
 
     assert payload['target_epoch']['status'] == 'ready-for-epoch-switch'
     assert payload['activation_blockers'] == []
+    assert {
+        'gate': 'design-prep-deferred-evidence',
+        'status': 'cleared',
+    } in payload['activation_gates']
     assert payload['next_action']['kind'] == 'switch-python312-epoch'
 
 
@@ -161,6 +165,10 @@ def test_python312_epoch_readiness_projects_deferred_transition_candidate(
         'var/artifacts/coordination/design_prep_deferred_packs.json'
     ]
     assert payload['next_action']['kind'] == 'open-python312-epoch-transition'
+    assert {
+        'gate': 'design-prep-deferred-evidence',
+        'status': 'present',
+    } in payload['activation_gates']
     assert payload['next_action']['selected_pack_id'] == ('post-lts/target-capability-proposals')
     assert payload['next_action']['suggested_task_branch'] == (
         'task/post-lts-target-capability-proposals-transition'

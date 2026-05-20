@@ -138,6 +138,7 @@ def build_python312_epoch_readiness(
         'activation_gates': _activation_gates(
             blockers=blockers,
             deferred_count=deferred_count,
+            deferred_pack_count=deferred_pack_count,
         ),
         'activation_blockers': blockers,
         'activation_criteria': _activation_criteria(),
@@ -349,6 +350,7 @@ def _activation_gates(
     *,
     blockers: Sequence[Mapping[str, object]],
     deferred_count: int,
+    deferred_pack_count: int,
 ) -> list[Mapping[str, object]]:
     blocker_gates = {str(row.get('gate') or '') for row in blockers}
     return [
@@ -370,7 +372,7 @@ def _activation_gates(
         },
         {
             'gate': 'design-prep-deferred-evidence',
-            'status': 'present' if deferred_count > 0 else 'missing',
+            'status': 'present' if deferred_count > 0 or deferred_pack_count > 0 else 'cleared',
         },
         {
             'gate': 'provider-execution',

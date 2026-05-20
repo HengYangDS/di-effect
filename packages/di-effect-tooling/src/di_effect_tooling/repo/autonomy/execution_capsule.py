@@ -738,6 +738,24 @@ def _next_action(
         selected_pack_id = str(recommended_pack.get('pack_id') or '').strip()
         transition_candidate_id = str(recommended_pack.get('transition_candidate_id') or '').strip()
         suggested_task_branch = str(recommended_pack.get('suggested_task_branch') or '').strip()
+        if deferred_count == 0 and not selected_pack_id:
+            return {
+                'kind': 'switch-python312-epoch',
+                'summary': (
+                    'current-LTS design-prep queue closed with no deferred post-LTS entries; '
+                    'run the governed Python 3.12 epoch switch'
+                ),
+                'authority': 'python312-epoch-readiness',
+                'autocontinue_allowed': True,
+                'requires_human': False,
+                'selected_slice_id': '',
+                'selected_pack_id': '',
+                'transition_candidate_id': '',
+                'suggested_task_branch': '',
+                'prerequisite_refs': [],
+                'evidence_refs': [],
+                'deferred_post_lts_count': 0,
+            }
         return {
             'kind': 'open-python312-epoch-transition',
             'summary': (
@@ -786,8 +804,12 @@ def _readiness_slice_landed(readiness_ref: Mapping[str, object]) -> bool:
 
 
 def _current_lts_terminal(payload: Mapping[str, object]) -> bool:
+    if 'current_lts_terminal' in payload:
+        return bool(payload.get('current_lts_terminal'))
     if _int_token(payload.get('current_lts_actionable_count')) > 0:
         return False
+    if _int_token(payload.get('entry_count')) == 0 and str(payload.get('design_prep_root') or ''):
+        return True
     disposition_counts = _mapping(payload.get('disposition_counts'))
     if not disposition_counts:
         return False
