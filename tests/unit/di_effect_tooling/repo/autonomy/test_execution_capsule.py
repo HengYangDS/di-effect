@@ -590,8 +590,8 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
         'residual=refresh-promotion-proof'
     ) in lines
     assert (
-        'deep_refs: coordination readiness capability design-prep python312 promotion-readiness'
-        in (lines)
+        'deep_refs: coordination readiness capability design-prep python312 target-topology '
+        'promotion-readiness' in (lines)
     )
     assert (
         'next_action: current-LTS design-prep queue closed; open Python 3.12 epoch transition '
@@ -614,7 +614,14 @@ def test_execution_capsule_advances_after_epoch_active_when_design_prep_queue_is
     assert payload['design_prep_deferred_packs']['entry_count'] == 0
     assert payload['python312_epoch']['state'] == 'active'
     assert payload['python312_epoch']['epoch_switch_status'] == 'completed'
-    assert payload['next_action']['kind'] == 'open-post-lts-target-topology'
+    assert payload['post_lts_target_topology']['boundary_status'] == 'defined'
+    assert payload['post_lts_target_topology']['activation_status'] == 'blocked'
+    assert payload['post_lts_target_topology']['rust_hot_path_runtime_supported'] is False
+    assert payload['post_lts_target_topology']['provider_execution_supported'] is False
+    assert payload['post_lts_target_topology']['target_backend_execution_supported'] is False
+    assert payload['next_action']['kind'] == 'close-post-lts-target-topology-prerequisites'
+    assert payload['next_action']['authority'] == 'post-lts-target-topology-boundary'
+    assert payload['next_action']['claims_target_backend_execution'] is False
     assert payload['next_action']['deferred_post_lts_count'] == 0
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['next_action']['requires_human'] is False
@@ -625,8 +632,12 @@ def test_execution_capsule_advances_after_epoch_active_when_design_prep_queue_is
         'python312_epoch: state=active root_default=3.12 package_below_target=0 blockers=0'
     ) in lines
     assert (
-        'next_action: Python 3.12 epoch is active; open governed post-LTS target topology '
-        'and Rust boundary work before provider execution'
+        'post_lts_target_topology: boundary=defined activation=blocked rust=false '
+        'provider=false backend=false blockers=3'
+    ) in lines
+    assert (
+        'next_action: define Rust hot-path boundary and adapter proof gates before target topology '
+        'activation'
     ) in lines
 
 

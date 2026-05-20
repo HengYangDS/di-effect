@@ -19,16 +19,18 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
+from di_effect_data.platform.target_topology_boundary import build_post_lts_target_topology_boundary
 from di_effect_governance.epoch.python312 import build_python312_epoch_readiness
 from di_effect_stdlib.runtime.time import utc_now_iso
 from di_effect_tooling.repo.autonomy.coordination_status import build_autonomy_coordination_status
 from di_effect_tooling.repo.autonomy.deferred_pack_selection import build_deferred_pack_capsule_ref
+from di_effect_tooling.repo.autonomy.post_lts.target_topology import post_lts_target_topology_ref
 from di_effect_tooling.repo.autonomy.promotion_readiness import build_promotion_readiness_payload
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
     build_promotion_readiness_proof_ref,
 )
-from di_effect_tooling.repo.autonomy.python312.continuation import active_epoch_continuation_action
+from di_effect_tooling.repo.autonomy.python312.continuation import terminal_design_prep_next_action
 from di_effect_tooling.repo.autonomy.python312.projection import python312_epoch_ref
 from di_effect_tooling.repo.autonomy.tao_convergence import build_tao_convergence_payload
 from di_effect_tooling.repo.autonomy.tao_convergence import tao_convergence_summary_line
@@ -97,6 +99,9 @@ def build_autonomy_execution_capsule(
         primary_root,
         design_prep_deferred_packs=design_prep_deferred_packs,
     )
+    post_lts_target_topology = build_post_lts_target_topology_boundary(
+        python312_epoch=python312_epoch
+    )
     promotion_readiness = build_promotion_readiness_payload(
         root=primary_root,
         run_checks=False,
@@ -120,6 +125,7 @@ def build_autonomy_execution_capsule(
         design_prep_queue=design_prep_queue,
         design_prep_deferred_packs=design_prep_deferred_packs,
         python312_epoch=python312_epoch,
+        post_lts_target_topology=post_lts_target_topology,
     )
     return {
         'schema_version': AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION,
@@ -140,6 +146,7 @@ def build_autonomy_execution_capsule(
         'design_prep': _design_prep_ref(design_prep_queue),
         'design_prep_deferred_packs': build_deferred_pack_capsule_ref(design_prep_deferred_packs),
         'python312_epoch': python312_epoch_ref(python312_epoch),
+        'post_lts_target_topology': post_lts_target_topology_ref(post_lts_target_topology),
         'promotion_readiness': _promotion_readiness_ref(
             promotion_readiness,
             latest_proof=promotion_readiness_proof,
@@ -180,6 +187,7 @@ def build_autonomy_execution_capsule(
                 '--output',
                 'json',
             ),
+            'post_lts_target_topology_ref': 'post_lts_target_topology.boundary',
             'promotion_readiness_command': build_command_plane_tool_text(
                 'repo.autonomy.promotion-readiness',
                 '--run-checks',
@@ -211,6 +219,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
     design_prep = _mapping(payload.get('design_prep'))
     deferred_packs = _mapping(payload.get('design_prep_deferred_packs'))
     python312_epoch = _mapping(payload.get('python312_epoch'))
+    target_topology = _mapping(payload.get('post_lts_target_topology'))
     promotion_readiness = _mapping(payload.get('promotion_readiness'))
     tao_convergence = _mapping(payload.get('tao_convergence'))
     next_action = _mapping(payload.get('next_action'))
@@ -255,6 +264,14 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
             python312_epoch.get('packages_below_target_count') or 0,
             python312_epoch.get('blocking_gate_count') or 0,
         ),
+        'post_lts_target_topology: boundary={} activation={} rust={} provider={} backend={} blockers={}'.format(
+            target_topology.get('boundary_status') or 'unknown',
+            target_topology.get('activation_status') or 'blocked',
+            str(bool(target_topology.get('rust_hot_path_runtime_supported'))).lower(),
+            str(bool(target_topology.get('provider_execution_supported'))).lower(),
+            str(bool(target_topology.get('target_backend_execution_supported'))).lower(),
+            target_topology.get('blocking_gate_count') or 0,
+        ),
         'promotion_readiness: effective={} payload={} proof={} unresolved={}'.format(
             promotion_readiness.get('effective_state') or 'blocked',
             promotion_readiness.get('status') or 'blocked',
@@ -284,7 +301,7 @@ def autonomy_execution_capsule_summary_lines(payload: Mapping[str, object]) -> t
         ),
         'next_action: {}'.format(next_action.get('summary') or '-'),
         'autocontinue: {}'.format(str(bool(next_action.get('autocontinue_allowed'))).lower()),
-        'deep_refs: coordination readiness capability design-prep python312 promotion-readiness',
+        'deep_refs: coordination readiness capability design-prep python312 target-topology promotion-readiness',
     )
 
 
@@ -642,6 +659,7 @@ def _next_action(
     design_prep_queue: Mapping[str, object],
     design_prep_deferred_packs: Mapping[str, object],
     python312_epoch: Mapping[str, object],
+    post_lts_target_topology: Mapping[str, object],
 ) -> Mapping[str, object]:
     coordination_ref = _coordination_ref(coordination)
     if coordination_ref.get('attention_state') == 'attention-required':
@@ -703,52 +721,12 @@ def _next_action(
     design_prep_ref = _design_prep_ref(design_prep_queue)
     if bool(design_prep_ref.get('current_lts_terminal')):
         python312_ref = python312_epoch_ref(python312_epoch)
-        deferred_count = _int_token(design_prep_ref.get('deferred_post_lts_count'))
-        deferred_ref = build_deferred_pack_capsule_ref(design_prep_deferred_packs)
-        recommended_pack = _mapping(deferred_ref.get('recommended_pack'))
-        selected_pack_id = str(recommended_pack.get('pack_id') or '').strip()
-        transition_candidate_id = str(recommended_pack.get('transition_candidate_id') or '').strip()
-        suggested_task_branch = str(recommended_pack.get('suggested_task_branch') or '').strip()
-        if python312_ref.get('state') == 'active' and deferred_count == 0 and not selected_pack_id:
-            return active_epoch_continuation_action(python312_ref)
-        if deferred_count == 0 and not selected_pack_id:
-            return {
-                'kind': 'switch-python312-epoch',
-                'summary': (
-                    'current-LTS design-prep queue closed with no deferred post-LTS entries; '
-                    'run the governed Python 3.12 epoch switch'
-                ),
-                'authority': 'python312-epoch-readiness',
-                'autocontinue_allowed': True,
-                'requires_human': False,
-                'selected_slice_id': '',
-                'selected_pack_id': '',
-                'transition_candidate_id': '',
-                'suggested_task_branch': '',
-                'prerequisite_refs': [],
-                'evidence_refs': [],
-                'deferred_post_lts_count': 0,
-            }
-        return {
-            'kind': 'open-python312-epoch-transition',
-            'summary': (
-                'current-LTS design-prep queue closed; open Python 3.12 epoch transition '
-                'pack {} for {} deferred post-LTS entries'.format(
-                    selected_pack_id or 'from deferred ledger',
-                    deferred_count,
-                )
-            ),
-            'authority': 'python312-epoch-readiness',
-            'autocontinue_allowed': True,
-            'requires_human': False,
-            'selected_slice_id': '',
-            'selected_pack_id': selected_pack_id,
-            'transition_candidate_id': transition_candidate_id,
-            'suggested_task_branch': suggested_task_branch,
-            'prerequisite_refs': list(_sequence(recommended_pack.get('prerequisite_refs'))),
-            'evidence_refs': list(_sequence(recommended_pack.get('evidence_refs'))),
-            'deferred_post_lts_count': deferred_count,
-        }
+        return terminal_design_prep_next_action(
+            design_prep_ref=design_prep_ref,
+            design_prep_deferred_packs=design_prep_deferred_packs,
+            python312_ref=python312_ref,
+            post_lts_target_topology=post_lts_target_topology,
+        )
     return {
         'kind': 'inspect-global-state',
         'summary': 'inspect coordination, readiness, and design-prep queue',
@@ -765,6 +743,7 @@ def _validation_commands() -> tuple[str, ...]:
         './di-effect repo autonomy execution-capsule --output json',
         './di-effect repo epoch python312-readiness --output summary',
         './di-effect repo autonomy promotion-readiness --run-checks --record-proof --strict',
+        './di-effect test run --fast tests/unit/di_effect_data/platform/test_target_topology_boundary.py',
         './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_execution_capsule.py',
         './di-effect test run --fast tests/unit/di_effect_governance/test_python312_epoch.py',
         './di-effect test run --fast tests/unit/di_effect_tooling/repo/autonomy/test_tao_convergence.py',
