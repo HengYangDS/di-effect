@@ -28,6 +28,8 @@ from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import (
     build_promotion_readiness_proof_ref,
 )
+from di_effect_tooling.repo.autonomy.python312.continuation import active_epoch_continuation_action
+from di_effect_tooling.repo.autonomy.python312.projection import python312_epoch_ref
 from di_effect_tooling.repo.autonomy.tao_convergence import build_tao_convergence_payload
 from di_effect_tooling.repo.autonomy.tao_convergence import tao_convergence_summary_line
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -117,6 +119,7 @@ def build_autonomy_execution_capsule(
         capability_readiness=capability_readiness,
         design_prep_queue=design_prep_queue,
         design_prep_deferred_packs=design_prep_deferred_packs,
+        python312_epoch=python312_epoch,
     )
     return {
         'schema_version': AUTONOMY_EXECUTION_CAPSULE_SCHEMA_VERSION,
@@ -136,7 +139,7 @@ def build_autonomy_execution_capsule(
         },
         'design_prep': _design_prep_ref(design_prep_queue),
         'design_prep_deferred_packs': build_deferred_pack_capsule_ref(design_prep_deferred_packs),
-        'python312_epoch': _python312_epoch_ref(python312_epoch),
+        'python312_epoch': python312_epoch_ref(python312_epoch),
         'promotion_readiness': _promotion_readiness_ref(
             promotion_readiness,
             latest_proof=promotion_readiness_proof,
@@ -438,40 +441,6 @@ def _slice_ref(value: object) -> Mapping[str, object]:
     }
 
 
-def _python312_epoch_ref(payload: Mapping[str, object]) -> Mapping[str, object]:
-    target = _mapping(payload.get('target_epoch'))
-    root_policy = _mapping(payload.get('root_python_policy'))
-    floors = _mapping(payload.get('package_python_floors'))
-    design_prep = _mapping(payload.get('design_prep'))
-    blockers = _sequence(payload.get('activation_blockers'))
-    return {
-        'schema_version': payload.get('schema_version') or '',
-        'state': target.get('status') or 'unknown',
-        'target_epoch': target.get('id') or 'python-312',
-        'minimum_python': target.get('minimum_python') or '3.12',
-        'current_lts_floor': target.get('current_lts_floor') or 'python-312',
-        'root_default': root_policy.get('default') or '',
-        'root_minimum_python': root_policy.get('min') or '',
-        'packages_below_target_count': floors.get('packages_below_target_count') or 0,
-        'packages_at_target_count': floors.get('packages_at_target_count') or 0,
-        'deferred_post_lts_count': design_prep.get('deferred_post_lts_count') or 0,
-        'deferred_pack_count': design_prep.get('deferred_pack_count') or 0,
-        'recommended_pack_id': design_prep.get('recommended_pack_id') or '',
-        'recommended_transition_candidate_id': (
-            design_prep.get('recommended_transition_candidate_id') or ''
-        ),
-        'recommended_task_branch': design_prep.get('recommended_task_branch') or '',
-        'recommended_prerequisite_refs': list(
-            _sequence(design_prep.get('recommended_prerequisite_refs'))
-        ),
-        'recommended_evidence_refs': list(_sequence(design_prep.get('recommended_evidence_refs'))),
-        'blocking_gate_count': len(blockers),
-        'blocking_gates': [str(_mapping(row).get('gate') or '') for row in blockers],
-        'next_action': _mapping(payload.get('next_action')),
-        'validation_commands': list(_sequence(payload.get('validation_commands'))),
-    }
-
-
 def _promotion_readiness_ref(
     payload: Mapping[str, object],
     *,
@@ -672,6 +641,7 @@ def _next_action(
     capability_readiness: Mapping[str, object],
     design_prep_queue: Mapping[str, object],
     design_prep_deferred_packs: Mapping[str, object],
+    python312_epoch: Mapping[str, object],
 ) -> Mapping[str, object]:
     coordination_ref = _coordination_ref(coordination)
     if coordination_ref.get('attention_state') == 'attention-required':
@@ -732,12 +702,15 @@ def _next_action(
         }
     design_prep_ref = _design_prep_ref(design_prep_queue)
     if bool(design_prep_ref.get('current_lts_terminal')):
+        python312_ref = python312_epoch_ref(python312_epoch)
         deferred_count = _int_token(design_prep_ref.get('deferred_post_lts_count'))
         deferred_ref = build_deferred_pack_capsule_ref(design_prep_deferred_packs)
         recommended_pack = _mapping(deferred_ref.get('recommended_pack'))
         selected_pack_id = str(recommended_pack.get('pack_id') or '').strip()
         transition_candidate_id = str(recommended_pack.get('transition_candidate_id') or '').strip()
         suggested_task_branch = str(recommended_pack.get('suggested_task_branch') or '').strip()
+        if python312_ref.get('state') == 'active' and deferred_count == 0 and not selected_pack_id:
+            return active_epoch_continuation_action(python312_ref)
         if deferred_count == 0 and not selected_pack_id:
             return {
                 'kind': 'switch-python312-epoch',

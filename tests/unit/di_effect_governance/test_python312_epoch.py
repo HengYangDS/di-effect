@@ -104,7 +104,7 @@ def test_python312_epoch_readiness_reports_active_floor_blockers(tmp_path: Path)
     assert 'design_prep_epoch_evidence: deferred_entries=302 deferred_packs=6' in lines
 
 
-def test_python312_epoch_readiness_can_be_ready_after_floor_switch(tmp_path: Path) -> None:
+def test_python312_epoch_readiness_reports_active_after_floor_switch(tmp_path: Path) -> None:
     _write_repo_policy(tmp_path, min_python='3.12', default_python='3.12')
     _write_package_pyproject(tmp_path, 'di-effect-core', requires_python='>=3.12,<3.15')
 
@@ -116,13 +116,14 @@ def test_python312_epoch_readiness_can_be_ready_after_floor_switch(tmp_path: Pat
         },
     )
 
-    assert payload['target_epoch']['status'] == 'ready-for-epoch-switch'
+    assert payload['target_epoch']['status'] == 'active'
+    assert payload['epoch_switch']['status'] == 'completed'
     assert payload['activation_blockers'] == []
     assert {
         'gate': 'design-prep-deferred-evidence',
         'status': 'cleared',
     } in payload['activation_gates']
-    assert payload['next_action']['kind'] == 'switch-python312-epoch'
+    assert payload['next_action']['kind'] == 'open-post-lts-target-topology'
 
 
 def test_python312_epoch_readiness_projects_deferred_transition_candidate(

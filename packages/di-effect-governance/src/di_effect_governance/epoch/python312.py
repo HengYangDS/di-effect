@@ -84,7 +84,11 @@ def build_python312_epoch_readiness(
         package_rows=package_rows,
         repo_root=repo_root,
     )
-    state = 'activation-required' if blockers else 'ready-for-epoch-switch'
+    terminal_evidence_closed = deferred_count == 0 and deferred_pack_count == 0
+    state = _target_epoch_state(
+        blockers=blockers,
+        terminal_evidence_closed=terminal_evidence_closed,
+    )
     return {
         'schema_version': PYTHON312_EPOCH_READINESS_SCHEMA_VERSION,
         'generated_at': generated_at or utc_now_iso(),
@@ -95,6 +99,16 @@ def build_python312_epoch_readiness(
             'maximum_python': '3.14',
             'status': state,
             'current_lts_floor': 'python-312',
+        },
+        'epoch_switch': {
+            'status': 'completed' if state == 'active' else 'pending',
+            'activation_blockers_closed': not blockers,
+            'deferred_evidence_closed': terminal_evidence_closed,
+            'compat_boundary_retired': not (
+                (repo_root / _RETIRED_DI_EFFECT_COMPAT_PACKAGE).exists()
+                or (repo_root / _RETIRED_COMPAT_POLICY).is_file()
+            ),
+            'post_lts_target_topology_required': state == 'active',
         },
         'root_python_policy': root_policy,
         'package_python_floors': {
@@ -346,6 +360,18 @@ def _activation_blockers(
     return blockers
 
 
+def _target_epoch_state(
+    *,
+    blockers: Sequence[Mapping[str, object]],
+    terminal_evidence_closed: bool,
+) -> str:
+    if blockers:
+        return 'activation-required'
+    if terminal_evidence_closed:
+        return 'active'
+    return 'ready-for-epoch-switch'
+
+
 def _activation_gates(
     *,
     blockers: Sequence[Mapping[str, object]],
@@ -413,6 +439,24 @@ def _next_action(
     blockers: Sequence[Mapping[str, object]],
     recommended_pack: Mapping[str, object],
 ) -> Mapping[str, object]:
+    if state == 'active':
+        return {
+            'kind': 'open-post-lts-target-topology',
+            'summary': (
+                'Python 3.12 epoch is active; open governed post-LTS target topology '
+                'and Rust boundary work before provider execution'
+            ),
+            'autocontinue_allowed': True,
+            'requires_human': False,
+            'evidence_refs': [
+                _ROOT_PYPROJECT.as_posix(),
+                _DESIGN_PREP_DEFERRED_PACK_REPORT.as_posix(),
+                _DESIGN_PREP_SLICE_REPORT.as_posix(),
+            ],
+            'deferred_post_lts_count': 0,
+            'claims_provider_execution': False,
+            'claims_rust_hot_path_runtime': False,
+        }
     if state == 'ready-for-epoch-switch':
         if recommended_pack:
             return {

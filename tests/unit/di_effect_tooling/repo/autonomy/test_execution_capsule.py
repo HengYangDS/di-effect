@@ -233,14 +233,22 @@ def _deferred_pack_payload(*, pack_count: int = 0, entry_count: int = 0) -> obje
     }
 
 
-def _python312_epoch_payload() -> object:
+def _python312_epoch_payload(
+    *,
+    state: str = 'ready-for-epoch-switch',
+    deferred_post_lts_count: int = 302,
+    deferred_pack_count: int = 6,
+) -> object:
     return {
         'schema_version': 'di-effect.python312-epoch-readiness.v1',
         'target_epoch': {
             'id': 'python-312',
             'minimum_python': '3.12',
-            'status': 'ready-for-epoch-switch',
+            'status': state,
             'current_lts_floor': 'python-312',
+        },
+        'epoch_switch': {
+            'status': 'completed' if state == 'active' else 'pending',
         },
         'root_python_policy': {
             'min': '3.12',
@@ -251,13 +259,21 @@ def _python312_epoch_payload() -> object:
             'packages_at_target_count': 15,
         },
         'design_prep': {
-            'deferred_post_lts_count': 302,
-            'deferred_pack_count': 6,
+            'deferred_post_lts_count': deferred_post_lts_count,
+            'deferred_pack_count': deferred_pack_count,
         },
         'activation_blockers': [],
         'next_action': {
-            'kind': 'open-python312-epoch-transition',
-            'summary': 'open a governed Python 3.12 epoch transition',
+            'kind': (
+                'open-post-lts-target-topology'
+                if state == 'active'
+                else 'open-python312-epoch-transition'
+            ),
+            'summary': (
+                'open governed post-LTS target topology'
+                if state == 'active'
+                else 'open a governed Python 3.12 epoch transition'
+            ),
         },
         'validation_commands': [
             './di-effect repo epoch python312-readiness --output summary',
@@ -407,6 +423,15 @@ def _patch_landed_empty_terminal_sources(monkeypatch: pytest.MonkeyPatch) -> Non
         module,
         'build_design_prep_deferred_pack_ledger',
         lambda *_args, **_kwargs: _deferred_pack_payload(),
+    )
+    monkeypatch.setattr(
+        module,
+        'build_python312_epoch_readiness',
+        lambda *_args, **_kwargs: _python312_epoch_payload(
+            state='active',
+            deferred_post_lts_count=0,
+            deferred_pack_count=0,
+        ),
     )
 
 
@@ -574,7 +599,7 @@ def test_execution_capsule_reports_terminal_posture_for_deferred_only_design_pre
     ) in lines
 
 
-def test_execution_capsule_switches_epoch_when_design_prep_queue_is_empty(
+def test_execution_capsule_advances_after_epoch_active_when_design_prep_queue_is_empty(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -587,14 +612,21 @@ def test_execution_capsule_switches_epoch_when_design_prep_queue_is_empty(
     assert payload['design_prep']['current_lts_actionable_count'] == 0
     assert payload['design_prep']['current_lts_terminal'] is True
     assert payload['design_prep_deferred_packs']['entry_count'] == 0
-    assert payload['next_action']['kind'] == 'switch-python312-epoch'
+    assert payload['python312_epoch']['state'] == 'active'
+    assert payload['python312_epoch']['epoch_switch_status'] == 'completed'
+    assert payload['next_action']['kind'] == 'open-post-lts-target-topology'
     assert payload['next_action']['deferred_post_lts_count'] == 0
     assert payload['next_action']['autocontinue_allowed'] is True
     assert payload['next_action']['requires_human'] is False
+    assert payload['next_action']['claims_provider_execution'] is False
+    assert payload['next_action']['claims_rust_hot_path_runtime'] is False
     assert 'design_prep_terminal: current_lts_closed=true deferred_post_lts=0' in lines
     assert (
-        'next_action: current-LTS design-prep queue closed with no deferred post-LTS entries; '
-        'run the governed Python 3.12 epoch switch'
+        'python312_epoch: state=active root_default=3.12 package_below_target=0 blockers=0'
+    ) in lines
+    assert (
+        'next_action: Python 3.12 epoch is active; open governed post-LTS target topology '
+        'and Rust boundary work before provider execution'
     ) in lines
 
 
