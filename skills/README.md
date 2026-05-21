@@ -18,8 +18,8 @@ layer for this repository.
   `skills/<skill>/agents/interface.yaml`.
 - Optional skill evaluation contracts live beside the skill body as `skills/<skill>/eval.yaml`. They
   prove activation fit, negative controls, boundary routing, and closure validation without
-  replacing the activation coverage SSOT. Validate present contracts with
-  `di-effect repo opportunity skill-eval --check --fail-on-findings`.
+  replacing the activation coverage SSOT. Validate present contracts and inspect high-impact
+  coverage recommendations with `di-effect repo opportunity skill-eval --check --fail-on-findings`.
 - Machine-readable activation and governance phases live in
   [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]; public `di-effect ...`
   changed-scope workflows auto-frontload the current working-tree governance facts, active skills,

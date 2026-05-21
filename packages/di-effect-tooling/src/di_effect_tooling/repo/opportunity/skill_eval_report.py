@@ -24,12 +24,16 @@ from di_effect_tooling.repo.opportunity.skill_eval_contract import eval_string_s
 from di_effect_tooling.repo.opportunity.skill_eval_contract import parse_yaml_mapping
 from di_effect_tooling.repo.opportunity.skill_eval_contract import repo_relative_path
 from di_effect_tooling.repo.opportunity.skill_eval_contract import resolve_repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_eval_coverage import build_skill_eval_coverage
+from di_effect_tooling.repo.opportunity.skill_eval_coverage import known_skill_names
+from di_effect_tooling.repo.opportunity.skill_eval_coverage import (
+    load_skill_activation_contract_rows,
+)
+from di_effect_tooling.repo.opportunity.skill_eval_coverage import summarize_skill_eval_coverage
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_prefix,
 )
-from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.runtime.shape import mapping_or_empty
-from di_effect_tooling.runtime.shape import mapping_sequence
 
 # ============================================================================
 # Types and Constants
@@ -47,11 +51,16 @@ STATUS_WARN = 'warn'
 def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, object]:
     """Build a deterministic static skill-evaluation report."""
     resolved_root = resolve_repo_relative_path(root, skills_root)
-    contract_rows = _load_contract_rows(root)
-    known_skill_names = _known_skill_names(
+    contract_rows = load_skill_activation_contract_rows(root)
+    skill_names = known_skill_names(
         root=root,
         skills_root=resolved_root,
         rows=contract_rows,
+    )
+    coverage_rows, coverage_findings = build_skill_eval_coverage(
+        root=root,
+        skills_root=resolved_root,
+        contract_rows=contract_rows,
     )
     results: list[dict[str, object]] = []
     findings: list[dict[str, object]] = []
@@ -65,16 +74,23 @@ def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, objec
             root=root,
             skill_name=skill_dir.name,
             eval_path=eval_path,
-            known_skill_names=known_skill_names,
+            known_skill_names=skill_names,
         )
         results.extend(skill_results)
         findings.extend(skill_findings)
-    summary = _summary(contract_count=contract_count, results=results, findings=findings)
+    findings.extend(coverage_findings)
+    summary = _summary(
+        contract_count=contract_count,
+        results=results,
+        findings=findings,
+        coverage_rows=coverage_rows,
+    )
     return {
         'version': 1,
         'skills_root': repo_relative_path(root, resolved_root),
         'summary': summary,
         'results': results,
+        'coverage': coverage_rows,
         'findings': findings,
     }
 
@@ -84,10 +100,15 @@ def render_skill_eval_markdown(payload: Mapping[str, object]) -> str:
     summary = mapping_or_empty(payload.get('summary'))
     results = payload.get('results')
     result_rows = results if isinstance(results, list) else []
+    coverage = payload.get('coverage')
+    coverage_rows = coverage if isinstance(coverage, list) else []
     lines = [
         '# Skill Evaluation Report',
         '',
         '- Contracts: {}'.format(summary.get('contract_count', 0)),
+        '- Skills: {}'.format(summary.get('skill_count', 0)),
+        '- Covered skills: {}'.format(summary.get('covered_skill_count', 0)),
+        '- Coverage recommendations: {}'.format(summary.get('coverage_recommended_count', 0)),
         '- Cases: {}'.format(summary.get('case_count', 0)),
         '- Passing cases: {}'.format(summary.get('pass', 0)),
         '- Warning cases: {}'.format(summary.get('warn', 0)),
@@ -111,6 +132,30 @@ def render_skill_eval_markdown(payload: Mapping[str, object]) -> str:
                 escape_markdown_table_cell(row_mapping.get('kind')),
                 escape_markdown_table_cell(row_mapping.get('status')),
                 escape_markdown_table_cell(row_mapping.get('finding_count')),
+            )
+        )
+    lines.extend(
+        (
+            '',
+            '## Coverage',
+            '',
+            '| Skill | Status | Required Reasons | Recommended Reasons | Evidence |',
+            '| --- | --- | --- | --- | --- |',
+        )
+    )
+    if not coverage_rows:
+        lines.append('| _none_ | optional | _none_ | _none_ | _no tracked skills_ |')
+    for row in coverage_rows:
+        if not isinstance(row, MappingABC):
+            continue
+        row_mapping = mapping_or_empty(row)
+        lines.append(
+            '| `{}` | {} | {} | {} | {} |'.format(
+                escape_markdown_table_cell(row_mapping.get('skill')),
+                escape_markdown_table_cell(row_mapping.get('status')),
+                _join_cell(row_mapping.get('required_reasons')),
+                _join_cell(row_mapping.get('recommended_reasons')),
+                escape_markdown_table_cell(row_mapping.get('evidence')),
             )
         )
     return '\n'.join(lines) + '\n'
@@ -464,6 +509,7 @@ def _summary(
     contract_count: int,
     results: Sequence[Mapping[str, object]],
     findings: Sequence[Mapping[str, object]],
+    coverage_rows: Sequence[Mapping[str, object]],
 ) -> dict[str, object]:
     failing_findings = sum(1 for row in findings if row.get('status') == STATUS_FAIL)
     warning_findings = sum(1 for row in findings if row.get('status') == STATUS_WARN)
@@ -476,6 +522,7 @@ def _summary(
         'finding_count': len(findings),
         'failing_finding_count': failing_findings,
         'warning_finding_count': warning_findings,
+        **summarize_skill_eval_coverage(coverage_rows),
     }
 
 
@@ -518,32 +565,6 @@ def _finding(
     }
 
 
-def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:
-    try:
-        payload = load_contract_payload(root)
-    except (OSError, TypeError, ValueError):
-        return ()
-    return tuple(mapping_sequence(payload.get('skills')))
-
-
-def _known_skill_names(
-    *,
-    root: Path,
-    skills_root: Path,
-    rows: Sequence[Mapping[str, object]],
-) -> frozenset[str]:
-    names = {str(row['name']) for row in rows if isinstance(row.get('name'), str)}
-    if skills_root.is_dir():
-        for skill_dir in skills_root.iterdir():
-            if skill_dir.is_dir() and (skill_dir / 'SKILL.md').is_file():
-                names.add(skill_dir.name)
-    if not names and (root / skills_root).is_dir():
-        for skill_dir in (root / skills_root).iterdir():
-            if skill_dir.is_dir() and (skill_dir / 'SKILL.md').is_file():
-                names.add(skill_dir.name)
-    return frozenset(names)
-
-
 def _command_plane_tokens(command: str) -> tuple[str, ...]:
     try:
         tokens = tuple(shlex.split(command))
@@ -554,3 +575,9 @@ def _command_plane_tokens(command: str) -> tuple[str, ...]:
     if tokens[0] in {'di-effect', './di-effect'}:
         return tuple(token for token in tokens[1:] if token)
     return ()
+
+
+def _join_cell(value: object) -> str:
+    if not isinstance(value, list):
+        return ''
+    return escape_markdown_table_cell(', '.join(str(item) for item in value if str(item).strip()))

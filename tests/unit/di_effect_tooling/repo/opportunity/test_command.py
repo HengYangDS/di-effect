@@ -301,10 +301,27 @@ def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
         'finding_count': 0,
         'failing_finding_count': 0,
         'warning_finding_count': 0,
+        'skill_count': 1,
+        'covered_skill_count': 1,
+        'coverage_required_count': 0,
+        'coverage_recommended_count': 0,
+        'coverage_optional_count': 0,
+        'coverage_gap_count': 0,
     }
     assert payload['findings'] == []
+    assert payload['coverage'] == [
+        {
+            'skill': 'demo',
+            'status': 'covered',
+            'has_eval_contract': True,
+            'required_reasons': [],
+            'recommended_reasons': ['governed_path_scope'],
+            'evidence': 'skills/demo/SKILL.md',
+        }
+    ]
     markdown = render_skill_eval_markdown(payload)
     assert '| `demo` | `should-trigger` | positive_activation | pass | 0 |' in markdown
+    assert '| `demo` | covered |  | governed_path_scope | skills/demo/SKILL.md |' in markdown
 
 
 def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None:
@@ -339,6 +356,12 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
         'finding_count': 6,
         'failing_finding_count': 4,
         'warning_finding_count': 2,
+        'skill_count': 1,
+        'covered_skill_count': 1,
+        'coverage_required_count': 0,
+        'coverage_recommended_count': 0,
+        'coverage_optional_count': 0,
+        'coverage_gap_count': 0,
     }
     findings = payload['findings']
     assert isinstance(findings, list)
@@ -349,6 +372,81 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
         'eval_case_missing_pre_read',
         'eval_case_unknown_skill',
     }
+
+
+def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_minimal_skill_contract(
+        tmp_path,
+        path_globs=['packages/**'],
+    )
+
+    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary'] == {
+        'contract_count': 0,
+        'case_count': 0,
+        'pass': 0,
+        'warn': 0,
+        'fail': 0,
+        'finding_count': 1,
+        'failing_finding_count': 0,
+        'warning_finding_count': 1,
+        'skill_count': 1,
+        'covered_skill_count': 0,
+        'coverage_required_count': 0,
+        'coverage_recommended_count': 1,
+        'coverage_optional_count': 0,
+        'coverage_gap_count': 1,
+    }
+    assert payload['coverage'] == [
+        {
+            'skill': 'demo',
+            'status': 'recommended',
+            'has_eval_contract': False,
+            'required_reasons': [],
+            'recommended_reasons': ['governed_path_scope'],
+            'evidence': 'skills/demo/SKILL.md',
+        }
+    ]
+    assert payload['findings'] == [
+        {
+            'id': 'demo:coverage:eval_coverage_recommended',
+            'skill': 'demo',
+            'case_id': '',
+            'status': 'warn',
+            'check': 'eval_coverage_recommended',
+            'message': 'high-impact skill should add eval.yaml coverage when next edited',
+            'evidence': 'skills/demo/SKILL.md',
+        }
+    ]
+
+
+def test_build_skill_eval_report_requires_behavior_proof_coverage(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    skill_md = tmp_path / 'skills' / 'demo' / 'SKILL.md'
+    skill_md.write_text(
+        skill_md.read_text(encoding='utf-8')
+        + '\nThis meta skill needs trigger accuracy and negative control proof.\n',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary']['coverage_required_count'] == 1
+    assert payload['summary']['failing_finding_count'] == 1
+    assert payload['coverage'][0]['status'] == 'required'
+    assert payload['findings'] == [
+        {
+            'id': 'demo:coverage:eval_coverage_required',
+            'skill': 'demo',
+            'case_id': '',
+            'status': 'fail',
+            'check': 'eval_coverage_required',
+            'message': 'skill behavior guidance requires eval.yaml coverage',
+            'evidence': 'skills/demo/SKILL.md',
+        }
+    ]
 
 
 def test_skill_eval_runner_fails_on_contract_level_findings(tmp_path: Path, monkeypatch) -> None:

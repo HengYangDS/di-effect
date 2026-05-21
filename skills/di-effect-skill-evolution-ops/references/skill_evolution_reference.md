@@ -173,6 +173,12 @@ validation commands against the public command plane, checks referenced skills a
 and reports pass/warn/fail case status without executing prompt text or arbitrary commands. Use
 `--fail-on-findings` in closeout gates so failing findings become a non-zero command outcome.
 
+The same report includes portfolio coverage rows for every tracked skill. `covered` means an
+`eval.yaml` exists, `required` means skill text contains behavior-proof guidance that must be
+covered, `recommended` means activation contracts show high-impact governed scope, and `optional`
+means no current static signal requires a harness. Treat recommended rows as the prioritized backlog
+for future eval contracts; they are warnings, not closeout blockers.
+
 ---
 
 ## Validation
