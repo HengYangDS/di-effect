@@ -351,6 +351,16 @@ def _run_contract_check() -> int:
     contract_path = root / CONTRACT_PATH
     payload = _load_contract(contract_path)
     if payload is None:
+        if _latest_batch_id(root=root, handoff_root_rel=DEFAULT_HANDOFF_ROOT) == '':
+            return emit_issue_check_outcome(
+                'Handoff Recovery Contract',
+                rows=[
+                    ('Path', CONTRACT_PATH.as_posix()),
+                    ('State', 'empty handoff batch set'),
+                ],
+                issues=[],
+                success_title='Handoff recovery contract',
+            )
         return emit_issue_check_outcome(
             'Handoff Recovery Contract',
             rows=[('Path', CONTRACT_PATH.as_posix())],

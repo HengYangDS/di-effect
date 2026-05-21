@@ -17,7 +17,7 @@ new high-impact skills can enter the portfolio without any machine-visible cover
 - Use activation contracts as the authority for high-impact scope. A tracked skill is recommended
   for eval coverage when its activation row shows governed path scope, critical activation intent,
   validation blast radius, or coordination/guard broadcast impact.
-- Treat explicit behavior-proof language in `SKILL.md` as required eval coverage.
+- Treat explicit behavior-proof language in `SKILL.md` as mandatory eval coverage.
 - Emit required coverage as failing findings and recommended coverage as warning findings.
 - Keep `--fail-on-findings` based on failing findings only, so recommended backlog rows do not block
   normal closeout.

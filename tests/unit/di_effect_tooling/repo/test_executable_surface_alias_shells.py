@@ -15,6 +15,8 @@ from tests._factories import repository_root
 # Private Helpers
 # ============================================================================
 
+_ALIAS_SHELL_TOKENS = (' as main', 'main =', 'main:')
+
 
 def _schema() -> dict:
     """Load the canonical module-layout schema."""
@@ -36,6 +38,9 @@ def _collect_alias_shell_issues(root: Path) -> list[str]:
     issues: list[str] = []
     schema = _schema()
     for path in module_layout_target_selection.iter_module_layout_target_files(root, schema):
+        text = path.read_text(encoding='utf-8')
+        if not any(token in text for token in _ALIAS_SHELL_TOKENS):
+            continue
         rel_path = path.relative_to(root).as_posix()
         file_issues, _warnings = module_layout_checker.check_file(
             root,

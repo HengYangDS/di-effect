@@ -52,22 +52,12 @@ None.
 
 - Affected code/tests:
 
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval/contract.py`][ref-1]
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval/report.py`][ref-2]
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`][ref-3]
-  - [`tests/unit/di_effect_tooling/repo/opportunity/test_command.py`][ref-4]
-  - [`skills/di-effect-skill-evolution-ops/SKILL.md`][ref-5]
-  - [`skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`][ref-6]
+  - skill eval contract and report modules
+  - opportunity command module and tests
+  - skill-evolution guidance
 
 - Interfaces, migrations, or operational risks:
 
   - Existing complete eval contracts remain compatible.
   - Incomplete present eval contracts now produce failing closeout findings.
   - Report finding ids for contract-level skill-eval findings no longer contain empty `::` segments.
-
-[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval/contract.py
-[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval/report.py
-[ref-3]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
-[ref-4]: ../../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[ref-5]: ../../../../skills/di-effect-skill-evolution-ops/SKILL.md
-[ref-6]: ../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md

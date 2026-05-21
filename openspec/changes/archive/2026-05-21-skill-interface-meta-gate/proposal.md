@@ -4,10 +4,10 @@
 
 ## Why
 
-Every tracked skill interface has a machine-doc sidecar, but the skill portfolio scanner currently
-validates only the interface body. That leaves a split: DocOS treats the sidecar as machine
-metadata, while `skill-scan` can still report a clean portfolio if the sidecar is missing or points
-at the wrong schema.
+Every tracked skill interface has a machine-doc sidecar, but the skill portfolio scanner validates
+only the interface body. That leaves a split: DocOS treats the sidecar as machine metadata, while
+`skill-scan` can still report a clean portfolio if the sidecar is missing or points at the wrong
+schema.
 
 The skill system should keep agent-facing interface metadata in the same structural closeout loop as
 the interface file itself.

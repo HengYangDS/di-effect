@@ -6,8 +6,10 @@
 
 from pathlib import Path
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_proof_report
 from di_effect_tooling.repo.opportunity.skill_proof.sync import build_skill_proof_task_projection
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Private Helpers
@@ -38,7 +40,8 @@ def _write_skill(tmp_path: Path, skill_name: str) -> None:
         ),
         encoding='utf-8',
     )
-    (skill_root / 'agents' / 'interface.yaml.meta.toml').write_text(
+    write_toml_text_file(
+        skill_root / 'agents' / 'interface.yaml.meta.toml',
         (
             'owner = "architecture-committee"\n'
             'description = "Backend-neutral skill interface for test skill."\n'
@@ -46,14 +49,14 @@ def _write_skill(tmp_path: Path, skill_name: str) -> None:
             'last_validated = "2026-05-21"\n'
             'schema_ref = "resources/schema/docos/skill-interface.schema.json"\n'
         ),
-        encoding='utf-8',
     )
 
 
 def _write_relation_contract(tmp_path: Path) -> None:
     policy_root = tmp_path / '.config' / 'tooling' / 'repo'
     policy_root.mkdir(parents=True, exist_ok=True)
-    (policy_root / 'skill_activation_contracts.toml').write_text(
+    write_toml_text_file(
+        policy_root / 'skill_activation_contracts.toml',
         (
             '[meta]\n'
             'version = 2\n'
@@ -96,7 +99,6 @@ def _write_relation_contract(tmp_path: Path) -> None:
             'broadcast_targets = ["knowledge"]\n'
             'closure_artifacts = ["test"]\n'
         ),
-        encoding='utf-8',
     )
 
 
@@ -301,8 +303,9 @@ def test_skill_proof_report_recommends_high_risk_may_coactivate_relation(
 ) -> None:
     _write_fixture(tmp_path, include_relation_case=False)
     contract_path = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_activation_contracts.toml'
-    contract_path.write_text(
-        contract_path.read_text(encoding='utf-8').replace(
+    write_toml_text_file(
+        contract_path,
+        read_text(contract_path, encoding='utf-8').replace(
             'post_checks = ["test"]\n'
             'broadcast_targets = ["knowledge"]\n'
             'closure_artifacts = ["test"]\n',
@@ -310,7 +313,6 @@ def test_skill_proof_report_recommends_high_risk_may_coactivate_relation(
             'broadcast_targets = ["guard", "coordinator"]\n'
             'closure_artifacts = ["test"]\n',
         ),
-        encoding='utf-8',
     )
 
     payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))

@@ -24,7 +24,7 @@ allow_exact_paths = [
   ".config/ci/cross-platform-portability.toml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py",
   "tests/unit/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform/test_policy.py",
-  ]
+]
 
 [retired_literals]
 fix_pairs = []

@@ -201,6 +201,7 @@ def test_root_command_rejects_system_python_override_for_local_runs() -> None:
     env.pop('GITLAB_CI', None)
     env.pop('GITHUB_ACTIONS', None)
     env.pop('DI_EFFECT_ALLOW_EXTERNAL_PYTHON', None)
+    env.pop('DI_EFFECT_IN_DOCKER_GATE', None)
 
     result = run_command(
         [str(_REPO_ROOT / 'di-effect'), '--help'],

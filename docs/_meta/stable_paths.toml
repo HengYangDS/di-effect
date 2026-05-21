@@ -73,7 +73,13 @@ description = "Progressive index into layered engineering guidelines"
 [[stable_path]]
 path = "docs/_meta/registry.toml"
 reason = "Repo-wide document registry — consumed by check scripts and generators"
-consumers = ["check_doc_orphan", "check_doc_contracts", "doc_registry_sync", "new_doc", "generate_docos_artifacts"]
+consumers = [
+  "check_doc_orphan",
+  "check_doc_contracts",
+  "doc_registry_sync",
+  "new_doc",
+  "generate_docos_artifacts",
+]
 audience = "agent"
 freeze_level = "hard"
 description = "Single source of truth for all governed document metadata"

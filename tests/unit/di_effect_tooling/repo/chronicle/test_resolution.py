@@ -160,7 +160,11 @@ def test_resolve_runtime_fact_rows_prefers_chronicle_over_fallback(tmp_path: Pat
     assert resolution['fallback_used'] is False
 
 
-def test_resolve_shared_chronicle_file_prefers_primary_worktree(tmp_path: Path) -> None:
+def test_resolve_shared_chronicle_file_prefers_primary_worktree(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv('DI_EFFECT_IN_DOCKER_GATE', raising=False)
     root = tmp_path / 'task-checkout'
     primary = tmp_path / 'primary-checkout'
     root.mkdir(parents=True, exist_ok=True)
@@ -193,7 +197,11 @@ def test_resolve_primary_worktree_root_ignores_resolver_outside_worktree_root(
     assert resolved is None
 
 
-def test_resolve_primary_worktree_root_uses_control_plane_state_kernel(tmp_path: Path) -> None:
+def test_resolve_primary_worktree_root_uses_control_plane_state_kernel(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv('DI_EFFECT_IN_DOCKER_GATE', raising=False)
     primary_root = _make_repo_checkout(tmp_path / 'primary')
     linked_root = _make_linked_repo_checkout(
         tmp_path / 'linked',

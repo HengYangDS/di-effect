@@ -6,7 +6,19 @@ branch_strategy = "task"
 branch_prefix = "task"
 commit_message_template = "{type}{scope}: {task_id} | {title}"
 commit_type_default = "chore"
-commit_types = ["feat", "fix", "docs", "style", "refactor", "perf", "test", "build", "ci", "chore", "revert"]
+commit_types = [
+  "feat",
+  "fix",
+  "docs",
+  "style",
+  "refactor",
+  "perf",
+  "test",
+  "build",
+  "ci",
+  "chore",
+  "revert",
+]
 commit_subject_max = 72
 footers = ["Task: {task_id}", "Agent: {agent_id}"]
 

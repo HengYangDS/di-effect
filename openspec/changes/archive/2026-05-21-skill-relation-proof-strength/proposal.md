@@ -15,7 +15,7 @@ primary skill owner.
 
 In scope:
 
-- Add primary-owned composition cases for the currently recommended `may_coactivate` gaps.
+- Add primary-owned composition cases for the recommended `may_coactivate` gaps.
 - Warn when composition or conflict proof cases live outside their declared primary owner suite.
 - Warn when composition or conflict acceptance text does not state the primary/supporting or
   primary/conflict boundary.

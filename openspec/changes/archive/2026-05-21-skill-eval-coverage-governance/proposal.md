@@ -17,7 +17,7 @@ In scope:
 
 - Add portfolio coverage rows to the skill-eval JSON and Markdown report.
 - Classify each tracked skill as `covered`, `required`, `recommended`, or `optional`.
-- Treat behavior-proof guidance as required coverage and high-impact activation contracts as
+- Treat behavior-proof guidance as mandatory coverage and high-impact activation contracts as
   recommended coverage.
 - Keep recommended coverage as warnings so `--fail-on-findings` continues to block only failing
   findings.
@@ -48,11 +48,9 @@ None.
 
 - Affected code/tests:
 
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval_coverage.py`][ref-1]
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval_report.py`][ref-2]
-  - [`tests/unit/di_effect_tooling/repo/opportunity/test_command.py`][ref-3]
-  - [`skills/README.md`][ref-4]
-  - [`skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`][ref-5]
+  - skill eval coverage and report modules
+  - opportunity command tests
+  - skills README and skill-evolution reference
 
 - Interfaces, migrations, or operational risks:
 
@@ -60,9 +58,3 @@ None.
   - Recommended coverage emits warning findings, not failing findings.
   - Closeout gates using `--fail-on-findings` remain compatible because they fail only on failing
     findings.
-
-[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval_coverage.py
-[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval_report.py
-[ref-3]: ../../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[ref-4]: ../../../../skills/README.md
-[ref-5]: ../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md

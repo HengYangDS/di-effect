@@ -14,8 +14,10 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_core.normalize.tokens.text import text_token
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.runtime.skill_activation.model.scope import match_skill_names
+from di_effect_tooling.runtime.shape import int_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -53,7 +55,7 @@ _RETIRED_SCAN_SUFFIXES = frozenset(('.md', '.toml', '.yaml', '.yml', '.json'))
 def subject_contract_enabled(contract: Mapping[str, object]) -> bool:
     """Return whether the loaded activation contract uses subject-contract rules."""
     meta = mapping_or_empty(contract.get('meta'))
-    return int(meta.get('version') or 0) >= SUBJECT_CONTRACT_VERSION
+    return int_value(meta.get('version'), default=0) >= SUBJECT_CONTRACT_VERSION
 
 
 def collect_subject_contract_issues(
@@ -122,7 +124,7 @@ def collect_overlap_contract_issues(
             continue
         for left_index, left in enumerate(matched):
             for right in matched[left_index + 1 :]:
-                pair = tuple(sorted((left, right)))
+                pair = (left, right) if left <= right else (right, left)
                 if pair in seen_pairs:
                     continue
                 seen_pairs.add(pair)
@@ -162,7 +164,7 @@ def collect_retired_skill_name_issues(
             continue
         if not path.is_file() or path.suffix.lower() not in _RETIRED_SCAN_SUFFIXES:
             continue
-        text = path.read_text(encoding='utf-8')
+        text = read_text(path, encoding='utf-8')
         for retired_name in retired_names:
             if retired_name not in text:
                 continue

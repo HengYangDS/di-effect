@@ -432,7 +432,21 @@ scope = "step"
 type = "enum"
 purpose = "Source type."
 example = "rdbms"
-enum = ["rdbms", "duckdb", "file", "ftp", "sftp", "s3", "oss", "api", "redis", "binlog", "kafka", "memmap", "dolphindb"]
+enum = [
+  "rdbms",
+  "duckdb",
+  "file",
+  "ftp",
+  "sftp",
+  "s3",
+  "oss",
+  "api",
+  "redis",
+  "binlog",
+  "kafka",
+  "memmap",
+  "dolphindb",
+]
 
 [[keys]]
 key = "source.path"

@@ -13,6 +13,9 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -37,7 +40,7 @@ def collect_reference_navigation_issues(root: Path) -> list[str]:
     for skill_dir in _iter_skill_dirs(root):
         skill_path = skill_dir / 'SKILL.md'
         skill_rel = _repo_relative(root, skill_path)
-        skill_text = skill_path.read_text(encoding='utf-8')
+        skill_text = read_text(skill_path, encoding='utf-8')
         reference_files = _skill_reference_files(skill_dir)
         linked_reference_tokens = _reference_tokens(skill_text)
         reference_files_by_token = {
@@ -88,8 +91,7 @@ def _reference_file_navigation_issues(
     skill_relative_parts = reference_file.relative_to(skill_dir).parts
     if len(skill_relative_parts) != _REFERENCE_FILE_RELATIVE_PARTS:
         issues.append(f'{reference_rel}: reference files must stay one level below references/')
-    reference_text = reference_file.read_text(encoding='utf-8')
-    reference_lines = reference_text.splitlines()
+    _, reference_lines = read_text_lines(reference_file, encoding='utf-8')
     if len(reference_lines) > _REFERENCE_TOC_LINE_THRESHOLD and not _has_reference_toc(
         reference_lines
     ):

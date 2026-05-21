@@ -47,13 +47,11 @@ None.
 
 - Affected code/tests:
 
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval/sync.py`][ref-1]
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`][ref-2]
-  - [`packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/artifacts/skill_opportunities.py`][ref-3]
-  - [`packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json`][ref-4]
-  - [`tests/unit/di_effect_tooling/repo/opportunity/test_command.py`][ref-5]
-  - [`skills/di-effect-skill-evolution-ops/SKILL.md`][ref-6]
-  - [`skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md`][ref-7]
+  - skill eval sync and opportunity command modules
+  - skill opportunity artifact registration
+  - command-plane catalog entries
+  - opportunity command tests
+  - skill-evolution guidance
 
 - Interfaces, migrations, or operational risks:
 
@@ -61,11 +59,3 @@ None.
   - The new projection reads the eval report artifact; it does not mutate external providers.
   - The projection is coverage-only to avoid mixing eval case lint with structural skill
     opportunities.
-
-[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_eval/sync.py
-[ref-2]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py
-[ref-3]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/artifacts/skill_opportunities.py
-[ref-4]: ../../../../packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json
-[ref-5]: ../../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[ref-6]: ../../../../skills/di-effect-skill-evolution-ops/SKILL.md
-[ref-7]: ../../../../skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md

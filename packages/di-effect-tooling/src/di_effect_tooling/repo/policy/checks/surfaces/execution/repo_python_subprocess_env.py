@@ -42,6 +42,7 @@ _MODULE_COMMAND_BUILDERS = frozenset(
 _LOCAL_PREFIX_WRAPPERS = frozenset({'env', 'gtimeout', 'nice', 'nohup', 'stdbuf', 'timeout'})
 _REMOTE_EXEC_PREFIXES = frozenset({'docker', 'kubectl', 'podman', 'ssh'})
 _SUBPROCESS_RUN_ATTRS = frozenset({'run', 'Popen', 'call'})
+_EXECUTION_TEXT_TOKENS = ('run_command', 'subprocess.')
 _AssignmentMap = dict[ast.AST, dict[str, list[tuple[int, ast.AST]]]]
 
 # ============================================================================
@@ -53,52 +54,7 @@ def collect_repo_python_subprocess_env_issues(root: Path) -> list[str]:
     """Collect repo-module subprocess callsites that omit or fake env bootstrap."""
     issues: list[str] = []
     for path in _iter_scan_paths(root):
-        tree = _parse_python(path)
-        if tree is None:
-            continue
-        parent_map = _build_parent_map(tree)
-        assignments = _collect_scope_assignments(tree, parent_map)
-        rel_path = path.relative_to(root).as_posix()
-        for call in ast.walk(tree):
-            if not isinstance(call, ast.Call):
-                continue
-            call_kind = _execution_call_kind(call)
-            if not call_kind:
-                continue
-            command_expr = _resolve_command_argument(call)
-            if command_expr is None:
-                continue
-            scope = _resolve_scope_node(call, parent_map)
-            module_name = _resolve_repo_module_name(
-                command_expr,
-                scope,
-                tree,
-                assignments,
-                line_no=int(getattr(call, 'lineno', 1) or 1),
-            )
-            if module_name is None:
-                continue
-            line_no = int(getattr(call, 'lineno', 1) or 1)
-            env_expr = _resolve_env_argument(call)
-            suspicious_env = _suspicious_env_label(
-                env_expr,
-                scope,
-                tree,
-                assignments,
-                line_no=line_no,
-            )
-            if env_expr is None or _is_explicit_none(env_expr):
-                issues.append(
-                    f'{rel_path}:{line_no}: repo Python module subprocess "{module_name}" via {call_kind} has no explicit '
-                    'env=...; pass env=apply_pythonpath(root=...) or an explicit equivalent'
-                )
-                continue
-            if suspicious_env is None:
-                continue
-            issues.append(
-                f'{rel_path}:{line_no}: repo Python module subprocess "{module_name}" via {call_kind} uses non-bootstrapped '
-                f'env={suspicious_env}; pass env=apply_pythonpath(root=...) or an explicit equivalent'
-            )
+        issues.extend(_collect_path_repo_python_subprocess_env_issues(root, path))
     return issues
 
 
@@ -115,9 +71,95 @@ def _iter_scan_paths(root: Path) -> Iterable[Path]:
     )
 
 
-def _parse_python(path: Path) -> ast.Module | None:
+def _collect_path_repo_python_subprocess_env_issues(root: Path, path: Path) -> list[str]:
+    text = _read_python(path)
+    if text is None or not _may_contain_repo_python_subprocess(text):
+        return []
+    tree = _parse_python(path, text)
+    if tree is None:
+        return []
+    parent_map = _build_parent_map(tree)
+    assignments = _collect_scope_assignments(tree, parent_map)
+    rel_path = path.relative_to(root).as_posix()
+    issues: list[str] = []
+    for call in ast.walk(tree):
+        if isinstance(call, ast.Call):
+            issue = _repo_python_subprocess_env_issue(
+                call,
+                parent_map=parent_map,
+                assignments=assignments,
+                module_scope=tree,
+                rel_path=rel_path,
+            )
+            if issue is not None:
+                issues.append(issue)
+    return issues
+
+
+def _repo_python_subprocess_env_issue(
+    call: ast.Call,
+    *,
+    parent_map: dict[ast.AST, ast.AST],
+    assignments: _AssignmentMap,
+    module_scope: ast.Module,
+    rel_path: str,
+) -> str | None:
+    call_kind = _execution_call_kind(call)
+    if not call_kind:
+        return None
+    command_expr = _resolve_command_argument(call)
+    if command_expr is None:
+        return None
+    scope = _resolve_scope_node(call, parent_map)
+    line_no = int(getattr(call, 'lineno', 1) or 1)
+    module_name = _resolve_repo_module_name(
+        command_expr,
+        scope,
+        module_scope,
+        assignments,
+        line_no=line_no,
+    )
+    if module_name is None:
+        return None
+    env_expr = _resolve_env_argument(call)
+    suspicious_env = _suspicious_env_label(
+        env_expr,
+        scope,
+        module_scope,
+        assignments,
+        line_no=line_no,
+    )
+    if env_expr is None or _is_explicit_none(env_expr):
+        return (
+            f'{rel_path}:{line_no}: repo Python module subprocess "{module_name}" via {call_kind} has no explicit '
+            'env=...; pass env=apply_pythonpath(root=...) or an explicit equivalent'
+        )
+    if suspicious_env is None:
+        return None
+    return (
+        f'{rel_path}:{line_no}: repo Python module subprocess "{module_name}" via {call_kind} uses non-bootstrapped '
+        f'env={suspicious_env}; pass env=apply_pythonpath(root=...) or an explicit equivalent'
+    )
+
+
+def _read_python(path: Path) -> str | None:
     try:
-        return ast.parse(read_text(path, encoding='utf-8'), filename=path.as_posix())
+        return read_text(path, encoding='utf-8')
+    except FileNotFoundError:
+        return None
+
+
+def _may_contain_repo_python_subprocess(text: str) -> bool:
+    if not any(token in text for token in _EXECUTION_TEXT_TOKENS):
+        return False
+    return any(prefix in text for prefix in _REPO_MODULE_PREFIXES) or any(
+        builder in text for builder in _MODULE_COMMAND_BUILDERS
+    )
+
+
+def _parse_python(path: Path, text: str) -> ast.Module | None:
+    try:
+        return ast.parse(text, filename=path.as_posix())
     except (FileNotFoundError, SyntaxError):
         return None
 

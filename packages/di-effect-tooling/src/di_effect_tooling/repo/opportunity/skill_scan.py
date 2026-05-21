@@ -10,7 +10,6 @@ Boundary: reads local skill Markdown, references, interface YAML, and skill proo
 # ============================================================================
 
 import re
-import tomllib
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
@@ -20,6 +19,9 @@ from typing import cast
 
 import yaml
 
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
+from di_effect_stdlib.io.text import read_lines
+from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.repo.opportunity.skill_proof.contract import (
     collect_skill_proof_opportunities,
@@ -153,7 +155,8 @@ def _interface_opportunities(
             _row(skill_name, 'missing_interface', 30, 'agents/interface.yaml interface mapping')
         )
         return rows
-    default_prompt = str(interface.get('default_prompt') or '').strip()
+    interface_mapping = mapping_or_empty(interface)
+    default_prompt = str(interface_mapping.get('default_prompt') or '').strip()
     expected_prefix = f'Use ${skill_name}'
     if not default_prompt.startswith(expected_prefix):
         rows.append(
@@ -244,7 +247,7 @@ def _reference_opportunities(
                     f'SKILL.md does not link {reference_rel}',
                 )
             )
-        reference_lines = reference_path.read_text(encoding='utf-8').splitlines()
+        reference_lines = read_lines(reference_path, encoding='utf-8')
         if len(reference_lines) > _REFERENCE_TOC_LINE_THRESHOLD and not _has_reference_toc(
             reference_lines
         ):
@@ -318,14 +321,14 @@ def _parse_frontmatter(lines: Sequence[str]) -> dict[str, object]:
 
 
 def _parse_yaml_mapping(path: Path) -> Mapping[str, object]:
-    payload = _yaml_safe_load(path.read_text(encoding='utf-8')) or {}
+    payload = _yaml_safe_load(read_text(path, encoding='utf-8')) or {}
     return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
 
 
 def _parse_toml_mapping(path: Path) -> Mapping[str, object]:
     try:
-        payload = tomllib.loads(path.read_text(encoding='utf-8'))
-    except tomllib.TOMLDecodeError:
+        payload = load_toml_mapping(path, encoding='utf-8')
+    except (OSError, TypeError, ValueError):
         return {}
     return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
 

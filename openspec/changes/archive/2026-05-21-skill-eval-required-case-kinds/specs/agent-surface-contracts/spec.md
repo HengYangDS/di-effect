@@ -42,7 +42,7 @@ coverage-gap candidates.
 
 - GIVEN `di-effect repo opportunity skill-scan` writes `var/artifacts/skills/opportunities.json` or
   `var/artifacts/skills/opportunities.md`
-- WHEN a later scan mines evidence inputs
+- WHEN an evidence scan mines inputs after those files are written
 - THEN it MUST NOT use those live output files as evidence for new rows
 - AND historical snapshots may be read only from the governed skill-opportunity history location
 

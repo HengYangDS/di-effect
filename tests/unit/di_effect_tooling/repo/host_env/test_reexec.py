@@ -21,6 +21,7 @@ def test_resolve_preferred_python_executable_prefers_canonical_host_env(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
+    monkeypatch.delenv('DI_EFFECT_IN_DOCKER_GATE', raising=False)
     monkeypatch.setattr(
         module,
         'load_host_env_contract',

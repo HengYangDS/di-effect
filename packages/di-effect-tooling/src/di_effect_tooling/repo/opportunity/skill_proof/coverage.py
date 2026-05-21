@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.opportunity.skill_proof.contract import PROOF_REQUIRED_TOKENS
 from di_effect_tooling.repo.opportunity.skill_proof.contract import repo_relative_path
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
@@ -179,7 +180,7 @@ def _coverage_row(
     skill_md: Path,
     contract: Mapping[str, object] | None,
 ) -> dict[str, object]:
-    skill_text = skill_md.read_text(encoding='utf-8')
+    skill_text = read_text(skill_md, encoding='utf-8')
     has_proof_suite = skill_proof_suite(root=root, skill_name=skill_dir.name) is not None
     required_reasons = _required_reasons(skill_text)
     recommended_reasons = _recommended_reasons(contract)

@@ -17,6 +17,7 @@ from typing import cast
 
 import yaml
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -61,7 +62,7 @@ def skill_proof_suite(
 
 
 def _parse_yaml_mapping(path: Path) -> Mapping[str, object]:
-    payload = _yaml_safe_load(path.read_text(encoding='utf-8')) or {}
+    payload = _yaml_safe_load(read_text(path, encoding='utf-8')) or {}
     return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
 
 

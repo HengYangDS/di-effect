@@ -6,5 +6,5 @@ created-date: 2026-04-13
 status: active
 owner: coordinator
 capabilities:
-  - kernel
-  - agent-telemetry
+- kernel
+- agent-telemetry

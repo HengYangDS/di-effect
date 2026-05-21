@@ -164,7 +164,10 @@ earliest_stage = "commit"
 supports_changed_only = true
 runtime_requirement = "filesystem"
 commands = ["di-effect docs sync registry --check"]
-path_scopes = ["docs/_meta/**", "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/**"]
+path_scopes = [
+  "docs/_meta/**",
+  "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/**",
+]
 
 [registry.proof_sets.policy-local]
 description = "Run policy closure in local mode for changed-scope governance."
@@ -241,7 +244,9 @@ description = "Run changed-scope cross-platform compatibility checks."
 earliest_stage = "push"
 supports_changed_only = true
 runtime_requirement = "docker_gate"
-commands = ["di-effect repo check portability cross-platform --changed-only --base HEAD --head HEAD"]
+commands = [
+  "di-effect repo check portability cross-platform --changed-only --base HEAD --head HEAD",
+]
 path_scopes = [".githooks/**", ".config/ci/**", "justfile", "docs/**"]
 
 [registry.proof_sets.handoff-recovery-contract]
@@ -350,7 +355,11 @@ construct = ["construct-openspec-change"]
 [subjects.repo.mcp]
 purpose = "MCP assembly truth, targets, templates, and rendered client contracts."
 owner = "architecture-committee"
-scope = [".config/tooling/mcp/**", "tools/mcp/**", "packages/di-effect-tooling/src/di_effect_tooling/mcp/**"]
+scope = [
+  ".config/tooling/mcp/**",
+  "tools/mcp/**",
+  "packages/di-effect-tooling/src/di_effect_tooling/mcp/**",
+]
 exception_policy = "central_registry_only"
 
 [subjects.repo.mcp.measure]

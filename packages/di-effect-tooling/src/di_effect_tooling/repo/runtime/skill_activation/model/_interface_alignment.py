@@ -18,6 +18,9 @@ from typing import cast
 import yaml
 
 from di_effect_core.normalize.tokens.text import text_token
+from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
+from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -75,9 +78,10 @@ def _interface_issues(root: Path, skill_dir: Path, *, skill_name: str) -> list[s
     payload, load_error = _yaml_mapping(interface_path)
     if load_error:
         return [f'{interface_rel}: invalid YAML: {load_error}']
-    interface = payload.get('interface')
-    if not isinstance(interface, Mapping):
+    interface_payload = payload.get('interface')
+    if not isinstance(interface_payload, Mapping):
         return [f'{interface_rel}: interface mapping is required']
+    interface = mapping_or_empty(interface_payload)
     for field in ('display_name', 'short_description', 'default_prompt'):
         if not text_token(interface.get(field)):
             issues.append(f'{interface_rel}: interface.{field} is required')
@@ -100,7 +104,7 @@ def _interface_issues(root: Path, skill_dir: Path, *, skill_name: str) -> list[s
 
 
 def _frontmatter_mapping(path: Path) -> tuple[Mapping[str, object], str | None]:
-    lines = path.read_text(encoding='utf-8').splitlines()
+    _, lines = read_text_lines(path, encoding='utf-8')
     if len(lines) < _FRONTMATTER_MIN_LINES or lines[0].strip() != '---':
         return {}, None
     for index, line in enumerate(lines[1:], start=1):
@@ -116,7 +120,7 @@ def _frontmatter_mapping(path: Path) -> tuple[Mapping[str, object], str | None]:
 
 
 def _yaml_mapping(path: Path) -> tuple[Mapping[str, object], str | None]:
-    payload, load_error = _yaml_payload(path.read_text(encoding='utf-8'))
+    payload, load_error = _yaml_payload(read_text(path, encoding='utf-8'))
     if load_error:
         return {}, load_error
     if isinstance(payload, Mapping):

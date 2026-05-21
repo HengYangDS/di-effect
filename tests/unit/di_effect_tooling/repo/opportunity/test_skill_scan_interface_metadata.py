@@ -7,6 +7,7 @@
 from pathlib import Path
 
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Private Helpers
@@ -44,7 +45,8 @@ def _write_interface_meta(
     *,
     schema_ref: str = 'resources/schema/docos/skill-interface.schema.json',
 ) -> None:
-    (tmp_path / 'skills' / 'demo' / 'agents' / 'interface.yaml.meta.toml').write_text(
+    write_toml_text_file(
+        tmp_path / 'skills' / 'demo' / 'agents' / 'interface.yaml.meta.toml',
         (
             '# Sidecar metadata for interface.yaml\n'
             'owner = "architecture-committee"\n'
@@ -53,7 +55,6 @@ def _write_interface_meta(
             'last_validated = "2026-05-21"\n'
             f'schema_ref = "{schema_ref}"\n'
         ),
-        encoding='utf-8',
     )
 
 

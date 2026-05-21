@@ -10,6 +10,7 @@ import yaml
 
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_proof_report
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Private Helpers
@@ -40,7 +41,8 @@ def _write_clean_skill(tmp_path: Path, skill_name: str) -> None:
         ),
         encoding='utf-8',
     )
-    (skill_root / 'agents' / 'interface.yaml.meta.toml').write_text(
+    write_toml_text_file(
+        skill_root / 'agents' / 'interface.yaml.meta.toml',
         (
             '# Sidecar metadata for interface.yaml\n'
             'owner = "architecture-committee"\n'
@@ -49,7 +51,6 @@ def _write_clean_skill(tmp_path: Path, skill_name: str) -> None:
             'last_validated = "2026-05-21"\n'
             'schema_ref = "resources/schema/docos/skill-interface.schema.json"\n'
         ),
-        encoding='utf-8',
     )
 
 
@@ -87,7 +88,8 @@ def _write_demo_behavior_proofs(
 def _write_minimal_skill_contract(tmp_path: Path) -> None:
     policy_root = tmp_path / '.config' / 'tooling' / 'repo'
     policy_root.mkdir(parents=True, exist_ok=True)
-    (policy_root / 'skill_activation_contracts.toml').write_text(
+    write_toml_text_file(
+        policy_root / 'skill_activation_contracts.toml',
         (
             '[meta]\n'
             'version = 1\n'
@@ -106,7 +108,6 @@ def _write_minimal_skill_contract(tmp_path: Path) -> None:
             'broadcast_targets = ["knowledge"]\n'
             'closure_artifacts = ["test"]\n'
         ),
-        encoding='utf-8',
     )
 
 
@@ -118,7 +119,8 @@ def _write_v2_demo_skill_contract(tmp_path: Path, *, subject_fields: bool = True
         if subject_fields
         else ''
     )
-    (policy_root / 'skill_activation_contracts.toml').write_text(
+    write_toml_text_file(
+        policy_root / 'skill_activation_contracts.toml',
         (
             '[meta]\n'
             'version = 2\n'
@@ -141,7 +143,6 @@ def _write_v2_demo_skill_contract(tmp_path: Path, *, subject_fields: bool = True
             'broadcast_targets = ["knowledge"]\n'
             'closure_artifacts = ["test"]\n'
         ),
-        encoding='utf-8',
     )
 
 

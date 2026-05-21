@@ -55,6 +55,7 @@ def test_build_steps_full_mode() -> None:
     assert result[1]['command'][:4] == ['di-effect', 'policy', 'run', '--mode']
     assert result[1]['command'][-1] == 'full'
     assert result[2]['command'][:3] == ['di-effect', 'test', 'run']
+    assert '--no-cov-fail' in result[2]['command']
 
 
 def test_build_steps_fast_mode() -> None:

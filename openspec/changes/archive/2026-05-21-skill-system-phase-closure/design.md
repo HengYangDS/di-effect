@@ -18,7 +18,7 @@ relation proof from recommended high-risk coactivation proof.
 ## Decisions
 
 - Keep relation proof rows derived only from `.config/tooling/repo/skill_activation_contracts.toml`.
-- Treat `supports` and `excludes` as required proof surfaces because they encode parent/action or
+- Treat `supports` and `excludes` as mandatory proof surfaces because they encode parent/action or
   conflict behavior.
 - Treat `may_coactivate` as optional by default. Promote it to recommended only when both endpoints
   share all current high-risk signals: coordination or guard broadcast, high validation blast

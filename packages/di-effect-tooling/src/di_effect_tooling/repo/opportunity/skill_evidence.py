@@ -15,6 +15,8 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.repo.runtime.skill_activation.model.scope import match_skill_names
@@ -273,7 +275,7 @@ def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
 def _read_limited_text(path: Path) -> str:
     if path.stat().st_size > _MAX_EVIDENCE_FILE_BYTES:
         return ''
-    return path.read_text(encoding='utf-8', errors='replace')
+    return read_text(path, encoding='utf-8', errors=EXTERNAL_TEXT_ERRORS)
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:

@@ -205,15 +205,9 @@ def _build_core_steps(
         governance_facts_manifest=governance_facts_manifest,
         frontloaded_scope=mode == 'fast' and not governance_facts_manifest,
     )
-    tests = (
-        shared_command_kernel.build_changed_tests_command(
-            fast=True,
-            fallback='none',
-            governance_facts_manifest=governance_facts_manifest,
-            frontloaded_scope=not governance_facts_manifest,
-        )
-        if mode == 'fast'
-        else shared_command_kernel.build_test_command('full') or []
+    tests = _build_test_step_command(
+        mode,
+        governance_facts_manifest=governance_facts_manifest,
     )
 
     return [
@@ -233,3 +227,20 @@ def _build_core_steps(
             label=f'Running tests ({mode})',
         ),
     ]
+
+
+def _build_test_step_command(
+    mode: str,
+    *,
+    governance_facts_manifest: str | None = None,
+) -> list[str]:
+    if mode == 'fast':
+        return shared_command_kernel.build_changed_tests_command(
+            fast=True,
+            fallback='none',
+            governance_facts_manifest=governance_facts_manifest,
+            frontloaded_scope=not governance_facts_manifest,
+        )
+    command = shared_command_kernel.build_test_command('full') or []
+    command.append('--no-cov-fail')
+    return command

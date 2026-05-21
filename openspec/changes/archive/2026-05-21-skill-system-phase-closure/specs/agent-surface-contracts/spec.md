@@ -21,7 +21,7 @@ from coverage-gap candidates.
   `supports`, or `excludes` relations
 - WHEN `di-effect repo opportunity skill-proof` builds its JSON report
 - THEN each `relation_coverage` row MUST include proof priority
-- AND `supports` and `excludes` relations MUST be classified as required
+- AND `supports` and `excludes` relations MUST be classified with required priority
 - AND `may_coactivate` relations MUST be classified as optional unless activation-contract fields
   derive a high-risk recommendation
 

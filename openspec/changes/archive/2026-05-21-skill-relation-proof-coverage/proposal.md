@@ -22,7 +22,7 @@ In scope:
 - Add `relation_coverage` to `di-effect repo opportunity skill-proof` JSON output.
 - Render a `Relation Coverage` table in the proof Markdown report.
 - Summarize declared, covered, uncovered, and required relation counts.
-- Treat `supports` and `excludes` as required relation proof surfaces that emit warning findings
+- Treat `supports` and `excludes` as mandatory relation proof surfaces that emit warning findings
   when no composition or conflict proof case covers them.
 - Project relation proof warning findings through `skill-proof-sync` into local task rows.
 
@@ -66,6 +66,6 @@ None.
 
 - Operational risk:
 
-  - Proof reports gain relation coverage rows and warning findings for currently unproved `supports`
+  - Proof reports gain relation coverage rows and warning findings for unproved `supports`
     relations.
   - `skill-proof --check --fail-on-findings` remains non-blocking for warning-only relation gaps.

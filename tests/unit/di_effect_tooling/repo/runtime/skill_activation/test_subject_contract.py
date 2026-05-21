@@ -71,8 +71,8 @@ def _write_subject_policy(
         lines.extend(
             [
                 'intent_tokens = ["demo"]',
-                'path_globs = ["docs/**", "skills/{}/**"]'.format(skill_name),
-                'pre_reads = ["docs/README.md", "skills/{}/SKILL.md"]'.format(skill_name),
+                f'path_globs = ["docs/**", "skills/{skill_name}/**"]',
+                f'pre_reads = ["docs/README.md", "skills/{skill_name}/SKILL.md"]',
                 'during_rules = ["keep contract aligned"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["knowledge"]',

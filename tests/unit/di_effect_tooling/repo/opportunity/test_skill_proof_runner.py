@@ -6,10 +6,12 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
 
 import di_effect_tooling.repo.opportunity.cli.command as opportunity_command
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Private Helpers
@@ -40,7 +42,8 @@ def _write_clean_demo_skill(tmp_path: Path) -> None:
         ),
         encoding='utf-8',
     )
-    (skill_root / 'agents' / 'interface.yaml.meta.toml').write_text(
+    write_toml_text_file(
+        skill_root / 'agents' / 'interface.yaml.meta.toml',
         (
             '# Sidecar metadata for interface.yaml\n'
             'owner = "architecture-committee"\n'
@@ -49,7 +52,6 @@ def _write_clean_demo_skill(tmp_path: Path) -> None:
             'last_validated = "2026-05-21"\n'
             'schema_ref = "resources/schema/docos/skill-interface.schema.json"\n'
         ),
-        encoding='utf-8',
     )
 
 
@@ -85,7 +87,10 @@ def _write_demo_behavior_proofs(
 # ============================================================================
 
 
-def test_skill_proof_runner_fails_on_suite_level_findings(tmp_path: Path, monkeypatch) -> None:
+def test_skill_proof_runner_fails_on_suite_level_findings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_demo_behavior_proofs(
         tmp_path,
@@ -117,7 +122,10 @@ def test_skill_proof_runner_fails_on_suite_level_findings(tmp_path: Path, monkey
     assert exit_code == 1
 
 
-def test_skill_proof_runner_can_fail_on_findings(tmp_path: Path, monkeypatch) -> None:
+def test_skill_proof_runner_can_fail_on_findings(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_demo_behavior_proofs(
         tmp_path,

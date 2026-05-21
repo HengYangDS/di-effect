@@ -149,7 +149,11 @@ if [ -n "${DI_EFFECT_PYTHON:-}" ]; then
   if [ "${CI:-}" = "true" ] || [ -n "${GITLAB_CI:-}" ] || [ -n "${GITHUB_ACTIONS:-}" ]; then
     _DI_EFFECT_HOSTED_CI=1
   fi
-  if ! _di_effect_python_is_allowed && [ "${_DI_EFFECT_HOSTED_CI}" != "1" ] && [ "${DI_EFFECT_ALLOW_EXTERNAL_PYTHON:-}" != "1" ]; then
+  _DI_EFFECT_DOCKER_GATE=0
+  if [ "${DI_EFFECT_IN_DOCKER_GATE:-}" = "1" ]; then
+    _DI_EFFECT_DOCKER_GATE=1
+  fi
+  if ! _di_effect_python_is_allowed && [ "${_DI_EFFECT_HOSTED_CI}" != "1" ] && [ "${_DI_EFFECT_DOCKER_GATE}" != "1" ] && [ "${DI_EFFECT_ALLOW_EXTERNAL_PYTHON:-}" != "1" ]; then
     echo "DI_EFFECT_PYTHON must point at the canonical pixi host env for local runs: ${_DI_EFFECT_PIXI_ENV}/bin/python" >&2
     echo "Linked task worktrees may also reuse an import-ready primary checkout env: ${_DI_EFFECT_SHARED_PIXI_ENV}/bin/python" >&2
     echo "Unset DI_EFFECT_PYTHON, run ./di-effect env apply, or set DI_EFFECT_ALLOW_EXTERNAL_PYTHON=1 for an explicit break-glass run." >&2
