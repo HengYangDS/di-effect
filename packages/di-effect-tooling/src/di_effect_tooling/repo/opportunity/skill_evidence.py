@@ -91,10 +91,7 @@ _EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'),)
 _MAX_EVIDENCE_FILE_BYTES = 200_000
 _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
-_IGNORED_EVIDENCE_PATH_PREFIXES = (
-    'var/artifacts/skills/',
-    'var/tools/control_plane/',
-)
+_IGNORED_EVIDENCE_PATH_PREFIXES = ('var/',)
 
 # ============================================================================
 # Public API

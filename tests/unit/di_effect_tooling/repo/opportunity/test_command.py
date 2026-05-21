@@ -642,6 +642,28 @@ def test_build_skill_opportunity_report_requires_repeated_uncovered_path_evidenc
     ]
 
 
+def test_build_skill_opportunity_report_ignores_runtime_var_paths_in_evidence(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
+    for run_id in ('run-1', 'run-2'):
+        evidence_root = tmp_path / 'var' / 'evidence' / run_id
+        evidence_root.mkdir(parents=True)
+        (evidence_root / 'notes.md').write_text(
+            (
+                'Runtime evidence mentions var/evidence/quant-research-workcell and '
+                'var/reports/compliance/format-compliance.json during local analysis.'
+            ),
+            encoding='utf-8',
+        )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['opportunity_count'] == 0
+    assert payload['opportunities'] == []
+
+
 def test_build_skill_opportunity_report_classifies_meta_skill_evidence(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
