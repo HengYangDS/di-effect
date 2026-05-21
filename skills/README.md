@@ -16,10 +16,10 @@ layer for this repository.
   `di-effect-*` family.
 - Canonical machine interfaces live under each skill directory as
   `skills/<skill>/agents/interface.yaml`.
-- Skill behavior proofs live in [`.config/tooling/repo/skill_behavior_proofs.yaml`][ref-2]. They
-  prove activation fit, negative controls, boundary routing, allowed composition, conflict
-  resolution, and closure validation without replacing the activation coverage SSOT. Validate
-  present proof suites and inspect high-impact coverage recommendations with
+- Skill proofs live in [`.config/tooling/repo/skill_proofs.yaml`][ref-2]. They prove activation fit,
+  negative controls, boundary routing, allowed composition, conflict resolution, and closure
+  validation without replacing the activation coverage SSOT. Validate present proof suites and
+  inspect high-impact coverage recommendations with
   `di-effect repo opportunity skill-proof --check --fail-on-findings`; project coverage backlog rows
   with `di-effect repo opportunity skill-proof-sync`.
 - Machine-readable activation and governance phases live in
@@ -73,7 +73,7 @@ layer for this repository.
 - [di-effect-knowledge-surface-governance][ref-5]
 
 [ref-1]: ../.config/tooling/repo/skill_activation_contracts.toml
-[ref-2]: ../.config/tooling/repo/skill_behavior_proofs.yaml
+[ref-2]: ../.config/tooling/repo/skill_proofs.yaml
 [ref-3]: di-effect-control-plane-task-coordination/SKILL.md
 [ref-4]: di-effect-repo-infrastructure-governance/SKILL.md
 [ref-5]: di-effect-knowledge-surface-governance/SKILL.md

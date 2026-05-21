@@ -1,6 +1,6 @@
 ---
 name: di-effect-skill-portfolio-governance
-description: Govern the tracked di-effect skill portfolio, activation contracts, and behavior proofs from concrete execution evidence. Use when improving skills, fixing stale skill guidance, deciding whether to create/update/retire a skill, or hardening activation routing, subject ownership, composition, behavior proof coverage, and interface metadata.
+description: Govern the tracked di-effect skill portfolio, activation contracts, and skill proofs from concrete execution evidence. Use when improving skills, fixing stale skill guidance, deciding whether to create/update/retire a skill, or hardening activation routing, subject ownership, composition, skill proof coverage, and interface metadata.
 ---
 
 # DI Effect Skill Portfolio Governance
@@ -20,7 +20,7 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. Read [`skills/README.md`](../README.md), touched `SKILL.md` files, their canonical interface
    surfaces under `skills/<skill>/agents/interface.yaml`, and
    [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1] plus
-   [`.config/tooling/repo/skill_behavior_proofs.yaml`][ref-2].
+   [`.config/tooling/repo/skill_proofs.yaml`][ref-2].
 1. Collect concrete evidence.
 1. Use repeated misses, stale commands, gate failures, coordination friction, and
    `var/evidence/**/assumptions.json` as signals.
@@ -39,7 +39,7 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. `retire`: remove only after a second evidence pass confirms the skill is redundant or misleading.
 1. Validate the changed portfolio.
 1. Run `di-effect repo opportunity skill-proof --check --fail-on-findings` after editing
-   `skill_behavior_proofs.yaml` or skill behavior proof semantics.
+   `skill_proofs.yaml` or skill proof semantics.
 1. Run `di-effect control-plane check skill-activation --working-tree-scope`.
 1. Run `di-effect control-plane check backend` when `agents/interface.yaml` surfaces change.
 1. Run stale-command scans for touched skill text and verify command examples with `--help` when the
@@ -85,13 +85,13 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Treat `may_coactivate`, `supports`, and `excludes` as the only active composition contract. Do not
   encode composition in prose, interface prompts, or proof cases without updating the activation
   contract in the same slice.
-- Treat `.config/tooling/repo/skill_behavior_proofs.yaml` as the single behavior-proof ledger for
-  retained skills. It validates activation fit, negative controls, boundary routing, allowed
-  composition, conflict resolution, and closure commands; it does not replace `SKILL.md`,
+- Treat `.config/tooling/repo/skill_proofs.yaml` as the single skill-proof ledger for retained
+  skills. It validates activation fit, negative controls, boundary routing, allowed composition,
+  conflict resolution, and closure commands; it does not replace `SKILL.md`,
   `agents/interface.yaml`, or activation coverage contracts.
-- Keep behavior proof suites keyed by the owning skill. Composition and conflict cases belong under
-  the expected primary skill, not under a separate relationship directory or prose-only rule.
-- When a behavior proof suite exists, it must include `positive_activation`, `negative_activation`,
+- Keep skill proof suites keyed by the owning skill. Composition and conflict cases belong under the
+  expected primary skill, not under a separate relationship directory or prose-only rule.
+- When a skill proof suite exists, it must include `positive_activation`, `negative_activation`,
   `boundary_activation`, and `closure_validation`; missing lifecycle kinds are closeout-blocking
   proof findings.
 - Treat `skill-proof-sync` as the task projection for proof coverage backlog rows. It reads the
@@ -99,22 +99,22 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
   evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
   separate second-order category, not as an ordinary domain-skill create request.
-- Treat terminal skill-system analysis as a bounded governance activity, not a license to create a
-  monolithic meta skill. The answer must distinguish representation, routing, execution, evaluation,
-  evolution, security, and distribution planes.
+- Treat terminal skill-system analysis as bounded governance, not a license to create a monolithic
+  meta skill. Map the question through Tao, subject, contract, proof, chronicle, and evolution; then
+  name the smallest SSOT or gate that should change.
 - Do not call the portfolio perfect. A skill system can be closeout-clean for current gates while
   still retaining open-world gaps in future task discovery, semantic attacks, prompt-routing
   nondeterminism, and external ecosystem drift.
 - Use external skill research and high-adoption GitHub projects as discovery input only. Translate
   any adopted pattern into the local SSOT surfaces: `SKILL.md`, references, interface metadata,
-  activation contracts, behavior proofs, and scanner rules.
+  activation contracts, skill proofs, and scanner rules.
 - A meta skill is justified only when evidence concerns managing other skills: composition,
   evaluation, lifecycle, representation, or safety. Otherwise classify it as an ordinary skill or
   contract update.
 - If a skill tells agents to install, import, or adopt third-party or external skills, it must name
   provenance, trusted-source review, pinned revisions, approval, or equivalent trust boundary.
-- Meta-skill or skill-evaluation guidance must have behavior proof coverage so the portfolio can
-  prove the trigger, non-trigger, boundary, and closure behavior it expects from agents.
+- Meta-skill or skill-evaluation guidance must have skill proof coverage so the portfolio can prove
+  the trigger, non-trigger, boundary, and closure behavior it expects from agents.
 - Reference files over 100 lines must include `## Contents` near the top and stay one level below
   `references/`.
 - If a public command listed by a skill fails to import, remove it from the default path or mark it
@@ -137,4 +137,4 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
   [references/skill_evolution_reference.md](references/skill_evolution_reference.md)
 
 [ref-1]: ../../.config/tooling/repo/skill_activation_contracts.toml
-[ref-2]: ../../.config/tooling/repo/skill_behavior_proofs.yaml
+[ref-2]: ../../.config/tooling/repo/skill_proofs.yaml

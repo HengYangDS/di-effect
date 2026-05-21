@@ -1,6 +1,6 @@
-"""Skill behavior proof reporting.
+"""Skill proof reporting.
 
-Responsibility: summarize tracked skill behavior proofs as static artifacts.
+Responsibility: summarize tracked skill proofs as static artifacts.
 Usage: called by the skill-proof CLI command.
 Boundary: validates local references and command-plane registration; does not execute prompts.
 """
@@ -34,9 +34,9 @@ from di_effect_tooling.repo.opportunity.skill_proof.coverage import (
     load_skill_activation_contract_rows,
 )
 from di_effect_tooling.repo.opportunity.skill_proof.coverage import summarize_skill_proof_coverage
-from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_BEHAVIOR_PROOFS_PATH
-from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_payload
-from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_PROOFS_PATH
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_payload
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -47,7 +47,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 
 
 def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, object]:
-    """Build a deterministic static skill behavior proof report."""
+    """Build a deterministic static skill proof report."""
     resolved_root = resolve_repo_relative_path(root, skills_root)
     contract_rows = load_skill_activation_contract_rows(root)
     skill_names = known_skill_names(
@@ -63,20 +63,20 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
     results: list[dict[str, object]] = []
     findings: list[dict[str, object]] = []
     suite_count = 0
-    proof_payload = skill_behavior_proof_payload(root)
+    proof_payload = skill_proof_payload(root)
     if proof_payload and proof_payload.get('version') != PROOF_VERSION:
         findings.append(
             build_finding(
-                skill='skill-behavior-proofs',
+                skill='skill-proofs',
                 case_id='',
                 status=STATUS_FAIL,
                 check='proof_version_mismatch',
-                message=f'{SKILL_BEHAVIOR_PROOFS_PATH.as_posix()} version must be {PROOF_VERSION}',
-                evidence=SKILL_BEHAVIOR_PROOFS_PATH.as_posix(),
+                message=f'{SKILL_PROOFS_PATH.as_posix()} version must be {PROOF_VERSION}',
+                evidence=SKILL_PROOFS_PATH.as_posix(),
             )
         )
     for skill_dir in sorted(path for path in resolved_root.iterdir() if path.is_dir()):
-        suite = skill_behavior_proof_suite(root=root, skill_name=skill_dir.name)
+        suite = skill_proof_suite(root=root, skill_name=skill_dir.name)
         if suite is None:
             continue
         suite_count += 1
@@ -107,14 +107,14 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
 
 
 def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
-    """Render a skill behavior proof report as Markdown."""
+    """Render a skill proof report as Markdown."""
     summary = mapping_or_empty(payload.get('summary'))
     results = payload.get('results')
     result_rows = results if isinstance(results, list) else []
     coverage = payload.get('coverage')
     coverage_rows = coverage if isinstance(coverage, list) else []
     lines = [
-        '# Skill Behavior Proof Report',
+        '# Skill Proof Report',
         '',
         '- Proof suites: {}'.format(summary.get('suite_count', 0)),
         '- Skills: {}'.format(summary.get('skill_count', 0)),
@@ -189,7 +189,7 @@ def _evaluate_skill_proof_suite(
     suite: Mapping[str, object],
     known_skill_names: frozenset[str],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    proof_rel = SKILL_BEHAVIOR_PROOFS_PATH.as_posix()
+    proof_rel = SKILL_PROOFS_PATH.as_posix()
     suite_findings: list[dict[str, object]] = []
     case_results: list[dict[str, object]] = []
     case_findings: list[dict[str, object]] = []

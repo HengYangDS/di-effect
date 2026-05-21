@@ -63,7 +63,7 @@ def _write_demo_behavior_proofs(
     proof_payload = payload.get('proof') or {}
     proof_root = tmp_path / '.config' / 'tooling' / 'repo'
     proof_root.mkdir(parents=True, exist_ok=True)
-    (proof_root / 'skill_behavior_proofs.yaml').write_text(
+    (proof_root / 'skill_proofs.yaml').write_text(
         yaml.safe_dump(
             {
                 'version': proof_payload.get('version', 1),

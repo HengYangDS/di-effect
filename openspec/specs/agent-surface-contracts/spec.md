@@ -606,15 +606,15 @@ compatibility aliases for retired skill names.
 - THEN retired names MUST NOT remain outside the retired-name denylist itself
 - AND residue MUST emit a `retired_skill_name_residue` issue
 
-### Requirement: Skill Behavior Proof Covers Composition And Conflict Cases
+### Requirement: Skill Proof Covers Composition And Conflict Cases
 
-Tracked skill behavior proofs MUST support explicit composition and conflict-resolution cases in the
-single proof ledger so the portfolio can prove multi-skill routing behavior without replacing the
-required lifecycle case kinds or creating relationship side registries.
+Tracked skill proofs MUST support explicit composition and conflict-resolution cases in the single
+proof ledger so the portfolio can prove multi-skill routing behavior without replacing the required
+lifecycle case kinds or creating relationship side registries.
 
 #### Scenario: composition cases name primary and supporting skills
 
-- GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` includes a proof suite with a
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a proof suite with a
   `composition_activation` case
 - WHEN skill-scan or skill-proof validates the proof suite
 - THEN the case MUST declare `expected_primary_skill`
@@ -623,8 +623,8 @@ required lifecycle case kinds or creating relationship side registries.
 
 #### Scenario: conflict cases name the selected primary skill
 
-- GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` includes a proof suite with a
-  `conflict_resolution` case
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a proof suite with a `conflict_resolution`
+  case
 - WHEN skill-scan or skill-proof validates the proof suite
 - THEN the case MUST declare `expected_primary_skill`
 - AND referenced skills MUST resolve to known tracked skills
@@ -633,8 +633,8 @@ required lifecycle case kinds or creating relationship side registries.
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
 intent, repeated activation coverage gaps, second-order meta-skill signals, governed skill interface
-sidecar metadata drift, governed behavior proof suite drift and lifecycle coverage, external skill
-provenance gaps, deterministic behavior proof report status, portfolio proof coverage posture, proof
+sidecar metadata drift, governed skill proof suite drift and lifecycle coverage, external skill
+provenance gaps, deterministic skill proof report status, portfolio proof coverage posture, proof
 coverage task projection, and activation-contract health while preserving tracked skill activation
 contracts as the coverage authority and excluding runtime artifact paths from coverage-gap
 candidates.
@@ -708,18 +708,18 @@ candidates.
 - AND missing or mismatched sidecars MUST emit deterministic structural opportunity rows
 - AND this sidecar scan MUST NOT replace the broader DocOS machine-document registry checks
 
-#### Scenario: present behavior proof suites are validated
+#### Scenario: present skill proof suites are validated
 
-- GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` publishes a suite keyed by a tracked skill
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` publishes a suite keyed by a tracked skill
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN the scanner MUST validate the ledger version, owning suite key, and cases
 - AND invalid proof suites MUST emit deterministic opportunity rows
 - AND proof validation MUST NOT replace `skills/<skill>/agents/interface.yaml` or activation
   coverage contracts
 
-#### Scenario: behavior proof suites require lifecycle case coverage
+#### Scenario: skill proof suites require lifecycle case coverage
 
-- GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` publishes a suite keyed by a tracked skill
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` publishes a suite keyed by a tracked skill
 - WHEN `di-effect repo opportunity skill-scan` or `di-effect repo opportunity skill-proof` validates
   the suite
 - THEN the suite MUST include `positive_activation`, `negative_activation`, `boundary_activation`,
@@ -733,21 +733,21 @@ candidates.
 - GIVEN a tracked skill contains `skills/<skill>/eval.yaml`
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN the scanner MUST emit a `legacy_skill_eval_yaml` row naming the legacy file
-- AND `di-effect repo opportunity skill-proof` MUST treat
-  `.config/tooling/repo/skill_behavior_proofs.yaml` as the only behavior proof source
+- AND `di-effect repo opportunity skill-proof` MUST treat `.config/tooling/repo/skill_proofs.yaml`
+  as the only skill proof source
 
-#### Scenario: meta-skill guidance requires behavior proof
+#### Scenario: meta-skill guidance requires skill proof
 
 - GIVEN active `SKILL.md` guidance discusses meta skills, skill evaluation, trigger accuracy,
   negative controls, or forward tests
-- WHEN the skill lacks a suite in `.config/tooling/repo/skill_behavior_proofs.yaml`
-- THEN `di-effect repo opportunity skill-scan` MUST emit a `missing_behavior_proof_suite` row
+- WHEN the skill lacks a suite in `.config/tooling/repo/skill_proofs.yaml`
+- THEN `di-effect repo opportunity skill-scan` MUST emit a `missing_skill_proof_suite` row
 - AND the row MUST stay in the structural skill portfolio category rather than evidence-backed
   new-skill or contract-gap categories
 
 #### Scenario: skill proof runner emits deterministic artifacts
 
-- GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` includes one or more proof suites
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes one or more proof suites
 - WHEN `di-effect repo opportunity skill-proof` builds its report
 - THEN it MUST emit JSON and Markdown artifacts under the canonical skill artifact root
 - AND the report MUST summarize suite count, case count, pass count, warning count, failure count,
@@ -781,8 +781,7 @@ candidates.
 
 #### Scenario: skill proof runner classifies portfolio coverage
 
-- GIVEN tracked skills exist with or without suites in
-  `.config/tooling/repo/skill_behavior_proofs.yaml`
+- GIVEN tracked skills exist with or without suites in `.config/tooling/repo/skill_proofs.yaml`
 - WHEN `di-effect repo opportunity skill-proof` builds its report
 - THEN it MUST emit a coverage row for each tracked skill
 - AND each row MUST classify the skill as covered, required, recommended, or optional
@@ -791,7 +790,7 @@ candidates.
 
 #### Scenario: recommended coverage stays warning-only
 
-- GIVEN a skill lacks a behavior proof suite
+- GIVEN a skill lacks a skill proof suite
 - AND its activation contract shows high-impact governed scope
 - WHEN `di-effect repo opportunity skill-proof --fail-on-findings` runs
 - THEN the missing coverage SHOULD be reported as a warning finding
@@ -827,7 +826,7 @@ candidates.
 #### Scenario: shared OpenSpec action skills prove lifecycle boundaries
 
 - GIVEN the tracked shared `openspec-*` action skills define adjacent lifecycle actions
-- WHEN they publish suites in `.config/tooling/repo/skill_behavior_proofs.yaml`
+- WHEN they publish suites in `.config/tooling/repo/skill_proofs.yaml`
 - THEN `di-effect repo opportunity skill-proof` MUST validate their positive, negative, boundary,
   and closure cases
 - AND the proof suites MUST preserve the shared skill bodies as the agent-facing workflow source

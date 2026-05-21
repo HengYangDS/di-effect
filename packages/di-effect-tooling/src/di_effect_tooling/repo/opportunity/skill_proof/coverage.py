@@ -1,6 +1,6 @@
-"""Skill behavior proof coverage classification.
+"""Skill proof coverage classification.
 
-Responsibility: classify which tracked skills have or should have behavior proof coverage.
+Responsibility: classify which tracked skills have or should have skill proof coverage.
 Usage: called by the skill-proof report builder to expose portfolio-level proof gaps.
 Boundary: static local analysis only; does not create proof suites or execute prompts.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from di_effect_tooling.repo.opportunity.skill_proof.contract import PROOF_REQUIRED_TOKENS
 from di_effect_tooling.repo.opportunity.skill_proof.contract import repo_relative_path
-from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
@@ -120,7 +120,7 @@ def build_skill_proof_coverage(
     skills_root: Path,
     contract_rows: Sequence[Mapping[str, object]],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    """Build portfolio-level behavior proof coverage rows and non-case findings."""
+    """Build portfolio-level skill proof coverage rows and non-case findings."""
     contract_index = {
         str(row['name']): row for row in contract_rows if isinstance(row.get('name'), str)
     }
@@ -147,7 +147,7 @@ def build_skill_proof_coverage(
 def summarize_skill_proof_coverage(
     coverage_rows: Sequence[Mapping[str, object]],
 ) -> dict[str, object]:
-    """Summarize behavior proof coverage row status counts."""
+    """Summarize skill proof coverage row status counts."""
     return {
         'skill_count': len(coverage_rows),
         'covered_skill_count': _count_status(coverage_rows, COVERAGE_COVERED),
@@ -175,7 +175,7 @@ def _coverage_row(
     contract: Mapping[str, object] | None,
 ) -> dict[str, object]:
     skill_text = skill_md.read_text(encoding='utf-8')
-    has_proof_suite = skill_behavior_proof_suite(root=root, skill_name=skill_dir.name) is not None
+    has_proof_suite = skill_proof_suite(root=root, skill_name=skill_dir.name) is not None
     required_reasons = _required_reasons(skill_text)
     recommended_reasons = _recommended_reasons(contract)
     status = _coverage_status(
@@ -211,7 +211,7 @@ def _coverage_status(
 def _required_reasons(skill_text: str) -> list[str]:
     lowered_text = skill_text.lower()
     if any(token in lowered_text for token in PROOF_REQUIRED_TOKENS):
-        return ['behavior_proof_guidance']
+        return ['skill_proof_guidance']
     return []
 
 
@@ -250,7 +250,7 @@ def _coverage_finding(row: Mapping[str, object]) -> dict[str, object] | None:
             skill=str(row.get('skill') or ''),
             status=_STATUS_FAIL,
             check='proof_coverage_required',
-            message='skill behavior guidance requires skill behavior proof coverage',
+            message='skill-proof guidance requires proof coverage',
             evidence=str(row.get('evidence') or ''),
         )
     if status == COVERAGE_RECOMMENDED:
@@ -258,7 +258,7 @@ def _coverage_finding(row: Mapping[str, object]) -> dict[str, object] | None:
             skill=str(row.get('skill') or ''),
             status=_STATUS_WARN,
             check='proof_coverage_recommended',
-            message='high-impact skill should add skill behavior proof coverage when next edited',
+            message='high-impact skill should add skill proof coverage when next edited',
             evidence=str(row.get('evidence') or ''),
         )
     return None

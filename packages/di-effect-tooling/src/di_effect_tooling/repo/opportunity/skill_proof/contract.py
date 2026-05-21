@@ -1,6 +1,6 @@
-"""Skill behavior proof structure checks.
+"""Skill proof structure checks.
 
-Responsibility: validate tracked skill behavior proof shape for opportunity scans.
+Responsibility: validate tracked skill proof shape for opportunity scans.
 Usage: called by skill opportunity scanning and the skill proof report builder.
 Boundary: local YAML shape checks only; case execution and command execution stay out of scope.
 """
@@ -19,9 +19,9 @@ from typing import cast
 
 import yaml
 
-from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_BEHAVIOR_PROOFS_PATH
-from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_payload
-from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_PROOFS_PATH
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_payload
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -60,7 +60,7 @@ def collect_skill_proof_opportunities(
     skill_dir: Path,
     text: str,
 ) -> list[dict[str, object]]:
-    """Collect opportunity rows for one skill behavior proof suite."""
+    """Collect opportunity rows for one skill proof suite."""
     skill_name = skill_dir.name
     rows = []
     legacy_eval_path = skill_dir / 'eval.yaml'
@@ -71,27 +71,27 @@ def collect_skill_proof_opportunities(
                 'legacy_skill_eval_yaml',
                 35,
                 f'move {repo_relative_path(root, legacy_eval_path)} into '
-                f'{SKILL_BEHAVIOR_PROOFS_PATH.as_posix()}',
+                f'{SKILL_PROOFS_PATH.as_posix()}',
                 path=repo_relative_path(root, legacy_eval_path),
             )
         )
-    proof_path = root / SKILL_BEHAVIOR_PROOFS_PATH
-    suite = skill_behavior_proof_suite(root=root, skill_name=skill_name)
+    proof_path = root / SKILL_PROOFS_PATH
+    suite = skill_proof_suite(root=root, skill_name=skill_name)
     if suite is None:
         lowered_text = text.lower()
         if any(token in lowered_text for token in PROOF_REQUIRED_TOKENS):
             rows.append(
                 _row(
                     skill_name,
-                    'missing_behavior_proof_suite',
+                    'missing_skill_proof_suite',
                     30,
-                    f'{SKILL_BEHAVIOR_PROOFS_PATH.as_posix()} suite {skill_name!r}',
-                    path=SKILL_BEHAVIOR_PROOFS_PATH.as_posix(),
+                    f'{SKILL_PROOFS_PATH.as_posix()} suite {skill_name!r}',
+                    path=SKILL_PROOFS_PATH.as_posix(),
                 )
             )
         return rows
     proof_rel = repo_relative_path(root, proof_path)
-    if skill_behavior_proof_payload(root).get('version') != PROOF_VERSION:
+    if skill_proof_payload(root).get('version') != PROOF_VERSION:
         rows.append(
             _row(
                 skill_name,

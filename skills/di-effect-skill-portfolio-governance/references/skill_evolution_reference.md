@@ -12,7 +12,7 @@
 - [Automation Surface](#automation-surface)
 - [Evidence Mining Semantics](#evidence-mining-semantics)
 - [Meta Skill Semantics](#meta-skill-semantics)
-- [Behavior Proof Semantics](#behavior-proof-semantics)
+- [Skill Proof Semantics](#skill-proof-semantics)
 - [Validation](#validation)
 - [Stale Surface Scans](#stale-surface-scans)
 - [Portfolio Quality Contract](#portfolio-quality-contract)
@@ -39,47 +39,42 @@ shows four useful signals:
    prove downstream agent behavior by themselves.
 
 Adopt only patterns that can be re-expressed through local SSOT surfaces. If a pattern cannot be
-represented in `SKILL.md`, references, interface metadata, activation contracts, behavior proofs, or
+represented in `SKILL.md`, references, interface metadata, activation contracts, skill proofs, or
 scanner rules, keep it as research context rather than a governed repository requirement.
 
 ---
 
 ## Terminal Skill-System Model
 
-The terminal shape is not a large library of instructions. It is a subject-owned closed-loop
-governance system that keeps agent capability, routing, evidence, and safety synchronized as the
-repository changes.
+The terminal shape is not a larger instruction library. It is the Tao chain applied to agent
+capability:
 
-Treat `subject` ownership as the first-order MECE boundary. Every active governed skill subject has
-exactly one primary skill owner in [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1].
-Supporting and action skills may participate only through declared composition fields:
-`may_coactivate`, `supports`, or `excludes`. This keeps Tao's "one subject, one owner" rule stronger
-than routing convenience.
+`Tao -> Subject -> Skill Contract -> Skill Proof -> Chronicle Evidence -> Evolve`
 
-Use the seven planes below as an audit view, not as the ownership source:
+- `Tao` supplies judgment: one subject, one owner; local truth first; ruthless compaction.
+- `Subject` is the governed task domain. Its MECE owner is the `subject` row in
+  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1].
+- `Skill Contract` is the minimum portable capability contract: `SKILL.md`, direct references,
+  interface metadata, and declared composition.
+- `Skill Proof` checks activation, non-activation, boundary, composition, conflict, and closure
+  behavior without becoming a routing registry.
+- `Chronicle Evidence` is retained execution truth: failed commands, repeated misses, drift rows,
+  and concrete artifacts.
+- `Evolve` changes only the owning SSOT, then re-runs proof and closure gates.
 
-| Plane        | Audit question                                                            | Local SSOT or gate                                           |
-| ------------ | ------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `represent`  | Is the subject encoded as a minimal, portable capability contract?        | `SKILL.md`, references, interface metadata, README inventory |
-| `route`      | Is there one primary owner and declared composition?                      | Activation contracts and interface prompts                   |
-| `execute`    | Are fragile repeat actions backed by deterministic commands/resources?    | Public command plane, scripts, assets, and validation paths  |
-| `evaluate`   | Are activation, non-activation, composition, and closure behavior proved? | Behavior proofs, skill-proof report, opportunity tasks       |
-| `evolve`     | Do repeated misses become governed updates instead of chat memory?        | skill-scan, evidence mining, task projection, closeout flow  |
-| `secure`     | Are provenance, injection, escalation, and external adoption bounded?     | trust-boundary checks, sidecars, scanner rules, reviews      |
-| `distribute` | Can hosts consume the skill without wrapper-root authority drift?         | backend-neutral interfaces and canonical schema references   |
+Everything else is an audit question, not a second ontology:
 
-These planes are MECE for audits. They do not create a second ontology and must not override the
-subject owner in the activation contract.
+| Question                       | Owner or gate                                              |
+| ------------------------------ | ---------------------------------------------------------- |
+| Is there one primary owner?    | `skill_activation_contracts.toml`                          |
+| Is loading lean and portable?  | `SKILL.md`, `references/`, interface metadata              |
+| Is routing empirically tested? | `skill_proofs.yaml`, `skill-proof`, `skill-proof-sync`     |
+| Are new signals concrete?      | `skill-scan`, retained evidence, opportunity artifacts     |
+| Is adoption bounded?           | provenance, trust-boundary scans, backend-neutral metadata |
 
-The terminal loop is:
-
-1. Observe concrete execution evidence and external ecosystem changes.
-1. Classify the signal as structural drift, uncovered domain skill, coverage gap, or meta-skill
-   evidence.
-1. Decide whether to update, create, split, retire, or defer.
-1. Patch the owning SSOT only; do not create a parallel registry or alias layer.
-1. Validate with structural gates, behavior proof suites, and closure evidence.
-1. Feed residual gaps back into opportunity artifacts rather than claiming completion.
+The terminal loop is therefore short: observe evidence, classify the subject, patch the owning SSOT,
+prove the route, and feed residual gaps back into opportunity artifacts. Do not claim perfection;
+claim only the proof level the current evidence supports.
 
 ---
 
@@ -88,15 +83,13 @@ The terminal loop is:
 The current repository can be closeout-clean while still not perfect. Use this gap model when a user
 asks whether the skill system is complete:
 
-| Gap class              | Current strength                                                                              | Residual gap                                                                           | Bias    |
-| ---------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- |
-| Structural integrity   | Frontmatter, references, interface metadata, and proof shape are gated                        | Semantic quality can still be shallow even when files pass shape checks                | Gate    |
-| Routing precision      | Activation contracts and proof cases cover positive, negative, boundary, and closure behavior | Runtime model choice remains probabilistic; static proof checks do not execute prompts | Measure |
-| Evidence discovery     | Local evidence mining finds repeated misses and unknown skill tokens                          | It cannot know future tasks or external ecosystem shifts without research input        | Observe |
-| Meta-skill discipline  | Meta-skill evidence is separated from ordinary domain-skill gaps                              | A meta skill can still become a catch-all if its non-goals are vague                   | Narrow  |
-| Supply-chain safety    | External skill adoption requires provenance or trust boundary                                 | Malicious or misleading instruction content can be semantically subtle                 | Review  |
-| Self-evolution closure | Opportunity artifacts and closeout gates prevent known drift                                  | No automation can guarantee it has discovered the next useful skill                    | Humble  |
-| Portability            | Backend-neutral interface metadata is now explicit                                            | Other hosts may interpret skill semantics differently                                  | Test    |
+| Gap class      | What is strong now                                      | Residual risk                                      |
+| -------------- | ------------------------------------------------------- | -------------------------------------------------- |
+| Structure      | Frontmatter, references, interfaces, and proof shape    | Passing shape checks can still hide weak semantics |
+| Routing        | Primary ownership, composition, and proof cases         | Model routing remains probabilistic                |
+| Discovery      | Evidence mining and opportunity projection              | Future tasks and ecosystem shifts are open-world   |
+| Safety         | Trust-boundary scans and provenance requirements        | Malicious instructions can be semantically subtle  |
+| Self-evolution | Closeout gates and task projections prevent known drift | No loop can prove it found every next skill        |
 
 The dialectical conclusion is:
 
@@ -108,7 +101,7 @@ The dialectical conclusion is:
   residual risk, evidence thresholds, rollback paths, and no split authority."
 
 When prioritizing the next improvement, prefer the smallest gap that can be turned into a local gate
-or behavior proof. Defer broad philosophical claims unless they change a concrete SSOT surface.
+or skill proof. Defer broad philosophical claims unless they change a concrete SSOT surface.
 
 ---
 
@@ -266,10 +259,10 @@ interface change.
 
 ---
 
-## Behavior Proof Semantics
+## Skill Proof Semantics
 
-`.config/tooling/repo/skill_behavior_proofs.yaml` is the single behavior-proof ledger for retained
-skills. It is not a routing registry and must not duplicate the activation coverage SSOT in
+`.config/tooling/repo/skill_proofs.yaml` is the single skill-proof ledger for retained skills. It is
+not a routing registry and must not duplicate the activation coverage SSOT in
 [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]. Use it when a skill has
 second-order impact, repeated routing ambiguity, high-risk boundaries, or evidence that trigger
 accuracy needs repeatable proof.
@@ -310,7 +303,7 @@ paths, and reports pass/warn/fail case status without executing prompt text or a
 Use `--fail-on-findings` in closeout gates so failing findings become a non-zero command outcome.
 
 The same report includes portfolio coverage rows for every tracked skill. `covered` means a proof
-suite exists, `required` means skill text contains behavior-proof guidance that must be covered,
+suite exists, `required` means skill text contains skill-proof guidance that must be covered,
 `recommended` means activation contracts show high-impact governed scope, and `optional` means no
 current static signal requires a harness. Treat recommended rows as the prioritized backlog for
 future proof suites; they are warnings, not closeout blockers.

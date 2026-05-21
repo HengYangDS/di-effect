@@ -714,7 +714,7 @@ intent_tokens = [
 ]
 path_globs = [
   ".config/tooling/repo/skill_activation_contracts.toml",
-  ".config/tooling/repo/skill_behavior_proofs.yaml",
+  ".config/tooling/repo/skill_proofs.yaml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/**",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/artifacts/skill_opportunities.py",
   "skills/**",
@@ -722,7 +722,7 @@ path_globs = [
 pre_reads = [
   "skills/README.md",
   "skills/di-effect-skill-portfolio-governance/SKILL.md",
-  ".config/tooling/repo/skill_behavior_proofs.yaml",
+  ".config/tooling/repo/skill_proofs.yaml",
 ]
 during_rules = [
   "treat skills as reusable workflow contracts and keep activation coverage machine-readable",
@@ -732,7 +732,7 @@ during_rules = [
 post_checks = [
   "run di-effect control-plane check skill-activation --working-tree-scope after changing skill routing or governance metadata",
   "run di-effect control-plane check backend when skill interface surfaces change",
-  "run di-effect repo opportunity skill-proof --check --fail-on-findings after changing behavior proof suites",
+  "run di-effect repo opportunity skill-proof --check --fail-on-findings after changing skill proof suites",
   "scan active skill surfaces for stale commands, deleted paths, and noncanonical provider names before closure",
   "record whether the changed contracts increase coverage and reduce ambiguous routing",
 ]

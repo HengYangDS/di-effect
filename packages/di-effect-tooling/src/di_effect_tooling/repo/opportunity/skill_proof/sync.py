@@ -1,6 +1,6 @@
-"""Skill behavior proof task projection.
+"""Skill proof task projection.
 
-Responsibility: project actionable behavior proof coverage findings into local task rows.
+Responsibility: project actionable skill proof coverage findings into local task rows.
 Usage: called by the skill-proof-sync CLI command after skill-proof has produced a report.
 Boundary: pure JSON payload transformation; does not scan skills or mutate work providers.
 """
@@ -43,7 +43,7 @@ def build_skill_proof_task_projection(
     *,
     provider: str,
 ) -> dict[str, object]:
-    """Build local task rows for actionable behavior proof coverage findings."""
+    """Build local task rows for actionable skill proof coverage findings."""
     coverage_index = _coverage_index(proof_report)
     tasks = []
     for finding in mapping_sequence(proof_report.get('findings')):
@@ -63,7 +63,7 @@ def build_skill_proof_task_projection(
                 'check': finding.get('check'),
                 'severity': _COVERAGE_SEVERITY.get(coverage_status, 25),
                 'evidence': finding.get('evidence'),
-                'category': 'skill_behavior_proof_coverage',
+                'category': 'skill_proof_coverage',
                 'coverage_status': coverage_status,
                 'required_reasons': string_sequence(coverage_row.get('required_reasons')),
                 'recommended_reasons': string_sequence(coverage_row.get('recommended_reasons')),
@@ -111,4 +111,4 @@ def _task_id(finding: Mapping[str, object]) -> str:
 
 def _task_title(skill_name: str, coverage_status: str) -> str:
     suffix = 'required' if coverage_status == COVERAGE_REQUIRED else 'recommended'
-    return f'{skill_name}: add skill behavior proof coverage ({suffix})'
+    return f'{skill_name}: add skill proof coverage ({suffix})'

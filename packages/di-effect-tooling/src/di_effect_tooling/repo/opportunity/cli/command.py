@@ -75,7 +75,7 @@ _DEFAULT_WEIGHTS = {
     'interface_meta_schema_mismatch': 25,
     'external_skill_without_trust_boundary': 35,
     'legacy_skill_eval_yaml': 35,
-    'missing_behavior_proof_suite': 30,
+    'missing_skill_proof_suite': 30,
     'proof_version_mismatch': 25,
     'proof_missing_cases': 30,
     'proof_missing_required_case_kind': 30,
@@ -129,19 +129,19 @@ SKILL_OPPORTUNITIES_MARKDOWN_OUTPUT_OPTION = typer.Option(
 )
 
 SKILL_PROOF_OUTPUT_OPTION = typer.Option(
-    skill_paths.SKILLS_PROOF_REPORT_JSON, '--output', help='JSON behavior proof report output.'
+    skill_paths.SKILLS_PROOF_REPORT_JSON, '--output', help='JSON skill proof report output.'
 )
 
 SKILL_PROOF_MARKDOWN_OUTPUT_OPTION = typer.Option(
     skill_paths.SKILLS_PROOF_REPORT_MARKDOWN,
     '--markdown-output',
-    help='Markdown behavior proof report output.',
+    help='Markdown skill proof report output.',
 )
 
 SKILL_PROOF_SYNC_REPORT_OPTION = typer.Option(
     skill_paths.SKILLS_PROOF_REPORT_JSON,
     '--proof-report',
-    help='Input behavior proof JSON report.',
+    help='Input skill proof JSON report.',
 )
 
 SKILL_PROOF_TASKS_OUTPUT_OPTION = typer.Option(
@@ -243,7 +243,7 @@ CHECK_REFACTOR_ARTIFACT_OPTION = check_option(help_text='Verify refactor artifac
 FAIL_ON_FINDINGS_OPTION = typer.Option(
     False,
     '--fail-on-findings',
-    help='Exit non-zero when failing behavior proof findings remain.',
+    help='Exit non-zero when failing skill proof findings remain.',
 )
 
 
@@ -648,10 +648,10 @@ def _run_skill_proof_sync(args: RuntimeNamespace) -> int:
     if namespace_bool(args, 'check'):
         return _check_mapping_output(root, output, payload)
     if not namespace_bool(args, 'apply'):
-        _emit_task_projection_summary(payload, preview=True, label='behavior proof coverage')
+        _emit_task_projection_summary(payload, preview=True, label='skill proof coverage')
         return 0
     _mapping_projection(root, output, payload).write()
-    _emit_task_projection_summary(payload, preview=False, label='behavior proof coverage')
+    _emit_task_projection_summary(payload, preview=False, label='skill proof coverage')
     return 0
 
 

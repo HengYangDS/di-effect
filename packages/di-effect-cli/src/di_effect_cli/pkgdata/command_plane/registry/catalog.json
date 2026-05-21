@@ -3156,7 +3156,7 @@
         "skill-proof"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
-      "help": "Validate tracked skill behavior proof suites.",
+      "help": "Validate tracked skill proof suites.",
       "prefix": [
         "skill-proof"
       ],
@@ -3169,7 +3169,7 @@
         "skill-proof-sync"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
-      "help": "Project behavior proof coverage findings into local task records.",
+      "help": "Project skill proof coverage findings into local task records.",
       "prefix": [
         "skill-proof-sync"
       ],

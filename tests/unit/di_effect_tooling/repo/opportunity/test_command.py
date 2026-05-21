@@ -84,7 +84,7 @@ def _write_demo_behavior_proofs(
     proof_payload = payload.get('proof') or {}
     proof_root = tmp_path / '.config' / 'tooling' / 'repo'
     proof_root.mkdir(parents=True, exist_ok=True)
-    (proof_root / 'skill_behavior_proofs.yaml').write_text(
+    (proof_root / 'skill_proofs.yaml').write_text(
         yaml.safe_dump(
             {
                 'version': proof_payload.get('version', 1),
@@ -258,8 +258,8 @@ def test_build_skill_opportunity_report_requires_eval_for_meta_skill_guidance(
 
     rows = payload['opportunities']
     assert isinstance(rows, list)
-    assert [row['issue'] for row in rows] == ['missing_behavior_proof_suite']
-    assert rows[0]['evidence'] == (".config/tooling/repo/skill_behavior_proofs.yaml suite 'demo'")
+    assert [row['issue'] for row in rows] == ['missing_skill_proof_suite']
+    assert rows[0]['evidence'] == (".config/tooling/repo/skill_proofs.yaml suite 'demo'")
 
 
 def test_build_skill_opportunity_report_requires_trust_boundary_for_external_skills(
@@ -304,7 +304,7 @@ def test_build_skill_opportunity_report_accepts_external_skill_trust_boundary(
     assert payload['opportunities'] == []
 
 
-def test_build_skill_opportunity_report_validates_skill_behavior_proof_suite(
+def test_build_skill_opportunity_report_validates_skill_proof_suite(
     tmp_path: Path,
 ) -> None:
     _write_clean_demo_skill(tmp_path)
@@ -339,14 +339,14 @@ def test_build_skill_opportunity_report_validates_skill_behavior_proof_suite(
         'proof_case_missing_forbidden_skill',
         'proof_case_missing_validation',
     ]
-    assert {row['path'] for row in rows} == {'.config/tooling/repo/skill_behavior_proofs.yaml'}
+    assert {row['path'] for row in rows} == {'.config/tooling/repo/skill_proofs.yaml'}
     assert rows[1]['evidence'].endswith(
-        '.config/tooling/repo/skill_behavior_proofs.yaml proof suite missing required kind(s): '
+        '.config/tooling/repo/skill_proofs.yaml proof suite missing required kind(s): '
         'boundary_activation'
     )
 
 
-def test_build_skill_opportunity_report_accepts_clean_skill_behavior_proof_suite(
+def test_build_skill_opportunity_report_accepts_clean_skill_proof_suite(
     tmp_path: Path,
 ) -> None:
     _write_clean_demo_skill(tmp_path)
@@ -526,7 +526,7 @@ def test_build_skill_proof_report_reports_static_failures(tmp_path: Path) -> Non
                 'proof suite cases must include required kind(s): '
                 'negative_activation, boundary_activation'
             ),
-            'evidence': '.config/tooling/repo/skill_behavior_proofs.yaml',
+            'evidence': '.config/tooling/repo/skill_proofs.yaml',
         }
     ]
 
@@ -578,15 +578,13 @@ def test_build_skill_proof_report_recommends_high_impact_coverage(tmp_path: Path
             'case_id': '',
             'status': 'warn',
             'check': 'proof_coverage_recommended',
-            'message': (
-                'high-impact skill should add skill behavior proof coverage when next edited'
-            ),
+            'message': ('high-impact skill should add skill proof coverage when next edited'),
             'evidence': 'skills/demo/SKILL.md',
         }
     ]
 
 
-def test_build_skill_proof_report_requires_behavior_proof_coverage(tmp_path: Path) -> None:
+def test_build_skill_proof_report_requires_proof_coverage(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     skill_md = tmp_path / 'skills' / 'demo' / 'SKILL.md'
     skill_md.write_text(
@@ -607,7 +605,7 @@ def test_build_skill_proof_report_requires_behavior_proof_coverage(tmp_path: Pat
             'case_id': '',
             'status': 'fail',
             'check': 'proof_coverage_required',
-            'message': 'skill behavior guidance requires skill behavior proof coverage',
+            'message': 'skill-proof guidance requires proof coverage',
             'evidence': 'skills/demo/SKILL.md',
         }
     ]
@@ -631,7 +629,7 @@ def test_build_skill_proof_task_projection_projects_coverage_findings() -> None:
                     'status': 'warn',
                     'check': 'proof_coverage_recommended',
                     'message': (
-                        'high-impact skill should add skill behavior proof coverage when next edited'
+                        'high-impact skill should add skill proof coverage when next edited'
                     ),
                     'evidence': 'skills/demo/SKILL.md',
                 },
@@ -641,7 +639,7 @@ def test_build_skill_proof_task_projection_projects_coverage_findings() -> None:
                     'status': 'warn',
                     'check': 'proof_case_missing_acceptance',
                     'message': 'case should include acceptance criteria',
-                    'evidence': '.config/tooling/repo/skill_behavior_proofs.yaml',
+                    'evidence': '.config/tooling/repo/skill_proofs.yaml',
                 },
             ],
         },
@@ -655,7 +653,7 @@ def test_build_skill_proof_task_projection_projects_coverage_findings() -> None:
         'tasks': [
             {
                 'id': 'skill-proof-coverage:demo:coverage:proof_coverage_recommended',
-                'title': 'demo: add skill behavior proof coverage (recommended)',
+                'title': 'demo: add skill proof coverage (recommended)',
                 'provider': 'control_plane',
                 'state': 'planned',
                 'source_finding': 'demo:coverage:proof_coverage_recommended',
@@ -663,7 +661,7 @@ def test_build_skill_proof_task_projection_projects_coverage_findings() -> None:
                 'check': 'proof_coverage_recommended',
                 'severity': 25,
                 'evidence': 'skills/demo/SKILL.md',
-                'category': 'skill_behavior_proof_coverage',
+                'category': 'skill_proof_coverage',
                 'coverage_status': 'recommended',
                 'required_reasons': [],
                 'recommended_reasons': ['governed_path_scope'],

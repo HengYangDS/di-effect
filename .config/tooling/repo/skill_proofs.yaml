@@ -130,7 +130,7 @@ suites:
       - The agent expects this coactivation only because the activation contract declares the composition.
     - id: skill-portfolio-vs-code-conflict
       kind: conflict_resolution
-      prompt: Refactor package code without changing skills, activation contracts, interfaces, or behavior proofs.
+      prompt: Refactor package code without changing skills, activation contracts, interfaces, or skill proofs.
       expected_primary_skill: di-effect-code-change-implementation
       forbidden_skills:
       - di-effect-skill-portfolio-governance
@@ -401,7 +401,7 @@ suites:
       stop_conditions:
       - The request only asks for an ordinary domain skill and does not concern skill governance, meta skills, evaluation, safety, or lifecycle.
       acceptance:
-      - The agent distinguishes representation, routing, execution, evaluation, evolution, security, and distribution planes.
+      - The agent maps the skill system through Tao, subject, contract, proof, chronicle, and evolution.
       - The agent states that current gates can be clean without proving terminal perfection.
       - The agent treats external research as discovery input and translates accepted patterns into local SSOT surfaces.
       - The agent proposes or implements a small governed update instead of creating a catch-all meta skill.

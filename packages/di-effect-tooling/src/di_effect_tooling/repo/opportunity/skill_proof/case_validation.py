@@ -1,7 +1,7 @@
-"""Skill behavior proof case validation helpers.
+"""Skill proof case validation helpers.
 
 Responsibility: validate individual static proof cases and build normalized case findings.
-Usage: called by the aggregate skill behavior proof report builder.
+Usage: called by the aggregate skill proof report builder.
 Boundary: validates references and command-plane registration; never executes prompts or commands.
 """
 
@@ -44,7 +44,7 @@ def evaluate_case(
     case: Mapping[object, object],
     known_skill_names: frozenset[str],
 ) -> list[dict[str, object]]:
-    """Validate one skill behavior proof case mapping."""
+    """Validate one skill proof case mapping."""
     findings: list[dict[str, object]] = []
     case_id = str(case.get('id') or f'case-{index}').strip()
     prompt = str(case.get('prompt') or '').strip()
@@ -201,7 +201,7 @@ def finding(
     message: str,
     evidence: str,
 ) -> dict[str, object]:
-    """Build one normalized skill behavior proof finding."""
+    """Build one normalized skill proof finding."""
     finding_parts = (skill, case_id, check) if case_id else (skill, check)
     finding_id = re.sub(r'[^A-Za-z0-9_.:-]+', '-', ':'.join(finding_parts)).strip('-')
     return {
