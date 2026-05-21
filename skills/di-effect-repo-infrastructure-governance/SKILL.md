@@ -17,6 +17,8 @@ routes, validates, or projects itself.
 ## Workflow
 
 1. Resolve the authority surface before editing.
+1. Use the surface map in [references/surface_map.md](references/surface_map.md) when classifying
+   owner/projection boundaries or selecting validation gates.
 1. Treat tracked config, CI, and root project files as executable governance surfaces rather than
    incidental scaffolding.
 1. If a host wrapper root such as `.aiassistant/`, `.github/`, or `.gitlab/` changes, update the
@@ -61,5 +63,5 @@ routes, validates, or projects itself.
 
 ## References
 
-No bundled references. Keep this skill inline-only because baseline authority lives in the tracked
-owner surfaces named by the active task and activation contract.
+- Repo infrastructure surface map and validation matrix:
+  [references/surface_map.md](references/surface_map.md)
