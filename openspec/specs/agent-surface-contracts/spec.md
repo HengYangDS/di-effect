@@ -707,3 +707,11 @@ the coverage authority and excluding runtime artifact paths from coverage-gap ca
 - WHEN `di-effect repo opportunity skill-scan` builds uncovered path evidence rows
 - THEN it MUST NOT emit `uncovered_path_evidence` rows for those runtime paths
 - AND it MUST still read approved retained evidence files as evidence sources
+
+#### Scenario: shared OpenSpec action skills prove lifecycle boundaries
+
+- GIVEN the tracked shared `openspec-*` action skills define adjacent lifecycle actions
+- WHEN they publish `skills/<skill>/eval.yaml`
+- THEN `di-effect repo opportunity skill-eval` MUST validate their positive, negative, boundary, and
+  closure cases
+- AND the contracts MUST preserve the shared skill bodies as the agent-facing workflow source

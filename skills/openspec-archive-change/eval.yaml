@@ -1,0 +1,43 @@
+eval:
+  version: 1
+  skill: openspec-archive-change
+  purpose: Prove that OpenSpec archive activates only for finalized active changes.
+  cases:
+  - id: archive-complete-change
+    kind: positive_activation
+    prompt: "The OpenSpec change is fully implemented; archive it through official semantics and validate archive layout."
+    expected_skills:
+    - openspec-archive-change
+    expected_pre_reads:
+    - skills/openspec-archive-change/SKILL.md
+    acceptance:
+    - "The agent archives through official OpenSpec semantics and validates repo archive layout."
+
+  - id: active-implementation-does-not-trigger
+    kind: negative_activation
+    prompt: "An OpenSpec change has incomplete task checkboxes; continue implementation safely."
+    forbidden_skills:
+    - openspec-archive-change
+    expected_skills:
+    - openspec-apply-change
+    acceptance:
+    - "The agent returns incomplete changes to apply mode instead of archiving."
+
+  - id: propose-boundary
+    kind: boundary_activation
+    prompt: "Create a new OpenSpec change proposal, delta spec, and task checklist for a new behavior."
+    expected_skills:
+    - openspec-propose
+    forbidden_skills:
+    - openspec-archive-change
+    acceptance:
+    - "The agent does not archive when the work is new proposal authoring."
+
+  - id: archive-closure-validation
+    kind: closure_validation
+    prompt: "After changing archive workflow guidance, prove archive command surfaces."
+    validation_commands:
+    - ./di-effect repo openspec official validate --changes --strict --no-interactive
+    - ./di-effect repo openspec archive-layout --check
+    acceptance:
+    - "Official validation and archive-layout commands remain registered."
