@@ -1,7 +1,7 @@
 """Skill behavior proof ledger loading.
 
 Responsibility: load the single tracked skill behavior proof ledger.
-Usage: shared by skill-scan, skill-eval coverage, and skill-eval reports.
+Usage: shared by skill-scan, skill-proof coverage, and skill-proof reports.
 Boundary: YAML loading and suite lookup only; case validation stays in shape-check modules.
 """
 

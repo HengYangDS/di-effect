@@ -1,7 +1,7 @@
 """Skill behavior proof structure checks.
 
 Responsibility: validate tracked skill behavior proof shape for opportunity scans.
-Usage: called by skill opportunity scanning and the skill eval report builder.
+Usage: called by skill opportunity scanning and the skill proof report builder.
 Boundary: local YAML shape checks only; case execution and command execution stay out of scope.
 """
 
@@ -19,9 +19,9 @@ from typing import cast
 
 import yaml
 
-from di_effect_tooling.repo.opportunity.skill_eval.proofs import SKILL_BEHAVIOR_PROOFS_PATH
-from di_effect_tooling.repo.opportunity.skill_eval.proofs import skill_behavior_proof_payload
-from di_effect_tooling.repo.opportunity.skill_eval.proofs import skill_behavior_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_BEHAVIOR_PROOFS_PATH
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_payload
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_suite
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -54,7 +54,7 @@ PROOF_CASE_KINDS = frozenset((*PROOF_REQUIRED_CASE_KINDS, *PROOF_COMPOSITION_CAS
 # ============================================================================
 
 
-def collect_skill_eval_opportunities(
+def collect_skill_proof_opportunities(
     *,
     root: Path,
     skill_dir: Path,
@@ -75,7 +75,7 @@ def collect_skill_eval_opportunities(
                 path=repo_relative_path(root, legacy_eval_path),
             )
         )
-    eval_path = root / SKILL_BEHAVIOR_PROOFS_PATH
+    proof_path = root / SKILL_BEHAVIOR_PROOFS_PATH
     suite = skill_behavior_proof_suite(root=root, skill_name=skill_name)
     if suite is None:
         lowered_text = text.lower()
@@ -90,26 +90,26 @@ def collect_skill_eval_opportunities(
                 )
             )
         return rows
-    eval_rel = repo_relative_path(root, eval_path)
+    proof_rel = repo_relative_path(root, proof_path)
     if skill_behavior_proof_payload(root).get('version') != PROOF_VERSION:
         rows.append(
             _row(
                 skill_name,
                 'proof_version_mismatch',
                 25,
-                f'{eval_rel} version must be {PROOF_VERSION}',
-                path=eval_rel,
+                f'{proof_rel} version must be {PROOF_VERSION}',
+                path=proof_rel,
             )
         )
     cases = suite.get('cases')
-    if not eval_is_sequence(cases):
+    if not proof_is_sequence(cases):
         rows.append(
             _row(
                 skill_name,
                 'proof_missing_cases',
                 30,
-                f'{eval_rel} suite cases',
-                path=eval_rel,
+                f'{proof_rel} suite cases',
+                path=proof_rel,
             )
         )
         return rows
@@ -119,12 +119,12 @@ def collect_skill_eval_opportunities(
                 skill_name,
                 'proof_missing_cases',
                 30,
-                f'{eval_rel} suite cases',
-                path=eval_rel,
+                f'{proof_rel} suite cases',
+                path=proof_rel,
             )
         )
         return rows
-    rows.extend(_missing_required_case_kind_rows(skill_name, eval_rel, cases))
+    rows.extend(_missing_required_case_kind_rows(skill_name, proof_rel, cases))
     for index, case in enumerate(cases, start=1):
         if not isinstance(case, MappingABC):
             rows.append(
@@ -132,15 +132,15 @@ def collect_skill_eval_opportunities(
                     skill_name,
                     'proof_case_invalid',
                     25,
-                    f'{eval_rel} suite cases[{index}] must be a mapping',
-                    path=eval_rel,
+                    f'{proof_rel} suite cases[{index}] must be a mapping',
+                    path=proof_rel,
                 )
             )
             continue
         rows.extend(
             _proof_case_opportunities(
                 skill_name=skill_name,
-                eval_rel=eval_rel,
+                proof_rel=proof_rel,
                 index=index,
                 case=case,
             )
@@ -148,14 +148,14 @@ def collect_skill_eval_opportunities(
     return rows
 
 
-def eval_is_sequence(value: object) -> bool:
+def proof_is_sequence(value: object) -> bool:
     """Return whether a value is a non-string sequence."""
     return isinstance(value, Sequence) and not isinstance(value, (str, bytes))
 
 
-def eval_string_sequence(value: object) -> tuple[str, ...]:
+def proof_string_sequence(value: object) -> tuple[str, ...]:
     """Normalize a YAML sequence into non-empty strings."""
-    if not eval_is_sequence(value):
+    if not proof_is_sequence(value):
         return ()
     return tuple(item.strip() for item in value if isinstance(item, str) and item.strip())
 
@@ -205,7 +205,7 @@ def escape_markdown_table_cell(value: object) -> str:
 
 def _missing_required_case_kind_rows(
     skill_name: str,
-    eval_rel: str,
+    proof_rel: str,
     cases: Sequence[object],
 ) -> list[dict[str, object]]:
     missing_required_kinds = missing_proof_required_case_kinds(cases)
@@ -216,8 +216,8 @@ def _missing_required_case_kind_rows(
             skill_name,
             'proof_missing_required_case_kind',
             30,
-            f'{eval_rel} proof suite missing required kind(s): {", ".join(missing_required_kinds)}',
-            path=eval_rel,
+            f'{proof_rel} proof suite missing required kind(s): {", ".join(missing_required_kinds)}',
+            path=proof_rel,
         )
     ]
 
@@ -225,7 +225,7 @@ def _missing_required_case_kind_rows(
 def _proof_case_opportunities(
     *,
     skill_name: str,
-    eval_rel: str,
+    proof_rel: str,
     index: int,
     case: Mapping[object, object],
 ) -> list[dict[str, object]]:
@@ -237,8 +237,8 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_missing_id',
                 20,
-                f'{eval_rel} suite cases[{index}].id',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}].id',
+                path=proof_rel,
             )
         )
     prompt = str(case.get('prompt') or '').strip()
@@ -248,8 +248,8 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_missing_prompt',
                 25,
-                f'{eval_rel} suite cases[{index}].prompt',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}].prompt',
+                path=proof_rel,
             )
         )
     kind = str(case.get('kind') or '').strip()
@@ -259,24 +259,24 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_kind_invalid',
                 25,
-                f'{eval_rel} suite cases[{index}].kind must be one of {sorted(PROOF_CASE_KINDS)!r}',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}].kind must be one of {sorted(PROOF_CASE_KINDS)!r}',
+                path=proof_rel,
             )
         )
         return rows
-    expected_skills = eval_string_sequence(case.get('expected_skills'))
-    forbidden_skills = eval_string_sequence(case.get('forbidden_skills'))
-    validation_commands = eval_string_sequence(case.get('validation_commands'))
+    expected_skills = proof_string_sequence(case.get('expected_skills'))
+    forbidden_skills = proof_string_sequence(case.get('forbidden_skills'))
+    validation_commands = proof_string_sequence(case.get('validation_commands'))
     expected_primary_skill = str(case.get('expected_primary_skill') or '').strip()
-    expected_supporting_skills = eval_string_sequence(case.get('expected_supporting_skills'))
+    expected_supporting_skills = proof_string_sequence(case.get('expected_supporting_skills'))
     if kind == 'positive_activation' and skill_name not in expected_skills:
         rows.append(
             _row(
                 skill_name,
                 'proof_case_missing_expected_skill',
                 30,
-                f'{eval_rel} suite cases[{index}] must expect {skill_name!r}',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}] must expect {skill_name!r}',
+                path=proof_rel,
             )
         )
     if kind == 'negative_activation' and skill_name not in forbidden_skills:
@@ -285,8 +285,8 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_missing_forbidden_skill',
                 30,
-                f'{eval_rel} suite cases[{index}] must forbid {skill_name!r}',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}] must forbid {skill_name!r}',
+                path=proof_rel,
             )
         )
     if kind == 'boundary_activation' and not (expected_skills or forbidden_skills):
@@ -295,8 +295,8 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_missing_expectation',
                 25,
-                f'{eval_rel} suite cases[{index}] must name expected_skills or forbidden_skills',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}] must name expected_skills or forbidden_skills',
+                path=proof_rel,
             )
         )
     if kind == 'closure_validation' and not validation_commands:
@@ -305,8 +305,8 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_missing_validation',
                 25,
-                f'{eval_rel} suite cases[{index}] must name validation_commands',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}] must name validation_commands',
+                path=proof_rel,
             )
         )
     if kind in {'composition_activation', 'conflict_resolution'} and not expected_primary_skill:
@@ -315,8 +315,8 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_missing_primary_skill',
                 25,
-                f'{eval_rel} suite cases[{index}] must name expected_primary_skill',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}] must name expected_primary_skill',
+                path=proof_rel,
             )
         )
     if kind == 'composition_activation' and not expected_supporting_skills:
@@ -325,8 +325,8 @@ def _proof_case_opportunities(
                 skill_name,
                 'proof_case_missing_supporting_skill',
                 25,
-                f'{eval_rel} suite cases[{index}] must name expected_supporting_skills',
-                path=eval_rel,
+                f'{proof_rel} suite cases[{index}] must name expected_supporting_skills',
+                path=proof_rel,
             )
         )
     return rows

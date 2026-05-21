@@ -1,7 +1,7 @@
 """Skill behavior proof task projection.
 
 Responsibility: project actionable behavior proof coverage findings into local task rows.
-Usage: called by the skill-eval-sync CLI command after skill-eval has produced a report.
+Usage: called by the skill-proof-sync CLI command after skill-proof has produced a report.
 Boundary: pure JSON payload transformation; does not scan skills or mutate work providers.
 """
 
@@ -11,8 +11,8 @@ Boundary: pure JSON payload transformation; does not scan skills or mutate work 
 
 from collections.abc import Mapping
 
-from di_effect_tooling.repo.opportunity.skill_eval.coverage import COVERAGE_RECOMMENDED
-from di_effect_tooling.repo.opportunity.skill_eval.coverage import COVERAGE_REQUIRED
+from di_effect_tooling.repo.opportunity.skill_proof.coverage import COVERAGE_RECOMMENDED
+from di_effect_tooling.repo.opportunity.skill_proof.coverage import COVERAGE_REQUIRED
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
@@ -38,15 +38,15 @@ _COVERAGE_SEVERITY = {
 # ============================================================================
 
 
-def build_skill_eval_task_projection(
-    eval_report: Mapping[str, object],
+def build_skill_proof_task_projection(
+    proof_report: Mapping[str, object],
     *,
     provider: str,
 ) -> dict[str, object]:
     """Build local task rows for actionable behavior proof coverage findings."""
-    coverage_index = _coverage_index(eval_report)
+    coverage_index = _coverage_index(proof_report)
     tasks = []
-    for finding in mapping_sequence(eval_report.get('findings')):
+    for finding in mapping_sequence(proof_report.get('findings')):
         if finding.get('check') not in _COVERAGE_FINDING_CHECKS:
             continue
         skill_name = str(finding.get('skill') or '')
@@ -82,10 +82,10 @@ def build_skill_eval_task_projection(
 # ============================================================================
 
 
-def _coverage_index(eval_report: Mapping[str, object]) -> dict[str, dict[str, object]]:
+def _coverage_index(proof_report: Mapping[str, object]) -> dict[str, dict[str, object]]:
     return {
         str(row.get('skill')): row
-        for row in mapping_sequence(eval_report.get('coverage'))
+        for row in mapping_sequence(proof_report.get('coverage'))
         if row.get('skill')
     }
 

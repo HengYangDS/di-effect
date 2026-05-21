@@ -15,9 +15,9 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.repo.opportunity.skill_eval.contract import PROOF_CASE_KINDS
-from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_string_sequence
-from di_effect_tooling.repo.opportunity.skill_eval.contract import resolve_repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_proof.contract import PROOF_CASE_KINDS
+from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_string_sequence
+from di_effect_tooling.repo.opportunity.skill_proof.contract import resolve_repo_relative_path
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_prefix,
 )
@@ -39,7 +39,7 @@ def evaluate_case(
     *,
     root: Path,
     skill_name: str,
-    eval_rel: str,
+    proof_rel: str,
     index: int,
     case: Mapping[object, object],
     known_skill_names: frozenset[str],
@@ -57,11 +57,11 @@ def evaluate_case(
             case_finding(skill_name, case_id, 'proof_case_missing_prompt', 'prompt is required')
         )
     kind = str(case.get('kind') or '').strip()
-    expected_skills = eval_string_sequence(case.get('expected_skills'))
-    forbidden_skills = eval_string_sequence(case.get('forbidden_skills'))
-    validation_commands = eval_string_sequence(case.get('validation_commands'))
+    expected_skills = proof_string_sequence(case.get('expected_skills'))
+    forbidden_skills = proof_string_sequence(case.get('forbidden_skills'))
+    validation_commands = proof_string_sequence(case.get('validation_commands'))
     expected_primary_skill = str(case.get('expected_primary_skill') or '').strip()
-    expected_supporting_skills = eval_string_sequence(case.get('expected_supporting_skills'))
+    expected_supporting_skills = proof_string_sequence(case.get('expected_supporting_skills'))
     if kind not in PROOF_CASE_KINDS:
         findings.append(
             case_finding(
@@ -125,7 +125,7 @@ def evaluate_case(
             root=root,
             skill_name=skill_name,
             case_id=case_id,
-            paths=eval_string_sequence(case.get('expected_pre_reads')),
+            paths=proof_string_sequence(case.get('expected_pre_reads')),
         )
     )
     findings.extend(
@@ -135,7 +135,7 @@ def evaluate_case(
             commands=validation_commands,
         )
     )
-    if not eval_string_sequence(case.get('acceptance')):
+    if not proof_string_sequence(case.get('acceptance')):
         findings.append(
             case_finding(
                 skill_name,
@@ -146,7 +146,7 @@ def evaluate_case(
             )
         )
     for finding_row in findings:
-        finding_row['evidence'] = eval_rel
+        finding_row['evidence'] = proof_rel
     return findings
 
 

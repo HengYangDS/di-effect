@@ -30,9 +30,6 @@ from di_effect_tooling.repo.runtime.artifacts.refactor_opportunities import (
     REFACTOR_RECOMMENDATIONS_JSON,
 )
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_ARTIFACTS_ROOT
-from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_EVAL_REPORT_JSON
-from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_EVAL_REPORT_MARKDOWN
-from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_EVAL_TASKS_JSON
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_OPPORTUNITIES_JSON
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
@@ -50,6 +47,11 @@ from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
     SKILLS_OPPORTUNITY_WEIGHTS_JSON,
 )
+from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_PROOF_REPORT_JSON
+from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
+    SKILLS_PROOF_REPORT_MARKDOWN,
+)
+from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_PROOF_TASKS_JSON
 
 # ============================================================================
 # Tests
@@ -63,9 +65,9 @@ def test_skills_artifact_root_is_canonical() -> None:
 def test_skill_opportunity_paths_use_root_prefixes() -> None:
     assert SKILLS_OPPORTUNITIES_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')
     assert SKILLS_OPPORTUNITIES_MARKDOWN.startswith(SKILLS_ARTIFACTS_ROOT + '/')
-    assert SKILLS_EVAL_REPORT_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')
-    assert SKILLS_EVAL_REPORT_MARKDOWN.startswith(SKILLS_ARTIFACTS_ROOT + '/')
-    assert SKILLS_EVAL_TASKS_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')
+    assert SKILLS_PROOF_REPORT_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')
+    assert SKILLS_PROOF_REPORT_MARKDOWN.startswith(SKILLS_ARTIFACTS_ROOT + '/')
+    assert SKILLS_PROOF_TASKS_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')
     assert SKILLS_OPPORTUNITY_TUNE_REPORT_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')
     assert SKILLS_OPPORTUNITY_TASKS_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')
     assert SKILLS_OPPORTUNITY_SYNC_POLICY_JSON.startswith(SKILLS_ARTIFACTS_ROOT + '/')

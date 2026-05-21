@@ -25,8 +25,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. Use repeated misses, stale commands, gate failures, coordination friction, and
    `var/evidence/**/assumptions.json` as signals.
 1. If the skill-opportunity command surface resolves, run it through `di-effect ... --help` first,
-   then use `skill-scan`, `skill-eval`, `skill-eval-sync`, `skill-tune-*`, and `skill-sync` outputs
-   as supporting evidence. Treat `skill-scan` as the canonical local scanner for both
+   then use `skill-scan`, `skill-proof`, `skill-proof-sync`, `skill-tune-*`, and `skill-sync`
+   outputs as supporting evidence. Treat `skill-scan` as the canonical local scanner for both
    portfolio-contract drift and runtime evidence signals.
 1. If the command surface is absent or its module mapping fails, do not follow stale aliases; record
    the exact blocker, patch active skill guidance immediately, and patch the command registry only
@@ -38,7 +38,7 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. `create`: use the `skill-creator` process and add the activation contract row in the same slice.
 1. `retire`: remove only after a second evidence pass confirms the skill is redundant or misleading.
 1. Validate the changed portfolio.
-1. Run `di-effect repo opportunity skill-eval --check --fail-on-findings` after editing
+1. Run `di-effect repo opportunity skill-proof --check --fail-on-findings` after editing
    `skill_behavior_proofs.yaml` or skill behavior proof semantics.
 1. Run `di-effect control-plane check skill-activation --working-tree-scope`.
 1. Run `di-effect control-plane check backend` when `agents/interface.yaml` surfaces change.
@@ -94,8 +94,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - When a behavior proof suite exists, it must include `positive_activation`, `negative_activation`,
   `boundary_activation`, and `closure_validation`; missing lifecycle kinds are closeout-blocking
   proof findings.
-- Treat `skill-eval-sync` as the task projection for proof coverage backlog rows. It reads the
-  `skill-eval` report and must not rescan skills or duplicate activation-contract classification.
+- Treat `skill-proof-sync` as the task projection for proof coverage backlog rows. It reads the
+  `skill-proof` report and must not rescan skills or duplicate activation-contract classification.
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
   evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
   separate second-order category, not as an ordinary domain-skill create request.

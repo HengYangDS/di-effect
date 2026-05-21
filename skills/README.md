@@ -20,8 +20,8 @@ layer for this repository.
   prove activation fit, negative controls, boundary routing, allowed composition, conflict
   resolution, and closure validation without replacing the activation coverage SSOT. Validate
   present proof suites and inspect high-impact coverage recommendations with
-  `di-effect repo opportunity skill-eval --check --fail-on-findings`; project coverage backlog rows
-  with `di-effect repo opportunity skill-eval-sync`.
+  `di-effect repo opportunity skill-proof --check --fail-on-findings`; project coverage backlog rows
+  with `di-effect repo opportunity skill-proof-sync`.
 - Machine-readable activation and governance phases live in
   [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]; public `di-effect ...`
   changed-scope workflows auto-frontload the current working-tree governance facts, active skills,

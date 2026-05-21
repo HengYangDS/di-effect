@@ -45,7 +45,7 @@ _META_SKILL_SIGNAL_GROUPS = {
         'multi-skill',
     ),
     'evaluate': (
-        'skill eval',
+        'skill proof',
         'skill evaluation',
         'forward-test',
         'negative control',

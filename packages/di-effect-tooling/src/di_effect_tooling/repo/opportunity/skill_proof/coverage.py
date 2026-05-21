@@ -1,7 +1,7 @@
 """Skill behavior proof coverage classification.
 
 Responsibility: classify which tracked skills have or should have behavior proof coverage.
-Usage: called by the skill-eval report builder to expose portfolio-level proof gaps.
+Usage: called by the skill-proof report builder to expose portfolio-level proof gaps.
 Boundary: static local analysis only; does not create proof suites or execute prompts.
 """
 
@@ -14,9 +14,9 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.repo.opportunity.skill_eval.contract import PROOF_REQUIRED_TOKENS
-from di_effect_tooling.repo.opportunity.skill_eval.contract import repo_relative_path
-from di_effect_tooling.repo.opportunity.skill_eval.proofs import skill_behavior_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.contract import PROOF_REQUIRED_TOKENS
+from di_effect_tooling.repo.opportunity.skill_proof.contract import repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_suite
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
@@ -114,7 +114,7 @@ def known_skill_names(
     return frozenset(names)
 
 
-def build_skill_eval_coverage(
+def build_skill_proof_coverage(
     *,
     root: Path,
     skills_root: Path,
@@ -144,7 +144,7 @@ def build_skill_eval_coverage(
     return coverage_rows, findings
 
 
-def summarize_skill_eval_coverage(
+def summarize_skill_proof_coverage(
     coverage_rows: Sequence[Mapping[str, object]],
 ) -> dict[str, object]:
     """Summarize behavior proof coverage row status counts."""

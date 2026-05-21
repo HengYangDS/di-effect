@@ -453,8 +453,8 @@ def test_build_cli_inventory() -> None:
     assert 'di-effect repo autonomy longrun' in commands
     assert 'di-effect repo autonomy execution-capsule' in commands
     assert 'di-effect repo opportunity refactor-sync' in commands
-    assert 'di-effect repo opportunity skill-eval' in commands
-    assert 'di-effect repo opportunity skill-eval-sync' in commands
+    assert 'di-effect repo opportunity skill-proof' in commands
+    assert 'di-effect repo opportunity skill-proof-sync' in commands
     assert 'di-effect repo opportunity skill-sync' in commands
     assert 'di-effect repo temporal runtime' in commands
     assert 'di-effect repo temporal admin' in commands

@@ -21,7 +21,9 @@ from typing import cast
 import yaml
 
 from di_effect_stdlib.io.text import read_text_lines
-from di_effect_tooling.repo.opportunity.skill_eval.contract import collect_skill_eval_opportunities
+from di_effect_tooling.repo.opportunity.skill_proof.contract import (
+    collect_skill_proof_opportunities,
+)
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -116,7 +118,7 @@ def collect_skill_opportunities(
         )
     references = tuple(sorted((skill_dir / 'references').rglob('*.md')))
     rows.extend(_reference_opportunities(root=root, skill_dir=skill_dir, text=text))
-    rows.extend(collect_skill_eval_opportunities(root=root, skill_dir=skill_dir, text=text))
+    rows.extend(collect_skill_proof_opportunities(root=root, skill_dir=skill_dir, text=text))
     rows.extend(_external_skill_trust_opportunities(skill_name, text))
     if len(lines) > _LONG_SKILL_LINE_THRESHOLD and not references:
         rows.append(_row(skill_name, 'missing_reference', 10, 'long SKILL.md without reference'))

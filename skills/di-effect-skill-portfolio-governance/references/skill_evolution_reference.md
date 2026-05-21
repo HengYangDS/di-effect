@@ -12,7 +12,7 @@
 - [Automation Surface](#automation-surface)
 - [Evidence Mining Semantics](#evidence-mining-semantics)
 - [Meta Skill Semantics](#meta-skill-semantics)
-- [Skill Eval Harness Semantics](#skill-eval-harness-semantics)
+- [Behavior Proof Semantics](#behavior-proof-semantics)
 - [Validation](#validation)
 - [Stale Surface Scans](#stale-surface-scans)
 - [Portfolio Quality Contract](#portfolio-quality-contract)
@@ -63,7 +63,7 @@ Use the seven planes below as an audit view, not as the ownership source:
 | `represent`  | Is the subject encoded as a minimal, portable capability contract?        | `SKILL.md`, references, interface metadata, README inventory |
 | `route`      | Is there one primary owner and declared composition?                      | Activation contracts and interface prompts                   |
 | `execute`    | Are fragile repeat actions backed by deterministic commands/resources?    | Public command plane, scripts, assets, and validation paths  |
-| `evaluate`   | Are activation, non-activation, composition, and closure behavior proved? | Behavior proofs, skill-eval report, opportunity tasks        |
+| `evaluate`   | Are activation, non-activation, composition, and closure behavior proved? | Behavior proofs, skill-proof report, opportunity tasks       |
 | `evolve`     | Do repeated misses become governed updates instead of chat memory?        | skill-scan, evidence mining, task projection, closeout flow  |
 | `secure`     | Are provenance, injection, escalation, and external adoption bounded?     | trust-boundary checks, sidecars, scanner rules, reviews      |
 | `distribute` | Can hosts consume the skill without wrapper-root authority drift?         | backend-neutral interfaces and canonical schema references   |
@@ -88,15 +88,15 @@ The terminal loop is:
 The current repository can be closeout-clean while still not perfect. Use this gap model when a user
 asks whether the skill system is complete:
 
-| Gap class              | Current strength                                                                             | Residual gap                                                                    | Bias    |
-| ---------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------- |
-| Structural integrity   | Frontmatter, references, interface metadata, and eval shape are gated                        | Semantic quality can still be shallow even when files pass shape checks         | Gate    |
-| Routing precision      | Activation contracts and eval cases cover positive, negative, boundary, and closure behavior | Runtime model choice remains probabilistic; static evals do not execute prompts | Measure |
-| Evidence discovery     | Local evidence mining finds repeated misses and unknown skill tokens                         | It cannot know future tasks or external ecosystem shifts without research input | Observe |
-| Meta-skill discipline  | Meta-skill evidence is separated from ordinary domain-skill gaps                             | A meta skill can still become a catch-all if its non-goals are vague            | Narrow  |
-| Supply-chain safety    | External skill adoption requires provenance or trust boundary                                | Malicious or misleading instruction content can be semantically subtle          | Review  |
-| Self-evolution closure | Opportunity artifacts and closeout gates prevent known drift                                 | No automation can guarantee it has discovered the next useful skill             | Humble  |
-| Portability            | Backend-neutral interface metadata is now explicit                                           | Other hosts may interpret skill semantics differently                           | Test    |
+| Gap class              | Current strength                                                                              | Residual gap                                                                           | Bias    |
+| ---------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------- |
+| Structural integrity   | Frontmatter, references, interface metadata, and proof shape are gated                        | Semantic quality can still be shallow even when files pass shape checks                | Gate    |
+| Routing precision      | Activation contracts and proof cases cover positive, negative, boundary, and closure behavior | Runtime model choice remains probabilistic; static proof checks do not execute prompts | Measure |
+| Evidence discovery     | Local evidence mining finds repeated misses and unknown skill tokens                          | It cannot know future tasks or external ecosystem shifts without research input        | Observe |
+| Meta-skill discipline  | Meta-skill evidence is separated from ordinary domain-skill gaps                              | A meta skill can still become a catch-all if its non-goals are vague                   | Narrow  |
+| Supply-chain safety    | External skill adoption requires provenance or trust boundary                                 | Malicious or misleading instruction content can be semantically subtle                 | Review  |
+| Self-evolution closure | Opportunity artifacts and closeout gates prevent known drift                                  | No automation can guarantee it has discovered the next useful skill                    | Humble  |
+| Portability            | Backend-neutral interface metadata is now explicit                                            | Other hosts may interpret skill semantics differently                                  | Test    |
 
 The dialectical conclusion is:
 
@@ -149,8 +149,8 @@ surface:
 
 ```bash
 di-effect repo --help
-di-effect repo opportunity skill-eval --help
-di-effect repo opportunity skill-eval-sync --help
+di-effect repo opportunity skill-proof --help
+di-effect repo opportunity skill-proof-sync --help
 di-effect repo opportunity skill-scan --help
 di-effect repo opportunity skill-tune-weights --help
 di-effect repo opportunity skill-tune-sync-policy --help
@@ -223,7 +223,7 @@ Classify meta-skill evidence into one of these MECE families before creating or 
 | Family      | Signal                                                                  | Typical closure                                                    |
 | ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `compose`   | Agents struggle to choose, order, or combine multiple applicable skills | Add composition rules, conflict resolution, or a narrow router     |
-| `evaluate`  | Skill behavior cannot be forward-tested or measured repeatably          | Add eval prompts, negative controls, expected pre-reads, or gates  |
+| `evaluate`  | Skill behavior cannot be forward-tested or measured repeatably          | Add proof prompts, negative controls, expected pre-reads, or gates |
 | `lifecycle` | Skills need split, merge, retire, migrate, or version decisions         | Patch lifecycle policy, archive path, or split/retire checklist    |
 | `represent` | Skills need structured inventory, schema, manifest, or metadata         | Extend machine-readable contracts without duplicating prose truth  |
 | `safety`    | Skill loading, trust, injection, or supply-chain concerns appear        | Add trust boundaries, source provenance, or unsafe-reference gates |
@@ -266,7 +266,7 @@ interface change.
 
 ---
 
-## Skill Eval Harness Semantics
+## Behavior Proof Semantics
 
 `.config/tooling/repo/skill_behavior_proofs.yaml` is the single behavior-proof ledger for retained
 skills. It is not a routing registry and must not duplicate the activation coverage SSOT in
@@ -287,8 +287,9 @@ Keep each proof suite MECE and keyed by its owning skill:
 
 When a proof suite exists, the positive, negative, boundary, and closure case kinds are mandatory.
 `skill-scan` emits a `proof_missing_required_case_kind` opportunity for an incomplete suite, and
-`di-effect repo opportunity skill-eval --fail-on-findings` treats the same gap as a failing closeout
-finding. This makes lifecycle coverage a machine gate rather than a documentation convention.
+`di-effect repo opportunity skill-proof --fail-on-findings` treats the same gap as a failing
+closeout finding. This makes lifecycle coverage a machine gate rather than a documentation
+convention.
 
 Composition and conflict cases stay in the suite owned by the expected primary skill. Do not create
 separate relationship files unless the behavior becomes too large for a single proof ledger.
@@ -302,11 +303,11 @@ suite when active skill guidance talks about meta skills, skill evaluation, trig
 negative controls, or forward tests. This keeps high-blast-radius skill governance testable without
 forcing every small domain skill to carry a premature harness.
 
-`di-effect repo opportunity skill-eval` is the static runner for present proof suites. It writes
-`var/artifacts/skills/eval_report.json` and `var/artifacts/skills/eval_report.md`, resolves declared
-validation commands against the public command plane, checks referenced skills and pre-read paths,
-and reports pass/warn/fail case status without executing prompt text or arbitrary commands. Use
-`--fail-on-findings` in closeout gates so failing findings become a non-zero command outcome.
+`di-effect repo opportunity skill-proof` is the static runner for present proof suites. It writes
+`var/artifacts/skills/proof_report.json` and `var/artifacts/skills/proof_report.md`, resolves
+declared validation commands against the public command plane, checks referenced skills and pre-read
+paths, and reports pass/warn/fail case status without executing prompt text or arbitrary commands.
+Use `--fail-on-findings` in closeout gates so failing findings become a non-zero command outcome.
 
 The same report includes portfolio coverage rows for every tracked skill. `covered` means a proof
 suite exists, `required` means skill text contains behavior-proof guidance that must be covered,
@@ -314,12 +315,12 @@ suite exists, `required` means skill text contains behavior-proof guidance that 
 current static signal requires a harness. Treat recommended rows as the prioritized backlog for
 future proof suites; they are warnings, not closeout blockers.
 
-`di-effect repo opportunity skill-eval-sync` projects only `proof_coverage_required` and
-`proof_coverage_recommended` findings from the latest skill-eval JSON report into
-`var/artifacts/skills/eval_tasks.json`. Run `skill-eval` first so the projection uses current
+`di-effect repo opportunity skill-proof-sync` projects only `proof_coverage_required` and
+`proof_coverage_recommended` findings from the latest skill-proof JSON report into
+`var/artifacts/skills/proof_tasks.json`. Run `skill-proof` first so the projection uses current
 coverage evidence. Keep this separate from `skill-sync`: structural skill drift and evidence-backed
 new-skill candidates come from `opportunities.json`, while proof coverage backlog comes from
-`eval_report.json`.
+`proof_report.json`.
 
 ---
 
@@ -329,7 +330,7 @@ Run the smallest checks that prove the touched surfaces:
 
 ```bash
 di-effect control-plane check skill-activation --working-tree-scope
-di-effect repo opportunity skill-eval --check --fail-on-findings
+di-effect repo opportunity skill-proof --check --fail-on-findings
 di-effect control-plane check backend
 di-effect docs check fast
 di-effect docs check governance naming

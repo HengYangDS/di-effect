@@ -8,10 +8,10 @@ from pathlib import Path
 
 import yaml
 
-from di_effect_tooling.repo.opportunity.cli.command import build_skill_eval_report
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
-from di_effect_tooling.repo.opportunity.cli.command import render_skill_eval_markdown
+from di_effect_tooling.repo.opportunity.cli.command import build_skill_proof_report
 from di_effect_tooling.repo.opportunity.cli.command import render_skill_opportunity_markdown
+from di_effect_tooling.repo.opportunity.cli.command import render_skill_proof_markdown
 from di_effect_tooling.repo.opportunity.collaboration_hardening import (
     build_collaboration_hardening_report,
 )
@@ -19,7 +19,7 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructi
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_recommendation_report
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
-from di_effect_tooling.repo.opportunity.skill_eval.sync import build_skill_eval_task_projection
+from di_effect_tooling.repo.opportunity.skill_proof.sync import build_skill_proof_task_projection
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
@@ -155,19 +155,19 @@ def test_collaboration_hardening_command_plane_spec_is_registered() -> None:
     assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
 
 
-def test_skill_eval_command_plane_spec_is_registered() -> None:
-    spec = resolve_command_plane_command_spec_for_tool('repo.opportunity.skill-eval')
+def test_skill_proof_command_plane_spec_is_registered() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.opportunity.skill-proof')
 
     assert spec is not None
-    assert spec.path == ('repo', 'opportunity', 'skill-eval')
+    assert spec.path == ('repo', 'opportunity', 'skill-proof')
     assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
 
 
-def test_skill_eval_sync_command_plane_spec_is_registered() -> None:
-    spec = resolve_command_plane_command_spec_for_tool('repo.opportunity.skill-eval-sync')
+def test_skill_proof_sync_command_plane_spec_is_registered() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.opportunity.skill-proof-sync')
 
     assert spec is not None
-    assert spec.path == ('repo', 'opportunity', 'skill-eval-sync')
+    assert spec.path == ('repo', 'opportunity', 'skill-proof-sync')
     assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
 
 
@@ -383,7 +383,7 @@ def test_build_skill_opportunity_report_accepts_clean_skill_behavior_proof_suite
     assert payload['opportunities'] == []
 
 
-def test_build_skill_eval_report_scores_clean_proof_suite(tmp_path: Path) -> None:
+def test_build_skill_proof_report_scores_clean_proof_suite(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
     _write_demo_behavior_proofs(
@@ -418,7 +418,7 @@ def test_build_skill_eval_report_scores_clean_proof_suite(tmp_path: Path) -> Non
         encoding='utf-8',
     )
 
-    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary'] == {
         'suite_count': 1,
@@ -452,12 +452,12 @@ def test_build_skill_eval_report_scores_clean_proof_suite(tmp_path: Path) -> Non
             'evidence': 'skills/demo/SKILL.md',
         }
     ]
-    markdown = render_skill_eval_markdown(payload)
+    markdown = render_skill_proof_markdown(payload)
     assert '| `demo` | `should-trigger` | positive_activation | pass | 0 |' in markdown
     assert '| `demo` | covered |  | governed_path_scope | skills/demo/SKILL.md |' in markdown
 
 
-def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None:
+def test_build_skill_proof_report_reports_static_failures(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_demo_behavior_proofs(
         tmp_path,
@@ -479,7 +479,7 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
         encoding='utf-8',
     )
 
-    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary'] == {
         'suite_count': 1,
@@ -531,14 +531,14 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
     ]
 
 
-def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path) -> None:
+def test_build_skill_proof_report_recommends_high_impact_coverage(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_minimal_skill_contract(
         tmp_path,
         path_globs=['packages/**'],
     )
 
-    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary'] == {
         'suite_count': 0,
@@ -586,7 +586,7 @@ def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path)
     ]
 
 
-def test_build_skill_eval_report_requires_behavior_proof_coverage(tmp_path: Path) -> None:
+def test_build_skill_proof_report_requires_behavior_proof_coverage(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     skill_md = tmp_path / 'skills' / 'demo' / 'SKILL.md'
     skill_md.write_text(
@@ -595,7 +595,7 @@ def test_build_skill_eval_report_requires_behavior_proof_coverage(tmp_path: Path
         encoding='utf-8',
     )
 
-    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary']['coverage_required_count'] == 1
     assert payload['summary']['failing_finding_count'] == 1
@@ -613,8 +613,8 @@ def test_build_skill_eval_report_requires_behavior_proof_coverage(tmp_path: Path
     ]
 
 
-def test_build_skill_eval_task_projection_projects_coverage_findings() -> None:
-    payload = build_skill_eval_task_projection(
+def test_build_skill_proof_task_projection_projects_coverage_findings() -> None:
+    payload = build_skill_proof_task_projection(
         {
             'coverage': [
                 {
@@ -766,7 +766,7 @@ def test_build_skill_opportunity_report_classifies_meta_skill_evidence(tmp_path:
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
         (
-            'Need meta skill: skill-eval-harness.\n'
+            'Need meta skill: skill-proof-harness.\n'
             'Repeated skill composition and trigger accuracy misses in fresh-agent validation.'
         ),
         encoding='utf-8',
@@ -806,18 +806,18 @@ def test_build_skill_opportunity_report_classifies_meta_skill_evidence(tmp_path:
             'meta_skill_kind': 'evaluate',
         },
         {
-            'id': 'candidate:meta:skill-eval-harness:meta_skill_evidence',
-            'skill': 'candidate:meta:skill-eval-harness',
+            'id': 'candidate:meta:skill-proof-harness:meta_skill_evidence',
+            'skill': 'candidate:meta:skill-proof-harness',
             'issue': 'meta_skill_evidence',
             'severity': 50,
             'evidence': (
-                '1 evidence source(s) mention meta-skill signal skill-eval-harness: '
+                '1 evidence source(s) mention meta-skill signal skill-proof-harness: '
                 'var/evidence/run-1/notes.md'
             ),
             'category': 'evidence_meta_skill',
             'source_count': 1,
             'sources': ['var/evidence/run-1/notes.md'],
-            'meta_skill_kind': 'skill-eval-harness',
+            'meta_skill_kind': 'skill-proof-harness',
         },
     ]
 

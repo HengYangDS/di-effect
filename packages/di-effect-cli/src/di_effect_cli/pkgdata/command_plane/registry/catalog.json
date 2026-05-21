@@ -3153,27 +3153,27 @@
       "path": [
         "repo",
         "opportunity",
-        "skill-eval"
+        "skill-proof"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
-      "help": "Evaluate tracked skill behavior proof suites.",
+      "help": "Validate tracked skill behavior proof suites.",
       "prefix": [
-        "skill-eval"
+        "skill-proof"
       ],
-      "example": "di-effect repo opportunity skill-eval --fail-on-findings"
+      "example": "di-effect repo opportunity skill-proof --fail-on-findings"
     },
     {
       "path": [
         "repo",
         "opportunity",
-        "skill-eval-sync"
+        "skill-proof-sync"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
       "help": "Project behavior proof coverage findings into local task records.",
       "prefix": [
-        "skill-eval-sync"
+        "skill-proof-sync"
       ],
-      "example": "di-effect repo opportunity skill-eval-sync"
+      "example": "di-effect repo opportunity skill-proof-sync"
     },
     {
       "path": [

@@ -34,10 +34,10 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_task_proj
 from di_effect_tooling.repo.opportunity.refactor import refactor_opportunity_weights
 from di_effect_tooling.repo.opportunity.refactor import refactor_sync_policy
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
-from di_effect_tooling.repo.opportunity.skill_eval.report import build_skill_eval_report
-from di_effect_tooling.repo.opportunity.skill_eval.report import render_skill_eval_markdown
-from di_effect_tooling.repo.opportunity.skill_eval.sync import build_skill_eval_task_projection
 from di_effect_tooling.repo.opportunity.skill_evidence import collect_skill_evidence_opportunities
+from di_effect_tooling.repo.opportunity.skill_proof.report import build_skill_proof_report
+from di_effect_tooling.repo.opportunity.skill_proof.report import render_skill_proof_markdown
+from di_effect_tooling.repo.opportunity.skill_proof.sync import build_skill_proof_task_projection
 from di_effect_tooling.repo.opportunity.skill_scan import collect_skill_opportunities
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_path
@@ -128,24 +128,24 @@ SKILL_OPPORTUNITIES_MARKDOWN_OUTPUT_OPTION = typer.Option(
     help='Markdown opportunity report output.',
 )
 
-SKILL_EVAL_OUTPUT_OPTION = typer.Option(
-    skill_paths.SKILLS_EVAL_REPORT_JSON, '--output', help='JSON behavior proof report output.'
+SKILL_PROOF_OUTPUT_OPTION = typer.Option(
+    skill_paths.SKILLS_PROOF_REPORT_JSON, '--output', help='JSON behavior proof report output.'
 )
 
-SKILL_EVAL_MARKDOWN_OUTPUT_OPTION = typer.Option(
-    skill_paths.SKILLS_EVAL_REPORT_MARKDOWN,
+SKILL_PROOF_MARKDOWN_OUTPUT_OPTION = typer.Option(
+    skill_paths.SKILLS_PROOF_REPORT_MARKDOWN,
     '--markdown-output',
     help='Markdown behavior proof report output.',
 )
 
-SKILL_EVAL_SYNC_REPORT_OPTION = typer.Option(
-    skill_paths.SKILLS_EVAL_REPORT_JSON,
-    '--eval-report',
+SKILL_PROOF_SYNC_REPORT_OPTION = typer.Option(
+    skill_paths.SKILLS_PROOF_REPORT_JSON,
+    '--proof-report',
     help='Input behavior proof JSON report.',
 )
 
-SKILL_EVAL_TASKS_OUTPUT_OPTION = typer.Option(
-    skill_paths.SKILLS_EVAL_TASKS_JSON,
+SKILL_PROOF_TASKS_OUTPUT_OPTION = typer.Option(
+    skill_paths.SKILLS_PROOF_TASKS_JSON,
     '--output',
     help='Behavior proof coverage task projection output.',
 )
@@ -282,26 +282,26 @@ def _skill_scan(
     return run_local_prepared_command(locals(), runner=_run_skill_scan)
 
 
-@app.command(name='skill-eval')
-def _skill_eval(
+@app.command(name='skill-proof')
+def _skill_proof(
     ctx: typer.Context,
     skills_root: Path = SKILLS_ROOT_OPTION,
-    output: Path = SKILL_EVAL_OUTPUT_OPTION,
-    markdown_output: Path = SKILL_EVAL_MARKDOWN_OUTPUT_OPTION,
+    output: Path = SKILL_PROOF_OUTPUT_OPTION,
+    markdown_output: Path = SKILL_PROOF_MARKDOWN_OUTPUT_OPTION,
     check: bool = CHECK_REPORT_OPTION,
     fail_on_findings: bool = FAIL_ON_FINDINGS_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    return run_local_prepared_command(locals(), runner=_run_skill_eval)
+    return run_local_prepared_command(locals(), runner=_run_skill_proof)
 
 
-@app.command(name='skill-eval-sync')
-def _skill_eval_sync(
+@app.command(name='skill-proof-sync')
+def _skill_proof_sync(
     ctx: typer.Context,
-    eval_report: Path = SKILL_EVAL_SYNC_REPORT_OPTION,
-    output: Path = SKILL_EVAL_TASKS_OUTPUT_OPTION,
+    proof_report: Path = SKILL_PROOF_SYNC_REPORT_OPTION,
+    output: Path = SKILL_PROOF_TASKS_OUTPUT_OPTION,
     provider: str = SKILL_SYNC_PROVIDER_OPTION,
     apply: bool = APPLY_OPTION,
     check: bool = CHECK_TASKS_OPTION,
@@ -309,7 +309,7 @@ def _skill_eval_sync(
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
-    return run_local_prepared_command(locals(), runner=_run_skill_eval_sync)
+    return run_local_prepared_command(locals(), runner=_run_skill_proof_sync)
 
 
 @app.command(name='skill-tune-weights')
@@ -609,15 +609,15 @@ def _run_skill_scan(args: RuntimeNamespace) -> int:
     )
 
 
-def _run_skill_eval(args: RuntimeNamespace) -> int:
+def _run_skill_proof(args: RuntimeNamespace) -> int:
     root = repo_root()
     output = namespace_path(args, 'output')
     markdown_output = namespace_path(args, 'markdown_output')
-    payload = build_skill_eval_report(
+    payload = build_skill_proof_report(
         root=root,
         skills_root=namespace_path(args, 'skills_root'),
     )
-    markdown = render_skill_eval_markdown(payload)
+    markdown = render_skill_proof_markdown(payload)
     exit_code = _write_or_check_outputs(
         root,
         _resolve_repo_relative(root, output),
@@ -625,7 +625,7 @@ def _run_skill_eval(args: RuntimeNamespace) -> int:
         markdown_output,
         markdown,
         check=namespace_bool(args, 'check'),
-        write_message=f'Wrote skill eval report: {output.as_posix()}',
+        write_message=f'Wrote skill proof report: {output.as_posix()}',
     )
     if exit_code != 0:
         return exit_code
@@ -637,12 +637,12 @@ def _run_skill_eval(args: RuntimeNamespace) -> int:
     return 0
 
 
-def _run_skill_eval_sync(args: RuntimeNamespace) -> int:
+def _run_skill_proof_sync(args: RuntimeNamespace) -> int:
     root = repo_root()
-    eval_report = _load_mapping_output(root, namespace_path(args, 'eval_report'))
+    proof_report = _load_mapping_output(root, namespace_path(args, 'proof_report'))
     output = namespace_path(args, 'output')
-    payload = build_skill_eval_task_projection(
-        eval_report,
+    payload = build_skill_proof_task_projection(
+        proof_report,
         provider=namespace_str(args, 'provider', 'control_plane'),
     )
     if namespace_bool(args, 'check'):

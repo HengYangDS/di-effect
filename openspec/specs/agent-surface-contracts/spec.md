@@ -616,7 +616,7 @@ required lifecycle case kinds or creating relationship side registries.
 
 - GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` includes a proof suite with a
   `composition_activation` case
-- WHEN skill-scan or skill-eval validates the proof suite
+- WHEN skill-scan or skill-proof validates the proof suite
 - THEN the case MUST declare `expected_primary_skill`
 - AND it MUST declare at least one `expected_supporting_skills` entry
 - AND referenced skills MUST resolve to known tracked skills
@@ -625,7 +625,7 @@ required lifecycle case kinds or creating relationship side registries.
 
 - GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` includes a proof suite with a
   `conflict_resolution` case
-- WHEN skill-scan or skill-eval validates the proof suite
+- WHEN skill-scan or skill-proof validates the proof suite
 - THEN the case MUST declare `expected_primary_skill`
 - AND referenced skills MUST resolve to known tracked skills
 
@@ -720,20 +720,20 @@ candidates.
 #### Scenario: behavior proof suites require lifecycle case coverage
 
 - GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` publishes a suite keyed by a tracked skill
-- WHEN `di-effect repo opportunity skill-scan` or `di-effect repo opportunity skill-eval` validates
+- WHEN `di-effect repo opportunity skill-scan` or `di-effect repo opportunity skill-proof` validates
   the suite
 - THEN the suite MUST include `positive_activation`, `negative_activation`, `boundary_activation`,
   and `closure_validation` case kinds
 - AND missing required case kinds MUST emit deterministic opportunity rows or failing proof findings
   that name the missing kinds
-- AND the required case-kind list MUST be shared by the scanner and eval report builder
+- AND the required case-kind list MUST be shared by the scanner and proof report builder
 
 #### Scenario: legacy per-skill eval files are rejected
 
 - GIVEN a tracked skill contains `skills/<skill>/eval.yaml`
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN the scanner MUST emit a `legacy_skill_eval_yaml` row naming the legacy file
-- AND `di-effect repo opportunity skill-eval` MUST treat
+- AND `di-effect repo opportunity skill-proof` MUST treat
   `.config/tooling/repo/skill_behavior_proofs.yaml` as the only behavior proof source
 
 #### Scenario: meta-skill guidance requires behavior proof
@@ -745,10 +745,10 @@ candidates.
 - AND the row MUST stay in the structural skill portfolio category rather than evidence-backed
   new-skill or contract-gap categories
 
-#### Scenario: skill eval runner emits deterministic artifacts
+#### Scenario: skill proof runner emits deterministic artifacts
 
 - GIVEN `.config/tooling/repo/skill_behavior_proofs.yaml` includes one or more proof suites
-- WHEN `di-effect repo opportunity skill-eval` builds its report
+- WHEN `di-effect repo opportunity skill-proof` builds its report
 - THEN it MUST emit JSON and Markdown artifacts under the canonical skill artifact root
 - AND the report MUST summarize suite count, case count, pass count, warning count, failure count,
   and findings
@@ -761,29 +761,29 @@ candidates.
 - THEN each skill activation contract issue MUST be projected as a `portfolio_contract` opportunity
 - AND the projected row MUST preserve the validation issue key, evidence message, and policy path
 
-#### Scenario: skill eval runner summarizes composition posture
+#### Scenario: skill proof runner summarizes composition posture
 
 - GIVEN one or more proof suites include `composition_activation` or `conflict_resolution` cases
-- WHEN `di-effect repo opportunity skill-eval` builds its report
+- WHEN `di-effect repo opportunity skill-proof` builds its report
 - THEN the summary MUST include composition case count, passing composition case count, and
   conflict-resolution case count
 - AND activation-contract primary-owner conflicts and retired-name residue counts MUST be visible in
   the summary when those findings exist
 
-#### Scenario: skill eval runner validates references without execution
+#### Scenario: skill proof runner validates references without execution
 
 - GIVEN a proof case declares expected skills, forbidden skills, expected pre-reads, or validation
   commands
-- WHEN `di-effect repo opportunity skill-eval` evaluates the case
+- WHEN `di-effect repo opportunity skill-proof` evaluates the case
 - THEN it MUST verify referenced skills and pre-read paths against tracked repository state
 - AND it MUST resolve validation commands against the public command plane
 - AND it MUST NOT execute prompt text or arbitrary validation commands
 
-#### Scenario: skill eval runner classifies portfolio coverage
+#### Scenario: skill proof runner classifies portfolio coverage
 
 - GIVEN tracked skills exist with or without suites in
   `.config/tooling/repo/skill_behavior_proofs.yaml`
-- WHEN `di-effect repo opportunity skill-eval` builds its report
+- WHEN `di-effect repo opportunity skill-proof` builds its report
 - THEN it MUST emit a coverage row for each tracked skill
 - AND each row MUST classify the skill as covered, required, recommended, or optional
 - AND coverage classification MUST derive high-impact recommendations from tracked activation
@@ -793,16 +793,16 @@ candidates.
 
 - GIVEN a skill lacks a behavior proof suite
 - AND its activation contract shows high-impact governed scope
-- WHEN `di-effect repo opportunity skill-eval --fail-on-findings` runs
+- WHEN `di-effect repo opportunity skill-proof --fail-on-findings` runs
 - THEN the missing coverage SHOULD be reported as a warning finding
 - AND the command MUST NOT exit non-zero unless failing findings remain
 
 #### Scenario: proof coverage findings become local task rows
 
-- GIVEN `di-effect repo opportunity skill-eval` has emitted coverage findings in
-  `var/artifacts/skills/eval_report.json`
-- WHEN `di-effect repo opportunity skill-eval-sync --apply` runs
-- THEN it MUST write `var/artifacts/skills/eval_tasks.json`
+- GIVEN `di-effect repo opportunity skill-proof` has emitted coverage findings in
+  `var/artifacts/skills/proof_report.json`
+- WHEN `di-effect repo opportunity skill-proof-sync --apply` runs
+- THEN it MUST write `var/artifacts/skills/proof_tasks.json`
 - AND each task MUST preserve the source finding id, skill, coverage status, severity, evidence, and
   coverage reasons
 - AND it MUST project only `proof_coverage_required` and `proof_coverage_recommended` findings
@@ -810,10 +810,10 @@ candidates.
 #### Scenario: proof coverage sync preserves source authority boundaries
 
 - GIVEN structural skill opportunities are stored in `var/artifacts/skills/opportunities.json`
-- AND proof coverage posture is stored in `var/artifacts/skills/eval_report.json`
+- AND proof coverage posture is stored in `var/artifacts/skills/proof_report.json`
 - WHEN task projection commands run
 - THEN `di-effect repo opportunity skill-sync` MUST continue to project structural opportunity rows
-- AND `di-effect repo opportunity skill-eval-sync` MUST continue to project proof coverage backlog
+- AND `di-effect repo opportunity skill-proof-sync` MUST continue to project proof coverage backlog
   rows
 - AND neither command MUST duplicate coverage classification rules from activation contracts
 
@@ -828,6 +828,6 @@ candidates.
 
 - GIVEN the tracked shared `openspec-*` action skills define adjacent lifecycle actions
 - WHEN they publish suites in `.config/tooling/repo/skill_behavior_proofs.yaml`
-- THEN `di-effect repo opportunity skill-eval` MUST validate their positive, negative, boundary, and
-  closure cases
+- THEN `di-effect repo opportunity skill-proof` MUST validate their positive, negative, boundary,
+  and closure cases
 - AND the proof suites MUST preserve the shared skill bodies as the agent-facing workflow source

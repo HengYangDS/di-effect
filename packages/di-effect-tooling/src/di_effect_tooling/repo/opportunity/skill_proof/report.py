@@ -1,7 +1,7 @@
 """Skill behavior proof reporting.
 
 Responsibility: summarize tracked skill behavior proofs as static artifacts.
-Usage: called by the skill-eval CLI command.
+Usage: called by the skill-proof CLI command.
 Boundary: validates local references and command-plane registration; does not execute prompts.
 """
 
@@ -14,27 +14,29 @@ from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.repo.opportunity.skill_eval.case_validation import STATUS_FAIL
-from di_effect_tooling.repo.opportunity.skill_eval.case_validation import STATUS_OK
-from di_effect_tooling.repo.opportunity.skill_eval.case_validation import STATUS_WARN
-from di_effect_tooling.repo.opportunity.skill_eval.case_validation import case_result
-from di_effect_tooling.repo.opportunity.skill_eval.case_validation import evaluate_case
-from di_effect_tooling.repo.opportunity.skill_eval.case_validation import finding as build_finding
-from di_effect_tooling.repo.opportunity.skill_eval.contract import PROOF_VERSION
-from di_effect_tooling.repo.opportunity.skill_eval.contract import escape_markdown_table_cell
-from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_is_sequence
-from di_effect_tooling.repo.opportunity.skill_eval.contract import missing_proof_required_case_kinds
-from di_effect_tooling.repo.opportunity.skill_eval.contract import repo_relative_path
-from di_effect_tooling.repo.opportunity.skill_eval.contract import resolve_repo_relative_path
-from di_effect_tooling.repo.opportunity.skill_eval.coverage import build_skill_eval_coverage
-from di_effect_tooling.repo.opportunity.skill_eval.coverage import known_skill_names
-from di_effect_tooling.repo.opportunity.skill_eval.coverage import (
+from di_effect_tooling.repo.opportunity.skill_proof.case_validation import STATUS_FAIL
+from di_effect_tooling.repo.opportunity.skill_proof.case_validation import STATUS_OK
+from di_effect_tooling.repo.opportunity.skill_proof.case_validation import STATUS_WARN
+from di_effect_tooling.repo.opportunity.skill_proof.case_validation import case_result
+from di_effect_tooling.repo.opportunity.skill_proof.case_validation import evaluate_case
+from di_effect_tooling.repo.opportunity.skill_proof.case_validation import finding as build_finding
+from di_effect_tooling.repo.opportunity.skill_proof.contract import PROOF_VERSION
+from di_effect_tooling.repo.opportunity.skill_proof.contract import escape_markdown_table_cell
+from di_effect_tooling.repo.opportunity.skill_proof.contract import (
+    missing_proof_required_case_kinds,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_is_sequence
+from di_effect_tooling.repo.opportunity.skill_proof.contract import repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_proof.contract import resolve_repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_proof.coverage import build_skill_proof_coverage
+from di_effect_tooling.repo.opportunity.skill_proof.coverage import known_skill_names
+from di_effect_tooling.repo.opportunity.skill_proof.coverage import (
     load_skill_activation_contract_rows,
 )
-from di_effect_tooling.repo.opportunity.skill_eval.coverage import summarize_skill_eval_coverage
-from di_effect_tooling.repo.opportunity.skill_eval.proofs import SKILL_BEHAVIOR_PROOFS_PATH
-from di_effect_tooling.repo.opportunity.skill_eval.proofs import skill_behavior_proof_payload
-from di_effect_tooling.repo.opportunity.skill_eval.proofs import skill_behavior_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.coverage import summarize_skill_proof_coverage
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_BEHAVIOR_PROOFS_PATH
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_payload
+from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_behavior_proof_suite
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -44,7 +46,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # ============================================================================
 
 
-def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, object]:
+def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, object]:
     """Build a deterministic static skill behavior proof report."""
     resolved_root = resolve_repo_relative_path(root, skills_root)
     contract_rows = load_skill_activation_contract_rows(root)
@@ -53,7 +55,7 @@ def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, objec
         skills_root=resolved_root,
         rows=contract_rows,
     )
-    coverage_rows, coverage_findings = build_skill_eval_coverage(
+    coverage_rows, coverage_findings = build_skill_proof_coverage(
         root=root,
         skills_root=resolved_root,
         contract_rows=contract_rows,
@@ -104,7 +106,7 @@ def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, objec
     }
 
 
-def render_skill_eval_markdown(payload: Mapping[str, object]) -> str:
+def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
     """Render a skill behavior proof report as Markdown."""
     summary = mapping_or_empty(payload.get('summary'))
     results = payload.get('results')
@@ -187,12 +189,12 @@ def _evaluate_skill_proof_suite(
     suite: Mapping[str, object],
     known_skill_names: frozenset[str],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    eval_rel = SKILL_BEHAVIOR_PROOFS_PATH.as_posix()
+    proof_rel = SKILL_BEHAVIOR_PROOFS_PATH.as_posix()
     suite_findings: list[dict[str, object]] = []
     case_results: list[dict[str, object]] = []
     case_findings: list[dict[str, object]] = []
     cases = suite.get('cases')
-    if not eval_is_sequence(cases):
+    if not proof_is_sequence(cases):
         return [], [
             *suite_findings,
             build_finding(
@@ -200,8 +202,8 @@ def _evaluate_skill_proof_suite(
                 case_id='',
                 status=STATUS_FAIL,
                 check='proof_missing_cases',
-                message=f'{eval_rel} proof suite cases must be a non-empty sequence',
-                evidence=eval_rel,
+                message=f'{proof_rel} proof suite cases must be a non-empty sequence',
+                evidence=proof_rel,
             ),
         ]
     if len(cases) == 0:
@@ -212,8 +214,8 @@ def _evaluate_skill_proof_suite(
                 case_id='',
                 status=STATUS_FAIL,
                 check='proof_missing_cases',
-                message=f'{eval_rel} proof suite cases must be a non-empty sequence',
-                evidence=eval_rel,
+                message=f'{proof_rel} proof suite cases must be a non-empty sequence',
+                evidence=proof_rel,
             ),
         ]
     missing_required_kinds = missing_proof_required_case_kinds(cases)
@@ -226,7 +228,7 @@ def _evaluate_skill_proof_suite(
                 check='proof_missing_required_case_kind',
                 message='proof suite cases must include required kind(s): '
                 f'{", ".join(missing_required_kinds)}',
-                evidence=eval_rel,
+                evidence=proof_rel,
             )
         )
     for index, case in enumerate(cases, start=1):
@@ -236,8 +238,8 @@ def _evaluate_skill_proof_suite(
                 case_id=f'case-{index}',
                 status=STATUS_FAIL,
                 check='proof_case_invalid',
-                message=f'{eval_rel} proof suite cases[{index}] must be a mapping',
-                evidence=eval_rel,
+                message=f'{proof_rel} proof suite cases[{index}] must be a mapping',
+                evidence=proof_rel,
             )
             case_results.append(case_result(skill_name, f'case-{index}', '', '', [finding]))
             case_findings.append(finding)
@@ -245,7 +247,7 @@ def _evaluate_skill_proof_suite(
         findings = evaluate_case(
             root=root,
             skill_name=skill_name,
-            eval_rel=eval_rel,
+            proof_rel=proof_rel,
             index=index,
             case=case,
             known_skill_names=known_skill_names,
@@ -302,7 +304,7 @@ def _summary(
         'retired_name_residue_count': sum(
             1 for row in findings if row.get('check') == 'retired_skill_name_residue'
         ),
-        **summarize_skill_eval_coverage(coverage_rows),
+        **summarize_skill_proof_coverage(coverage_rows),
     }
 
 

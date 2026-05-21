@@ -8,8 +8,8 @@ from pathlib import Path
 
 import yaml
 
-from di_effect_tooling.repo.opportunity.cli.command import build_skill_eval_report
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+from di_effect_tooling.repo.opportunity.cli.command import build_skill_proof_report
 
 # ============================================================================
 # Private Helpers
@@ -210,7 +210,7 @@ def test_build_skill_opportunity_report_validates_composition_proof_cases(
     ]
 
 
-def test_build_skill_eval_report_counts_composition_and_conflict_cases(tmp_path: Path) -> None:
+def test_build_skill_proof_report_counts_composition_and_conflict_cases(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_minimal_skill_contract(tmp_path)
     _write_demo_behavior_proofs(
@@ -255,7 +255,7 @@ def test_build_skill_eval_report_counts_composition_and_conflict_cases(tmp_path:
         encoding='utf-8',
     )
 
-    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary']['case_count'] == 6
     assert payload['summary']['pass'] == 6

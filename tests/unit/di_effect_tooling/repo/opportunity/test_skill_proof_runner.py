@@ -1,4 +1,4 @@
-"""Tests for skill-eval CLI runner failure behavior."""
+"""Tests for skill-proof CLI runner failure behavior."""
 
 # ============================================================================
 # Imports
@@ -85,7 +85,7 @@ def _write_demo_behavior_proofs(
 # ============================================================================
 
 
-def test_skill_eval_runner_fails_on_suite_level_findings(tmp_path: Path, monkeypatch) -> None:
+def test_skill_proof_runner_fails_on_suite_level_findings(tmp_path: Path, monkeypatch) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_demo_behavior_proofs(
         tmp_path,
@@ -104,11 +104,11 @@ def test_skill_eval_runner_fails_on_suite_level_findings(tmp_path: Path, monkeyp
     )
     monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
 
-    exit_code = opportunity_command._run_skill_eval(
+    exit_code = opportunity_command._run_skill_proof(
         RuntimeNamespace(
             skills_root=Path('skills'),
-            output=Path('var/artifacts/skills/eval_report.json'),
-            markdown_output=Path('var/artifacts/skills/eval_report.md'),
+            output=Path('var/artifacts/skills/proof_report.json'),
+            markdown_output=Path('var/artifacts/skills/proof_report.md'),
             check=False,
             fail_on_findings=True,
         )
@@ -117,7 +117,7 @@ def test_skill_eval_runner_fails_on_suite_level_findings(tmp_path: Path, monkeyp
     assert exit_code == 1
 
 
-def test_skill_eval_runner_can_fail_on_findings(tmp_path: Path, monkeypatch) -> None:
+def test_skill_proof_runner_can_fail_on_findings(tmp_path: Path, monkeypatch) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_demo_behavior_proofs(
         tmp_path,
@@ -135,15 +135,15 @@ def test_skill_eval_runner_can_fail_on_findings(tmp_path: Path, monkeypatch) -> 
     )
     monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
 
-    exit_code = opportunity_command._run_skill_eval(
+    exit_code = opportunity_command._run_skill_proof(
         RuntimeNamespace(
             skills_root=Path('skills'),
-            output=Path('var/artifacts/skills/eval_report.json'),
-            markdown_output=Path('var/artifacts/skills/eval_report.md'),
+            output=Path('var/artifacts/skills/proof_report.json'),
+            markdown_output=Path('var/artifacts/skills/proof_report.md'),
             check=False,
             fail_on_findings=True,
         )
     )
 
     assert exit_code == 1
-    assert (tmp_path / 'var' / 'artifacts' / 'skills' / 'eval_report.json').is_file()
+    assert (tmp_path / 'var' / 'artifacts' / 'skills' / 'proof_report.json').is_file()
