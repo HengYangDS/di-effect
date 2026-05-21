@@ -5,7 +5,7 @@
 ## Status
 
 - State: active
-- Progress: 6/7 completed
+- Progress: 7/8 completed
 - Last Updated: 2026-05-21
 
 ---
@@ -16,4 +16,5 @@
 - [x] Repair Docker CI gate image and runtime wrapper contract.
 - [x] Validate focused portability, text-boundary, OpenSpec, and skills proof lanes.
 - [x] Rebuild and run Docker CI gate emulation and full pipeline without host-only tool leakage.
+- [x] Remove retired alias fixture text exposed by strict full-policy residue-boundary proof.
 - [ ] Close out with non-skip strict push proof for `dev` and `master`.

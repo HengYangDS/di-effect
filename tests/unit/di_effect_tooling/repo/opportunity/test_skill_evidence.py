@@ -41,7 +41,6 @@ def _write_demo_skill(tmp_path: Path) -> None:
     write_toml_text_file(
         skill_root / 'agents' / 'interface.yaml.meta.toml',
         (
-            'owner = "architecture-committee"\n'
             'description = "Backend-neutral skill interface for demo skill."\n'
             'doc_type = "machine-config"\n'
             'last_validated = "2026-05-21"\n'
@@ -58,7 +57,6 @@ def _write_skill_contract(tmp_path: Path) -> None:
         (
             '[meta]\n'
             'version = 2\n'
-            'owner = "test"\n'
             'updated = "2026-05-21"\n\n'
             '[coverage]\n'
             'required_roots = ["skills"]\n\n'

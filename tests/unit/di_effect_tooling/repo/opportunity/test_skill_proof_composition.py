@@ -45,7 +45,6 @@ def _write_clean_skill(tmp_path: Path, skill_name: str) -> None:
         skill_root / 'agents' / 'interface.yaml.meta.toml',
         (
             '# Sidecar metadata for interface.yaml\n'
-            'owner = "architecture-committee"\n'
             'description = "Backend-neutral skill interface for demo skill."\n'
             'doc_type = "machine-config"\n'
             'last_validated = "2026-05-21"\n'
@@ -93,7 +92,6 @@ def _write_minimal_skill_contract(tmp_path: Path) -> None:
         (
             '[meta]\n'
             'version = 1\n'
-            'owner = "test"\n'
             'updated = "2026-05-21"\n\n'
             '[coverage]\n'
             'required_roots = ["skills"]\n\n'
@@ -124,7 +122,6 @@ def _write_v2_demo_skill_contract(tmp_path: Path, *, subject_fields: bool = True
         (
             '[meta]\n'
             'version = 2\n'
-            'owner = "test"\n'
             'updated = "2026-05-21"\n\n'
             '[coverage]\n'
             'required_roots = ["skills"]\n\n'
@@ -298,12 +295,12 @@ def test_build_skill_proof_report_counts_composition_and_conflict_cases(tmp_path
             '      prompt: "Implement code and diagnose failing quality gates."\n'
             '      expected_primary_skill: demo\n'
             '      expected_supporting_skills: ["demo"]\n'
-            '      acceptance: ["composition owner is explicit"]\n'
+            '      acceptance: ["composition primary skill is explicit"]\n'
             '    - id: should-resolve-conflict\n'
             '      kind: conflict_resolution\n'
             '      prompt: "Resolve overlapping skill triggers."\n'
             '      expected_primary_skill: demo\n'
-            '      acceptance: ["primary owner resolves conflict"]\n'
+            '      acceptance: ["primary skill resolves conflict"]\n'
         ),
         encoding='utf-8',
     )

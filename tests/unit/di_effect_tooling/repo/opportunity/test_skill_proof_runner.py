@@ -46,7 +46,6 @@ def _write_clean_demo_skill(tmp_path: Path) -> None:
         skill_root / 'agents' / 'interface.yaml.meta.toml',
         (
             '# Sidecar metadata for interface.yaml\n'
-            'owner = "architecture-committee"\n'
             'description = "Backend-neutral skill interface for demo skill."\n'
             'doc_type = "machine-config"\n'
             'last_validated = "2026-05-21"\n'

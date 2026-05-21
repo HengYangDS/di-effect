@@ -43,7 +43,6 @@ def _write_skill(tmp_path: Path, skill_name: str) -> None:
     write_toml_text_file(
         skill_root / 'agents' / 'interface.yaml.meta.toml',
         (
-            'owner = "architecture-committee"\n'
             'description = "Backend-neutral skill interface for test skill."\n'
             'doc_type = "machine-config"\n'
             'last_validated = "2026-05-21"\n'
@@ -60,7 +59,6 @@ def _write_relation_contract(tmp_path: Path) -> None:
         (
             '[meta]\n'
             'version = 2\n'
-            'owner = "test"\n'
             'updated = "2026-05-21"\n\n'
             '[coverage]\n'
             'required_roots = ["skills"]\n\n'
@@ -112,7 +110,7 @@ def _write_proof_suites(tmp_path: Path, *, include_relation_case: bool) -> None:
         '      prompt: "Use the parent workflow with the action helper."\n'
         '      expected_primary_skill: di-effect-parent\n'
         '      expected_supporting_skills: ["di-effect-action"]\n'
-        '      acceptance: ["parent primary owner uses action as the supporting relation"]\n'
+        '      acceptance: ["parent primary skill uses action as the supporting relation"]\n'
         if include_relation_case
         else ''
     )

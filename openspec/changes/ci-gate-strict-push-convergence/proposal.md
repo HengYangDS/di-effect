@@ -24,6 +24,8 @@ In scope:
 - Pre-filter repo Python subprocess-env policy scans with execution and repo-module text signals
   before AST analysis.
 - Normalize pre-commit-discovered YAML, JSON, and `py.typed` formatting drift as tracked output.
+- Remove retired responsible-agent alias fixture text from skill opportunity and proof tests so
+  strict publication can run the full residue-boundary policy.
 
 Out of scope:
 
@@ -56,6 +58,7 @@ None.
   - local CI pipeline planning and repo Python subprocess-env policy scanning
   - skills opportunity and activation model modules under `di_effect_tooling.repo`
   - skills opportunity unit tests that create TOML fixtures
+  - skills proof/opportunity tests that exercise metadata and relation-proof vocabulary
   - pre-commit-normalized YAML, JSON snapshot, and `py.typed` marker files
 
 - Interfaces, migrations, or operational risks:

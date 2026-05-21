@@ -10,7 +10,9 @@ Strict push proof lanes MUST keep package-owned command result access behind can
 MUST publish repo-owned example proof references through the public `di-effect` command plane, MUST
 keep optional dependency catalog metadata aligned with tracked package release metadata, and MUST
 enforce canonical text, JSON, TOML, and external decode boundaries before branch synchronization
-proceeds.
+proceeds. Strict push proof fixtures MUST also avoid retired responsible-agent alias terminology in
+opportunity and skill-proof scopes so the full policy residue boundary can run as part of
+publication.
 
 #### Scenario: skills proof repair clears TOML and text-boundary drift
 
@@ -29,3 +31,11 @@ proceeds.
 - WHEN the handoff recovery contract checker runs
 - THEN it MUST report a valid empty state
 - AND it MUST continue to fail when handoff batches exist but the contract artifact is missing
+
+#### Scenario: strict publication proof rejects retired alias fixtures
+
+- GIVEN strict branch publication runs the full policy residue boundary against changed skill proof
+  and opportunity tests
+- WHEN test fixtures describe skill metadata, activation contracts, or relation-proof acceptance
+- THEN they MUST use the current subject and primary-skill vocabulary
+- AND they MUST NOT reintroduce retired responsible-agent alias markers
