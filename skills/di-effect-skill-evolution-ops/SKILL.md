@@ -24,9 +24,9 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. Use repeated misses, stale commands, gate failures, coordination friction, and
    `var/evidence/**/assumptions.json` as signals.
 1. If the skill-opportunity command surface resolves, run it through `di-effect ... --help` first,
-   then use `skill-scan`, `skill-tune-*`, and `skill-sync` outputs as supporting evidence. Treat
-   `skill-scan` as the canonical local scanner for both portfolio-contract drift and runtime
-   evidence signals.
+   then use `skill-scan`, `skill-eval`, `skill-eval-sync`, `skill-tune-*`, and `skill-sync` outputs
+   as supporting evidence. Treat `skill-scan` as the canonical local scanner for both
+   portfolio-contract drift and runtime evidence signals.
 1. If the command surface is absent or its module mapping fails, do not follow stale aliases; record
    the exact blocker, patch active skill guidance immediately, and patch the command registry only
    in a feature-delivery slice that owns the deleted/renamed module.
@@ -76,6 +76,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Treat `skills/<skill>/eval.yaml` as the optional SSOT for repeatable skill behavior proof. It
   validates activation fit, negative controls, boundary routing, and closure commands; it does not
   replace `SKILL.md`, `agents/interface.yaml`, or activation coverage contracts.
+- Treat `skill-eval-sync` as the task projection for eval coverage backlog rows. It reads the
+  `skill-eval` report and must not rescan skills or duplicate activation-contract classification.
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
   evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
   separate second-order category, not as an ordinary domain-skill create request.

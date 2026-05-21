@@ -16,20 +16,20 @@ from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.repo.opportunity.skill_eval_contract import EVAL_CASE_KINDS
-from di_effect_tooling.repo.opportunity.skill_eval_contract import EVAL_VERSION
-from di_effect_tooling.repo.opportunity.skill_eval_contract import escape_markdown_table_cell
-from di_effect_tooling.repo.opportunity.skill_eval_contract import eval_is_sequence
-from di_effect_tooling.repo.opportunity.skill_eval_contract import eval_string_sequence
-from di_effect_tooling.repo.opportunity.skill_eval_contract import parse_yaml_mapping
-from di_effect_tooling.repo.opportunity.skill_eval_contract import repo_relative_path
-from di_effect_tooling.repo.opportunity.skill_eval_contract import resolve_repo_relative_path
-from di_effect_tooling.repo.opportunity.skill_eval_coverage import build_skill_eval_coverage
-from di_effect_tooling.repo.opportunity.skill_eval_coverage import known_skill_names
-from di_effect_tooling.repo.opportunity.skill_eval_coverage import (
+from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_CASE_KINDS
+from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_VERSION
+from di_effect_tooling.repo.opportunity.skill_eval.contract import escape_markdown_table_cell
+from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_is_sequence
+from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_string_sequence
+from di_effect_tooling.repo.opportunity.skill_eval.contract import parse_yaml_mapping
+from di_effect_tooling.repo.opportunity.skill_eval.contract import repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_eval.contract import resolve_repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_eval.coverage import build_skill_eval_coverage
+from di_effect_tooling.repo.opportunity.skill_eval.coverage import known_skill_names
+from di_effect_tooling.repo.opportunity.skill_eval.coverage import (
     load_skill_activation_contract_rows,
 )
-from di_effect_tooling.repo.opportunity.skill_eval_coverage import summarize_skill_eval_coverage
+from di_effect_tooling.repo.opportunity.skill_eval.coverage import summarize_skill_eval_coverage
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_prefix,
 )

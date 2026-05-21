@@ -14,8 +14,8 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.repo.opportunity.skill_eval_contract import EVAL_REQUIRED_TOKENS
-from di_effect_tooling.repo.opportunity.skill_eval_contract import repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_REQUIRED_TOKENS
+from di_effect_tooling.repo.opportunity.skill_eval.contract import repo_relative_path
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence

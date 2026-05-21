@@ -34,8 +34,9 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_task_proj
 from di_effect_tooling.repo.opportunity.refactor import refactor_opportunity_weights
 from di_effect_tooling.repo.opportunity.refactor import refactor_sync_policy
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
-from di_effect_tooling.repo.opportunity.skill_eval_report import build_skill_eval_report
-from di_effect_tooling.repo.opportunity.skill_eval_report import render_skill_eval_markdown
+from di_effect_tooling.repo.opportunity.skill_eval.report import build_skill_eval_report
+from di_effect_tooling.repo.opportunity.skill_eval.report import render_skill_eval_markdown
+from di_effect_tooling.repo.opportunity.skill_eval.sync import build_skill_eval_task_projection
 from di_effect_tooling.repo.opportunity.skill_evidence import collect_skill_evidence_opportunities
 from di_effect_tooling.repo.opportunity.skill_scan import collect_skill_opportunities
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
@@ -125,6 +126,18 @@ SKILL_EVAL_MARKDOWN_OUTPUT_OPTION = typer.Option(
     skill_paths.SKILLS_EVAL_REPORT_MARKDOWN,
     '--markdown-output',
     help='Markdown skill-eval report output.',
+)
+
+SKILL_EVAL_SYNC_REPORT_OPTION = typer.Option(
+    skill_paths.SKILLS_EVAL_REPORT_JSON,
+    '--eval-report',
+    help='Input skill-eval JSON report.',
+)
+
+SKILL_EVAL_TASKS_OUTPUT_OPTION = typer.Option(
+    skill_paths.SKILLS_EVAL_TASKS_JSON,
+    '--output',
+    help='Skill-eval coverage task projection output.',
 )
 
 SKILL_WEIGHTS_OUTPUT_OPTION = typer.Option(
@@ -272,6 +285,21 @@ def _skill_eval(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_skill_eval)
+
+
+@app.command(name='skill-eval-sync')
+def _skill_eval_sync(
+    ctx: typer.Context,
+    eval_report: Path = SKILL_EVAL_SYNC_REPORT_OPTION,
+    output: Path = SKILL_EVAL_TASKS_OUTPUT_OPTION,
+    provider: str = SKILL_SYNC_PROVIDER_OPTION,
+    apply: bool = APPLY_OPTION,
+    check: bool = CHECK_TASKS_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_local_prepared_command(locals(), runner=_run_skill_eval_sync)
 
 
 @app.command(name='skill-tune-weights')
@@ -573,6 +601,24 @@ def _run_skill_eval(args: RuntimeNamespace) -> int:
     if namespace_bool(args, 'fail_on_findings') and failing_findings > 0:
         emit_line(f'Skill eval findings failed: {failing_findings}')
         return 1
+    return 0
+
+
+def _run_skill_eval_sync(args: RuntimeNamespace) -> int:
+    root = repo_root()
+    eval_report = _load_mapping_output(root, namespace_path(args, 'eval_report'))
+    output = namespace_path(args, 'output')
+    payload = build_skill_eval_task_projection(
+        eval_report,
+        provider=namespace_str(args, 'provider', 'control_plane'),
+    )
+    if namespace_bool(args, 'check'):
+        return _check_mapping_output(root, output, payload)
+    if not namespace_bool(args, 'apply'):
+        _emit_task_projection_summary(payload, preview=True, label='skill eval coverage')
+        return 0
+    _mapping_projection(root, output, payload).write()
+    _emit_task_projection_summary(payload, preview=False, label='skill eval coverage')
     return 0
 
 

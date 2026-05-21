@@ -1,0 +1,44 @@
+eval:
+  version: 1
+  skill: di-effect-ssot-doc-governance
+  purpose: Prove that SSOT doc governance activates for governed documentation, rules, registry, and metadata work.
+  cases:
+  - id: governed-doc-registry-update
+    kind: positive_activation
+    prompt: "Update a governed docs guide, keep registry metadata synchronized, and run fast doc checks."
+    expected_skills:
+    - di-effect-ssot-doc-governance
+    expected_pre_reads:
+    - rules/README.md
+    - skills/di-effect-ssot-doc-governance/SKILL.md
+    acceptance:
+    - "The agent treats docs and rules as governed owner surfaces with registry and metadata obligations."
+
+  - id: package-implementation-does-not-trigger
+    kind: negative_activation
+    prompt: "Implement a Python package behavior change and add tests without modifying docs or rules."
+    forbidden_skills:
+    - di-effect-ssot-doc-governance
+    expected_skills:
+    - di-effect-feature-delivery
+    acceptance:
+    - "The agent routes code-only implementation to feature delivery."
+
+  - id: openspec-boundary
+    kind: boundary_activation
+    prompt: "Create and archive an OpenSpec change with delta specs and no docs registry updates."
+    expected_skills:
+    - di-effect-openspec-workflow
+    forbidden_skills:
+    - di-effect-ssot-doc-governance
+    acceptance:
+    - "The agent distinguishes OpenSpec lifecycle work from docs registry governance."
+
+  - id: ssot-doc-closure-validation
+    kind: closure_validation
+    prompt: "After changing doc governance guidance, prove docs artifacts and fast checks."
+    validation_commands:
+    - ./di-effect docs artifacts control --check
+    - ./di-effect docs check fast
+    acceptance:
+    - "Doc artifacts and fast doc gates validate the changed guidance."

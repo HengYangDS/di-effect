@@ -1,0 +1,45 @@
+eval:
+  version: 1
+  skill: di-effect-agentic-team-bootstrap
+  purpose: Prove that team bootstrap activates only for workspace substrate readiness.
+  cases:
+  - id: workspace-substrate-bootstrap
+    kind: positive_activation
+    prompt: "Refresh the agentic team workspace role matrix, provider/profile tuple, and MCP client projections before multi-agent work starts."
+    expected_skills:
+    - di-effect-agentic-team-bootstrap
+    expected_pre_reads:
+    - docs/operations/agentic-workspace.md
+    - skills/di-effect-agentic-team-bootstrap/SKILL.md
+    acceptance:
+    - "The agent treats role matrix and MCP outputs as projections derived from tracked policy."
+    - "The agent stops after substrate readiness and routes execution to narrower skills."
+
+  - id: ordinary-feature-work-does-not-trigger
+    kind: negative_activation
+    prompt: "Implement a focused Python package change with tests and no provider/profile bootstrap work."
+    forbidden_skills:
+    - di-effect-agentic-team-bootstrap
+    expected_skills:
+    - di-effect-feature-delivery
+    acceptance:
+    - "The agent routes package implementation to feature delivery instead of workspace bootstrap."
+
+  - id: mcp-profile-only-boundary
+    kind: boundary_activation
+    prompt: "Debug the default MCP profile render output without changing the role matrix or team workspace substrate."
+    expected_skills:
+    - di-effect-mcp-profile-ops
+    forbidden_skills:
+    - di-effect-agentic-team-bootstrap
+    acceptance:
+    - "The agent keeps standalone MCP profile work on the MCP profile skill."
+
+  - id: bootstrap-closure-validation
+    kind: closure_validation
+    prompt: "After changing bootstrap guidance, prove routing and backend surfaces are coherent."
+    validation_commands:
+    - ./di-effect control-plane check skill-activation --working-tree-scope
+    - ./di-effect control-plane check backend
+    acceptance:
+    - "Skill activation and backend-neutral skill interfaces remain valid."

@@ -3166,6 +3166,19 @@
       "path": [
         "repo",
         "opportunity",
+        "skill-eval-sync"
+      ],
+      "module": "di_effect_tooling.repo.opportunity.cli.command",
+      "help": "Project skill-eval coverage findings into local task records.",
+      "prefix": [
+        "skill-eval-sync"
+      ],
+      "example": "di-effect repo opportunity skill-eval-sync"
+    },
+    {
+      "path": [
+        "repo",
+        "opportunity",
         "skill-scan"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",

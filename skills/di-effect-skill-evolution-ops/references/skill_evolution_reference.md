@@ -55,6 +55,7 @@ surface:
 ```bash
 di-effect repo --help
 di-effect repo opportunity skill-eval --help
+di-effect repo opportunity skill-eval-sync --help
 di-effect repo opportunity skill-scan --help
 di-effect repo opportunity skill-tune-weights --help
 di-effect repo opportunity skill-tune-sync-policy --help
@@ -178,6 +179,13 @@ The same report includes portfolio coverage rows for every tracked skill. `cover
 covered, `recommended` means activation contracts show high-impact governed scope, and `optional`
 means no current static signal requires a harness. Treat recommended rows as the prioritized backlog
 for future eval contracts; they are warnings, not closeout blockers.
+
+`di-effect repo opportunity skill-eval-sync` projects only `eval_coverage_required` and
+`eval_coverage_recommended` findings from the latest skill-eval JSON report into
+`var/artifacts/skills/eval_tasks.json`. Run `skill-eval` first so the projection uses current
+coverage evidence. Keep this separate from `skill-sync`: structural skill drift and evidence-backed
+new-skill candidates come from `opportunities.json`, while eval coverage backlog comes from
+`eval_report.json`.
 
 ---
 

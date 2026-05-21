@@ -20,7 +20,7 @@ from typing import cast
 import yaml
 
 from di_effect_stdlib.io.text import read_text_lines
-from di_effect_tooling.repo.opportunity.skill_eval_contract import collect_skill_eval_opportunities
+from di_effect_tooling.repo.opportunity.skill_eval.contract import collect_skill_eval_opportunities
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================

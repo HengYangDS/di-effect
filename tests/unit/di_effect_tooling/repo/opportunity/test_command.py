@@ -18,6 +18,7 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructi
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_recommendation_report
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+from di_effect_tooling.repo.opportunity.skill_eval.sync import build_skill_eval_task_projection
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
@@ -101,6 +102,14 @@ def test_skill_eval_command_plane_spec_is_registered() -> None:
 
     assert spec is not None
     assert spec.path == ('repo', 'opportunity', 'skill-eval')
+    assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
+
+
+def test_skill_eval_sync_command_plane_spec_is_registered() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.opportunity.skill-eval-sync')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'opportunity', 'skill-eval-sync')
     assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
 
 
@@ -447,6 +456,63 @@ def test_build_skill_eval_report_requires_behavior_proof_coverage(tmp_path: Path
             'evidence': 'skills/demo/SKILL.md',
         }
     ]
+
+
+def test_build_skill_eval_task_projection_projects_coverage_findings() -> None:
+    payload = build_skill_eval_task_projection(
+        {
+            'coverage': [
+                {
+                    'skill': 'demo',
+                    'status': 'recommended',
+                    'required_reasons': [],
+                    'recommended_reasons': ['governed_path_scope'],
+                }
+            ],
+            'findings': [
+                {
+                    'id': 'demo:coverage:eval_coverage_recommended',
+                    'skill': 'demo',
+                    'status': 'warn',
+                    'check': 'eval_coverage_recommended',
+                    'message': 'high-impact skill should add eval.yaml coverage when next edited',
+                    'evidence': 'skills/demo/SKILL.md',
+                },
+                {
+                    'id': 'demo:case:eval_case_missing_acceptance',
+                    'skill': 'demo',
+                    'status': 'warn',
+                    'check': 'eval_case_missing_acceptance',
+                    'message': 'case should include acceptance criteria',
+                    'evidence': 'skills/demo/eval.yaml',
+                },
+            ],
+        },
+        provider='control_plane',
+    )
+
+    assert payload == {
+        'version': 1,
+        'provider': 'control_plane',
+        'task_count': 1,
+        'tasks': [
+            {
+                'id': 'skill-eval-coverage:demo:coverage:eval_coverage_recommended',
+                'title': 'demo: add eval.yaml coverage (recommended)',
+                'provider': 'control_plane',
+                'state': 'planned',
+                'source_finding': 'demo:coverage:eval_coverage_recommended',
+                'skill': 'demo',
+                'check': 'eval_coverage_recommended',
+                'severity': 25,
+                'evidence': 'skills/demo/SKILL.md',
+                'category': 'skill_eval_coverage',
+                'coverage_status': 'recommended',
+                'required_reasons': [],
+                'recommended_reasons': ['governed_path_scope'],
+            }
+        ],
+    }
 
 
 def test_skill_eval_runner_fails_on_contract_level_findings(tmp_path: Path, monkeypatch) -> None:
