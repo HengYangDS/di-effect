@@ -37,6 +37,12 @@ from di_effect_tooling.repo.opportunity.skill_proof.coverage import summarize_sk
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_PROOFS_PATH
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_payload
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.relation_coverage import (
+    build_skill_relation_proof_coverage,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.relation_coverage import (
+    summarize_skill_relation_proof_coverage,
+)
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -58,6 +64,10 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
     coverage_rows, coverage_findings = build_skill_proof_coverage(
         root=root,
         skills_root=resolved_root,
+        contract_rows=contract_rows,
+    )
+    relation_rows, relation_findings = build_skill_relation_proof_coverage(
+        root=root,
         contract_rows=contract_rows,
     )
     results: list[dict[str, object]] = []
@@ -89,12 +99,14 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
         results.extend(skill_results)
         findings.extend(skill_findings)
     findings.extend(coverage_findings)
+    findings.extend(relation_findings)
     findings.extend(_activation_contract_findings(root))
     summary = _summary(
         suite_count=suite_count,
         results=results,
         findings=findings,
         coverage_rows=coverage_rows,
+        relation_rows=relation_rows,
     )
     return {
         'version': 1,
@@ -102,6 +114,7 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
         'summary': summary,
         'results': results,
         'coverage': coverage_rows,
+        'relation_coverage': relation_rows,
         'findings': findings,
     }
 
@@ -113,6 +126,8 @@ def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
     result_rows = results if isinstance(results, list) else []
     coverage = payload.get('coverage')
     coverage_rows = coverage if isinstance(coverage, list) else []
+    relation_coverage = payload.get('relation_coverage')
+    relation_rows = relation_coverage if isinstance(relation_coverage, list) else []
     lines = [
         '# Skill Proof Report',
         '',
@@ -129,6 +144,9 @@ def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
         '- Composition cases: {}'.format(summary.get('composition_case_count', 0)),
         '- Passing composition cases: {}'.format(summary.get('composition_case_pass_count', 0)),
         '- Conflict-resolution cases: {}'.format(summary.get('conflict_resolution_case_count', 0)),
+        '- Declared skill relations: {}'.format(summary.get('relation_count', 0)),
+        '- Covered skill relations: {}'.format(summary.get('relation_covered_count', 0)),
+        '- Required relation gaps: {}'.format(summary.get('required_relation_uncovered_count', 0)),
         '- Primary-owner conflicts: {}'.format(summary.get('primary_owner_conflict_count', 0)),
         '- Retired-name residue: {}'.format(summary.get('retired_name_residue_count', 0)),
         '',
@@ -172,6 +190,30 @@ def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
                 _join_cell(row_mapping.get('required_reasons')),
                 _join_cell(row_mapping.get('recommended_reasons')),
                 escape_markdown_table_cell(row_mapping.get('evidence')),
+            )
+        )
+    lines.extend(
+        (
+            '',
+            '## Relation Coverage',
+            '',
+            '| Relation | Source Skill | Target Skill | Status | Proof Cases |',
+            '| --- | --- | --- | --- | --- |',
+        )
+    )
+    if not relation_rows:
+        lines.append('| _none_ | _none_ | _none_ | covered | _no declared relations_ |')
+    for row in relation_rows:
+        if not isinstance(row, MappingABC):
+            continue
+        row_mapping = mapping_or_empty(row)
+        lines.append(
+            '| {} | `{}` | `{}` | {} | {} |'.format(
+                escape_markdown_table_cell(row_mapping.get('relation')),
+                escape_markdown_table_cell(row_mapping.get('source_skill')),
+                escape_markdown_table_cell(row_mapping.get('target_skill')),
+                escape_markdown_table_cell(row_mapping.get('status')),
+                _join_cell(row_mapping.get('proof_cases')),
             )
         )
     return '\n'.join(lines) + '\n'
@@ -272,6 +314,7 @@ def _summary(
     results: Sequence[Mapping[str, object]],
     findings: Sequence[Mapping[str, object]],
     coverage_rows: Sequence[Mapping[str, object]],
+    relation_rows: Sequence[Mapping[str, object]],
 ) -> dict[str, object]:
     failing_findings = sum(1 for row in findings if row.get('status') == STATUS_FAIL)
     warning_findings = sum(1 for row in findings if row.get('status') == STATUS_WARN)
@@ -305,6 +348,7 @@ def _summary(
             1 for row in findings if row.get('check') == 'retired_skill_name_residue'
         ),
         **summarize_skill_proof_coverage(coverage_rows),
+        **summarize_skill_relation_proof_coverage(relation_rows),
     }
 
 

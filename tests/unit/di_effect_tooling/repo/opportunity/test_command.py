@@ -420,27 +420,30 @@ def test_build_skill_proof_report_scores_clean_proof_suite(tmp_path: Path) -> No
 
     payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
-    assert payload['summary'] == {
-        'suite_count': 1,
-        'case_count': 4,
-        'pass': 4,
-        'warn': 0,
-        'fail': 0,
-        'finding_count': 0,
-        'failing_finding_count': 0,
-        'warning_finding_count': 0,
-        'composition_case_count': 0,
-        'composition_case_pass_count': 0,
-        'conflict_resolution_case_count': 0,
-        'primary_owner_conflict_count': 0,
-        'retired_name_residue_count': 0,
-        'skill_count': 1,
-        'covered_skill_count': 1,
-        'coverage_required_count': 0,
-        'coverage_recommended_count': 0,
-        'coverage_optional_count': 0,
-        'coverage_gap_count': 0,
-    }
+    assert (
+        payload['summary'].items()
+        >= {
+            'suite_count': 1,
+            'case_count': 4,
+            'pass': 4,
+            'warn': 0,
+            'fail': 0,
+            'finding_count': 0,
+            'failing_finding_count': 0,
+            'warning_finding_count': 0,
+            'composition_case_count': 0,
+            'composition_case_pass_count': 0,
+            'conflict_resolution_case_count': 0,
+            'primary_owner_conflict_count': 0,
+            'retired_name_residue_count': 0,
+            'skill_count': 1,
+            'covered_skill_count': 1,
+            'coverage_required_count': 0,
+            'coverage_recommended_count': 0,
+            'coverage_optional_count': 0,
+            'coverage_gap_count': 0,
+        }.items()
+    )
     assert payload['findings'] == []
     assert payload['coverage'] == [
         {
@@ -455,6 +458,7 @@ def test_build_skill_proof_report_scores_clean_proof_suite(tmp_path: Path) -> No
     markdown = render_skill_proof_markdown(payload)
     assert '| `demo` | `should-trigger` | positive_activation | pass | 0 |' in markdown
     assert '| `demo` | covered |  | governed_path_scope | skills/demo/SKILL.md |' in markdown
+    assert '## Relation Coverage' in markdown
 
 
 def test_build_skill_proof_report_reports_static_failures(tmp_path: Path) -> None:
@@ -481,27 +485,30 @@ def test_build_skill_proof_report_reports_static_failures(tmp_path: Path) -> Non
 
     payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
-    assert payload['summary'] == {
-        'suite_count': 1,
-        'case_count': 2,
-        'pass': 0,
-        'warn': 0,
-        'fail': 2,
-        'finding_count': 7,
-        'failing_finding_count': 5,
-        'warning_finding_count': 2,
-        'composition_case_count': 0,
-        'composition_case_pass_count': 0,
-        'conflict_resolution_case_count': 0,
-        'primary_owner_conflict_count': 0,
-        'retired_name_residue_count': 0,
-        'skill_count': 1,
-        'covered_skill_count': 1,
-        'coverage_required_count': 0,
-        'coverage_recommended_count': 0,
-        'coverage_optional_count': 0,
-        'coverage_gap_count': 0,
-    }
+    assert (
+        payload['summary'].items()
+        >= {
+            'suite_count': 1,
+            'case_count': 2,
+            'pass': 0,
+            'warn': 0,
+            'fail': 2,
+            'finding_count': 7,
+            'failing_finding_count': 5,
+            'warning_finding_count': 2,
+            'composition_case_count': 0,
+            'composition_case_pass_count': 0,
+            'conflict_resolution_case_count': 0,
+            'primary_owner_conflict_count': 0,
+            'retired_name_residue_count': 0,
+            'skill_count': 1,
+            'covered_skill_count': 1,
+            'coverage_required_count': 0,
+            'coverage_recommended_count': 0,
+            'coverage_optional_count': 0,
+            'coverage_gap_count': 0,
+        }.items()
+    )
     findings = payload['findings']
     assert isinstance(findings, list)
     assert {finding['check'] for finding in findings} == {
@@ -540,27 +547,30 @@ def test_build_skill_proof_report_recommends_high_impact_coverage(tmp_path: Path
 
     payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
-    assert payload['summary'] == {
-        'suite_count': 0,
-        'case_count': 0,
-        'pass': 0,
-        'warn': 0,
-        'fail': 0,
-        'finding_count': 1,
-        'failing_finding_count': 0,
-        'warning_finding_count': 1,
-        'composition_case_count': 0,
-        'composition_case_pass_count': 0,
-        'conflict_resolution_case_count': 0,
-        'primary_owner_conflict_count': 0,
-        'retired_name_residue_count': 0,
-        'skill_count': 1,
-        'covered_skill_count': 0,
-        'coverage_required_count': 0,
-        'coverage_recommended_count': 1,
-        'coverage_optional_count': 0,
-        'coverage_gap_count': 1,
-    }
+    assert (
+        payload['summary'].items()
+        >= {
+            'suite_count': 0,
+            'case_count': 0,
+            'pass': 0,
+            'warn': 0,
+            'fail': 0,
+            'finding_count': 1,
+            'failing_finding_count': 0,
+            'warning_finding_count': 1,
+            'composition_case_count': 0,
+            'composition_case_pass_count': 0,
+            'conflict_resolution_case_count': 0,
+            'primary_owner_conflict_count': 0,
+            'retired_name_residue_count': 0,
+            'skill_count': 1,
+            'covered_skill_count': 0,
+            'coverage_required_count': 0,
+            'coverage_recommended_count': 1,
+            'coverage_optional_count': 0,
+            'coverage_gap_count': 1,
+        }.items()
+    )
     assert payload['coverage'] == [
         {
             'skill': 'demo',
