@@ -156,6 +156,21 @@ tracked guidance, while the latter proposes new second-order safety work from re
 
 ---
 
+## Interface Sidecar Metadata
+
+`skills/<skill>/agents/interface.yaml` is the host-facing skill interface, and
+`skills/<skill>/agents/interface.yaml.meta.toml` is its tracked machine-doc sidecar. Keep the
+sidecar next to the interface file, and keep `schema_ref` pointed at
+`resources/schema/docos/skill-interface.schema.json` so DocOS and skill opportunity checks agree on
+the schema authority.
+
+`di-effect repo opportunity skill-scan` emits `missing_interface_meta` when the sidecar is absent
+and `interface_meta_schema_mismatch` when `schema_ref` points elsewhere. This is a structural
+tracked-skill issue, not an evidence-backed candidate: fix the sidecar in the same slice as the
+interface change.
+
+---
+
 ## Skill Eval Harness Semantics
 
 `skills/<skill>/eval.yaml` is the optional behavior-proof contract for a retained skill. It is not a

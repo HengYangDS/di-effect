@@ -10,6 +10,7 @@ Boundary: reads local skill Markdown, references, interface YAML, and eval YAML 
 # ============================================================================
 
 import re
+import tomllib
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
@@ -40,6 +41,7 @@ _FRONTMATTER_MIN_LINES = 3
 _REFERENCE_FILE_RELATIVE_PARTS = 2
 _REFERENCE_TOC_LINE_THRESHOLD = 100
 _REFERENCE_TOC_HEADERS = ('## Contents', '## Table of Contents')
+_INTERFACE_META_SCHEMA_REF = 'resources/schema/docos/skill-interface.schema.json'
 _SKILL_INVOCATION_TOKEN_RE = re.compile(r'\$[a-z0-9][a-z0-9-]*')
 _EXTERNAL_SKILL_SOURCE_TOKENS = (
     'third-party skill',
@@ -139,12 +141,17 @@ def _interface_opportunities(
 ) -> list[dict[str, object]]:
     payload = _parse_yaml_mapping(interface_path)
     interface = payload.get('interface')
+    rows = _interface_meta_opportunities(
+        root=root,
+        skill_name=skill_name,
+        interface_path=interface_path,
+    )
     if not isinstance(interface, MappingABC):
-        return [
+        rows.append(
             _row(skill_name, 'missing_interface', 30, 'agents/interface.yaml interface mapping')
-        ]
+        )
+        return rows
     default_prompt = str(interface.get('default_prompt') or '').strip()
-    rows = []
     expected_prefix = f'Use ${skill_name}'
     if not default_prompt.startswith(expected_prefix):
         rows.append(
@@ -168,6 +175,36 @@ def _interface_opportunities(
             )
         )
     return rows
+
+
+def _interface_meta_opportunities(
+    *,
+    root: Path,
+    skill_name: str,
+    interface_path: Path,
+) -> list[dict[str, object]]:
+    meta_path = interface_path.with_name('interface.yaml.meta.toml')
+    if not meta_path.is_file():
+        return [
+            _row(
+                skill_name,
+                'missing_interface_meta',
+                25,
+                f'{_repo_rel(root, meta_path)}',
+            )
+        ]
+    payload = _parse_toml_mapping(meta_path)
+    schema_ref = str(payload.get('schema_ref') or '').strip()
+    if schema_ref == _INTERFACE_META_SCHEMA_REF:
+        return []
+    return [
+        _row(
+            skill_name,
+            'interface_meta_schema_mismatch',
+            25,
+            f'{_repo_rel(root, meta_path)} schema_ref must be {_INTERFACE_META_SCHEMA_REF!r}',
+        )
+    ]
 
 
 def _reference_opportunities(
@@ -280,6 +317,14 @@ def _parse_frontmatter(lines: Sequence[str]) -> dict[str, object]:
 
 def _parse_yaml_mapping(path: Path) -> Mapping[str, object]:
     payload = _yaml_safe_load(path.read_text(encoding='utf-8')) or {}
+    return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
+
+
+def _parse_toml_mapping(path: Path) -> Mapping[str, object]:
+    try:
+        payload = tomllib.loads(path.read_text(encoding='utf-8'))
+    except tomllib.TOMLDecodeError:
+        return {}
     return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
 
 

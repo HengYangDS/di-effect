@@ -67,6 +67,9 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Activation contract globs must match tracked paths and must not point at removed packages.
 - Interface prompts must reflect the current `SKILL.md`; update `agents/interface.yaml` in the same
   change when the trigger or default execution path changes.
+- Interface sidecars must travel with `agents/interface.yaml`; keep
+  `agents/interface.yaml.meta.toml` present and pointed at
+  `resources/schema/docos/skill-interface.schema.json`.
 - Frontmatter `name` must match the skill directory, frontmatter `description` must carry explicit
   `Use when` trigger guidance, and interface `default_prompt` must start with `Use $<skill-name>`.
 - A retained skill must answer: distinct trigger, authority order, minimum pre-reads, stop

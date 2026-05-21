@@ -574,11 +574,11 @@ Python 3.12 epoch is active and design-prep queues are closed.
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
-intent, repeated activation coverage gaps, second-order meta-skill signals, governed skill
-evaluation contract drift and lifecycle coverage, external skill provenance gaps, deterministic
-skill-evaluation report status, portfolio eval coverage posture, and eval coverage task projection
-while preserving tracked skill activation contracts as the coverage authority and excluding runtime
-artifact paths from coverage-gap candidates.
+intent, repeated activation coverage gaps, second-order meta-skill signals, governed skill interface
+sidecar metadata drift, governed skill evaluation contract drift and lifecycle coverage, external
+skill provenance gaps, deterministic skill-evaluation report status, portfolio eval coverage
+posture, and eval coverage task projection while preserving tracked skill activation contracts as
+the coverage authority and excluding runtime artifact paths from coverage-gap candidates.
 
 #### Scenario: unknown skill invocation becomes a candidate row
 
@@ -639,6 +639,15 @@ artifact paths from coverage-gap candidates.
 - AND missing trust-boundary guidance MUST emit an `external_skill_without_trust_boundary` row
 - AND the row MUST remain a structural tracked-skill opportunity rather than an evidence-backed
   meta-skill candidate
+
+#### Scenario: skill interface metadata sidecar stays canonical
+
+- GIVEN a tracked skill publishes `skills/<skill>/agents/interface.yaml`
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the scanner MUST require `skills/<skill>/agents/interface.yaml.meta.toml`
+- AND the sidecar `schema_ref` MUST be `resources/schema/docos/skill-interface.schema.json`
+- AND missing or mismatched sidecars MUST emit deterministic structural opportunity rows
+- AND this sidecar scan MUST NOT replace the broader DocOS machine-document registry checks
 
 #### Scenario: present skill eval contracts are validated
 

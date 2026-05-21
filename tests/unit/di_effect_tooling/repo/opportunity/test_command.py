@@ -53,6 +53,25 @@ def _write_clean_demo_skill(tmp_path: Path) -> None:
         ),
         encoding='utf-8',
     )
+    _write_demo_interface_meta(tmp_path)
+
+
+def _write_demo_interface_meta(
+    tmp_path: Path,
+    *,
+    schema_ref: str = 'resources/schema/docos/skill-interface.schema.json',
+) -> None:
+    (tmp_path / 'skills' / 'demo' / 'agents' / 'interface.yaml.meta.toml').write_text(
+        (
+            '# Sidecar metadata for interface.yaml\n'
+            'owner = "architecture-committee"\n'
+            'description = "Backend-neutral skill interface for demo skill."\n'
+            'doc_type = "machine-config"\n'
+            'last_validated = "2026-05-21"\n'
+            f'schema_ref = "{schema_ref}"\n'
+        ),
+        encoding='utf-8',
+    )
 
 
 def _write_minimal_skill_contract(tmp_path: Path, *, path_globs: list[str]) -> None:
@@ -173,6 +192,7 @@ def test_build_skill_opportunity_report_catches_interface_identity_drift(tmp_pat
         ),
         encoding='utf-8',
     )
+    _write_demo_interface_meta(tmp_path)
 
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 

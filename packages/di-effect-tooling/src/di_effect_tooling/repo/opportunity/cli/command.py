@@ -69,6 +69,8 @@ _DEFAULT_WEIGHTS = {
     'reference_missing_contents': 20,
     'interface_prompt_mismatch': 35,
     'interface_foreign_skill_token': 35,
+    'missing_interface_meta': 25,
+    'interface_meta_schema_mismatch': 25,
     'external_skill_without_trust_boundary': 35,
     'missing_eval_contract': 30,
     'eval_missing_root': 35,
