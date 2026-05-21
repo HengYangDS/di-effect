@@ -629,6 +629,24 @@ lifecycle case kinds or creating relationship side registries.
 - THEN the case MUST declare `expected_primary_skill`
 - AND referenced skills MUST resolve to known tracked skills
 
+#### Scenario: relation proof cases stay primary-owned
+
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a `composition_activation` or
+  `conflict_resolution` case
+- WHEN skill-scan or skill-proof validates the proof suite
+- THEN the case SHOULD live in the suite named by `expected_primary_skill`
+- AND a mismatch SHOULD emit a deterministic warning or opportunity without changing activation
+  contract relation authority
+
+#### Scenario: relation proof acceptance names the boundary
+
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a `composition_activation` or
+  `conflict_resolution` case with acceptance statements
+- WHEN skill-scan or skill-proof validates the proof suite
+- THEN composition acceptance SHOULD identify the primary owner and supporting/helper boundary
+- AND conflict acceptance SHOULD identify the primary owner and conflict, forbidden, or exclusion
+  boundary
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
@@ -717,6 +735,14 @@ from coverage-gap candidates.
 - AND invalid proof suites MUST emit deterministic opportunity rows
 - AND proof validation MUST NOT replace `skills/<skill>/agents/interface.yaml` or activation
   coverage contracts
+
+#### Scenario: proof-strength opportunities are structural
+
+- GIVEN a relation proof case has a primary-suite mismatch or weak relation-boundary acceptance
+- WHEN `di-effect repo opportunity skill-scan` builds structural opportunities
+- THEN it MUST emit deterministic proof-case opportunity rows
+- AND those rows MUST remain structural skill portfolio opportunities rather than evidence-backed
+  new-skill candidates
 
 #### Scenario: skill proof suites require lifecycle case coverage
 
@@ -893,6 +919,15 @@ from coverage-gap candidates.
   failing findings remain
 - AND `di-effect repo opportunity skill-proof-sync` MUST project the warning into a local task row
   that preserves relation priority and recommendation reasons
+
+#### Scenario: recommended coactivation gaps can close through primary-owned composition cases
+
+- GIVEN `.config/tooling/repo/skill_activation_contracts.toml` derives high-risk recommended
+  `may_coactivate` relation proof gaps
+- WHEN `.config/tooling/repo/skill_proofs.yaml` adds composition cases owned by the expected primary
+  skill suites
+- THEN `di-effect repo opportunity skill-proof` MUST count those relation rows as covered
+- AND recommended relation gaps SHOULD be zero when every high-risk pair has such a case
 
 #### Scenario: OpenSpec action support relations are covered by parent composition proofs
 

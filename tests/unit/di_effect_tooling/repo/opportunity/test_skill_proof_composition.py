@@ -16,16 +16,16 @@ from di_effect_tooling.repo.opportunity.cli.command import build_skill_proof_rep
 # ============================================================================
 
 
-def _write_clean_demo_skill(tmp_path: Path) -> None:
-    skill_root = tmp_path / 'skills' / 'demo'
+def _write_clean_skill(tmp_path: Path, skill_name: str) -> None:
+    skill_root = tmp_path / 'skills' / skill_name
     (skill_root / 'agents').mkdir(parents=True)
     (skill_root / 'SKILL.md').write_text(
         (
             '---\n'
-            'name: demo\n'
-            'description: Demo skill. Use when validating skill discovery.\n'
+            f'name: {skill_name}\n'
+            f'description: Test skill {skill_name}. Use when validating skill discovery.\n'
             '---\n\n'
-            '# Demo\n\n'
+            f'# {skill_name}\n\n'
             '## References\n\n'
             'No bundled references.\n'
         ),
@@ -34,9 +34,9 @@ def _write_clean_demo_skill(tmp_path: Path) -> None:
     (skill_root / 'agents' / 'interface.yaml').write_text(
         (
             'interface:\n'
-            '  display_name: "Demo"\n'
-            '  short_description: "Demo"\n'
-            '  default_prompt: "Use $demo to validate skill discovery."\n'
+            f'  display_name: "{skill_name}"\n'
+            '  short_description: "Test skill"\n'
+            f'  default_prompt: "Use ${skill_name} to validate skill discovery."\n'
         ),
         encoding='utf-8',
     )
@@ -51,6 +51,10 @@ def _write_clean_demo_skill(tmp_path: Path) -> None:
         ),
         encoding='utf-8',
     )
+
+
+def _write_clean_demo_skill(tmp_path: Path) -> None:
+    _write_clean_skill(tmp_path, 'demo')
 
 
 def _write_demo_behavior_proofs(
@@ -210,6 +214,54 @@ def test_build_skill_opportunity_report_validates_composition_proof_cases(
     ]
 
 
+def test_build_skill_opportunity_report_flags_weak_relation_proof_strength(
+    tmp_path: Path,
+) -> None:
+    _write_clean_skill(tmp_path, 'demo')
+    _write_clean_skill(tmp_path, 'helper')
+    _write_demo_behavior_proofs(
+        tmp_path,
+        (
+            'proof:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+            '    - id: weak-compose\n'
+            '      kind: composition_activation\n'
+            '      prompt: "Use the helper workflow with demo evidence."\n'
+            '      expected_primary_skill: helper\n'
+            '      expected_supporting_skills: ["demo"]\n'
+            '      acceptance: ["helper handles the workflow"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == [
+        'proof_case_primary_suite_mismatch',
+        'proof_case_weak_relation_acceptance',
+    ]
+
+
 def test_build_skill_proof_report_counts_composition_and_conflict_cases(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_minimal_skill_contract(tmp_path)
@@ -263,3 +315,56 @@ def test_build_skill_proof_report_counts_composition_and_conflict_cases(tmp_path
     assert payload['summary']['composition_case_pass_count'] == 1
     assert payload['summary']['conflict_resolution_case_count'] == 1
     assert payload['findings'] == []
+
+
+def test_build_skill_proof_report_warns_for_weak_relation_proof_strength(
+    tmp_path: Path,
+) -> None:
+    _write_clean_skill(tmp_path, 'demo')
+    _write_clean_skill(tmp_path, 'helper')
+    _write_demo_behavior_proofs(
+        tmp_path,
+        (
+            'proof:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '      acceptance: ["demo skill activates"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["demo skill stays inactive"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["neighboring workflow stays outside demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+            '      acceptance: ["skill scan is clean"]\n'
+            '    - id: weak-compose\n'
+            '      kind: composition_activation\n'
+            '      prompt: "Use the helper workflow with demo evidence."\n'
+            '      expected_primary_skill: helper\n'
+            '      expected_supporting_skills: ["demo"]\n'
+            '      acceptance: ["helper handles the workflow"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary']['warn'] == 1
+    assert payload['summary']['fail'] == 0
+    assert payload['summary']['warning_finding_count'] == 2
+    assert [finding['check'] for finding in payload['findings']] == [
+        'proof_case_primary_suite_mismatch',
+        'proof_case_weak_relation_acceptance',
+    ]

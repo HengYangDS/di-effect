@@ -18,6 +18,15 @@ from pathlib import Path
 from di_effect_tooling.repo.opportunity.skill_proof.contract import PROOF_CASE_KINDS
 from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_string_sequence
 from di_effect_tooling.repo.opportunity.skill_proof.contract import resolve_repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
+    proof_case_has_weak_relation_acceptance,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
+    proof_case_primary_suite_mismatch,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
+    proof_case_should_check_relation_acceptance,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_prefix,
 )
@@ -62,6 +71,7 @@ def evaluate_case(
     validation_commands = proof_string_sequence(case.get('validation_commands'))
     expected_primary_skill = str(case.get('expected_primary_skill') or '').strip()
     expected_supporting_skills = proof_string_sequence(case.get('expected_supporting_skills'))
+    acceptance = proof_string_sequence(case.get('acceptance'))
     if kind not in PROOF_CASE_KINDS:
         findings.append(
             case_finding(
@@ -82,6 +92,7 @@ def evaluate_case(
             validation_commands=validation_commands,
             expected_primary_skill=expected_primary_skill,
             expected_supporting_skills=expected_supporting_skills,
+            acceptance=acceptance,
         )
     )
     findings.extend(
@@ -135,7 +146,7 @@ def evaluate_case(
             commands=validation_commands,
         )
     )
-    if not proof_string_sequence(case.get('acceptance')):
+    if not acceptance:
         findings.append(
             case_finding(
                 skill_name,
@@ -230,6 +241,7 @@ def _case_expectation_findings(
     validation_commands: Sequence[str],
     expected_primary_skill: str,
     expected_supporting_skills: Sequence[str],
+    acceptance: Sequence[str],
 ) -> list[dict[str, object]]:
     findings = []
     if kind == 'positive_activation' and skill_name not in expected_skills:
@@ -284,6 +296,34 @@ def _case_expectation_findings(
                 case_id,
                 'proof_case_missing_supporting_skill',
                 'composition_activation must name expected_supporting_skills',
+            )
+        )
+    if proof_case_primary_suite_mismatch(
+        skill_name=skill_name,
+        kind=kind,
+        expected_primary_skill=expected_primary_skill,
+    ):
+        findings.append(
+            case_finding(
+                skill_name,
+                case_id,
+                'proof_case_primary_suite_mismatch',
+                f'{kind} should live under expected_primary_skill {expected_primary_skill!r}',
+                status=STATUS_WARN,
+            )
+        )
+    if proof_case_should_check_relation_acceptance(
+        kind=kind,
+        expected_primary_skill=expected_primary_skill,
+        expected_supporting_skills=expected_supporting_skills,
+    ) and proof_case_has_weak_relation_acceptance(kind=kind, acceptance=acceptance):
+        findings.append(
+            case_finding(
+                skill_name,
+                case_id,
+                'proof_case_weak_relation_acceptance',
+                f'{kind} acceptance should name the primary/supporting or conflict boundary',
+                status=STATUS_WARN,
             )
         )
     return findings

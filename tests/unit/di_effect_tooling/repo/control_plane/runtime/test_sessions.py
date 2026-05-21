@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import re
 from pathlib import Path
 
 import di_effect_tooling.repo.control_plane.runtime.sessions as module
@@ -123,7 +124,7 @@ def test_shared_checkout_writer_conflict_reports_active_lease_without_process_ki
     assert 'task=task-b agent=agent-b' in message
     assert 'Peer process diagnostics only' in message
     assert 'This check never terminates processes' in message
-    assert 'kill' not in message.lower()
+    assert re.search(r'\bkill\b', message.lower()) is None
 
 
 def test_stale_writer_lease_does_not_block_validation(

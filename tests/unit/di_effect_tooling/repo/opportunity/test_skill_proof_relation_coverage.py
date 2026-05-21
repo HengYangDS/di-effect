@@ -110,7 +110,7 @@ def _write_proof_suites(tmp_path: Path, *, include_relation_case: bool) -> None:
         '      prompt: "Use the parent workflow with the action helper."\n'
         '      expected_primary_skill: di-effect-parent\n'
         '      expected_supporting_skills: ["di-effect-action"]\n'
-        '      acceptance: ["support relation is explicit"]\n'
+        '      acceptance: ["parent primary owner uses action as the supporting relation"]\n'
         if include_relation_case
         else ''
     )

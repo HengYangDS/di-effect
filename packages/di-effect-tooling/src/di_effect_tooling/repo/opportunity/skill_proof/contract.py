@@ -22,6 +22,18 @@ import yaml
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_PROOFS_PATH
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_payload
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
+    PROOF_COMPOSITION_CASE_KINDS,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
+    proof_case_has_weak_relation_acceptance,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
+    proof_case_primary_suite_mismatch,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
+    proof_case_should_check_relation_acceptance,
+)
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -42,10 +54,6 @@ PROOF_REQUIRED_CASE_KINDS = (
     'negative_activation',
     'boundary_activation',
     'closure_validation',
-)
-PROOF_COMPOSITION_CASE_KINDS = (
-    'composition_activation',
-    'conflict_resolution',
 )
 PROOF_CASE_KINDS = frozenset((*PROOF_REQUIRED_CASE_KINDS, *PROOF_COMPOSITION_CASE_KINDS))
 
@@ -113,7 +121,8 @@ def collect_skill_proof_opportunities(
             )
         )
         return rows
-    if len(cases) == 0:
+    case_sequence = cast(Sequence[object], cases)
+    if len(case_sequence) == 0:
         rows.append(
             _row(
                 skill_name,
@@ -124,8 +133,8 @@ def collect_skill_proof_opportunities(
             )
         )
         return rows
-    rows.extend(_missing_required_case_kind_rows(skill_name, proof_rel, cases))
-    for index, case in enumerate(cases, start=1):
+    rows.extend(_missing_required_case_kind_rows(skill_name, proof_rel, case_sequence))
+    for index, case in enumerate(case_sequence, start=1):
         if not isinstance(case, MappingABC):
             rows.append(
                 _row(
@@ -142,7 +151,7 @@ def collect_skill_proof_opportunities(
                 skill_name=skill_name,
                 proof_rel=proof_rel,
                 index=index,
-                case=case,
+                case=cast(Mapping[object, object], case),
             )
         )
     return rows
@@ -157,7 +166,8 @@ def proof_string_sequence(value: object) -> tuple[str, ...]:
     """Normalize a YAML sequence into non-empty strings."""
     if not proof_is_sequence(value):
         return ()
-    return tuple(item.strip() for item in value if isinstance(item, str) and item.strip())
+    sequence = cast(Sequence[object], value)
+    return tuple(item.strip() for item in sequence if isinstance(item, str) and item.strip())
 
 
 def parse_yaml_mapping(path: Path) -> Mapping[str, object]:
@@ -169,7 +179,9 @@ def parse_yaml_mapping(path: Path) -> Mapping[str, object]:
 def missing_proof_required_case_kinds(cases: Sequence[object]) -> tuple[str, ...]:
     """Return required proof case kinds absent from a case sequence."""
     present_kinds = {
-        str(case.get('kind') or '').strip() for case in cases if isinstance(case, MappingABC)
+        str(cast(Mapping[object, object], case).get('kind') or '').strip()
+        for case in cases
+        if isinstance(case, MappingABC)
     }
     return tuple(kind for kind in PROOF_REQUIRED_CASE_KINDS if kind not in present_kinds)
 
@@ -269,6 +281,7 @@ def _proof_case_opportunities(
     validation_commands = proof_string_sequence(case.get('validation_commands'))
     expected_primary_skill = str(case.get('expected_primary_skill') or '').strip()
     expected_supporting_skills = proof_string_sequence(case.get('expected_supporting_skills'))
+    acceptance = proof_string_sequence(case.get('acceptance'))
     if kind == 'positive_activation' and skill_name not in expected_skills:
         rows.append(
             _row(
@@ -329,6 +342,17 @@ def _proof_case_opportunities(
                 path=proof_rel,
             )
         )
+    rows.extend(
+        _proof_case_relation_strength_rows(
+            skill_name=skill_name,
+            proof_rel=proof_rel,
+            index=index,
+            kind=kind,
+            expected_primary_skill=expected_primary_skill,
+            expected_supporting_skills=expected_supporting_skills,
+            acceptance=acceptance,
+        )
+    )
     return rows
 
 
@@ -354,3 +378,45 @@ def _row(
 
 def _yaml_safe_load(text: str) -> object:
     return cast(Any, yaml.safe_load(text))
+
+
+def _proof_case_relation_strength_rows(
+    *,
+    skill_name: str,
+    proof_rel: str,
+    index: int,
+    kind: str,
+    expected_primary_skill: str,
+    expected_supporting_skills: Sequence[str],
+    acceptance: Sequence[str],
+) -> list[dict[str, object]]:
+    rows = []
+    if proof_case_primary_suite_mismatch(
+        skill_name=skill_name,
+        kind=kind,
+        expected_primary_skill=expected_primary_skill,
+    ):
+        rows.append(
+            _row(
+                skill_name,
+                'proof_case_primary_suite_mismatch',
+                15,
+                f'{proof_rel} suite cases[{index}] should live under {expected_primary_skill!r}',
+                path=proof_rel,
+            )
+        )
+    if proof_case_should_check_relation_acceptance(
+        kind=kind,
+        expected_primary_skill=expected_primary_skill,
+        expected_supporting_skills=expected_supporting_skills,
+    ) and proof_case_has_weak_relation_acceptance(kind=kind, acceptance=acceptance):
+        rows.append(
+            _row(
+                skill_name,
+                'proof_case_weak_relation_acceptance',
+                15,
+                f'{proof_rel} suite cases[{index}] should name the relation proof boundary',
+                path=proof_rel,
+            )
+        )
+    return rows

@@ -40,6 +40,16 @@ suites:
       - ./di-effect control-plane check backend
       acceptance:
       - Skill activation and backend-neutral skill interfaces remain valid.
+    - id: bootstrap-profile-infra-composition
+      kind: composition_activation
+      prompt: Bootstrap the agent workspace while refreshing MCP profile projections and repo baseline config evidence from tracked policy.
+      expected_primary_skill: di-effect-agent-workspace-bootstrap
+      expected_supporting_skills:
+      - di-effect-mcp-profile-projection
+      - di-effect-repo-infrastructure-governance
+      acceptance:
+      - The agent treats workspace bootstrap as the primary owner, with MCP profile projection and repo infrastructure governance as supporting evidence boundaries.
+      - The case proves only declared coactivation edges and keeps relation authority in the activation contract.
   di-effect-ci-runtime-parity-diagnosis:
     purpose: Prove that CI runtime parity diagnosis activates for remote, hosted, or emulator divergence.
     cases:
@@ -90,6 +100,17 @@ suites:
       - ./di-effect docs check fast
       acceptance:
       - Skill routing remains valid and changed Markdown guidance passes fast docs checks.
+    - id: remote-ci-profile-gate-infra-composition
+      kind: composition_activation
+      prompt: Diagnose a hosted GitHub/GitLab CI divergence that crosses MCP smoke profile evidence, local gate classification, and repo CI wiring.
+      expected_primary_skill: di-effect-ci-runtime-parity-diagnosis
+      expected_supporting_skills:
+      - di-effect-mcp-profile-projection
+      - di-effect-quality-gate-triage
+      - di-effect-repo-infrastructure-governance
+      acceptance:
+      - The agent treats CI runtime parity diagnosis as the primary owner, with MCP profile projection, quality gate triage, and repo infrastructure governance as supporting boundaries.
+      - The case proves the declared coactivation edges without treating local gate selection or repo baseline ownership as the primary CI drift authority.
   di-effect-code-change-implementation:
     purpose: Prove that feature delivery activates for package, test, and implementation changes.
     cases:
@@ -264,6 +285,15 @@ suites:
       - ./di-effect control-plane check backend
       acceptance:
       - Skill activation and backend-neutral surfaces stay coherent after MCP guidance changes.
+    - id: mcp-profile-infra-composition
+      kind: composition_activation
+      prompt: Update tracked MCP profile assembly under repo config while preserving baseline projection checks.
+      expected_primary_skill: di-effect-mcp-profile-projection
+      expected_supporting_skills:
+      - di-effect-repo-infrastructure-governance
+      acceptance:
+      - The agent treats MCP profile projection as the primary owner and repo infrastructure governance as the supporting baseline boundary.
+      - The case proves the declared coactivation edge without moving MCP profile authority into generic repo infrastructure work.
   di-effect-openspec-governance:
     purpose: Prove that OpenSpec workflow activates for proposal, delta, validation, and archive work.
     cases:
@@ -378,6 +408,15 @@ suites:
       - ./di-effect repo check layout module-layout --changed-only --no-cache
       acceptance:
       - Docs and module-layout gate command surfaces remain valid.
+    - id: quality-gate-infra-composition
+      kind: composition_activation
+      prompt: Triage a failing pre-commit or module-layout gate caused by changed repo baseline config.
+      expected_primary_skill: di-effect-quality-gate-triage
+      expected_supporting_skills:
+      - di-effect-repo-infrastructure-governance
+      acceptance:
+      - The agent treats quality gate triage as the primary owner and repo infrastructure governance as the supporting baseline boundary.
+      - The case proves the declared coactivation edge without turning gate triage into the owner of repo baseline config.
   di-effect-repo-infrastructure-governance:
     purpose: Prove that repo baseline governance activates for root, config, CI, hook, and bootstrap surfaces.
     cases:
@@ -481,6 +520,15 @@ suites:
       acceptance:
       - The opportunity report has no unhandled rows.
       - Activation coverage and backend-neutral interface checks pass.
+    - id: skill-portfolio-infra-composition
+      kind: composition_activation
+      prompt: Update skill activation contracts and the proof ledger under .config while preserving repo baseline governance evidence.
+      expected_primary_skill: di-effect-skill-portfolio-governance
+      expected_supporting_skills:
+      - di-effect-repo-infrastructure-governance
+      acceptance:
+      - The agent treats skill portfolio governance as the primary owner and repo infrastructure governance as the supporting baseline boundary.
+      - The case proves the declared coactivation edge without making generic repo infrastructure governance the owner of skill semantics.
   openspec-change-apply:
     purpose: Prove that OpenSpec apply activates only for implementing an active change checklist.
     cases:
