@@ -13,6 +13,7 @@ from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 from di_effect_tooling.repo.opportunity.skill_proof.case_validation import STATUS_FAIL
 from di_effect_tooling.repo.opportunity.skill_proof.case_validation import STATUS_OK
@@ -147,6 +148,9 @@ def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
         '- Declared skill relations: {}'.format(summary.get('relation_count', 0)),
         '- Covered skill relations: {}'.format(summary.get('relation_covered_count', 0)),
         '- Required relation gaps: {}'.format(summary.get('required_relation_uncovered_count', 0)),
+        '- Recommended relation gaps: {}'.format(
+            summary.get('recommended_relation_uncovered_count', 0)
+        ),
         '- Primary-owner conflicts: {}'.format(summary.get('primary_owner_conflict_count', 0)),
         '- Retired-name residue: {}'.format(summary.get('retired_name_residue_count', 0)),
         '',
@@ -197,22 +201,26 @@ def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
             '',
             '## Relation Coverage',
             '',
-            '| Relation | Source Skill | Target Skill | Status | Proof Cases |',
-            '| --- | --- | --- | --- | --- |',
+            '| Relation | Source Skill | Target Skill | Status | Priority | Reasons | Proof Cases |',
+            '| --- | --- | --- | --- | --- | --- | --- |',
         )
     )
     if not relation_rows:
-        lines.append('| _none_ | _none_ | _none_ | covered | _no declared relations_ |')
+        lines.append(
+            '| _none_ | _none_ | _none_ | covered | optional | _none_ | _no declared relations_ |'
+        )
     for row in relation_rows:
         if not isinstance(row, MappingABC):
             continue
         row_mapping = mapping_or_empty(row)
         lines.append(
-            '| {} | `{}` | `{}` | {} | {} |'.format(
+            '| {} | `{}` | `{}` | {} | {} | {} | {} |'.format(
                 escape_markdown_table_cell(row_mapping.get('relation')),
                 escape_markdown_table_cell(row_mapping.get('source_skill')),
                 escape_markdown_table_cell(row_mapping.get('target_skill')),
                 escape_markdown_table_cell(row_mapping.get('status')),
+                escape_markdown_table_cell(row_mapping.get('proof_priority')),
+                _join_cell(row_mapping.get('recommendation_reasons')),
                 _join_cell(row_mapping.get('proof_cases')),
             )
         )
@@ -248,7 +256,8 @@ def _evaluate_skill_proof_suite(
                 evidence=proof_rel,
             ),
         ]
-    if len(cases) == 0:
+    case_sequence = cast(Sequence[object], cases)
+    if len(case_sequence) == 0:
         return [], [
             *suite_findings,
             build_finding(
@@ -260,7 +269,7 @@ def _evaluate_skill_proof_suite(
                 evidence=proof_rel,
             ),
         ]
-    missing_required_kinds = missing_proof_required_case_kinds(cases)
+    missing_required_kinds = missing_proof_required_case_kinds(case_sequence)
     if missing_required_kinds:
         suite_findings.append(
             build_finding(
@@ -273,7 +282,7 @@ def _evaluate_skill_proof_suite(
                 evidence=proof_rel,
             )
         )
-    for index, case in enumerate(cases, start=1):
+    for index, case in enumerate(case_sequence, start=1):
         if not isinstance(case, MappingABC):
             finding = build_finding(
                 skill=skill_name,
@@ -286,21 +295,22 @@ def _evaluate_skill_proof_suite(
             case_results.append(case_result(skill_name, f'case-{index}', '', '', [finding]))
             case_findings.append(finding)
             continue
+        case_mapping = mapping_or_empty(case)
         findings = evaluate_case(
             root=root,
             skill_name=skill_name,
             proof_rel=proof_rel,
             index=index,
-            case=case,
+            case=cast(Mapping[object, object], case_mapping),
             known_skill_names=known_skill_names,
         )
-        case_id = str(case.get('id') or f'case-{index}').strip()
+        case_id = str(case_mapping.get('id') or f'case-{index}').strip()
         case_results.append(
             case_result(
                 skill_name,
                 case_id,
-                str(case.get('kind') or '').strip(),
-                str(case.get('prompt') or '').strip(),
+                str(case_mapping.get('kind') or '').strip(),
+                str(case_mapping.get('prompt') or '').strip(),
                 findings,
             )
         )

@@ -303,6 +303,42 @@ suites:
       - ./di-effect repo openspec archive-layout --check
       acceptance:
       - OpenSpec validation and archive layout command surfaces remain valid.
+    - id: openspec-governance-explore-composition
+      kind: composition_activation
+      prompt: Explore an OpenSpec capability boundary while keeping repository-specific OpenSpec governance as the parent authority.
+      expected_primary_skill: di-effect-openspec-governance
+      expected_supporting_skills:
+      - openspec-change-explore
+      acceptance:
+      - The agent treats di-effect-openspec-governance as the parent owner and openspec-change-explore as the shared action helper.
+      - The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.
+    - id: openspec-governance-propose-composition
+      kind: composition_activation
+      prompt: Draft a new OpenSpec proposal and delta while keeping repository-specific OpenSpec governance as the parent authority.
+      expected_primary_skill: di-effect-openspec-governance
+      expected_supporting_skills:
+      - openspec-change-propose
+      acceptance:
+      - The agent treats di-effect-openspec-governance as the parent owner and openspec-change-propose as the shared action helper.
+      - The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.
+    - id: openspec-governance-apply-composition
+      kind: composition_activation
+      prompt: Apply an active OpenSpec change checklist while keeping repository-specific OpenSpec governance as the parent authority.
+      expected_primary_skill: di-effect-openspec-governance
+      expected_supporting_skills:
+      - openspec-change-apply
+      acceptance:
+      - The agent treats di-effect-openspec-governance as the parent owner and openspec-change-apply as the shared action helper.
+      - The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.
+    - id: openspec-governance-archive-composition
+      kind: composition_activation
+      prompt: Archive a completed OpenSpec change while keeping repository-specific OpenSpec governance as the parent authority.
+      expected_primary_skill: di-effect-openspec-governance
+      expected_supporting_skills:
+      - openspec-change-archive
+      acceptance:
+      - The agent treats di-effect-openspec-governance as the parent owner and openspec-change-archive as the shared action helper.
+      - The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.
   di-effect-quality-gate-triage:
     purpose: Prove that quality gate triage activates for gate selection, failure classification, and escalation.
     cases:

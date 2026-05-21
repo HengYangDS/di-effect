@@ -13,6 +13,7 @@
 - [Evidence Mining Semantics](#evidence-mining-semantics)
 - [Meta Skill Semantics](#meta-skill-semantics)
 - [Skill Proof Semantics](#skill-proof-semantics)
+- [Relation Proof Priority](#relation-proof-priority)
 - [Validation](#validation)
 - [Stale Surface Scans](#stale-surface-scans)
 - [Portfolio Quality Contract](#portfolio-quality-contract)
@@ -113,7 +114,8 @@ Use concrete signals before changing the skill portfolio:
   `skills/*/agents/interface.yaml`, and
   [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1].
 - Execution friction: repeated user corrections, stale command failures, missing pre-reads,
-  ambiguous routing, and quality-gate loops.
+  ambiguous routing, wrong-skill triggers, routing corrections, stale or decaying skill guidance,
+  and quality-gate loops.
 - Runtime evidence when present: `var/tools/control_plane/events.log`,
   `var/evidence/**/assumptions.json`, test summaries, coverage summaries, and skill opportunity
   artifacts under `var/artifacts/skills/`.
@@ -137,11 +139,9 @@ only after the second pass confirms the workflow is obsolete.
 ## Automation Surface
 
 Skill-opportunity automation is optional evidence, not a substitute for checking the tracked skill
-files directly. Before running apply-like automation, verify the public command group and leaf
-surface:
+files directly. Before running apply-like automation, verify the public leaf surfaces:
 
 ```bash
-di-effect repo --help
 di-effect repo opportunity skill-proof --help
 di-effect repo opportunity skill-proof-sync --help
 di-effect repo opportunity skill-scan --help
@@ -204,6 +204,11 @@ human validation before creating a skill.
 Do not feed the live `var/artifacts/skills/opportunities.*` output back into the same scan. Use
 history snapshots or concrete execution evidence so the loop discovers new signals rather than
 amplifying its previous output.
+
+Routing near-misses such as wrong-skill triggers, activation misses, and routing corrections map to
+the `evaluate` meta-skill family. Skill decay signals such as stale skills, reference drift, and
+command drift map to the `lifecycle` family. Keep those signals in the bounded taxonomy rather than
+creating an open-ended meta-skill category for every phrasing variation.
 
 ---
 
@@ -311,11 +316,37 @@ current static signal requires a harness. Treat recommended rows as the prioriti
 future proof suites; they are warnings, not closeout blockers.
 
 `di-effect repo opportunity skill-proof-sync` projects only `proof_coverage_required` and
-`proof_coverage_recommended` findings from the latest skill-proof JSON report into
-`var/artifacts/skills/proof_tasks.json`. Run `skill-proof` first so the projection uses current
-coverage evidence. Keep this separate from `skill-sync`: structural skill drift and evidence-backed
-new-skill candidates come from `opportunities.json`, while proof coverage backlog comes from
-`proof_report.json`.
+`proof_coverage_recommended` coverage findings plus relation proof findings from the latest
+skill-proof JSON report into `var/artifacts/skills/proof_tasks.json`. Run `skill-proof` first so the
+projection uses current coverage and relation evidence. Keep this separate from `skill-sync`:
+structural skill drift and evidence-backed new-skill candidates come from `opportunities.json`,
+while proof backlog comes from `proof_report.json`.
+
+---
+
+## Relation Proof Priority
+
+`may_coactivate`, `supports`, and `excludes` remain activation-contract relations. Skill proofs are
+only behavioral evidence that a declared relation has been exercised.
+
+Use these proof priorities:
+
+| Priority      | Relation surface                         | Closeout behavior                                          |
+| ------------- | ---------------------------------------- | ---------------------------------------------------------- |
+| `required`    | Declared `supports` or `excludes`        | Missing proof emits `proof_relation_uncovered` warning     |
+| `recommended` | High-risk declared `may_coactivate` pair | Missing proof emits `proof_relation_recommended` warning   |
+| `optional`    | Other declared `may_coactivate` pairs    | Listed for visibility without creating proof backlog noise |
+
+High-risk `may_coactivate` classification is derived from the activation-contract rows, not a side
+registry. A pair becomes recommended only when both endpoints share all current risk factors:
+coordination or guard broadcast, broad validation blast radius, and governance path scope. This
+keeps the mechanism selective: it surfaces brittle coactivation edges while avoiding a task row for
+every allowed overlap.
+
+Composition cases prove `may_coactivate` from the primary/supporting pair and prove `supports` from
+the supporting skill to the primary skill. Conflict cases prove `excludes` for the selected primary
+skill. Keep those cases in the primary owner's suite so relation proof stays DRY and the activation
+contract remains the SSOT.
 
 ---
 

@@ -200,6 +200,8 @@ def test_skill_proof_report_warns_for_unproved_support_relation(tmp_path: Path) 
             'source_skill': 'di-effect-action',
             'target_skill': 'di-effect-parent',
             'status': 'uncovered',
+            'proof_priority': 'optional',
+            'recommendation_reasons': [],
             'proof_cases': [],
             'evidence': '.config/tooling/repo/skill_activation_contracts.toml',
         },
@@ -208,6 +210,8 @@ def test_skill_proof_report_warns_for_unproved_support_relation(tmp_path: Path) 
             'source_skill': 'di-effect-action',
             'target_skill': 'di-effect-parent',
             'status': 'uncovered',
+            'proof_priority': 'required',
+            'recommendation_reasons': [],
             'proof_cases': [],
             'evidence': '.config/tooling/repo/skill_activation_contracts.toml',
         },
@@ -236,6 +240,8 @@ def test_skill_proof_report_covers_support_relation_from_composition_case(
             'source_skill': 'di-effect-action',
             'target_skill': 'di-effect-parent',
             'status': 'covered',
+            'proof_priority': 'optional',
+            'recommendation_reasons': [],
             'proof_cases': ['di-effect-parent:action-supports-parent'],
             'evidence': '.config/tooling/repo/skill_activation_contracts.toml',
         },
@@ -244,6 +250,8 @@ def test_skill_proof_report_covers_support_relation_from_composition_case(
             'source_skill': 'di-effect-action',
             'target_skill': 'di-effect-parent',
             'status': 'covered',
+            'proof_priority': 'required',
+            'recommendation_reasons': [],
             'proof_cases': ['di-effect-parent:action-supports-parent'],
             'evidence': '.config/tooling/repo/skill_activation_contracts.toml',
         },
@@ -280,7 +288,42 @@ def test_skill_proof_task_projection_projects_relation_findings(tmp_path: Path) 
                 'relation': 'supports',
                 'target_skill': 'di-effect-parent',
                 'relation_status': 'uncovered',
+                'relation_priority': 'required',
+                'recommendation_reasons': [],
                 'proof_cases': [],
             }
         ],
     }
+
+
+def test_skill_proof_report_recommends_high_risk_may_coactivate_relation(
+    tmp_path: Path,
+) -> None:
+    _write_fixture(tmp_path, include_relation_case=False)
+    contract_path = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_activation_contracts.toml'
+    contract_path.write_text(
+        contract_path.read_text(encoding='utf-8').replace(
+            'post_checks = ["test"]\n'
+            'broadcast_targets = ["knowledge"]\n'
+            'closure_artifacts = ["test"]\n',
+            'post_checks = ["one", "two", "three", "four"]\n'
+            'broadcast_targets = ["guard", "coordinator"]\n'
+            'closure_artifacts = ["test"]\n',
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary']['recommended_relation_count'] == 1
+    assert payload['summary']['recommended_relation_uncovered_count'] == 1
+    relation_row = payload['relation_coverage'][0]
+    assert relation_row['relation'] == 'may_coactivate'
+    assert relation_row['proof_priority'] == 'recommended'
+    assert relation_row['recommendation_reasons'] == [
+        'both_coordination_or_guard_broadcast',
+        'both_high_validation_blast_radius',
+        'both_governance_path_scope',
+    ]
+    assert payload['findings'][0]['check'] == 'proof_relation_recommended'
+    assert payload['findings'][0]['status'] == 'warn'

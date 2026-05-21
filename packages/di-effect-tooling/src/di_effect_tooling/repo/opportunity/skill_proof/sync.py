@@ -28,12 +28,20 @@ _COVERAGE_FINDING_CHECKS = frozenset(
         'proof_coverage_required',
     )
 )
-_RELATION_FINDING_CHECKS = frozenset(('proof_relation_uncovered',))
+_RELATION_FINDING_CHECKS = frozenset(
+    (
+        'proof_relation_recommended',
+        'proof_relation_uncovered',
+    )
+)
 _COVERAGE_SEVERITY = {
     COVERAGE_RECOMMENDED: 25,
     COVERAGE_REQUIRED: 50,
 }
-_RELATION_SEVERITY = 35
+_RELATION_SEVERITY = {
+    'proof_relation_recommended': 20,
+    'proof_relation_uncovered': 35,
+}
 
 # ============================================================================
 # Public API
@@ -156,11 +164,13 @@ def _relation_task(
         'source_finding': finding.get('id'),
         'skill': skill_name,
         'check': finding.get('check'),
-        'severity': _RELATION_SEVERITY,
+        'severity': _RELATION_SEVERITY.get(str(finding.get('check') or ''), 20),
         'evidence': finding.get('evidence'),
         'category': 'skill_relation_proof_coverage',
         'relation': relation,
         'target_skill': target_skill,
         'relation_status': str(relation_row.get('status') or ''),
+        'relation_priority': str(relation_row.get('proof_priority') or ''),
+        'recommendation_reasons': string_sequence(relation_row.get('recommendation_reasons')),
         'proof_cases': string_sequence(relation_row.get('proof_cases')),
     }

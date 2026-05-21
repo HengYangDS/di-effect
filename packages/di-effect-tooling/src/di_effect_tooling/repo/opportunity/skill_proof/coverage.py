@@ -162,6 +162,11 @@ def summarize_skill_proof_coverage(
     }
 
 
+def skill_proof_recommendation_reasons(contract: Mapping[str, object] | None) -> list[str]:
+    """Return activation-contract-derived recommendation reasons for one skill."""
+    return _recommended_reasons(contract)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================

@@ -19,8 +19,8 @@ layer for this repository.
 - Skill proofs live in [`.config/tooling/repo/skill_proofs.yaml`][ref-2]. They prove activation fit,
   negative controls, boundary routing, allowed composition, conflict resolution, and closure
   validation without replacing the activation coverage SSOT. Validate present proof suites and
-  inspect high-impact coverage recommendations with
-  `di-effect repo opportunity skill-proof --check --fail-on-findings`; project coverage backlog rows
+  inspect high-impact coverage and relation recommendations with
+  `di-effect repo opportunity skill-proof --check --fail-on-findings`; project proof backlog rows
   with `di-effect repo opportunity skill-proof-sync`.
 - Machine-readable activation and governance phases live in
   [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]; public `di-effect ...`

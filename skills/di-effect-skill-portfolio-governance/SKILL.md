@@ -96,6 +96,7 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
   proof findings.
 - Treat `skill-proof-sync` as the task projection for proof coverage backlog rows. It reads the
   `skill-proof` report and must not rescan skills or duplicate activation-contract classification.
+  Use the same projection for recommended high-risk relation proof rows.
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
   evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
   separate second-order category, not as an ordinary domain-skill create request.

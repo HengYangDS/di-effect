@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect Skill Portfolio Governance"
   short_description: "Govern tracked skills, activation, proofs, and evolution"
-  default_prompt: "Use $di-effect-skill-portfolio-governance; prove distinct triggers, interface alignment, activation coverage, skill proof coverage, stale-command scans, and deterministic validation before keeping, creating, or retiring a skill."
+  default_prompt: "Use $di-effect-skill-portfolio-governance; prove distinct triggers, interface alignment, activation coverage, skill proof coverage, relation coverage, stale-command scans, and deterministic validation before keeping, creating, or retiring a skill."

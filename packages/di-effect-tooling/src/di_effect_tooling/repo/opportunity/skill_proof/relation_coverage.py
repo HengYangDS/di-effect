@@ -13,10 +13,14 @@ import re
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 from di_effect_tooling.repo.opportunity.skill_proof.case_validation import STATUS_WARN
 from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_is_sequence
 from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_string_sequence
+from di_effect_tooling.repo.opportunity.skill_proof.coverage import (
+    skill_proof_recommendation_reasons,
+)
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_PROOFS_PATH
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suites
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
@@ -29,12 +33,16 @@ from di_effect_tooling.runtime.shape import string_sequence
 
 RELATION_COVERED = 'covered'
 RELATION_UNCOVERED = 'uncovered'
+RELATION_PRIORITY_OPTIONAL = 'optional'
+RELATION_PRIORITY_RECOMMENDED = 'recommended'
+RELATION_PRIORITY_REQUIRED = 'required'
 _RELATION_MAY_COACTIVATE = 'may_coactivate'
 _RELATION_SUPPORTS = 'supports'
 _RELATION_EXCLUDES = 'excludes'
 _COMPOSITION_KIND = 'composition_activation'
 _CONFLICT_KIND = 'conflict_resolution'
 _REQUIRED_RELATION_PROOF_TYPES = frozenset((_RELATION_SUPPORTS, _RELATION_EXCLUDES))
+_RECOMMENDED_MAY_COACTIVATE_REASON_THRESHOLD = 3
 
 # ============================================================================
 # Public API
@@ -48,6 +56,7 @@ def build_skill_relation_proof_coverage(
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     """Build relation proof coverage rows and warning findings."""
     proofed_relations = _proofed_relation_index(root)
+    contract_index = _contract_index(contract_rows)
     rows = []
     findings = []
     for relation in _declared_relation_rows(contract_rows):
@@ -58,9 +67,15 @@ def build_skill_relation_proof_coverage(
         )
         proof_cases = sorted(proofed_relations.get(key, ()))
         status = RELATION_COVERED if proof_cases else RELATION_UNCOVERED
+        priority, recommendation_reasons = _relation_priority(
+            relation,
+            contract_index=contract_index,
+        )
         row = {
             **relation,
             'status': status,
+            'proof_priority': priority,
+            'recommendation_reasons': recommendation_reasons,
             'proof_cases': proof_cases,
             'evidence': POLICY_PATH.as_posix(),
         }
@@ -78,6 +93,9 @@ def summarize_skill_relation_proof_coverage(
     required_rows = [
         row for row in relation_rows if row.get('relation') in _REQUIRED_RELATION_PROOF_TYPES
     ]
+    recommended_rows = [
+        row for row in relation_rows if row.get('proof_priority') == RELATION_PRIORITY_RECOMMENDED
+    ]
     return {
         'relation_count': len(relation_rows),
         'relation_covered_count': _count_status(relation_rows, RELATION_COVERED),
@@ -85,6 +103,15 @@ def summarize_skill_relation_proof_coverage(
         'required_relation_count': len(required_rows),
         'required_relation_covered_count': _count_status(required_rows, RELATION_COVERED),
         'required_relation_uncovered_count': _count_status(required_rows, RELATION_UNCOVERED),
+        'recommended_relation_count': len(recommended_rows),
+        'recommended_relation_covered_count': _count_status(
+            recommended_rows,
+            RELATION_COVERED,
+        ),
+        'recommended_relation_uncovered_count': _count_status(
+            recommended_rows,
+            RELATION_UNCOVERED,
+        ),
         'may_coactivate_relation_count': _count_relation(
             relation_rows,
             _RELATION_MAY_COACTIVATE,
@@ -139,6 +166,12 @@ def _declared_relation_rows(
     )
 
 
+def _contract_index(
+    contract_rows: Sequence[Mapping[str, object]],
+) -> dict[str, Mapping[str, object]]:
+    return {str(row['name']): row for row in contract_rows if isinstance(row.get('name'), str)}
+
+
 def _proofed_relation_index(root: Path) -> dict[tuple[str, str, str], set[str]]:
     proofed: dict[tuple[str, str, str], set[str]] = {}
     for suite_name, suite in skill_proof_suites(root).items():
@@ -146,7 +179,8 @@ def _proofed_relation_index(root: Path) -> dict[tuple[str, str, str], set[str]]:
         cases = suite_mapping.get('cases')
         if not proof_is_sequence(cases):
             continue
-        for index, case in enumerate(cases, start=1):
+        case_sequence = cast(Sequence[object], cases)
+        for index, case in enumerate(case_sequence, start=1):
             if not isinstance(case, Mapping):
                 continue
             case_mapping = mapping_or_empty(case)
@@ -201,21 +235,67 @@ def _relation_key(relation: str, source: str, target: str) -> tuple[str, str, st
     return relation, source, target
 
 
+def _relation_priority(
+    relation: Mapping[str, object],
+    *,
+    contract_index: Mapping[str, Mapping[str, object]],
+) -> tuple[str, list[str]]:
+    relation_kind = str(relation.get('relation') or '')
+    if relation_kind in _REQUIRED_RELATION_PROOF_TYPES:
+        return RELATION_PRIORITY_REQUIRED, []
+    if relation_kind != _RELATION_MAY_COACTIVATE:
+        return RELATION_PRIORITY_OPTIONAL, []
+    source = str(relation.get('source_skill') or '')
+    target = str(relation.get('target_skill') or '')
+    source_contract = contract_index.get(source)
+    target_contract = contract_index.get(target)
+    if source_contract is None or target_contract is None:
+        return RELATION_PRIORITY_OPTIONAL, []
+    reasons = _may_coactivate_recommendation_reasons(source_contract, target_contract)
+    if len(reasons) >= _RECOMMENDED_MAY_COACTIVATE_REASON_THRESHOLD:
+        return RELATION_PRIORITY_RECOMMENDED, reasons
+    return RELATION_PRIORITY_OPTIONAL, []
+
+
+def _may_coactivate_recommendation_reasons(
+    source_contract: Mapping[str, object],
+    target_contract: Mapping[str, object],
+) -> list[str]:
+    source_reasons = set(skill_proof_recommendation_reasons(source_contract))
+    target_reasons = set(skill_proof_recommendation_reasons(target_contract))
+    reasons = []
+    if 'coordination_or_guard_broadcast' in source_reasons & target_reasons:
+        reasons.append('both_coordination_or_guard_broadcast')
+    if 'high_validation_blast_radius' in source_reasons & target_reasons:
+        reasons.append('both_high_validation_blast_radius')
+    if 'governed_path_scope' in source_reasons & target_reasons:
+        reasons.append('both_governance_path_scope')
+    return reasons
+
+
 def _relation_finding(row: Mapping[str, object]) -> dict[str, object] | None:
     relation = str(row.get('relation') or '')
-    if relation not in _REQUIRED_RELATION_PROOF_TYPES:
-        return None
     if row.get('status') == RELATION_COVERED:
         return None
     source = str(row.get('source_skill') or '')
     target = str(row.get('target_skill') or '')
-    return _finding(
-        skill=source,
-        relation=relation,
-        target_skill=target,
-        check='proof_relation_uncovered',
-        message=f'declared {relation} relation lacks a proof case for {target}',
-    )
+    if relation in _REQUIRED_RELATION_PROOF_TYPES:
+        return _finding(
+            skill=source,
+            relation=relation,
+            target_skill=target,
+            check='proof_relation_uncovered',
+            message=f'declared {relation} relation lacks a proof case for {target}',
+        )
+    if row.get('proof_priority') == RELATION_PRIORITY_RECOMMENDED:
+        return _finding(
+            skill=source,
+            relation=relation,
+            target_skill=target,
+            check='proof_relation_recommended',
+            message=f'high-risk {relation} relation should add a proof case for {target}',
+        )
+    return None
 
 
 def _finding(
