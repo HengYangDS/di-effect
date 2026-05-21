@@ -81,7 +81,7 @@ asgiref==3.11.1
     #   apache-airflow-task-sdk
 asyncpg==0.31.0
     # via prefect
-attrs==25.4.0
+attrs==26.1.0
     # via
     #   apache-airflow-core
     #   apache-airflow-task-sdk

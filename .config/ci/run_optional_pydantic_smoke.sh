@@ -53,6 +53,8 @@ fi
   pytest-env==1.5.0 \
   pytest-timeout==2.4.0
 
+"${venv_python}" -m pip install --disable-pip-version-check -r "${requirements_path}"
+
 for package_dir in \
   "${root}/packages/di-effect-foundation" \
   "${root}/packages/di-effect-core" \
@@ -60,7 +62,6 @@ for package_dir in \
   "${venv_python}" -m pip install --disable-pip-version-check -e "${package_dir}"
 done
 
-"${venv_python}" -m pip install --disable-pip-version-check -r "${requirements_path}"
 "${venv_python}" -m pip check
 
 actual_major="$(
