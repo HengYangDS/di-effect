@@ -179,7 +179,9 @@ backlogs.
 
 The scanner reads the active skill portfolio and uses
 [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1] as the coverage authority. It also
-mines bounded evidence inputs:
+projects that authority into the `coverage_matrix` section of `skill-scan` JSON/Markdown output so
+subject owners and required scope coverage can be inspected without creating a parallel routing
+registry. It also mines bounded evidence inputs:
 
 - `var/evidence/**` text, Markdown, JSON, JSONL, and log files.
 - `var/tools/control_plane/events.log` when present.

@@ -830,7 +830,7 @@ def test_render_skill_opportunity_markdown_escapes_table_cells() -> None:
                     'severity': 10,
                     'evidence': 'x|y',
                 }
-            ]
+            ],
         }
     )
 

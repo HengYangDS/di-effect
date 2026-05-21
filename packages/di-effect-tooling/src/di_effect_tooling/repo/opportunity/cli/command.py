@@ -34,6 +34,10 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_task_proj
 from di_effect_tooling.repo.opportunity.refactor import refactor_opportunity_weights
 from di_effect_tooling.repo.opportunity.refactor import refactor_sync_policy
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+from di_effect_tooling.repo.opportunity.skill_coverage_matrix import build_skill_coverage_matrix
+from di_effect_tooling.repo.opportunity.skill_coverage_matrix import (
+    render_skill_coverage_matrix_markdown_lines,
+)
 from di_effect_tooling.repo.opportunity.skill_evidence import collect_skill_evidence_opportunities
 from di_effect_tooling.repo.opportunity.skill_proof.report import build_skill_proof_report
 from di_effect_tooling.repo.opportunity.skill_proof.report import render_skill_proof_markdown
@@ -489,6 +493,7 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
     return {
         'version': 1,
         'skills_root': _repo_rel(root, resolved_root),
+        'coverage_matrix': build_skill_coverage_matrix(root=root, skills_root=skills_root),
         'opportunity_count': len(rows),
         'opportunities': rows,
     }
@@ -520,10 +525,16 @@ def render_skill_opportunity_markdown(payload: Mapping[str, object]) -> str:
     """Render the skill opportunity report as Markdown."""
     rows = payload.get('opportunities')
     opportunity_rows = rows if isinstance(rows, list) else []
+    coverage_matrix = mapping_or_empty(payload.get('coverage_matrix'))
+    coverage_summary = mapping_or_empty(coverage_matrix.get('summary'))
     lines = [
         '# Skill Opportunities',
         '',
         f'- Opportunities: {len(opportunity_rows)}',
+        f'- Skill coverage rows: {coverage_summary.get("skill_count", 0)}',
+        f'- Primary subjects: {coverage_summary.get("primary_subject_count", 0)}',
+        f'- Required scope rows: {coverage_summary.get("required_scope_count", 0)}',
+        f'- Uncovered required scope rows: {coverage_summary.get("uncovered_required_scope_count", 0)}',
         '',
         '| Skill | Issue | Severity | Evidence |',
         '| --- | --- | --- | --- |',
@@ -542,6 +553,7 @@ def render_skill_opportunity_markdown(payload: Mapping[str, object]) -> str:
                 _escape_table_cell(row_mapping.get('evidence')),
             )
         )
+    lines.extend(render_skill_coverage_matrix_markdown_lines(coverage_matrix))
     return '\n'.join(lines) + '\n'
 
 
@@ -897,7 +909,9 @@ def _run_inactive_opportunity_command(args: object) -> int:
 
 
 def _escape_table_cell(value: object) -> str:
-    return str(value or '').replace('|', '\\|')
+    if value is None:
+        return ''
+    return str(value).replace('|', '\\|')
 
 
 # ============================================================================
