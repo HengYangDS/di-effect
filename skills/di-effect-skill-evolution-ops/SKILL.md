@@ -76,6 +76,9 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Treat `skills/<skill>/eval.yaml` as the optional SSOT for repeatable skill behavior proof. It
   validates activation fit, negative controls, boundary routing, and closure commands; it does not
   replace `SKILL.md`, `agents/interface.yaml`, or activation coverage contracts.
+- When `eval.yaml` exists, it must include `positive_activation`, `negative_activation`,
+  `boundary_activation`, and `closure_validation`; missing lifecycle kinds are closeout-blocking
+  eval findings.
 - Treat `skill-eval-sync` as the task projection for eval coverage backlog rows. It reads the
   `skill-eval` report and must not rescan skills or duplicate activation-contract classification.
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and

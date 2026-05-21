@@ -74,6 +74,7 @@ _DEFAULT_WEIGHTS = {
     'eval_version_mismatch': 25,
     'eval_skill_mismatch': 35,
     'eval_missing_cases': 30,
+    'eval_missing_required_case_kind': 30,
     'eval_case_invalid': 25,
     'eval_case_missing_id': 20,
     'eval_case_missing_prompt': 25,

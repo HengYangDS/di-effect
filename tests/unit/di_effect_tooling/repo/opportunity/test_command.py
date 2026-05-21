@@ -231,11 +231,15 @@ def test_build_skill_opportunity_report_validates_skill_eval_contract(tmp_path: 
     assert [row['issue'] for row in rows] == [
         'eval_version_mismatch',
         'eval_skill_mismatch',
+        'eval_missing_required_case_kind',
         'eval_case_missing_expected_skill',
         'eval_case_missing_forbidden_skill',
         'eval_case_missing_validation',
     ]
     assert {row['path'] for row in rows} == {'skills/demo/eval.yaml'}
+    assert rows[2]['evidence'].endswith(
+        'skills/demo/eval.yaml eval.cases missing required kind(s): boundary_activation'
+    )
 
 
 def test_build_skill_opportunity_report_accepts_clean_skill_eval_contract(
@@ -255,6 +259,10 @@ def test_build_skill_opportunity_report_accepts_clean_skill_eval_contract(
             '    - id: should-not-trigger\n'
             '      kind: negative_activation\n'
             '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
             '      forbidden_skills: ["demo"]\n'
             '    - id: should-close\n'
             '      kind: closure_validation\n'
@@ -290,6 +298,11 @@ def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
             '      prompt: "Summarize a normal README."\n'
             '      forbidden_skills: ["demo"]\n'
             '      acceptance: ["demo skill stays inactive"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["neighboring workflow stays outside demo"]\n'
             '    - id: should-close\n'
             '      kind: closure_validation\n'
             '      prompt: "Validate the updated skill."\n'
@@ -303,8 +316,8 @@ def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
 
     assert payload['summary'] == {
         'contract_count': 1,
-        'case_count': 3,
-        'pass': 3,
+        'case_count': 4,
+        'pass': 4,
         'warn': 0,
         'fail': 0,
         'finding_count': 0,
@@ -362,8 +375,8 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
         'pass': 0,
         'warn': 0,
         'fail': 2,
-        'finding_count': 6,
-        'failing_finding_count': 4,
+        'finding_count': 7,
+        'failing_finding_count': 5,
         'warning_finding_count': 2,
         'skill_count': 1,
         'covered_skill_count': 1,
@@ -375,12 +388,29 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
     findings = payload['findings']
     assert isinstance(findings, list)
     assert {finding['check'] for finding in findings} == {
+        'eval_missing_required_case_kind',
         'eval_case_command_unresolved',
         'eval_case_missing_acceptance',
         'eval_case_missing_expected_skill',
         'eval_case_missing_pre_read',
         'eval_case_unknown_skill',
     }
+    required_kind_findings = [
+        finding for finding in findings if finding['check'] == 'eval_missing_required_case_kind'
+    ]
+    assert required_kind_findings == [
+        {
+            'id': 'demo:eval_missing_required_case_kind',
+            'skill': 'demo',
+            'case_id': '',
+            'status': 'fail',
+            'check': 'eval_missing_required_case_kind',
+            'message': (
+                'eval.cases must include required kind(s): negative_activation, boundary_activation'
+            ),
+            'evidence': 'skills/demo/eval.yaml',
+        }
+    ]
 
 
 def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path) -> None:

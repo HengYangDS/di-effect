@@ -21,6 +21,7 @@ from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_VERSION
 from di_effect_tooling.repo.opportunity.skill_eval.contract import escape_markdown_table_cell
 from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_is_sequence
 from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_string_sequence
+from di_effect_tooling.repo.opportunity.skill_eval.contract import missing_eval_required_case_kinds
 from di_effect_tooling.repo.opportunity.skill_eval.contract import parse_yaml_mapping
 from di_effect_tooling.repo.opportunity.skill_eval.contract import repo_relative_path
 from di_effect_tooling.repo.opportunity.skill_eval.contract import resolve_repo_relative_path
@@ -206,6 +207,31 @@ def _evaluate_skill_eval_contract(
                 evidence=eval_rel,
             ),
         ]
+    if len(cases) == 0:
+        return [], [
+            *contract_findings,
+            _finding(
+                skill=skill_name,
+                case_id='',
+                status=STATUS_FAIL,
+                check='eval_missing_cases',
+                message=f'{eval_rel} eval.cases must be a non-empty sequence',
+                evidence=eval_rel,
+            ),
+        ]
+    missing_required_kinds = missing_eval_required_case_kinds(cases)
+    if missing_required_kinds:
+        contract_findings.append(
+            _finding(
+                skill=skill_name,
+                case_id='',
+                status=STATUS_FAIL,
+                check='eval_missing_required_case_kind',
+                message='eval.cases must include required kind(s): '
+                f'{", ".join(missing_required_kinds)}',
+                evidence=eval_rel,
+            )
+        )
     for index, case in enumerate(cases, start=1):
         if not isinstance(case, MappingABC):
             finding = _finding(
@@ -553,7 +579,8 @@ def _finding(
     message: str,
     evidence: str,
 ) -> dict[str, object]:
-    finding_id = re.sub(r'[^A-Za-z0-9_.:-]+', '-', f'{skill}:{case_id}:{check}').strip('-')
+    finding_parts = (skill, case_id, check) if case_id else (skill, check)
+    finding_id = re.sub(r'[^A-Za-z0-9_.:-]+', '-', ':'.join(finding_parts)).strip('-')
     return {
         'id': finding_id,
         'skill': skill,

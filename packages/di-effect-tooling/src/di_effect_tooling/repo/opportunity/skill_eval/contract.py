@@ -34,14 +34,13 @@ EVAL_REQUIRED_TOKENS = (
     'negative control',
     'forward-test',
 )
-EVAL_CASE_KINDS = frozenset(
-    (
-        'positive_activation',
-        'negative_activation',
-        'boundary_activation',
-        'closure_validation',
-    )
+EVAL_REQUIRED_CASE_KINDS = (
+    'positive_activation',
+    'negative_activation',
+    'boundary_activation',
+    'closure_validation',
 )
+EVAL_CASE_KINDS = frozenset(EVAL_REQUIRED_CASE_KINDS)
 
 # ============================================================================
 # Public API
@@ -112,6 +111,7 @@ def collect_skill_eval_opportunities(
             )
         )
         return rows
+    rows.extend(_missing_required_case_kind_rows(skill_name, eval_rel, cases))
     for index, case in enumerate(cases, start=1):
         if not isinstance(case, MappingABC):
             rows.append(
@@ -153,6 +153,14 @@ def parse_yaml_mapping(path: Path) -> Mapping[str, object]:
     return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
 
 
+def missing_eval_required_case_kinds(cases: Sequence[object]) -> tuple[str, ...]:
+    """Return required eval case kinds absent from a case sequence."""
+    present_kinds = {
+        str(case.get('kind') or '').strip() for case in cases if isinstance(case, MappingABC)
+    }
+    return tuple(kind for kind in EVAL_REQUIRED_CASE_KINDS if kind not in present_kinds)
+
+
 def resolve_repo_relative_path(root: Path, path: Path) -> Path:
     """Resolve a path under the repository root."""
     candidate = path if path.is_absolute() else root / path
@@ -180,6 +188,25 @@ def escape_markdown_table_cell(value: object) -> str:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _missing_required_case_kind_rows(
+    skill_name: str,
+    eval_rel: str,
+    cases: Sequence[object],
+) -> list[dict[str, object]]:
+    missing_required_kinds = missing_eval_required_case_kinds(cases)
+    if not missing_required_kinds:
+        return []
+    return [
+        _row(
+            skill_name,
+            'eval_missing_required_case_kind',
+            30,
+            f'{eval_rel} eval.cases missing required kind(s): {", ".join(missing_required_kinds)}',
+            path=eval_rel,
+        )
+    ]
 
 
 def _eval_case_opportunities(

@@ -159,6 +159,11 @@ Keep the evaluation contract MECE:
 | `boundary_activation` | A prompt sits near another skill or workflow boundary        | Expected or forbidden skills name the boundary   |
 | `closure_validation`  | A skill edit has deterministic commands or evidence to close | `validation_commands` names the closure commands |
 
+When an `eval.yaml` exists, all four case kinds are mandatory. `skill-scan` emits an
+`eval_missing_required_case_kind` opportunity for an incomplete contract, and
+`di-effect repo opportunity skill-eval --fail-on-findings` treats the same gap as a failing closeout
+finding. This makes lifecycle coverage a machine gate rather than a documentation convention.
+
 The contract may also name `expected_pre_reads`, `stop_conditions`, and `acceptance` statements when
 they clarify the proof surface. Keep those fields behavioral; do not copy full `SKILL.md` prose into
 the eval file.

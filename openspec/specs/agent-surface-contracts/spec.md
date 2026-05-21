@@ -575,9 +575,10 @@ Python 3.12 epoch is active and design-prep queues are closed.
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
 intent, repeated activation coverage gaps, second-order meta-skill signals, governed skill
-evaluation contract drift, deterministic skill-evaluation report status, portfolio eval coverage
-posture, and eval coverage task projection while preserving tracked skill activation contracts as
-the coverage authority and excluding runtime artifact paths from coverage-gap candidates.
+evaluation contract drift and lifecycle coverage, deterministic skill-evaluation report status,
+portfolio eval coverage posture, and eval coverage task projection while preserving tracked skill
+activation contracts as the coverage authority and excluding runtime artifact paths from
+coverage-gap candidates.
 
 #### Scenario: unknown skill invocation becomes a candidate row
 
@@ -636,6 +637,17 @@ the coverage authority and excluding runtime artifact paths from coverage-gap ca
 - AND invalid eval contracts MUST emit deterministic opportunity rows
 - AND eval validation MUST NOT replace `skills/<skill>/agents/interface.yaml` or activation coverage
   contracts
+
+#### Scenario: skill eval contracts require lifecycle case coverage
+
+- GIVEN a tracked skill publishes `skills/<skill>/eval.yaml`
+- WHEN `di-effect repo opportunity skill-scan` or `di-effect repo opportunity skill-eval` validates
+  the contract
+- THEN the contract MUST include `positive_activation`, `negative_activation`,
+  `boundary_activation`, and `closure_validation` case kinds
+- AND missing required case kinds MUST emit deterministic opportunity rows or failing eval findings
+  that name the missing kinds
+- AND the required case-kind list MUST be shared by the scanner and eval report builder
 
 #### Scenario: meta-skill guidance requires behavior proof
 
