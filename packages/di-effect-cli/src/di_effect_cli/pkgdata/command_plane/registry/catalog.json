@@ -3156,7 +3156,7 @@
         "skill-eval"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
-      "help": "Evaluate tracked skill eval.yaml contracts.",
+      "help": "Evaluate tracked skill behavior proof suites.",
       "prefix": [
         "skill-eval"
       ],
@@ -3169,7 +3169,7 @@
         "skill-eval-sync"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",
-      "help": "Project skill-eval coverage findings into local task records.",
+      "help": "Project behavior proof coverage findings into local task records.",
       "prefix": [
         "skill-eval-sync"
       ],

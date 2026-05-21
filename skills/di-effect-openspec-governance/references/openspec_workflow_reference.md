@@ -1,4 +1,4 @@
-# OpenSpec Workflow Reference
+# OpenSpec Governance Reference
 
 ---
 

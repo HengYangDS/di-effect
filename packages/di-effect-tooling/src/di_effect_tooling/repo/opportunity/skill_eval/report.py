@@ -1,6 +1,6 @@
-"""Skill evaluation contract reporting.
+"""Skill behavior proof reporting.
 
-Responsibility: summarize tracked ``skills/<skill>/eval.yaml`` contracts as static artifacts.
+Responsibility: summarize tracked skill behavior proofs as static artifacts.
 Usage: called by the skill-eval CLI command.
 Boundary: validates local references and command-plane registration; does not execute prompts.
 """
@@ -20,11 +20,10 @@ from di_effect_tooling.repo.opportunity.skill_eval.case_validation import STATUS
 from di_effect_tooling.repo.opportunity.skill_eval.case_validation import case_result
 from di_effect_tooling.repo.opportunity.skill_eval.case_validation import evaluate_case
 from di_effect_tooling.repo.opportunity.skill_eval.case_validation import finding as build_finding
-from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_VERSION
+from di_effect_tooling.repo.opportunity.skill_eval.contract import PROOF_VERSION
 from di_effect_tooling.repo.opportunity.skill_eval.contract import escape_markdown_table_cell
 from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_is_sequence
-from di_effect_tooling.repo.opportunity.skill_eval.contract import missing_eval_required_case_kinds
-from di_effect_tooling.repo.opportunity.skill_eval.contract import parse_yaml_mapping
+from di_effect_tooling.repo.opportunity.skill_eval.contract import missing_proof_required_case_kinds
 from di_effect_tooling.repo.opportunity.skill_eval.contract import repo_relative_path
 from di_effect_tooling.repo.opportunity.skill_eval.contract import resolve_repo_relative_path
 from di_effect_tooling.repo.opportunity.skill_eval.coverage import build_skill_eval_coverage
@@ -33,6 +32,9 @@ from di_effect_tooling.repo.opportunity.skill_eval.coverage import (
     load_skill_activation_contract_rows,
 )
 from di_effect_tooling.repo.opportunity.skill_eval.coverage import summarize_skill_eval_coverage
+from di_effect_tooling.repo.opportunity.skill_eval.proofs import SKILL_BEHAVIOR_PROOFS_PATH
+from di_effect_tooling.repo.opportunity.skill_eval.proofs import skill_behavior_proof_payload
+from di_effect_tooling.repo.opportunity.skill_eval.proofs import skill_behavior_proof_suite
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -43,7 +45,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 
 
 def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, object]:
-    """Build a deterministic static skill-evaluation report."""
+    """Build a deterministic static skill behavior proof report."""
     resolved_root = resolve_repo_relative_path(root, skills_root)
     contract_rows = load_skill_activation_contract_rows(root)
     skill_names = known_skill_names(
@@ -58,16 +60,28 @@ def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, objec
     )
     results: list[dict[str, object]] = []
     findings: list[dict[str, object]] = []
-    contract_count = 0
+    suite_count = 0
+    proof_payload = skill_behavior_proof_payload(root)
+    if proof_payload and proof_payload.get('version') != PROOF_VERSION:
+        findings.append(
+            build_finding(
+                skill='skill-behavior-proofs',
+                case_id='',
+                status=STATUS_FAIL,
+                check='proof_version_mismatch',
+                message=f'{SKILL_BEHAVIOR_PROOFS_PATH.as_posix()} version must be {PROOF_VERSION}',
+                evidence=SKILL_BEHAVIOR_PROOFS_PATH.as_posix(),
+            )
+        )
     for skill_dir in sorted(path for path in resolved_root.iterdir() if path.is_dir()):
-        eval_path = skill_dir / 'eval.yaml'
-        if not eval_path.is_file():
+        suite = skill_behavior_proof_suite(root=root, skill_name=skill_dir.name)
+        if suite is None:
             continue
-        contract_count += 1
-        skill_results, skill_findings = _evaluate_skill_eval_contract(
+        suite_count += 1
+        skill_results, skill_findings = _evaluate_skill_proof_suite(
             root=root,
             skill_name=skill_dir.name,
-            eval_path=eval_path,
+            suite=suite,
             known_skill_names=skill_names,
         )
         results.extend(skill_results)
@@ -75,7 +89,7 @@ def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, objec
     findings.extend(coverage_findings)
     findings.extend(_activation_contract_findings(root))
     summary = _summary(
-        contract_count=contract_count,
+        suite_count=suite_count,
         results=results,
         findings=findings,
         coverage_rows=coverage_rows,
@@ -91,16 +105,16 @@ def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, objec
 
 
 def render_skill_eval_markdown(payload: Mapping[str, object]) -> str:
-    """Render a skill-evaluation report as Markdown."""
+    """Render a skill behavior proof report as Markdown."""
     summary = mapping_or_empty(payload.get('summary'))
     results = payload.get('results')
     result_rows = results if isinstance(results, list) else []
     coverage = payload.get('coverage')
     coverage_rows = coverage if isinstance(coverage, list) else []
     lines = [
-        '# Skill Evaluation Report',
+        '# Skill Behavior Proof Report',
         '',
-        '- Contracts: {}'.format(summary.get('contract_count', 0)),
+        '- Proof suites: {}'.format(summary.get('suite_count', 0)),
         '- Skills: {}'.format(summary.get('skill_count', 0)),
         '- Covered skills: {}'.format(summary.get('covered_skill_count', 0)),
         '- Coverage recommendations: {}'.format(summary.get('coverage_recommended_count', 0)),
@@ -120,7 +134,7 @@ def render_skill_eval_markdown(payload: Mapping[str, object]) -> str:
         '| --- | --- | --- | --- | --- |',
     ]
     if not result_rows:
-        lines.append('| _none_ | _none_ | _none_ | pass | _no eval contracts_ |')
+        lines.append('| _none_ | _none_ | _none_ | pass | _no proof suites_ |')
     for row in result_rows:
         if not isinstance(row, MappingABC):
             continue
@@ -166,67 +180,51 @@ def render_skill_eval_markdown(payload: Mapping[str, object]) -> str:
 # ============================================================================
 
 
-def _evaluate_skill_eval_contract(
+def _evaluate_skill_proof_suite(
     *,
     root: Path,
     skill_name: str,
-    eval_path: Path,
+    suite: Mapping[str, object],
     known_skill_names: frozenset[str],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    eval_rel = repo_relative_path(root, eval_path)
-    payload = parse_yaml_mapping(eval_path)
-    eval_payload = payload.get('eval')
-    if not isinstance(eval_payload, MappingABC):
-        finding = build_finding(
-            skill=skill_name,
-            case_id='',
-            status=STATUS_FAIL,
-            check='eval_missing_root',
-            message=f'{eval_rel} must contain an eval mapping',
-            evidence=eval_rel,
-        )
-        return [], [finding]
-    contract_findings = _contract_findings(
-        skill_name=skill_name,
-        eval_rel=eval_rel,
-        eval_payload=eval_payload,
-    )
+    eval_rel = SKILL_BEHAVIOR_PROOFS_PATH.as_posix()
+    suite_findings: list[dict[str, object]] = []
     case_results: list[dict[str, object]] = []
     case_findings: list[dict[str, object]] = []
-    cases = eval_payload.get('cases')
+    cases = suite.get('cases')
     if not eval_is_sequence(cases):
         return [], [
-            *contract_findings,
+            *suite_findings,
             build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
-                check='eval_missing_cases',
-                message=f'{eval_rel} eval.cases must be a non-empty sequence',
+                check='proof_missing_cases',
+                message=f'{eval_rel} proof suite cases must be a non-empty sequence',
                 evidence=eval_rel,
             ),
         ]
     if len(cases) == 0:
         return [], [
-            *contract_findings,
+            *suite_findings,
             build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
-                check='eval_missing_cases',
-                message=f'{eval_rel} eval.cases must be a non-empty sequence',
+                check='proof_missing_cases',
+                message=f'{eval_rel} proof suite cases must be a non-empty sequence',
                 evidence=eval_rel,
             ),
         ]
-    missing_required_kinds = missing_eval_required_case_kinds(cases)
+    missing_required_kinds = missing_proof_required_case_kinds(cases)
     if missing_required_kinds:
-        contract_findings.append(
+        suite_findings.append(
             build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
-                check='eval_missing_required_case_kind',
-                message='eval.cases must include required kind(s): '
+                check='proof_missing_required_case_kind',
+                message='proof suite cases must include required kind(s): '
                 f'{", ".join(missing_required_kinds)}',
                 evidence=eval_rel,
             )
@@ -237,8 +235,8 @@ def _evaluate_skill_eval_contract(
                 skill=skill_name,
                 case_id=f'case-{index}',
                 status=STATUS_FAIL,
-                check='eval_case_invalid',
-                message=f'{eval_rel} eval.cases[{index}] must be a mapping',
+                check='proof_case_invalid',
+                message=f'{eval_rel} proof suite cases[{index}] must be a mapping',
                 evidence=eval_rel,
             )
             case_results.append(case_result(skill_name, f'case-{index}', '', '', [finding]))
@@ -263,45 +261,12 @@ def _evaluate_skill_eval_contract(
             )
         )
         case_findings.extend(findings)
-    return case_results, [*contract_findings, *case_findings]
-
-
-def _contract_findings(
-    *,
-    skill_name: str,
-    eval_rel: str,
-    eval_payload: Mapping[object, object],
-) -> list[dict[str, object]]:
-    findings = []
-    if eval_payload.get('version') != EVAL_VERSION:
-        findings.append(
-            build_finding(
-                skill=skill_name,
-                case_id='',
-                status=STATUS_FAIL,
-                check='eval_version_mismatch',
-                message=f'{eval_rel} eval.version must be {EVAL_VERSION}',
-                evidence=eval_rel,
-            )
-        )
-    declared_skill = str(eval_payload.get('skill') or '').strip()
-    if declared_skill != skill_name:
-        findings.append(
-            build_finding(
-                skill=skill_name,
-                case_id='',
-                status=STATUS_FAIL,
-                check='eval_skill_mismatch',
-                message=f'{eval_rel} eval.skill must be {skill_name!r}',
-                evidence=eval_rel,
-            )
-        )
-    return findings
+    return case_results, [*suite_findings, *case_findings]
 
 
 def _summary(
     *,
-    contract_count: int,
+    suite_count: int,
     results: Sequence[Mapping[str, object]],
     findings: Sequence[Mapping[str, object]],
     coverage_rows: Sequence[Mapping[str, object]],
@@ -309,7 +274,7 @@ def _summary(
     failing_findings = sum(1 for row in findings if row.get('status') == STATUS_FAIL)
     warning_findings = sum(1 for row in findings if row.get('status') == STATUS_WARN)
     return {
-        'contract_count': contract_count,
+        'suite_count': suite_count,
         'case_count': len(results),
         'pass': sum(1 for row in results if row.get('status') == STATUS_OK),
         'warn': sum(1 for row in results if row.get('status') == STATUS_WARN),

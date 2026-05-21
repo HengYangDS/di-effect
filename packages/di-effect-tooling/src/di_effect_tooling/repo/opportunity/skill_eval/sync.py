@@ -1,6 +1,6 @@
-"""Skill evaluation task projection.
+"""Skill behavior proof task projection.
 
-Responsibility: project actionable eval coverage findings into local task rows.
+Responsibility: project actionable behavior proof coverage findings into local task rows.
 Usage: called by the skill-eval-sync CLI command after skill-eval has produced a report.
 Boundary: pure JSON payload transformation; does not scan skills or mutate work providers.
 """
@@ -24,8 +24,8 @@ from di_effect_tooling.runtime.shape import string_sequence
 _DEFAULT_TASK_STATE = 'planned'
 _COVERAGE_FINDING_CHECKS = frozenset(
     (
-        'eval_coverage_recommended',
-        'eval_coverage_required',
+        'proof_coverage_recommended',
+        'proof_coverage_required',
     )
 )
 _COVERAGE_SEVERITY = {
@@ -43,7 +43,7 @@ def build_skill_eval_task_projection(
     *,
     provider: str,
 ) -> dict[str, object]:
-    """Build local task rows for actionable skill-eval coverage findings."""
+    """Build local task rows for actionable behavior proof coverage findings."""
     coverage_index = _coverage_index(eval_report)
     tasks = []
     for finding in mapping_sequence(eval_report.get('findings')):
@@ -63,7 +63,7 @@ def build_skill_eval_task_projection(
                 'check': finding.get('check'),
                 'severity': _COVERAGE_SEVERITY.get(coverage_status, 25),
                 'evidence': finding.get('evidence'),
-                'category': 'skill_eval_coverage',
+                'category': 'skill_behavior_proof_coverage',
                 'coverage_status': coverage_status,
                 'required_reasons': string_sequence(coverage_row.get('required_reasons')),
                 'recommended_reasons': string_sequence(coverage_row.get('recommended_reasons')),
@@ -98,7 +98,7 @@ def _coverage_status(
     if status in {COVERAGE_RECOMMENDED, COVERAGE_REQUIRED}:
         return status
     check = str(finding.get('check') or '')
-    if check == 'eval_coverage_required':
+    if check == 'proof_coverage_required':
         return COVERAGE_REQUIRED
     return COVERAGE_RECOMMENDED
 
@@ -106,9 +106,9 @@ def _coverage_status(
 def _task_id(finding: Mapping[str, object]) -> str:
     finding_mapping = mapping_or_empty(finding)
     source_id = str(finding_mapping.get('id') or 'unknown')
-    return f'skill-eval-coverage:{source_id}'
+    return f'skill-proof-coverage:{source_id}'
 
 
 def _task_title(skill_name: str, coverage_status: str) -> str:
     suffix = 'required' if coverage_status == COVERAGE_REQUIRED else 'recommended'
-    return f'{skill_name}: add eval.yaml coverage ({suffix})'
+    return f'{skill_name}: add skill behavior proof coverage ({suffix})'

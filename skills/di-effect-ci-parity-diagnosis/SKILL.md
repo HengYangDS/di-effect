@@ -3,7 +3,7 @@ name: di-effect-ci-parity-diagnosis
 description: Diagnose and harden local/hosted CI parity in di-effect. Use when GitHub act, GitLab local, hosted CI, command-plane bootstrap, changed-scope transport, sitecustomize startup, DI_EFFECT_PYTHON, or MCP smoke evidence diverges between local and hosted runners.
 ---
 
-# di-effect CI Emulator Drift Triage
+# DI Effect CI Parity Diagnosis
 
 ---
 

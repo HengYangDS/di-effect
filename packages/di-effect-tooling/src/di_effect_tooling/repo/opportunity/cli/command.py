@@ -74,22 +74,21 @@ _DEFAULT_WEIGHTS = {
     'missing_interface_meta': 25,
     'interface_meta_schema_mismatch': 25,
     'external_skill_without_trust_boundary': 35,
-    'missing_eval_contract': 30,
-    'eval_missing_root': 35,
-    'eval_version_mismatch': 25,
-    'eval_skill_mismatch': 35,
-    'eval_missing_cases': 30,
-    'eval_missing_required_case_kind': 30,
-    'eval_case_invalid': 25,
-    'eval_case_missing_id': 20,
-    'eval_case_missing_prompt': 25,
-    'eval_case_kind_invalid': 25,
-    'eval_case_missing_expected_skill': 30,
-    'eval_case_missing_forbidden_skill': 30,
-    'eval_case_missing_expectation': 25,
-    'eval_case_missing_validation': 25,
-    'eval_case_missing_primary_skill': 25,
-    'eval_case_missing_supporting_skill': 25,
+    'legacy_skill_eval_yaml': 35,
+    'missing_behavior_proof_suite': 30,
+    'proof_version_mismatch': 25,
+    'proof_missing_cases': 30,
+    'proof_missing_required_case_kind': 30,
+    'proof_case_invalid': 25,
+    'proof_case_missing_id': 20,
+    'proof_case_missing_prompt': 25,
+    'proof_case_kind_invalid': 25,
+    'proof_case_missing_expected_skill': 30,
+    'proof_case_missing_forbidden_skill': 30,
+    'proof_case_missing_expectation': 25,
+    'proof_case_missing_validation': 25,
+    'proof_case_missing_primary_skill': 25,
+    'proof_case_missing_supporting_skill': 25,
     'unmapped_skill_invocation': 45,
     'uncovered_path_evidence': 30,
     'meta_skill_evidence': 50,
@@ -130,25 +129,25 @@ SKILL_OPPORTUNITIES_MARKDOWN_OUTPUT_OPTION = typer.Option(
 )
 
 SKILL_EVAL_OUTPUT_OPTION = typer.Option(
-    skill_paths.SKILLS_EVAL_REPORT_JSON, '--output', help='JSON skill-eval report output.'
+    skill_paths.SKILLS_EVAL_REPORT_JSON, '--output', help='JSON behavior proof report output.'
 )
 
 SKILL_EVAL_MARKDOWN_OUTPUT_OPTION = typer.Option(
     skill_paths.SKILLS_EVAL_REPORT_MARKDOWN,
     '--markdown-output',
-    help='Markdown skill-eval report output.',
+    help='Markdown behavior proof report output.',
 )
 
 SKILL_EVAL_SYNC_REPORT_OPTION = typer.Option(
     skill_paths.SKILLS_EVAL_REPORT_JSON,
     '--eval-report',
-    help='Input skill-eval JSON report.',
+    help='Input behavior proof JSON report.',
 )
 
 SKILL_EVAL_TASKS_OUTPUT_OPTION = typer.Option(
     skill_paths.SKILLS_EVAL_TASKS_JSON,
     '--output',
-    help='Skill-eval coverage task projection output.',
+    help='Behavior proof coverage task projection output.',
 )
 
 SKILL_WEIGHTS_OUTPUT_OPTION = typer.Option(
@@ -244,7 +243,7 @@ CHECK_REFACTOR_ARTIFACT_OPTION = check_option(help_text='Verify refactor artifac
 FAIL_ON_FINDINGS_OPTION = typer.Option(
     False,
     '--fail-on-findings',
-    help='Exit non-zero when failing skill-eval findings remain.',
+    help='Exit non-zero when failing behavior proof findings remain.',
 )
 
 
@@ -633,7 +632,7 @@ def _run_skill_eval(args: RuntimeNamespace) -> int:
     summary = mapping_or_empty(payload.get('summary'))
     failing_findings = int(summary.get('failing_finding_count') or 0)
     if namespace_bool(args, 'fail_on_findings') and failing_findings > 0:
-        emit_line(f'Skill eval findings failed: {failing_findings}')
+        emit_line(f'Behavior proof findings failed: {failing_findings}')
         return 1
     return 0
 
@@ -649,10 +648,10 @@ def _run_skill_eval_sync(args: RuntimeNamespace) -> int:
     if namespace_bool(args, 'check'):
         return _check_mapping_output(root, output, payload)
     if not namespace_bool(args, 'apply'):
-        _emit_task_projection_summary(payload, preview=True, label='skill eval coverage')
+        _emit_task_projection_summary(payload, preview=True, label='behavior proof coverage')
         return 0
     _mapping_projection(root, output, payload).write()
-    _emit_task_projection_summary(payload, preview=False, label='skill eval coverage')
+    _emit_task_projection_summary(payload, preview=False, label='behavior proof coverage')
     return 0
 
 

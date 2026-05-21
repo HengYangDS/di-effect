@@ -2,7 +2,7 @@
 
 Responsibility: find actionable portfolio-quality issues in tracked skill folders.
 Usage: called by the opportunity CLI to build deterministic skill scan rows.
-Boundary: reads local skill Markdown, references, interface YAML, and eval YAML only.
+Boundary: reads local skill Markdown, references, interface YAML, and behavior proof suites only.
 """
 
 # ============================================================================

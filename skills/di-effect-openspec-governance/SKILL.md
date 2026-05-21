@@ -3,7 +3,7 @@ name: di-effect-openspec-governance
 description: Govern OpenSpec changes in di-effect with the official CLI-first workflow, shared agent-agnostic OpenSpec action skills, capability taxonomy guardrails, and repo-specific policy. Use when work touches openspec/, capability split or merge decisions, change proposal/apply/archive flow, archive normalization, or repository-specific OpenSpec governance.
 ---
 
-# di-effect OpenSpec Workflow
+# DI Effect OpenSpec Governance
 
 ---
 

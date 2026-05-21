@@ -3,7 +3,7 @@ name: di-effect-control-plane-task-coordination
 description: Coordinate multi-agent task execution in di-effect using control-plane task board, leases, notes, and safe commit workflow. Use when tasks require lease-acquire/lease-release lifecycle control, heartbeat maintenance, focus recommendations, autopilot, or policy-aware commit planning under var/tools/control_plane/.
 ---
 
-# di-effect Control-Plane Coordination
+# DI Effect Control Plane Task Coordination
 
 ---
 

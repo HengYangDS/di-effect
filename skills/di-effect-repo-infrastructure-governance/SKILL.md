@@ -3,7 +3,7 @@ name: di-effect-repo-infrastructure-governance
 description: Govern di-effect repository infrastructure surfaces such as `.config/`, CI templates, `.githooks/`, root project files, bootstrap files, `system/`, `resources/`, and host wrapper roots. Use when work changes repo infrastructure or governance wiring outside the main package/runtime surfaces.
 ---
 
-# di-effect Repo Baseline Governance
+# DI Effect Repo Infrastructure Governance
 
 ---
 

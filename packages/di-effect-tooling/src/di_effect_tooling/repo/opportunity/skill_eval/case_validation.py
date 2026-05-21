@@ -1,7 +1,7 @@
-"""Skill eval case validation helpers.
+"""Skill behavior proof case validation helpers.
 
-Responsibility: validate individual static skill-eval cases and build normalized case findings.
-Usage: called by the aggregate skill-eval report builder.
+Responsibility: validate individual static proof cases and build normalized case findings.
+Usage: called by the aggregate skill behavior proof report builder.
 Boundary: validates references and command-plane registration; never executes prompts or commands.
 """
 
@@ -15,7 +15,7 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_CASE_KINDS
+from di_effect_tooling.repo.opportunity.skill_eval.contract import PROOF_CASE_KINDS
 from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_string_sequence
 from di_effect_tooling.repo.opportunity.skill_eval.contract import resolve_repo_relative_path
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
@@ -44,17 +44,17 @@ def evaluate_case(
     case: Mapping[object, object],
     known_skill_names: frozenset[str],
 ) -> list[dict[str, object]]:
-    """Validate one skill eval case mapping."""
+    """Validate one skill behavior proof case mapping."""
     findings: list[dict[str, object]] = []
     case_id = str(case.get('id') or f'case-{index}').strip()
     prompt = str(case.get('prompt') or '').strip()
     if not str(case.get('id') or '').strip():
         findings.append(
-            case_finding(skill_name, case_id, 'eval_case_missing_id', 'case id is required')
+            case_finding(skill_name, case_id, 'proof_case_missing_id', 'case id is required')
         )
     if not prompt:
         findings.append(
-            case_finding(skill_name, case_id, 'eval_case_missing_prompt', 'prompt is required')
+            case_finding(skill_name, case_id, 'proof_case_missing_prompt', 'prompt is required')
         )
     kind = str(case.get('kind') or '').strip()
     expected_skills = eval_string_sequence(case.get('expected_skills'))
@@ -62,13 +62,13 @@ def evaluate_case(
     validation_commands = eval_string_sequence(case.get('validation_commands'))
     expected_primary_skill = str(case.get('expected_primary_skill') or '').strip()
     expected_supporting_skills = eval_string_sequence(case.get('expected_supporting_skills'))
-    if kind not in EVAL_CASE_KINDS:
+    if kind not in PROOF_CASE_KINDS:
         findings.append(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_kind_invalid',
-                f'kind must be one of {sorted(EVAL_CASE_KINDS)!r}',
+                'proof_case_kind_invalid',
+                f'kind must be one of {sorted(PROOF_CASE_KINDS)!r}',
             )
         )
         return findings
@@ -140,8 +140,8 @@ def evaluate_case(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_acceptance',
-                'acceptance statements are recommended for durable eval evidence',
+                'proof_case_missing_acceptance',
+                'acceptance statements are recommended for durable proof evidence',
                 status=STATUS_WARN,
             )
         )
@@ -201,7 +201,7 @@ def finding(
     message: str,
     evidence: str,
 ) -> dict[str, object]:
-    """Build one normalized skill-eval finding."""
+    """Build one normalized skill behavior proof finding."""
     finding_parts = (skill, case_id, check) if case_id else (skill, check)
     finding_id = re.sub(r'[^A-Za-z0-9_.:-]+', '-', ':'.join(finding_parts)).strip('-')
     return {
@@ -237,7 +237,7 @@ def _case_expectation_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_expected_skill',
+                'proof_case_missing_expected_skill',
                 f'positive_activation must expect {skill_name!r}',
             )
         )
@@ -246,7 +246,7 @@ def _case_expectation_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_forbidden_skill',
+                'proof_case_missing_forbidden_skill',
                 f'negative_activation must forbid {skill_name!r}',
             )
         )
@@ -255,7 +255,7 @@ def _case_expectation_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_expectation',
+                'proof_case_missing_expectation',
                 'boundary_activation must name expected_skills or forbidden_skills',
             )
         )
@@ -264,7 +264,7 @@ def _case_expectation_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_validation',
+                'proof_case_missing_validation',
                 'closure_validation must name validation_commands',
             )
         )
@@ -273,7 +273,7 @@ def _case_expectation_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_primary_skill',
+                'proof_case_missing_primary_skill',
                 f'{kind} must name expected_primary_skill',
             )
         )
@@ -282,7 +282,7 @@ def _case_expectation_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_supporting_skill',
+                'proof_case_missing_supporting_skill',
                 'composition_activation must name expected_supporting_skills',
             )
         )
@@ -305,7 +305,7 @@ def _unknown_skill_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_unknown_skill',
+                'proof_case_unknown_skill',
                 f'{field} references unknown skill {referenced_skill!r}',
             )
         )
@@ -327,7 +327,7 @@ def _pre_read_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_missing_pre_read',
+                'proof_case_missing_pre_read',
                 f'expected_pre_reads path does not exist: {rel_path}',
             )
         )
@@ -349,7 +349,7 @@ def _validation_command_findings(
             case_finding(
                 skill_name,
                 case_id,
-                'eval_case_command_unresolved',
+                'proof_case_command_unresolved',
                 f'validation command is not a registered di-effect command: {command}',
             )
         )

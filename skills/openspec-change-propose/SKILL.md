@@ -3,7 +3,7 @@ name: openspec-change-propose
 description: Create a new OpenSpec change with official scaffolding and enough artifacts to become apply-ready. Use when a user wants to describe a change and get proposal, specs, design, and tasks into shape quickly.
 ---
 
-# OpenSpec Propose
+# OpenSpec Change Propose
 
 Create or continue a change through the official authoring surfaces and the project's active schema
 instructions.

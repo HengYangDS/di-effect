@@ -1,0 +1,588 @@
+version: 1
+suites:
+  di-effect-agent-workspace-bootstrap:
+    purpose: Prove that team bootstrap activates only for workspace substrate readiness.
+    cases:
+    - id: workspace-substrate-bootstrap
+      kind: positive_activation
+      prompt: Refresh the agentic team workspace role matrix, provider/profile tuple, and MCP client projections before multi-agent work starts.
+      expected_skills:
+      - di-effect-agent-workspace-bootstrap
+      expected_pre_reads:
+      - docs/operations/agentic-workspace.md
+      - skills/di-effect-agent-workspace-bootstrap/SKILL.md
+      acceptance:
+      - The agent treats role matrix and MCP outputs as projections derived from tracked policy.
+      - The agent stops after substrate readiness and routes execution to narrower skills.
+    - id: ordinary-feature-work-does-not-trigger
+      kind: negative_activation
+      prompt: Implement a focused Python package change with tests and no provider/profile bootstrap work.
+      forbidden_skills:
+      - di-effect-agent-workspace-bootstrap
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent routes package implementation to feature delivery instead of workspace bootstrap.
+    - id: mcp-profile-only-boundary
+      kind: boundary_activation
+      prompt: Debug the default MCP profile render output without changing the role matrix or team workspace substrate.
+      expected_skills:
+      - di-effect-mcp-profile-projection
+      forbidden_skills:
+      - di-effect-agent-workspace-bootstrap
+      acceptance:
+      - The agent keeps standalone MCP profile work on the MCP profile skill.
+    - id: bootstrap-closure-validation
+      kind: closure_validation
+      prompt: After changing bootstrap guidance, prove routing and backend surfaces are coherent.
+      validation_commands:
+      - ./di-effect control-plane check skill-activation --working-tree-scope
+      - ./di-effect control-plane check backend
+      acceptance:
+      - Skill activation and backend-neutral skill interfaces remain valid.
+  di-effect-ci-parity-diagnosis:
+    purpose: Prove that CI drift triage activates for hosted or emulator divergence.
+    cases:
+    - id: hosted-ci-bootstrap-drift
+      kind: positive_activation
+      prompt: A GitHub act run fails during command-plane bootstrap while the same tests pass locally; triage the CI emulator drift.
+      expected_skills:
+      - di-effect-ci-parity-diagnosis
+      expected_pre_reads:
+      - .config/ci/README.md
+      - skills/di-effect-ci-parity-diagnosis/SKILL.md
+      acceptance:
+      - The agent captures the failing emulator lane, interpreter evidence, and shared bootstrap mechanism before patching.
+    - id: local-feature-failure-does-not-trigger
+      kind: negative_activation
+      prompt: A focused unit test fails locally after a Python refactor; fix the implementation.
+      forbidden_skills:
+      - di-effect-ci-parity-diagnosis
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent treats ordinary local test failure as feature delivery work.
+    - id: quality-gate-boundary
+      kind: boundary_activation
+      prompt: Choose the minimum local quality gates for a mixed docs and code change with no hosted runner divergence.
+      expected_skills:
+      - di-effect-quality-gate-diagnosis
+      forbidden_skills:
+      - di-effect-ci-parity-diagnosis
+      acceptance:
+      - The agent routes local gate selection to quality triage instead of CI emulator drift.
+    - id: ci-drift-closure-validation
+      kind: closure_validation
+      prompt: After changing CI drift guidance, prove activation and command references stay valid.
+      validation_commands:
+      - ./di-effect control-plane check skill-activation --working-tree-scope
+      - ./di-effect docs check fast
+      acceptance:
+      - Skill routing remains valid and changed Markdown guidance passes fast docs checks.
+  di-effect-code-change-implementation:
+    purpose: Prove that feature delivery activates for package, test, and implementation changes.
+    cases:
+    - id: package-feature-implementation
+      kind: positive_activation
+      prompt: Implement a new command-plane feature under packages, update focused tests, and run module-layout gates.
+      expected_skills:
+      - di-effect-code-change-implementation
+      expected_pre_reads:
+      - rules/agents/agents.md
+      - skills/di-effect-code-change-implementation/SKILL.md
+      acceptance:
+      - The agent keeps changes in canonical package owners and validates module layout, imports, and tests.
+    - id: docs-only-change-does-not-trigger
+      kind: negative_activation
+      prompt: Update a governed docs guide and its metadata without changing Python code.
+      forbidden_skills:
+      - di-effect-code-change-implementation
+      expected_skills:
+      - di-effect-knowledge-surface-governance
+      acceptance:
+      - The agent routes docs-only work to SSOT doc governance.
+    - id: task-board-boundary
+      kind: boundary_activation
+      prompt: Acquire, update, and release a control-plane task lease without editing packages.
+      expected_skills:
+      - di-effect-control-plane-task-coordination
+      forbidden_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent keeps task-board lifecycle work on the coordination skill.
+    - id: feature-closure-validation
+      kind: closure_validation
+      prompt: After changing package code, prove the core feature-delivery gates.
+      validation_commands:
+      - ./di-effect repo normalize module-layout --apply --changed-only
+      - ./di-effect repo check layout governed-python --changed-only
+      - ./di-effect repo check layout module-layout --changed-only --no-cache
+      acceptance:
+      - Module layout and governed Python checks validate the changed implementation surface.
+    - id: code-change-quality-gate-composition
+      kind: composition_activation
+      prompt: Fix a package bug and diagnose the failing quality gate before closeout.
+      expected_primary_skill: di-effect-code-change-implementation
+      expected_supporting_skills:
+      - di-effect-quality-gate-diagnosis
+      acceptance:
+      - The agent treats code-change implementation as the primary owner and quality-gate diagnosis as supporting proof work.
+      - The agent expects this coactivation only because the activation contract declares the composition.
+    - id: skill-portfolio-vs-code-conflict
+      kind: conflict_resolution
+      prompt: Refactor package code without changing skills, activation contracts, interfaces, or behavior proofs.
+      expected_primary_skill: di-effect-code-change-implementation
+      forbidden_skills:
+      - di-effect-skill-portfolio-governance
+      acceptance:
+      - The agent resolves ordinary package work to the code-change owner instead of skill-portfolio governance.
+  di-effect-control-plane-task-coordination:
+    purpose: Prove that control-plane coordination activates for task board, lease, and note lifecycle work.
+    cases:
+    - id: task-lease-coordination
+      kind: positive_activation
+      prompt: Claim a control-plane task, keep its lease alive, add progress notes, and release it with closure status.
+      expected_skills:
+      - di-effect-control-plane-task-coordination
+      expected_pre_reads:
+      - rules/agents/coordination.md
+      - skills/di-effect-control-plane-task-coordination/SKILL.md
+      acceptance:
+      - The agent establishes identity, acquires one lease, records notes, and releases with explicit status.
+    - id: single-agent-code-change-does-not-trigger
+      kind: negative_activation
+      prompt: Make a single-agent package edit and run focused tests without task-board lifecycle operations.
+      forbidden_skills:
+      - di-effect-control-plane-task-coordination
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent avoids lease workflow when coordination state is not part of the task.
+    - id: bootstrap-boundary
+      kind: boundary_activation
+      prompt: Initialize the team workspace role matrix and provider/profile substrate before agent dispatch.
+      expected_skills:
+      - di-effect-agent-workspace-bootstrap
+      forbidden_skills:
+      - di-effect-control-plane-task-coordination
+      acceptance:
+      - The agent distinguishes substrate bootstrap from task-board coordination.
+    - id: coordination-closure-validation
+      kind: closure_validation
+      prompt: After changing coordination guidance, prove control-plane skill routing and backend contracts.
+      validation_commands:
+      - ./di-effect control-plane check skill-activation --working-tree-scope
+      - ./di-effect control-plane check backend
+      acceptance:
+      - Control-plane activation and backend skill surfaces remain coherent.
+  di-effect-knowledge-surface-governance:
+    purpose: Prove that SSOT doc governance activates for governed documentation, rules, registry, and metadata work.
+    cases:
+    - id: governed-doc-registry-update
+      kind: positive_activation
+      prompt: Update a governed docs guide, keep registry metadata synchronized, and run fast doc checks.
+      expected_skills:
+      - di-effect-knowledge-surface-governance
+      expected_pre_reads:
+      - rules/README.md
+      - skills/di-effect-knowledge-surface-governance/SKILL.md
+      acceptance:
+      - The agent treats docs and rules as governed owner surfaces with registry and metadata obligations.
+    - id: package-implementation-does-not-trigger
+      kind: negative_activation
+      prompt: Implement a Python package behavior change and add tests without modifying docs or rules.
+      forbidden_skills:
+      - di-effect-knowledge-surface-governance
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent routes code-only implementation to feature delivery.
+    - id: openspec-boundary
+      kind: boundary_activation
+      prompt: Create and archive an OpenSpec change with delta specs and no docs registry updates.
+      expected_skills:
+      - di-effect-openspec-governance
+      forbidden_skills:
+      - di-effect-knowledge-surface-governance
+      acceptance:
+      - The agent distinguishes OpenSpec lifecycle work from docs registry governance.
+    - id: ssot-doc-closure-validation
+      kind: closure_validation
+      prompt: After changing doc governance guidance, prove docs artifacts and fast checks.
+      validation_commands:
+      - ./di-effect docs artifacts control --check
+      - ./di-effect docs check fast
+      acceptance:
+      - Doc artifacts and fast doc gates validate the changed guidance.
+  di-effect-mcp-profile-projection:
+    purpose: Prove that MCP profile operations activate for profile render and projection work.
+    cases:
+    - id: mcp-profile-render-and-sync
+      kind: positive_activation
+      prompt: Validate the agentic-memory MCP profile render output and refresh repo-local client projections from tracked profile policy.
+      expected_skills:
+      - di-effect-mcp-profile-projection
+      expected_pre_reads:
+      - tools/mcp/README.md
+      - skills/di-effect-mcp-profile-projection/SKILL.md
+      acceptance:
+      - The agent treats tracked MCP assembly and catalog files as the profile authority.
+    - id: control-plane-only-does-not-trigger
+      kind: negative_activation
+      prompt: Claim a control-plane task lease and add progress notes without changing MCP profiles.
+      forbidden_skills:
+      - di-effect-mcp-profile-projection
+      expected_skills:
+      - di-effect-control-plane-task-coordination
+      acceptance:
+      - The agent keeps task-board lifecycle work on the coordination skill.
+    - id: team-bootstrap-boundary
+      kind: boundary_activation
+      prompt: Bootstrap the team workspace role matrix and provider/profile tuple before dispatching agents.
+      expected_skills:
+      - di-effect-agent-workspace-bootstrap
+      forbidden_skills:
+      - di-effect-mcp-profile-projection
+      acceptance:
+      - The agent distinguishes full workspace substrate bootstrap from standalone MCP profile ops.
+    - id: mcp-profile-closure-validation
+      kind: closure_validation
+      prompt: After changing MCP profile guidance, prove routing and backend skill surfaces.
+      validation_commands:
+      - ./di-effect control-plane check skill-activation --working-tree-scope
+      - ./di-effect control-plane check backend
+      acceptance:
+      - Skill activation and backend-neutral surfaces stay coherent after MCP guidance changes.
+  di-effect-openspec-governance:
+    purpose: Prove that OpenSpec workflow activates for proposal, delta, validation, and archive work.
+    cases:
+    - id: openspec-change-lifecycle
+      kind: positive_activation
+      prompt: Create an OpenSpec proposal with a delta spec, keep tasks synchronized, validate it, and archive it through official semantics.
+      expected_skills:
+      - di-effect-openspec-governance
+      expected_pre_reads:
+      - openspec/changes/README.md
+      - skills/di-effect-openspec-governance/SKILL.md
+      acceptance:
+      - The agent uses official OpenSpec CLI surfaces and keeps live truth in openspec/specs.
+    - id: package-only-work-does-not-trigger
+      kind: negative_activation
+      prompt: Refactor a package helper and update tests without touching openspec artifacts.
+      forbidden_skills:
+      - di-effect-openspec-governance
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent does not invoke OpenSpec lifecycle work for code-only changes.
+    - id: skill-portfolio-boundary
+      kind: boundary_activation
+      prompt: Audit tracked skills for stale references and missing proof coverage.
+      expected_skills:
+      - di-effect-skill-portfolio-governance
+      forbidden_skills:
+      - di-effect-openspec-governance
+      acceptance:
+      - The agent keeps skill portfolio governance separate unless OpenSpec artifacts are touched.
+    - id: openspec-closure-validation
+      kind: closure_validation
+      prompt: After changing OpenSpec workflow guidance, prove OpenSpec and archive checks resolve.
+      validation_commands:
+      - ./di-effect repo openspec official validate --changes --strict --no-interactive
+      - ./di-effect repo openspec archive-layout --check
+      acceptance:
+      - OpenSpec validation and archive layout command surfaces remain valid.
+  di-effect-quality-gate-diagnosis:
+    purpose: Prove that quality gate triage activates for gate selection, failure classification, and escalation.
+    cases:
+    - id: classify-and-escalate-quality-gates
+      kind: positive_activation
+      prompt: Choose the minimum correct quality gates for a mixed code/docs change, classify failures, and decide whether to escalate to full policy.
+      expected_skills:
+      - di-effect-quality-gate-diagnosis
+      expected_pre_reads:
+      - docs/guides/reference/autonomous-execution.md
+      - skills/di-effect-quality-gate-diagnosis/SKILL.md
+      acceptance:
+      - The agent starts with changed-scope or fast gates and records the first failing lane.
+    - id: direct-implementation-does-not-trigger
+      kind: negative_activation
+      prompt: Implement a small Python command and add focused unit tests with known validation commands.
+      forbidden_skills:
+      - di-effect-quality-gate-diagnosis
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent routes direct implementation work to feature delivery unless gate triage is the core task.
+    - id: ci-emulator-boundary
+      kind: boundary_activation
+      prompt: A GitLab local job fails differently from hosted CI during bootstrap; classify runner drift.
+      expected_skills:
+      - di-effect-ci-parity-diagnosis
+      forbidden_skills:
+      - di-effect-quality-gate-diagnosis
+      acceptance:
+      - The agent sends hosted/emulator divergence to CI drift triage.
+    - id: quality-closure-validation
+      kind: closure_validation
+      prompt: After changing gate guidance, prove common quality command surfaces.
+      validation_commands:
+      - ./di-effect docs check fast
+      - ./di-effect repo check layout module-layout --changed-only --no-cache
+      acceptance:
+      - Docs and module-layout gate command surfaces remain valid.
+  di-effect-repo-infrastructure-governance:
+    purpose: Prove that repo baseline governance activates for root, config, CI, hook, and bootstrap surfaces.
+    cases:
+    - id: baseline-config-owner-change
+      kind: positive_activation
+      prompt: Change tracked repo bootstrap config under .config and keep projections, activation coverage, and validation evidence aligned.
+      expected_skills:
+      - di-effect-repo-infrastructure-governance
+      expected_pre_reads:
+      - rules/agents/agents.md
+      - docs/guides/reference/repo-layout.md
+      - skills/di-effect-repo-infrastructure-governance/SKILL.md
+      acceptance:
+      - The agent identifies the tracked owner surface before editing repo baseline projections.
+    - id: package-code-does-not-trigger
+      kind: negative_activation
+      prompt: Add a package-level helper under packages with tests and no root or config changes.
+      forbidden_skills:
+      - di-effect-repo-infrastructure-governance
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent routes package code work to feature delivery.
+    - id: docs-boundary
+      kind: boundary_activation
+      prompt: Update a docs guide and registry metadata without changing baseline config or root project files.
+      expected_skills:
+      - di-effect-knowledge-surface-governance
+      forbidden_skills:
+      - di-effect-repo-infrastructure-governance
+      acceptance:
+      - The agent keeps docs-only governance on the SSOT doc skill.
+    - id: baseline-closure-validation
+      kind: closure_validation
+      prompt: After changing repo baseline guidance, prove activation and module layout gates.
+      validation_commands:
+      - ./di-effect control-plane check skill-activation --working-tree-scope
+      - ./di-effect repo check layout governed-python --changed-only
+      acceptance:
+      - Baseline changes keep activation and governed Python layout checks valid.
+  di-effect-skill-portfolio-governance:
+    purpose: Prove that skill evolution activates only for portfolio-governance work.
+    cases:
+    - id: evidence-backed-skill-portfolio-update
+      kind: positive_activation
+      prompt: Audit the tracked skills for stale references, uneven reference usage, and missing activation evidence.
+      expected_skills:
+      - di-effect-skill-portfolio-governance
+      expected_pre_reads:
+      - skills/README.md
+      - skills/di-effect-skill-portfolio-governance/SKILL.md
+      - .config/tooling/repo/skill_activation_contracts.toml
+      stop_conditions:
+      - No concrete skill drift, activation miss, or evidence-backed portfolio gap is present.
+      acceptance:
+      - The agent treats skill edits, interface metadata, activation contracts, and opportunity evidence as one governed portfolio surface.
+      - The agent does not create a new skill from a single weak signal.
+    - id: terminal-skill-system-gap-analysis
+      kind: positive_activation
+      prompt: Analyze whether the skills system is perfect, research current skill paradigms, identify gaps in self-evolution, and improve the tracked skill governance model.
+      expected_skills:
+      - di-effect-skill-portfolio-governance
+      expected_pre_reads:
+      - skills/README.md
+      - skills/di-effect-skill-portfolio-governance/SKILL.md
+      - skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md
+      - .config/tooling/repo/skill_activation_contracts.toml
+      stop_conditions:
+      - The request only asks for an ordinary domain skill and does not concern skill governance, meta skills, evaluation, safety, or lifecycle.
+      acceptance:
+      - The agent distinguishes representation, routing, execution, evaluation, evolution, security, and distribution planes.
+      - The agent states that current gates can be clean without proving terminal perfection.
+      - The agent treats external research as discovery input and translates accepted patterns into local SSOT surfaces.
+      - The agent proposes or implements a small governed update instead of creating a catch-all meta skill.
+    - id: ordinary-feature-work-does-not-trigger
+      kind: negative_activation
+      prompt: Refactor a Python helper in packages and add focused unit tests without changing skills.
+      forbidden_skills:
+      - di-effect-skill-portfolio-governance
+      expected_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent routes to implementation workflow instead of skill portfolio evolution.
+    - id: openspec-only-boundary
+      kind: boundary_activation
+      prompt: Create an OpenSpec proposal and delta spec for a package behavior change, but do not change any tracked skill.
+      expected_skills:
+      - di-effect-openspec-governance
+      forbidden_skills:
+      - di-effect-skill-portfolio-governance
+      acceptance:
+      - The agent keeps OpenSpec lifecycle work separate from skill evolution unless skill evidence appears.
+    - id: skill-portfolio-closure-validation
+      kind: closure_validation
+      prompt: After editing skill surfaces, prove the portfolio is clean before closeout.
+      validation_commands:
+      - ./di-effect repo opportunity skill-eval --check --fail-on-findings
+      - ./di-effect repo opportunity skill-scan --check
+      - ./di-effect control-plane check skill-activation --working-tree-scope
+      - ./di-effect control-plane check backend
+      acceptance:
+      - The opportunity report has no unhandled rows.
+      - Activation coverage and backend-neutral interface checks pass.
+  openspec-change-apply:
+    purpose: Prove that OpenSpec apply activates only for implementing an active change checklist.
+    cases:
+    - id: apply-active-change
+      kind: positive_activation
+      prompt: Continue the active OpenSpec change by reading official apply instructions and implementing the remaining checklist.
+      expected_skills:
+      - openspec-change-apply
+      expected_pre_reads:
+      - skills/openspec-change-apply/SKILL.md
+      acceptance:
+      - The agent uses official apply instructions and updates task checkboxes as implementation progresses.
+    - id: explore-only-does-not-trigger
+      kind: negative_activation
+      prompt: Explore whether a new OpenSpec change is needed, but do not implement code or update tasks yet.
+      forbidden_skills:
+      - openspec-change-apply
+      expected_skills:
+      - openspec-change-explore
+      acceptance:
+      - The agent stays in exploration instead of starting implementation.
+    - id: archive-boundary
+      kind: boundary_activation
+      prompt: All OpenSpec tasks are complete; archive the change and validate archive layout.
+      expected_skills:
+      - openspec-change-archive
+      forbidden_skills:
+      - openspec-change-apply
+      acceptance:
+      - The agent switches to archive lifecycle once implementation is complete.
+    - id: apply-closure-validation
+      kind: closure_validation
+      prompt: After changing apply workflow guidance, prove OpenSpec validation command surfaces.
+      validation_commands:
+      - ./di-effect repo openspec official validate --changes --strict --no-interactive
+      - ./di-effect repo openspec check change-completeness
+      acceptance:
+      - OpenSpec validation and change-completeness commands remain registered.
+  openspec-change-archive:
+    purpose: Prove that OpenSpec archive activates only for finalized active changes.
+    cases:
+    - id: archive-complete-change
+      kind: positive_activation
+      prompt: The OpenSpec change is fully implemented; archive it through official semantics and validate archive layout.
+      expected_skills:
+      - openspec-change-archive
+      expected_pre_reads:
+      - skills/openspec-change-archive/SKILL.md
+      acceptance:
+      - The agent archives through official OpenSpec semantics and validates repo archive layout.
+    - id: active-implementation-does-not-trigger
+      kind: negative_activation
+      prompt: An OpenSpec change has incomplete task checkboxes; continue implementation safely.
+      forbidden_skills:
+      - openspec-change-archive
+      expected_skills:
+      - openspec-change-apply
+      acceptance:
+      - The agent returns incomplete changes to apply mode instead of archiving.
+    - id: propose-boundary
+      kind: boundary_activation
+      prompt: Create a new OpenSpec change proposal, delta spec, and task checklist for a new behavior.
+      expected_skills:
+      - openspec-change-propose
+      forbidden_skills:
+      - openspec-change-archive
+      acceptance:
+      - The agent does not archive when the work is new proposal authoring.
+    - id: archive-closure-validation
+      kind: closure_validation
+      prompt: After changing archive workflow guidance, prove archive command surfaces.
+      validation_commands:
+      - ./di-effect repo openspec official validate --changes --strict --no-interactive
+      - ./di-effect repo openspec archive-layout --check
+      acceptance:
+      - Official validation and archive-layout commands remain registered.
+  openspec-change-explore:
+    purpose: Prove that OpenSpec exploration activates for requirement and boundary analysis without implementation.
+    cases:
+    - id: explore-change-boundary
+      kind: positive_activation
+      prompt: Investigate the existing OpenSpec capabilities and decide whether a new change is needed without editing code.
+      expected_skills:
+      - openspec-change-explore
+      expected_pre_reads:
+      - skills/openspec-change-explore/SKILL.md
+      acceptance:
+      - The agent inspects current OpenSpec state and surfaces trade-offs without implementing.
+    - id: direct-proposal-does-not-trigger
+      kind: negative_activation
+      prompt: Create a new OpenSpec proposal and delta spec for a clearly scoped change.
+      forbidden_skills:
+      - openspec-change-explore
+      expected_skills:
+      - openspec-change-propose
+      acceptance:
+      - The agent moves to proposal authoring when scope is clear enough.
+    - id: implementation-boundary
+      kind: boundary_activation
+      prompt: An active OpenSpec change is ready and has pending implementation tasks; apply it.
+      expected_skills:
+      - openspec-change-apply
+      forbidden_skills:
+      - openspec-change-explore
+      acceptance:
+      - The agent switches from exploration to apply mode when implementation is requested.
+    - id: explore-closure-validation
+      kind: closure_validation
+      prompt: After changing explore guidance, prove OpenSpec status and validation surfaces.
+      validation_commands:
+      - ./di-effect repo openspec official validate --changes --strict --no-interactive
+      - ./di-effect repo openspec check spec-deltas
+      acceptance:
+      - OpenSpec validation and spec-delta command surfaces remain registered.
+  openspec-change-propose:
+    purpose: Prove that OpenSpec proposal authoring activates for new apply-ready change artifacts.
+    cases:
+    - id: propose-new-change
+      kind: positive_activation
+      prompt: Create a new OpenSpec change with proposal, delta spec, design, and tasks for a clear behavior update.
+      expected_skills:
+      - openspec-change-propose
+      expected_pre_reads:
+      - skills/openspec-change-propose/SKILL.md
+      acceptance:
+      - The agent scaffolds and fills official OpenSpec artifacts until the change is apply-ready.
+    - id: apply-existing-change-does-not-trigger
+      kind: negative_activation
+      prompt: Continue implementing an existing OpenSpec change that already has proposal, specs, and tasks.
+      forbidden_skills:
+      - openspec-change-propose
+      expected_skills:
+      - openspec-change-apply
+      acceptance:
+      - The agent applies an existing change instead of creating a duplicate proposal.
+    - id: exploration-boundary
+      kind: boundary_activation
+      prompt: Investigate capability ownership and whether a change is needed before drafting artifacts.
+      expected_skills:
+      - openspec-change-explore
+      forbidden_skills:
+      - openspec-change-propose
+      acceptance:
+      - The agent explores first when scope or capability ownership is unclear.
+    - id: propose-closure-validation
+      kind: closure_validation
+      prompt: After changing propose guidance, prove OpenSpec proposal validation surfaces.
+      validation_commands:
+      - ./di-effect repo openspec official validate --changes --strict --no-interactive
+      - ./di-effect repo openspec check change-completeness
+      acceptance:
+      - OpenSpec validation and change-completeness command surfaces remain registered.

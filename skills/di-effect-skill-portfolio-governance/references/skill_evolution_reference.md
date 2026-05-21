@@ -39,7 +39,7 @@ shows four useful signals:
    prove downstream agent behavior by themselves.
 
 Adopt only patterns that can be re-expressed through local SSOT surfaces. If a pattern cannot be
-represented in `SKILL.md`, references, interface metadata, activation contracts, eval contracts, or
+represented in `SKILL.md`, references, interface metadata, activation contracts, behavior proofs, or
 scanner rules, keep it as research context rather than a governed repository requirement.
 
 ---
@@ -63,7 +63,7 @@ Use the seven planes below as an audit view, not as the ownership source:
 | `represent`  | Is the subject encoded as a minimal, portable capability contract?        | `SKILL.md`, references, interface metadata, README inventory |
 | `route`      | Is there one primary owner and declared composition?                      | Activation contracts and interface prompts                   |
 | `execute`    | Are fragile repeat actions backed by deterministic commands/resources?    | Public command plane, scripts, assets, and validation paths  |
-| `evaluate`   | Are activation, non-activation, composition, and closure behavior proved? | `eval.yaml`, skill-eval report, opportunity tasks            |
+| `evaluate`   | Are activation, non-activation, composition, and closure behavior proved? | Behavior proofs, skill-eval report, opportunity tasks        |
 | `evolve`     | Do repeated misses become governed updates instead of chat memory?        | skill-scan, evidence mining, task projection, closeout flow  |
 | `secure`     | Are provenance, injection, escalation, and external adoption bounded?     | trust-boundary checks, sidecars, scanner rules, reviews      |
 | `distribute` | Can hosts consume the skill without wrapper-root authority drift?         | backend-neutral interfaces and canonical schema references   |
@@ -78,7 +78,7 @@ The terminal loop is:
    evidence.
 1. Decide whether to update, create, split, retire, or defer.
 1. Patch the owning SSOT only; do not create a parallel registry or alias layer.
-1. Validate with structural gates, behavior-proof contracts, and closure evidence.
+1. Validate with structural gates, behavior proof suites, and closure evidence.
 1. Feed residual gaps back into opportunity artifacts rather than claiming completion.
 
 ---
@@ -108,7 +108,7 @@ The dialectical conclusion is:
   residual risk, evidence thresholds, rollback paths, and no split authority."
 
 When prioritizing the next improvement, prefer the smallest gap that can be turned into a local gate
-or eval contract. Defer broad philosophical claims unless they change a concrete SSOT surface.
+or behavior proof. Defer broad philosophical claims unless they change a concrete SSOT surface.
 
 ---
 
@@ -268,52 +268,57 @@ interface change.
 
 ## Skill Eval Harness Semantics
 
-`skills/<skill>/eval.yaml` is the optional behavior-proof contract for a retained skill. It is not a
-routing registry and must not duplicate the activation coverage SSOT in
-[`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]. Use it when the skill has
+`.config/tooling/repo/skill_behavior_proofs.yaml` is the single behavior-proof ledger for retained
+skills. It is not a routing registry and must not duplicate the activation coverage SSOT in
+[`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]. Use it when a skill has
 second-order impact, repeated routing ambiguity, high-risk boundaries, or evidence that trigger
 accuracy needs repeatable proof.
 
-Keep the evaluation contract MECE:
+Keep each proof suite MECE and keyed by its owning skill:
 
-| Case kind             | Meaning                                                      | Required proof                                   |
-| --------------------- | ------------------------------------------------------------ | ------------------------------------------------ |
-| `positive_activation` | A realistic prompt should activate the skill                 | `expected_skills` includes the skill             |
-| `negative_activation` | A neighboring prompt should not activate the skill           | `forbidden_skills` includes the skill            |
-| `boundary_activation` | A prompt sits near another skill or workflow boundary        | Expected or forbidden skills name the boundary   |
-| `closure_validation`  | A skill edit has deterministic commands or evidence to close | `validation_commands` names the closure commands |
+| Case kind                | Meaning                                                      | Required proof                                   |
+| ------------------------ | ------------------------------------------------------------ | ------------------------------------------------ |
+| `positive_activation`    | A realistic prompt should activate the skill                 | `expected_skills` includes the suite skill       |
+| `negative_activation`    | A neighboring prompt should not activate the skill           | `forbidden_skills` includes the suite skill      |
+| `boundary_activation`    | A prompt sits near another skill or workflow boundary        | Expected or forbidden skills name the boundary   |
+| `composition_activation` | A prompt should activate one primary skill plus support      | `expected_primary_skill` names the suite skill   |
+| `conflict_resolution`    | A prompt could route wrongly and must choose a primary owner | `expected_primary_skill` names the suite skill   |
+| `closure_validation`     | A skill edit has deterministic commands or evidence to close | `validation_commands` names the closure commands |
 
-When an `eval.yaml` exists, all four case kinds are mandatory. `skill-scan` emits an
-`eval_missing_required_case_kind` opportunity for an incomplete contract, and
+When a proof suite exists, the positive, negative, boundary, and closure case kinds are mandatory.
+`skill-scan` emits a `proof_missing_required_case_kind` opportunity for an incomplete suite, and
 `di-effect repo opportunity skill-eval --fail-on-findings` treats the same gap as a failing closeout
 finding. This makes lifecycle coverage a machine gate rather than a documentation convention.
 
-The contract may also name `expected_pre_reads`, `stop_conditions`, and `acceptance` statements when
+Composition and conflict cases stay in the suite owned by the expected primary skill. Do not create
+separate relationship files unless the behavior becomes too large for a single proof ledger.
+
+The suite may also name `expected_pre_reads`, `stop_conditions`, and `acceptance` statements when
 they clarify the proof surface. Keep those fields behavioral; do not copy full `SKILL.md` prose into
-the eval file.
+the proof ledger.
 
-`di-effect repo opportunity skill-scan` validates eval contracts when they are present and requires
-one when active skill guidance talks about meta skills, skill evaluation, trigger accuracy, negative
-controls, or forward tests. This keeps high-blast-radius skill governance testable without forcing
-every small domain skill to carry a premature harness.
+`di-effect repo opportunity skill-scan` validates proof suites when they are present and requires a
+suite when active skill guidance talks about meta skills, skill evaluation, trigger accuracy,
+negative controls, or forward tests. This keeps high-blast-radius skill governance testable without
+forcing every small domain skill to carry a premature harness.
 
-`di-effect repo opportunity skill-eval` is the static runner for present eval contracts. It writes
+`di-effect repo opportunity skill-eval` is the static runner for present proof suites. It writes
 `var/artifacts/skills/eval_report.json` and `var/artifacts/skills/eval_report.md`, resolves declared
 validation commands against the public command plane, checks referenced skills and pre-read paths,
 and reports pass/warn/fail case status without executing prompt text or arbitrary commands. Use
 `--fail-on-findings` in closeout gates so failing findings become a non-zero command outcome.
 
-The same report includes portfolio coverage rows for every tracked skill. `covered` means an
-`eval.yaml` exists, `required` means skill text contains behavior-proof guidance that must be
-covered, `recommended` means activation contracts show high-impact governed scope, and `optional`
-means no current static signal requires a harness. Treat recommended rows as the prioritized backlog
-for future eval contracts; they are warnings, not closeout blockers.
+The same report includes portfolio coverage rows for every tracked skill. `covered` means a proof
+suite exists, `required` means skill text contains behavior-proof guidance that must be covered,
+`recommended` means activation contracts show high-impact governed scope, and `optional` means no
+current static signal requires a harness. Treat recommended rows as the prioritized backlog for
+future proof suites; they are warnings, not closeout blockers.
 
-`di-effect repo opportunity skill-eval-sync` projects only `eval_coverage_required` and
-`eval_coverage_recommended` findings from the latest skill-eval JSON report into
+`di-effect repo opportunity skill-eval-sync` projects only `proof_coverage_required` and
+`proof_coverage_recommended` findings from the latest skill-eval JSON report into
 `var/artifacts/skills/eval_tasks.json`. Run `skill-eval` first so the projection uses current
 coverage evidence. Keep this separate from `skill-sync`: structural skill drift and evidence-backed
-new-skill candidates come from `opportunities.json`, while eval coverage backlog comes from
+new-skill candidates come from `opportunities.json`, while proof coverage backlog comes from
 `eval_report.json`.
 
 ---

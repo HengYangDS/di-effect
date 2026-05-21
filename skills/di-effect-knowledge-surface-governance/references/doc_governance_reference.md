@@ -1,4 +1,4 @@
-# SSOT Doc Governance Reference
+# Knowledge Surface Governance Reference
 
 ---
 
@@ -46,12 +46,12 @@ di-effect docs build
 
 ### Change-Type Matrix
 
-| Change type                  | Required checks                                                                                                                             | Optional reinforcement                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Change type                  | Required checks                                                                                                                                                         | Optional reinforcement                                  |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Edit existing SSOT doc       | `di-effect docs check governance naming`, `di-effect docs check governance registry-validation`, plus `di-effect docs check content doc-anchors` only when import-clean | `di-effect policy run --mode fast --working-tree-scope` |
-| Add/remove SSOT docs         | Above + `di-effect docs sync design-doc-counts --check`                                                                                     | `di-effect policy run --mode full`                      |
-| Update runbooks/docs indexes | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                               | `di-effect docs build`                                  |
-| Rules docs update            | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                               | `di-effect policy run --mode fast --working-tree-scope` |
+| Add/remove SSOT docs         | Above + `di-effect docs sync design-doc-counts --check`                                                                                                                 | `di-effect policy run --mode full`                      |
+| Update runbooks/docs indexes | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                                                          | `di-effect docs build`                                  |
+| Rules docs update            | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                                                          | `di-effect policy run --mode fast --working-tree-scope` |
 
 ### Governance Rules
 

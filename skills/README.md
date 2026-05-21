@@ -16,11 +16,12 @@ layer for this repository.
   `di-effect-*` family.
 - Canonical machine interfaces live under each skill directory as
   `skills/<skill>/agents/interface.yaml`.
-- Optional skill evaluation contracts live beside the skill body as `skills/<skill>/eval.yaml`. They
-  prove activation fit, negative controls, boundary routing, and closure validation without
-  replacing the activation coverage SSOT. Validate present contracts and inspect high-impact
-  coverage recommendations with `di-effect repo opportunity skill-eval --check --fail-on-findings`;
-  project coverage backlog rows with `di-effect repo opportunity skill-eval-sync`.
+- Skill behavior proofs live in [`.config/tooling/repo/skill_behavior_proofs.yaml`][ref-2]. They
+  prove activation fit, negative controls, boundary routing, allowed composition, conflict
+  resolution, and closure validation without replacing the activation coverage SSOT. Validate
+  present proof suites and inspect high-impact coverage recommendations with
+  `di-effect repo opportunity skill-eval --check --fail-on-findings`; project coverage backlog rows
+  with `di-effect repo opportunity skill-eval-sync`.
 - Machine-readable activation and governance phases live in
   [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]; public `di-effect ...`
   changed-scope workflows auto-frontload the current working-tree governance facts, active skills,
@@ -61,14 +62,18 @@ layer for this repository.
 - [openspec-change-explore](openspec-change-explore/SKILL.md)
 - [openspec-change-propose](openspec-change-propose/SKILL.md)
 - [di-effect-agent-workspace-bootstrap](di-effect-agent-workspace-bootstrap/SKILL.md)
-- [di-effect-control-plane-task-coordination](di-effect-control-plane-task-coordination/SKILL.md)
+- [di-effect-control-plane-task-coordination][ref-3]
 - [di-effect-code-change-implementation](di-effect-code-change-implementation/SKILL.md)
 - [di-effect-quality-gate-diagnosis](di-effect-quality-gate-diagnosis/SKILL.md)
 - [di-effect-ci-parity-diagnosis](di-effect-ci-parity-diagnosis/SKILL.md)
 - [di-effect-mcp-profile-projection](di-effect-mcp-profile-projection/SKILL.md)
 - [di-effect-openspec-governance](di-effect-openspec-governance/SKILL.md)
-- [di-effect-repo-infrastructure-governance](di-effect-repo-infrastructure-governance/SKILL.md)
+- [di-effect-repo-infrastructure-governance][ref-4]
 - [di-effect-skill-portfolio-governance](di-effect-skill-portfolio-governance/SKILL.md)
-- [di-effect-knowledge-surface-governance](di-effect-knowledge-surface-governance/SKILL.md)
+- [di-effect-knowledge-surface-governance][ref-5]
 
 [ref-1]: ../.config/tooling/repo/skill_activation_contracts.toml
+[ref-2]: ../.config/tooling/repo/skill_behavior_proofs.yaml
+[ref-3]: di-effect-control-plane-task-coordination/SKILL.md
+[ref-4]: di-effect-repo-infrastructure-governance/SKILL.md
+[ref-5]: di-effect-knowledge-surface-governance/SKILL.md

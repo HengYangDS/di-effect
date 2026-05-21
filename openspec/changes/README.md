@@ -103,10 +103,10 @@ graph; they do not replace it.
 
 The tracked shared OpenSpec action layer lives under:
 
-- [`skills/openspec-change-propose/SKILL.md`](../../skills/openspec-change-propose/SKILL.md)
+- [`skills/openspec-change-propose/SKILL.md`][ref-10]
 - [`skills/openspec-change-apply/SKILL.md`](../../skills/openspec-change-apply/SKILL.md)
 - [`skills/openspec-change-archive/SKILL.md`][ref-8]
-- [`skills/openspec-change-explore/SKILL.md`](../../skills/openspec-change-explore/SKILL.md)
+- [`skills/openspec-change-explore/SKILL.md`][ref-11]
 
 These skills are agent-agnostic. The repository-specific extension layer lives under
 [`skills/di-effect-openspec-governance/SKILL.md`][ref-9].
@@ -152,6 +152,8 @@ Vendor-specific wrapper roots are optional consumers only.
 - Style: use consistent terminology and short active sentences.
 
 [ref-1]: ../schemas/di-effect-spec-driven/schema.yaml
+[ref-10]: ../../skills/openspec-change-propose/SKILL.md
+[ref-11]: ../../skills/openspec-change-explore/SKILL.md
 [ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
 [ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/check.py
 [ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py

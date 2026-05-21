@@ -3,7 +3,7 @@ name: di-effect-code-change-implementation
 description: Implement and refactor code changes in the di-effect monorepo with SSOT-first guardrails, module-layout normalization, package-boundary discipline, and required quality gates. Use when tasks change Python code under packages/, tests/, examples/, tools/, or .githooks/, and require correct validation flow (governed-python, module-layout, RUN-01, RUN-10, RUN-90, RUN-91, RUN-92) plus compatibility constraints (Python 3.12-3.14).
 ---
 
-# di-effect Feature Delivery
+# DI Effect Code Change Implementation
 
 ---
 
@@ -44,7 +44,7 @@ repo quality policy.
 1. For policy-sensitive edits, run `di-effect policy run --mode fast --working-tree-scope` before
    full gates.
 1. Run quality gates required by impact level (see
-   [Feature Delivery Reference](references/feature_delivery_reference.md)).
+   [Code Change Implementation Reference](references/feature_delivery_reference.md)).
 1. Summarize with evidence.
 1. Report files changed, commands run, gate results, and unresolved risks.
 

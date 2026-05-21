@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import yaml
+
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_eval_report
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
 from di_effect_tooling.repo.opportunity.cli.command import render_skill_eval_markdown
@@ -69,6 +71,33 @@ def _write_demo_interface_meta(
             f'schema_ref = "{schema_ref}"\n'
         ),
         encoding='utf-8',
+    )
+
+
+def _write_demo_behavior_proofs(
+    tmp_path: Path,
+    text: str,
+    *,
+    encoding: str = 'utf-8',
+) -> None:
+    payload = yaml.safe_load(text) or {}
+    proof_payload = payload.get('proof') or {}
+    proof_root = tmp_path / '.config' / 'tooling' / 'repo'
+    proof_root.mkdir(parents=True, exist_ok=True)
+    (proof_root / 'skill_behavior_proofs.yaml').write_text(
+        yaml.safe_dump(
+            {
+                'version': proof_payload.get('version', 1),
+                'suites': {
+                    'demo': {
+                        'purpose': proof_payload.get('purpose', 'Test demo skill behavior.'),
+                        'cases': proof_payload.get('cases', []),
+                    }
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding=encoding,
     )
 
 
@@ -229,8 +258,8 @@ def test_build_skill_opportunity_report_requires_eval_for_meta_skill_guidance(
 
     rows = payload['opportunities']
     assert isinstance(rows, list)
-    assert [row['issue'] for row in rows] == ['missing_eval_contract']
-    assert rows[0]['evidence'] == 'skills/<skill>/eval.yaml'
+    assert [row['issue'] for row in rows] == ['missing_behavior_proof_suite']
+    assert rows[0]['evidence'] == (".config/tooling/repo/skill_behavior_proofs.yaml suite 'demo'")
 
 
 def test_build_skill_opportunity_report_requires_trust_boundary_for_external_skills(
@@ -275,11 +304,14 @@ def test_build_skill_opportunity_report_accepts_external_skill_trust_boundary(
     assert payload['opportunities'] == []
 
 
-def test_build_skill_opportunity_report_validates_skill_eval_contract(tmp_path: Path) -> None:
+def test_build_skill_opportunity_report_validates_skill_behavior_proof_suite(
+    tmp_path: Path,
+) -> None:
     _write_clean_demo_skill(tmp_path)
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+    _write_demo_behavior_proofs(
+        tmp_path,
         (
-            'eval:\n'
+            'proof:\n'
             '  version: 2\n'
             '  skill: other\n'
             '  cases:\n'
@@ -301,26 +333,27 @@ def test_build_skill_opportunity_report_validates_skill_eval_contract(tmp_path: 
     rows = payload['opportunities']
     assert isinstance(rows, list)
     assert [row['issue'] for row in rows] == [
-        'eval_version_mismatch',
-        'eval_skill_mismatch',
-        'eval_missing_required_case_kind',
-        'eval_case_missing_expected_skill',
-        'eval_case_missing_forbidden_skill',
-        'eval_case_missing_validation',
+        'proof_version_mismatch',
+        'proof_missing_required_case_kind',
+        'proof_case_missing_expected_skill',
+        'proof_case_missing_forbidden_skill',
+        'proof_case_missing_validation',
     ]
-    assert {row['path'] for row in rows} == {'skills/demo/eval.yaml'}
-    assert rows[2]['evidence'].endswith(
-        'skills/demo/eval.yaml eval.cases missing required kind(s): boundary_activation'
+    assert {row['path'] for row in rows} == {'.config/tooling/repo/skill_behavior_proofs.yaml'}
+    assert rows[1]['evidence'].endswith(
+        '.config/tooling/repo/skill_behavior_proofs.yaml proof suite missing required kind(s): '
+        'boundary_activation'
     )
 
 
-def test_build_skill_opportunity_report_accepts_clean_skill_eval_contract(
+def test_build_skill_opportunity_report_accepts_clean_skill_behavior_proof_suite(
     tmp_path: Path,
 ) -> None:
     _write_clean_demo_skill(tmp_path)
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+    _write_demo_behavior_proofs(
+        tmp_path,
         (
-            'eval:\n'
+            'proof:\n'
             '  version: 1\n'
             '  skill: demo\n'
             '  cases:\n'
@@ -350,12 +383,13 @@ def test_build_skill_opportunity_report_accepts_clean_skill_eval_contract(
     assert payload['opportunities'] == []
 
 
-def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
+def test_build_skill_eval_report_scores_clean_proof_suite(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+    _write_demo_behavior_proofs(
+        tmp_path,
         (
-            'eval:\n'
+            'proof:\n'
             '  version: 1\n'
             '  skill: demo\n'
             '  cases:\n'
@@ -387,7 +421,7 @@ def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
     payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary'] == {
-        'contract_count': 1,
+        'suite_count': 1,
         'case_count': 4,
         'pass': 4,
         'warn': 0,
@@ -412,7 +446,7 @@ def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
         {
             'skill': 'demo',
             'status': 'covered',
-            'has_eval_contract': True,
+            'has_proof_suite': True,
             'required_reasons': [],
             'recommended_reasons': ['governed_path_scope'],
             'evidence': 'skills/demo/SKILL.md',
@@ -425,9 +459,10 @@ def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
 
 def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+    _write_demo_behavior_proofs(
+        tmp_path,
         (
-            'eval:\n'
+            'proof:\n'
             '  version: 1\n'
             '  skill: demo\n'
             '  cases:\n'
@@ -447,7 +482,7 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
     payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary'] == {
-        'contract_count': 1,
+        'suite_count': 1,
         'case_count': 2,
         'pass': 0,
         'warn': 0,
@@ -470,27 +505,28 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
     findings = payload['findings']
     assert isinstance(findings, list)
     assert {finding['check'] for finding in findings} == {
-        'eval_missing_required_case_kind',
-        'eval_case_command_unresolved',
-        'eval_case_missing_acceptance',
-        'eval_case_missing_expected_skill',
-        'eval_case_missing_pre_read',
-        'eval_case_unknown_skill',
+        'proof_missing_required_case_kind',
+        'proof_case_command_unresolved',
+        'proof_case_missing_acceptance',
+        'proof_case_missing_expected_skill',
+        'proof_case_missing_pre_read',
+        'proof_case_unknown_skill',
     }
     required_kind_findings = [
-        finding for finding in findings if finding['check'] == 'eval_missing_required_case_kind'
+        finding for finding in findings if finding['check'] == 'proof_missing_required_case_kind'
     ]
     assert required_kind_findings == [
         {
-            'id': 'demo:eval_missing_required_case_kind',
+            'id': 'demo:proof_missing_required_case_kind',
             'skill': 'demo',
             'case_id': '',
             'status': 'fail',
-            'check': 'eval_missing_required_case_kind',
+            'check': 'proof_missing_required_case_kind',
             'message': (
-                'eval.cases must include required kind(s): negative_activation, boundary_activation'
+                'proof suite cases must include required kind(s): '
+                'negative_activation, boundary_activation'
             ),
-            'evidence': 'skills/demo/eval.yaml',
+            'evidence': '.config/tooling/repo/skill_behavior_proofs.yaml',
         }
     ]
 
@@ -505,7 +541,7 @@ def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path)
     payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['summary'] == {
-        'contract_count': 0,
+        'suite_count': 0,
         'case_count': 0,
         'pass': 0,
         'warn': 0,
@@ -529,7 +565,7 @@ def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path)
         {
             'skill': 'demo',
             'status': 'recommended',
-            'has_eval_contract': False,
+            'has_proof_suite': False,
             'required_reasons': [],
             'recommended_reasons': ['governed_path_scope', 'high_validation_blast_radius'],
             'evidence': 'skills/demo/SKILL.md',
@@ -537,12 +573,14 @@ def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path)
     ]
     assert payload['findings'] == [
         {
-            'id': 'demo:coverage:eval_coverage_recommended',
+            'id': 'demo:coverage:proof_coverage_recommended',
             'skill': 'demo',
             'case_id': '',
             'status': 'warn',
-            'check': 'eval_coverage_recommended',
-            'message': 'high-impact skill should add eval.yaml coverage when next edited',
+            'check': 'proof_coverage_recommended',
+            'message': (
+                'high-impact skill should add skill behavior proof coverage when next edited'
+            ),
             'evidence': 'skills/demo/SKILL.md',
         }
     ]
@@ -564,12 +602,12 @@ def test_build_skill_eval_report_requires_behavior_proof_coverage(tmp_path: Path
     assert payload['coverage'][0]['status'] == 'required'
     assert payload['findings'] == [
         {
-            'id': 'demo:coverage:eval_coverage_required',
+            'id': 'demo:coverage:proof_coverage_required',
             'skill': 'demo',
             'case_id': '',
             'status': 'fail',
-            'check': 'eval_coverage_required',
-            'message': 'skill behavior guidance requires eval.yaml coverage',
+            'check': 'proof_coverage_required',
+            'message': 'skill behavior guidance requires skill behavior proof coverage',
             'evidence': 'skills/demo/SKILL.md',
         }
     ]
@@ -588,20 +626,22 @@ def test_build_skill_eval_task_projection_projects_coverage_findings() -> None:
             ],
             'findings': [
                 {
-                    'id': 'demo:coverage:eval_coverage_recommended',
+                    'id': 'demo:coverage:proof_coverage_recommended',
                     'skill': 'demo',
                     'status': 'warn',
-                    'check': 'eval_coverage_recommended',
-                    'message': 'high-impact skill should add eval.yaml coverage when next edited',
+                    'check': 'proof_coverage_recommended',
+                    'message': (
+                        'high-impact skill should add skill behavior proof coverage when next edited'
+                    ),
                     'evidence': 'skills/demo/SKILL.md',
                 },
                 {
-                    'id': 'demo:case:eval_case_missing_acceptance',
+                    'id': 'demo:case:proof_case_missing_acceptance',
                     'skill': 'demo',
                     'status': 'warn',
-                    'check': 'eval_case_missing_acceptance',
+                    'check': 'proof_case_missing_acceptance',
                     'message': 'case should include acceptance criteria',
-                    'evidence': 'skills/demo/eval.yaml',
+                    'evidence': '.config/tooling/repo/skill_behavior_proofs.yaml',
                 },
             ],
         },
@@ -614,16 +654,16 @@ def test_build_skill_eval_task_projection_projects_coverage_findings() -> None:
         'task_count': 1,
         'tasks': [
             {
-                'id': 'skill-eval-coverage:demo:coverage:eval_coverage_recommended',
-                'title': 'demo: add eval.yaml coverage (recommended)',
+                'id': 'skill-proof-coverage:demo:coverage:proof_coverage_recommended',
+                'title': 'demo: add skill behavior proof coverage (recommended)',
                 'provider': 'control_plane',
                 'state': 'planned',
-                'source_finding': 'demo:coverage:eval_coverage_recommended',
+                'source_finding': 'demo:coverage:proof_coverage_recommended',
                 'skill': 'demo',
-                'check': 'eval_coverage_recommended',
+                'check': 'proof_coverage_recommended',
                 'severity': 25,
                 'evidence': 'skills/demo/SKILL.md',
-                'category': 'skill_eval_coverage',
+                'category': 'skill_behavior_proof_coverage',
                 'coverage_status': 'recommended',
                 'required_reasons': [],
                 'recommended_reasons': ['governed_path_scope'],

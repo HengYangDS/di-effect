@@ -3,7 +3,7 @@ name: di-effect-quality-gate-diagnosis
 description: Run and diagnose repository quality gates in di-effect with an explicit fast-to-full escalation path. Use when tasks need gate selection, execution ordering, and root-cause diagnosis for failures in tests, coverage, docs, lint, type checks, or policy runs (for example RUN-01, RUN-10, RUN-11, RUN-12, RUN-16, RUN-90, RUN-91, RUN-92).
 ---
 
-# di-effect Quality Gate Triage
+# DI Effect Quality Gate Diagnosis
 
 ---
 

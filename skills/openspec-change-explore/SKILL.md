@@ -3,7 +3,7 @@ name: openspec-change-explore
 description: Explore requirements, constraints, and change boundaries inside an OpenSpec-governed repo without implementing code. Use when a user wants to think through a change, investigate existing artifacts, or refine scope before writing or applying changes.
 ---
 
-# OpenSpec Explore
+# OpenSpec Change Explore
 
 Use explore mode to understand the problem and the existing OpenSpec context before moving to
 propose or apply.

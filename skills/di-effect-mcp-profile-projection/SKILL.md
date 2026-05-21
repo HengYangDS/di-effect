@@ -3,7 +3,7 @@ name: di-effect-mcp-profile-projection
 description: Validate and refresh MCP profile projections for di-effect using the `di-effect` MCP render contract and workspace sync commands. Use when configuring local MCP profile stacks (default, docs-memory, agentic-memory, agentic-team, data-platform), debugging profile merges, or checking repo-local MCP client projections.
 ---
 
-# di-effect MCP Profile Ops
+# DI Effect MCP Profile Projection
 
 ---
 

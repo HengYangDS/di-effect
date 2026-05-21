@@ -1,9 +1,9 @@
 ---
 name: di-effect-agent-workspace-bootstrap
-description: Bootstrap and refresh the di-effect agent-workspace substrate from tracked provider/profile policy, role-matrix templates, local skills, and evidence discipline. Use when setting up the team workspace itself, validating provider/profile readiness as part of role-matrix bootstrap, or repairing role-matrix bootstrap guidance; do not use for ordinary feature work or standalone MCP profile maintenance. Bootstrap and refresh the di-effect dynamic agent-workspace substrate from tracked provider/profile policy, role-matrix templates, local skills, and evidence discipline. Use when setting up the team workspace itself, validating provider/profile readiness as part of role-matrix bootstrap, or repairing role-matrix bootstrap guidance; do not use for ordinary feature work or standalone MCP profile maintenance.
+description: Bootstrap and refresh the di-effect agent-workspace substrate from tracked provider/profile policy, role-matrix templates, local skills, and evidence discipline. Use when setting up the team workspace itself, validating provider/profile readiness as part of role-matrix bootstrap, or repairing role-matrix bootstrap guidance; do not use for ordinary feature work or standalone MCP profile maintenance.
 ---
 
-# di-effect Agentic Team Bootstrap
+# DI Effect Agent Workspace Bootstrap
 
 ---
 

@@ -3,7 +3,7 @@ name: openspec-change-apply
 description: Implement an OpenSpec change through the official apply workflow and current tasks. Use when a user wants to start implementation, continue a change, or execute the remaining checklist safely.
 ---
 
-# OpenSpec Apply Change
+# OpenSpec Change Apply
 
 Use the official OpenSpec apply contract to determine what must be read before editing code or docs.
 

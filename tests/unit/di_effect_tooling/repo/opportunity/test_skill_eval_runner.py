@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import yaml
+
 import di_effect_tooling.repo.opportunity.cli.command as opportunity_command
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
@@ -51,16 +53,44 @@ def _write_clean_demo_skill(tmp_path: Path) -> None:
     )
 
 
+def _write_demo_behavior_proofs(
+    tmp_path: Path,
+    text: str,
+    *,
+    encoding: str = 'utf-8',
+) -> None:
+    payload = yaml.safe_load(text) or {}
+    proof_payload = payload.get('proof') or {}
+    proof_root = tmp_path / '.config' / 'tooling' / 'repo'
+    proof_root.mkdir(parents=True, exist_ok=True)
+    (proof_root / 'skill_behavior_proofs.yaml').write_text(
+        yaml.safe_dump(
+            {
+                'version': proof_payload.get('version', 1),
+                'suites': {
+                    'demo': {
+                        'purpose': proof_payload.get('purpose', 'Test demo skill behavior.'),
+                        'cases': proof_payload.get('cases', []),
+                    }
+                },
+            },
+            sort_keys=False,
+        ),
+        encoding=encoding,
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_skill_eval_runner_fails_on_contract_level_findings(tmp_path: Path, monkeypatch) -> None:
+def test_skill_eval_runner_fails_on_suite_level_findings(tmp_path: Path, monkeypatch) -> None:
     _write_clean_demo_skill(tmp_path)
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+    _write_demo_behavior_proofs(
+        tmp_path,
         (
-            'eval:\n'
+            'proof:\n'
             '  version: 2\n'
             '  skill: demo\n'
             '  cases:\n'
@@ -89,9 +119,10 @@ def test_skill_eval_runner_fails_on_contract_level_findings(tmp_path: Path, monk
 
 def test_skill_eval_runner_can_fail_on_findings(tmp_path: Path, monkeypatch) -> None:
     _write_clean_demo_skill(tmp_path)
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+    _write_demo_behavior_proofs(
+        tmp_path,
         (
-            'eval:\n'
+            'proof:\n'
             '  version: 1\n'
             '  skill: demo\n'
             '  cases:\n'

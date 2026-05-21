@@ -3,7 +3,7 @@ name: openspec-change-archive
 description: Finalize an OpenSpec change through the official archive lifecycle and repo-local archive-layout validation. Use when a change is implemented and ready to move out of the active set.
 ---
 
-# OpenSpec Archive Change
+# OpenSpec Change Archive
 
 Archive a completed change with official OpenSpec semantics first, then validate the repository's
 archive layout.
