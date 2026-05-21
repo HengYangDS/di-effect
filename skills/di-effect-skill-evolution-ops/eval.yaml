@@ -18,6 +18,24 @@ eval:
     - "The agent treats skill edits, interface metadata, activation contracts, and opportunity evidence as one governed portfolio surface."
     - "The agent does not create a new skill from a single weak signal."
 
+  - id: terminal-skill-system-gap-analysis
+    kind: positive_activation
+    prompt: "Analyze whether the skills system is perfect, research current skill paradigms, identify gaps in self-evolution, and improve the tracked skill governance model."
+    expected_skills:
+    - di-effect-skill-evolution-ops
+    expected_pre_reads:
+    - skills/README.md
+    - skills/di-effect-skill-evolution-ops/SKILL.md
+    - skills/di-effect-skill-evolution-ops/references/skill_evolution_reference.md
+    - .config/tooling/repo/skill_activation_contracts.toml
+    stop_conditions:
+    - "The request only asks for an ordinary domain skill and does not concern skill governance, meta skills, evaluation, safety, or lifecycle."
+    acceptance:
+    - "The agent distinguishes representation, routing, execution, evaluation, evolution, security, and distribution planes."
+    - "The agent states that current gates can be clean without proving terminal perfection."
+    - "The agent treats external research as discovery input and translates accepted patterns into local SSOT surfaces."
+    - "The agent proposes or implements a small governed update instead of creating a catch-all meta skill."
+
   - id: ordinary-feature-work-does-not-trigger
     kind: negative_activation
     prompt: "Refactor a Python helper in packages and add focused unit tests without changing skills."

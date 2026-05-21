@@ -4,6 +4,9 @@
 
 ## Contents
 
+- [External Research Baseline](#external-research-baseline)
+- [Terminal Skill-System Model](#terminal-skill-system-model)
+- [Current Gap Model](#current-gap-model)
 - [Evidence Inputs](#evidence-inputs)
 - [Classification](#classification)
 - [Automation Surface](#automation-surface)
@@ -14,6 +17,91 @@
 - [Stale Surface Scans](#stale-surface-scans)
 - [Portfolio Quality Contract](#portfolio-quality-contract)
 - [Quality Bar](#quality-bar)
+
+---
+
+## External Research Baseline
+
+Use external research as discovery evidence, not repository truth. The external ecosystem currently
+shows four useful signals:
+
+1. Skills are converging on a portable folder contract: `SKILL.md` frontmatter and body for
+   activation and instruction, plus optional references, scripts, and assets for progressive
+   disclosure.
+1. Mature skill guidance treats evaluation as a separate lifecycle activity: test realistic prompts,
+   negative controls, generated artifacts, and post-edit behavior rather than judging a skill by
+   prose quality alone.
+1. High-adoption public skill catalogs optimize discovery, portability, and ecosystem coverage, but
+   those same qualities increase supply-chain and routing ambiguity unless provenance and trust
+   boundaries are local requirements.
+1. Recent agent-skill research treats skill quality as empirical: task success, transfer,
+   robustness, safety, and continual improvement must be measured because static skill files cannot
+   prove downstream agent behavior by themselves.
+
+Adopt only patterns that can be re-expressed through local SSOT surfaces. If a pattern cannot be
+represented in `SKILL.md`, references, interface metadata, activation contracts, eval contracts, or
+scanner rules, keep it as research context rather than a governed repository requirement.
+
+---
+
+## Terminal Skill-System Model
+
+The terminal shape is not a large library of instructions. It is a closed-loop governance system
+that keeps agent capability, routing, evidence, and safety synchronized as the repository changes.
+Treat the system as seven planes:
+
+| Plane        | Perfect-form responsibility                                              | Local SSOT or gate                                           |
+| ------------ | ------------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `represent`  | Encode each skill as a minimal, portable, versioned capability contract  | `SKILL.md`, references, interface metadata, README inventory |
+| `route`      | Select the right skill set with explicit boundaries and conflict order   | Activation contracts and interface prompts                   |
+| `execute`    | Provide deterministic commands or resources for fragile repeat work      | Public command plane, scripts, assets, and validation paths  |
+| `evaluate`   | Prove activation, non-activation, boundary behavior, and closure checks  | `eval.yaml`, skill-eval report, opportunity tasks            |
+| `evolve`     | Turn repeated misses and friction into small governed updates            | skill-scan, evidence mining, task projection, closeout flow  |
+| `secure`     | Bound provenance, injection, escalation, and external skill adoption     | trust-boundary checks, sidecars, scanner rules, reviews      |
+| `distribute` | Make skills reusable across hosts without vendor-wrapper authority drift | backend-neutral interfaces and canonical schema references   |
+
+These planes are MECE for governance decisions: a problem can touch several planes, but the proposed
+fix should name which plane owns the truth. For example, "agents choose the wrong skill" is a
+routing problem first, even if the eventual patch also updates prose and eval cases.
+
+The terminal loop is:
+
+1. Observe concrete execution evidence and external ecosystem changes.
+1. Classify the signal as structural drift, uncovered domain skill, coverage gap, or meta-skill
+   evidence.
+1. Decide whether to update, create, split, retire, or defer.
+1. Patch the owning SSOT only; do not create a parallel registry or alias layer.
+1. Validate with structural gates, behavior-proof contracts, and closure evidence.
+1. Feed residual gaps back into opportunity artifacts rather than claiming completion.
+
+---
+
+## Current Gap Model
+
+The current repository can be closeout-clean while still not perfect. Use this gap model when a user
+asks whether the skill system is complete:
+
+| Gap class              | Current strength                                                                             | Residual gap                                                                    | Bias    |
+| ---------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------- |
+| Structural integrity   | Frontmatter, references, interface metadata, and eval shape are gated                        | Semantic quality can still be shallow even when files pass shape checks         | Gate    |
+| Routing precision      | Activation contracts and eval cases cover positive, negative, boundary, and closure behavior | Runtime model choice remains probabilistic; static evals do not execute prompts | Measure |
+| Evidence discovery     | Local evidence mining finds repeated misses and unknown skill tokens                         | It cannot know future tasks or external ecosystem shifts without research input | Observe |
+| Meta-skill discipline  | Meta-skill evidence is separated from ordinary domain-skill gaps                             | A meta skill can still become a catch-all if its non-goals are vague            | Narrow  |
+| Supply-chain safety    | External skill adoption requires provenance or trust boundary                                | Malicious or misleading instruction content can be semantically subtle          | Review  |
+| Self-evolution closure | Opportunity artifacts and closeout gates prevent known drift                                 | No automation can guarantee it has discovered the next useful skill             | Humble  |
+| Portability            | Backend-neutral interface metadata is now explicit                                           | Other hosts may interpret skill semantics differently                           | Test    |
+
+The dialectical conclusion is:
+
+- More automation is necessary because manual review misses drift, stale commands, and repeated
+  evidence patterns.
+- More automation is insufficient because skills affect agent judgment, and judgment cannot be fully
+  reduced to local file shape.
+- The stable target is therefore not "perfect skills"; it is "bounded self-evolution with explicit
+  residual risk, evidence thresholds, rollback paths, and no split authority."
+
+When prioritizing the next improvement, prefer the smallest gap that can be turned into a local gate
+or eval contract. Defer broad philosophical claims unless they change a concrete SSOT surface.
 
 ---
 

@@ -31,6 +31,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
    the exact blocker, patch active skill guidance immediately, and patch the command registry only
    in a feature-delivery slice that owns the deleted/renamed module.
 1. Classify each candidate.
+1. When the user asks whether skills, meta skills, or self-evolution are perfect or complete, first
+   frame the terminal skill-system model and current gaps before proposing edits.
 1. `update`: patch the existing skill body, interface prompt, reference, or activation row.
 1. `create`: use the `skill-creator` process and add the activation contract row in the same slice.
 1. `retire`: remove only after a second evidence pass confirms the skill is redundant or misleading.
@@ -87,6 +89,15 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
   evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
   separate second-order category, not as an ordinary domain-skill create request.
+- Treat terminal skill-system analysis as a bounded governance activity, not a license to create a
+  monolithic meta skill. The answer must distinguish representation, routing, execution, evaluation,
+  evolution, security, and distribution planes.
+- Do not call the portfolio perfect. A skill system can be closeout-clean for current gates while
+  still retaining open-world gaps in future task discovery, semantic attacks, prompt-routing
+  nondeterminism, and external ecosystem drift.
+- Use external skill research and high-adoption GitHub projects as discovery input only. Translate
+  any adopted pattern into the local SSOT surfaces: `SKILL.md`, references, interface metadata,
+  activation contracts, eval contracts, and scanner rules.
 - A meta skill is justified only when evidence concerns managing other skills: composition,
   evaluation, lifecycle, representation, or safety. Otherwise classify it as an ordinary skill or
   contract update.
