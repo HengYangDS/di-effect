@@ -54,6 +54,7 @@ surface:
 
 ```bash
 di-effect repo --help
+di-effect repo opportunity skill-eval --help
 di-effect repo opportunity skill-scan --help
 di-effect repo opportunity skill-tune-weights --help
 di-effect repo opportunity skill-tune-sync-policy --help
@@ -166,6 +167,12 @@ one when active skill guidance talks about meta skills, skill evaluation, trigge
 controls, or forward tests. This keeps high-blast-radius skill governance testable without forcing
 every small domain skill to carry a premature harness.
 
+`di-effect repo opportunity skill-eval` is the static runner for present eval contracts. It writes
+`var/artifacts/skills/eval_report.json` and `var/artifacts/skills/eval_report.md`, resolves declared
+validation commands against the public command plane, checks referenced skills and pre-read paths,
+and reports pass/warn/fail case status without executing prompt text or arbitrary commands. Use
+`--fail-on-findings` in closeout gates so failing findings become a non-zero command outcome.
+
 ---
 
 ## Validation
@@ -174,6 +181,7 @@ Run the smallest checks that prove the touched surfaces:
 
 ```bash
 di-effect control-plane check skill-activation --working-tree-scope
+di-effect repo opportunity skill-eval --check --fail-on-findings
 di-effect control-plane check backend
 di-effect docs check fast
 di-effect docs check governance naming

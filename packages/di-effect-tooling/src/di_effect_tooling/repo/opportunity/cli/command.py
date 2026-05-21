@@ -34,6 +34,8 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_task_proj
 from di_effect_tooling.repo.opportunity.refactor import refactor_opportunity_weights
 from di_effect_tooling.repo.opportunity.refactor import refactor_sync_policy
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+from di_effect_tooling.repo.opportunity.skill_eval_report import build_skill_eval_report
+from di_effect_tooling.repo.opportunity.skill_eval_report import render_skill_eval_markdown
 from di_effect_tooling.repo.opportunity.skill_evidence import collect_skill_evidence_opportunities
 from di_effect_tooling.repo.opportunity.skill_scan import collect_skill_opportunities
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
@@ -113,6 +115,16 @@ SKILL_OPPORTUNITIES_MARKDOWN_OUTPUT_OPTION = typer.Option(
     skill_paths.SKILLS_OPPORTUNITIES_MARKDOWN,
     '--markdown-output',
     help='Markdown opportunity report output.',
+)
+
+SKILL_EVAL_OUTPUT_OPTION = typer.Option(
+    skill_paths.SKILLS_EVAL_REPORT_JSON, '--output', help='JSON skill-eval report output.'
+)
+
+SKILL_EVAL_MARKDOWN_OUTPUT_OPTION = typer.Option(
+    skill_paths.SKILLS_EVAL_REPORT_MARKDOWN,
+    '--markdown-output',
+    help='Markdown skill-eval report output.',
 )
 
 SKILL_WEIGHTS_OUTPUT_OPTION = typer.Option(
@@ -205,6 +217,12 @@ CHECK_REFACTOR_REPORT_OPTION = check_option(help_text='Verify refactor report wi
 
 CHECK_REFACTOR_ARTIFACT_OPTION = check_option(help_text='Verify refactor artifact without writing.')
 
+FAIL_ON_FINDINGS_OPTION = typer.Option(
+    False,
+    '--fail-on-findings',
+    help='Exit non-zero when failing skill-eval findings remain.',
+)
+
 
 @app.command(name='collaboration-hardening')
 def _collaboration_hardening(
@@ -239,6 +257,21 @@ def _skill_scan(
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     return run_local_prepared_command(locals(), runner=_run_skill_scan)
+
+
+@app.command(name='skill-eval')
+def _skill_eval(
+    ctx: typer.Context,
+    skills_root: Path = SKILLS_ROOT_OPTION,
+    output: Path = SKILL_EVAL_OUTPUT_OPTION,
+    markdown_output: Path = SKILL_EVAL_MARKDOWN_OUTPUT_OPTION,
+    check: bool = CHECK_REPORT_OPTION,
+    fail_on_findings: bool = FAIL_ON_FINDINGS_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_local_prepared_command(locals(), runner=_run_skill_eval)
 
 
 @app.command(name='skill-tune-weights')
@@ -513,6 +546,34 @@ def _run_skill_scan(args: RuntimeNamespace) -> int:
         check=namespace_bool(args, 'check'),
         write_message=f'Wrote skill opportunities: {output.as_posix()}',
     )
+
+
+def _run_skill_eval(args: RuntimeNamespace) -> int:
+    root = repo_root()
+    output = namespace_path(args, 'output')
+    markdown_output = namespace_path(args, 'markdown_output')
+    payload = build_skill_eval_report(
+        root=root,
+        skills_root=namespace_path(args, 'skills_root'),
+    )
+    markdown = render_skill_eval_markdown(payload)
+    exit_code = _write_or_check_outputs(
+        root,
+        _resolve_repo_relative(root, output),
+        payload,
+        markdown_output,
+        markdown,
+        check=namespace_bool(args, 'check'),
+        write_message=f'Wrote skill eval report: {output.as_posix()}',
+    )
+    if exit_code != 0:
+        return exit_code
+    summary = mapping_or_empty(payload.get('summary'))
+    failing_findings = int(summary.get('failing_finding_count') or 0)
+    if namespace_bool(args, 'fail_on_findings') and failing_findings > 0:
+        emit_line(f'Skill eval findings failed: {failing_findings}')
+        return 1
+    return 0
 
 
 def _run_skill_tune_weights(args: RuntimeNamespace) -> int:

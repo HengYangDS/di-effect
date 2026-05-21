@@ -6,7 +6,10 @@
 
 from pathlib import Path
 
+import di_effect_tooling.repo.opportunity.cli.command as opportunity_command
+from di_effect_tooling.repo.opportunity.cli.command import build_skill_eval_report
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+from di_effect_tooling.repo.opportunity.cli.command import render_skill_eval_markdown
 from di_effect_tooling.repo.opportunity.cli.command import render_skill_opportunity_markdown
 from di_effect_tooling.repo.opportunity.collaboration_hardening import (
     build_collaboration_hardening_report,
@@ -15,6 +18,7 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructi
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_recommendation_report
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
@@ -89,6 +93,14 @@ def test_collaboration_hardening_command_plane_spec_is_registered() -> None:
 
     assert spec is not None
     assert spec.path == ('repo', 'opportunity', 'collaboration-hardening')
+    assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
+
+
+def test_skill_eval_command_plane_spec_is_registered() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.opportunity.skill-eval')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'opportunity', 'skill-eval')
     assert spec.module == 'di_effect_tooling.repo.opportunity.cli.command'
 
 
@@ -247,6 +259,158 @@ def test_build_skill_opportunity_report_accepts_clean_skill_eval_contract(
 
     assert payload['opportunity_count'] == 0
     assert payload['opportunities'] == []
+
+
+def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_minimal_skill_contract(tmp_path, path_globs=['skills/**'])
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '      expected_pre_reads: ["skills/demo/SKILL.md"]\n'
+            '      acceptance: ["demo skill activates"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["demo skill stays inactive"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+            '      acceptance: ["skill scan is clean"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary'] == {
+        'contract_count': 1,
+        'case_count': 3,
+        'pass': 3,
+        'warn': 0,
+        'fail': 0,
+        'finding_count': 0,
+        'failing_finding_count': 0,
+        'warning_finding_count': 0,
+    }
+    assert payload['findings'] == []
+    markdown = render_skill_eval_markdown(payload)
+    assert '| `demo` | `should-trigger` | positive_activation | pass | 0 |' in markdown
+
+
+def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["missing-skill"]\n'
+            '      expected_pre_reads: ["skills/demo/missing.md"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["python -m scripts/demo.py"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary'] == {
+        'contract_count': 1,
+        'case_count': 2,
+        'pass': 0,
+        'warn': 0,
+        'fail': 2,
+        'finding_count': 6,
+        'failing_finding_count': 4,
+        'warning_finding_count': 2,
+    }
+    findings = payload['findings']
+    assert isinstance(findings, list)
+    assert {finding['check'] for finding in findings} == {
+        'eval_case_command_unresolved',
+        'eval_case_missing_acceptance',
+        'eval_case_missing_expected_skill',
+        'eval_case_missing_pre_read',
+        'eval_case_unknown_skill',
+    }
+
+
+def test_skill_eval_runner_fails_on_contract_level_findings(tmp_path: Path, monkeypatch) -> None:
+    _write_clean_demo_skill(tmp_path)
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 2\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '      acceptance: ["demo skill activates"]\n'
+        ),
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
+
+    exit_code = opportunity_command._run_skill_eval(
+        RuntimeNamespace(
+            skills_root=Path('skills'),
+            output=Path('var/artifacts/skills/eval_report.json'),
+            markdown_output=Path('var/artifacts/skills/eval_report.md'),
+            check=False,
+            fail_on_findings=True,
+        )
+    )
+
+    assert exit_code == 1
+
+
+def test_skill_eval_runner_can_fail_on_findings(tmp_path: Path, monkeypatch) -> None:
+    _write_clean_demo_skill(tmp_path)
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["missing-skill"]\n'
+        ),
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
+
+    exit_code = opportunity_command._run_skill_eval(
+        RuntimeNamespace(
+            skills_root=Path('skills'),
+            output=Path('var/artifacts/skills/eval_report.json'),
+            markdown_output=Path('var/artifacts/skills/eval_report.md'),
+            check=False,
+            fail_on_findings=True,
+        )
+    )
+
+    assert exit_code == 1
+    assert (tmp_path / 'var' / 'artifacts' / 'skills' / 'eval_report.json').is_file()
 
 
 def test_build_skill_opportunity_report_mines_unknown_skill_evidence(tmp_path: Path) -> None:

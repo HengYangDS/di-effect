@@ -3153,6 +3153,19 @@
       "path": [
         "repo",
         "opportunity",
+        "skill-eval"
+      ],
+      "module": "di_effect_tooling.repo.opportunity.cli.command",
+      "help": "Evaluate tracked skill eval.yaml contracts.",
+      "prefix": [
+        "skill-eval"
+      ],
+      "example": "di-effect repo opportunity skill-eval --fail-on-findings"
+    },
+    {
+      "path": [
+        "repo",
+        "opportunity",
         "skill-scan"
       ],
       "module": "di_effect_tooling.repo.opportunity.cli.command",

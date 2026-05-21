@@ -12,6 +12,8 @@ Boundary: pure constants only; no filesystem, process, or network access.
 SKILLS_ARTIFACTS_ROOT = 'var/artifacts/skills'
 SKILLS_OPPORTUNITIES_JSON = SKILLS_ARTIFACTS_ROOT + '/opportunities.json'
 SKILLS_OPPORTUNITIES_MARKDOWN = SKILLS_ARTIFACTS_ROOT + '/opportunities.md'
+SKILLS_EVAL_REPORT_JSON = SKILLS_ARTIFACTS_ROOT + '/eval_report.json'
+SKILLS_EVAL_REPORT_MARKDOWN = SKILLS_ARTIFACTS_ROOT + '/eval_report.md'
 SKILLS_OPPORTUNITY_TUNE_REPORT_JSON = (
     SKILLS_ARTIFACTS_ROOT + '/opportunity_learning_tune_report.json'
 )

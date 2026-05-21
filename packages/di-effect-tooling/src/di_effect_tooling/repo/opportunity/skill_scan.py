@@ -20,6 +20,7 @@ from typing import cast
 import yaml
 
 from di_effect_stdlib.io.text import read_text_lines
+from di_effect_tooling.repo.opportunity.skill_eval_contract import collect_skill_eval_opportunities
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -40,23 +41,6 @@ _REFERENCE_FILE_RELATIVE_PARTS = 2
 _REFERENCE_TOC_LINE_THRESHOLD = 100
 _REFERENCE_TOC_HEADERS = ('## Contents', '## Table of Contents')
 _SKILL_INVOCATION_TOKEN_RE = re.compile(r'\$[a-z0-9][a-z0-9-]*')
-_EVAL_VERSION = 1
-_EVAL_REQUIRED_TOKENS = (
-    'meta skill',
-    'meta-skill',
-    'skill evaluation',
-    'trigger accuracy',
-    'negative control',
-    'forward-test',
-)
-_EVAL_CASE_KINDS = frozenset(
-    (
-        'positive_activation',
-        'negative_activation',
-        'boundary_activation',
-        'closure_validation',
-    )
-)
 
 # ============================================================================
 # Public API
@@ -111,7 +95,7 @@ def collect_skill_opportunities(
         )
     references = tuple(sorted((skill_dir / 'references').rglob('*.md')))
     rows.extend(_reference_opportunities(root=root, skill_dir=skill_dir, text=text))
-    rows.extend(_eval_opportunities(root=root, skill_dir=skill_dir, text=text))
+    rows.extend(collect_skill_eval_opportunities(root=root, skill_dir=skill_dir, text=text))
     if len(lines) > _LONG_SKILL_LINE_THRESHOLD and not references:
         rows.append(_row(skill_name, 'missing_reference', 10, 'long SKILL.md without reference'))
     for token in _STALE_SKILL_TOKENS:
@@ -216,180 +200,6 @@ def _reference_opportunities(
     return rows
 
 
-def _eval_opportunities(
-    *,
-    root: Path,
-    skill_dir: Path,
-    text: str,
-) -> list[dict[str, object]]:
-    skill_name = skill_dir.name
-    eval_path = skill_dir / 'eval.yaml'
-    if not eval_path.is_file():
-        lowered_text = text.lower()
-        if any(token in lowered_text for token in _EVAL_REQUIRED_TOKENS):
-            return [_row(skill_name, 'missing_eval_contract', 30, 'skills/<skill>/eval.yaml')]
-        return []
-    eval_rel = _repo_rel(root, eval_path)
-    payload = _parse_yaml_mapping(eval_path)
-    eval_payload = payload.get('eval')
-    if not isinstance(eval_payload, MappingABC):
-        return [_row(skill_name, 'eval_missing_root', 35, 'eval mapping', path=eval_rel)]
-    rows = []
-    if eval_payload.get('version') != _EVAL_VERSION:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_version_mismatch',
-                25,
-                f'{eval_rel} eval.version must be {_EVAL_VERSION}',
-                path=eval_rel,
-            )
-        )
-    declared_skill = str(eval_payload.get('skill') or '').strip()
-    if declared_skill != skill_name:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_skill_mismatch',
-                35,
-                f'{eval_rel} eval.skill must be {skill_name!r}',
-                path=eval_rel,
-            )
-        )
-    cases = eval_payload.get('cases')
-    if not _is_sequence(cases):
-        rows.append(
-            _row(
-                skill_name,
-                'eval_missing_cases',
-                30,
-                f'{eval_rel} eval.cases',
-                path=eval_rel,
-            )
-        )
-        return rows
-    if len(cases) == 0:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_missing_cases',
-                30,
-                f'{eval_rel} eval.cases',
-                path=eval_rel,
-            )
-        )
-        return rows
-    for index, case in enumerate(cases, start=1):
-        if not isinstance(case, MappingABC):
-            rows.append(
-                _row(
-                    skill_name,
-                    'eval_case_invalid',
-                    25,
-                    f'{eval_rel} eval.cases[{index}] must be a mapping',
-                    path=eval_rel,
-                )
-            )
-            continue
-        rows.extend(
-            _eval_case_opportunities(
-                skill_name=skill_name,
-                eval_rel=eval_rel,
-                index=index,
-                case=case,
-            )
-        )
-    return rows
-
-
-def _eval_case_opportunities(
-    *,
-    skill_name: str,
-    eval_rel: str,
-    index: int,
-    case: Mapping[object, object],
-) -> list[dict[str, object]]:
-    rows = []
-    case_id = str(case.get('id') or '').strip()
-    if not case_id:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_case_missing_id',
-                20,
-                f'{eval_rel} eval.cases[{index}].id',
-                path=eval_rel,
-            )
-        )
-    prompt = str(case.get('prompt') or '').strip()
-    if not prompt:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_case_missing_prompt',
-                25,
-                f'{eval_rel} eval.cases[{index}].prompt',
-                path=eval_rel,
-            )
-        )
-    kind = str(case.get('kind') or '').strip()
-    if kind not in _EVAL_CASE_KINDS:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_case_kind_invalid',
-                25,
-                f'{eval_rel} eval.cases[{index}].kind must be one of {sorted(_EVAL_CASE_KINDS)!r}',
-                path=eval_rel,
-            )
-        )
-        return rows
-    expected_skills = _string_sequence(case.get('expected_skills'))
-    forbidden_skills = _string_sequence(case.get('forbidden_skills'))
-    validation_commands = _string_sequence(case.get('validation_commands'))
-    if kind == 'positive_activation' and skill_name not in expected_skills:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_case_missing_expected_skill',
-                30,
-                f'{eval_rel} eval.cases[{index}] must expect {skill_name!r}',
-                path=eval_rel,
-            )
-        )
-    if kind == 'negative_activation' and skill_name not in forbidden_skills:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_case_missing_forbidden_skill',
-                30,
-                f'{eval_rel} eval.cases[{index}] must forbid {skill_name!r}',
-                path=eval_rel,
-            )
-        )
-    if kind == 'boundary_activation' and not (expected_skills or forbidden_skills):
-        rows.append(
-            _row(
-                skill_name,
-                'eval_case_missing_expectation',
-                25,
-                f'{eval_rel} eval.cases[{index}] must name expected_skills or forbidden_skills',
-                path=eval_rel,
-            )
-        )
-    if kind == 'closure_validation' and not validation_commands:
-        rows.append(
-            _row(
-                skill_name,
-                'eval_case_missing_validation',
-                25,
-                f'{eval_rel} eval.cases[{index}] must name validation_commands',
-                path=eval_rel,
-            )
-        )
-    return rows
-
-
 def _has_reference_toc(reference_lines: Sequence[str]) -> bool:
     return any(line.strip() in _REFERENCE_TOC_HEADERS for line in reference_lines[:30])
 
@@ -412,16 +222,6 @@ def _row(
     if path is not None:
         row['path'] = path
     return row
-
-
-def _is_sequence(value: object) -> bool:
-    return isinstance(value, Sequence) and not isinstance(value, (str, bytes))
-
-
-def _string_sequence(value: object) -> tuple[str, ...]:
-    if not _is_sequence(value):
-        return ()
-    return tuple(item.strip() for item in value if isinstance(item, str) and item.strip())
 
 
 def _parse_frontmatter(lines: Sequence[str]) -> dict[str, object]:

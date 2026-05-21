@@ -42,6 +42,7 @@ eval:
     kind: closure_validation
     prompt: "After editing skill surfaces, prove the portfolio is clean before closeout."
     validation_commands:
+    - ./di-effect repo opportunity skill-eval --check --fail-on-findings
     - ./di-effect repo opportunity skill-scan --check
     - ./di-effect control-plane check skill-activation --working-tree-scope
     - ./di-effect control-plane check backend

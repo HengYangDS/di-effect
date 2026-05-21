@@ -35,6 +35,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. `create`: use the `skill-creator` process and add the activation contract row in the same slice.
 1. `retire`: remove only after a second evidence pass confirms the skill is redundant or misleading.
 1. Validate the changed portfolio.
+1. Run `di-effect repo opportunity skill-eval --check --fail-on-findings` after editing `eval.yaml`
+   or skill behavior proof semantics.
 1. Run `di-effect control-plane check skill-activation --working-tree-scope`.
 1. Run `di-effect control-plane check backend` when `agents/interface.yaml` surfaces change.
 1. Run stale-command scans for touched skill text and verify command examples with `--help` when the
