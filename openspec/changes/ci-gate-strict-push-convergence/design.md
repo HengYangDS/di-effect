@@ -47,5 +47,6 @@ branch policy and makes the failing proof surfaces true again.
 - Leaving xdist at host-reported CPU auto-scaling was rejected because container CPU visibility can
   overstate practical worker capacity and cause worker crashes before test summaries are emitted.
 - Enforcing repository-wide coverage fail-under inside `di-effect ci pipeline --mode full` was
-  rejected because hosted GitHub/GitLab jobs already collect coverage with `--no-cov-fail`; the local
-  CI-equivalent gate should match that contract instead of creating a stricter, divergent lane.
+  rejected because hosted GitHub/GitLab jobs already collect coverage with `--no-cov-fail`; the
+  local CI-equivalent gate should match that contract instead of creating a stricter, divergent
+  lane.

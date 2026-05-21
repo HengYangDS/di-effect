@@ -40,7 +40,8 @@ scanning gates.
 
 #### Scenario: Local full CI matches hosted coverage-fail posture
 
-- GIVEN hosted GitHub and GitLab test jobs generate coverage artifacts with `di-effect test run --no-cov-fail`
+- GIVEN hosted GitHub and GitLab test jobs generate coverage artifacts with
+  `di-effect test run --no-cov-fail`
 - WHEN local Docker gate runs `di-effect ci pipeline --mode full`
 - THEN the full test stage MUST also pass `--no-cov-fail`
 - AND coverage reports MUST still be generated for downstream coverage lanes
