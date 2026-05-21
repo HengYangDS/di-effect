@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect SSOT Governance"
-  short_description: "Apply SSOT docs updates with policy-compliant flow"
-  default_prompt: "Use $di-effect-ssot-doc-governance; verify docs command --help first, then use reachable governance checks and policy fast-scope evidence for SSOT drift."

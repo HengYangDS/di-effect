@@ -54,10 +54,10 @@ with its own contracts, ownership, and quality gates.
 
 ### Skills (skills)
 
-| Entry point                                                                                 | Description                                                                                                |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| [Skills Index](../../skills/README.md)                                                      | Skill definitions for the agentic team model                                                               |
-| [Skill Interface Example](../../skills/di-effect-ssot-doc-governance/agents/interface.yaml) | Representative machine-consumable skill spec; the full family lives under `skills/*/agents/interface.yaml` |
+| Entry point                                                                                          | Description                                                                                                |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| [Skills Index](../../skills/README.md)                                                               | Skill definitions for the agentic team model                                                               |
+| [Skill Interface Example](../../skills/di-effect-knowledge-surface-governance/agents/interface.yaml) | Representative machine-consumable skill spec; the full family lives under `skills/*/agents/interface.yaml` |
 
 ### Specifications (openspec/)
 

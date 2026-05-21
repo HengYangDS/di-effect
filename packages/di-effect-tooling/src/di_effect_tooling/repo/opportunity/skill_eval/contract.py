@@ -40,7 +40,11 @@ EVAL_REQUIRED_CASE_KINDS = (
     'boundary_activation',
     'closure_validation',
 )
-EVAL_CASE_KINDS = frozenset(EVAL_REQUIRED_CASE_KINDS)
+EVAL_COMPOSITION_CASE_KINDS = (
+    'composition_activation',
+    'conflict_resolution',
+)
+EVAL_CASE_KINDS = frozenset((*EVAL_REQUIRED_CASE_KINDS, *EVAL_COMPOSITION_CASE_KINDS))
 
 # ============================================================================
 # Public API
@@ -254,6 +258,8 @@ def _eval_case_opportunities(
     expected_skills = eval_string_sequence(case.get('expected_skills'))
     forbidden_skills = eval_string_sequence(case.get('forbidden_skills'))
     validation_commands = eval_string_sequence(case.get('validation_commands'))
+    expected_primary_skill = str(case.get('expected_primary_skill') or '').strip()
+    expected_supporting_skills = eval_string_sequence(case.get('expected_supporting_skills'))
     if kind == 'positive_activation' and skill_name not in expected_skills:
         rows.append(
             _row(
@@ -291,6 +297,26 @@ def _eval_case_opportunities(
                 'eval_case_missing_validation',
                 25,
                 f'{eval_rel} eval.cases[{index}] must name validation_commands',
+                path=eval_rel,
+            )
+        )
+    if kind in {'composition_activation', 'conflict_resolution'} and not expected_primary_skill:
+        rows.append(
+            _row(
+                skill_name,
+                'eval_case_missing_primary_skill',
+                25,
+                f'{eval_rel} eval.cases[{index}] must name expected_primary_skill',
+                path=eval_rel,
+            )
+        )
+    if kind == 'composition_activation' and not expected_supporting_skills:
+        rows.append(
+            _row(
+                skill_name,
+                'eval_case_missing_supporting_skill',
+                25,
+                f'{eval_rel} eval.cases[{index}] must name expected_supporting_skills',
                 path=eval_rel,
             )
         )

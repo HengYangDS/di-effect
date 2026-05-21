@@ -1,4 +1,0 @@
-interface:
-  display_name: "OpenSpec Explore"
-  short_description: "Inspect OpenSpec scope, risks, and existing artifacts"
-  default_prompt: "Use $openspec-explore to inspect current changes, live specs, and scope boundaries before implementation."

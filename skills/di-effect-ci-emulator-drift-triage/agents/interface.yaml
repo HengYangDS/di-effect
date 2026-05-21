@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect CI Emulator Drift Triage"
-  short_description: "Triage hosted CI, act, GitLab local, and MCP smoke drift"
-  default_prompt: "Use $di-effect-ci-emulator-drift-triage; classify the first emulator failure, fix the shared bootstrap or changed-scope mechanism, then prove GitLab local and GitHub act before closeout."

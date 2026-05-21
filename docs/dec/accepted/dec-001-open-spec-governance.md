@@ -73,7 +73,7 @@ links:
   `di-effect repo openspec official status`, `di-effect repo openspec official instructions`, and
   tracked shared workflow skills from [`skills/README.md`](../../../skills/README.md) as primary
   workflow surfaces. Repo-local gates and the tracked
-  [`skills/di-effect-openspec-workflow/`](../../../skills/di-effect-openspec-workflow/) surface
+  [`skills/di-effect-openspec-governance/`](../../../skills/di-effect-openspec-governance/) surface
   extend those workflows rather than replacing them.
 - **SSOT/ADR authority**: Core architecture decisions stay as `ADR-NNN-*.md` in the
   [ADR index](../../adr/adr-index.md). OpenSpec does not duplicate or override them.

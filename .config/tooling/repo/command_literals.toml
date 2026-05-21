@@ -70,7 +70,7 @@ validated_paths = [
   "docs/operations/blueprint/bp-017-run-mode-operations-and-slo.md",
   "docs/operations/blueprint/bp-021-problem-triggered-execution-and-handoff-hardening-plan.md",
   "docs/planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md",
-  "skills/di-effect-agentic-team-bootstrap/",
+  "skills/di-effect-agent-workspace-bootstrap/",
   "tools/autonomy/README.md",
   "tools/mcp/README.md",
 ]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "DI Effect Knowledge Surface Governance"
+  short_description: "Govern docs, rules, runbooks, and SSOT knowledge surfaces"
+  default_prompt: "Use $di-effect-knowledge-surface-governance; verify docs command --help first, then use reachable governance checks and policy fast-scope evidence for SSOT drift."

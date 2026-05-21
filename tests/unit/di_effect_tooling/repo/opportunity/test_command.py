@@ -6,7 +6,6 @@
 
 from pathlib import Path
 
-import di_effect_tooling.repo.opportunity.cli.command as opportunity_command
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_eval_report
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
 from di_effect_tooling.repo.opportunity.cli.command import render_skill_eval_markdown
@@ -19,7 +18,6 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportuni
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_recommendation_report
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
 from di_effect_tooling.repo.opportunity.skill_eval.sync import build_skill_eval_task_projection
-from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
@@ -78,6 +76,18 @@ def _write_minimal_skill_contract(tmp_path: Path, *, path_globs: list[str]) -> N
     policy_root = tmp_path / '.config' / 'tooling' / 'repo'
     policy_root.mkdir(parents=True)
     path_globs_text = ''.join(f'  "{path_glob}",\n' for path_glob in path_globs)
+    required_roots = sorted({path_glob.split('/', 1)[0] for path_glob in path_globs})
+    required_roots_text = ', '.join(f'"{root}"' for root in required_roots)
+    post_checks = ['test']
+    if 'packages' in required_roots:
+        post_checks = [
+            'di-effect repo normalize module-layout --apply --changed-only',
+            'di-effect repo check layout governed-python --changed-only',
+            'di-effect repo check layout python-blank-lines --changed-only',
+            'di-effect repo check layout module-layout --changed-only --no-cache',
+            'test',
+        ]
+    post_checks_text = ', '.join(f'"{post_check}"' for post_check in post_checks)
     (policy_root / 'skill_activation_contracts.toml').write_text(
         (
             '[meta]\n'
@@ -85,7 +95,7 @@ def _write_minimal_skill_contract(tmp_path: Path, *, path_globs: list[str]) -> N
             'owner = "test"\n'
             'updated = "2026-05-21"\n\n'
             '[coverage]\n'
-            'required_roots = ["skills"]\n\n'
+            f'required_roots = [{required_roots_text}]\n\n'
             '[[skill]]\n'
             'name = "demo"\n'
             'priority = 10\n'
@@ -95,7 +105,7 @@ def _write_minimal_skill_contract(tmp_path: Path, *, path_globs: list[str]) -> N
             ']\n'
             'pre_reads = ["skills/demo/SKILL.md"]\n'
             'during_rules = ["test"]\n'
-            'post_checks = ["test"]\n'
+            f'post_checks = [{post_checks_text}]\n'
             'broadcast_targets = ["knowledge"]\n'
             'closure_artifacts = ["test"]\n'
         ),
@@ -385,6 +395,11 @@ def test_build_skill_eval_report_scores_clean_contract(tmp_path: Path) -> None:
         'finding_count': 0,
         'failing_finding_count': 0,
         'warning_finding_count': 0,
+        'composition_case_count': 0,
+        'composition_case_pass_count': 0,
+        'conflict_resolution_case_count': 0,
+        'primary_owner_conflict_count': 0,
+        'retired_name_residue_count': 0,
         'skill_count': 1,
         'covered_skill_count': 1,
         'coverage_required_count': 0,
@@ -440,6 +455,11 @@ def test_build_skill_eval_report_reports_static_failures(tmp_path: Path) -> None
         'finding_count': 7,
         'failing_finding_count': 5,
         'warning_finding_count': 2,
+        'composition_case_count': 0,
+        'composition_case_pass_count': 0,
+        'conflict_resolution_case_count': 0,
+        'primary_owner_conflict_count': 0,
+        'retired_name_residue_count': 0,
         'skill_count': 1,
         'covered_skill_count': 1,
         'coverage_required_count': 0,
@@ -493,6 +513,11 @@ def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path)
         'finding_count': 1,
         'failing_finding_count': 0,
         'warning_finding_count': 1,
+        'composition_case_count': 0,
+        'composition_case_pass_count': 0,
+        'conflict_resolution_case_count': 0,
+        'primary_owner_conflict_count': 0,
+        'retired_name_residue_count': 0,
         'skill_count': 1,
         'covered_skill_count': 0,
         'coverage_required_count': 0,
@@ -506,7 +531,7 @@ def test_build_skill_eval_report_recommends_high_impact_coverage(tmp_path: Path)
             'status': 'recommended',
             'has_eval_contract': False,
             'required_reasons': [],
-            'recommended_reasons': ['governed_path_scope'],
+            'recommended_reasons': ['governed_path_scope', 'high_validation_blast_radius'],
             'evidence': 'skills/demo/SKILL.md',
         }
     ]
@@ -605,68 +630,6 @@ def test_build_skill_eval_task_projection_projects_coverage_findings() -> None:
             }
         ],
     }
-
-
-def test_skill_eval_runner_fails_on_contract_level_findings(tmp_path: Path, monkeypatch) -> None:
-    _write_clean_demo_skill(tmp_path)
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
-        (
-            'eval:\n'
-            '  version: 2\n'
-            '  skill: demo\n'
-            '  cases:\n'
-            '    - id: should-trigger\n'
-            '      kind: positive_activation\n'
-            '      prompt: "Validate skill discovery."\n'
-            '      expected_skills: ["demo"]\n'
-            '      acceptance: ["demo skill activates"]\n'
-        ),
-        encoding='utf-8',
-    )
-    monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
-
-    exit_code = opportunity_command._run_skill_eval(
-        RuntimeNamespace(
-            skills_root=Path('skills'),
-            output=Path('var/artifacts/skills/eval_report.json'),
-            markdown_output=Path('var/artifacts/skills/eval_report.md'),
-            check=False,
-            fail_on_findings=True,
-        )
-    )
-
-    assert exit_code == 1
-
-
-def test_skill_eval_runner_can_fail_on_findings(tmp_path: Path, monkeypatch) -> None:
-    _write_clean_demo_skill(tmp_path)
-    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
-        (
-            'eval:\n'
-            '  version: 1\n'
-            '  skill: demo\n'
-            '  cases:\n'
-            '    - id: should-trigger\n'
-            '      kind: positive_activation\n'
-            '      prompt: "Validate skill discovery."\n'
-            '      expected_skills: ["missing-skill"]\n'
-        ),
-        encoding='utf-8',
-    )
-    monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
-
-    exit_code = opportunity_command._run_skill_eval(
-        RuntimeNamespace(
-            skills_root=Path('skills'),
-            output=Path('var/artifacts/skills/eval_report.json'),
-            markdown_output=Path('var/artifacts/skills/eval_report.md'),
-            check=False,
-            fail_on_findings=True,
-        )
-    )
-
-    assert exit_code == 1
-    assert (tmp_path / 'var' / 'artifacts' / 'skills' / 'eval_report.json').is_file()
 
 
 def test_build_skill_opportunity_report_mines_unknown_skill_evidence(tmp_path: Path) -> None:

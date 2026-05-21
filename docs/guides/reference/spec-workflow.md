@@ -150,12 +150,12 @@ explore ──► propose ──► apply ──► verify ──► archive
 The canonical tracked quick path:
 
 ```text
-openspec-propose ──► openspec-apply-change ──► openspec-archive-change
+openspec-change-propose ──► openspec-change-apply ──► openspec-change-archive
 ```
 
 These shared skills are registered under [`skills/README.md`](../../../skills/README.md) and use the
 `skills/openspec-*/` family naming pattern. The repository-specific extension layer lives at
-[`skills/di-effect-openspec-workflow/SKILL.md`][ref-11].
+[`skills/di-effect-openspec-governance/SKILL.md`][ref-11].
 
 | Command                | Purpose                                                                                  |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
@@ -174,10 +174,10 @@ For more control over artifact creation and verification:
 
 | Command                   | Purpose                                                    |
 | ------------------------- | ---------------------------------------------------------- |
-| `openspec-explore`        | Research and gather context before proposing               |
-| `openspec-propose`        | Create a change and generate apply-ready artifacts         |
-| `openspec-apply-change`   | Resume or perform implementation against the active change |
-| `openspec-archive-change` | Archive a completed change through the official lifecycle  |
+| `openspec-change-explore` | Research and gather context before proposing               |
+| `openspec-change-propose` | Create a change and generate apply-ready artifacts         |
+| `openspec-change-apply`   | Resume or perform implementation against the active change |
+| `openspec-change-archive` | Archive a completed change through the official lifecycle  |
 
 ### CLI Reference
 
@@ -454,7 +454,7 @@ Implementation: [spec_deltas.py][ref-14].
 
 [ref-1]: ../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md
 [ref-10]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
-[ref-11]: ../../../skills/di-effect-openspec-workflow/SKILL.md
+[ref-11]: ../../../skills/di-effect-openspec-governance/SKILL.md
 [ref-12]: ../../../.config/tooling/repo/openspec_capability_registry.toml
 [ref-13]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
 [ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py

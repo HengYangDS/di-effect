@@ -53,6 +53,9 @@ _ACTIVATION_LIST_FIELDS = (
     'post_checks',
     'broadcast_targets',
     'closure_artifacts',
+    'may_coactivate',
+    'supports',
+    'excludes',
 )
 _ACTIVATION_LIST_FIELD_SPECS = projection_fields(
     _ACTIVATION_LIST_FIELDS,
@@ -62,6 +65,10 @@ _ACTIVATION_LIST_FIELD_SPECS = projection_fields(
 _CONTRACT_ACTIVATION_SKILL_FIELDS = (
     projection_field('name', normalizer=text_token, default=''),
     projection_field('priority', normalizer=positive_int_token, default=1),
+    projection_field('subject', normalizer=text_token, default=''),
+    projection_field('operation', normalizer=text_token, default=''),
+    projection_field('authority', normalizer=text_token, default=''),
+    projection_field('lifecycle', normalizer=text_token, default=''),
     projection_field(
         'matched_paths',
         normalizer=lambda value: list(value) if isinstance(value, (list, tuple)) else [],
@@ -231,14 +238,19 @@ def _normalized_activation_skill_row(
     skill_row: dict[str, object] = {
         'name': name,
         'priority': priority,
+        'subject': text_token(raw_skill.get('subject')),
+        'operation': text_token(raw_skill.get('operation')),
+        'authority': text_token(raw_skill.get('authority')),
+        'lifecycle': text_token(raw_skill.get('lifecycle')),
         'matched_paths': list(matched),
     }
     for field in _ACTIVATION_LIST_FIELDS:
+        value = raw_skill.get(field)
+        if field in {'may_coactivate', 'supports', 'excludes'} and value in (None, (), []):
+            skill_row[field] = []
+            continue
         skill_row[field] = list(
-            _require_payload_string_list(
-                raw_skill.get(field),
-                field=f'skills[{index}].{field}',
-            )
+            _require_payload_string_list(value, field=f'skills[{index}].{field}')
         )
     return skill_row
 

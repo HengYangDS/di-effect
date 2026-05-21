@@ -75,8 +75,8 @@
         "local-skills"
       ],
       "preferred_skills": [
-        "di-effect-control-plane-coordination",
-        "di-effect-agentic-team-bootstrap"
+        "di-effect-control-plane-task-coordination",
+        "di-effect-agent-workspace-bootstrap"
       ]
     }
   },
@@ -89,16 +89,16 @@
     ],
     "skill_sets": {
       "coordination": [
-        "di-effect-control-plane-coordination"
+        "di-effect-control-plane-task-coordination"
       ],
       "delivery": [
-        "di-effect-feature-delivery",
-        "di-effect-quality-gate-triage"
+        "di-effect-code-change-implementation",
+        "di-effect-quality-gate-diagnosis"
       ],
       "governance": [
-        "di-effect-ssot-doc-governance",
-        "di-effect-skill-evolution-ops",
-        "di-effect-openspec-workflow",
+        "di-effect-knowledge-surface-governance",
+        "di-effect-skill-portfolio-governance",
+        "di-effect-openspec-governance",
         "security-best-practices"
       ],
       "knowledge": [
@@ -131,7 +131,7 @@
         "local-skills"
       ],
       "preferred_skills": [
-        "di-effect-openspec-workflow"
+        "di-effect-openspec-governance"
       ],
       "done_requires": [
         "owner",
@@ -165,8 +165,8 @@
         "local-skills"
       ],
       "preferred_skills": [
-        "di-effect-feature-delivery",
-        "di-effect-ssot-doc-governance"
+        "di-effect-code-change-implementation",
+        "di-effect-knowledge-surface-governance"
       ],
       "done_requires": [
         "owner",
@@ -199,8 +199,8 @@
         "local-skills"
       ],
       "preferred_skills": [
-        "di-effect-feature-delivery",
-        "di-effect-quality-gate-triage"
+        "di-effect-code-change-implementation",
+        "di-effect-quality-gate-diagnosis"
       ],
       "done_requires": [
         "owner",
@@ -232,7 +232,7 @@
         "memory-local"
       ],
       "preferred_skills": [
-        "di-effect-quality-gate-triage"
+        "di-effect-quality-gate-diagnosis"
       ],
       "done_requires": [
         "owner",
@@ -263,7 +263,7 @@
         "memory-local"
       ],
       "preferred_skills": [
-        "di-effect-control-plane-coordination"
+        "di-effect-control-plane-task-coordination"
       ],
       "done_requires": [
         "owner",
@@ -294,8 +294,8 @@
         "local-skills"
       ],
       "preferred_skills": [
-        "di-effect-ssot-doc-governance",
-        "di-effect-skill-evolution-ops"
+        "di-effect-knowledge-surface-governance",
+        "di-effect-skill-portfolio-governance"
       ],
       "done_requires": [
         "owner",
@@ -327,8 +327,8 @@
         "memory-local"
       ],
       "preferred_skills": [
-        "di-effect-ssot-doc-governance",
-        "di-effect-quality-gate-triage"
+        "di-effect-knowledge-surface-governance",
+        "di-effect-quality-gate-diagnosis"
       ],
       "done_requires": [
         "owner",
@@ -360,8 +360,8 @@
         "memory-local"
       ],
       "preferred_skills": [
-        "di-effect-agentic-team-bootstrap",
-        "di-effect-quality-gate-triage"
+        "di-effect-agent-workspace-bootstrap",
+        "di-effect-quality-gate-diagnosis"
       ],
       "done_requires": [
         "owner",

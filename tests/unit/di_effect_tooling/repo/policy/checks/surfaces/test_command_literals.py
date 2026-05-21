@@ -405,7 +405,7 @@ def test_collect_command_literal_check_result_rejects_agentic_workflow_without_m
 def test_collect_command_literal_check_result_rejects_module_layout_changed_only_cache_drift(
     tmp_path: Path,
 ) -> None:
-    path = tmp_path / 'skills' / 'di-effect-feature-delivery' / 'SKILL.md'
+    path = tmp_path / 'skills' / 'di-effect-code-change-implementation' / 'SKILL.md'
     path.parent.mkdir(parents=True, exist_ok=True)
     command = 'di-effect repo check layout ' + 'module-layout'
     path.write_text(
@@ -423,7 +423,7 @@ def test_collect_command_literal_check_result_rejects_module_layout_changed_only
 
     assert result.scope_paths == (path.resolve(),)
     assert result.issues == (
-        'skills/di-effect-feature-delivery/SKILL.md:1 contains noncanonical command-plane '
+        'skills/di-effect-code-change-implementation/SKILL.md:1 contains noncanonical command-plane '
         "entrypoint 'module-layout changed-only without no-cache': use module-layout "
         'changed-only checks with --no-cache to avoid stale layout verdicts',
     )

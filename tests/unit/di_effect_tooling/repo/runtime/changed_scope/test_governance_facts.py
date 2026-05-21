@@ -80,7 +80,7 @@ def test_materialize_governance_facts_manifest_writes_canonical_payload(tmp_path
         'paths': ['docs/guide.md'],
         'skills': [
             {
-                'name': 'di-effect-ssot-doc-governance',
+                'name': 'di-effect-knowledge-surface-governance',
                 'pre_reads': ['rules/README.md'],
                 'during_rules': ['keep docs aligned'],
                 'post_checks': ['doc-check'],
@@ -114,7 +114,7 @@ def test_materialize_governance_facts_manifest_writes_canonical_payload(tmp_path
         'activation_broadcast_target_count': 1,
         'activation_closure_artifact_count': 1,
     }
-    assert payload['active_skill_names'] == ['di-effect-ssot-doc-governance']
+    assert payload['active_skill_names'] == ['di-effect-knowledge-surface-governance']
     assert payload['activation_obligations'] == {
         'pre_reads': ['rules/README.md'],
         'during_rules': ['keep docs aligned'],
@@ -133,7 +133,7 @@ def test_load_governance_facts_payload_normalizes_and_matches_paths(tmp_path: Pa
         activation_payload={
             'skills': [
                 {
-                    'name': 'di-effect-feature-delivery',
+                    'name': 'di-effect-code-change-implementation',
                     'pre_reads': ['rules/agents/agents.md'],
                     'during_rules': ['update code and tests together'],
                     'post_checks': ['pytest'],

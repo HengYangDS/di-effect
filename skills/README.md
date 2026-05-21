@@ -27,6 +27,9 @@ layer for this repository.
   and phase obligations, including untracked files. Outside that command plane, resolve applicable
   skills explicitly with `di-effect control-plane check skill-activation --working-tree-scope` or
   `di-effect control-plane check skill-activation [<paths> ...]`.
+- The activation contract is also the subject-ownership SSOT. Each active governed skill subject has
+  exactly one `authority = "primary"` owner, while `may_coactivate`, `supports`, and `excludes`
+  declare all allowed composition between skills.
 - The neutral repo entrypoint is root [`AGENTS.md`](../AGENTS.md), which points hosts here plus the
   workflow docs and machine manifest.
 - Do not treat backend-specific wrapper roots as repository truth; the canonical OpenSpec skill
@@ -53,19 +56,19 @@ layer for this repository.
 
 ## Available Skills
 
-- [openspec-apply-change](openspec-apply-change/SKILL.md)
-- [openspec-archive-change](openspec-archive-change/SKILL.md)
-- [openspec-explore](openspec-explore/SKILL.md)
-- [openspec-propose](openspec-propose/SKILL.md)
-- [di-effect-agentic-team-bootstrap](di-effect-agentic-team-bootstrap/SKILL.md)
-- [di-effect-control-plane-coordination](di-effect-control-plane-coordination/SKILL.md)
-- [di-effect-feature-delivery](di-effect-feature-delivery/SKILL.md)
-- [di-effect-ci-emulator-drift-triage](di-effect-ci-emulator-drift-triage/SKILL.md)
-- [di-effect-mcp-profile-ops](di-effect-mcp-profile-ops/SKILL.md)
-- [di-effect-openspec-workflow](di-effect-openspec-workflow/SKILL.md)
-- [di-effect-repo-baseline-governance](di-effect-repo-baseline-governance/SKILL.md)
-- [di-effect-quality-gate-triage](di-effect-quality-gate-triage/SKILL.md)
-- [di-effect-skill-evolution-ops](di-effect-skill-evolution-ops/SKILL.md)
-- [di-effect-ssot-doc-governance](di-effect-ssot-doc-governance/SKILL.md)
+- [openspec-change-apply](openspec-change-apply/SKILL.md)
+- [openspec-change-archive](openspec-change-archive/SKILL.md)
+- [openspec-change-explore](openspec-change-explore/SKILL.md)
+- [openspec-change-propose](openspec-change-propose/SKILL.md)
+- [di-effect-agent-workspace-bootstrap](di-effect-agent-workspace-bootstrap/SKILL.md)
+- [di-effect-control-plane-task-coordination](di-effect-control-plane-task-coordination/SKILL.md)
+- [di-effect-code-change-implementation](di-effect-code-change-implementation/SKILL.md)
+- [di-effect-quality-gate-diagnosis](di-effect-quality-gate-diagnosis/SKILL.md)
+- [di-effect-ci-parity-diagnosis](di-effect-ci-parity-diagnosis/SKILL.md)
+- [di-effect-mcp-profile-projection](di-effect-mcp-profile-projection/SKILL.md)
+- [di-effect-openspec-governance](di-effect-openspec-governance/SKILL.md)
+- [di-effect-repo-infrastructure-governance](di-effect-repo-infrastructure-governance/SKILL.md)
+- [di-effect-skill-portfolio-governance](di-effect-skill-portfolio-governance/SKILL.md)
+- [di-effect-knowledge-surface-governance](di-effect-knowledge-surface-governance/SKILL.md)
 
 [ref-1]: ../.config/tooling/repo/skill_activation_contracts.toml

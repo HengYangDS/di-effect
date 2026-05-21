@@ -26,8 +26,8 @@ def test_resolve_activation_payload_for_scope_prefers_matching_manifest(
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     payload, manifest_rel = payload_module.materialize_activation_manifest(
         tmp_path,
@@ -50,8 +50,8 @@ def test_resolve_activation_payload_for_scope_recomputes_when_manifest_scope_dri
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     payload_module.materialize_activation_manifest(
         tmp_path,
@@ -70,7 +70,7 @@ def test_resolve_activation_payload_for_scope_recomputes_when_manifest_scope_dri
     )
 
     assert source == 'resolved_paths'
-    assert loaded['skills'][0]['name'] == 'di-effect-ssot-doc-governance'
+    assert loaded['skills'][0]['name'] == 'di-effect-knowledge-surface-governance'
 
 
 def test_resolve_activation_payload_for_scope_fails_when_governance_facts_authority_is_required(
@@ -78,8 +78,8 @@ def test_resolve_activation_payload_for_scope_fails_when_governance_facts_author
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
 
     with pytest.raises(RuntimeError, match='governance-facts authority is required'):
@@ -100,8 +100,8 @@ def test_resolve_activation_payload_for_scope_result_fails_closed_when_authority
     write_policy: object,
     skill_activation_event_recorder: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
 
     result = module.resolve_activation_payload_for_scope_result(
@@ -135,8 +135,8 @@ def test_resolve_activation_payload_for_scope_fails_when_governance_facts_scope_
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     activation_payload = payload_module.resolve_activation_payload(
         tmp_path,
@@ -174,8 +174,8 @@ def test_resolve_activation_payload_for_scope_prefers_governance_facts_manifest(
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     activation_payload = payload_module.resolve_activation_payload(
         tmp_path,
@@ -203,8 +203,8 @@ def test_resolve_activation_payload_for_scope_result_prefers_governance_facts_ma
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     activation_payload = payload_module.resolve_activation_payload(
         tmp_path,
@@ -232,8 +232,8 @@ def test_resolve_activation_payload_for_scope_result_emits_core_hook_event(
     write_policy: object,
     skill_activation_event_recorder: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
 
     result = module.resolve_activation_payload_for_scope_result(
@@ -248,7 +248,7 @@ def test_resolve_activation_payload_for_scope_result_emits_core_hook_event(
     assert event.severity == 'info'
     assert event.payload['outcome'] == 'success'
     assert event.payload['activation_source'] == 'resolved_paths'
-    assert event.payload['active_skill_names'] == ['di-effect-feature-delivery']
+    assert event.payload['active_skill_names'] == ['di-effect-code-change-implementation']
     assert event.payload['activation_skill_count'] == 1
     assert event.payload['paths'] == ['packages/demo.py']
     assert event.context['lane'] == 'repo.runtime.skill_activation'
@@ -263,8 +263,8 @@ def test_resolve_activation_payload_for_scope_result_fails_for_invalid_governanc
     write_policy: object,
     skill_activation_event_recorder: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     activation_payload = payload_module.resolve_activation_payload(
         tmp_path,
@@ -306,8 +306,8 @@ def test_load_activation_payload_normalizes_governance_manifest_projection(
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     activation_payload = payload_module.resolve_activation_payload(
         tmp_path,
@@ -325,7 +325,7 @@ def test_load_activation_payload_normalizes_governance_manifest_projection(
         env={control_plane_env.GOVERNANCE_FACTS_MANIFEST_ENV: governance_manifest_rel},
     )
 
-    assert facts['active_skill_names'] == ['di-effect-feature-delivery']
+    assert facts['active_skill_names'] == ['di-effect-code-change-implementation']
     assert facts['activation_source'] == 'governance_facts_manifest'
     written = load_json_mapping_file(tmp_path / governance_manifest_rel)
     assert written['activation']['paths'] == ['packages/demo.py']

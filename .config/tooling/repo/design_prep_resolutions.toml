@@ -359,8 +359,8 @@ decision = "absorbed"
 reason = "Retained design-prep skill facts are absorbed as shared-skill evidence; live skill manifests and agent-surface contracts remain canonical for activation and command-plane coordination."
 evidence = [
   "skills/README.md",
-  "skills/di-effect-control-plane-coordination/agents/interface.yaml",
-  "skills/di-effect-openspec-workflow/SKILL.md",
+  "skills/di-effect-control-plane-task-coordination/agents/interface.yaml",
+  "skills/di-effect-openspec-governance/SKILL.md",
   "openspec/specs/agent-surface-contracts/spec.md",
 ]
 resolved_by = "agentic-current-lts-design-prep-absorption-batch"
@@ -488,7 +488,7 @@ decision = "absorbed"
 reason = "Retained design-prep agent team README content is already represented through the canonical control-plane team template surface; current dev uses .config/tooling/control_plane/team/README.md with verified provider/MCP command-plane checks and canonical runtime output paths."
 evidence = [
   ".config/tooling/control_plane/team/README.md",
-  "skills/di-effect-agentic-team-bootstrap/references/bootstrap_reference.md",
+  "skills/di-effect-agent-workspace-bootstrap/references/bootstrap_reference.md",
   "rules/agents/coordination.md",
 ]
 resolved_by = "agentic-design-prep-stale-config-small-slices"
@@ -501,7 +501,7 @@ reason = "Retained design-prep role-matrix template lives under a retired agents
 evidence = [
   ".config/tooling/control_plane/team/role-matrix.template.json",
   ".config/tooling/control_plane/team/role-matrix.template.json.meta.toml",
-  "skills/di-effect-agentic-team-bootstrap/references/bootstrap_reference.md",
+  "skills/di-effect-agent-workspace-bootstrap/references/bootstrap_reference.md",
 ]
 resolved_by = "agentic-design-prep-stale-config-small-slices"
 date = "2026-05-18"

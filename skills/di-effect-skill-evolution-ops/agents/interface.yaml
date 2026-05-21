@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect Skill Evolution"
-  short_description: "Continuously discover and evolve skill opportunities"
-  default_prompt: "Use $di-effect-skill-evolution-ops; prove distinct triggers, interface alignment, activation coverage, stale-command scans, and deterministic validation before keeping, creating, or retiring a skill."

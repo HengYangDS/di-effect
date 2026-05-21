@@ -50,6 +50,8 @@ from di_effect_tooling.repo.runtime.artifacts.sync import json_document_artifact
 from di_effect_tooling.repo.runtime.artifacts.sync import run_artifact_sync
 from di_effect_tooling.repo.runtime.artifacts.sync import text_artifact_projection
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
+from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -86,9 +88,14 @@ _DEFAULT_WEIGHTS = {
     'eval_case_missing_forbidden_skill': 30,
     'eval_case_missing_expectation': 25,
     'eval_case_missing_validation': 25,
+    'eval_case_missing_primary_skill': 25,
+    'eval_case_missing_supporting_skill': 25,
     'unmapped_skill_invocation': 45,
     'uncovered_path_evidence': 30,
     'meta_skill_evidence': 50,
+    'subject_contract': 40,
+    'overlap_contract': 35,
+    'retired_skill_name_residue': 45,
     'stale_token': 40,
     'oversized_skill': 15,
     'missing_reference': 10,
@@ -478,6 +485,7 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
         if not skill_md.is_file():
             continue
         rows.extend(collect_skill_opportunities(root=root, skill_dir=skill_dir, skill_md=skill_md))
+    rows.extend(_activation_contract_opportunities(root))
     rows.extend(collect_skill_evidence_opportunities(root=root, skills_root=skills_root))
     return {
         'version': 1,
@@ -485,6 +493,28 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
         'opportunity_count': len(rows),
         'opportunities': rows,
     }
+
+
+def _activation_contract_opportunities(root: Path) -> list[dict[str, object]]:
+    if not (root / POLICY_PATH).is_file():
+        return []
+    report = collect_contract_report(root, enforce_repo_closure=False)
+    rows = []
+    for index, entry in enumerate(report.issues, start=1):
+        if not str(entry.code).startswith('skill_activation_contract.'):
+            continue
+        rows.append(
+            {
+                'id': f'activation-contract:{entry.key}:{index}',
+                'skill': 'activation-contract',
+                'issue': entry.key,
+                'severity': _DEFAULT_WEIGHTS.get(str(entry.key), 35),
+                'evidence': entry.message,
+                'path': POLICY_PATH.as_posix(),
+                'category': 'portfolio_contract',
+            }
+        )
+    return rows
 
 
 def render_skill_opportunity_markdown(payload: Mapping[str, object]) -> str:

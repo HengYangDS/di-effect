@@ -241,7 +241,7 @@ def test_design_prep_resolution_for_entry_supports_filtered_owner_surface_batche
     assert (
         module.resolution_for_entry(
             {
-                'path': 'skills/di-effect-openspec-workflow/SKILL.md',
+                'path': 'skills/di-effect-openspec-governance/SKILL.md',
                 'classification': 'useful_design_fact',
                 'top_level': 'skills',
                 'requires_openspec': True,

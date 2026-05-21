@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenSpec Change Apply"
+  short_description: "Apply active OpenSpec changes through official lifecycle"
+  default_prompt: "Use $openspec-change-apply and read openspec instructions apply before editing or closing tasks."

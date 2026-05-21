@@ -233,7 +233,7 @@ def test_git_changed_files_prefers_governance_facts_scope(
     payload = governance_facts.build_governance_facts_payload(
         paths=['docs/guide.md', 'packages/demo.py'],
         activation_payload={
-            'skills': [{'name': 'di-effect-feature-delivery'}],
+            'skills': [{'name': 'di-effect-code-change-implementation'}],
             'summary': {'skill_count': 1, 'unmatched_path_count': 0},
         },
     )

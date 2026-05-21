@@ -39,7 +39,7 @@ def test_is_extension_allowed_prefixes() -> None:
     )
     assert (
         format_selection.is_extension_allowed(
-            'skills/di-effect-feature-delivery/agents/interface.yaml', '.yaml'
+            'skills/di-effect-code-change-implementation/agents/interface.yaml', '.yaml'
         )
         is True
     )

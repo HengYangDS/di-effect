@@ -15,7 +15,7 @@ def test_activation_summary_lines_emit_stable_skill_obligation_output() -> None:
     payload = {
         'skills': [
             {
-                'name': 'di-effect-ssot-doc-governance',
+                'name': 'di-effect-knowledge-surface-governance',
                 'pre_reads': ['docs/README.md'],
                 'during_rules': ['keep docs aligned'],
                 'post_checks': ['di-effect policy run --mode fast --working-tree-scope'],
@@ -30,7 +30,7 @@ def test_activation_summary_lines_emit_stable_skill_obligation_output() -> None:
 
     assert lines == [
         'Skill activation: resolved_paths',
-        'Active skills: di-effect-ssot-doc-governance',
+        'Active skills: di-effect-knowledge-surface-governance',
         'Unmatched activation paths: 0',
         'Skill pre-reads: docs/README.md',
         'Skill in-flight rules: keep docs aligned',

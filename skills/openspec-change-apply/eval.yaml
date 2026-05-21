@@ -1,0 +1,43 @@
+eval:
+  version: 1
+  skill: openspec-change-apply
+  purpose: Prove that OpenSpec apply activates only for implementing an active change checklist.
+  cases:
+  - id: apply-active-change
+    kind: positive_activation
+    prompt: "Continue the active OpenSpec change by reading official apply instructions and implementing the remaining checklist."
+    expected_skills:
+    - openspec-change-apply
+    expected_pre_reads:
+    - skills/openspec-change-apply/SKILL.md
+    acceptance:
+    - "The agent uses official apply instructions and updates task checkboxes as implementation progresses."
+
+  - id: explore-only-does-not-trigger
+    kind: negative_activation
+    prompt: "Explore whether a new OpenSpec change is needed, but do not implement code or update tasks yet."
+    forbidden_skills:
+    - openspec-change-apply
+    expected_skills:
+    - openspec-change-explore
+    acceptance:
+    - "The agent stays in exploration instead of starting implementation."
+
+  - id: archive-boundary
+    kind: boundary_activation
+    prompt: "All OpenSpec tasks are complete; archive the change and validate archive layout."
+    expected_skills:
+    - openspec-change-archive
+    forbidden_skills:
+    - openspec-change-apply
+    acceptance:
+    - "The agent switches to archive lifecycle once implementation is complete."
+
+  - id: apply-closure-validation
+    kind: closure_validation
+    prompt: "After changing apply workflow guidance, prove OpenSpec validation command surfaces."
+    validation_commands:
+    - ./di-effect repo openspec official validate --changes --strict --no-interactive
+    - ./di-effect repo openspec check change-completeness
+    acceptance:
+    - "OpenSpec validation and change-completeness commands remain registered."

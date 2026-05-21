@@ -22,7 +22,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 # Types and Constants
 # ============================================================================
 
-_MCP_PROFILE_OWNER_SKILL_NAME = 'di-effect-mcp-profile-ops'
+_MCP_PROFILE_OWNER_SKILL_NAME = 'di-effect-mcp-profile-projection'
 _MCP_PROFILE_TOKEN_EXEMPTIONS = frozenset(('default',))
 
 # ============================================================================

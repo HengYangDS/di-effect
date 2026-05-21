@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect Repo Baseline"
-  short_description: "Govern repo baseline config and project surfaces"
-  default_prompt: "Use $di-effect-repo-baseline-governance; for module-layout governance edits, prove normalize idempotence, full module-layout, governed-python coverage, and python-blank-lines coverage before closure."

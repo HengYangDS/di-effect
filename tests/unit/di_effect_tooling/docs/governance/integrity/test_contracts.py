@@ -304,7 +304,7 @@ def test_contracts_cover_repo_wide_non_docs_zones() -> None:
     covered = {
         *ROOT_GUIDANCE_DOC_TARGETS,
         'openspec/specs/example/spec.md',
-        'skills/di-effect-ssot-doc-governance/SKILL.md',
+        'skills/di-effect-knowledge-surface-governance/SKILL.md',
         '.config/tooling/README.md',
         '.github/pull_request_template.md',
         '.gitlab/merge_request_templates/Default.md',

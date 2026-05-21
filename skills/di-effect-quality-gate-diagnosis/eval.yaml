@@ -1,0 +1,44 @@
+eval:
+  version: 1
+  skill: di-effect-quality-gate-diagnosis
+  purpose: Prove that quality gate triage activates for gate selection, failure classification, and escalation.
+  cases:
+  - id: classify-and-escalate-quality-gates
+    kind: positive_activation
+    prompt: "Choose the minimum correct quality gates for a mixed code/docs change, classify failures, and decide whether to escalate to full policy."
+    expected_skills:
+    - di-effect-quality-gate-diagnosis
+    expected_pre_reads:
+    - docs/guides/reference/autonomous-execution.md
+    - skills/di-effect-quality-gate-diagnosis/SKILL.md
+    acceptance:
+    - "The agent starts with changed-scope or fast gates and records the first failing lane."
+
+  - id: direct-implementation-does-not-trigger
+    kind: negative_activation
+    prompt: "Implement a small Python command and add focused unit tests with known validation commands."
+    forbidden_skills:
+    - di-effect-quality-gate-diagnosis
+    expected_skills:
+    - di-effect-code-change-implementation
+    acceptance:
+    - "The agent routes direct implementation work to feature delivery unless gate triage is the core task."
+
+  - id: ci-emulator-boundary
+    kind: boundary_activation
+    prompt: "A GitLab local job fails differently from hosted CI during bootstrap; classify runner drift."
+    expected_skills:
+    - di-effect-ci-parity-diagnosis
+    forbidden_skills:
+    - di-effect-quality-gate-diagnosis
+    acceptance:
+    - "The agent sends hosted/emulator divergence to CI drift triage."
+
+  - id: quality-closure-validation
+    kind: closure_validation
+    prompt: "After changing gate guidance, prove common quality command surfaces."
+    validation_commands:
+    - ./di-effect docs check fast
+    - ./di-effect repo check layout module-layout --changed-only --no-cache
+    acceptance:
+    - "Docs and module-layout gate command surfaces remain valid."

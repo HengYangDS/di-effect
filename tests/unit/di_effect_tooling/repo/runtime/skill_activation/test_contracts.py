@@ -112,7 +112,7 @@ def test_collect_contract_issues_reports_uncovered_required_path(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
     (tmp_path / 'docs').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'docs' / 'README.md').write_text('# Docs\n', encoding='utf-8')
     policy_path = tmp_path / module.POLICY_PATH
@@ -131,11 +131,11 @@ def test_collect_contract_issues_reports_uncovered_required_path(
                 'required_paths = ["pyproject.toml"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-ssot-doc-governance"',
+                'name = "di-effect-knowledge-surface-governance"',
                 'priority = 10',
                 'intent_tokens = ["docs"]',
                 'path_globs = ["docs/**"]',
-                'pre_reads = ["docs/README.md", "skills/di-effect-ssot-doc-governance/SKILL.md"]',
+                'pre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]',
                 'during_rules = ["keep docs aligned"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["knowledge"]',
@@ -159,7 +159,7 @@ def test_collect_contract_report_exposes_core_validation_metadata(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
     (tmp_path / 'docs').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'docs' / 'README.md').write_text('# Docs\n', encoding='utf-8')
     policy_path = tmp_path / module.POLICY_PATH
@@ -178,11 +178,11 @@ def test_collect_contract_report_exposes_core_validation_metadata(
                 'required_paths = ["pyproject.toml"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-ssot-doc-governance"',
+                'name = "di-effect-knowledge-surface-governance"',
                 'priority = 10',
                 'intent_tokens = ["docs"]',
                 'path_globs = ["docs/**"]',
-                'pre_reads = ["docs/README.md", "skills/di-effect-ssot-doc-governance/SKILL.md"]',
+                'pre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]',
                 'during_rules = ["keep docs aligned"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["knowledge"]',
@@ -208,7 +208,7 @@ def test_collect_contract_report_enforces_phase_contract(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
     (tmp_path / 'docs').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'docs' / 'README.md').write_text('# Docs\n', encoding='utf-8')
     policy_path = tmp_path / module.POLICY_PATH
@@ -226,7 +226,7 @@ def test_collect_contract_report_enforces_phase_contract(
                 'required_roots = ["docs"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-ssot-doc-governance"',
+                'name = "di-effect-knowledge-surface-governance"',
                 'priority = 10',
                 'intent_tokens = ["docs"]',
                 'path_globs = ["docs/**"]',
@@ -245,17 +245,17 @@ def test_collect_contract_report_enforces_phase_contract(
     assert messages == [
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
-            "contract 'di-effect-ssot-doc-governance' must include "
-            "'skills/di-effect-ssot-doc-governance/SKILL.md' in pre_reads"
+            "contract 'di-effect-knowledge-surface-governance' must include "
+            "'skills/di-effect-knowledge-surface-governance/SKILL.md' in pre_reads"
         ),
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
-            "contract 'di-effect-ssot-doc-governance' pre_read path not found: "
+            "contract 'di-effect-knowledge-surface-governance' pre_read path not found: "
             'docs/missing.md'
         ),
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
-            "contract 'di-effect-ssot-doc-governance' uses unsupported broadcast "
+            "contract 'di-effect-knowledge-surface-governance' uses unsupported broadcast "
             "target 'chat'"
         ),
     ]
@@ -265,7 +265,7 @@ def test_collect_contract_issues_requires_inline_only_reference_marker(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    skill_name = 'di-effect-skill-evolution-ops'
+    skill_name = 'di-effect-skill-portfolio-governance'
     write_skill(tmp_path, skill_name)
     (tmp_path / 'skills' / skill_name / 'SKILL.md').write_text(
         _skill_text(skill_name, '# Demo skill\n'),
@@ -287,7 +287,7 @@ def test_collect_contract_issues_requires_reference_navigation_links(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    skill_name = 'di-effect-skill-evolution-ops'
+    skill_name = 'di-effect-skill-portfolio-governance'
     skill_dir = tmp_path / 'skills' / skill_name
     write_skill(tmp_path, skill_name)
     (skill_dir / 'SKILL.md').write_text(
@@ -315,7 +315,7 @@ def test_collect_contract_issues_requires_contents_for_long_reference(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    skill_name = 'di-effect-skill-evolution-ops'
+    skill_name = 'di-effect-skill-portfolio-governance'
     skill_dir = tmp_path / 'skills' / skill_name
     write_skill(tmp_path, skill_name)
     (skill_dir / 'SKILL.md').write_text(
@@ -346,7 +346,7 @@ def test_collect_contract_issues_requires_frontmatter_name_to_match_directory(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    skill_name = 'di-effect-skill-evolution-ops'
+    skill_name = 'di-effect-skill-portfolio-governance'
     write_skill(tmp_path, skill_name)
     (tmp_path / 'skills' / skill_name / 'SKILL.md').write_text(
         _skill_text(
@@ -371,7 +371,7 @@ def test_collect_contract_issues_requires_frontmatter_trigger_guidance(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    skill_name = 'di-effect-skill-evolution-ops'
+    skill_name = 'di-effect-skill-portfolio-governance'
     write_skill(tmp_path, skill_name)
     (tmp_path / 'skills' / skill_name / 'SKILL.md').write_text(
         (
@@ -398,7 +398,7 @@ def test_collect_contract_issues_requires_interface_prompt_to_invoke_own_skill(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    skill_name = 'di-effect-skill-evolution-ops'
+    skill_name = 'di-effect-skill-portfolio-governance'
     write_skill(tmp_path, skill_name)
     (tmp_path / 'skills' / skill_name / 'agents' / 'interface.yaml').write_text(
         (
@@ -429,7 +429,7 @@ def test_collect_contract_report_rejects_unregistered_dieffect_post_check(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-agentic-team-bootstrap')
+    write_skill(tmp_path, 'di-effect-agent-workspace-bootstrap')
     (tmp_path / 'docs' / 'operations').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'docs' / 'operations' / 'agentic-workspace.md').write_text(
         '# Agentic Workspace\n',
@@ -450,13 +450,13 @@ def test_collect_contract_report_rejects_unregistered_dieffect_post_check(
                 'required_roots = ["docs"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-agentic-team-bootstrap"',
+                'name = "di-effect-agent-workspace-bootstrap"',
                 'priority = 10',
                 'intent_tokens = ["bootstrap-agentic-team"]',
                 'path_globs = ["docs/**"]',
                 (
                     'pre_reads = ["docs/operations/agentic-workspace.md", '
-                    '"skills/di-effect-agentic-team-bootstrap/SKILL.md"]'
+                    '"skills/di-effect-agent-workspace-bootstrap/SKILL.md"]'
                 ),
                 'during_rules = ["use tracked projections"]',
                 'post_checks = ["di-effect workspace mcp ghost-smoke --client ai"]',
@@ -472,7 +472,7 @@ def test_collect_contract_report_rejects_unregistered_dieffect_post_check(
     assert messages == [
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation contract '
-            "'di-effect-agentic-team-bootstrap' post_check command is not registered on the "
+            "'di-effect-agent-workspace-bootstrap' post_check command is not registered on the "
             'command plane: di-effect workspace mcp ghost-smoke --client ai'
         )
     ]
@@ -482,8 +482,8 @@ def test_collect_contract_report_reserves_mcp_profile_tokens_for_mcp_owner(
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-agentic-team-bootstrap')
-    write_skill(tmp_path, 'di-effect-mcp-profile-ops')
+    write_skill(tmp_path, 'di-effect-agent-workspace-bootstrap')
+    write_skill(tmp_path, 'di-effect-mcp-profile-projection')
     _write_minimal_mcp_assembly(tmp_path, profiles=('agentic-team',))
     policy_path = tmp_path / module.POLICY_PATH
     policy_path.parent.mkdir(parents=True, exist_ok=True)
@@ -500,22 +500,22 @@ def test_collect_contract_report_reserves_mcp_profile_tokens_for_mcp_owner(
                 'required_roots = ["skills"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-agentic-team-bootstrap"',
+                'name = "di-effect-agent-workspace-bootstrap"',
                 'priority = 10',
                 'intent_tokens = ["agentic-team"]',
-                'path_globs = ["skills/di-effect-agentic-team-bootstrap/**"]',
-                'pre_reads = ["skills/di-effect-agentic-team-bootstrap/SKILL.md"]',
+                'path_globs = ["skills/di-effect-agent-workspace-bootstrap/**"]',
+                'pre_reads = ["skills/di-effect-agent-workspace-bootstrap/SKILL.md"]',
                 'during_rules = ["bootstrap role-matrix only"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["coordinator"]',
                 'closure_artifacts = ["bootstrap evidence"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-mcp-profile-ops"',
+                'name = "di-effect-mcp-profile-projection"',
                 'priority = 20',
                 'intent_tokens = ["mcp", "agentic-team"]',
-                'path_globs = ["skills/di-effect-mcp-profile-ops/**"]',
-                'pre_reads = ["skills/di-effect-mcp-profile-ops/SKILL.md"]',
+                'path_globs = ["skills/di-effect-mcp-profile-projection/**"]',
+                'pre_reads = ["skills/di-effect-mcp-profile-projection/SKILL.md"]',
                 'during_rules = ["own profile projections"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["run"]',
@@ -530,8 +530,8 @@ def test_collect_contract_report_reserves_mcp_profile_tokens_for_mcp_owner(
     assert messages == [
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
-            "contract 'di-effect-agentic-team-bootstrap' intent_token 'agentic-team' "
-            "is an MCP profile token owned by 'di-effect-mcp-profile-ops' from "
+            "contract 'di-effect-agent-workspace-bootstrap' intent_token 'agentic-team' "
+            "is an MCP profile token owned by 'di-effect-mcp-profile-projection' from "
             "'.config/tooling/mcp/assembly.toml'"
         )
     ]
@@ -541,7 +541,7 @@ def test_collect_contract_report_requires_mcp_owner_to_claim_assembly_profile_to
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-mcp-profile-ops')
+    write_skill(tmp_path, 'di-effect-mcp-profile-projection')
     _write_minimal_mcp_assembly(
         tmp_path,
         profiles=('docs-memory', 'agentic-memory'),
@@ -564,11 +564,11 @@ def test_collect_contract_report_requires_mcp_owner_to_claim_assembly_profile_to
                 'required_roots = ["skills"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-mcp-profile-ops"',
+                'name = "di-effect-mcp-profile-projection"',
                 'priority = 10',
                 'intent_tokens = ["mcp", "agentic-memory"]',
-                'path_globs = ["skills/di-effect-mcp-profile-ops/**"]',
-                'pre_reads = ["skills/di-effect-mcp-profile-ops/SKILL.md"]',
+                'path_globs = ["skills/di-effect-mcp-profile-projection/**"]',
+                'pre_reads = ["skills/di-effect-mcp-profile-projection/SKILL.md"]',
                 'during_rules = ["own profile projections"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["run"]',
@@ -583,12 +583,12 @@ def test_collect_contract_report_requires_mcp_owner_to_claim_assembly_profile_to
     assert messages == [
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
-            "contract 'di-effect-mcp-profile-ops' must include MCP profile intent_token "
+            "contract 'di-effect-mcp-profile-projection' must include MCP profile intent_token "
             "'agentic-verify' from '.config/tooling/mcp/assembly.toml'"
         ),
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
-            "contract 'di-effect-mcp-profile-ops' must include MCP profile intent_token "
+            "contract 'di-effect-mcp-profile-projection' must include MCP profile intent_token "
             "'docs-memory' from '.config/tooling/mcp/assembly.toml'"
         ),
     ]
@@ -598,7 +598,7 @@ def test_collect_contract_report_requires_module_layout_front_door_for_python_sc
     tmp_path: Path,
     write_skill: Callable[[Path, str], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     (tmp_path / 'rules' / 'agents').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'rules' / 'agents' / 'agents.md').write_text('# Agents\n', encoding='utf-8')
     policy_path = tmp_path / module.POLICY_PATH
@@ -616,11 +616,11 @@ def test_collect_contract_report_requires_module_layout_front_door_for_python_sc
                 'required_roots = ["packages"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-feature-delivery"',
+                'name = "di-effect-code-change-implementation"',
                 'priority = 10',
                 'intent_tokens = ["code"]',
                 'path_globs = ["packages/**"]',
-                'pre_reads = ["rules/agents/agents.md", "skills/di-effect-feature-delivery/SKILL.md"]',
+                'pre_reads = ["rules/agents/agents.md", "skills/di-effect-code-change-implementation/SKILL.md"]',
                 'during_rules = ["update code and tests together"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["build"]',
@@ -635,25 +635,25 @@ def test_collect_contract_report_requires_module_layout_front_door_for_python_sc
     assert messages == [
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation contract '
-            "'di-effect-feature-delivery' covers governed Python module-layout paths but missing "
+            "'di-effect-code-change-implementation' covers governed Python module-layout paths but missing "
             "one required post_check command from ('di-effect repo normalize module-layout "
             "--apply --changed-only', 'di-effect repo normalize module-layout --all')"
         ),
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation contract '
-            "'di-effect-feature-delivery' covers governed Python module-layout paths but missing "
+            "'di-effect-code-change-implementation' covers governed Python module-layout paths but missing "
             "one required post_check command from ('di-effect repo check layout governed-python "
             "--changed-only', 'di-effect repo check layout governed-python')"
         ),
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation contract '
-            "'di-effect-feature-delivery' covers governed Python module-layout paths but missing "
+            "'di-effect-code-change-implementation' covers governed Python module-layout paths but missing "
             "one required post_check command from ('di-effect repo check layout python-blank-lines "
             "--changed-only', 'di-effect repo check layout python-blank-lines')"
         ),
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation contract '
-            "'di-effect-feature-delivery' covers governed Python module-layout paths but missing "
+            "'di-effect-code-change-implementation' covers governed Python module-layout paths but missing "
             "one required post_check command from ('di-effect repo check layout module-layout "
             "--changed-only --no-cache', 'DI_EFFECT_MODULE_LAYOUT_FULL=1 di-effect repo check layout "
             "module-layout --no-cache')"
@@ -667,8 +667,8 @@ def test_collect_contract_report_emits_core_hook_event(
     write_policy: Callable[[Path], None],
     skill_activation_event_recorder: _SkillActivationEventRecorder,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
 
     contract_report = module.collect_contract_report(
@@ -699,8 +699,8 @@ def test_collect_contract_issues_reports_absent_unmatched_requested_path(
     write_skill: Callable[[Path, str], None],
     write_policy: Callable[[Path], None],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
 
     issues = module.collect_contract_issues(
@@ -721,8 +721,8 @@ def test_collect_contract_issues_reports_uncovered_tracked_repo_path(
     write_policy: Callable[[Path], None],
     tracked_paths: Callable[..., list[Path]],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     monkeypatch.setattr(
         repo_closure_module,
@@ -747,8 +747,8 @@ def test_collect_contract_issues_ignores_volatile_changed_scope_artifacts(
     write_policy: Callable[[Path], None],
     tracked_paths: Callable[..., list[Path]],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
     monkeypatch.setattr(
         repo_closure_module,
@@ -772,7 +772,7 @@ def test_collect_contract_issues_reports_stale_path_glob(
     write_skill: Callable[[Path, str], None],
     tracked_paths: Callable[..., list[Path]],
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
     (tmp_path / 'docs').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'docs' / 'README.md').write_text('# Docs\n', encoding='utf-8')
     policy_path = tmp_path / module.POLICY_PATH
@@ -790,11 +790,11 @@ def test_collect_contract_issues_reports_stale_path_glob(
                 'required_roots = ["docs"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-ssot-doc-governance"',
+                'name = "di-effect-knowledge-surface-governance"',
                 'priority = 10',
                 'intent_tokens = ["docs"]',
                 'path_globs = ["docs/**", "ghost/**"]',
-                'pre_reads = ["docs/README.md", "skills/di-effect-ssot-doc-governance/SKILL.md"]',
+                'pre_reads = ["docs/README.md", "skills/di-effect-knowledge-surface-governance/SKILL.md"]',
                 'during_rules = ["keep docs aligned"]',
                 'post_checks = ["pytest"]',
                 'broadcast_targets = ["knowledge"]',
@@ -814,7 +814,7 @@ def test_collect_contract_issues_reports_stale_path_glob(
     assert issues == [
         (
             '.config/tooling/repo/skill_activation_contracts.toml: skill activation '
-            "contract 'di-effect-ssot-doc-governance' declares stale path_glob 'ghost/**' "
+            "contract 'di-effect-knowledge-surface-governance' declares stale path_glob 'ghost/**' "
             'that matches no tracked repo path'
         )
     ]

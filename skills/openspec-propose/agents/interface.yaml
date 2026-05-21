@@ -1,4 +1,0 @@
-interface:
-  display_name: "OpenSpec Propose"
-  short_description: "Scaffold OpenSpec change artifacts from official CLI"
-  default_prompt: "Use $openspec-propose and derive proposal, specs, design, and tasks from openspec status/instructions."

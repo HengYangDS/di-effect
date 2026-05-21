@@ -1,0 +1,4 @@
+interface:
+  display_name: "DI Effect CI Parity Diagnosis"
+  short_description: "Diagnose local and hosted CI parity drift"
+  default_prompt: "Use $di-effect-ci-parity-diagnosis; classify the first emulator failure, fix the shared bootstrap or changed-scope mechanism, then prove GitLab local and GitHub act before closeout."

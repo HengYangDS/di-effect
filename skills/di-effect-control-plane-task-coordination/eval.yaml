@@ -1,0 +1,44 @@
+eval:
+  version: 1
+  skill: di-effect-control-plane-task-coordination
+  purpose: Prove that control-plane coordination activates for task board, lease, and note lifecycle work.
+  cases:
+  - id: task-lease-coordination
+    kind: positive_activation
+    prompt: "Claim a control-plane task, keep its lease alive, add progress notes, and release it with closure status."
+    expected_skills:
+    - di-effect-control-plane-task-coordination
+    expected_pre_reads:
+    - rules/agents/coordination.md
+    - skills/di-effect-control-plane-task-coordination/SKILL.md
+    acceptance:
+    - "The agent establishes identity, acquires one lease, records notes, and releases with explicit status."
+
+  - id: single-agent-code-change-does-not-trigger
+    kind: negative_activation
+    prompt: "Make a single-agent package edit and run focused tests without task-board lifecycle operations."
+    forbidden_skills:
+    - di-effect-control-plane-task-coordination
+    expected_skills:
+    - di-effect-code-change-implementation
+    acceptance:
+    - "The agent avoids lease workflow when coordination state is not part of the task."
+
+  - id: bootstrap-boundary
+    kind: boundary_activation
+    prompt: "Initialize the team workspace role matrix and provider/profile substrate before agent dispatch."
+    expected_skills:
+    - di-effect-agent-workspace-bootstrap
+    forbidden_skills:
+    - di-effect-control-plane-task-coordination
+    acceptance:
+    - "The agent distinguishes substrate bootstrap from task-board coordination."
+
+  - id: coordination-closure-validation
+    kind: closure_validation
+    prompt: "After changing coordination guidance, prove control-plane skill routing and backend contracts."
+    validation_commands:
+    - ./di-effect control-plane check skill-activation --working-tree-scope
+    - ./di-effect control-plane check backend
+    acceptance:
+    - "Control-plane activation and backend skill surfaces remain coherent."

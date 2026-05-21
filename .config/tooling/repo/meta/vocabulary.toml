@@ -149,7 +149,7 @@ target_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/coercion.py",
   "system/kernel.schema.json",
   "system/routing.toml",
-  "skills/di-effect-agentic-team-bootstrap/references/bootstrap_reference.md",
+  "skills/di-effect-agent-workspace-bootstrap/references/bootstrap_reference.md",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py",
 ]
 allowed_context_patterns = [

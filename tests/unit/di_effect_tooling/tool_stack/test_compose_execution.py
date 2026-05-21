@@ -19,11 +19,27 @@ from tests._toml import write_toml_mapping_text_file
 
 
 def _write_activation_contract(root: Path) -> None:
-    skill_dir = root / 'skills' / 'di-effect-feature-delivery'
+    skill_dir = root / 'skills' / 'di-effect-code-change-implementation'
     (skill_dir / 'agents').mkdir(parents=True, exist_ok=True)
-    (skill_dir / 'SKILL.md').write_text('# Feature delivery\n', encoding='utf-8')
+    (skill_dir / 'SKILL.md').write_text(
+        (
+            '---\n'
+            'name: di-effect-code-change-implementation\n'
+            'description: Demo code-change skill. Use when testing compose governance facts.\n'
+            '---\n\n'
+            '# Code Change Implementation\n\n'
+            '## References\n\n'
+            'No bundled references.\n'
+        ),
+        encoding='utf-8',
+    )
     (skill_dir / 'agents' / 'interface.yaml').write_text(
-        'interface:\n  display_name: "Feature"\n  short_description: "Feature"\n  default_prompt: "Use feature"\n',
+        (
+            'interface:\n'
+            '  display_name: "Code Change"\n'
+            '  short_description: "Implement code changes."\n'
+            '  default_prompt: "Use $di-effect-code-change-implementation"\n'
+        ),
         encoding='utf-8',
     )
     policy_path = root / '.config' / 'tooling' / 'repo' / 'skill_activation_contracts.toml'
@@ -41,11 +57,11 @@ def _write_activation_contract(root: Path) -> None:
                 'required_roots = ["packages"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-feature-delivery"',
+                'name = "di-effect-code-change-implementation"',
                 'priority = 10',
                 'intent_tokens = ["code"]',
                 'path_globs = ["packages/**", "README.md"]',
-                'pre_reads = ["skills/di-effect-feature-delivery/SKILL.md"]',
+                'pre_reads = ["skills/di-effect-code-change-implementation/SKILL.md"]',
                 'during_rules = ["keep owner package and tests together"]',
                 'post_checks = [',
                 '  "di-effect repo normalize module-layout --apply --changed-only",',
@@ -101,13 +117,13 @@ def test_build_governance_facts_env_args_writes_repo_relative_manifest(
             'di-effect repo check layout module-layout --changed-only --no-cache',
             'pytest',
         ],
-        'pre_reads': ['skills/di-effect-feature-delivery/SKILL.md'],
+        'pre_reads': ['skills/di-effect-code-change-implementation/SKILL.md'],
     }
     assert payload['schema_version'] == 1
     assert payload['paths'] == ['packages/demo/module.py', 'README.md']
     assert payload['activation']['obligations'] == obligations
     assert payload['activation_obligations'] == obligations
-    assert payload['active_skill_names'] == ['di-effect-feature-delivery']
+    assert payload['active_skill_names'] == ['di-effect-code-change-implementation']
     assert payload['summary'] == {
         'path_count': 2,
         'activation_pre_read_count': 1,

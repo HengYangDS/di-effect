@@ -24,7 +24,9 @@ def test_design_prep_triage_groups_open_entries_by_semantic_category(
         entries=(
             _entry('.config/tooling/repo/work_tracking.toml', 'queued_design_fact'),
             _entry('rules/agents/agents.md', 'queued_design_fact'),
-            _entry('skills/di-effect-control-plane-coordination/SKILL.md', 'queued_design_fact'),
+            _entry(
+                'skills/di-effect-control-plane-task-coordination/SKILL.md', 'queued_design_fact'
+            ),
             _entry('openspec/specs/control-plane-coordination/spec.md', 'queued_design_fact'),
             _entry('docs/adr/accepted/adr-001-immutability.md', 'queued_design_fact'),
             _entry('docs/architecture/framework-overview.md', 'queued_design_fact'),

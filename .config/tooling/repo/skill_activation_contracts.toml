@@ -3,9 +3,27 @@
 # ============================================================================
 
 [meta]
-version = 1
+version = 2
 owner = "architecture-committee"
-updated = "2026-05-06"
+updated = "2026-05-21"
+
+[retired]
+skill_names = [
+  "di-effect-control-plane-coordination",
+  "di-effect-agentic-team-bootstrap",
+  "di-effect-openspec-workflow",
+  "di-effect-feature-delivery",
+  "di-effect-quality-gate-triage",
+  "di-effect-ci-emulator-drift-triage",
+  "di-effect-mcp-profile-ops",
+  "di-effect-repo-baseline-governance",
+  "di-effect-ssot-doc-governance",
+  "di-effect-skill-evolution-ops",
+  "openspec-explore",
+  "openspec-propose",
+  "openspec-apply-change",
+  "openspec-archive-change",
+]
 
 [coverage]
 required_roots = [
@@ -39,8 +57,20 @@ required_paths = [
 ]
 
 [[skill]]
-name = "di-effect-control-plane-coordination"
+name = "di-effect-control-plane-task-coordination"
 priority = 10
+subject = "control-plane-task"
+operation = "coordinate"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-agent-workspace-bootstrap",
+  "di-effect-code-change-implementation",
+  "di-effect-knowledge-surface-governance",
+  "di-effect-repo-infrastructure-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "control-plane",
   "coordination",
@@ -59,7 +89,7 @@ path_globs = [
 ]
 pre_reads = [
   "rules/agents/coordination.md",
-  "skills/di-effect-control-plane-coordination/SKILL.md",
+  "skills/di-effect-control-plane-task-coordination/SKILL.md",
 ]
 during_rules = [
   "claim or dispatch before mutating tracked coordination state",
@@ -69,7 +99,11 @@ post_checks = [
   "record closure artifacts and release active claims in the control plane",
   "report any authority drift between local runtime state and configured work provider",
 ]
-broadcast_targets = ["coordinator", "verify", "knowledge"]
+broadcast_targets = [
+  "coordinator",
+  "verify",
+  "knowledge",
+]
 closure_artifacts = [
   "control-plane task state updates",
   "lease transitions",
@@ -77,8 +111,20 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-agentic-team-bootstrap"
+name = "di-effect-agent-workspace-bootstrap"
 priority = 20
+subject = "agent-workspace"
+operation = "bootstrap"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-control-plane-task-coordination",
+  "di-effect-knowledge-surface-governance",
+  "di-effect-mcp-profile-projection",
+  "di-effect-repo-infrastructure-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "bootstrap",
   "workspace",
@@ -95,7 +141,7 @@ path_globs = [
 ]
 pre_reads = [
   "docs/operations/agentic-workspace.md",
-  "skills/di-effect-agentic-team-bootstrap/SKILL.md",
+  "skills/di-effect-agent-workspace-bootstrap/SKILL.md",
 ]
 during_rules = [
   "verify the policy-mapped work provider and MCP profile tuple before installing or projecting configs",
@@ -114,7 +160,11 @@ post_checks = [
   "verify the generated role matrix and MCP projection checks after bootstrap",
   "record provider readiness and runtime evidence for the selected workspace mode",
 ]
-broadcast_targets = ["coordinator", "run", "knowledge"]
+broadcast_targets = [
+  "coordinator",
+  "run",
+  "knowledge",
+]
 closure_artifacts = [
   "role-matrix output",
   "provider/profile tuple status",
@@ -125,8 +175,18 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-openspec-workflow"
+name = "di-effect-openspec-governance"
 priority = 30
+subject = "openspec-governance"
+operation = "govern"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-knowledge-surface-governance",
+  "di-effect-skill-portfolio-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "openspec",
   "change",
@@ -141,7 +201,7 @@ path_globs = [
 ]
 pre_reads = [
   "openspec/changes/README.md",
-  "skills/di-effect-openspec-workflow/SKILL.md",
+  "skills/di-effect-openspec-governance/SKILL.md",
 ]
 during_rules = [
   "use official OpenSpec CLI surfaces before repo-local wrappers",
@@ -151,7 +211,11 @@ post_checks = [
   "run openspec validation before closure",
   "archive through official OpenSpec semantics or the tracked closeout wrapper only after live truth is synchronized",
 ]
-broadcast_targets = ["spec", "design", "knowledge"]
+broadcast_targets = [
+  "spec",
+  "design",
+  "knowledge",
+]
 closure_artifacts = [
   "OpenSpec change artifacts",
   "delta specs",
@@ -159,8 +223,180 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-ssot-doc-governance"
+name = "openspec-change-explore"
+priority = 31
+subject = "openspec-change"
+operation = "explore"
+authority = "action"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-skill-portfolio-governance",
+]
+supports = ["di-effect-openspec-governance"]
+excludes = []
+intent_tokens = [
+  "openspec",
+  "change",
+  "explore",
+  "investigate",
+  "scope",
+]
+path_globs = ["skills/openspec-change-explore/**"]
+pre_reads = [
+  "skills/openspec-change-explore/SKILL.md",
+]
+during_rules = [
+  "explore OpenSpec requirements without mutating implementation surfaces",
+]
+post_checks = [
+  "record scope findings or blockers before proposing changes",
+]
+broadcast_targets = [
+  "spec",
+  "design",
+  "knowledge",
+]
+closure_artifacts = [
+  "scope notes",
+  "reuse decision",
+  "boundary evidence",
+]
+
+[[skill]]
+name = "openspec-change-propose"
+priority = 32
+subject = "openspec-change"
+operation = "propose"
+authority = "action"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-skill-portfolio-governance",
+]
+supports = ["di-effect-openspec-governance"]
+excludes = []
+intent_tokens = [
+  "openspec",
+  "change",
+  "propose",
+  "proposal",
+  "delta-spec",
+]
+path_globs = ["skills/openspec-change-propose/**"]
+pre_reads = [
+  "skills/openspec-change-propose/SKILL.md",
+]
+during_rules = [
+  "frontload subject and reuse decisions before drafting proposal artifacts",
+]
+post_checks = [
+  "run OpenSpec validation before apply-ready closure",
+]
+broadcast_targets = [
+  "spec",
+  "design",
+  "knowledge",
+]
+closure_artifacts = [
+  "proposal",
+  "delta spec",
+  "tasks",
+]
+
+[[skill]]
+name = "openspec-change-apply"
+priority = 33
+subject = "openspec-change"
+operation = "apply"
+authority = "action"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-skill-portfolio-governance",
+]
+supports = ["di-effect-openspec-governance"]
+excludes = []
+intent_tokens = [
+  "openspec",
+  "change",
+  "apply",
+  "implementation",
+  "tasks",
+]
+path_globs = ["skills/openspec-change-apply/**"]
+pre_reads = [
+  "skills/openspec-change-apply/SKILL.md",
+]
+during_rules = [
+  "apply official OpenSpec tasks without replacing repo-specific governance",
+]
+post_checks = [
+  "run implementation proof and OpenSpec validation before archive readiness",
+]
+broadcast_targets = [
+  "spec",
+  "build",
+  "verify",
+]
+closure_artifacts = [
+  "implementation evidence",
+  "task completion evidence",
+  "validation output",
+]
+
+[[skill]]
+name = "openspec-change-archive"
+priority = 34
+subject = "openspec-change"
+operation = "archive"
+authority = "action"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-skill-portfolio-governance",
+]
+supports = ["di-effect-openspec-governance"]
+excludes = []
+intent_tokens = [
+  "openspec",
+  "change",
+  "archive",
+  "finalize",
+]
+path_globs = ["skills/openspec-change-archive/**"]
+pre_reads = [
+  "skills/openspec-change-archive/SKILL.md",
+]
+during_rules = [
+  "archive only after live spec truth and implementation evidence are synchronized",
+]
+post_checks = [
+  "run archive layout and live spec diff validation after archive",
+]
+broadcast_targets = [
+  "spec",
+  "knowledge",
+  "verify",
+]
+closure_artifacts = [
+  "archive folder",
+  "live spec diff evidence",
+  "archive validation output",
+]
+
+[[skill]]
+name = "di-effect-knowledge-surface-governance"
 priority = 40
+subject = "knowledge-surface"
+operation = "govern"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-agent-workspace-bootstrap",
+  "di-effect-control-plane-task-coordination",
+  "di-effect-openspec-governance",
+  "di-effect-quality-gate-diagnosis",
+  "di-effect-repo-infrastructure-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "docs",
   "ssot",
@@ -177,7 +413,7 @@ path_globs = [
 ]
 pre_reads = [
   "rules/README.md",
-  "skills/di-effect-ssot-doc-governance/SKILL.md",
+  "skills/di-effect-knowledge-surface-governance/SKILL.md",
 ]
 during_rules = [
   "treat docs as governed owner surfaces instead of free-form commentary",
@@ -187,7 +423,11 @@ post_checks = [
   "run changed-scope doc governance or fast policy checks",
   "synchronize generated doc artifacts when tracked doc contracts require it",
 ]
-broadcast_targets = ["knowledge", "verify", "coordinator"]
+broadcast_targets = [
+  "knowledge",
+  "verify",
+  "coordinator",
+]
 closure_artifacts = [
   "doc diffs",
   "registry or catalog updates",
@@ -195,8 +435,22 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-feature-delivery"
+name = "di-effect-code-change-implementation"
 priority = 50
+subject = "code-change"
+operation = "implement"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-ci-parity-diagnosis",
+  "di-effect-control-plane-task-coordination",
+  "di-effect-mcp-profile-projection",
+  "di-effect-quality-gate-diagnosis",
+  "di-effect-repo-infrastructure-governance",
+  "di-effect-skill-portfolio-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "implementation",
   "feature",
@@ -214,7 +468,7 @@ path_globs = [
 ]
 pre_reads = [
   "rules/agents/agents.md",
-  "skills/di-effect-feature-delivery/SKILL.md",
+  "skills/di-effect-code-change-implementation/SKILL.md",
 ]
 during_rules = [
   "mutate the canonical owner package or command-plane surface instead of adding wrappers or mirrors",
@@ -231,7 +485,11 @@ post_checks = [
   "run governed-python, module-layout, public-api-registry, private-symbol-access, public-private-alias-boundary, and exception-budget checks when Python public/private surfaces changed",
   "capture implementation and verification evidence before closure",
 ]
-broadcast_targets = ["build", "verify", "knowledge"]
+broadcast_targets = [
+  "build",
+  "verify",
+  "knowledge",
+]
 closure_artifacts = [
   "code patch set",
   "validation evidence",
@@ -239,8 +497,20 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-quality-gate-triage"
+name = "di-effect-quality-gate-diagnosis"
 priority = 60
+subject = "quality-gate"
+operation = "diagnose"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-ci-parity-diagnosis",
+  "di-effect-code-change-implementation",
+  "di-effect-knowledge-surface-governance",
+  "di-effect-repo-infrastructure-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "quality",
   "gate",
@@ -260,7 +530,7 @@ path_globs = [
 ]
 pre_reads = [
   "docs/guides/reference/autonomous-execution.md",
-  "skills/di-effect-quality-gate-triage/SKILL.md",
+  "skills/di-effect-quality-gate-diagnosis/SKILL.md",
 ]
 during_rules = [
   "start with changed-scope or fast gates before escalating to full runs",
@@ -277,7 +547,11 @@ post_checks = [
   "verify exception-budget growth through a diff-based gate when protected baselines or allowlists changed",
   "leave coverage-only or policy-only failures explicit rather than hiding them behind broad reruns",
 ]
-broadcast_targets = ["verify", "guard", "coordinator"]
+broadcast_targets = [
+  "verify",
+  "guard",
+  "coordinator",
+]
 closure_artifacts = [
   "gate command log",
   "triage summary",
@@ -285,8 +559,20 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-ci-emulator-drift-triage"
+name = "di-effect-ci-parity-diagnosis"
 priority = 65
+subject = "ci-parity"
+operation = "diagnose"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-code-change-implementation",
+  "di-effect-mcp-profile-projection",
+  "di-effect-quality-gate-diagnosis",
+  "di-effect-repo-infrastructure-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "ci",
   "hosted-ci",
@@ -308,7 +594,7 @@ path_globs = [
 ]
 pre_reads = [
   ".config/ci/README.md",
-  "skills/di-effect-ci-emulator-drift-triage/SKILL.md",
+  "skills/di-effect-ci-parity-diagnosis/SKILL.md",
 ]
 during_rules = [
   "classify the first emulator failure before broad reruns",
@@ -321,7 +607,11 @@ post_checks = [
   "di-effect docs sync registry --check",
   "di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail",
 ]
-broadcast_targets = ["verify", "guard", "knowledge"]
+broadcast_targets = [
+  "verify",
+  "guard",
+  "knowledge",
+]
 closure_artifacts = [
   "emulator command logs",
   "interpreter evidence",
@@ -330,8 +620,21 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-mcp-profile-ops"
+name = "di-effect-mcp-profile-projection"
 priority = 70
+subject = "mcp-profile"
+operation = "project"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-agent-workspace-bootstrap",
+  "di-effect-ci-parity-diagnosis",
+  "di-effect-code-change-implementation",
+  "di-effect-control-plane-task-coordination",
+  "di-effect-repo-infrastructure-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "mcp",
   "profile",
@@ -356,7 +659,7 @@ path_globs = [
 ]
 pre_reads = [
   "tools/mcp/README.md",
-  "skills/di-effect-mcp-profile-ops/SKILL.md",
+  "skills/di-effect-mcp-profile-projection/SKILL.md",
 ]
 during_rules = [
   "treat tracked assembly and catalog TOML files as the authority for MCP composition",
@@ -372,7 +675,11 @@ post_checks = [
   "run the work-tracking convergence governance check when MCP/profile changes cross work-tracking or execution surfaces",
   "record the selected profile, runtime, and validation evidence",
 ]
-broadcast_targets = ["run", "knowledge", "coordinator"]
+broadcast_targets = [
+  "run",
+  "knowledge",
+  "coordinator",
+]
 closure_artifacts = [
   "MCP validation output",
   "profile render or service-evidence report",
@@ -380,8 +687,23 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-skill-evolution-ops"
+name = "di-effect-skill-portfolio-governance"
 priority = 80
+subject = "skill-portfolio"
+operation = "govern"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-code-change-implementation",
+  "di-effect-openspec-governance",
+  "di-effect-repo-infrastructure-governance",
+  "openspec-change-apply",
+  "openspec-change-archive",
+  "openspec-change-explore",
+  "openspec-change-propose",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "skill",
   "activation",
@@ -398,7 +720,7 @@ path_globs = [
 ]
 pre_reads = [
   "skills/README.md",
-  "skills/di-effect-skill-evolution-ops/SKILL.md",
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
 ]
 during_rules = [
   "treat skills as reusable workflow contracts and keep activation coverage machine-readable",
@@ -411,7 +733,11 @@ post_checks = [
   "scan active skill surfaces for stale commands, deleted paths, and noncanonical provider names before closure",
   "record whether the changed contracts increase coverage and reduce ambiguous routing",
 ]
-broadcast_targets = ["knowledge", "coordinator", "guard"]
+broadcast_targets = [
+  "knowledge",
+  "coordinator",
+  "guard",
+]
 closure_artifacts = [
   "skill contract updates",
   "opportunity evidence",
@@ -419,8 +745,24 @@ closure_artifacts = [
 ]
 
 [[skill]]
-name = "di-effect-repo-baseline-governance"
+name = "di-effect-repo-infrastructure-governance"
 priority = 90
+subject = "repo-infrastructure"
+operation = "govern"
+authority = "primary"
+lifecycle = "active"
+may_coactivate = [
+  "di-effect-agent-workspace-bootstrap",
+  "di-effect-ci-parity-diagnosis",
+  "di-effect-code-change-implementation",
+  "di-effect-control-plane-task-coordination",
+  "di-effect-knowledge-surface-governance",
+  "di-effect-mcp-profile-projection",
+  "di-effect-quality-gate-diagnosis",
+  "di-effect-skill-portfolio-governance",
+]
+supports = []
+excludes = []
 intent_tokens = [
   "repo-baseline",
   "config",
@@ -469,7 +811,7 @@ path_globs = [
 pre_reads = [
   "rules/agents/agents.md",
   "docs/guides/reference/repo-layout.md",
-  "skills/di-effect-repo-baseline-governance/SKILL.md",
+  "skills/di-effect-repo-infrastructure-governance/SKILL.md",
 ]
 during_rules = [
   "treat repo baseline config, root project files, and CI wiring as executable governance surfaces rather than incidental scaffolding",
@@ -483,7 +825,11 @@ post_checks = [
   "run di-effect control-plane check skill-activation --working-tree-scope after baseline-surface mutations",
   "run the minimum changed-scope policy lane for the touched baseline surface and report exact evidence",
 ]
-broadcast_targets = ["coordinator", "knowledge", "verify"]
+broadcast_targets = [
+  "coordinator",
+  "knowledge",
+  "verify",
+]
 closure_artifacts = [
   "baseline config diffs",
   "activation coverage proof",

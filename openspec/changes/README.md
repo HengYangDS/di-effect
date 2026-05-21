@@ -103,13 +103,13 @@ graph; they do not replace it.
 
 The tracked shared OpenSpec action layer lives under:
 
-- [`skills/openspec-propose/SKILL.md`](../../skills/openspec-propose/SKILL.md)
-- [`skills/openspec-apply-change/SKILL.md`](../../skills/openspec-apply-change/SKILL.md)
-- [`skills/openspec-archive-change/SKILL.md`][ref-8]
-- [`skills/openspec-explore/SKILL.md`](../../skills/openspec-explore/SKILL.md)
+- [`skills/openspec-change-propose/SKILL.md`](../../skills/openspec-change-propose/SKILL.md)
+- [`skills/openspec-change-apply/SKILL.md`](../../skills/openspec-change-apply/SKILL.md)
+- [`skills/openspec-change-archive/SKILL.md`][ref-8]
+- [`skills/openspec-change-explore/SKILL.md`](../../skills/openspec-change-explore/SKILL.md)
 
 These skills are agent-agnostic. The repository-specific extension layer lives under
-[`skills/di-effect-openspec-workflow/SKILL.md`][ref-9].
+[`skills/di-effect-openspec-governance/SKILL.md`][ref-9].
 
 Canonical activation starts at the repo root [`AGENTS.md`](../../AGENTS.md), which points hosts to
 the tracked workflow surfaces under [`rules/agents/agents.md`](../../rules/agents/agents.md),
@@ -158,5 +158,5 @@ Vendor-specific wrapper roots are optional consumers only.
 [ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/layout.py
 [ref-6]: ../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/official.py
 [ref-7]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
-[ref-8]: ../../skills/openspec-archive-change/SKILL.md
-[ref-9]: ../../skills/di-effect-openspec-workflow/SKILL.md
+[ref-8]: ../../skills/openspec-change-archive/SKILL.md
+[ref-9]: ../../skills/di-effect-openspec-governance/SKILL.md

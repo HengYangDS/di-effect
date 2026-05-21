@@ -47,7 +47,7 @@ def test_bind_frontloaded_governance_facts_env_clears_residue(
         module,
         'resolve_governance_facts_control_plane_facts_for_scope',
         lambda _root, *, paths, env=None: {
-            'active_skill_names': ['di-effect-ssot-doc-governance'],
+            'active_skill_names': ['di-effect-knowledge-surface-governance'],
             'activation_obligations': {
                 'pre_reads': [],
                 'during_rules': [],
@@ -67,7 +67,7 @@ def test_bind_frontloaded_governance_facts_env_clears_residue(
     assert env == {
         'PYTHONPATH': 'repo',
         control_plane_env.GOVERNANCE_FACTS_MANIFEST_ENV: 'var/tmp/governance.json',
-        control_plane_env.ACTIVE_SKILL_NAMES_ENV: 'di-effect-ssot-doc-governance',
+        control_plane_env.ACTIVE_SKILL_NAMES_ENV: 'di-effect-knowledge-surface-governance',
         control_plane_env.ACTIVE_SKILL_OBLIGATIONS_ENV: _POST_CHECK_ONLY_OBLIGATIONS_JSON,
         control_plane_env.CHANGED_SCOPE_AUTHORITY_ENV: (
             control_plane_env.GOVERNANCE_FACTS_CHANGED_SCOPE_AUTHORITY
@@ -96,7 +96,7 @@ def test_materialize_changed_scope_governance_facts_and_bind_env(
         module,
         'resolve_governance_facts_control_plane_facts_for_scope',
         lambda _root, *, paths, env=None: {
-            'active_skill_names': ['di-effect-repo-baseline-governance'],
+            'active_skill_names': ['di-effect-repo-infrastructure-governance'],
             'activation_obligations': {
                 'pre_reads': [],
                 'during_rules': [],
@@ -129,7 +129,7 @@ def test_materialize_changed_scope_governance_facts_and_bind_env(
     }
     assert env == {
         control_plane_env.GOVERNANCE_FACTS_MANIFEST_ENV: 'var/tmp/governance.json',
-        control_plane_env.ACTIVE_SKILL_NAMES_ENV: 'di-effect-repo-baseline-governance',
+        control_plane_env.ACTIVE_SKILL_NAMES_ENV: 'di-effect-repo-infrastructure-governance',
         control_plane_env.ACTIVE_SKILL_OBLIGATIONS_ENV: _POST_CHECK_ONLY_OBLIGATIONS_JSON,
         control_plane_env.CHANGED_SCOPE_AUTHORITY_ENV: (
             control_plane_env.GOVERNANCE_FACTS_CHANGED_SCOPE_AUTHORITY
@@ -158,7 +158,7 @@ def test_materialize_resolved_governance_facts_and_bind_env(
         module,
         'resolve_governance_facts_control_plane_facts_for_scope',
         lambda _root, *, paths, env=None: {
-            'active_skill_names': ['di-effect-repo-baseline-governance'],
+            'active_skill_names': ['di-effect-repo-infrastructure-governance'],
             'activation_obligations': {
                 'pre_reads': [],
                 'during_rules': [],
@@ -190,7 +190,7 @@ def test_materialize_resolved_governance_facts_and_bind_env(
         control_plane_env.GOVERNANCE_FACTS_MANIFEST_ENV: (
             str(tmp_path / 'var' / 'evidence' / 'governance.json')
         ),
-        control_plane_env.ACTIVE_SKILL_NAMES_ENV: 'di-effect-repo-baseline-governance',
+        control_plane_env.ACTIVE_SKILL_NAMES_ENV: 'di-effect-repo-infrastructure-governance',
         control_plane_env.ACTIVE_SKILL_OBLIGATIONS_ENV: _POST_CHECK_ONLY_OBLIGATIONS_JSON,
         control_plane_env.CHANGED_SCOPE_AUTHORITY_ENV: (
             control_plane_env.GOVERNANCE_FACTS_CHANGED_SCOPE_AUTHORITY

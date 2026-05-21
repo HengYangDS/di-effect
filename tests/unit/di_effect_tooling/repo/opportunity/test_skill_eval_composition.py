@@ -1,0 +1,234 @@
+"""Tests for skill portfolio composition and activation-contract opportunity reporting."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from di_effect_tooling.repo.opportunity.cli.command import build_skill_eval_report
+from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write_clean_demo_skill(tmp_path: Path) -> None:
+    skill_root = tmp_path / 'skills' / 'demo'
+    (skill_root / 'agents').mkdir(parents=True)
+    (skill_root / 'SKILL.md').write_text(
+        (
+            '---\n'
+            'name: demo\n'
+            'description: Demo skill. Use when validating skill discovery.\n'
+            '---\n\n'
+            '# Demo\n\n'
+            '## References\n\n'
+            'No bundled references.\n'
+        ),
+        encoding='utf-8',
+    )
+    (skill_root / 'agents' / 'interface.yaml').write_text(
+        (
+            'interface:\n'
+            '  display_name: "Demo"\n'
+            '  short_description: "Demo"\n'
+            '  default_prompt: "Use $demo to validate skill discovery."\n'
+        ),
+        encoding='utf-8',
+    )
+    (skill_root / 'agents' / 'interface.yaml.meta.toml').write_text(
+        (
+            '# Sidecar metadata for interface.yaml\n'
+            'owner = "architecture-committee"\n'
+            'description = "Backend-neutral skill interface for demo skill."\n'
+            'doc_type = "machine-config"\n'
+            'last_validated = "2026-05-21"\n'
+            'schema_ref = "resources/schema/docos/skill-interface.schema.json"\n'
+        ),
+        encoding='utf-8',
+    )
+
+
+def _write_minimal_skill_contract(tmp_path: Path) -> None:
+    policy_root = tmp_path / '.config' / 'tooling' / 'repo'
+    policy_root.mkdir(parents=True, exist_ok=True)
+    (policy_root / 'skill_activation_contracts.toml').write_text(
+        (
+            '[meta]\n'
+            'version = 1\n'
+            'owner = "test"\n'
+            'updated = "2026-05-21"\n\n'
+            '[coverage]\n'
+            'required_roots = ["skills"]\n\n'
+            '[[skill]]\n'
+            'name = "demo"\n'
+            'priority = 10\n'
+            'intent_tokens = ["demo"]\n'
+            'path_globs = ["skills/**"]\n'
+            'pre_reads = ["skills/demo/SKILL.md"]\n'
+            'during_rules = ["test"]\n'
+            'post_checks = ["test"]\n'
+            'broadcast_targets = ["knowledge"]\n'
+            'closure_artifacts = ["test"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+
+def _write_v2_demo_skill_contract(tmp_path: Path, *, subject_fields: bool = True) -> None:
+    policy_root = tmp_path / '.config' / 'tooling' / 'repo'
+    policy_root.mkdir(parents=True, exist_ok=True)
+    subject_text = (
+        'subject = "demo"\noperation = "govern"\nauthority = "primary"\nlifecycle = "active"\n'
+        if subject_fields
+        else ''
+    )
+    (policy_root / 'skill_activation_contracts.toml').write_text(
+        (
+            '[meta]\n'
+            'version = 2\n'
+            'owner = "test"\n'
+            'updated = "2026-05-21"\n\n'
+            '[coverage]\n'
+            'required_roots = ["skills"]\n\n'
+            '[[skill]]\n'
+            'name = "demo"\n'
+            'priority = 10\n'
+            f'{subject_text}'
+            'may_coactivate = []\n'
+            'supports = []\n'
+            'excludes = []\n'
+            'intent_tokens = ["demo"]\n'
+            'path_globs = ["skills/demo/**"]\n'
+            'pre_reads = ["skills/demo/SKILL.md"]\n'
+            'during_rules = ["test"]\n'
+            'post_checks = ["test"]\n'
+            'broadcast_targets = ["knowledge"]\n'
+            'closure_artifacts = ["test"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_build_skill_opportunity_report_projects_activation_contract_issues(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_v2_demo_skill_contract(tmp_path, subject_fields=False)
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == ['subject_contract'] * 4
+    assert {row['category'] for row in rows} == {'portfolio_contract'}
+    assert {row['path'] for row in rows} == {'.config/tooling/repo/skill_activation_contracts.toml'}
+    assert all(row['severity'] == 40 for row in rows)
+
+
+def test_build_skill_opportunity_report_validates_composition_eval_cases(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+            '    - id: should-compose\n'
+            '      kind: composition_activation\n'
+            '      prompt: "Implement code and diagnose failing quality gates."\n'
+            '    - id: should-resolve-conflict\n'
+            '      kind: conflict_resolution\n'
+            '      prompt: "Resolve overlapping skill triggers."\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == [
+        'eval_case_missing_primary_skill',
+        'eval_case_missing_supporting_skill',
+        'eval_case_missing_primary_skill',
+    ]
+
+
+def test_build_skill_eval_report_counts_composition_and_conflict_cases(tmp_path: Path) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_minimal_skill_contract(tmp_path)
+    (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(
+        (
+            'eval:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '      acceptance: ["demo skill activates"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["demo skill stays inactive"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["neighboring workflow stays outside demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+            '      acceptance: ["skill scan is clean"]\n'
+            '    - id: should-compose\n'
+            '      kind: composition_activation\n'
+            '      prompt: "Implement code and diagnose failing quality gates."\n'
+            '      expected_primary_skill: demo\n'
+            '      expected_supporting_skills: ["demo"]\n'
+            '      acceptance: ["composition owner is explicit"]\n'
+            '    - id: should-resolve-conflict\n'
+            '      kind: conflict_resolution\n'
+            '      prompt: "Resolve overlapping skill triggers."\n'
+            '      expected_primary_skill: demo\n'
+            '      acceptance: ["primary owner resolves conflict"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_eval_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary']['case_count'] == 6
+    assert payload['summary']['pass'] == 6
+    assert payload['summary']['composition_case_count'] == 1
+    assert payload['summary']['composition_case_pass_count'] == 1
+    assert payload['summary']['conflict_resolution_case_count'] == 1
+    assert payload['findings'] == []

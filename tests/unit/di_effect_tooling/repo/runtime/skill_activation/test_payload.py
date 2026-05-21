@@ -25,8 +25,8 @@ def test_materialize_activation_manifest_writes_canonical_payload(
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
 
     payload, manifest_rel = module.materialize_activation_manifest(
@@ -47,8 +47,8 @@ def test_materialize_activation_manifest_writes_canonical_payload(
         'broadcast_target_count': 2,
         'closure_artifact_count': 2,
     }
-    assert payload['skills'][0]['name'] == 'di-effect-ssot-doc-governance'
-    assert payload['skills'][1]['name'] == 'di-effect-feature-delivery'
+    assert payload['skills'][0]['name'] == 'di-effect-knowledge-surface-governance'
+    assert payload['skills'][1]['name'] == 'di-effect-code-change-implementation'
     assert payload['unmatched_paths'] == []
     written = load_json_mapping_file(tmp_path / manifest_rel)
     assert written == payload
@@ -59,8 +59,8 @@ def test_materialize_activation_manifest_fails_on_unmatched_scope(
     write_skill: object,
     write_policy: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     write_policy(tmp_path)
 
     with pytest.raises(ValueError, match='no tracked skill activation contract matches'):
@@ -75,8 +75,8 @@ def test_resolve_activation_payload_aggregates_phase_obligations(
     tmp_path: Path,
     write_skill: object,
 ) -> None:
-    write_skill(tmp_path, 'di-effect-ssot-doc-governance')
-    write_skill(tmp_path, 'di-effect-feature-delivery')
+    write_skill(tmp_path, 'di-effect-knowledge-surface-governance')
+    write_skill(tmp_path, 'di-effect-code-change-implementation')
     policy_path = tmp_path / contracts_module.POLICY_PATH
     policy_path.parent.mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
@@ -92,7 +92,7 @@ def test_resolve_activation_payload_aggregates_phase_obligations(
                 'required_roots = ["docs"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-ssot-doc-governance"',
+                'name = "di-effect-knowledge-surface-governance"',
                 'priority = 10',
                 'intent_tokens = ["docs"]',
                 'path_globs = ["docs/**"]',
@@ -103,7 +103,7 @@ def test_resolve_activation_payload_aggregates_phase_obligations(
                 'closure_artifacts = ["doc diff"]',
                 '',
                 '[[skill]]',
-                'name = "di-effect-feature-delivery"',
+                'name = "di-effect-code-change-implementation"',
                 'priority = 20',
                 'intent_tokens = ["docs", "code"]',
                 'path_globs = ["docs/**"]',
@@ -159,7 +159,7 @@ def test_live_contract_covers_repo_baseline_surfaces() -> None:
     )
 
     assert payload['unmatched_paths'] == []
-    assert 'di-effect-repo-baseline-governance' in {
+    assert 'di-effect-repo-infrastructure-governance' in {
         row['name'] for row in payload['skills'] if isinstance(row, dict)
     }
 

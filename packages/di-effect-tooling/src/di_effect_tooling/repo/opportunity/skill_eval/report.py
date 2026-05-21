@@ -9,18 +9,20 @@ Boundary: validates local references and command-plane registration; does not ex
 # Imports
 # ============================================================================
 
-import re
-import shlex
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_CASE_KINDS
+from di_effect_tooling.repo.opportunity.skill_eval.case_validation import STATUS_FAIL
+from di_effect_tooling.repo.opportunity.skill_eval.case_validation import STATUS_OK
+from di_effect_tooling.repo.opportunity.skill_eval.case_validation import STATUS_WARN
+from di_effect_tooling.repo.opportunity.skill_eval.case_validation import case_result
+from di_effect_tooling.repo.opportunity.skill_eval.case_validation import evaluate_case
+from di_effect_tooling.repo.opportunity.skill_eval.case_validation import finding as build_finding
 from di_effect_tooling.repo.opportunity.skill_eval.contract import EVAL_VERSION
 from di_effect_tooling.repo.opportunity.skill_eval.contract import escape_markdown_table_cell
 from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_is_sequence
-from di_effect_tooling.repo.opportunity.skill_eval.contract import eval_string_sequence
 from di_effect_tooling.repo.opportunity.skill_eval.contract import missing_eval_required_case_kinds
 from di_effect_tooling.repo.opportunity.skill_eval.contract import parse_yaml_mapping
 from di_effect_tooling.repo.opportunity.skill_eval.contract import repo_relative_path
@@ -31,18 +33,9 @@ from di_effect_tooling.repo.opportunity.skill_eval.coverage import (
     load_skill_activation_contract_rows,
 )
 from di_effect_tooling.repo.opportunity.skill_eval.coverage import summarize_skill_eval_coverage
-from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
-    resolve_command_plane_command_spec_prefix,
-)
+from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
+from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
 from di_effect_tooling.runtime.shape import mapping_or_empty
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-STATUS_FAIL = 'fail'
-STATUS_OK = 'pass'
-STATUS_WARN = 'warn'
 
 # ============================================================================
 # Public API
@@ -80,6 +73,7 @@ def build_skill_eval_report(*, root: Path, skills_root: Path) -> dict[str, objec
         results.extend(skill_results)
         findings.extend(skill_findings)
     findings.extend(coverage_findings)
+    findings.extend(_activation_contract_findings(root))
     summary = _summary(
         contract_count=contract_count,
         results=results,
@@ -116,6 +110,11 @@ def render_skill_eval_markdown(payload: Mapping[str, object]) -> str:
         '- Failing cases: {}'.format(summary.get('fail', 0)),
         '- Failing findings: {}'.format(summary.get('failing_finding_count', 0)),
         '- Warning findings: {}'.format(summary.get('warning_finding_count', 0)),
+        '- Composition cases: {}'.format(summary.get('composition_case_count', 0)),
+        '- Passing composition cases: {}'.format(summary.get('composition_case_pass_count', 0)),
+        '- Conflict-resolution cases: {}'.format(summary.get('conflict_resolution_case_count', 0)),
+        '- Primary-owner conflicts: {}'.format(summary.get('primary_owner_conflict_count', 0)),
+        '- Retired-name residue: {}'.format(summary.get('retired_name_residue_count', 0)),
         '',
         '| Skill | Case | Kind | Status | Findings |',
         '| --- | --- | --- | --- | --- |',
@@ -178,7 +177,7 @@ def _evaluate_skill_eval_contract(
     payload = parse_yaml_mapping(eval_path)
     eval_payload = payload.get('eval')
     if not isinstance(eval_payload, MappingABC):
-        finding = _finding(
+        finding = build_finding(
             skill=skill_name,
             case_id='',
             status=STATUS_FAIL,
@@ -198,7 +197,7 @@ def _evaluate_skill_eval_contract(
     if not eval_is_sequence(cases):
         return [], [
             *contract_findings,
-            _finding(
+            build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
@@ -210,7 +209,7 @@ def _evaluate_skill_eval_contract(
     if len(cases) == 0:
         return [], [
             *contract_findings,
-            _finding(
+            build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
@@ -222,7 +221,7 @@ def _evaluate_skill_eval_contract(
     missing_required_kinds = missing_eval_required_case_kinds(cases)
     if missing_required_kinds:
         contract_findings.append(
-            _finding(
+            build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
@@ -234,7 +233,7 @@ def _evaluate_skill_eval_contract(
         )
     for index, case in enumerate(cases, start=1):
         if not isinstance(case, MappingABC):
-            finding = _finding(
+            finding = build_finding(
                 skill=skill_name,
                 case_id=f'case-{index}',
                 status=STATUS_FAIL,
@@ -242,10 +241,10 @@ def _evaluate_skill_eval_contract(
                 message=f'{eval_rel} eval.cases[{index}] must be a mapping',
                 evidence=eval_rel,
             )
-            case_results.append(_case_result(skill_name, f'case-{index}', '', '', [finding]))
+            case_results.append(case_result(skill_name, f'case-{index}', '', '', [finding]))
             case_findings.append(finding)
             continue
-        findings = _evaluate_case(
+        findings = evaluate_case(
             root=root,
             skill_name=skill_name,
             eval_rel=eval_rel,
@@ -255,7 +254,7 @@ def _evaluate_skill_eval_contract(
         )
         case_id = str(case.get('id') or f'case-{index}').strip()
         case_results.append(
-            _case_result(
+            case_result(
                 skill_name,
                 case_id,
                 str(case.get('kind') or '').strip(),
@@ -276,7 +275,7 @@ def _contract_findings(
     findings = []
     if eval_payload.get('version') != EVAL_VERSION:
         findings.append(
-            _finding(
+            build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
@@ -288,7 +287,7 @@ def _contract_findings(
     declared_skill = str(eval_payload.get('skill') or '').strip()
     if declared_skill != skill_name:
         findings.append(
-            _finding(
+            build_finding(
                 skill=skill_name,
                 case_id='',
                 status=STATUS_FAIL,
@@ -298,236 +297,6 @@ def _contract_findings(
             )
         )
     return findings
-
-
-def _evaluate_case(
-    *,
-    root: Path,
-    skill_name: str,
-    eval_rel: str,
-    index: int,
-    case: Mapping[object, object],
-    known_skill_names: frozenset[str],
-) -> list[dict[str, object]]:
-    findings: list[dict[str, object]] = []
-    case_id = str(case.get('id') or f'case-{index}').strip()
-    prompt = str(case.get('prompt') or '').strip()
-    if not str(case.get('id') or '').strip():
-        findings.append(
-            _case_finding(skill_name, case_id, 'eval_case_missing_id', 'case id is required')
-        )
-    if not prompt:
-        findings.append(
-            _case_finding(skill_name, case_id, 'eval_case_missing_prompt', 'prompt is required')
-        )
-    kind = str(case.get('kind') or '').strip()
-    expected_skills = eval_string_sequence(case.get('expected_skills'))
-    forbidden_skills = eval_string_sequence(case.get('forbidden_skills'))
-    validation_commands = eval_string_sequence(case.get('validation_commands'))
-    if kind not in EVAL_CASE_KINDS:
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_kind_invalid',
-                f'kind must be one of {sorted(EVAL_CASE_KINDS)!r}',
-            )
-        )
-        return findings
-    findings.extend(
-        _case_expectation_findings(
-            skill_name=skill_name,
-            case_id=case_id,
-            kind=kind,
-            expected_skills=expected_skills,
-            forbidden_skills=forbidden_skills,
-            validation_commands=validation_commands,
-        )
-    )
-    findings.extend(
-        _unknown_skill_findings(
-            skill_name=skill_name,
-            case_id=case_id,
-            field='expected_skills',
-            skills=expected_skills,
-            known_skill_names=known_skill_names,
-        )
-    )
-    findings.extend(
-        _unknown_skill_findings(
-            skill_name=skill_name,
-            case_id=case_id,
-            field='forbidden_skills',
-            skills=forbidden_skills,
-            known_skill_names=known_skill_names,
-        )
-    )
-    findings.extend(
-        _pre_read_findings(
-            root=root,
-            skill_name=skill_name,
-            case_id=case_id,
-            paths=eval_string_sequence(case.get('expected_pre_reads')),
-        )
-    )
-    findings.extend(
-        _validation_command_findings(
-            skill_name=skill_name,
-            case_id=case_id,
-            commands=validation_commands,
-        )
-    )
-    if not eval_string_sequence(case.get('acceptance')):
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_missing_acceptance',
-                'acceptance statements are recommended for durable eval evidence',
-                status=STATUS_WARN,
-            )
-        )
-    for finding in findings:
-        finding['evidence'] = eval_rel
-    return findings
-
-
-def _case_expectation_findings(
-    *,
-    skill_name: str,
-    case_id: str,
-    kind: str,
-    expected_skills: Sequence[str],
-    forbidden_skills: Sequence[str],
-    validation_commands: Sequence[str],
-) -> list[dict[str, object]]:
-    findings = []
-    if kind == 'positive_activation' and skill_name not in expected_skills:
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_missing_expected_skill',
-                f'positive_activation must expect {skill_name!r}',
-            )
-        )
-    if kind == 'negative_activation' and skill_name not in forbidden_skills:
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_missing_forbidden_skill',
-                f'negative_activation must forbid {skill_name!r}',
-            )
-        )
-    if kind == 'boundary_activation' and not (expected_skills or forbidden_skills):
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_missing_expectation',
-                'boundary_activation must name expected_skills or forbidden_skills',
-            )
-        )
-    if kind == 'closure_validation' and not validation_commands:
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_missing_validation',
-                'closure_validation must name validation_commands',
-            )
-        )
-    return findings
-
-
-def _unknown_skill_findings(
-    *,
-    skill_name: str,
-    case_id: str,
-    field: str,
-    skills: Sequence[str],
-    known_skill_names: frozenset[str],
-) -> list[dict[str, object]]:
-    findings = []
-    for referenced_skill in skills:
-        if referenced_skill in known_skill_names:
-            continue
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_unknown_skill',
-                f'{field} references unknown skill {referenced_skill!r}',
-            )
-        )
-    return findings
-
-
-def _pre_read_findings(
-    *,
-    root: Path,
-    skill_name: str,
-    case_id: str,
-    paths: Sequence[str],
-) -> list[dict[str, object]]:
-    findings = []
-    for rel_path in paths:
-        if resolve_repo_relative_path(root, Path(rel_path)).is_file():
-            continue
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_missing_pre_read',
-                f'expected_pre_reads path does not exist: {rel_path}',
-            )
-        )
-    return findings
-
-
-def _validation_command_findings(
-    *,
-    skill_name: str,
-    case_id: str,
-    commands: Sequence[str],
-) -> list[dict[str, object]]:
-    findings = []
-    for command in commands:
-        tokens = _command_plane_tokens(command)
-        if tokens and resolve_command_plane_command_spec_prefix(tokens) is not None:
-            continue
-        findings.append(
-            _case_finding(
-                skill_name,
-                case_id,
-                'eval_case_command_unresolved',
-                f'validation command is not a registered di-effect command: {command}',
-            )
-        )
-    return findings
-
-
-def _case_result(
-    skill: str,
-    case_id: str,
-    kind: str,
-    prompt: str,
-    findings: Sequence[Mapping[str, object]],
-) -> dict[str, object]:
-    status = STATUS_OK
-    if any(finding.get('status') == STATUS_FAIL for finding in findings):
-        status = STATUS_FAIL
-    elif any(finding.get('status') == STATUS_WARN for finding in findings):
-        status = STATUS_WARN
-    return {
-        'skill': skill,
-        'case_id': case_id,
-        'kind': kind,
-        'status': status,
-        'prompt': prompt,
-        'finding_count': len(findings),
-    }
 
 
 def _summary(
@@ -548,60 +317,49 @@ def _summary(
         'finding_count': len(findings),
         'failing_finding_count': failing_findings,
         'warning_finding_count': warning_findings,
+        'composition_case_count': sum(
+            1 for row in results if row.get('kind') == 'composition_activation'
+        ),
+        'composition_case_pass_count': sum(
+            1
+            for row in results
+            if row.get('kind') == 'composition_activation' and row.get('status') == STATUS_OK
+        ),
+        'conflict_resolution_case_count': sum(
+            1 for row in results if row.get('kind') == 'conflict_resolution'
+        ),
+        'primary_owner_conflict_count': sum(
+            1
+            for row in findings
+            if row.get('check') == 'subject_contract'
+            and 'multiple primary skill owners' in str(row.get('message') or '')
+        ),
+        'retired_name_residue_count': sum(
+            1 for row in findings if row.get('check') == 'retired_skill_name_residue'
+        ),
         **summarize_skill_eval_coverage(coverage_rows),
     }
 
 
-def _case_finding(
-    skill: str,
-    case_id: str,
-    check: str,
-    message: str,
-    *,
-    status: str = STATUS_FAIL,
-) -> dict[str, object]:
-    return _finding(
-        skill=skill,
-        case_id=case_id,
-        status=status,
-        check=check,
-        message=message,
-        evidence='',
-    )
-
-
-def _finding(
-    *,
-    skill: str,
-    case_id: str,
-    status: str,
-    check: str,
-    message: str,
-    evidence: str,
-) -> dict[str, object]:
-    finding_parts = (skill, case_id, check) if case_id else (skill, check)
-    finding_id = re.sub(r'[^A-Za-z0-9_.:-]+', '-', ':'.join(finding_parts)).strip('-')
-    return {
-        'id': finding_id,
-        'skill': skill,
-        'case_id': case_id,
-        'status': status,
-        'check': check,
-        'message': message,
-        'evidence': evidence,
-    }
-
-
-def _command_plane_tokens(command: str) -> tuple[str, ...]:
-    try:
-        tokens = tuple(shlex.split(command))
-    except ValueError:
-        return ()
-    if not tokens:
-        return ()
-    if tokens[0] in {'di-effect', './di-effect'}:
-        return tuple(token for token in tokens[1:] if token)
-    return ()
+def _activation_contract_findings(root: Path) -> list[dict[str, object]]:
+    if not (root / POLICY_PATH).is_file():
+        return []
+    report = collect_contract_report(root, enforce_repo_closure=False)
+    findings = []
+    for entry in report.issues:
+        if not str(entry.code).startswith('skill_activation_contract.'):
+            continue
+        findings.append(
+            build_finding(
+                skill='activation-contract',
+                case_id='',
+                status=STATUS_FAIL,
+                check=str(entry.key),
+                message=entry.message,
+                evidence=POLICY_PATH.as_posix(),
+            )
+        )
+    return findings
 
 
 def _join_cell(value: object) -> str:

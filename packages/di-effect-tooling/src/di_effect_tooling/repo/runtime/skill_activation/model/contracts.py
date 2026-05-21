@@ -27,17 +27,20 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.safe import attempt
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
-from di_effect_tooling.repo.runtime.skill_activation.policy.module_layout_front_door import (
-    collect_module_layout_front_door_issues,
-)
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 
 from ._interface_alignment import collect_interface_alignment_issues
 from ._reference_navigation import collect_reference_navigation_issues
+from .contract_rules.phase import collect_phase_contract_issues
+from .contract_rules.subject import OPTIONAL_LIST_FIELDS
+from .contract_rules.subject import SUBJECT_CONTRACT_FIELDS
+from .contract_rules.subject import collect_overlap_contract_issues
+from .contract_rules.subject import collect_retired_skill_name_issues
+from .contract_rules.subject import collect_subject_contract_issues
+from .contract_rules.subject import subject_contract_enabled
 from .events import emit_contract_report
 from .mcp_profiles import collect_mcp_profile_token_ownership_issues
-from .post_checks import collect_post_check_command_issues
 from .repo_closure import collect_repo_path_contract_issues
 from .scope import activation_scope_paths
 from .scope import match_skill_names
@@ -58,6 +61,8 @@ _REQUIRED_LIST_FIELDS = (
 )
 _REQUIRED_SKILL_PREFIX = 'di-effect-'
 _TRACKED_SKILL_RULE = 'tracked_skill_coverage'
+_SUBJECT_CONTRACT_RULE = 'subject_contract'
+_OVERLAP_CONTRACT_RULE = 'overlap_contract'
 _MCP_PROFILE_OWNERSHIP_RULE = 'mcp_profile_token_ownership'
 _PHASE_CONTRACT_RULE = 'phase_contract'
 _REQUIRED_SCOPE_RULE = 'required_scope_coverage'
@@ -65,18 +70,7 @@ _REQUESTED_PATH_RULE = 'requested_path_coverage'
 _REPO_CLOSURE_RULE = 'repo_path_closure'
 _INTERFACE_ALIGNMENT_RULE = 'interface_alignment'
 _REFERENCE_NAVIGATION_RULE = 'reference_navigation'
-_ALLOWED_BROADCAST_TARGETS = frozenset(
-    (
-        'build',
-        'coordinator',
-        'design',
-        'guard',
-        'knowledge',
-        'run',
-        'spec',
-        'verify',
-    )
-)
+_RETIRED_SKILL_NAME_RULE = 'retired_skill_name_residue'
 
 # ============================================================================
 # Public API
@@ -102,35 +96,7 @@ def load_contract_payload(root: Path) -> dict[str, object]:
         coverage,
         field='coverage.required_paths',
     )
-    rows_raw = payload.get('skill')
-    if not isinstance(rows_raw, list):
-        raise TypeError('skill must be an array of tables')
-    seen_names: set[str] = set()
-    rows: list[dict[str, object]] = []
-    for index, raw_row in enumerate(rows_raw):
-        if not isinstance(raw_row, Mapping):
-            raise TypeError(f'skill[{index}] must be a table')
-        row = mapping_or_empty(raw_row)
-        name = text_token(row.get('name'))
-        if not name:
-            raise ValueError(f'skill[{index}].name must be non-empty')
-        if name in seen_names:
-            raise ValueError(f'duplicate skill contract {name!r}')
-        priority = row.get('priority')
-        if not isinstance(priority, int) or priority <= 0:
-            raise ValueError(f'skill[{index}].priority must be a positive integer')
-        normalized_row: dict[str, object] = {
-            'name': name,
-            'priority': priority,
-        }
-        for field in _REQUIRED_LIST_FIELDS:
-            normalized_row[field] = _require_string_list(
-                row.get(field),
-                field=f'skill[{index}].{field}',
-            )
-        rows.append(normalized_row)
-        seen_names.add(name)
-    rows.sort(key=lambda row: (int(row['priority']), text_token(row['name'])))
+    retired = _retired_contract_section(payload.get('retired'))
     meta_version = meta.get('version')
     return {
         'policy_path': POLICY_PATH.as_posix(),
@@ -141,7 +107,8 @@ def load_contract_payload(root: Path) -> dict[str, object]:
         },
         'required_roots': required_roots,
         'required_paths': required_paths,
-        'skills': tuple(rows),
+        'retired': retired,
+        'skills': _normalize_skill_rows(payload.get('skill')),
     }
 
 
@@ -244,12 +211,65 @@ def _load_contract_payload_result(root: Path) -> Result[ValidationReport, dict[s
     return Result.success(load_result.unwrap())
 
 
+def _normalize_skill_rows(rows_raw: object) -> tuple[dict[str, object], ...]:
+    if not isinstance(rows_raw, list):
+        raise TypeError('skill must be an array of tables')
+    seen_names: set[str] = set()
+    rows: list[dict[str, object]] = []
+    for index, raw_row in enumerate(rows_raw):
+        row = _normalize_skill_contract_row(raw_row, index=index)
+        name = text_token(row.get('name'))
+        if name in seen_names:
+            raise ValueError(f'duplicate skill contract {name!r}')
+        rows.append(row)
+        seen_names.add(name)
+    rows.sort(key=lambda row: (int(row['priority']), text_token(row['name'])))
+    return tuple(rows)
+
+
+def _normalize_skill_contract_row(raw_row: object, *, index: int) -> dict[str, object]:
+    if not isinstance(raw_row, Mapping):
+        raise TypeError(f'skill[{index}] must be a table')
+    row = mapping_or_empty(raw_row)
+    name = text_token(row.get('name'))
+    if not name:
+        raise ValueError(f'skill[{index}].name must be non-empty')
+    priority = row.get('priority')
+    if not isinstance(priority, int) or priority <= 0:
+        raise ValueError(f'skill[{index}].priority must be a positive integer')
+    normalized_row: dict[str, object] = {
+        'name': name,
+        'priority': priority,
+    }
+    for field in SUBJECT_CONTRACT_FIELDS:
+        normalized_row[field] = text_token(row.get(field))
+    for field in _REQUIRED_LIST_FIELDS:
+        normalized_row[field] = _require_string_list(
+            row.get(field),
+            field=f'skill[{index}].{field}',
+        )
+    for field in OPTIONAL_LIST_FIELDS:
+        normalized_row[field] = _optional_row_string_list(
+            row,
+            field=f'skill[{index}].{field}',
+        )
+    return normalized_row
+
+
 @lru_cache(maxsize=1)
 def _contract_issue_engine() -> PolicyEngine:
     engine = PolicyEngine()
     engine.register(
         PolicyRule(name=_TRACKED_SKILL_RULE, handler=_tracked_skill_rule),
         priority=40,
+    )
+    engine.register(
+        PolicyRule(name=_SUBJECT_CONTRACT_RULE, handler=_subject_contract_rule),
+        priority=38,
+    )
+    engine.register(
+        PolicyRule(name=_OVERLAP_CONTRACT_RULE, handler=_overlap_contract_rule),
+        priority=37,
     )
     engine.register(
         PolicyRule(name=_MCP_PROFILE_OWNERSHIP_RULE, handler=_mcp_profile_token_ownership_rule),
@@ -266,6 +286,10 @@ def _contract_issue_engine() -> PolicyEngine:
     engine.register(
         PolicyRule(name=_REFERENCE_NAVIGATION_RULE, handler=_reference_navigation_rule),
         priority=33,
+    )
+    engine.register(
+        PolicyRule(name=_RETIRED_SKILL_NAME_RULE, handler=_retired_skill_name_rule),
+        priority=32,
     )
     engine.register(
         PolicyRule(name=_REQUIRED_SCOPE_RULE, handler=_required_scope_rule),
@@ -310,13 +334,45 @@ def _mcp_profile_token_ownership_rule(context: PolicyContext) -> tuple[Validatio
     )
 
 
+def _subject_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
+    contract = context.get('contract')
+    rows = tuple(mapping_sequence(context.get('rows')))
+    if not isinstance(contract, Mapping) or not subject_contract_enabled(contract):
+        return ()
+    contract_names = frozenset(str(row['name']) for row in rows if isinstance(row.get('name'), str))
+    return _issues_from_messages(
+        collect_subject_contract_issues(rows, contract_names, policy_path=POLICY_PATH),
+        code='skill_activation_contract.subject_contract',
+        key=_SUBJECT_CONTRACT_RULE,
+    )
+
+
+def _overlap_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
+    root = context.get('root')
+    contract = context.get('contract')
+    rows = tuple(mapping_sequence(context.get('rows')))
+    require_repo_closure = context.get('require_repo_closure')
+    if (
+        not isinstance(root, Path)
+        or not isinstance(contract, Mapping)
+        or not subject_contract_enabled(contract)
+        or not require_repo_closure
+    ):
+        return ()
+    return _issues_from_messages(
+        collect_overlap_contract_issues(root, rows, policy_path=POLICY_PATH),
+        code='skill_activation_contract.overlap_contract',
+        key=_OVERLAP_CONTRACT_RULE,
+    )
+
+
 def _phase_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     root = context.get('root')
     rows = tuple(mapping_sequence(context.get('rows')))
     if not isinstance(root, Path):
         return ()
     return _issues_from_messages(
-        _collect_phase_contract_issues(root, rows, policy_path=POLICY_PATH),
+        collect_phase_contract_issues(root, rows, policy_path=POLICY_PATH),
         code='skill_activation_contract.phase_contract',
         key=_PHASE_CONTRACT_RULE,
     )
@@ -341,6 +397,20 @@ def _reference_navigation_rule(context: PolicyContext) -> tuple[ValidationIssue,
         collect_reference_navigation_issues(root),
         code='skill_activation_contract.reference_navigation',
         key=_REFERENCE_NAVIGATION_RULE,
+    )
+
+
+def _retired_skill_name_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
+    root = context.get('root')
+    contract = context.get('contract')
+    if not isinstance(root, Path) or not isinstance(contract, Mapping):
+        return ()
+    if not subject_contract_enabled(contract):
+        return ()
+    return _issues_from_messages(
+        collect_retired_skill_name_issues(root, contract, policy_path=POLICY_PATH),
+        code='skill_activation_contract.retired_skill_name_residue',
+        key=_RETIRED_SKILL_NAME_RULE,
     )
 
 
@@ -410,99 +480,6 @@ def _collect_tracked_skill_issues(
         if not interface_path.is_file():
             issues.append(
                 f'skills/{skill_name}/agents/interface.yaml: tracked repository skill is missing its canonical interface'
-            )
-    return issues
-
-
-def _collect_phase_contract_issues(
-    root: Path,
-    rows: Sequence[Mapping[str, object]],
-    *,
-    policy_path: Path,
-) -> list[str]:
-    issues: list[str] = []
-    for row in rows:
-        if not isinstance(row, Mapping):
-            continue
-        skill_name = text_token(row.get('name'))
-        if not skill_name:
-            continue
-        issues.extend(
-            _collect_phase_contract_row_issues(
-                root,
-                row,
-                skill_name=skill_name,
-                policy_path=policy_path,
-            )
-        )
-    return issues
-
-
-def _collect_phase_contract_row_issues(
-    root: Path,
-    row: Mapping[str, object],
-    *,
-    skill_name: str,
-    policy_path: Path,
-) -> list[str]:
-    skill_path = f'skills/{skill_name}/SKILL.md'
-    issues = _collect_skill_surface_issues(
-        root,
-        row,
-        skill_name=skill_name,
-        skill_path=skill_path,
-        policy_path=policy_path,
-    )
-    broadcast_targets = row.get('broadcast_targets')
-    if isinstance(broadcast_targets, tuple):
-        for target in broadcast_targets:
-            token = text_token(target)
-            if token not in _ALLOWED_BROADCAST_TARGETS:
-                issues.append(
-                    f'{policy_path.as_posix()}: skill activation contract {skill_name!r} uses unsupported broadcast target {token!r}'
-                )
-    issues.extend(
-        collect_module_layout_front_door_issues(
-            row,
-            skill_name=skill_name,
-            policy_path=policy_path,
-        )
-    )
-    issues.extend(
-        collect_post_check_command_issues(
-            row,
-            skill_name=skill_name,
-            policy_path=policy_path,
-        )
-    )
-    return issues
-
-
-def _collect_skill_surface_issues(
-    root: Path,
-    row: Mapping[str, object],
-    *,
-    skill_name: str,
-    skill_path: str,
-    policy_path: Path,
-) -> list[str]:
-    issues: list[str] = []
-    if not (root / skill_path).is_file():
-        issues.append(
-            f'{policy_path.as_posix()}: skill activation contract {skill_name!r} references missing skill surface {skill_path!r}'
-        )
-    pre_reads = row.get('pre_reads')
-    if not isinstance(pre_reads, tuple):
-        return issues
-    if skill_path not in pre_reads:
-        issues.append(
-            f'{policy_path.as_posix()}: skill activation contract {skill_name!r} must include {skill_path!r} in pre_reads'
-        )
-    for pre_read in pre_reads:
-        token = text_token(pre_read)
-        if token and not (root / token).is_file():
-            issues.append(
-                f'{policy_path.as_posix()}: skill activation contract {skill_name!r} pre_read path not found: {token}'
             )
     return issues
 
@@ -584,6 +561,27 @@ def _optional_string_list(section: Mapping[str, object], *, field: str) -> tuple
     if key not in section:
         return ()
     return _require_string_list(section.get(key), field=field)
+
+
+def _optional_row_string_list(row: Mapping[str, object], *, field: str) -> tuple[str, ...]:
+    key = field.rsplit('.', 1)[-1]
+    if key not in row:
+        return ()
+    value = row.get(key)
+    if not isinstance(value, list):
+        raise TypeError(f'{field} must be a list[str]')
+    return normalize_str_sequence((str(raw) for raw in value), field=field)
+
+
+def _retired_contract_section(raw: object) -> dict[str, object]:
+    if raw is None:
+        return {'skill_names': ()}
+    if not isinstance(raw, Mapping):
+        raise TypeError('retired must be a table')
+    retired = mapping_or_empty(raw)
+    return {
+        'skill_names': _optional_string_list(retired, field='retired.skill_names'),
+    }
 
 
 def _text_tuple(raw: object) -> tuple[str, ...]:
