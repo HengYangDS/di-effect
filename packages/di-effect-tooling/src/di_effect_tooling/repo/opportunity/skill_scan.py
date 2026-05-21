@@ -41,6 +41,25 @@ _REFERENCE_FILE_RELATIVE_PARTS = 2
 _REFERENCE_TOC_LINE_THRESHOLD = 100
 _REFERENCE_TOC_HEADERS = ('## Contents', '## Table of Contents')
 _SKILL_INVOCATION_TOKEN_RE = re.compile(r'\$[a-z0-9][a-z0-9-]*')
+_EXTERNAL_SKILL_SOURCE_TOKENS = (
+    'third-party skill',
+    'third party skill',
+    'external skill',
+    'skill marketplace',
+    'installable skill',
+    'github repo path',
+    '$codex_home/skills',
+)
+_SKILL_TRUST_BOUNDARY_TOKENS = (
+    'provenance',
+    'trusted source',
+    'trust boundary',
+    'allowlist',
+    'pinned',
+    'review',
+    'approval',
+    'checksum',
+)
 
 # ============================================================================
 # Public API
@@ -96,6 +115,7 @@ def collect_skill_opportunities(
     references = tuple(sorted((skill_dir / 'references').rglob('*.md')))
     rows.extend(_reference_opportunities(root=root, skill_dir=skill_dir, text=text))
     rows.extend(collect_skill_eval_opportunities(root=root, skill_dir=skill_dir, text=text))
+    rows.extend(_external_skill_trust_opportunities(skill_name, text))
     if len(lines) > _LONG_SKILL_LINE_THRESHOLD and not references:
         rows.append(_row(skill_name, 'missing_reference', 10, 'long SKILL.md without reference'))
     for token in _STALE_SKILL_TOKENS:
@@ -202,6 +222,29 @@ def _reference_opportunities(
 
 def _has_reference_toc(reference_lines: Sequence[str]) -> bool:
     return any(line.strip() in _REFERENCE_TOC_HEADERS for line in reference_lines[:30])
+
+
+def _external_skill_trust_opportunities(
+    skill_name: str,
+    text: str,
+) -> list[dict[str, object]]:
+    lowered_text = text.lower()
+    source_token = next(
+        (token for token in _EXTERNAL_SKILL_SOURCE_TOKENS if token in lowered_text),
+        '',
+    )
+    if not source_token:
+        return []
+    if any(token in lowered_text for token in _SKILL_TRUST_BOUNDARY_TOKENS):
+        return []
+    return [
+        _row(
+            skill_name,
+            'external_skill_without_trust_boundary',
+            35,
+            f'SKILL.md mentions {source_token!r} without provenance or trust boundary',
+        )
+    ]
 
 
 def _row(

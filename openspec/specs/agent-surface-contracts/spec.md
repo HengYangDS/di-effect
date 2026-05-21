@@ -575,10 +575,10 @@ Python 3.12 epoch is active and design-prep queues are closed.
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
 intent, repeated activation coverage gaps, second-order meta-skill signals, governed skill
-evaluation contract drift and lifecycle coverage, deterministic skill-evaluation report status,
-portfolio eval coverage posture, and eval coverage task projection while preserving tracked skill
-activation contracts as the coverage authority and excluding runtime artifact paths from
-coverage-gap candidates.
+evaluation contract drift and lifecycle coverage, external skill provenance gaps, deterministic
+skill-evaluation report status, portfolio eval coverage posture, and eval coverage task projection
+while preserving tracked skill activation contracts as the coverage authority and excluding runtime
+artifact paths from coverage-gap candidates.
 
 #### Scenario: unknown skill invocation becomes a candidate row
 
@@ -628,6 +628,17 @@ coverage-gap candidates.
 - WHEN it chooses a meta-skill family
 - THEN it MUST classify the signal as composition, evaluation, lifecycle, representation, or safety
 - AND it MUST NOT create an open-ended unreviewed meta-skill category
+
+#### Scenario: external skill adoption requires provenance boundary
+
+- GIVEN tracked `SKILL.md` guidance mentions external or third-party skill sources, skill
+  marketplaces, installable skills, GitHub repo paths, or `$CODEX_HOME/skills`
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the scanner MUST require the same skill guidance to name provenance, trusted-source review,
+  pinned revision, approval, checksum, or allowlist boundaries
+- AND missing trust-boundary guidance MUST emit an `external_skill_without_trust_boundary` row
+- AND the row MUST remain a structural tracked-skill opportunity rather than an evidence-backed
+  meta-skill candidate
 
 #### Scenario: present skill eval contracts are validated
 

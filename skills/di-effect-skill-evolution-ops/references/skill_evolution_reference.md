@@ -142,6 +142,20 @@ authority order, non-goals, validation path, and stop conditions.
 
 ---
 
+## External Skill Provenance
+
+Treat external skill adoption as a supply-chain boundary, not ordinary documentation. If a skill
+instructs agents to install, import, or adopt third-party skills, marketplace entries, GitHub repo
+paths, or `$CODEX_HOME/skills` content, the same skill must define the trust boundary: provenance,
+trusted-source review, pinned revision, approval path, checksum, or allowlist.
+
+`di-effect repo opportunity skill-scan` emits `external_skill_without_trust_boundary` when a skill
+mentions external skill sources without the trust boundary terms above. Keep this structural scan
+separate from evidence-backed `evidence_meta_skill` safety candidates: the former fixes unsafe
+tracked guidance, while the latter proposes new second-order safety work from retained evidence.
+
+---
+
 ## Skill Eval Harness Semantics
 
 `skills/<skill>/eval.yaml` is the optional behavior-proof contract for a retained skill. It is not a

@@ -203,6 +203,48 @@ def test_build_skill_opportunity_report_requires_eval_for_meta_skill_guidance(
     assert rows[0]['evidence'] == 'skills/<skill>/eval.yaml'
 
 
+def test_build_skill_opportunity_report_requires_trust_boundary_for_external_skills(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    skill_md = tmp_path / 'skills' / 'demo' / 'SKILL.md'
+    skill_md.write_text(
+        skill_md.read_text(encoding='utf-8')
+        + '\nInstall an external skill from a GitHub repo path when the workflow needs it.\n',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == ['external_skill_without_trust_boundary']
+    assert rows[0]['severity'] == 35
+    assert rows[0]['evidence'] == (
+        "SKILL.md mentions 'external skill' without provenance or trust boundary"
+    )
+
+
+def test_build_skill_opportunity_report_accepts_external_skill_trust_boundary(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    skill_md = tmp_path / 'skills' / 'demo' / 'SKILL.md'
+    skill_md.write_text(
+        skill_md.read_text(encoding='utf-8')
+        + (
+            '\nInstall an external skill from a GitHub repo path only after provenance, '
+            'pinned revision, trusted source review, and approval are recorded.\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['opportunity_count'] == 0
+    assert payload['opportunities'] == []
+
+
 def test_build_skill_opportunity_report_validates_skill_eval_contract(tmp_path: Path) -> None:
     _write_clean_demo_skill(tmp_path)
     (tmp_path / 'skills' / 'demo' / 'eval.yaml').write_text(

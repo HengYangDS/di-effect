@@ -87,6 +87,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - A meta skill is justified only when evidence concerns managing other skills: composition,
   evaluation, lifecycle, representation, or safety. Otherwise classify it as an ordinary skill or
   contract update.
+- If a skill tells agents to install, import, or adopt third-party or external skills, it must name
+  provenance, trusted-source review, pinned revisions, approval, or equivalent trust boundary.
 - Meta-skill or skill-evaluation guidance must have `eval.yaml` coverage so the portfolio can prove
   the trigger, non-trigger, boundary, and closure behavior it expects from agents.
 - Reference files over 100 lines must include `## Contents` near the top and stay one level below
