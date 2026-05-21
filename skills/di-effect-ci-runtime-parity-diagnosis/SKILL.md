@@ -1,18 +1,18 @@
 ---
-name: di-effect-ci-parity-diagnosis
-description: Diagnose and harden local/hosted CI parity in di-effect. Use when GitHub act, GitLab local, hosted CI, command-plane bootstrap, changed-scope transport, sitecustomize startup, DI_EFFECT_PYTHON, or MCP smoke evidence diverges between local and hosted runners.
+name: di-effect-ci-runtime-parity-diagnosis
+description: Diagnose and harden CI runtime parity across local gates, emulators, remote GitHub Actions, and remote GitLab pipelines in di-effect. Use when hosted CI, GitHub Actions workflow runs, GitLab pipelines/jobs, GitHub act, GitLab local, command-plane bootstrap, changed-scope transport, sitecustomize startup, DI_EFFECT_PYTHON, artifact/cache upload, or MCP smoke evidence diverges by runner.
 ---
 
-# DI Effect CI Parity Diagnosis
+# DI Effect CI Runtime Parity Diagnosis
 
 ---
 
 ## Overview
 
-Use this skill when a CI failure appears only in hosted runners or local emulators, or when the
-failure depends on startup interpreter state, copied workspaces, MCP runtime evidence, or
-changed-scope discovery. The goal is to fix the shared bootstrap mechanism and prove both local
-emulators before remote publication.
+Use this skill when a CI failure appears only in remote GitHub/GitLab CI, hosted runners, or local
+emulators, or when the failure depends on runner image, startup interpreter state, copied
+workspaces, artifacts, caches, MCP runtime evidence, or changed-scope discovery. The goal is to fix
+the shared mechanism and prove the relevant local emulator before remote publication or rerun.
 
 ---
 
@@ -20,18 +20,24 @@ emulators before remote publication.
 
 1. Establish the execution boundary.
 1. Confirm primary checkout state, current task worktree, branch role, and whether push is allowed.
+1. Classify the observed signal source: remote GitHub Actions workflow/job, remote GitLab
+   pipeline/job, GitHub `act`, GitLab local, or local `di-effect` gate.
+1. For remote-only failures, capture provider, run or pipeline URL/id, commit SHA/ref, job name,
+   runner image, first failing log excerpt, artifact/cache warning, and whether the branch is an
+   allowed `submit/*`, `dev`, or `master` publication surface.
 1. Read the closeout order in [`.config/ci/README.md`](../../.config/ci/README.md).
 1. Apply the pre-flight, in-flight, and post-closeout hardening loop in
-   [references/hosted_ci_drift_reference.md](references/hosted_ci_drift_reference.md).
+   [references/ci_runtime_parity_reference.md][ref-1].
 1. When Markdown, OpenSpec, or skill files changed, run the Markdown format and line-break checks
    before emulator copies make the file context harder to inspect.
-1. Reproduce through emulators before narrowing to focused tests.
+1. Reproduce remote failures through the matching hosted template or emulator before narrowing to
+   focused tests.
 1. Run GitLab local fast when GitLab or general hosted bootstrap drift is suspected.
 1. Run the GitLab local portability matrix when interpreter compatibility, dev requirements, old
    pip, or Python 3.12+ behavior is in scope.
 1. Run GitHub `act` fast when GitHub Actions, setup-python, cache, copied checkout, or thin git
    history behavior is in scope.
-1. Classify the first failing lane.
+1. Classify the first failing remote, hosted, or emulator lane.
 1. Capture command, exit code, first failing step, interpreter evidence such as `python=...`, and
    the smallest rerun scope.
 1. For GitLab local, inspect `.gitlab-ci-local/output/<job>.log`.
@@ -52,7 +58,8 @@ emulators before remote publication.
 
 - Do not use system `python3` as validation evidence; use `di-effect` command-plane surfaces.
 - Do not treat one emulator as proof for the other; GitHub `act` and GitLab local have distinct
-  checkout and bootstrap behavior.
+  checkout and bootstrap behavior. Remote GitHub Actions and GitLab hosted pipelines are separate
+  provider evidence, not aliases for local emulators.
 - Do not rerun broad gates repeatedly while the first failure is unclassified.
 - Do not push `task/*` or `integration/*`; when remote verification is allowed, export a `submit/*`
   branch through the repo task-branch workflow.
@@ -64,10 +71,14 @@ emulators before remote publication.
   language/runtime feature assumptions and tool option drift before patching a single test.
 - If an active OpenSpec change reaches all tasks complete, archive through official OpenSpec
   semantics instead of leaving an active completed change.
+- If a remote provider failure is the same local gate failure reproduced without runner drift, route
+  the gate choice and failure bucket back to `$di-effect-quality-gate-triage`.
 
 ---
 
 ## References
 
 - Closeout command order and failure discipline:
-  [references/hosted_ci_drift_reference.md](references/hosted_ci_drift_reference.md)
+  [references/ci_runtime_parity_reference.md](references/ci_runtime_parity_reference.md)
+
+[ref-1]: references/ci_runtime_parity_reference.md

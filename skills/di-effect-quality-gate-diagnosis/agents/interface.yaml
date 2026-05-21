@@ -1,4 +1,0 @@
-interface:
-  display_name: "DI Effect Quality Gate Diagnosis"
-  short_description: "Diagnose policy, lint, type, test, and coverage gates"
-  default_prompt: "Use $di-effect-quality-gate-diagnosis; for Python layout/private-boundary failures, run module-layout normalization, governed-python changed-only, python-blank-lines changed-only, and module-layout changed-only --no-cache before broad policy."

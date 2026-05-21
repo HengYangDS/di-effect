@@ -93,7 +93,7 @@
       ],
       "delivery": [
         "di-effect-code-change-implementation",
-        "di-effect-quality-gate-diagnosis"
+        "di-effect-quality-gate-triage"
       ],
       "governance": [
         "di-effect-knowledge-surface-governance",
@@ -200,7 +200,7 @@
       ],
       "preferred_skills": [
         "di-effect-code-change-implementation",
-        "di-effect-quality-gate-diagnosis"
+        "di-effect-quality-gate-triage"
       ],
       "done_requires": [
         "owner",
@@ -232,7 +232,8 @@
         "memory-local"
       ],
       "preferred_skills": [
-        "di-effect-quality-gate-diagnosis"
+        "di-effect-quality-gate-triage",
+        "di-effect-ci-runtime-parity-diagnosis"
       ],
       "done_requires": [
         "owner",
@@ -328,7 +329,8 @@
       ],
       "preferred_skills": [
         "di-effect-knowledge-surface-governance",
-        "di-effect-quality-gate-diagnosis"
+        "di-effect-quality-gate-triage",
+        "di-effect-ci-runtime-parity-diagnosis"
       ],
       "done_requires": [
         "owner",
@@ -361,7 +363,7 @@
       ],
       "preferred_skills": [
         "di-effect-agent-workspace-bootstrap",
-        "di-effect-quality-gate-diagnosis"
+        "di-effect-quality-gate-triage"
       ],
       "done_requires": [
         "owner",

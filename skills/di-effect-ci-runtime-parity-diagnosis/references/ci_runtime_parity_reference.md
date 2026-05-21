@@ -1,4 +1,4 @@
-# Hosted CI Drift Reference
+# CI Runtime Parity Reference
 
 ---
 
@@ -14,7 +14,7 @@
 
 ## Closeout Gate Order
 
-Run these gates in this order for hosted CI bootstrap or emulator drift fixes:
+Run these gates in this order for remote hosted CI, bootstrap, or emulator parity fixes:
 
 ```bash
 di-effect docs format markdown --check <changed-markdown-files>
@@ -44,31 +44,36 @@ paths before rerunning emulators.
 
 ## Hardening Loop
 
-Use this loop before, during, and after every hosted CI drift repair:
+Use this loop before, during, and after every CI runtime parity repair:
 
-| Phase         | Required action                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------ |
-| Pre-flight    | Confirm primary worktree branch/cleanliness, task branch role, push boundary, and active OpenSpec scope      |
-| Pre-flight    | Generate or sync local MCP client configs before the evidence gate, then prove repo-local MCP venv use       |
-| Pre-flight    | Stage new canonical files before emulator runs so copied workspaces expose missing tracked material          |
-| In-flight     | Classify the first failing lane and warning before rerunning broad gates                                     |
-| In-flight     | Record interpreter evidence, copied-workspace behavior, and generated-artifact drift as mechanism data       |
-| In-flight     | Fix shared bootstrap, portability, command-plane, or cache ownership paths instead of a single symptom       |
-| Post-closeout | Run the emulator pair, portability matrix when interpreter drift is in scope, policy fast, and changed tests |
-| Post-closeout | Archive any active OpenSpec change whose tasks are all complete before remote verification                   |
-| Post-closeout | Verify no task/integration branch is published, retire landed worktrees, and align dev/master locally        |
-| Post-closeout | Push only allowed public branches, then inspect remote CI and classify remote-only warnings separately       |
+| Phase         | Required action                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------- |
+| Pre-flight    | Confirm primary worktree branch/cleanliness, task branch role, push boundary, and active OpenSpec scope       |
+| Pre-flight    | For remote CI failures, capture provider run/pipeline id, job, SHA/ref, first log excerpt, and artifact state |
+| Pre-flight    | Generate or sync local MCP client configs before the evidence gate, then prove repo-local MCP venv use        |
+| Pre-flight    | Stage new canonical files before emulator runs so copied workspaces expose missing tracked material           |
+| In-flight     | Classify the first failing lane and warning before rerunning broad gates                                      |
+| In-flight     | Record interpreter evidence, copied-workspace behavior, and generated-artifact drift as mechanism data        |
+| In-flight     | Fix shared bootstrap, portability, command-plane, or cache ownership paths instead of a single symptom        |
+| Post-closeout | Run the emulator pair, portability matrix when interpreter drift is in scope, policy fast, and changed tests  |
+| Post-closeout | Archive any active OpenSpec change whose tasks are all complete before remote verification                    |
+| Post-closeout | Verify no task/integration branch is published, retire landed worktrees, and align dev/master locally         |
+| Post-closeout | Push only allowed public branches, then inspect remote CI and classify remote-only warnings separately        |
 
 ## Failure Record
 
 Capture these fields before changing strategy:
 
-- Command and exit code.
-- First failing emulator step or policy/test node.
+- Command and exit code, or remote provider run/pipeline id when the first signal is remote.
+- First failing remote job, emulator step, or policy/test node.
 - Interpreter path evidence, especially `python=...` from command-plane or MCP smoke output.
 - Whether the workspace is a copied checkout, synthetic git baseline, or primary/task worktree.
 - For GitLab local: the relevant `.gitlab-ci-local/output/<job>.log` excerpts.
 - For GitHub `act`: the failing step output and the exact `act` workflow/job.
+- For remote GitHub Actions: workflow run URL/id, job name, commit SHA/ref, first failing step, and
+  artifact or cache warning.
+- For remote GitLab CI: pipeline URL/id, job name, commit SHA/ref, first failing log section, and
+  artifact or cache warning.
 - Warnings that mention missing artifacts, missing caches, failed `git` commands, skipped gates, or
   fallback interpreters. Classify these before treating a green emulator as proof.
 - Warnings from external action runtimes or Debian package maintainer scripts. Record them as

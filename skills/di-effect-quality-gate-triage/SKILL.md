@@ -1,15 +1,15 @@
 ---
-name: di-effect-quality-gate-diagnosis
-description: Run and diagnose repository quality gates in di-effect with an explicit fast-to-full escalation path. Use when tasks need gate selection, execution ordering, and root-cause diagnosis for failures in tests, coverage, docs, lint, type checks, or policy runs (for example RUN-01, RUN-10, RUN-11, RUN-12, RUN-16, RUN-90, RUN-91, RUN-92).
+name: di-effect-quality-gate-triage
+description: Triage repository quality gates in di-effect with an explicit fast-to-full escalation path. Use when tasks need gate selection, execution ordering, failure classification, and next rerun choice for tests, coverage, docs, lint, type checks, or policy runs; do not use for remote-only GitHub Actions or GitLab pipeline drift.
 ---
 
-# DI Effect Quality Gate Diagnosis
+# DI Effect Quality Gate Triage
 
 ---
 
 ## Overview
 
-Use this skill to choose the minimum correct gate set, execute in a safe order, and classify
+Use this skill to choose the minimum correct local gate set, execute in a safe order, and classify
 failures into actionable buckets. Keep signal quality high by avoiding unnecessary full-suite runs
 until fast checks are stable.
 
@@ -63,6 +63,8 @@ until fast checks are stable.
   it as a command-plane import/runtime blocker and use reachable narrower checks as evidence.
 - If failures cross architecture/public API boundaries, route back to SSOT/ADR updates before code
   closure.
+- If the same gate passes locally or in emulators but fails only in remote GitHub Actions or a
+  GitLab hosted pipeline, route to `$di-effect-ci-runtime-parity-diagnosis`.
 - Stop broad reruns when the first failure is still unexplained; classify and narrow the failing
   lane first.
 
@@ -70,5 +72,6 @@ until fast checks are stable.
 
 ## References
 
-- Gate matrix and failure playbook:
-  [references/quality_gate_reference.md](references/quality_gate_reference.md)
+- Gate matrix and failure playbook: [references/quality_gate_triage_reference.md][ref-1]
+
+[ref-1]: references/quality_gate_triage_reference.md

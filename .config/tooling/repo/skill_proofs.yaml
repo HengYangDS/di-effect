@@ -40,24 +40,35 @@ suites:
       - ./di-effect control-plane check backend
       acceptance:
       - Skill activation and backend-neutral skill interfaces remain valid.
-  di-effect-ci-parity-diagnosis:
-    purpose: Prove that CI drift triage activates for hosted or emulator divergence.
+  di-effect-ci-runtime-parity-diagnosis:
+    purpose: Prove that CI runtime parity diagnosis activates for remote, hosted, or emulator divergence.
     cases:
-    - id: hosted-ci-bootstrap-drift
+    - id: remote-github-gitlab-ci-failure
       kind: positive_activation
-      prompt: A GitHub act run fails during command-plane bootstrap while the same tests pass locally; triage the CI emulator drift.
+      prompt: A remote GitHub Actions workflow and a GitLab hosted pipeline fail on the same commit after local fast gates pass; inspect remote job logs, runner evidence, artifacts, and cache warnings.
       expected_skills:
-      - di-effect-ci-parity-diagnosis
+      - di-effect-ci-runtime-parity-diagnosis
       expected_pre_reads:
       - .config/ci/README.md
-      - skills/di-effect-ci-parity-diagnosis/SKILL.md
+      - skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md
+      acceptance:
+      - The agent treats remote GitHub/GitLab CI as first-class runtime parity evidence.
+      - The agent captures run or pipeline ids, job names, SHA/ref, first failing log excerpt, and artifact/cache status before patching.
+    - id: hosted-ci-bootstrap-drift
+      kind: positive_activation
+      prompt: A GitHub act run fails during command-plane bootstrap while the same tests pass locally; diagnose CI runtime parity drift.
+      expected_skills:
+      - di-effect-ci-runtime-parity-diagnosis
+      expected_pre_reads:
+      - .config/ci/README.md
+      - skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md
       acceptance:
       - The agent captures the failing emulator lane, interpreter evidence, and shared bootstrap mechanism before patching.
     - id: local-feature-failure-does-not-trigger
       kind: negative_activation
       prompt: A focused unit test fails locally after a Python refactor; fix the implementation.
       forbidden_skills:
-      - di-effect-ci-parity-diagnosis
+      - di-effect-ci-runtime-parity-diagnosis
       expected_skills:
       - di-effect-code-change-implementation
       acceptance:
@@ -66,14 +77,14 @@ suites:
       kind: boundary_activation
       prompt: Choose the minimum local quality gates for a mixed docs and code change with no hosted runner divergence.
       expected_skills:
-      - di-effect-quality-gate-diagnosis
+      - di-effect-quality-gate-triage
       forbidden_skills:
-      - di-effect-ci-parity-diagnosis
+      - di-effect-ci-runtime-parity-diagnosis
       acceptance:
-      - The agent routes local gate selection to quality triage instead of CI emulator drift.
+      - The agent routes local gate selection to quality triage instead of CI runtime parity diagnosis.
     - id: ci-drift-closure-validation
       kind: closure_validation
-      prompt: After changing CI drift guidance, prove activation and command references stay valid.
+      prompt: After changing CI runtime parity guidance, prove activation and command references stay valid.
       validation_commands:
       - ./di-effect control-plane check skill-activation --working-tree-scope
       - ./di-effect docs check fast
@@ -124,9 +135,9 @@ suites:
       prompt: Fix a package bug and diagnose the failing quality gate before closeout.
       expected_primary_skill: di-effect-code-change-implementation
       expected_supporting_skills:
-      - di-effect-quality-gate-diagnosis
+      - di-effect-quality-gate-triage
       acceptance:
-      - The agent treats code-change implementation as the primary owner and quality-gate diagnosis as supporting proof work.
+      - The agent treats code-change implementation as the primary owner and quality-gate triage as supporting proof work.
       - The agent expects this coactivation only because the activation contract declares the composition.
     - id: skill-portfolio-vs-code-conflict
       kind: conflict_resolution
@@ -292,37 +303,37 @@ suites:
       - ./di-effect repo openspec archive-layout --check
       acceptance:
       - OpenSpec validation and archive layout command surfaces remain valid.
-  di-effect-quality-gate-diagnosis:
+  di-effect-quality-gate-triage:
     purpose: Prove that quality gate triage activates for gate selection, failure classification, and escalation.
     cases:
     - id: classify-and-escalate-quality-gates
       kind: positive_activation
       prompt: Choose the minimum correct quality gates for a mixed code/docs change, classify failures, and decide whether to escalate to full policy.
       expected_skills:
-      - di-effect-quality-gate-diagnosis
+      - di-effect-quality-gate-triage
       expected_pre_reads:
       - docs/guides/reference/autonomous-execution.md
-      - skills/di-effect-quality-gate-diagnosis/SKILL.md
+      - skills/di-effect-quality-gate-triage/SKILL.md
       acceptance:
       - The agent starts with changed-scope or fast gates and records the first failing lane.
     - id: direct-implementation-does-not-trigger
       kind: negative_activation
       prompt: Implement a small Python command and add focused unit tests with known validation commands.
       forbidden_skills:
-      - di-effect-quality-gate-diagnosis
+      - di-effect-quality-gate-triage
       expected_skills:
       - di-effect-code-change-implementation
       acceptance:
       - The agent routes direct implementation work to feature delivery unless gate triage is the core task.
     - id: ci-emulator-boundary
       kind: boundary_activation
-      prompt: A GitLab local job fails differently from hosted CI during bootstrap; classify runner drift.
+      prompt: A remote GitLab hosted job fails differently from local fast gates during bootstrap; classify runner drift.
       expected_skills:
-      - di-effect-ci-parity-diagnosis
+      - di-effect-ci-runtime-parity-diagnosis
       forbidden_skills:
-      - di-effect-quality-gate-diagnosis
+      - di-effect-quality-gate-triage
       acceptance:
-      - The agent sends hosted/emulator divergence to CI drift triage.
+      - The agent sends remote or emulator divergence to CI runtime parity diagnosis.
     - id: quality-closure-validation
       kind: closure_validation
       prompt: After changing gate guidance, prove common quality command surfaces.

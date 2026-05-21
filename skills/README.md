@@ -64,8 +64,8 @@ layer for this repository.
 - [di-effect-agent-workspace-bootstrap](di-effect-agent-workspace-bootstrap/SKILL.md)
 - [di-effect-control-plane-task-coordination][ref-3]
 - [di-effect-code-change-implementation](di-effect-code-change-implementation/SKILL.md)
-- [di-effect-quality-gate-diagnosis](di-effect-quality-gate-diagnosis/SKILL.md)
-- [di-effect-ci-parity-diagnosis](di-effect-ci-parity-diagnosis/SKILL.md)
+- [di-effect-quality-gate-triage](di-effect-quality-gate-triage/SKILL.md)
+- [di-effect-ci-runtime-parity-diagnosis][ref-6]
 - [di-effect-mcp-profile-projection](di-effect-mcp-profile-projection/SKILL.md)
 - [di-effect-openspec-governance](di-effect-openspec-governance/SKILL.md)
 - [di-effect-repo-infrastructure-governance][ref-4]
@@ -77,3 +77,4 @@ layer for this repository.
 [ref-3]: di-effect-control-plane-task-coordination/SKILL.md
 [ref-4]: di-effect-repo-infrastructure-governance/SKILL.md
 [ref-5]: di-effect-knowledge-surface-governance/SKILL.md
+[ref-6]: di-effect-ci-runtime-parity-diagnosis/SKILL.md
