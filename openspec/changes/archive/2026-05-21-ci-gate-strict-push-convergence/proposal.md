@@ -26,6 +26,8 @@ In scope:
 - Normalize pre-commit-discovered YAML, JSON, and `py.typed` formatting drift as tracked output.
 - Remove retired responsible-agent alias fixture text from skill opportunity and proof tests so
   strict publication can run the full residue-boundary policy.
+- Adapt the pyan architecture graph runtime for Python 3.12 generic type-parameter scopes so hosted
+  architecture jobs pass instead of failing after policy/pre-commit succeed.
 
 Out of scope:
 
@@ -47,6 +49,9 @@ None.
 - `runtime-readiness`: subject=docker-ci-gate; reuse=extend; change=Docker CI gate images must ship
   the formatter/runtime tools required by hosted-CI-equivalent pre-commit and must run under an
   explicit container Python contract; facet:surface=cli,schema; facet:lifecycle=validation
+- `architecture-modeling`: subject=pyan-architecture-graphs; reuse=extend; change=Architecture graph
+  generation must tolerate Python 3.12 generic type-parameter scopes in the pyan adapter;
+  facet:surface=cli; facet:lifecycle=validation
 
 ## Impact
 
@@ -59,6 +64,7 @@ None.
   - skills opportunity and activation model modules under `di_effect_tooling.repo`
   - skills opportunity unit tests that create TOML fixtures
   - skills proof/opportunity tests that exercise metadata and relation-proof vocabulary
+  - pyan architecture graph runtime and focused architecture graph tests
   - pre-commit-normalized YAML, JSON snapshot, and `py.typed` marker files
 
 - Interfaces, migrations, or operational risks:

@@ -15,10 +15,12 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Iterator
 from collections.abc import Mapping
+from collections.abc import MutableMapping
 from collections.abc import Sequence
 from contextlib import contextmanager
 from fnmatch import fnmatch
 from pathlib import Path
+from typing import Any
 from typing import Protocol
 from typing import cast
 
@@ -123,9 +125,14 @@ class _PyanNode(Protocol):
         ...
 
 
+class _PyanScope(Protocol):
+    type: str
+    defs: MutableMapping[str, object]
+
+
 class _PyanAnalyzer(Protocol):
     name_stack: list[str]
-    scopes: Mapping[str, object]
+    scopes: MutableMapping[str, _PyanScope]
     scope_stack: list[object]
     context_stack: list[str]
 
@@ -192,6 +199,7 @@ def _load_pyan() -> _PyanModule | None:
         return None
     pyan_module = cast(_PyanModule, pyan)
     _patch_pyan_inner_scopes(pyan_module)
+    _patch_pyan_pep695_scopes()
     return pyan_module
 
 
@@ -226,6 +234,61 @@ def _patch_pyan_inner_scopes(pyan_module: _PyanModule) -> None:
     executor.__enter__ = safe_enter
     executor.__exit__ = safe_exit
     executor._di_effect_patched = True
+
+
+def _patch_pyan_pep695_scopes() -> None:
+    analyzer_module: Any = importlib.import_module('pyan.analyzer')
+    visitor: Any = analyzer_module.CallGraphVisitor
+    if getattr(visitor, '_di_effect_pep695_patched', False):
+        return
+
+    original_analyze_scopes: Callable[..., object] = visitor.analyze_scopes
+
+    def safe_analyze_scopes(self: _PyanAnalyzer, code: object, filename: object) -> object:
+        result = original_analyze_scopes(self, code, filename)
+        _alias_pep695_type_parameter_scopes(self.scopes)
+        return result
+
+    visitor.analyze_scopes = safe_analyze_scopes
+    visitor._di_effect_pep695_patched = True
+
+
+def _alias_pep695_type_parameter_scopes(scopes: MutableMapping[str, _PyanScope]) -> None:
+    for name, scope in tuple(scopes.items()):
+        alias = _pep695_type_parameter_scope_alias(name, scopes)
+        if alias == name:
+            continue
+        existing = scopes.get(alias)
+        if existing is None:
+            scopes[alias] = scope
+            continue
+        _merge_scope_defs(existing, scope)
+
+
+def _pep695_type_parameter_scope_alias(
+    name: str,
+    scopes: Mapping[str, _PyanScope],
+) -> str:
+    parts = str(name or '').split('.')
+    alias_parts = list(parts)
+    changed = True
+    while changed:
+        changed = False
+        for index in range(1, len(alias_parts)):
+            if alias_parts[index] != alias_parts[index - 1]:
+                continue
+            prefix = '.'.join(alias_parts[:index])
+            if getattr(scopes.get(prefix), 'type', '') != 'type parameter':
+                continue
+            alias_parts = [*alias_parts[:index], *alias_parts[index + 1 :]]
+            changed = True
+            break
+    return '.'.join(alias_parts)
+
+
+def _merge_scope_defs(target: _PyanScope, source: _PyanScope) -> None:
+    for name, value in source.defs.items():
+        target.defs.setdefault(name, value)
 
 
 # ============================================================================

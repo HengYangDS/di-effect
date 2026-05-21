@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: active
-- Progress: 7/8 completed
+- State: archived
+- Progress: 9/9 completed
 - Last Updated: 2026-05-21
 
 ---
@@ -17,4 +17,5 @@
 - [x] Validate focused portability, text-boundary, OpenSpec, and skills proof lanes.
 - [x] Rebuild and run Docker CI gate emulation and full pipeline without host-only tool leakage.
 - [x] Remove retired alias fixture text exposed by strict full-policy residue-boundary proof.
-- [ ] Close out with non-skip strict push proof for `dev` and `master`.
+- [x] Close out with non-skip strict push proof for `dev` and `master`.
+- [x] Repair hosted architecture graph failure exposed by remote CI.

@@ -5,17 +5,26 @@
 # ============================================================================
 
 import logging
+from collections.abc import MutableMapping
 from pathlib import Path
+from typing import cast
 
 import pytest
 
 import di_effect_tooling.repo.architecture.runtime.pyan as module
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from tests._namespace import TestNamespace
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+@frozen
+class _Scope:
+    type: str
+    defs: dict[str, object]
 
 
 def test_build_call_graph_artifact_filters_sources_and_writes_output(
@@ -114,3 +123,29 @@ def test_build_call_graph_artifact_suppresses_pyan_info_logs(
     }
     assert 'verbose pyan analysis line' not in caplog.text
     assert 'important pyan warning' in caplog.text
+
+
+def test_pep695_type_parameter_scopes_project_to_pyan_function_names() -> None:
+    class_scope = _Scope(type='class', defs={'from_callable': None})
+    function_scope = _Scope(type='function', defs={'fn': None})
+    nested_function_scope = _Scope(type='function', defs={'value': None})
+    unrelated_nested_scope = _Scope(type='class', defs={'method': None})
+    scopes: MutableMapping[str, module._PyanScope] = cast(
+        MutableMapping[str, module._PyanScope],
+        {
+            'pkg.IO': _Scope(type='type parameter', defs={'E': None, 'T': None}),
+            'pkg.IO.IO': class_scope,
+            'pkg.IO.IO.from_callable': function_scope,
+            'pkg.IO.IO.from_callable.run': nested_function_scope,
+            'pkg.Other': _Scope(type='class', defs={}),
+            'pkg.Other.Other': unrelated_nested_scope,
+        },
+    )
+
+    module._alias_pep695_type_parameter_scopes(scopes)
+
+    assert scopes['pkg.IO'].defs == {'E': None, 'T': None, 'from_callable': None}
+    assert scopes['pkg.IO.from_callable'].defs is function_scope.defs
+    assert scopes['pkg.IO.from_callable.run'].defs is nested_function_scope.defs
+    assert 'pkg.Other.method' not in scopes
+    assert scopes['pkg.Other.Other'].defs is unrelated_nested_scope.defs

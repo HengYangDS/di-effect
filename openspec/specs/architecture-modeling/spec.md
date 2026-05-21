@@ -62,6 +62,13 @@ errors.
 - THEN pyan INFO and DEBUG analyzer records MUST be suppressed for that invocation
 - AND pyan WARNING and ERROR records MUST remain visible
 
+#### Scenario: pyan handles Python 3.12 generic type-parameter scopes
+
+- GIVEN the architecture graph workflow analyzes Python 3.12 generic classes with pyan
+- WHEN the stdlib symbol table exposes PEP 695 type-parameter scopes as duplicate class segments
+- THEN the pyan adapter MUST project those scopes to the function namespace form pyan expects
+- AND full architecture graph generation MUST complete without skipping pyan
+
 #### Scenario: changed-only skip is not the only graph-workflow proof
 
 - GIVEN a change modifies architecture graph orchestration or graph-tool runtime behavior
