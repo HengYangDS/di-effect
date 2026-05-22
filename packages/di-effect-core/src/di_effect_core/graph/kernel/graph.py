@@ -96,15 +96,12 @@ class GraphKernel:
             incoming = incoming.set(normalized_node_id, pset())
         if current == node and outgoing == self._outgoing and incoming == self._incoming:
             return self
-        return cast(
-            'GraphKernel',
-            attrs.evolve(
-                self,
-                _nodes=self._nodes.set(normalized_node_id, node),
-                _outgoing=outgoing,
-                _incoming=incoming,
-                _version=self._version + 1,
-            ),
+        return attrs.evolve(
+            self,
+            _nodes=self._nodes.set(normalized_node_id, node),
+            _outgoing=outgoing,
+            _incoming=incoming,
+            _version=self._version + 1,
         )
 
     def add_edge(
@@ -138,14 +135,11 @@ class GraphKernel:
         if edge in outgoing_edges:
             return self
         incoming_edges = self._incoming.get(normalized_target, pset())
-        return cast(
-            'GraphKernel',
-            attrs.evolve(
-                self,
-                _outgoing=self._outgoing.set(normalized_source, outgoing_edges.add(edge)),
-                _incoming=self._incoming.set(normalized_target, incoming_edges.add(edge)),
-                _version=self._version + 1,
-            ),
+        return attrs.evolve(
+            self,
+            _outgoing=self._outgoing.set(normalized_source, outgoing_edges.add(edge)),
+            _incoming=self._incoming.set(normalized_target, incoming_edges.add(edge)),
+            _version=self._version + 1,
         )
 
     def with_nodes(self, nodes: Iterable[GraphNode]) -> 'GraphKernel':

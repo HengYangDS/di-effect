@@ -12,7 +12,6 @@ Boundary: Write archive payloads outside the repo and delete refs only after ver
 import os
 from collections.abc import Sequence
 from pathlib import Path
-from typing import cast
 
 from attrs import evolve
 from attrs import frozen
@@ -310,7 +309,7 @@ def _delete_archived_branch_refs(
             ['branch', '-D', item.branch_name],
             label=f'delete local ref {item.branch_name}',
         )
-        deleted_refs.append(cast(ArchivedTaskBranchRef, evolve(item, deleted=True)))
+        deleted_refs.append(evolve(item, deleted=True))
     return deleted_refs
 
 

@@ -102,14 +102,11 @@ class DependencyGraph:
             )
 
         dependencies = current.add(edge)
-        return cast(
-            'DependencyGraph',
-            attrs.evolve(
-                self,
-                _nodes=new_nodes,
-                _edges=self._edges.set(dependent, dependencies),
-                _version=self._version + 1,
-            ),
+        return attrs.evolve(
+            self,
+            _nodes=new_nodes,
+            _edges=self._edges.set(dependent, dependencies),
+            _version=self._version + 1,
         )
 
     def with_registration(self, dep_key: DepKey, reg: Registration) -> 'DependencyGraph':
@@ -117,13 +114,10 @@ class DependencyGraph:
         current = self._registry.get(dep_key)
         if current == reg:
             return self
-        return cast(
-            'DependencyGraph',
-            attrs.evolve(
-                self,
-                _registry=self._registry.set(dep_key, reg),
-                _version=self._version + 1,
-            ),
+        return attrs.evolve(
+            self,
+            _registry=self._registry.set(dep_key, reg),
+            _version=self._version + 1,
         )
 
     def get_version(self) -> int:

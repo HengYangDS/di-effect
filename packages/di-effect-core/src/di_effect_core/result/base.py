@@ -113,12 +113,12 @@ class Result[E, T]:
     def with_tracing(self, data: Mapping[str, object]) -> 'Result[E, T]':
         """Return a copy with merged tracing context."""
         merged = _merge(self.tracing_context, map_backend(data))
-        return cast('Result[E, T]', attrs.evolve(self, tracing_context=merged))
+        return attrs.evolve(self, tracing_context=merged)
 
     def with_audit(self, data: Mapping[str, object]) -> 'Result[E, T]':
         """Return a copy with merged audit metadata."""
         merged = _merge(self.audit_metadata, map_backend(data))
-        return cast('Result[E, T]', attrs.evolve(self, audit_metadata=merged))
+        return attrs.evolve(self, audit_metadata=merged)
 
     def map(self, f: Callable[[T], _U]) -> 'Result[E, _U]':
         """Map the success value while preserving metadata."""
@@ -142,10 +142,7 @@ class Result[E, T]:
             next_result = f(self.value)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
-            return cast(
-                'Result[E, _U]',
-                attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
-            )
+            return attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit)
         return failure_type(
             self.error,
             tracing_context=self.tracing_context,
@@ -174,10 +171,7 @@ class Result[E, T]:
             next_result = f(self.error)
             tracing = _merge(self.tracing_context, next_result.tracing_context)
             audit = _merge(self.audit_metadata, next_result.audit_metadata)
-            return cast(
-                'Result[_E2, T]',
-                attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit),
-            )
+            return attrs.evolve(next_result, tracing_context=tracing, audit_metadata=audit)
         return success_type(
             self.value,
             tracing_context=self.tracing_context,

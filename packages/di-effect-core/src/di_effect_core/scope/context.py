@@ -10,7 +10,6 @@ Boundary: No scope lifecycle management.
 # ============================================================================
 
 from typing import Optional
-from typing import cast
 
 import attrs
 
@@ -39,10 +38,7 @@ class ScopeContext:
     def set(self, dep_key: DepKey, instance: object) -> 'ScopeContext':
         """Return a new ScopeContext with the instance set."""
         key = ensure_dep_key(dep_key)
-        return cast(
-            'ScopeContext',
-            attrs.evolve(self, _instances=self._instances.set(key, instance)),
-        )
+        return attrs.evolve(self, _instances=self._instances.set(key, instance))
 
     def _get_raw(self, dep_key: DepKey) -> object:
         """Return a scoped instance or SCOPE_MISSING (internal)."""

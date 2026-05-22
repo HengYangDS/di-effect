@@ -9,8 +9,6 @@ Boundary: Input resolution only; no vendor kwargs projection or session creation
 # Imports
 # ============================================================================
 
-from typing import cast
-
 from attrs import evolve
 
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
@@ -38,7 +36,7 @@ def resolve_ddb_connection_config(
     endpoint = _with_credentials(config.endpoint, user=user, password=password)
     if endpoint is config.endpoint:
         return config
-    return cast(DdbConnectionConfig, evolve(config, endpoint=endpoint))
+    return evolve(config, endpoint=endpoint)
 
 
 def resolve_ddb_session_reuse_config(
@@ -52,7 +50,7 @@ def resolve_ddb_session_reuse_config(
         connection = resolve_ddb_connection_config(config.connection, user=user, password=password)
         if connection is config.connection:
             return config
-        return cast(DdbSessionReuseConfig, evolve(config, connection=connection))
+        return evolve(config, connection=connection)
     return DdbSessionReuseConfig(
         connection=resolve_ddb_connection_config(config, user=user, password=password)
     )
@@ -77,4 +75,4 @@ def _with_credentials(
         updates['user'] = user
     if password is not None:
         updates['password'] = password
-    return cast(DdbEndpoint, evolve(endpoint, **updates))
+    return evolve(endpoint, **updates)

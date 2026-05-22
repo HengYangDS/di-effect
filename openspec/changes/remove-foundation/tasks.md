@@ -26,5 +26,5 @@
 ## Status
 
 Implementation is in progress. Code and metadata migration is complete; active documentation is
-aligned, and final push validation is closing package metadata import-order fallout from direct
-`attrs` adoption.
+aligned, and final push validation is closing direct `attrs` adoption fallout: import ordering and
+historical redundant casts are being removed instead of preserved as compatibility noise.

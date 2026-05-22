@@ -13,7 +13,6 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import cast
 
 import attrs
 
@@ -316,10 +315,7 @@ def _apply_defaults(
     if default_timeout_s is not None and timeout_s is None:
         timeout_s = default_timeout_s
     if retries != step.retries or timeout_s != step.timeout_s:
-        return cast(
-            'StepSpec',
-            attrs.evolve(step, retries=retries, timeout_s=timeout_s),
-        )
+        return attrs.evolve(step, retries=retries, timeout_s=timeout_s)
     return step
 
 
