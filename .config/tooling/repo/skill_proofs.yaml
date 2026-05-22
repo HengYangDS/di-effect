@@ -614,8 +614,9 @@ suites:
       validation_commands:
       - ./di-effect repo openspec official validate --changes --strict --no-interactive
       - ./di-effect repo openspec archive-layout --check
+      - ./di-effect repo openspec check live-spec-diff
       acceptance:
-      - Official validation and archive-layout commands remain registered.
+      - Official validation, archive-layout, and live-spec scope guards remain registered.
   openspec-change-explore:
     purpose: Prove that OpenSpec exploration activates for requirement and boundary analysis without implementation.
     cases:

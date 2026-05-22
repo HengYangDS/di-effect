@@ -1,7 +1,7 @@
 """OpenSpec live spec diff guard CLI.
 
-Responsibility: block accidental live spec scenario deletion unless an explicit removal or rename
-delta is present.
+Responsibility: block out-of-scope live spec changes and accidental scenario deletion unless an
+explicit removal or rename delta is present.
 Usage: invoke via ``di-effect repo openspec check live-spec-diff`` or promotion-readiness.
 Boundary: repo-local validation only; no official OpenSpec lifecycle mutation or spec application.
 """
@@ -45,13 +45,16 @@ _REEXEC_ENV = 'DI_EFFECT_REPO_OPENSPEC_LIVE_SPEC_DIFF_REEXEC'
 _REMOVED_SCENARIO_RE = re.compile(r'^-#### Scenario: (?P<title>.+?)\s*$')
 _DIFF_SPEC_PATH_RE = re.compile(r'^\+\+\+ b/(?P<path>openspec/specs/[^/]+/spec\.md)$')
 _EXPLICIT_REMOVAL_HEADING_RE = re.compile(r'^## (?:REMOVED|RENAMED) Requirements\s*$')
+_LIVE_SPEC_PATH_PARTS = 4
+_MIN_CHANGE_DELTA_SPEC_PARTS = 6
+_SPEC_FILENAME = 'spec.md'
 
 # ============================================================================
 # CLI
 # ============================================================================
 
 app = typer.Typer(
-    help='Fail when live OpenSpec scenarios are removed without explicit removal or rename deltas.',
+    help='Fail when live OpenSpec changes lack matching delta scope or removal/rename deltas.',
     add_completion=False,
 )
 
@@ -86,19 +89,16 @@ def collect_live_spec_diff_issues(
     *,
     diff_text: str | None = None,
     delta_texts: Sequence[str] | None = None,
+    changed_paths: Sequence[str] | None = None,
 ) -> tuple[str, ...]:
     """Return blocking live-spec diff issues for one checkout."""
     diff = _changed_live_spec_diff(root) if diff_text is None else str(diff_text)
+    paths = _collection_changed_paths(root, diff_text=diff_text, changed_paths=changed_paths)
     removed = removed_scenario_rows(diff)
-    if not removed:
-        return ()
-    deltas = _changed_delta_texts(root) if delta_texts is None else tuple(delta_texts)
-    if _declares_explicit_removal_or_rename(deltas):
-        return ()
-    return tuple(
-        f'{path} removed `{scenario}` without `## REMOVED Requirements` or '
-        '`## RENAMED Requirements` delta'
-        for path, scenario in removed
+    deltas = _changed_delta_texts(root, paths=paths) if delta_texts is None else tuple(delta_texts)
+    return (
+        *_changed_live_spec_scope_issues(paths),
+        *_removed_scenario_issues(removed, deltas),
     )
 
 
@@ -122,6 +122,34 @@ def removed_scenario_rows(diff_text: str) -> tuple[tuple[str, str], ...]:
 # ============================================================================
 
 
+def _collection_changed_paths(
+    root: Path,
+    *,
+    diff_text: str | None,
+    changed_paths: Sequence[str] | None,
+) -> tuple[str, ...]:
+    if changed_paths is not None:
+        return tuple(changed_paths)
+    if diff_text is not None:
+        return ()
+    return _changed_paths(root)
+
+
+def _removed_scenario_issues(
+    removed: Sequence[tuple[str, str]],
+    deltas: Sequence[str],
+) -> tuple[str, ...]:
+    if not removed:
+        return ()
+    if _declares_explicit_removal_or_rename(deltas):
+        return ()
+    return tuple(
+        f'{path} removed `{scenario}` without `## REMOVED Requirements` or '
+        '`## RENAMED Requirements` delta'
+        for path, scenario in removed
+    )
+
+
 def _run(args: object) -> int:
     root = repo_root()
     reexec_exit_code = maybe_reexec_module_in_host_env(
@@ -133,14 +161,15 @@ def _run(args: object) -> int:
     if reexec_exit_code is not None:
         return reexec_exit_code
 
-    issues = collect_live_spec_diff_issues(root)
-    if not _changed_live_spec_paths(root):
+    changed_paths = _changed_paths(root)
+    issues = collect_live_spec_diff_issues(root, changed_paths=changed_paths)
+    if not _live_spec_paths(changed_paths):
         emit_check_skip('OpenSpec live spec diff', reason='no changed live spec files')
         return 0
     if issues:
         emit_report(_failure_report(issues), level='error')
         return 1
-    emit_check_success('OpenSpec live spec diff', detail='scenario retention guard passed')
+    emit_check_success('OpenSpec live spec diff', detail='scope and scenario guard passed')
     return 0
 
 
@@ -152,13 +181,15 @@ def _failure_report(issues: Sequence[str]) -> str:
                 'Summary',
                 rows=[
                     ('Status', 'failed'),
-                    ('Removed scenarios', len(issues)),
+                    ('Issues', len(issues)),
                 ],
             ),
             render_section('Issues', bullets=issues),
             render_section(
                 'Remediation',
                 bullets=[
+                    'restore live spec edits that are unrelated to the archived or active change',
+                    'or add a matching OpenSpec delta spec for each changed live spec capability',
                     'restore accidentally removed scenarios',
                     'or add an explicit OpenSpec `## REMOVED Requirements` or `## RENAMED Requirements` delta',
                 ],
@@ -182,16 +213,9 @@ def _changed_live_spec_diff(root: Path) -> str:
     )
 
 
-def _changed_live_spec_paths(root: Path) -> tuple[str, ...]:
-    rows = _changed_paths(root)
-    return tuple(
-        path for path in rows if path.startswith('openspec/specs/') and path.endswith('/spec.md')
-    )
-
-
-def _changed_delta_texts(root: Path) -> tuple[str, ...]:
+def _changed_delta_texts(root: Path, *, paths: Sequence[str] | None = None) -> tuple[str, ...]:
     texts = []
-    for path in _changed_paths(root):
+    for path in paths or _changed_paths(root):
         if not _is_change_delta_spec_path(path):
             continue
         full_path = root / path
@@ -205,13 +229,62 @@ def _changed_paths(root: Path) -> tuple[str, ...]:
     rows.extend(
         _git_diff_lines(
             root,
-            ('--name-only', '--diff-filter=ACMRT', *_base_range_args(root), '--'),
+            ('--name-only', '--diff-filter=ACMRTD', *_base_range_args(root), '--'),
         )
     )
-    rows.extend(_git_diff_lines(root, ('--cached', '--name-only', '--diff-filter=ACMRT', '--')))
-    rows.extend(_git_diff_lines(root, ('--name-only', '--diff-filter=ACMRT', '--')))
+    rows.extend(_git_diff_lines(root, ('--cached', '--name-only', '--diff-filter=ACMRTD', '--')))
+    rows.extend(_git_diff_lines(root, ('--name-only', '--diff-filter=ACMRTD', '--')))
     rows.extend(_untracked_change_markdown_paths(root))
     return tuple(_dedupe(rows))
+
+
+def _changed_live_spec_scope_issues(changed_paths: Sequence[str]) -> tuple[str, ...]:
+    delta_capabilities = _changed_delta_spec_capabilities(changed_paths)
+    issues = []
+    for path in _live_spec_paths(changed_paths):
+        capability = _spec_path_capability(path, prefix=('openspec', 'specs'))
+        if capability and capability in delta_capabilities:
+            continue
+        issues.append(
+            f'{path} changed without matching delta spec '
+            f'`openspec/changes/*/specs/{capability or "<capability>"}/spec.md`'
+        )
+    return tuple(issues)
+
+
+def _changed_delta_spec_capabilities(changed_paths: Sequence[str]) -> frozenset[str]:
+    return frozenset(
+        capability
+        for path in changed_paths
+        for capability in (_change_delta_spec_capability(path),)
+        if capability
+    )
+
+
+def _live_spec_paths(paths: Sequence[str]) -> tuple[str, ...]:
+    return tuple(
+        path for path in paths if path.startswith('openspec/specs/') and path.endswith('/spec.md')
+    )
+
+
+def _change_delta_spec_capability(path: str) -> str:
+    parts = tuple(str(path or '').split('/'))
+    if len(parts) < _MIN_CHANGE_DELTA_SPEC_PARTS or parts[0] != 'openspec' or parts[1] != 'changes':
+        return ''
+    try:
+        specs_index = parts.index('specs')
+    except ValueError:
+        return ''
+    if specs_index + 2 >= len(parts) or parts[-1] != _SPEC_FILENAME:
+        return ''
+    return parts[specs_index + 1].strip()
+
+
+def _spec_path_capability(path: str, *, prefix: tuple[str, str]) -> str:
+    parts = tuple(str(path or '').split('/'))
+    if len(parts) != _LIVE_SPEC_PATH_PARTS or parts[:2] != prefix or parts[-1] != _SPEC_FILENAME:
+        return ''
+    return parts[2].strip()
 
 
 def _base_range_args(root: Path) -> tuple[str, ...]:
@@ -230,7 +303,7 @@ def _declares_explicit_removal_or_rename(texts: Iterable[str]) -> bool:
 
 
 def _is_change_delta_spec_path(path: str) -> bool:
-    return path.startswith('openspec/changes/') and '/specs/' in path and path.endswith('/spec.md')
+    return bool(_change_delta_spec_capability(path))
 
 
 def _git_diff_lines(root: Path, args: Sequence[str]) -> tuple[str, ...]:

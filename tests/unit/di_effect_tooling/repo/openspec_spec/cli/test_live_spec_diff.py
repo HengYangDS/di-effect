@@ -49,6 +49,35 @@ def test_collect_live_spec_diff_issues_requires_explicit_delta(tmp_path: Path) -
     )
 
 
+def test_collect_live_spec_diff_issues_requires_matching_delta_scope(tmp_path: Path) -> None:
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='diff --git a/openspec/specs/kernel/spec.md b/openspec/specs/kernel/spec.md',
+        changed_paths=(
+            'openspec/specs/kernel/spec.md',
+            'openspec/changes/archive/2026-05-22-demo/specs/other/spec.md',
+        ),
+    )
+
+    assert issues == (
+        'openspec/specs/kernel/spec.md changed without matching delta spec '
+        '`openspec/changes/*/specs/kernel/spec.md`',
+    )
+
+
+def test_collect_live_spec_diff_issues_allows_matching_delta_scope(tmp_path: Path) -> None:
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='diff --git a/openspec/specs/kernel/spec.md b/openspec/specs/kernel/spec.md',
+        changed_paths=(
+            'openspec/specs/kernel/spec.md',
+            'openspec/changes/archive/2026-05-22-demo/specs/kernel/spec.md',
+        ),
+    )
+
+    assert issues == ()
+
+
 def test_collect_live_spec_diff_issues_allows_removed_delta(tmp_path: Path) -> None:
     issues = module.collect_live_spec_diff_issues(
         tmp_path,
@@ -108,8 +137,12 @@ def test_live_spec_diff_main_passes_when_no_live_specs_changed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
-    monkeypatch.setattr(module, '_changed_live_spec_paths', lambda _root: ())
-    monkeypatch.setattr(module, 'collect_live_spec_diff_issues', lambda _root: ())
+    monkeypatch.setattr(module, '_changed_paths', lambda _root: ())
+    monkeypatch.setattr(
+        module,
+        'collect_live_spec_diff_issues',
+        lambda _root, *, changed_paths: (),
+    )
     _disable_reexec(monkeypatch, module)
 
     assert module.main([]) == 0

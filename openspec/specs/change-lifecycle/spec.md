@@ -8,9 +8,7 @@ OpenSpec change lifecycle semantics: when a change is required, where active wor
 stay change-local, and when archive becomes authoritative.
 
 ---
-
 ## Requirements
-
 ### Requirement: Spec-Driven Change Process
 
 Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec
@@ -156,3 +154,23 @@ task-worktree retirement guidance MUST NOT present stash as a clean retirement p
 - THEN each stash entry MUST be reported as git stash residue
 - AND task-worktree retirement guidance for dirty worktrees MUST require committing or handing off
   changes before retirement
+
+### Requirement: Archive Live Spec Scope Guard
+
+The repository archive closeout path MUST reject live OpenSpec spec edits that do not have a
+matching changed delta spec for the same capability.
+
+#### Scenario: archive guard rejects unrelated live capability edits
+
+- GIVEN a checkout changes `openspec/specs/<capability>/spec.md`
+- AND no changed delta spec exists at `openspec/changes/**/specs/<capability>/spec.md`
+- WHEN `di-effect repo openspec check live-spec-diff` runs
+- THEN the command MUST fail
+- AND the failure MUST identify the changed live spec path and missing matching delta scope
+
+#### Scenario: archive guard accepts same-capability delta scope
+
+- GIVEN a checkout changes `openspec/specs/<capability>/spec.md`
+- AND a changed delta spec exists at `openspec/changes/**/specs/<capability>/spec.md`
+- WHEN `di-effect repo openspec check live-spec-diff` runs
+- THEN the command MUST accept the live spec change as scoped to the OpenSpec lifecycle change

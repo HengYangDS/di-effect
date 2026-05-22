@@ -1,12 +1,12 @@
 ---
 name: openspec-change-archive
-description: Finalize an OpenSpec change through the official archive lifecycle and repo-local archive-layout validation. Use when a change is implemented and ready to move out of the active set.
+description: Finalize an OpenSpec change through the official archive lifecycle, then validate archive layout and live-spec scope integrity. Use when a change is implemented and ready to move out of the active set.
 ---
 
 # OpenSpec Change Archive
 
-Archive a completed change with official OpenSpec semantics first, then validate the repository's
-archive layout.
+Archive a completed change with official OpenSpec semantics first, then validate archive layout and
+live-spec scope integrity.
 
 ## Workflow
 
@@ -32,9 +32,10 @@ archive layout.
      when staying inside the repo command plane.
    - If step 3 requires it, add `--skip-specs`.
 
-1. Validate the archive shape.
+1. Validate the archive shape and live-spec scope.
 
    - Run `di-effect repo openspec archive-layout --check`.
+   - Run `di-effect repo openspec check live-spec-diff`.
    - Re-run the relevant validation or drill commands if the archive affects current-truth docs,
      taxonomy, or evidence.
 
@@ -49,6 +50,8 @@ archive layout.
   changes.
 - Keep archive decisions evidence-based: if you skip spec sync, be able to point to the live spec
   updates or explain why no live spec update is required.
+- Treat every live spec edit as scoped evidence: each changed `openspec/specs/<capability>/spec.md`
+  must have a changed delta at `openspec/changes/*/specs/<capability>/spec.md`.
 - Stop when `openspec status` says tasks or required artifacts remain incomplete; return to apply or
   propose mode instead of archiving around the official lifecycle.
 

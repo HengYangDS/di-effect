@@ -1,4 +1,4 @@
 interface:
   display_name: "OpenSpec Change Archive"
-  short_description: "Archive completed OpenSpec changes through official lifecycle"
-  default_prompt: "Use $openspec-change-archive and run the official archive flow before repo-local archive-layout validation."
+  short_description: "Archive completed OpenSpec changes and validate live-spec scope"
+  default_prompt: "Use $openspec-change-archive and run the official archive flow before repo-local archive-layout and live-spec scope validation."
