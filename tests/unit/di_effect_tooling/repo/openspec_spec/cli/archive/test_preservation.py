@@ -6,7 +6,7 @@
 
 from pathlib import Path
 
-from di_effect_tooling.repo.openspec_spec.cli.archive import preservation
+import di_effect_tooling.repo.openspec_spec.cli.archive.preservation as preservation
 
 # ============================================================================
 # Tests

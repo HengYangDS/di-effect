@@ -27,5 +27,5 @@
 
 Implementation is in progress. Code and metadata migration is complete; active documentation is
 aligned, and final push validation is closing direct dependency fallout: import ordering, historical
-redundant casts, and the explicit cachetools-to-cache-protocol boundary are being tightened instead
-of preserved as compatibility noise.
+redundant casts, the explicit cachetools-to-cache-protocol boundary, and full-policy import-style
+normalization are being tightened instead of preserved as compatibility noise.
