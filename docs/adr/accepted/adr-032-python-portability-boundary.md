@@ -24,7 +24,21 @@ links:
 - **Record Review Date**: 2026-05-22
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python runtime
   boundary
+- **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
+
+## Constraints
+
+- Python 3.12+ is the active runtime floor; use available stdlib APIs directly.
+- Do not add compatibility packages, forwarding modules, alias shells, or caller-preservation
+  wrappers for removed runtime surfaces.
+- Packages declare direct third-party dependencies they import; direct `attrs` imports require a
+  package-local `attrs` dependency.
+- Runtime primitives that remain useful must have concrete owners such as
+  `di_effect_core.runtime.maps.backend`, `di_effect_core.typing.dynamic`, or
+  `di_effect_core.runtime.sdk.boundary`.
+- Active source, package metadata, README examples, and public import contracts must not contain
+  `di_effect_foundation`.
 
 ## Decision
 
@@ -73,3 +87,9 @@ direct dependencies, or concrete `di_effect_*` modules.
   modules.
 - Historical release notes and archived OpenSpec changes may still describe the retired package as
   historical evidence, but active guidance must not route new work through it.
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                            | Impact                                                        | Evidence                                                        |
+| ------- | ---------- | ------------ | ------------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| 2.0     | 2026-05-22 | Amended      | Remove foundation runtime boundary package | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Runtime Ownership](#runtime-ownership) |

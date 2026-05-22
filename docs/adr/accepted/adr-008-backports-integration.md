@@ -23,7 +23,21 @@ links:
 - **Decision Change Date**: 2026-05-22
 - **Record Review Date**: 2026-05-22
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Python runtime
+- **Constraints**: See [Constraints](#constraints)
 - **Reference map**: [ADR Index](../adr-index.md)
+
+## Constraints
+
+- Python 3.12+ is the active runtime floor; do not add local stdlib backport wrappers for active
+  runtime code.
+- Value objects import `attrs` directly and declare `attrs` in the package that imports it.
+- Persistent map selection belongs to `di_effect_core.runtime.maps.backend` as governed by
+  [ADR-032](adr-032-python-portability-boundary.md).
+- Active source, package metadata, README examples, and public import contracts must not route
+  through `di_effect_foundation`.
+- Historical release notes and archived OpenSpec material may preserve old package names as
+  evidence, but active guidance must name direct stdlib APIs, direct dependencies, or concrete
+  `di_effect_*` owners.
 
 ## Decision
 
@@ -61,3 +75,9 @@ wrapper package.
 The old compatibility package no longer owns runtime behavior. Proof gates now protect against
 reintroducing the retired namespace and against package metadata hiding direct third-party imports
 behind another internal package.
+
+## Decision Change Ledger
+
+| Version | Date       | Change Class | Authority Delta                        | Impact                                                        | Evidence                                |
+| ------- | ---------- | ------------ | -------------------------------------- | ------------------------------------------------------------- | --------------------------------------- |
+| 4.0     | 2026-05-22 | Amended      | Remove local backport wrapper boundary | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rules](#rules) |

@@ -361,7 +361,9 @@
       "prefix": "ADR",
       "record_reviewed": "2026-05-22",
       "reference_map": "[ADR Index](../adr-index.md)",
-      "references": [],
+      "references": [
+        "ADR-032"
+      ],
       "registry_path": "adr/accepted/adr-008-backports-integration.md",
       "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Python runtime",
       "status": "Accepted",

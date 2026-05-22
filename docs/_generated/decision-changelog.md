@@ -1,12 +1,12 @@
 ---
 Status: Generated
-Date: 2026-05-14
+Date: 2026-05-22
 ---
 
 # Decision Changelog
 
 - **Status**: Generated
-- **Last Updated**: 2026-05-14
+- **Last Updated**: 2026-05-22
 - **Scope**: ADR/DEC semantic ledger events with impact text
 - **Reference map**: [Decision Record Operating Model][ref-1]
 
@@ -20,6 +20,8 @@ and closeout evidence.
 
 | Date       | Record                                                                                                     | Family | Version | Class      | Impact Category    | Authority Delta                                                                                | Impact                                                                | Evidence Types       | Evidence                                                                                                                                                                                                             |
 | ---------- | ---------------------------------------------------------------------------------------------------------- | ------ | ------- | ---------- | ------------------ | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-05-22 | [ADR-032](../adr/accepted/adr-032-python-portability-boundary.md)                                          | ADR    | 2.0     | Amended    | authority          | Remove foundation runtime boundary package                                                     | Changes active ruling while preserving the decision identity.         | body                 | `[Decision](#decision) + [Runtime Ownership](#runtime-ownership)`                                                                                                                                                    |
+| 2026-05-22 | [ADR-008](../adr/accepted/adr-008-backports-integration.md)                                                | ADR    | 4.0     | Amended    | authority          | Remove local backport wrapper boundary                                                         | Changes active ruling while preserving the decision identity.         | body                 | `[Decision](#decision) + [Rules](#rules)`                                                                                                                                                                            |
 | 2026-05-14 | [DEC-009](../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)             | DEC    | 1.4     | Mechanized | generated-artifact | Mechanize stale-lease takeover evidence and non-destructive replacement.                       | Binds the ruling to enforcement, generated surfaces, or proof.        | specification, proof | `openspec/specs/control-plane-coordination/spec.md#scenario-stale-lease-takeover-records-evidence-without-process-termination + tests/unit/di_effect_cli/test_lease_guardrails.py`                                   |
 | 2026-05-13 | [DEC-011](../dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md)                | DEC    | 1.2     | Mechanized | generated-artifact | Mechanize command-plane post-create re-entry through the target worktree runtime.              | Binds the ruling to enforcement, generated surfaces, or proof.        | repository           | `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/control_plane.py`                                                                                                                   |
 | 2026-05-13 | [DEC-009](../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md)             | DEC    | 1.3     | Mechanized | generated-artifact | Mechanize non-destructive single-writer isolation and target-bound task-worktree bootstrap.    | Binds the ruling to enforcement, generated surfaces, or proof.        | repository           | `packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/control.py + packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/post_create/control_plane.py`                      |
