@@ -20,6 +20,13 @@ from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import capture_live_spec_texts
+from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import (
+    preserve_archived_modified_requirement_scenarios,
+)
+from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import (
+    read_active_change_delta_texts,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -57,6 +64,15 @@ def _is_local_help_request(args: Sequence[str]) -> bool:
 
 def _is_archive_invocation(args: Sequence[str]) -> bool:
     return bool(args) and args[0] == _OFFICIAL_ARCHIVE_COMMAND
+
+
+def _archive_change_id(args: Sequence[str]) -> str:
+    if not _is_archive_invocation(args):
+        return ''
+    for token in args[1:]:
+        if not token.startswith('-'):
+            return token
+    return ''
 
 
 def _emit_command_output(result: object) -> None:
@@ -106,6 +122,14 @@ def main(
         )
         return 0
     root = repo_root()
+    archive_invocation = _is_archive_invocation(trailing)
+    archive_change_id = _archive_change_id(trailing)
+    live_spec_snapshot = capture_live_spec_texts(root) if archive_invocation else {}
+    delta_texts = (
+        read_active_change_delta_texts(root=root, change_id=archive_change_id)
+        if archive_invocation
+        else ()
+    )
     try:
         command = [*resolve_openspec_command(strict_powershell_host=True), *trailing]
     except RuntimeError as exc:
@@ -122,6 +146,11 @@ def main(
 
     _emit_command_output(result)
     exit_code = command_exit_code(result)
-    if exit_code != 0 or not _is_archive_invocation(trailing):
+    if exit_code != 0 or not archive_invocation:
         return exit_code
+    preserve_archived_modified_requirement_scenarios(
+        root=root,
+        before_texts=live_spec_snapshot,
+        delta_texts=delta_texts,
+    )
     return _run_live_spec_diff_guard(root)

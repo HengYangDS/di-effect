@@ -75,11 +75,22 @@ def test_main_runs_live_spec_diff_guard_after_successful_archive(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     calls = []
+    preserved = {}
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
         module,
         'resolve_openspec_command',
         lambda *, strict_powershell_host: ['openspec'],
+    )
+    monkeypatch.setattr(
+        module,
+        'capture_live_spec_texts',
+        lambda root: {'openspec/specs/demo/spec.md': 'before'},
+    )
+    monkeypatch.setattr(
+        module,
+        'read_active_change_delta_texts',
+        lambda *, root, change_id: (f'delta:{change_id}',),
     )
 
     def _fake_run_command(command: object, **kwargs: object) -> object:  # noqa: ANN001
@@ -88,7 +99,21 @@ def test_main_runs_live_spec_diff_guard_after_successful_archive(
             return command_result(returncode=0, stdout='archived\n')
         return command_result(returncode=3, stderr='live spec diff failed\n')
 
+    def _fake_preserve(
+        *,
+        root: Path,
+        before_texts: object,
+        delta_texts: object,
+    ) -> tuple[str, ...]:
+        preserved['payload'] = (root, before_texts, delta_texts)
+        return ('openspec/specs/demo/spec.md',)
+
     monkeypatch.setattr(module, 'run_command', _fake_run_command)
+    monkeypatch.setattr(
+        module,
+        'preserve_archived_modified_requirement_scenarios',
+        _fake_preserve,
+    )
 
     code = module.main(['archive', 'demo', '--yes'])
     captured = capsys.readouterr()
@@ -104,6 +129,11 @@ def test_main_runs_live_spec_diff_guard_after_successful_archive(
             {'cwd': tmp_path, 'capture_output': True, 'check': False},
         ),
     ]
+    assert preserved['payload'] == (
+        tmp_path,
+        {'openspec/specs/demo/spec.md': 'before'},
+        ('delta:demo',),
+    )
     assert captured.out == 'archived\n'
     assert captured.err == 'live spec diff failed\n'
 

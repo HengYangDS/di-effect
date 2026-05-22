@@ -23,6 +23,12 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_PROOFS_PATH
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_payload
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
+from di_effect_tooling.repo.opportunity.skill_proof.validation.command_coverage import (
+    command_path_label,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.validation.command_coverage import (
+    missing_closure_validation_command_paths,
+)
 from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
     PROOF_COMPOSITION_CASE_KINDS,
 )
@@ -35,7 +41,10 @@ from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
 from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
     proof_case_should_check_relation_acceptance,
 )
+from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
+from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.runtime.shape import mapping_or_empty
+from di_effect_tooling.runtime.shape import mapping_sequence
 
 # ============================================================================
 # Types and Constants
@@ -134,6 +143,13 @@ def collect_skill_proof_opportunities(
             )
         )
         return rows
+    rows.extend(
+        _post_check_command_rows(
+            root=root,
+            skill_name=skill_name,
+            suite=suite,
+        )
+    )
     rows.extend(_missing_required_case_kind_rows(skill_name, proof_rel, case_sequence))
     for index, case in enumerate(case_sequence, start=1):
         if not isinstance(case, MappingABC):
@@ -214,6 +230,22 @@ def escape_markdown_table_cell(value: object) -> str:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _skill_activation_contract_row(
+    *,
+    root: Path,
+    skill_name: str,
+) -> Mapping[str, object] | None:
+    """Return one activation contract row for a skill when available."""
+    try:
+        payload = load_contract_payload(root)
+    except (OSError, TypeError, ValueError):
+        return None
+    for row in mapping_sequence(payload.get('skills')):
+        if str(row.get('name') or '').strip() == skill_name:
+            return row
+    return None
 
 
 def _missing_required_case_kind_rows(
@@ -354,6 +386,31 @@ def _proof_case_opportunities(
             acceptance=acceptance,
         )
     )
+    return rows
+
+
+def _post_check_command_rows(
+    *,
+    root: Path,
+    skill_name: str,
+    suite: Mapping[str, object],
+) -> list[dict[str, object]]:
+    contract = _skill_activation_contract_row(root=root, skill_name=skill_name)
+    if contract is None:
+        return []
+    rows = []
+    for command_path in missing_closure_validation_command_paths(contract=contract, suite=suite):
+        command_label = command_path_label(command_path)
+        rows.append(
+            _row(
+                skill_name,
+                'proof_missing_post_check_command',
+                30,
+                f'{SKILL_PROOFS_PATH.as_posix()} closure_validation must cover '
+                f'{command_label!r} from {POLICY_PATH.as_posix()} post_checks',
+                path=SKILL_PROOFS_PATH.as_posix(),
+            )
+        )
     return rows
 
 

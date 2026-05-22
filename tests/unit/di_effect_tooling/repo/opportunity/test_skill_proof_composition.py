@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import yaml
@@ -109,7 +110,12 @@ def _write_minimal_skill_contract(tmp_path: Path) -> None:
     )
 
 
-def _write_v2_demo_skill_contract(tmp_path: Path, *, subject_fields: bool = True) -> None:
+def _write_v2_demo_skill_contract(
+    tmp_path: Path,
+    *,
+    subject_fields: bool = True,
+    post_checks: Sequence[str] = ('test',),
+) -> None:
     policy_root = tmp_path / '.config' / 'tooling' / 'repo'
     policy_root.mkdir(parents=True, exist_ok=True)
     subject_text = (
@@ -117,6 +123,7 @@ def _write_v2_demo_skill_contract(tmp_path: Path, *, subject_fields: bool = True
         if subject_fields
         else ''
     )
+    post_checks_text = ', '.join(f'"{item}"' for item in post_checks)
     write_toml_text_file(
         policy_root / 'skill_activation_contracts.toml',
         (
@@ -136,7 +143,7 @@ def _write_v2_demo_skill_contract(tmp_path: Path, *, subject_fields: bool = True
             'path_globs = ["skills/demo/**"]\n'
             'pre_reads = ["skills/demo/SKILL.md"]\n'
             'during_rules = ["test"]\n'
-            'post_checks = ["test"]\n'
+            f'post_checks = [{post_checks_text}]\n'
             'broadcast_targets = ["knowledge"]\n'
             'closure_artifacts = ["test"]\n'
         ),
@@ -366,3 +373,153 @@ def test_build_skill_proof_report_warns_for_weak_relation_proof_strength(
         'proof_case_primary_suite_mismatch',
         'proof_case_weak_relation_acceptance',
     ]
+
+
+def test_build_skill_proof_report_flags_missing_post_check_command_coverage(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_v2_demo_skill_contract(
+        tmp_path,
+        post_checks=(
+            'di-effect repo opportunity skill-scan --check',
+            'run di-effect repo opportunity skill-proof --check --fail-on-findings after changes',
+        ),
+    )
+    _write_demo_behavior_proofs(
+        tmp_path,
+        (
+            'proof:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '      acceptance: ["demo skill activates"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["demo skill stays inactive"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["neighboring workflow stays outside demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+            '      acceptance: ["skill scan is clean"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert [finding['check'] for finding in payload['findings']] == [
+        'proof_missing_post_check_command'
+    ]
+    assert payload['summary']['failing_finding_count'] == 1
+    assert 'di-effect repo opportunity skill-proof' in payload['findings'][0]['message']
+
+
+def test_build_skill_opportunity_report_flags_missing_post_check_command_coverage(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_v2_demo_skill_contract(
+        tmp_path,
+        post_checks=(
+            'di-effect repo opportunity skill-scan --check',
+            'di-effect repo opportunity skill-proof --check --fail-on-findings',
+        ),
+    )
+    _write_demo_behavior_proofs(
+        tmp_path,
+        (
+            'proof:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '      acceptance: ["demo skill activates"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["demo skill stays inactive"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["neighboring workflow stays outside demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
+            '      acceptance: ["skill scan is clean"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['issue'] for row in rows] == ['proof_missing_post_check_command']
+    assert 'di-effect repo opportunity skill-proof' in rows[0]['evidence']
+
+
+def test_build_skill_proof_report_accepts_post_check_command_coverage(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_v2_demo_skill_contract(
+        tmp_path,
+        post_checks=(
+            'run di-effect repo opportunity skill-scan --check after skill edits',
+            'run di-effect repo opportunity skill-proof --check --fail-on-findings after proofs',
+        ),
+    )
+    _write_demo_behavior_proofs(
+        tmp_path,
+        (
+            'proof:\n'
+            '  version: 1\n'
+            '  skill: demo\n'
+            '  cases:\n'
+            '    - id: should-trigger\n'
+            '      kind: positive_activation\n'
+            '      prompt: "Validate skill discovery."\n'
+            '      expected_skills: ["demo"]\n'
+            '      acceptance: ["demo skill activates"]\n'
+            '    - id: should-not-trigger\n'
+            '      kind: negative_activation\n'
+            '      prompt: "Summarize a normal README."\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["demo skill stays inactive"]\n'
+            '    - id: should-route-boundary\n'
+            '      kind: boundary_activation\n'
+            '      prompt: "Should a neighboring workflow use another skill?"\n'
+            '      forbidden_skills: ["demo"]\n'
+            '      acceptance: ["neighboring workflow stays outside demo"]\n'
+            '    - id: should-close\n'
+            '      kind: closure_validation\n'
+            '      prompt: "Validate the updated skill."\n'
+            '      validation_commands:\n'
+            '        - di-effect repo opportunity skill-scan --check\n'
+            '        - di-effect repo opportunity skill-proof --check --fail-on-findings\n'
+            '      acceptance: ["skill gates are clean"]\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['findings'] == []

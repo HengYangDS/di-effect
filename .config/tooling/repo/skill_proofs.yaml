@@ -38,8 +38,14 @@ suites:
       validation_commands:
       - ./di-effect control-plane check skill-activation --working-tree-scope
       - ./di-effect control-plane check backend
+      - ./di-effect repo check runtime work-tracking provider-status --provider control_plane --mcp-profile agentic-memory --json-output
+      - ./di-effect repo check mcp render --profile agentic-memory
+      - ./di-effect workspace mcp sync-pkgdata --check
+      - ./di-effect workspace mcp sync-examples --check
+      - ./di-effect workspace mcp sync-local-clients --check --profile agentic-memory
+      - ./di-effect control-plane sync-state
       acceptance:
-      - Skill activation and backend-neutral skill interfaces remain valid.
+      - Skill activation, backend-neutral skill interfaces, and bootstrap post-check command families remain valid.
     - id: bootstrap-profile-infra-composition
       kind: composition_activation
       prompt: Bootstrap the agent workspace while refreshing MCP profile projections and repo baseline config evidence from tracked policy.
@@ -98,8 +104,12 @@ suites:
       validation_commands:
       - ./di-effect control-plane check skill-activation --working-tree-scope
       - ./di-effect docs check fast
+      - ./di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
+      - ./di-effect ci act --job ci-fast
+      - ./di-effect docs sync registry --check
+      - ./di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail
       acceptance:
-      - Skill routing remains valid and changed Markdown guidance passes fast docs checks.
+      - Skill routing, changed Markdown guidance, and CI runtime parity post-check command families remain valid.
     - id: remote-ci-profile-gate-infra-composition
       kind: composition_activation
       prompt: Diagnose a hosted GitHub/GitLab CI divergence that crosses MCP smoke profile evidence, local gate classification, and repo CI wiring.
@@ -148,9 +158,10 @@ suites:
       validation_commands:
       - ./di-effect repo normalize module-layout --apply --changed-only
       - ./di-effect repo check layout governed-python --changed-only
+      - ./di-effect repo check layout python-blank-lines --changed-only
       - ./di-effect repo check layout module-layout --changed-only --no-cache
       acceptance:
-      - Module layout and governed Python checks validate the changed implementation surface.
+      - Module layout, governed Python, and Python blank-line checks validate the changed implementation surface.
     - id: code-change-quality-gate-composition
       kind: composition_activation
       prompt: Fix a package bug and diagnose the failing quality gate before closeout.
@@ -283,8 +294,12 @@ suites:
       validation_commands:
       - ./di-effect control-plane check skill-activation --working-tree-scope
       - ./di-effect control-plane check backend
+      - ./di-effect repo check mcp render --profile agentic-memory
+      - ./di-effect workspace mcp sync-pkgdata --check
+      - ./di-effect workspace mcp sync-examples --check
+      - ./di-effect workspace mcp sync-local-clients --check --profile agentic-memory
       acceptance:
-      - Skill activation and backend-neutral surfaces stay coherent after MCP guidance changes.
+      - Skill activation, backend-neutral surfaces, and MCP profile post-check command families stay coherent after MCP guidance changes.
     - id: mcp-profile-infra-composition
       kind: composition_activation
       prompt: Update tracked MCP profile assembly under repo config while preserving baseline projection checks.
@@ -405,10 +420,13 @@ suites:
       kind: closure_validation
       prompt: After changing gate guidance, prove common quality command surfaces.
       validation_commands:
+      - ./di-effect repo normalize module-layout --apply --changed-only
+      - ./di-effect repo check layout governed-python --changed-only
+      - ./di-effect repo check layout python-blank-lines --changed-only
       - ./di-effect docs check fast
       - ./di-effect repo check layout module-layout --changed-only --no-cache
       acceptance:
-      - Docs and module-layout gate command surfaces remain valid.
+      - Docs, module-layout, governed Python, and Python blank-line gate command surfaces remain valid.
     - id: quality-gate-infra-composition
       kind: composition_activation
       prompt: Triage a failing pre-commit or module-layout gate caused by changed repo baseline config.
@@ -455,9 +473,12 @@ suites:
       prompt: After changing repo baseline guidance, prove activation and module layout gates.
       validation_commands:
       - ./di-effect control-plane check skill-activation --working-tree-scope
+      - ./di-effect repo normalize module-layout --all
+      - DI_EFFECT_MODULE_LAYOUT_FULL=1 ./di-effect repo check layout module-layout --no-cache
       - ./di-effect repo check layout governed-python --changed-only
+      - ./di-effect repo check layout python-blank-lines
       acceptance:
-      - Baseline changes keep activation and governed Python layout checks valid.
+      - Baseline changes keep activation, module-layout, governed Python, and Python blank-line checks valid.
   di-effect-skill-portfolio-governance:
     purpose: Prove that skill evolution activates only for portfolio-governance work.
     cases:

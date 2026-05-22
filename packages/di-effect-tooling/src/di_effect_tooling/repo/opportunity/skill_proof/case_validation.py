@@ -10,7 +10,6 @@ Boundary: validates references and command-plane registration; never executes pr
 # ============================================================================
 
 import re
-import shlex
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -18,6 +17,9 @@ from pathlib import Path
 from di_effect_tooling.repo.opportunity.skill_proof.contract import PROOF_CASE_KINDS
 from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_string_sequence
 from di_effect_tooling.repo.opportunity.skill_proof.contract import resolve_repo_relative_path
+from di_effect_tooling.repo.opportunity.skill_proof.validation.command_coverage import (
+    registered_command_path,
+)
 from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
     proof_case_has_weak_relation_acceptance,
 )
@@ -26,9 +28,6 @@ from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
 )
 from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
     proof_case_should_check_relation_acceptance,
-)
-from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
-    resolve_command_plane_command_spec_prefix,
 )
 
 # ============================================================================
@@ -382,8 +381,7 @@ def _validation_command_findings(
 ) -> list[dict[str, object]]:
     findings = []
     for command in commands:
-        tokens = _command_plane_tokens(command)
-        if tokens and resolve_command_plane_command_spec_prefix(tokens) is not None:
+        if registered_command_path(command):
             continue
         findings.append(
             case_finding(
@@ -394,15 +392,3 @@ def _validation_command_findings(
             )
         )
     return findings
-
-
-def _command_plane_tokens(command: str) -> tuple[str, ...]:
-    try:
-        tokens = tuple(shlex.split(command))
-    except ValueError:
-        return ()
-    if not tokens:
-        return ()
-    if tokens[0] in {'di-effect', './di-effect'}:
-        return tuple(token for token in tokens[1:] if token)
-    return ()

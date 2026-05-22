@@ -53,6 +53,16 @@ supported backend can consume.
 - AND proof cases MUST validate newly required closeout command surfaces instead of leaving them as
   prose-only obligations
 
+#### Scenario: post-check commands are covered by closure proof
+
+- GIVEN a retained skill declares registered `di-effect` command families in activation contract
+  `post_checks`
+- WHEN the skill has a proof suite with `closure_validation` cases
+- THEN every registered activation post-check command family MUST appear in closure validation
+  `validation_commands`
+- AND missing command coverage MUST be reported by the skill opportunity and proof gates before
+  closeout
+
 ### Requirement: Shared OpenSpec Workflow Skills Stay Agent-Agnostic
 
 Tracked OpenSpec workflow execution MUST use official CLI semantics plus tracked shared workflow

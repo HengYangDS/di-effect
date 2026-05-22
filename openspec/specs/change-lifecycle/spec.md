@@ -77,6 +77,15 @@ change state actually transitioned to canonical archive state.
   scenario deletion
 - AND the wrapper MUST preserve the official archive output before reporting guard failure
 
+#### Scenario: official archive preserves unrelated modified-requirement scenarios
+
+- GIVEN a successful official archive applies a `## MODIFIED Requirements` delta to a live
+  requirement that already has scenarios outside the delta
+- AND the delta does not declare `## REMOVED Requirements` or `## RENAMED Requirements`
+- WHEN the repository wrapper completes the archive invocation
+- THEN pre-existing scenarios that are not named by the delta MUST remain in the live requirement
+- AND `di-effect repo openspec check live-spec-diff` MUST still run after preservation
+
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 
 Repo-local OpenSpec archive closeout MUST preserve valid repo-relative Markdown links after an

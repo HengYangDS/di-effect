@@ -44,6 +44,12 @@ from di_effect_tooling.repo.opportunity.skill_proof.relation_coverage import (
 from di_effect_tooling.repo.opportunity.skill_proof.relation_coverage import (
     summarize_skill_relation_proof_coverage,
 )
+from di_effect_tooling.repo.opportunity.skill_proof.validation.command_coverage import (
+    command_path_label,
+)
+from di_effect_tooling.repo.opportunity.skill_proof.validation.command_coverage import (
+    missing_closure_validation_command_paths,
+)
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -71,6 +77,9 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
         root=root,
         contract_rows=contract_rows,
     )
+    contract_index = {
+        str(row['name']): row for row in contract_rows if isinstance(row.get('name'), str)
+    }
     results: list[dict[str, object]] = []
     findings: list[dict[str, object]] = []
     suite_count = 0
@@ -99,6 +108,13 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
         )
         results.extend(skill_results)
         findings.extend(skill_findings)
+        findings.extend(
+            _post_check_command_findings(
+                skill_name=skill_dir.name,
+                suite=suite,
+                contract=contract_index.get(skill_dir.name),
+            )
+        )
     findings.extend(coverage_findings)
     findings.extend(relation_findings)
     findings.extend(_activation_contract_findings(root))
@@ -360,6 +376,31 @@ def _summary(
         **summarize_skill_proof_coverage(coverage_rows),
         **summarize_skill_relation_proof_coverage(relation_rows),
     }
+
+
+def _post_check_command_findings(
+    *,
+    skill_name: str,
+    suite: Mapping[str, object],
+    contract: Mapping[str, object] | None,
+) -> list[dict[str, object]]:
+    if contract is None:
+        return []
+    findings = []
+    for command_path in missing_closure_validation_command_paths(contract=contract, suite=suite):
+        command_label = command_path_label(command_path)
+        findings.append(
+            build_finding(
+                skill=skill_name,
+                case_id='',
+                status=STATUS_FAIL,
+                check='proof_missing_post_check_command',
+                message='closure_validation cases must cover activation post_check command: '
+                f'{command_label}',
+                evidence=f'{SKILL_PROOFS_PATH.as_posix()} + {POLICY_PATH.as_posix()}',
+            )
+        )
+    return findings
 
 
 def _activation_contract_findings(root: Path) -> list[dict[str, object]]:
