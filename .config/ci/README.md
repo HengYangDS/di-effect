@@ -332,6 +332,14 @@ instead of pushing a task branch.
   to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
+- Hosted GitLab keeps `policy`, `precommit`, and `gitleaks` always on, but documentation,
+  architecture, portability, default tests, and optional pydantic lanes use job-level
+  `rules:changes` so unrelated pushes do not pay runner startup, dependency bootstrap, or artifact
+  upload cost for those lanes. Schedules, manual/API/triggered runs, and tags run the heavy lanes
+  fail-closed.
+- Hosted GitLab heavy lanes set `needs: []` so relevant validation can start when the pipeline is
+  created instead of waiting for the policy stage. Hosted GitHub mirrors that non-serialized shape
+  by avoiding unnecessary `needs: policy` edges and cancelling obsolete runs for the same ref.
 - Format-selection gates are always blocking; `local`/`fast` use changed-only scope and
   `full`/`scheduled` use full-repo scope.
 - Test jobs honor `DI_EFFECT_TEST_DURATIONS` (slow-test reporting) and `DI_EFFECT_COV_EPSILON`

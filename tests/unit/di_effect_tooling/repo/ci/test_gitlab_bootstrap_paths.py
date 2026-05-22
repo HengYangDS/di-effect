@@ -47,6 +47,13 @@ _HOSTED_CI_CHANGED_PATH_FILTER_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
 )
+_HOSTED_GITLAB_PATH_AWARE_JOBS = (
+    'docs',
+    'architecture',
+    'python-portability',
+    'tests-pydantic',
+    'tests',
+)
 _STABLE_CI_BIN = 'var/tools/ci/bin'
 _VOLATILE_CI_BIN = 'var/tmp/ci/bin'
 
@@ -208,7 +215,10 @@ def test_gitlab_python_portability_matrix_uses_python312_epoch_requirements(
 
     assert 'compat_constraints=""' not in content
     assert 'requirements-gitlab-python-compat-aarch64.txt' not in content
-    assert '-r .config/requirements/requirements-dev.txt' in content
+    if surface in _HOSTED_GITLAB_CI_SURFACES:
+        assert '-r .config/requirements/requirements-dev.lock' in content
+    else:
+        assert '-r .config/requirements/requirements-dev.txt' in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
@@ -223,6 +233,52 @@ def test_hosted_github_enables_cli_debug_for_ci_failure_diagnostics(surface: Pat
     content = _read_surface(surface)
 
     assert 'DI_EFFECT_CLI_DEBUG: "1"' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_heavy_jobs_start_without_policy_stage_serialization(
+    surface: Path,
+) -> None:
+    payload = _read_yaml_surface(surface)
+
+    for job_name in _HOSTED_GITLAB_PATH_AWARE_JOBS:
+        assert payload[job_name]['needs'] == []
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_heavy_jobs_use_path_aware_rules(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+
+    for job_name in _HOSTED_GITLAB_PATH_AWARE_JOBS:
+        rules = payload[job_name]['rules']
+        assert 'schedule' in rules[0]['if']
+        assert 'web' in rules[0]['if']
+        assert 'api' in rules[0]['if']
+        assert 'trigger' in rules[0]['if']
+        assert '$CI_COMMIT_TAG' in rules[0]['if']
+        assert 'push' in rules[1]['if']
+        assert 'merge_request_event' in rules[1]['if']
+        assert rules[1]['changes']
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_pydantic_profiles_keep_enable_gate_with_path_scope(
+    surface: Path,
+) -> None:
+    payload = _read_yaml_surface(surface)
+    rules = payload['tests-pydantic-profiles']['rules']
+
+    assert all('$ENABLE_PYDANTIC_PROFILES == "1"' in rule['if'] for rule in rules)
+    assert rules[1]['changes']
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_uses_concurrency_without_policy_serialization(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'concurrency:' in content
+    assert 'cancel-in-progress: true' in content
+    assert 'needs: policy' not in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)

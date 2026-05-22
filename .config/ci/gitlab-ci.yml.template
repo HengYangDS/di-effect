@@ -48,6 +48,9 @@ variables:
   DI_EFFECT_CLI_DEBUG: "1"
   DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE: "1"
 
+default:
+  interruptible: true
+
 cache:
   key:
     files:
@@ -171,9 +174,9 @@ before_script:
   fi
 - |
   if command -v uv >/dev/null 2>&1; then
-    uv pip install --system -r .config/requirements/requirements-dev.txt
+    uv pip install --system -r .config/requirements/requirements-dev.lock
   else
-    di_effect_ci_pip_install -r .config/requirements/requirements-dev.txt
+    di_effect_ci_pip_install -r .config/requirements/requirements-dev.lock
   fi
 - di-effect repo check runtime dev-toolchain
 
@@ -440,12 +443,6 @@ precommit:
   - *install_node_24
   - *install_taplo
   - *install_shfmt
-  - |
-    if command -v uv >/dev/null 2>&1; then
-      uv pip install --system -r .config/requirements/requirements-dev.txt
-    else
-      di_effect_ci_pip_install -r .config/requirements/requirements-dev.txt
-    fi
   - *install_pre_commit
   - |
     base=""
@@ -510,6 +507,28 @@ gitleaks:
 
 docs:
   stage: docs
+  needs: []
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "trigger" || $CI_COMMIT_TAG'
+  - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+    - '**/*.md'
+    - '**/*.rst'
+    - 'docs/**/*'
+    - 'openspec/**/*'
+    - 'rules/**/*'
+    - 'system/**/*'
+    - 'skills/**/*'
+    - 'resources/schema/docos/**/*'
+    - 'packages/di-effect-tooling/src/di_effect_tooling/docs/**/*'
+    - 'packages/di-effect-tooling/src/di_effect_tooling/repo/docs/**/*'
+    - 'packages/di-effect-tooling/src/di_effect_tooling/repo/ontology/**/*'
+    - 'packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory/**/*'
+    - '.config/ci/README.md'
+    - '.config/ci/gitlab-ci.yml.template'
+    - '.config/ci/github-actions.yml.template'
+    - '.gitlab-ci.yml'
+    - '.github/workflows/**/*'
   script:
   - *install_node_24
   - *install_mermaid_browser
@@ -574,6 +593,23 @@ docs:
 
 architecture:
   stage: architecture
+  needs: []
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "trigger" || $CI_COMMIT_TAG'
+  - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+    - 'packages/**/*'
+    - 'tools/likec4/**/*'
+    - 'docs/architecture/**/*'
+    - 'docs/adr/**/*'
+    - 'docs/dec/**/*'
+    - 'docs/_generated/**/*'
+    - 'openspec/**/*'
+    - 'resources/**/*'
+    - '.config/tooling/repo/**/*'
+    - '.config/ci/gitlab-ci.yml.template'
+    - '.gitlab-ci.yml'
+    - 'pyproject.toml'
   script:
   - |
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
@@ -609,23 +645,63 @@ architecture:
 
 python-portability:
   stage: portability
+  needs: []
   image: python:${PYTHON_VERSION}
   parallel:
     matrix:
     - PYTHON_VERSION: "3.12"
     - PYTHON_VERSION: "3.13"
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "trigger" || $CI_COMMIT_TAG'
+  - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+    - 'packages/**/*'
+    - 'tests/**/*'
+    - 'examples/**/*'
+    - 'tools/**/*'
+    - 'resources/**/*'
+    - '.githooks/**/*'
+    - '.config/requirements/**/*'
+    - '.config/tooling/**/*'
+    - '.config/lint/**/*'
+    - '.config/ci/gitlab-ci.yml.template'
+    - '.config/ci/run_optional_pydantic_smoke.sh'
+    - '.gitlab-ci.yml'
+    - 'pyproject.toml'
+    - 'tox.ini'
+    - 'di-effect'
+    - 'repo_path_bootstrap.py'
+    - 'sitecustomize.py'
   script:
   - di-effect test run --fast --no-coverage --no-cov-fail
 
 tests-pydantic:
   stage: test
+  needs: []
   variables:
     PYTHON_VERSION: "3.12"
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "trigger" || $CI_COMMIT_TAG'
+  - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+    - 'packages/di-effect-foundation/**/*'
+    - 'packages/di-effect-core/**/*'
+    - 'packages/di-effect-stdlib/**/*'
+    - 'tests/unit/di_effect_core/test_optional_pydantic.py'
+    - 'tests/unit/di_effect_stdlib/test_pydantic_runtime_matrix.py'
+    - '.config/requirements/requirements-optional-pydantic*.lock'
+    - '.config/requirements/requirements-dev.lock'
+    - '.config/requirements/requirements-dev.txt'
+    - '.config/ci/run_optional_pydantic_smoke.sh'
+    - '.config/ci/gitlab-ci.yml.template'
+    - '.gitlab-ci.yml'
+    - 'pyproject.toml'
   script:
   - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic .config/requirements/requirements-optional-pydantic.lock
 
 tests-pydantic-profiles:
   stage: test
+  needs: []
   variables:
     PYTHON_VERSION: "3.12"
   parallel:
@@ -635,12 +711,48 @@ tests-pydantic-profiles:
     - PROFILE: "db"
     - PROFILE: "dataeng"
   rules:
-  - if: '$ENABLE_PYDANTIC_PROFILES == "1"'
+  - if: '$ENABLE_PYDANTIC_PROFILES == "1" && ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "trigger" || $CI_COMMIT_TAG)'
+  - if: '$ENABLE_PYDANTIC_PROFILES == "1" && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event")'
+    changes:
+    - 'packages/di-effect-foundation/**/*'
+    - 'packages/di-effect-core/**/*'
+    - 'packages/di-effect-stdlib/**/*'
+    - 'tests/unit/di_effect_core/test_optional_pydantic.py'
+    - 'tests/unit/di_effect_stdlib/test_pydantic_runtime_matrix.py'
+    - '.config/requirements/requirements-optional-pydantic*.lock'
+    - '.config/requirements/requirements-dev.lock'
+    - '.config/requirements/requirements-dev.txt'
+    - '.config/ci/run_optional_pydantic_smoke.sh'
+    - '.config/ci/gitlab-ci.yml.template'
+    - '.gitlab-ci.yml'
+    - 'pyproject.toml'
   script:
   - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic-${PROFILE} .config/requirements/requirements-optional-pydantic-${PROFILE}.lock
 
 tests:
   stage: test
+  needs: []
+  rules:
+  - if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api" || $CI_PIPELINE_SOURCE == "trigger" || $CI_COMMIT_TAG'
+  - if: '$CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+    changes:
+    - 'packages/**/*'
+    - 'tests/**/*'
+    - 'examples/**/*'
+    - 'tools/**/*'
+    - 'resources/**/*'
+    - '.githooks/**/*'
+    - '.config/requirements/**/*'
+    - '.config/tooling/**/*'
+    - '.config/lint/**/*'
+    - '.config/ci/gitlab-ci.yml.template'
+    - '.config/ci/run_optional_pydantic_smoke.sh'
+    - '.gitlab-ci.yml'
+    - 'pyproject.toml'
+    - 'tox.ini'
+    - 'di-effect'
+    - 'repo_path_bootstrap.py'
+    - 'sitecustomize.py'
   script:
   - di-effect test run --no-cov-fail
   artifacts:
