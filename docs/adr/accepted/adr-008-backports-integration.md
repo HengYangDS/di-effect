@@ -78,6 +78,7 @@ behind another internal package.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                        | Impact                                                        | Evidence                                |
-| ------- | ---------- | ------------ | -------------------------------------- | ------------------------------------------------------------- | --------------------------------------- |
-| 4.1     | 2026-05-22 | Amended      | Remove local backport wrapper boundary | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rules](#rules) |
+| Version | Date       | Change Class | Authority Delta                         | Impact                                                        | Evidence                                                            |
+| ------- | ---------- | ------------ | --------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 4.1     | 2026-05-22 | Amended      | Remove local backport wrapper boundary  | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rules](#rules)                             |
+| 4.0     | 2026-05-22 | Amended      | Update Python runtime backport boundary | Changes active ruling while preserving the decision identity. | [Canonical Forms](#canonical-forms) + [Consequences](#consequences) |

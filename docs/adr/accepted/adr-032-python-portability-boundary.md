@@ -90,6 +90,7 @@ direct dependencies, or concrete `di_effect_*` modules.
 
 ## Decision Change Ledger
 
-| Version | Date       | Change Class | Authority Delta                            | Impact                                                        | Evidence                                                        |
-| ------- | ---------- | ------------ | ------------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------- |
-| 2.1     | 2026-05-22 | Amended      | Remove foundation runtime boundary package | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Runtime Ownership](#runtime-ownership) |
+| Version | Date       | Change Class | Authority Delta                            | Impact                                                        | Evidence                                                            |
+| ------- | ---------- | ------------ | ------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------- |
+| 2.1     | 2026-05-22 | Amended      | Remove foundation runtime boundary package | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Runtime Ownership](#runtime-ownership)     |
+| 2.0     | 2026-05-22 | Amended      | Update Python runtime foundation boundary  | Changes active ruling while preserving the decision identity. | [Runtime Ownership](#runtime-ownership) + [Governance](#governance) |
