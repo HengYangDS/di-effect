@@ -8,9 +8,7 @@ OpenSpec change lifecycle semantics: when a change is required, where active wor
 stay change-local, and when archive becomes authoritative.
 
 ---
-
 ## Requirements
-
 ### Requirement: Spec-Driven Change Process
 
 Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec
@@ -144,6 +142,14 @@ the task branch, not on every active change directory present in the worktree.
 - WHEN task closeout audit evaluates the task branch
 - THEN the task branch MUST NOT receive `multiple_active_changes` solely because those primary-owned
   active changes are visible in the worktree
+
+#### Scenario: root workflow docs do not count as active changes
+
+- GIVEN a task branch changes direct workflow documents under `openspec/changes/`
+- AND it does not change more than one active change directory
+- WHEN task closeout audit evaluates the task branch
+- THEN the task branch MUST NOT receive `multiple_active_changes` solely because those root workflow
+  documents are under `openspec/changes/`
 
 ### Requirement: Repository Residue Policy Rejects Git Stash Entries
 

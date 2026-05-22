@@ -140,6 +140,26 @@ def test_audit_task_closeout_ignores_primary_owned_active_changes(tmp_path: Path
     assert 'manual_scope_review_required' not in entry.reason_codes
 
 
+def test_audit_task_closeout_ignores_changes_root_workflow_docs(tmp_path: Path) -> None:
+    repo = init_repo(tmp_path)
+    create_task_branch(repo)
+    run_git(repo, 'checkout', 'task/demo')
+    (repo / 'openspec' / 'changes').mkdir(parents=True, exist_ok=True)
+    (repo / 'openspec' / 'changes' / 'README.md').write_text('# Changes\n', encoding='utf-8')
+    (repo / 'openspec' / 'changes' / 'template.md').write_text('# Template\n', encoding='utf-8')
+    run_git(repo, 'add', 'openspec')
+    run_git(repo, 'commit', '-m', 'update changes workflow docs')
+    run_git(repo, 'checkout', 'dev')
+    add_task_worktree(repo, tmp_path)
+
+    result = audit_module.audit_task_closeout(repo)
+    entry = _entry(result, 'task/demo')
+
+    assert entry.classification == 'ready_to_close'
+    assert 'multiple_active_changes' not in entry.reason_codes
+    assert 'manual_scope_review_required' not in entry.reason_codes
+
+
 def test_audit_task_closeout_marks_high_divergence_review(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

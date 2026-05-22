@@ -42,7 +42,7 @@ _MAX_AUTO_CLOSEOUT_UNLANDED_COMMITS = 15
 _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT = 50
 _MAX_AUTO_CLOSEOUT_PRIMARY_DRIFT_BRANCH_COMMITS = 5
 _MAX_AUTO_CLOSEOUT_ACTIVE_CHANGES = 1
-_OPENSPEC_CHANGE_PATH_PARTS = 3
+_OPENSPEC_CHANGE_FILE_PATH_PARTS = 4
 
 # ============================================================================
 # Public API
@@ -340,7 +340,7 @@ def _active_openspec_change_names(paths: Sequence[str]) -> set[str]:
     for raw in paths:
         path = str(raw or '').strip().replace('\\', '/')
         parts = path.split('/')
-        if len(parts) < _OPENSPEC_CHANGE_PATH_PARTS:
+        if len(parts) < _OPENSPEC_CHANGE_FILE_PATH_PARTS:
             continue
         if parts[0] != 'openspec' or parts[1] != 'changes':
             continue
