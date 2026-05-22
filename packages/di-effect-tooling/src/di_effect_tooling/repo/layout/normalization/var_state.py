@@ -20,6 +20,9 @@ from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.repo.layout.dirnames import ARTIFACTS_DIRNAME
+from di_effect_tooling.repo.layout.dirnames import EVIDENCE_DIRNAME
+from di_effect_tooling.repo.layout.dirnames import REPORTS_DIRNAME
 from di_effect_tooling.repo.layout.dirnames import TOOLS_STATE_DIRNAME
 from di_effect_tooling.repo.layout.dirnames import VAR_DIRNAME
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -67,6 +70,9 @@ def _run(args: object) -> int:
     actions: list[str] = []
     apply_changes = bool(getattr(args, 'apply', False))
     _normalize_venv_alias(var_root, actions, apply=apply_changes)
+    _normalize_artifacts_root(var_root, actions, apply=apply_changes)
+    _normalize_reports_root(var_root, actions, apply=apply_changes)
+    _normalize_evidence_root(var_root, actions, apply=apply_changes)
     _normalize_tools_root(var_root, actions, apply=apply_changes)
     _normalize_var_root(var_root, actions, apply=apply_changes)
     if not actions:
@@ -104,13 +110,103 @@ def _normalize_tools_root(var_root: Path, actions: list[str], *, apply: bool) ->
         _move_or_record(entry, destination, actions, apply=apply)
 
 
+def _normalize_artifacts_root(var_root: Path, actions: list[str], *, apply: bool) -> None:
+    artifacts_root = var_root / ARTIFACTS_DIRNAME
+    if not artifacts_root.is_dir():
+        return
+    _normalize_registered_root(
+        var_root,
+        artifacts_root,
+        registered_dirs=frozenset(VAR_POLICY.artifact_subdirs),
+        allowed_files=frozenset(),
+        quarantine_label='artifacts_root',
+        actions=actions,
+        apply=apply,
+    )
+
+
+def _normalize_reports_root(var_root: Path, actions: list[str], *, apply: bool) -> None:
+    reports_root = var_root / REPORTS_DIRNAME
+    if not reports_root.is_dir():
+        return
+    _normalize_registered_root(
+        var_root,
+        reports_root,
+        registered_dirs=frozenset(VAR_POLICY.report_subdirs),
+        allowed_files=frozenset(VAR_POLICY.report_root_files),
+        quarantine_label='reports_root',
+        actions=actions,
+        apply=apply,
+    )
+    _normalize_report_singleton_duplicates(var_root, reports_root, actions, apply=apply)
+
+
+def _normalize_evidence_root(var_root: Path, actions: list[str], *, apply: bool) -> None:
+    evidence_root = var_root / EVIDENCE_DIRNAME
+    if not evidence_root.is_dir():
+        return
+    for entry in sorted(evidence_root.iterdir()):
+        if entry.is_dir() or entry.name in VAR_POLICY.evidence_root_files:
+            continue
+        destination = _unique_destination(
+            var_root / _NONCANONICAL_ROOT / 'evidence_root' / entry.name
+        )
+        _move_or_record(entry, destination, actions, apply=apply)
+
+
 def _normalize_var_root(var_root: Path, actions: list[str], *, apply: bool) -> None:
     canonical = frozenset(VAR_POLICY.canonical_dirs)
     for entry in sorted(var_root.iterdir()):
-        if entry.name in canonical:
+        if entry.name in canonical and entry.is_dir():
             continue
         destination = _unique_destination(var_root / _NONCANONICAL_ROOT / 'root' / entry.name)
         _move_or_record(entry, destination, actions, apply=apply)
+
+
+def _normalize_registered_root(
+    var_root: Path,
+    root: Path,
+    *,
+    registered_dirs: frozenset[str],
+    allowed_files: frozenset[str],
+    quarantine_label: str,
+    actions: list[str],
+    apply: bool,
+) -> None:
+    for entry in sorted(root.iterdir()):
+        if entry.is_dir() and entry.name in registered_dirs:
+            continue
+        if entry.is_file() and entry.name in allowed_files:
+            continue
+        destination = _unique_destination(
+            var_root / _NONCANONICAL_ROOT / quarantine_label / entry.name
+        )
+        _move_or_record(entry, destination, actions, apply=apply)
+
+
+def _normalize_report_singleton_duplicates(
+    var_root: Path,
+    reports_root: Path,
+    actions: list[str],
+    *,
+    apply: bool,
+) -> None:
+    for relative_path in VAR_POLICY.report_singleton_files:
+        canonical_path = reports_root / Path(relative_path)
+        parent = canonical_path.parent
+        if not parent.is_dir():
+            continue
+        stem = canonical_path.stem
+        suffix = canonical_path.suffix
+        prefix = f'{stem}_'
+        for entry in sorted(parent.iterdir()):
+            if not entry.is_file() or entry.name == canonical_path.name:
+                continue
+            if entry.name.startswith(prefix) and entry.suffix == suffix:
+                destination = _unique_destination(
+                    var_root / _NONCANONICAL_ROOT / 'reports_singletons' / entry.name
+                )
+                _move_or_record(entry, destination, actions, apply=apply)
 
 
 def _move_or_record(source: Path, destination: Path, actions: list[str], *, apply: bool) -> None:
