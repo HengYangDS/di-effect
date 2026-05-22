@@ -33,3 +33,25 @@ their canonical CLI runtimes use during execution.
 - WHEN policy preflight evaluates the step
 - THEN the step MUST be treated as a cache miss
 - AND preflight MUST NOT fall back to default targets or full-config cache entries
+
+### Requirement: Strict Audit Cache Reuse Survives Linked Worktree Closeout
+
+Strict audit proof warmed in one linked checkout MUST remain reusable from another linked checkout
+when repo-owned inputs and local tool runtime are equivalent.
+
+#### Scenario: strict audit default cache path is shared by linked worktrees
+
+- GIVEN a linked task worktree runs `di-effect repo check quality strict-audits --cache`
+- AND the command does not pass `--cache-path`
+- AND `DI_EFFECT_STRICT_AUDITS_CACHE_PATH` is not set
+- WHEN the command resolves its cache path
+- THEN the default cache file MUST live under the primary checkout's `var/cache`
+- AND explicit cache path overrides MUST still take precedence
+
+#### Scenario: strict audit repo-state runtime is worktree-neutral
+
+- GIVEN two linked worktrees contain identical repo-owned strict audit config inputs
+- AND their strict audit tool executable identities match
+- WHEN strict audit repo-state runtime fingerprints are computed
+- THEN the runtime fingerprints MUST match
+- AND policy preflight MAY skip strict-audit process startup from the shared cache

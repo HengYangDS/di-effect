@@ -9,6 +9,7 @@ Boundary: Cache metadata and input fingerprinting only; audit execution stays in
 # Imports
 # ============================================================================
 
+import os
 import shutil
 import time
 from collections.abc import Iterable
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
+from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
 from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWN_SCOPE
@@ -28,6 +30,7 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_RUFF_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_CONFIG
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_SCOPE
 from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
+from di_effect_tooling.repo.runtime.paths.root import resolve_primary_checkout_root
 
 # ============================================================================
 # Types and Constants
@@ -64,14 +67,25 @@ def resolve_strict_audit_cache_enabled(value: bool | None) -> bool:
     return workflow_cache.resolve_cache_enabled(value=value, env_name=CACHE_ENV, default=False)
 
 
-def resolve_strict_audit_cache_path(root: Path, value: str | None) -> Path:
+def resolve_strict_audit_cache_path(
+    root: Path,
+    value: str | None,
+    *,
+    env: Mapping[str, str] | None = None,
+) -> Path:
     """Resolve strict-audit cache path."""
-    return workflow_cache.resolve_cache_path(
-        root=root,
-        value=value,
-        env_name=CACHE_PATH_ENV,
-        default_path=DEFAULT_CACHE_PATH,
-    )
+    raw_value = str(value or '').strip()
+    if raw_value:
+        return _resolve_cache_override(root, raw_value)
+    if env is not None:
+        raw_env = str(env.get(CACHE_PATH_ENV, '') or '').strip()
+        if raw_env:
+            return _resolve_cache_override(root, raw_env)
+        return _default_strict_audit_cache_path(root)
+    raw_env = str(os.environ.get(CACHE_PATH_ENV, '') or '').strip()
+    if raw_env:
+        return _resolve_cache_override(root, raw_env)
+    return _default_strict_audit_cache_path(root)
 
 
 def load_strict_audit_cache(path: Path | None) -> dict[str, object]:
@@ -126,8 +140,8 @@ def compute_repo_state(
             'strict-audits-runtime',
             str(CACHE_VERSION),
             *selected_modes,
-            *_path_tokens(root, _ENV_FINGERPRINT_SOURCES),
-            *_config_tokens(
+            *_runtime_path_tokens(root, _ENV_FINGERPRINT_SOURCES),
+            *_runtime_config_tokens(
                 root,
                 selected_modes,
                 ruff_config,
@@ -186,6 +200,11 @@ def _normalize_modes(modes: Sequence[str]) -> tuple[str, ...]:
     return tuple(selected or QUALITY_STRICT_AUDIT_MODES)
 
 
+def _default_strict_audit_cache_path(root: Path) -> Path:
+    """Return the shared default strict-audit cache path for this checkout family."""
+    return (resolve_primary_checkout_root(root) / DEFAULT_CACHE_PATH).resolve()
+
+
 def _config_tokens(
     root: Path,
     modes: Sequence[str],
@@ -204,6 +223,26 @@ def _config_tokens(
     if 'vale' in modes:
         config_paths.append(vale_config)
     return _path_tokens(root, config_paths)
+
+
+def _runtime_config_tokens(
+    root: Path,
+    modes: Sequence[str],
+    ruff_config: str,
+    markdownlint_config: str,
+    mdformat_config: str,
+    vale_config: str,
+) -> tuple[str, ...]:
+    config_paths = []
+    if 'ruff' in modes:
+        config_paths.append(ruff_config)
+    if 'markdownlint' in modes:
+        config_paths.append(markdownlint_config)
+    if 'mdformat' in modes:
+        config_paths.append(mdformat_config)
+    if 'vale' in modes:
+        config_paths.append(vale_config)
+    return _runtime_path_tokens(root, config_paths)
 
 
 def _tool_tokens(modes: Sequence[str]) -> tuple[str, ...]:
@@ -282,3 +321,32 @@ def _path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
         if token is not None:
             tokens.append(token)
     return tuple(tokens)
+
+
+def _runtime_path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
+    tokens = []
+    for raw_path in paths:
+        path = Path(str(raw_path))
+        resolved = path if path.is_absolute() else root / path
+        token = _repo_content_token(root, resolved, label=path.as_posix())
+        if token is not None:
+            tokens.append(token)
+    return tuple(tokens)
+
+
+def _repo_content_token(root: Path, path: Path, *, label: str) -> str | None:
+    digest = file_content_digest(path)
+    if digest is None:
+        return None
+    try:
+        path_label = path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        path_label = path.resolve().as_posix()
+    return f'{label}:{path_label}:{digest}'
+
+
+def _resolve_cache_override(root: Path, raw_path: str) -> Path:
+    path = Path(raw_path).expanduser()
+    if path.is_absolute():
+        return path.resolve()
+    return (root / path).resolve()

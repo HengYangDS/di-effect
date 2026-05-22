@@ -135,6 +135,47 @@ def test_strict_audits_preflight_cache_hit_when_each_mode_is_cached(
     )
 
 
+def test_strict_audits_preflight_uses_shared_default_cache_path(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    primary_root = tmp_path / 'primary'
+    worktree_root = tmp_path / 'worktree'
+    primary_root.mkdir()
+    worktree_root.mkdir()
+    cache_path = primary_root / strict_audit_cache.DEFAULT_CACHE_PATH
+    cache_key = strict_audit_cache.cache_key(['ruff'])
+    write_preflight_cache_hit(
+        cache_path,
+        version=strict_audit_cache.CACHE_VERSION,
+        key=cache_key,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'resolve_primary_checkout_root',
+        lambda _root: primary_root,
+    )
+    monkeypatch.setattr(
+        strict_audit_cache, 'compute_fingerprint', lambda *_args, **_kwargs: 'fresh'
+    )
+
+    assert module.strict_audits_preflight_cache_hit(
+        worktree_root,
+        {
+            'command': [
+                'di-effect',
+                'repo',
+                'check',
+                'quality',
+                'strict-audits',
+                '--mode',
+                'ruff',
+            ],
+        },
+        {strict_audit_cache.CACHE_ENV: '1'},
+    )
+
+
 def test_strict_audits_preflight_cache_miss_when_disabled(tmp_path: Path) -> None:
     assert not module.strict_audits_preflight_cache_hit(
         tmp_path,

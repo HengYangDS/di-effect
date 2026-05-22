@@ -49,7 +49,12 @@ def strict_audits_preflight_cache_hit(root: Path, step: dict, step_env: dict[str
     if '--refresh-baselines' in command or not cache_context.enabled():
         return False
     modes = cache_context.option_values('--mode') or list(QUALITY_STRICT_AUDIT_MODES)
-    cache_entries = strict_audit_cache.load_strict_audit_cache(cache_context.path(root))
+    cache_path = strict_audit_cache.resolve_strict_audit_cache_path(
+        root,
+        cache_context.option_value('--cache-path'),
+        env=step_env,
+    )
+    cache_entries = strict_audit_cache.load_strict_audit_cache(cache_path)
     ruff_config = cache_context.option_value('--ruff-config') or str(QUALITY_STRICT_RUFF_CONFIG)
     markdownlint_config = cache_context.option_value('--markdownlint-config') or str(
         QUALITY_STRICT_MARKDOWNLINT_CONFIG

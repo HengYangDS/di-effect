@@ -5,8 +5,8 @@
 ## Status
 
 - State: active
-- Progress: 8/9 completed
-- Last Updated: 2026-05-22
+- Progress: 11/12 completed
+- Last Updated: 2026-05-23
 
 ---
 
@@ -23,6 +23,9 @@
 - [x] 1.1 Add safe `mypy` full-config cache handling for no-explicit-target runs.
 - [x] 1.2 Expand `pydoclint` directory/default targets before scoped cache evaluation.
 - [x] 1.3 Align Python policy preflight cache probes with CLI target semantics.
+- [x] 1.4 Share strict-audit default cache storage across linked worktrees.
+- [x] 1.5 Make strict-audit repo-state runtime fingerprints worktree-neutral.
+- [x] 1.6 Align strict-audit policy preflight with the strict-audit cache authority.
 
 ---
 

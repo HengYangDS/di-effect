@@ -113,6 +113,95 @@ def test_markdownlint_command_projects_dirs_to_markdown_globs(
     ]
 
 
+def test_strict_audit_cache_path_defaults_to_primary_checkout(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    primary_root = tmp_path / 'primary'
+    worktree_root = tmp_path / 'worktree'
+    primary_root.mkdir()
+    worktree_root.mkdir()
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'resolve_primary_checkout_root',
+        lambda _root: primary_root,
+    )
+
+    cache_path = strict_audit_cache.resolve_strict_audit_cache_path(worktree_root, None)
+
+    assert cache_path == (primary_root / strict_audit_cache.DEFAULT_CACHE_PATH).resolve()
+
+
+def test_strict_audit_cache_path_override_wins_over_shared_default(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    primary_root = tmp_path / 'primary'
+    worktree_root = tmp_path / 'worktree'
+    override_path = tmp_path / 'override.json'
+    primary_root.mkdir()
+    worktree_root.mkdir()
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'resolve_primary_checkout_root',
+        lambda _root: primary_root,
+    )
+
+    cache_path = strict_audit_cache.resolve_strict_audit_cache_path(
+        worktree_root,
+        None,
+        env={strict_audit_cache.CACHE_PATH_ENV: str(override_path)},
+    )
+    relative_cache_path = strict_audit_cache.resolve_strict_audit_cache_path(
+        worktree_root,
+        'relative.json',
+        env={strict_audit_cache.CACHE_PATH_ENV: str(override_path)},
+    )
+
+    assert cache_path == override_path.resolve()
+    assert relative_cache_path == (worktree_root / 'relative.json').resolve()
+
+
+def test_strict_audit_repo_state_runtime_is_worktree_neutral(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    first_root = tmp_path / 'first'
+    second_root = tmp_path / 'second'
+    for index, root in enumerate((first_root, second_root)):
+        root.mkdir()
+        write_toml_mapping_text_file(root / 'pyproject.toml', '[project]\nname = "demo"\n')
+        (root / 'vale.ini').write_text('[*.md]\nBasedOnStyles = project\n', encoding='utf-8')
+        (root / 'pyproject.toml').touch()
+        (root / 'vale.ini').touch()
+        for path in (root / 'pyproject.toml', root / 'vale.ini'):
+            path.touch()
+            path.stat()
+        if index:
+            (root / 'pyproject.toml').touch()
+            (root / 'vale.ini').touch()
+
+    class _Scope:
+        def compute(self, _root: Path) -> dict[str, str]:
+            return {'head': 'abc', 'dirty': 'def'}
+
+    monkeypatch.setattr(strict_audit_cache, 'repo_state_scope', lambda _modes: _Scope())
+    monkeypatch.setattr(strict_audit_cache, '_tool_tokens', lambda _modes: ('tool:vale:fixed',))
+
+    first_state = strict_audit_cache.compute_repo_state(
+        first_root,
+        modes=['vale'],
+        vale_config='vale.ini',
+    )
+    second_state = strict_audit_cache.compute_repo_state(
+        second_root,
+        modes=['vale'],
+        vale_config='vale.ini',
+    )
+
+    assert first_state == second_state
+
+
 def test_run_strict_audits_skips_when_cache_is_fresh(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
