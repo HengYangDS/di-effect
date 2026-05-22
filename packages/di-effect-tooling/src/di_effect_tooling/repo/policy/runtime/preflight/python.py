@@ -75,6 +75,9 @@ def pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, st
         flag_options=_COMMON_FLAG_OPTIONS,
         value_options=_COMMON_VALUE_OPTIONS,
     )
+    if not targets:
+        return False
+    targets = run_pydoclint._resolve_targets(root, [Path(target) for target in targets])
 
     def fingerprint_for_targets(items: Sequence[str]) -> str | None:
         """Return the scoped pydoclint fingerprint for one candidate batch."""
@@ -91,6 +94,7 @@ def pydoclint_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, st
 
 def mypy_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -> bool:
     """Return whether mypy cache can skip this step before spawning a process."""
+    import di_effect_tooling.python.cli.mypy.cache as mypy_cache
     import di_effect_tooling.python.cli.mypy.control as run_mypy
 
     probe_spec = PythonEntryPointProbeSpec.from_authority(
@@ -109,6 +113,13 @@ def mypy_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -
         flag_options=_MYPY_FLAG_OPTIONS,
         value_options=_COMMON_VALUE_OPTIONS,
     )
+    has_explicit_target_selector = _has_explicit_target_selector(
+        payload,
+        flag_options=_MYPY_FLAG_OPTIONS,
+        value_options=_COMMON_VALUE_OPTIONS,
+    )
+    if not targets and has_explicit_target_selector:
+        return False
     target = run_mypy._parse_python_version(run_mypy._load_target(root))
     effective_target = target
     python_exe = run_mypy._select_python_exe()
@@ -131,6 +142,15 @@ def mypy_preflight_cache_hit(root: Path, step: dict, step_env: dict[str, str]) -
             ),
         )
 
+    if not targets:
+        return bound_cache_entry_matches(
+            root,
+            step_env,
+            binding=probe_spec.binding,
+            load_entries=load_cache_entries,
+            key=mypy_cache.full_config_cache_key(),
+            fingerprint=fingerprint_for_targets(()),
+        )
     return _python_batch_cache_hit(
         root,
         step_env,
@@ -255,6 +275,23 @@ def _resolve_command_targets(
         targets_file=targets_file,
         root=root,
     )
+
+
+def _has_explicit_target_selector(
+    parts: list[str],
+    *,
+    flag_options: dict[str, tuple[str, object]] | None = None,
+    value_options: dict[str, str] | None = None,
+) -> bool:
+    parsed = parse_compact_cli_args(
+        parts,
+        flag_options=flag_options,
+        value_options=value_options or {_TARGETS_FILE_FLAG: 'targets_file'},
+        allow_positionals=True,
+    )
+    if parsed.error is not None:
+        return True
+    return bool(parsed.positionals) or parsed.values.get('targets_file') is not None
 
 
 def _python_target_batches(targets: Sequence[str]) -> list[list[str]]:

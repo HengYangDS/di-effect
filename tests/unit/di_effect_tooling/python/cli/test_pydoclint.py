@@ -410,13 +410,17 @@ def test_run_only_caches_success_for_scoped_targets(
     assert _read_cache(tmp_path)['entries'] == {_cache_key(target): {'fingerprint': 'abc'}}
 
 
-def test_run_expands_directory_targets_without_enabling_directory_cache(
+def test_run_expands_directory_targets_and_caches_resolved_files(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     calls = []
     target = 'packages/demo/src/di_effect_demo/api.py'
     _write_target(tmp_path, target)
-    _patch_runtime(monkeypatch, tmp_path, targets=['packages'])
+    _write_config(tmp_path)
+    monkeypatch.setenv(run_pydoclint.CACHE_ENV, '1')
+    monkeypatch.setattr(run_pydoclint, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_pydoclint, 'require_module', lambda *args, **kwargs: True)
+    monkeypatch.setattr(run_pydoclint, '_compute_fingerprint', lambda *args, **kwargs: 'abc')
     monkeypatch.setattr(
         run_pydoclint,
         '_run_pydoclint_batches',
@@ -425,7 +429,7 @@ def test_run_expands_directory_targets_without_enabling_directory_cache(
 
     assert run_pydoclint.run(path_args('packages')) == 0
     assert calls == [[[target]]]
-    assert not (tmp_path / run_pydoclint.DEFAULT_CACHE_PATH).exists()
+    assert _read_cache(tmp_path)['entries'] == {_cache_key(target): {'fingerprint': 'abc'}}
 
 
 def test_run_runs_only_uncached_batches(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

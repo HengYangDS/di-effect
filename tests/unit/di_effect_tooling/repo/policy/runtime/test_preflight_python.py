@@ -6,9 +6,34 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.python.cli.docstr_coverage as run_docstr_coverage
+import di_effect_tooling.python.cli.mypy.cache as mypy_cache
+import di_effect_tooling.python.cli.mypy.control as run_mypy
+import di_effect_tooling.python.cli.pydoclint as run_pydoclint
 import di_effect_tooling.repo.policy.runtime.preflight.python as module
+from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_target_cache_key
 from tests._policy_preflight_cache_support import write_preflight_cache_hit
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write_python_target(root: Path, target: str, *, text: str = 'VALUE = 1\n') -> None:
+    path = root / target
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+
+
+def _write_pydoclint_config(root: Path) -> None:
+    write_toml_mapping(
+        root / 'pyproject.toml',
+        {'tool': {'pydoclint': {'style': 'google', 'skip-checking-short-docstrings': True}}},
+    )
+
 
 # ============================================================================
 # Tests
@@ -97,4 +122,134 @@ def test_docstring_coverage_preflight_uses_config_paths(tmp_path: Path) -> None:
             ],
         },
         {run_docstr_coverage.CACHE_ENV: '1'},
+    )
+
+
+def test_pydoclint_preflight_expands_default_directory_targets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    target = 'packages/demo/src/di_effect_demo/api.py'
+    _write_python_target(tmp_path, target)
+    _write_pydoclint_config(tmp_path)
+    monkeypatch.setattr(
+        run_pydoclint,
+        '_resolve_default_targets',
+        lambda _root: ['packages/demo/src'],
+    )
+    fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [target])  # noqa: SLF001
+    write_preflight_cache_hit(
+        tmp_path / run_pydoclint.DEFAULT_CACHE_PATH,
+        version=run_pydoclint.CACHE_VERSION,
+        key=compute_target_cache_key([target]),
+        fingerprint=fingerprint,
+    )
+
+    assert module.pydoclint_preflight_cache_hit(
+        tmp_path,
+        {'command': ['di-effect', 'repo', 'check', 'quality', 'pydoclint']},
+        {run_pydoclint.CACHE_ENV: '1'},
+    )
+
+
+def test_pydoclint_preflight_missing_targets_file_is_cache_miss(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    target = 'packages/demo/src/di_effect_demo/api.py'
+    _write_python_target(tmp_path, target)
+    _write_pydoclint_config(tmp_path)
+    monkeypatch.setattr(
+        run_pydoclint,
+        '_resolve_default_targets',
+        lambda _root: ['packages/demo/src'],
+    )
+    fingerprint = run_pydoclint._compute_fingerprint(tmp_path, [target])  # noqa: SLF001
+    write_preflight_cache_hit(
+        tmp_path / run_pydoclint.DEFAULT_CACHE_PATH,
+        version=run_pydoclint.CACHE_VERSION,
+        key=compute_target_cache_key([target]),
+        fingerprint=fingerprint,
+    )
+
+    assert not module.pydoclint_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'repo',
+                'check',
+                'quality',
+                'pydoclint',
+                '--targets-file',
+                'missing.txt',
+            ]
+        },
+        {run_pydoclint.CACHE_ENV: '1'},
+    )
+
+
+def test_mypy_preflight_uses_full_config_cache_without_explicit_targets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    current_python.write_text('', encoding='utf-8')
+    monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [])
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
+    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
+    monkeypatch.setattr(run_mypy, '_can_cache_context', lambda _python_exe: True)
+    monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(run_mypy, '_add_warning_filter', lambda _env, _filter_spec: None)
+    monkeypatch.setattr(run_mypy, '_ensure_mypy_path', lambda _env: None)
+    monkeypatch.setattr(run_mypy, '_compute_fingerprint', lambda *args, **kwargs: 'abc')
+    write_preflight_cache_hit(
+        tmp_path / run_mypy.DEFAULT_CACHE_PATH,
+        version=run_mypy.CACHE_VERSION,
+        key=mypy_cache.full_config_cache_key(),
+        fingerprint='abc',
+    )
+
+    assert module.mypy_preflight_cache_hit(
+        tmp_path,
+        {'command': ['di-effect', 'repo', 'check', 'quality', 'mypy', '--no-daemon']},
+        {run_mypy.CACHE_ENV: '1'},
+    )
+
+
+def test_mypy_preflight_missing_targets_file_does_not_use_full_config_cache(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    current_python.write_text('', encoding='utf-8')
+    monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [])
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
+    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
+    monkeypatch.setattr(run_mypy, '_can_cache_context', lambda _python_exe: True)
+    monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(run_mypy, '_add_warning_filter', lambda _env, _filter_spec: None)
+    monkeypatch.setattr(run_mypy, '_ensure_mypy_path', lambda _env: None)
+    monkeypatch.setattr(run_mypy, '_compute_fingerprint', lambda *args, **kwargs: 'abc')
+    write_preflight_cache_hit(
+        tmp_path / run_mypy.DEFAULT_CACHE_PATH,
+        version=run_mypy.CACHE_VERSION,
+        key=mypy_cache.full_config_cache_key(),
+        fingerprint='abc',
+    )
+
+    assert not module.mypy_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'repo',
+                'check',
+                'quality',
+                'mypy',
+                '--targets-file',
+                'missing.txt',
+            ]
+        },
+        {run_mypy.CACHE_ENV: '1'},
     )

@@ -155,8 +155,12 @@ def _resolve_default_targets(root: Path) -> list[str]:
 def _resolve_targets(root: Path, paths: list[Path]) -> list[str]:
     explicit_paths = list(paths or [])
     if explicit_paths:
-        return python_targets.resolve_python_targets(root, explicit_paths)
-    return _resolve_default_targets(root)
+        return python_targets.resolve_python_targets(root, explicit_paths, expand_directories=True)
+    return python_targets.resolve_python_targets(
+        root,
+        [Path(target) for target in _resolve_default_targets(root)],
+        expand_directories=True,
+    )
 
 
 def _target_validation_error(root: Path, targets: list[str]) -> str:

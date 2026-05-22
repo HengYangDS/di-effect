@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.python.cli.mypy.cache as mypy_cache
 import di_effect_tooling.python.cli.mypy.control as run_mypy
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_target_cache_key
@@ -320,6 +321,189 @@ def test_run_skips_on_cache_hit_with_discovered_python312_context(
 
     assert code == 0
     assert messages == ['Mypy skipped: cache hit.']
+
+
+def test_run_skips_full_config_cache_hit_without_explicit_targets(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    module_file = tmp_path / 'mypy' / '__init__.py'
+    target = 'packages/demo/src/di_effect_demo/api.py'
+    target_file = tmp_path / target
+
+    current_python.write_text('', encoding='utf-8')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
+    target_file.parent.mkdir(parents=True, exist_ok=True)
+    target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'mypy': {'python_version': '3.12', 'files': ['packages/demo/src']}}},
+    )
+
+    monkeypatch.setenv(run_mypy.CACHE_ENV, '1')
+    monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
+    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
+    monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
+    monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [])
+    monkeypatch.setattr(run_mypy, '_resolve_targets', lambda _root, _paths: [])
+    monkeypatch.setattr(run_mypy, '_add_warning_filter', lambda _env, _filter_spec: None)
+    monkeypatch.setattr(run_mypy, '_ensure_mypy_path', lambda _env: None)
+    monkeypatch.setattr(run_mypy, '_resolve_daemon', lambda _daemon, _targets: False)
+    monkeypatch.setattr(run_mypy, '_current_mypy_module_path', lambda _python_exe: module_file)
+
+    fingerprint = run_mypy._compute_fingerprint(  # noqa: SLF001
+        tmp_path,
+        [],
+        python_exe=current_python,
+        python_version=(3, 12),
+        env={},
+    )
+    _write_cache(tmp_path, {mypy_cache.full_config_cache_key(): {'fingerprint': fingerprint}})
+    messages = capture_check_skips(monkeypatch, run_mypy)
+    monkeypatch.setattr(
+        run_mypy,
+        '_run_mypy_batches',
+        lambda *args, **kwargs: (_ for _ in ()).throw(  # noqa: ARG005
+            AssertionError('_run_mypy_batches should not run on full-config cache hit')
+        ),
+    )
+
+    code = run_mypy.run(default_args(_MYPY_ARG_DEFAULTS))
+
+    assert code == 0
+    assert messages == ['Mypy skipped: cache hit.']
+
+
+def test_run_saves_full_config_cache_after_success(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    module_file = tmp_path / 'mypy' / '__init__.py'
+    target = 'packages/demo/src/di_effect_demo/api.py'
+    target_file = tmp_path / target
+
+    current_python.write_text('', encoding='utf-8')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
+    target_file.parent.mkdir(parents=True, exist_ok=True)
+    target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'mypy': {'python_version': '3.12', 'files': ['packages/demo/src']}}},
+    )
+
+    monkeypatch.setenv(run_mypy.CACHE_ENV, '1')
+    monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
+    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
+    monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
+    monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [])
+    monkeypatch.setattr(run_mypy, '_resolve_targets', lambda _root, _paths: [])
+    monkeypatch.setattr(run_mypy, '_add_warning_filter', lambda _env, _filter_spec: None)
+    monkeypatch.setattr(run_mypy, '_ensure_mypy_path', lambda _env: None)
+    monkeypatch.setattr(run_mypy, '_resolve_daemon', lambda _daemon, _targets: False)
+    monkeypatch.setattr(run_mypy, '_current_mypy_module_path', lambda _python_exe: module_file)
+    monkeypatch.setattr(run_mypy, 'emit_check_skip', lambda *args, **kwargs: None)
+    monkeypatch.setattr(run_mypy, '_run_mypy_batches', lambda *args, **kwargs: 0)
+
+    code = run_mypy.run(default_args(_MYPY_ARG_DEFAULTS))
+
+    assert code == 0
+    assert _read_cache(tmp_path)['entries'][mypy_cache.full_config_cache_key()][
+        'fingerprint'
+    ] == run_mypy._compute_fingerprint(  # noqa: SLF001
+        tmp_path,
+        [],
+        python_exe=current_python,
+        python_version=(3, 12),
+        env={},
+    )
+
+
+def test_run_does_not_cache_full_config_without_config_file_targets(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    module_file = tmp_path / 'mypy' / '__init__.py'
+    calls = []
+
+    current_python.write_text('', encoding='utf-8')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
+    write_toml_mapping(tmp_path / 'pyproject.toml', {'tool': {'mypy': {'python_version': '3.12'}}})
+
+    monkeypatch.setenv(run_mypy.CACHE_ENV, '1')
+    monkeypatch.setattr(run_mypy, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(run_mypy, '_load_target', lambda _root: '3.12')
+    monkeypatch.setattr(run_mypy, '_select_python_exe', lambda: current_python)
+    monkeypatch.setattr(run_mypy, '_probe_mypy', lambda _python_exe: None)
+    monkeypatch.setattr(run_mypy, 'apply_pythonpath', dict)
+    monkeypatch.setattr(run_mypy, '_resolve_default_targets', lambda _root: [])
+    monkeypatch.setattr(run_mypy, '_resolve_targets', lambda _root, _paths: [])
+    monkeypatch.setattr(run_mypy, '_add_warning_filter', lambda _env, _filter_spec: None)
+    monkeypatch.setattr(run_mypy, '_ensure_mypy_path', lambda _env: None)
+    monkeypatch.setattr(run_mypy, '_resolve_daemon', lambda _daemon, _targets: False)
+    monkeypatch.setattr(run_mypy, '_current_mypy_module_path', lambda _python_exe: module_file)
+    monkeypatch.setattr(
+        run_mypy,
+        '_run_mypy_batches',
+        lambda *args, **kwargs: (_ for _ in ()).throw(  # noqa: ARG005
+            AssertionError('full-config cache path should not run without config files')
+        ),
+    )
+    monkeypatch.setattr(
+        run_mypy,
+        '_run_mypy_targets',
+        lambda _root, _env, _python_exe, targets, **_kwargs: calls.append(list(targets)) or 0,
+    )
+
+    assert run_mypy.run(default_args(_MYPY_ARG_DEFAULTS)) == 0
+    assert calls == [[]]
+    assert not (tmp_path / run_mypy.DEFAULT_CACHE_PATH).exists()
+
+
+def test_full_config_fingerprint_tracks_config_file_targets(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    current_python = tmp_path / 'python.exe'
+    module_file = tmp_path / 'mypy' / '__init__.py'
+    target = 'packages/demo/src/di_effect_demo/api.py'
+    target_file = tmp_path / target
+
+    current_python.write_text('', encoding='utf-8')
+    module_file.parent.mkdir(parents=True, exist_ok=True)
+    module_file.write_text('__version__ = "1.0"\n', encoding='utf-8')
+    target_file.parent.mkdir(parents=True, exist_ok=True)
+    target_file.write_text('VALUE: int = 1\n', encoding='utf-8')
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {'tool': {'mypy': {'python_version': '3.12', 'files': ['packages/demo/src']}}},
+    )
+    monkeypatch.setattr(run_mypy, '_current_mypy_module_path', lambda _python_exe: module_file)
+
+    before = run_mypy._compute_fingerprint(  # noqa: SLF001
+        tmp_path,
+        [],
+        python_exe=current_python,
+        python_version=(3, 12),
+        env={},
+    )
+    target_file.write_text('VALUE: int = 2\n', encoding='utf-8')
+    after = run_mypy._compute_fingerprint(  # noqa: SLF001
+        tmp_path,
+        [],
+        python_exe=current_python,
+        python_version=(3, 12),
+        env={},
+    )
+
+    assert before
+    assert after
+    assert before != after
 
 
 def test_run_only_saves_cache_after_success(
