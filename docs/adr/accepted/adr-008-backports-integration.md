@@ -4,7 +4,7 @@ kind: ADR
 status: accepted
 owner: architecture-committee
 date: 2026-01-21
-decision_version: 4.0
+decision_version: 4.1
 decision_changed: 2026-05-22
 record_reviewed: 2026-05-22
 summary: Backports Integration Retired
@@ -19,7 +19,7 @@ links:
 - **Priority**: P1
 - **Status**: Accepted
 - **Decision Date**: 2026-01-21
-- **Decision Version**: 4.0
+- **Decision Version**: 4.1
 - **Decision Change Date**: 2026-05-22
 - **Record Review Date**: 2026-05-22
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Python runtime
@@ -80,4 +80,4 @@ behind another internal package.
 
 | Version | Date       | Change Class | Authority Delta                        | Impact                                                        | Evidence                                |
 | ------- | ---------- | ------------ | -------------------------------------- | ------------------------------------------------------------- | --------------------------------------- |
-| 4.0     | 2026-05-22 | Amended      | Remove local backport wrapper boundary | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rules](#rules) |
+| 4.1     | 2026-05-22 | Amended      | Remove local backport wrapper boundary | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rules](#rules) |

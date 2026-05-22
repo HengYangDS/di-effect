@@ -4,7 +4,7 @@ kind: ADR
 status: accepted
 owner: architecture-committee
 date: 2026-01-26
-decision_version: 2.0
+decision_version: 2.1
 decision_changed: 2026-05-22
 record_reviewed: 2026-05-22
 summary: Python Runtime Boundary
@@ -19,7 +19,7 @@ links:
 - **Priority**: P0
 - **Status**: Accepted
 - **Decision Date**: 2026-01-26
-- **Decision Version**: 2.0
+- **Decision Version**: 2.1
 - **Decision Change Date**: 2026-05-22
 - **Record Review Date**: 2026-05-22
 - **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python runtime
@@ -92,4 +92,4 @@ direct dependencies, or concrete `di_effect_*` modules.
 
 | Version | Date       | Change Class | Authority Delta                            | Impact                                                        | Evidence                                                        |
 | ------- | ---------- | ------------ | ------------------------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------- |
-| 2.0     | 2026-05-22 | Amended      | Remove foundation runtime boundary package | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Runtime Ownership](#runtime-ownership) |
+| 2.1     | 2026-05-22 | Amended      | Remove foundation runtime boundary package | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Runtime Ownership](#runtime-ownership) |
