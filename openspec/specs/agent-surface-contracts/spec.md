@@ -45,6 +45,14 @@ supported backend can consume.
 - THEN the inventory MUST keep the neutral `skills/<skill>/agents/interface.yaml` path
 - AND backend-specific filenames MUST NOT become the tracked source of truth
 
+#### Scenario: closeout commands stay synchronized across skill surfaces
+
+- GIVEN a retained skill declares required closeout commands in its `SKILL.md`
+- WHEN the skill activation contract or proof ledger describes that closeout path
+- THEN those machine-readable surfaces MUST name the same required command family
+- AND proof cases MUST validate newly required closeout command surfaces instead of leaving them as
+  prose-only obligations
+
 ### Requirement: Shared OpenSpec Workflow Skills Stay Agent-Agnostic
 
 Tracked OpenSpec workflow execution MUST use official CLI semantics plus tracked shared workflow

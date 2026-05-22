@@ -209,8 +209,9 @@ during_rules = [
   "keep change tasks, specs, and design artifacts synchronized while work remains active",
 ]
 post_checks = [
-  "run openspec validation before closure",
-  "archive through official OpenSpec semantics or the tracked closeout wrapper only after live truth is synchronized",
+  "di-effect repo openspec official validate --changes --strict --no-interactive before archiving active changes",
+  "di-effect repo openspec archive-layout --check after official archive closeout",
+  "di-effect repo openspec check live-spec-diff after official archive closeout or live-spec materialization",
 ]
 broadcast_targets = [
   "spec",
@@ -369,7 +370,8 @@ during_rules = [
   "archive only after live spec truth and implementation evidence are synchronized",
 ]
 post_checks = [
-  "run archive layout and live spec diff validation after archive",
+  "di-effect repo openspec archive-layout --check after archive",
+  "di-effect repo openspec check live-spec-diff after archive",
 ]
 broadcast_targets = [
   "spec",

@@ -327,12 +327,13 @@ suites:
       - The agent keeps skill portfolio governance separate unless OpenSpec artifacts are touched.
     - id: openspec-closure-validation
       kind: closure_validation
-      prompt: After changing OpenSpec workflow guidance, prove OpenSpec and archive checks resolve.
+      prompt: After changing OpenSpec workflow guidance, prove OpenSpec, archive-layout, and live-spec-diff checks resolve.
       validation_commands:
       - ./di-effect repo openspec official validate --changes --strict --no-interactive
       - ./di-effect repo openspec archive-layout --check
+      - ./di-effect repo openspec check live-spec-diff
       acceptance:
-      - OpenSpec validation and archive layout command surfaces remain valid.
+      - OpenSpec validation, archive layout, and live-spec diff command surfaces remain valid.
     - id: openspec-governance-explore-composition
       kind: composition_activation
       prompt: Explore an OpenSpec capability boundary while keeping repository-specific OpenSpec governance as the parent authority.
