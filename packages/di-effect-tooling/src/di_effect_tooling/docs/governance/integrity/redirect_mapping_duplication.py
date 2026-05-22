@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from importlib import import_module
 from pathlib import Path
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check

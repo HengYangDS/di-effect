@@ -9,13 +9,14 @@ from datetime import UTC
 from datetime import datetime
 from pathlib import Path
 
+from attrs import frozen
+from attrs import mutable
+
 from di_effect_core.optional.core import optional
 from di_effect_core.optional.core import optional_available
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime.context import RunContext
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.attrs import mutable
 from examples.quant_scenarios._daily_factor_pipeline.constants import CHECKPOINT_KEY
 from examples.quant_scenarios._daily_factor_pipeline.constants import TABLE_NAME
 from examples.quant_scenarios._daily_factor_pipeline.dolphindb import _connect_dolphindb_from_env

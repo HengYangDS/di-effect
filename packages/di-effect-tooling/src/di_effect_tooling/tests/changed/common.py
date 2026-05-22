@@ -40,7 +40,7 @@ def prune_covered_paths(paths: Iterable[Path]) -> list[Path]:
     """Return existing paths after removing entries already covered by an ancestor."""
     selected: list[Path] = []
     for path in sorted(unique_existing_paths(paths), key=_path_specificity_key):
-        if any(_path_is_relative_to(path, parent) for parent in selected):
+        if any(path.is_relative_to(parent) for parent in selected):
             continue
         selected.append(path)
     return selected
@@ -54,13 +54,3 @@ def prune_covered_paths(paths: Iterable[Path]) -> list[Path]:
 def _path_specificity_key(path: Path) -> tuple:
     parts = tuple(path.parts)
     return len(parts), path.as_posix()
-
-
-def _path_is_relative_to(path: Path, parent: Path) -> bool:
-    if path == parent:
-        return True
-    try:
-        path.relative_to(parent)
-    except ValueError:
-        return False
-    return True

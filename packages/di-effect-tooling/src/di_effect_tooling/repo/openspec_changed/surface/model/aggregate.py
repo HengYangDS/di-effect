@@ -4,7 +4,9 @@
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.repo.openspec_change.model.findings import OpenSpecChangeFinding
 from di_effect_tooling.repo.openspec_change.model.findings import render_change_findings
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
@@ -34,11 +36,15 @@ class OpenSpecChangedSurfaceAggregate:
     """Aggregated changed-surface OpenSpec view."""
 
     surface: ChangedRepoSurface
-    changed_change_aggregate: OpenSpecChangedChangeAggregate = OpenSpecChangedChangeAggregate()
-    routing_surface_aggregate: OpenSpecChangedRoutingSurfaceAggregate = (
-        OpenSpecChangedRoutingSurfaceAggregate()
+    changed_change_aggregate: OpenSpecChangedChangeAggregate = field(
+        factory=OpenSpecChangedChangeAggregate
     )
-    changed_spec_aggregate: OpenSpecChangedSpecAggregate = OpenSpecChangedSpecAggregate()
+    routing_surface_aggregate: OpenSpecChangedRoutingSurfaceAggregate = field(
+        factory=OpenSpecChangedRoutingSurfaceAggregate
+    )
+    changed_spec_aggregate: OpenSpecChangedSpecAggregate = field(
+        factory=OpenSpecChangedSpecAggregate
+    )
 
     @property
     def spec_path_audits(self) -> tuple[OpenSpecSpecPathAudit, ...]:

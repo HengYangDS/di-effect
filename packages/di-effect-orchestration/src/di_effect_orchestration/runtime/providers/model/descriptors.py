@@ -9,8 +9,9 @@ Boundary: value model only; no registry state, policy compilation, or provider S
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_orchestration.runtime.providers.model.facets import ProviderImage
 from di_effect_orchestration.runtime.providers.model.facets import ProviderPackage
 from di_effect_orchestration.runtime.providers.model.policy_bindings import ProviderPolicyBinding

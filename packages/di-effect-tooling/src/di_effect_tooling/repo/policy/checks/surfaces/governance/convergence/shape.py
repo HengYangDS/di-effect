@@ -16,10 +16,11 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Union
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.runtime_support.parsing.arguments import (
     parse_compact_cli_args_with_integer_options,
@@ -52,7 +53,8 @@ DEFAULT_CACHE_PATH = Path('var/cache/repo/convergence_shape.json')
 _DEFAULT_SCAN_ROOTS = ('packages', '.githooks', 'examples')
 _PACKAGE_BOUNDARY_SCAN_ROOTS = ('packages', '.githooks', 'tests', 'examples')
 _ATTRS_MARKERS = (
-    'di_effect_foundation.runtime.attrs',
+    'import attrs',
+    'from attrs import',
     '@frozen',
     '@define',
     '@attrs.frozen',
@@ -445,7 +447,7 @@ def _manual_data_init_findings(rel: str, tree: ast.AST) -> list[str]:
         if assignment_count < _MANUAL_DATA_ASSIGNMENT_THRESHOLD:
             continue
         findings.append(
-            f'{rel}:{node.lineno}: class {node.name} hand-writes {assignment_count} data-field assignments; use di_effect_foundation.runtime.attrs'
+            f'{rel}:{node.lineno}: class {node.name} hand-writes {assignment_count} data-field assignments; use attrs'
         )
     return findings
 

@@ -53,12 +53,12 @@ def test_build_requirements_uses_package_catalog_records(
         tmp_path,
         'di-effect-core',
         'di-effect-core',
-        ['requests>=2', 'di-effect-foundation>=0.3'],
+        ['requests>=2', 'di-effect-example>=0.3'],
     )
     compat_package = _package_record(
         tmp_path,
-        'compat-local',
-        'di-effect-foundation',
+        'alias-local',
+        'di-effect-example',
         ['urllib3>=2'],
     )
     monkeypatch.setattr(

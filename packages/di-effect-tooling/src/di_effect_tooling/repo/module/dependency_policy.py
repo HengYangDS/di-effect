@@ -14,10 +14,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.repo.repo_ontology.bindings import repo_asset_kind_prefixes
 from di_effect_tooling.repo.repo_ontology.bindings import resolve_asset_kind_prefix

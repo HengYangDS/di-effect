@@ -14,7 +14,7 @@ from pathlib import Path
 from pathlib import PurePosixPath
 
 from di_effect_core.diagnostics.checks import visible_issue_messages
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.docs.governance.naming.defaults import DEFAULTS as DOC_NAMING_DEFAULTS

@@ -15,7 +15,8 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success

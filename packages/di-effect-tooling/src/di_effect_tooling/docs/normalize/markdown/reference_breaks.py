@@ -26,7 +26,7 @@ from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 
 # ============================================================================

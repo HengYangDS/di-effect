@@ -15,7 +15,8 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_adapters.database.sql.keys import SQL_DIALECT
 from di_effect_adapters.database.sql.keys import SQL_MODE
 from di_effect_adapters.database.sql.keys import SQL_PARAMS

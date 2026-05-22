@@ -7,13 +7,13 @@
 from collections.abc import Iterator
 
 import pytest
+from attrs import frozen
 
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_data.io.runtime.manager import IOManager
 from di_effect_data.io.streaming.kafka.consumer import create_kafka_consumer
 from di_effect_data.io.streaming.kafka.registration import register_kafka_io
 from di_effect_data.io.streaming.kafka.source import read_kafka_source
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

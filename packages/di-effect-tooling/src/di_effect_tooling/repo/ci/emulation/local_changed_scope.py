@@ -14,7 +14,8 @@ with the consuming runner.
 import json
 from pathlib import Path
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_tooling.repo.runtime.changed_scope.governance_facts.mcp_services import (
     resolve_required_services,
 )

@@ -14,7 +14,8 @@ import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip

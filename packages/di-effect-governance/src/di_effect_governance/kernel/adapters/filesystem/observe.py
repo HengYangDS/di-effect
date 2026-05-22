@@ -16,13 +16,14 @@ import hashlib
 from collections.abc import Mapping
 from pathlib import Path
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 from .io import path_ref
 from .io import resolve_path

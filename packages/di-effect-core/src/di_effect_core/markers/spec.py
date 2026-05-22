@@ -11,6 +11,8 @@ Boundary: No resolution or injection.
 
 from functools import lru_cache
 
+from attrs import frozen
+
 import di_effect_core.markers.kinds as kinds
 from di_effect_core.keys.core import NameKey
 from di_effect_core.markers.injection import Inject
@@ -18,7 +20,6 @@ from di_effect_core.markers.injection import Param
 from di_effect_core.markers.values import ConfigKey
 from di_effect_core.markers.values import Value
 from di_effect_core.runtime.lazy import lazy_target
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

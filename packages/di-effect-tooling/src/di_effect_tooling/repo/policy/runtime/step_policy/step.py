@@ -9,7 +9,8 @@ Boundary: step contract shape only; registry declaration data lives in registry.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.policy.runtime.step_policy.preflight import PolicyRuntimePreflightPolicy
 from di_effect_tooling.repo.policy.runtime.step_policy.result import PolicyRuntimeResultContract
 

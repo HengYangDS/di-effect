@@ -4,8 +4,9 @@
 # Imports
 # ============================================================================
 
+from attrs import frozen
+
 import di_effect_cli.control_plane.state.views.board as board_module
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

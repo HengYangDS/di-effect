@@ -13,7 +13,8 @@ from datetime import UTC
 from datetime import datetime
 from pathlib import Path
 
-import di_effect_foundation.runtime.attrs as attrs  # noqa: PLR0402
+import attrs
+
 from di_effect_data.checkpoints.stores.file import FileCheckpointStore
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.pipeline.spec.core import PipelineSpec

@@ -14,7 +14,8 @@ import subprocess
 from pathlib import Path
 from typing import NamedTuple
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.git.commands.refs import git_head_sha
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.git.commands.refs import git_ref_exists

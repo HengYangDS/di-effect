@@ -11,7 +11,8 @@ Boundary: command vector construction only; no subprocess execution or workflow 
 
 import sys
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_module_command,
 )

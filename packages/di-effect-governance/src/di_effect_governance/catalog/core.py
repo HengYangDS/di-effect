@@ -12,9 +12,10 @@ Boundary: Does not implement external catalog persistence.
 from collections.abc import Mapping
 from typing import Any
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.attrs import mutable
+from attrs import field
+from attrs import frozen
+from attrs import mutable
+
 from di_effect_governance.catalog.assets import DataAssetRef
 
 # ============================================================================

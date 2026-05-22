@@ -15,6 +15,10 @@ from collections.abc import Awaitable
 from collections.abc import Callable
 from typing import cast
 
+from attrs import field
+from attrs import frozen
+from attrs import mutable
+
 from di_effect_core.concurrency.asyncio import bulkhead
 from di_effect_core.optional.probes import core_optional_dependency
 from di_effect_core.optional.registry import DEPENDENCY_TENACITY
@@ -24,9 +28,6 @@ from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
 from di_effect_core.runtime.wrapping import wraps_async_only
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Types and Constants

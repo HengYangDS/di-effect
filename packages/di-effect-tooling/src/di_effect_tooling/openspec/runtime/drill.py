@@ -13,7 +13,8 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.mcp.servers.spec_native import spec_bridge_status
 from di_effect_tooling.process.commands.discovery import resolve_openspec_command
 from di_effect_tooling.process.commands.execution.run import run_command

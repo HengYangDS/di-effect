@@ -7,8 +7,7 @@
 from collections.abc import Sequence
 
 from _hook.repo.surfaces.command_plane import _build_public_tool_command
-
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Private Helpers

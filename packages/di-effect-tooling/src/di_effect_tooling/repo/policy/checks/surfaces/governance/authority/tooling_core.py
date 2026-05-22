@@ -17,7 +17,8 @@ from datetime import timedelta
 from functools import lru_cache
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.runtime.time import utc_today

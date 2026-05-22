@@ -12,7 +12,8 @@ and upstream hygiene live in sibling modules.
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.task_worktree.bootstrap.creation import resolve_task_worktree_start_ref
 from di_effect_tooling.repo.task_worktree.bootstrap.upstream import repair_task_branch_upstream

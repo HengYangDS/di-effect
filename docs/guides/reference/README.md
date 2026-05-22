@@ -43,8 +43,6 @@ the parent file as the entry point.
 - [Spec Workflow (OpenSpec)](spec-workflow.md): repo-local OpenSpec workflow.
 - [Format Selection Guide](format-selection-guide.md): file format selection guide.
 - [Resource URI Migration Notice](resource-uri-migration-notice.md): resource URI migration notice.
-- [Autonomy Foundation Rollout](autonomy-foundation-rollout.md): executable stage lanes, acceptance
-  gates, and rollback paths.
 - [Repository Governance Operating Model](repo-governance-operating-model.md): first-principles
   governance model and complete control-surface inventory.
 - [Repository Governance Executive Brief](repo-governance-executive-brief.md): condensed review

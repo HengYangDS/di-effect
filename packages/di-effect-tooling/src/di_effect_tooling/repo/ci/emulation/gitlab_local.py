@@ -16,7 +16,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.reporting.output import emit_line

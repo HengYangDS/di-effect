@@ -11,8 +11,9 @@ Boundary: No registry state.
 
 from typing import Any
 
+from attrs import frozen
+
 import di_effect_core.config.env as env_module
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
 # ============================================================================

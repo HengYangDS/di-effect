@@ -14,7 +14,8 @@ import time
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import define
+from attrs import define
+
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr

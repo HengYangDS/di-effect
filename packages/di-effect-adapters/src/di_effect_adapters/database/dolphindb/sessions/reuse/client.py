@@ -11,9 +11,10 @@ Boundary: No pool construction, DI wiring, or vendor-native pool integration.
 
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_adapters.database.dolphindb.script import run_dolphindb_script
 from di_effect_adapters.database.dolphindb.sessions.reuse.pool import DolphinDbSessionReusePool
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

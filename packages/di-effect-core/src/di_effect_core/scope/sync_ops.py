@@ -14,9 +14,9 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 
 from di_effect_core.keys.core import DepKey
+from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.runtime.instances import require_active_scope
-from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API

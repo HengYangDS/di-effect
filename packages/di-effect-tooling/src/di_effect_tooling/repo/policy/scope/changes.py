@@ -16,7 +16,6 @@ from pathlib import Path
 
 import di_effect_tooling.process.control_plane_authority as control_plane_env
 import di_effect_tooling.repo.policy.scope.change_flags as policy_change_flags
-from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.process.changed_scope import is_volatile_changed_scope_artifact_path
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -198,7 +197,7 @@ def _cleanup_auto_changed_scope_manifest(
     if not _path_is_under_any_root(resolved_manifest, owned_roots):
         return
     try:
-        unlink_missing_ok(resolved_manifest)
+        resolved_manifest.unlink(missing_ok=True)
     except OSError:
         return
     _prune_empty_parents(resolved_manifest.parent, stop_at=(root / 'var').resolve())

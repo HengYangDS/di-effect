@@ -626,7 +626,7 @@ rollout-temporal-shortest-path-script profile='unattended':
     di-effect repo temporal cycle --profile "{{ profile }}"
 
 # ==============================================================================
-# Autonomy Foundation Rollout Lanes
+# Autonomy Core Rollout Lanes
 # ==============================================================================
 rollout-autonomy-baseline:
     just autonomy-start
@@ -663,7 +663,7 @@ rollout-autonomy-governance-consistency:
     just docker-gate-exec args="di-effect repo governance report handoff-recovery --check"
     just policy
 
-rollout-autonomy-foundation:
+rollout-autonomy-core:
     just rollout-autonomy-baseline
     just rollout-autonomy-opportunity-scan
     just rollout-autonomy-refactor-sync
@@ -714,7 +714,7 @@ rollout-autonomy-convergence-gate:
     just policy
 
 rollout-autonomy-full:
-    just rollout-autonomy-foundation
+    just rollout-autonomy-core
     just rollout-autonomy-agent-planning
     just rollout-autonomy-runtime-hardening
     just rollout-autonomy-format-governance

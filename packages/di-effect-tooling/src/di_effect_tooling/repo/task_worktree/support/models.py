@@ -12,7 +12,8 @@ Boundary: data modeling only; git execution and path validation stay in sibling 
 from collections.abc import Callable
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 
 # ============================================================================

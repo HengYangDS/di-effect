@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 import di_effect_tooling.docs.automation.auto_blocks.control as auto_blocks_control
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION

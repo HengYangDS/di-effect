@@ -311,7 +311,7 @@ def normalize_binlog_event(event, row) -> CDCEvent:
 **Checkpoint Management**:
 
 ```python
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 
 @frozen

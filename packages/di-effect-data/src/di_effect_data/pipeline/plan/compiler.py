@@ -11,15 +11,16 @@ Boundary: Compilation and validation only; execution behavior lives in sibling m
 
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.compiler.spec_plan import SpecCompiler
 from di_effect_core.compiler.spec_plan import compile_spec as core_compile_spec
 from di_effect_core.policy.engine import PolicyEngine
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_data.ir.execution.emit import emit_pipeline_ir
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
 from di_effect_data.pipeline.plan.compiled import PipelinePlan
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Types and Constants

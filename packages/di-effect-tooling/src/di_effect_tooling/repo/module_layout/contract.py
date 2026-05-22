@@ -9,7 +9,8 @@ Boundary: pure policy helpers only; no filesystem access, AST analysis, or polic
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 
 # ============================================================================

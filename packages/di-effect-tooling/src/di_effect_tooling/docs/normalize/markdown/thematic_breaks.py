@@ -7,7 +7,7 @@
 # ============================================================================
 
 from pathlib import Path
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.text import read_text

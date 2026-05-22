@@ -115,7 +115,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)), runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Layering**: Architecture boundaries are defined in [ADR-002](adr-002-effect-five-layer.md).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
@@ -252,9 +252,9 @@ Computation remains a core policy wrapper rather than an FP abstraction.
 
 ```python
 from typing import Callable, Generic, TypeVar
-from di_effect_foundation.runtime.attrs import frozen, field
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.runtime.map_backend import MapBackend
+from attrs import frozen, field
+from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_core.runtime.maps.backend import MapBackend
 
 from di_effect_core.types import R, E, T
 from di_effect_core.result.base import Result
@@ -314,5 +314,5 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial core type set                           | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

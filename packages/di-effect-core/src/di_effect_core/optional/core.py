@@ -11,19 +11,19 @@ Boundary: No hook emission; use optional.hooks for observability.
 
 import functools
 import importlib
+import importlib.metadata as metadata
 import threading
 from collections.abc import Callable
 from typing import Final
 from typing import Protocol
 from typing import cast
 
+import attrs
 from lazy_object_proxy import Proxy
 
-import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.resolution.optional import DependencyError
-from di_effect_foundation.packaging.distribution import metadata
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Types and Constants

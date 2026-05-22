@@ -42,8 +42,8 @@ def test_direct_text_handle_allowlist_is_single_bootstrap_boundary() -> None:
         ),
         pytest.param(
             'packages/di-effect-data/src/di_effect_data/metadata/registry/loader.py',
-            ['from di_effect_foundation.packaging.toml import tomllib'],
-            ('1:direct TOML parser import from di_effect_foundation.packaging.toml: tomllib',),
+            ['from tomllib import loads'],
+            ('1:direct TOML parser import from tomllib: loads',),
             id='tomllib-import-metadata-registry',
         ),
         pytest.param(

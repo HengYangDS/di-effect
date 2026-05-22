@@ -17,7 +17,8 @@ from urllib import error
 from urllib import parse
 from urllib import request
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.normalize.projection.mapping import mapping_list
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.strings import normalize_non_empty_str

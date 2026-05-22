@@ -9,7 +9,8 @@ Boundary: output construction only; example workflow behavior stays with each ex
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.cache import cache
+from functools import cache
+
 from di_effect_stdlib.logging.output import ConsoleOutput
 
 # ============================================================================

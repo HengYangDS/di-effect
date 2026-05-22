@@ -12,7 +12,8 @@ Boundary: skeleton rendering only; filesystem writes and CLI reporting stay in c
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.layout.package_boundary import package_boundary_title
 from di_effect_tooling.repo.layout.package_boundary import render_package_boundary_text
 from di_effect_tooling.repo.module_layout.normalization.sections.ordering import reorder_sections

@@ -9,7 +9,7 @@ Boundary: command spec only; guidance contracts and constants live in sibling mo
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 from .constants import COMMAND_PLANE_KIND_TYPER_APP
 from .constants import COMMAND_PLANE_PUBLIC_ENTRYPOINT

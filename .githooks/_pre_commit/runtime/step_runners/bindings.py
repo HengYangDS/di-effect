@@ -11,6 +11,8 @@ from functools import partial
 from pathlib import Path
 from typing import TextIO
 
+from attrs import frozen
+
 from _pre_commit.runtime.step_runners.autofix import _build_pre_commit_autofix_runtime
 from _pre_commit.runtime.step_runners.autofix import _run_pre_commit_with_autofix
 from _pre_commit.runtime.step_runners.pre_commit.command import _bind_pre_commit_for_scope
@@ -21,7 +23,6 @@ from _pre_commit.runtime.step_runners.root_artifact import _run_root_artifact_he
 from _pre_commit.runtime.step_runners.root_artifact import _run_root_artifact_policy
 from _pre_commit.runtime.step_runners.semantic import _build_semantic_action_runtime
 from _pre_commit.runtime.step_runners.semantic import _run_skill_activation_routing
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

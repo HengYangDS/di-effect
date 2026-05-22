@@ -143,8 +143,8 @@ def test_run_dry_run_reports_bump_plan(monkeypatch: pytest.MonkeyPatch, tmp_path
     )
     compat_package = _package_record(
         tmp_path,
-        'compat-local',
-        'di-effect-foundation',
+        'alias-local',
+        'di-effect-example',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])
@@ -163,7 +163,7 @@ def test_run_dry_run_reports_bump_plan(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert messages == [
         'DRY RUN: release bump v0.3.1 -> v0.3.2.',
         '- packages/di-effect-core/pyproject.toml: 0.3.1 -> 0.3.2',
-        '- packages/compat-local/pyproject.toml: 0.3.1 -> 0.3.2',
+        '- packages/alias-local/pyproject.toml: 0.3.1 -> 0.3.2',
         '- pyproject.toml: 0.3.0 -> 0.3.2',
         f'Next: add {release_history_module.PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH} release section for 0.3.2, then run '
         'di-effect docs release prepare 0.3.2.',
@@ -181,8 +181,8 @@ def test_run_updates_packages_and_root(monkeypatch: pytest.MonkeyPatch, tmp_path
     )
     compat_package = _package_record(
         tmp_path,
-        'compat-local',
-        'di-effect-foundation',
+        'alias-local',
+        'di-effect-example',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])
@@ -204,7 +204,7 @@ def test_run_updates_packages_and_root(monkeypatch: pytest.MonkeyPatch, tmp_path
     assert messages == [
         'Bumping tracked release version v0.3.1 -> v0.4.0.',
         'Updated packages/di-effect-core/pyproject.toml: 0.3.1 -> 0.4.0',
-        'Updated packages/compat-local/pyproject.toml: 0.3.1 -> 0.4.0',
+        'Updated packages/alias-local/pyproject.toml: 0.3.1 -> 0.4.0',
         'Updated pyproject.toml: 0.3.0 -> 0.4.0',
         'Next: run di-effect docs release prepare 0.4.0.',
     ]
@@ -223,8 +223,8 @@ def test_run_aligns_root_without_rebumping_canonical_version(
     )
     compat_package = _package_record(
         tmp_path,
-        'compat-local',
-        'di-effect-foundation',
+        'alias-local',
+        'di-effect-example',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])
@@ -366,8 +366,8 @@ def test_run_skips_root_when_requested(monkeypatch: pytest.MonkeyPatch, tmp_path
     )
     compat_package = _package_record(
         tmp_path,
-        'compat-local',
-        'di-effect-foundation',
+        'alias-local',
+        'di-effect-example',
         version='0.3.1',
     )
     _configure_repo(monkeypatch, tmp_path, [compat_package, core_package])

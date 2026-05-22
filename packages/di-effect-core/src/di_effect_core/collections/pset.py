@@ -16,7 +16,7 @@ from typing import Protocol
 from typing import TypeVar
 from typing import cast
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

@@ -10,6 +10,5 @@ Boundary: Constants only; no filesystem access.
 # ============================================================================
 
 CORE_PACKAGE = 'di-effect-core'
-COMPAT_PACKAGE = 'di-effect-foundation'
 CLI_PACKAGE = 'di-effect-cli'
 DATA_PACKAGE = 'di-effect-data'

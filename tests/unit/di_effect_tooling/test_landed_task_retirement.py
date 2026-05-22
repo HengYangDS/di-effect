@@ -7,9 +7,9 @@
 from pathlib import Path
 
 import pytest
+from attrs import evolve
 
 import di_effect_tooling.repo.task_closeout.landed_retirement as module
-from di_effect_foundation.runtime.attrs import evolve
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.handoff.scope import DirtyWorktreeScope

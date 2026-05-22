@@ -11,9 +11,10 @@ Boundary: No engine creation, executor logic, or DI provider wiring.
 
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_adapters.database.sqlalchemy.driver import resolve_sessionmaker
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

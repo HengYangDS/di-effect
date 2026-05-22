@@ -12,7 +12,8 @@ Boundary: No time aggregation or metrics backend.
 import time
 from collections.abc import Callable
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_stdlib.logging.core import BoundLogger
 from di_effect_stdlib.logging.core import get_logger

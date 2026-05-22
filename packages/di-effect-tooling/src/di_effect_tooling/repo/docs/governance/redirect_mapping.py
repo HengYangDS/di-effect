@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_path_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string

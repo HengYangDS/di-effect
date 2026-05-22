@@ -12,6 +12,9 @@ Boundary: No Postgres persistence or event-store SQL behavior.
 from collections.abc import Callable
 from collections.abc import Sequence
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.dependencies import require_adapter_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_KAFKA
@@ -19,8 +22,6 @@ from di_effect_adapters.messaging.payload import serialize_event
 from di_effect_contracts.events import Event
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

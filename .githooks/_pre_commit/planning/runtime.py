@@ -11,6 +11,7 @@ from pathlib import Path
 
 from _hook.planning.steps import _HookStep
 from _hook.planning.steps import _resolve_docker_gate_requirement
+from attrs import frozen
 
 from _pre_commit.planning.config import _docker_pre_commit_config_arg
 from _pre_commit.planning.config import _pre_commit_command
@@ -22,7 +23,6 @@ from _pre_commit.planning.environment import _can_scope_autofix_retry
 from _pre_commit.planning.environment import _has_unstaged_overlap
 from _pre_commit.planning.environment import _merge_unique_paths
 from _pre_commit.planning.step_builders.assembly import _build_pre_commit_steps
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

@@ -12,7 +12,8 @@ Boundary: No execution environment or DI resolution.
 from collections.abc import Callable
 from typing import TypeVar
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.result.base import Result
 
 # ============================================================================

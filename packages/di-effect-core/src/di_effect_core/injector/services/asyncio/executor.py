@@ -16,6 +16,8 @@ from time import perf_counter
 from typing import Any
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.computation.core import Computation
 from di_effect_core.events.payloads import computation_event
 from di_effect_core.exceptions.configuration.violation import ContractError
@@ -26,7 +28,6 @@ from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

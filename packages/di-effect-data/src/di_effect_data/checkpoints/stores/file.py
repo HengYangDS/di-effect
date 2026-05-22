@@ -12,11 +12,12 @@ Boundary: Local filesystem I/O only; no remote service access.
 from collections.abc import Mapping
 from pathlib import Path
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.checkpoints.store import CheckpointStore
 from di_effect_data.checkpoints.stores.validation import require_checkpoint_mapping
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 

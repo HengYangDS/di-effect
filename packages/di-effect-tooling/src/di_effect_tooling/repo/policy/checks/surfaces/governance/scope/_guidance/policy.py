@@ -14,8 +14,9 @@ from functools import lru_cache
 from pathlib import Path
 from re import Pattern
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
 )

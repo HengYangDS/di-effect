@@ -47,7 +47,7 @@ from di_effect_tooling.repo.section_governance.runtime.targets import (
 from di_effect_tooling.repo.section_governance.runtime.targets import filter_targets
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_candidates
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_profile
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
 

@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from typing import Union
 from typing import cast
 
-from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Types and Constants

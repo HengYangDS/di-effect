@@ -14,7 +14,8 @@ from functools import lru_cache
 from pathlib import Path
 from re import Pattern
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_input_path

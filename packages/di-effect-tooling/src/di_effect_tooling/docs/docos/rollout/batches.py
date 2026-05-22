@@ -8,7 +8,8 @@ import shutil
 from collections.abc import Callable
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (

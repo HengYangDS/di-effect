@@ -29,6 +29,7 @@ from _hook.repo.surfaces.policy import load_branch_promotion_evaluator
 from _hook.repo.surfaces.policy import load_branch_promotion_policy
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module
 from _hook.worktree.primary import _run_primary_worktree_branch_guard
+from attrs import frozen
 
 import _pre_push.runtime.control as pre_push_control
 from _pre_push.ci_templates import _build_pre_push_scope_runtime_bindings
@@ -44,7 +45,6 @@ from _pre_push.runtime.guard import _build_pre_push_guard
 from _pre_push.runtime.step_runners.execution import _build_pre_push_execution_runtime_bindings
 from _pre_push.runtime.step_runners.execution import _PrePushExecutionRuntimeBindings
 from _pre_push.runtime.step_runners.execution import _PrePushExecutionRuntimeConfig
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

@@ -15,7 +15,8 @@ from typing import Protocol
 from typing import TextIO
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_stdlib.logging.backends.dependencies import logging_optional_dependency
 from di_effect_stdlib.logging.backends.registry import DEPENDENCY_STRUCTLOG
 from di_effect_stdlib.logging.runtime.levels import level_to_int

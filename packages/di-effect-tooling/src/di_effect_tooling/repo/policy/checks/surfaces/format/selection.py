@@ -12,8 +12,9 @@ Boundary: repository inspection logic only; no CLI bootstrap or terminal report 
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.format.policy.checks import collect_extension_violations
 from di_effect_tooling.format.policy.checks import collect_json_allowlist_violations
 from di_effect_tooling.format.policy.checks import collect_json_violations

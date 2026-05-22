@@ -13,12 +13,13 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.diagnostics.validation import report
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

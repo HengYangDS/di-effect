@@ -11,6 +11,8 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 
 from collections.abc import Mapping
 
+from attrs import frozen
+
 import di_effect_core.config.env as env_module
 from di_effect_adapters.integrations.dependencies import adapter_optional_dependency
 from di_effect_adapters.integrations.registry import DEPENDENCY_OSS
@@ -19,7 +21,6 @@ from di_effect_adapters.storage.object_store import parse_object_store_uri
 from di_effect_adapters.storage.object_store import read_object_payload_bytes
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

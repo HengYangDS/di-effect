@@ -6,8 +6,9 @@
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.typing.dynamic import DynamicValue
+from attrs import frozen
+
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API

@@ -9,7 +9,8 @@ Boundary: data contracts only; no cache state, policy normalization, or shared-i
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.compiler.core import ExecutionPlan
 
 # ============================================================================

@@ -12,9 +12,10 @@ Boundary: descriptor helpers only; no package-specific registry state or import 
 from collections.abc import Iterable
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_core.optional.core import OptionalDependency
 from di_effect_core.optional.core import optional
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

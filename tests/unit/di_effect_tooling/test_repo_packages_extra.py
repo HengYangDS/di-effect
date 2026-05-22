@@ -81,7 +81,7 @@ reason = "first kept package"
 [[package]]
 name = "pkg-a"
 track = "shared"
-role = "foundation"
+role = "utility"
 disposition = "keep"
 reason = "second kept package"
 """,
@@ -120,7 +120,7 @@ reason = "retired package"
 [[package]]
 name = "pkg-a"
 track = "shared"
-role = "foundation"
+role = "utility"
 disposition = "keep"
 reason = "second kept package"
 """,
@@ -168,7 +168,7 @@ reason = "retired package"
 [[package]]
 name = "pkg-a"
 track = "shared"
-role = "foundation"
+role = "utility"
 disposition = "keep"
 reason = "second kept package"
 """,

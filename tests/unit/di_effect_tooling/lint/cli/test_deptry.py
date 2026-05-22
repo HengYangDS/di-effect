@@ -112,13 +112,13 @@ def test_resolve_requested_package_records_accepts_canonical_name_for_directory_
 ) -> None:
     package_dir = _make_governed_package(
         tmp_path,
-        'compat-local',
-        package_name='di-effect-foundation',
+        'alias-local',
+        package_name='di-effect-example',
     )
 
     package_records = module._resolve_requested_package_records(  # noqa: SLF001
         tmp_path,
-        ['di-effect-foundation'],
+        ['di-effect-example'],
     )
 
     assert package_records is not None
@@ -220,14 +220,14 @@ def test_audit_package_uses_canonical_package_name_for_directory_alias(
 ) -> None:
     _make_governed_package(
         tmp_path,
-        'compat-local',
-        package_name='di-effect-foundation',
+        'alias-local',
+        package_name='di-effect-example',
     )
     package = module._governed_package_records(tmp_path)[0]  # noqa: SLF001
     commands = []
 
     def _fake_rule_ignores(package_name: str) -> dict[str, tuple[str, ...]]:
-        if package_name == 'di-effect-foundation':
+        if package_name == 'di-effect-example':
             return {'DEP001': ('duckdb',)}
         return {}
 
@@ -246,7 +246,7 @@ def test_audit_package_uses_canonical_package_name_for_directory_alias(
     )
 
     assert findings == []
-    assert runtime_error == 'di-effect-foundation: deptry crashed'
+    assert runtime_error == 'di-effect-example: deptry crashed'
     assert len(commands) == 1
     assert '--per-rule-ignores' in commands[0][0]
     per_rule_ignores = commands[0][0][commands[0][0].index('--per-rule-ignores') + 1]

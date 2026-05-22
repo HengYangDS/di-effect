@@ -12,8 +12,9 @@ Boundary: runtime-spec state only; loading and schema validation live in sibling
 from collections.abc import Mapping
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.exceptions.configuration.config import ConfigError
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.schema import HOST_COMMAND_POLICY_KEYS
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.schema import _normalize_attr_checks
 from di_effect_tooling.mcp.runtime.configuration.runtime_spec.schema import _normalize_import_checks

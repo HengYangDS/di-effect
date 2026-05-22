@@ -14,7 +14,7 @@ from pathlib import Path
 
 from typing_extensions import TypedDict
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
 from di_effect_stdlib.config.loaders.formats.jsonl.append import append_jsonl_mapping
 from di_effect_stdlib.runtime.time import utc_now

@@ -4,7 +4,7 @@
 # Imports
 # ============================================================================
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION

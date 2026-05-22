@@ -92,7 +92,7 @@ package rows.
 Each tracked package row declares:
 
 - `track`: one of `shared`, `system`, `capability`
-- `role`: one of `kernel`, `foundation`, `contracts`, `subject`, `surface`, `adapter`, `operations`,
+- `role`: one of `kernel`, `utility`, `contracts`, `subject`, `surface`, `adapter`, `operations`,
   `proof`
 - `disposition`: `keep`
 - `reason`: explicit ownership rationale
@@ -107,8 +107,7 @@ The following packages are the active top-level hosts on the current physical su
 | Track        | Role         | Package                   | Current meaning                                                              |
 | ------------ | ------------ | ------------------------- | ---------------------------------------------------------------------------- |
 | `shared`     | `kernel`     | `di-effect-core`          | semantic kernel and canonical shared primitives                              |
-| `shared`     | `foundation` | `di-effect-foundation`    | Python portability and compatibility boundary                                |
-| `shared`     | `foundation` | `di-effect-stdlib`        | shared utility substrate                                                     |
+| `shared`     | `utility`    | `di-effect-stdlib`        | shared utility substrate                                                     |
 | `shared`     | `contracts`  | `di-effect-contracts`     | provider-neutral declarations, schemas, manifests, and event envelopes       |
 | `shared`     | `surface`    | `di-effect-surface`       | shared invocation context, protocol transport, and interaction contracts     |
 | `shared`     | `adapter`    | `di-effect-adapters`      | provider-specific backend bindings and optional integration shells           |

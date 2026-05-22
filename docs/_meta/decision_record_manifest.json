@@ -354,25 +354,21 @@
     },
     {
       "cross_family_references": [],
-      "decision_changed": "2026-05-20",
+      "decision_changed": "2026-05-22",
       "family": "adr",
       "id": "ADR-008",
       "path": "docs/adr/accepted/adr-008-backports-integration.md",
       "prefix": "ADR",
-      "record_reviewed": "2026-05-20",
+      "record_reviewed": "2026-05-22",
       "reference_map": "[ADR Index](../adr-index.md)",
-      "references": [
-        "ADR-009",
-        "ADR-025",
-        "ADR-032"
-      ],
+      "references": [],
       "registry_path": "adr/accepted/adr-008-backports-integration.md",
-      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Module / runtime",
+      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Python runtime",
       "status": "Accepted",
       "superseded_by": [],
       "supersedes": [],
-      "title": "Backports Integration",
-      "version": "3.12"
+      "title": "Backports Integration Retired",
+      "version": "4.0"
     },
     {
       "cross_family_references": [],
@@ -643,7 +639,6 @@
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [
         "ADR-002",
-        "ADR-008",
         "ADR-009",
         "ADR-011",
         "ADR-015",
@@ -941,25 +936,21 @@
     },
     {
       "cross_family_references": [],
-      "decision_changed": "2026-05-20",
+      "decision_changed": "2026-05-22",
       "family": "adr",
       "id": "ADR-032",
       "path": "docs/adr/accepted/adr-032-python-portability-boundary.md",
       "prefix": "ADR",
-      "record_reviewed": "2026-05-20",
+      "record_reviewed": "2026-05-22",
       "reference_map": "[ADR Index](../adr-index.md)",
-      "references": [
-        "ADR-008",
-        "ADR-009",
-        "ADR-029"
-      ],
+      "references": [],
       "registry_path": "adr/accepted/adr-032-python-portability-boundary.md",
-      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python 3.12+",
+      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python",
       "status": "Accepted",
       "superseded_by": [],
       "supersedes": [],
-      "title": "Python Portability Package Boundary",
-      "version": "1.8"
+      "title": "Python Runtime Boundary",
+      "version": "2.0"
     },
     {
       "cross_family_references": [],

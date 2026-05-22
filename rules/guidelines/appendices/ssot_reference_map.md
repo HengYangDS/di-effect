@@ -39,15 +39,15 @@ points to the domain map (or the parent document for split sections).
 
 ## Policy Details
 
-### Python-Portability Boundary
+### Python Runtime Boundary
 
-- Python-portability boundary module: `di_effect_foundation`.
-- Portability import governance derives from `python_portability_authority`.
-- Map backend selection: `di_effect_foundation.runtime.map_backend`.
-- Project attrs wrapper: `di_effect_foundation.runtime.attrs.frozen`.
-- Key compat entrypoints: `attrs`, `cache`, `contextlib`, `datetime`, `dispatch`, `metadata`,
-  `pathlib`, `resources`, `strings`, `toml`, `zoneinfo`, `constants`, `map_backend`.
-- Typing backports: `typing_extensions` (Protocol/Literal/ParamSpec).
+- Python runtime floor: 3.12.
+- Retired namespace guard: `di_effect_foundation` imports and source directories are forbidden.
+- Map backend selection: `di_effect_core.runtime.maps.backend`.
+- Value-object standard: direct `attrs` imports with package-local dependency declarations.
+- Stdlib APIs: import Python 3.12 modules directly (`functools`, `contextlib`, `datetime`,
+  `importlib.metadata`, `importlib.resources`, `pathlib`, `shlex`, `tomllib`, `zoneinfo`).
+- Typing extensions: `typing_extensions` where runtime or static contracts require it.
 - Process execution compat: use `di_effect_tooling.process.commands.execution.run.run_command` on
   repo Python surfaces; use `stdout/stderr=subprocess.PIPE` plus `universal_newlines=True` in
   self-contained hooks/tests that cannot rely on repo imports.

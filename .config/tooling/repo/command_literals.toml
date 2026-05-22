@@ -55,7 +55,6 @@ validated_paths = [
   ".gitlab-ci.yml",
   "docs/_generated/quality_tooling_inventory.md",
   "docs/guides/reference/autonomous-execution.md",
-  "docs/guides/reference/autonomy-foundation-rollout.md",
   "docs/guides/reference/docker-first-runtime-governance-roadmap.md",
   "docs/guides/reference/ide-tooling.md",
   "docs/guides/reference/runbook-registry.md",

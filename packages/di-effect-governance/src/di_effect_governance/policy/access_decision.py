@@ -12,7 +12,7 @@ Boundary: No rule evaluation logic.
 from typing import TYPE_CHECKING
 from typing import Optional
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Type Checking

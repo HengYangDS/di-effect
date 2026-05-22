@@ -13,7 +13,8 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.openspec_change.surface.changed import active_change_dirs
 from di_effect_tooling.repo.openspec_change.surface.changed import archived_change_dirs

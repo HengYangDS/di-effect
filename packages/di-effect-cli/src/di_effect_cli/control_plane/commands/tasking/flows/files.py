@@ -11,7 +11,7 @@ Boundary: Owns the dependency-injected file-sync runner and its local validation
 
 from di_effect_cli.control_plane.payload.coercion import object_list
 from di_effect_cli.control_plane.payload.coercion import object_record_map
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================

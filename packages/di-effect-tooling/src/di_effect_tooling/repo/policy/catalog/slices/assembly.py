@@ -11,8 +11,8 @@ Boundary: Compose slice modules only; keep individual step definitions elsewhere
 
 from di_effect_tooling.repo.policy.catalog.model.context import PolicyStep
 from di_effect_tooling.repo.policy.catalog.model.context import PolicyStepContext
+from di_effect_tooling.repo.policy.catalog.slices.baseline import build_baseline_steps
 from di_effect_tooling.repo.policy.catalog.slices.docs import build_docs_and_reporting_steps
-from di_effect_tooling.repo.policy.catalog.slices.foundation import build_foundation_steps
 from di_effect_tooling.repo.policy.catalog.slices.governance import build_governance_steps
 
 # ============================================================================
@@ -22,7 +22,7 @@ from di_effect_tooling.repo.policy.catalog.slices.governance import build_govern
 
 def _build_base_steps(context: PolicyStepContext) -> list[PolicyStep]:
     steps: list[PolicyStep] = []
-    steps.extend(build_foundation_steps(context))
+    steps.extend(build_baseline_steps(context))
     steps.extend(build_governance_steps(context))
     steps.extend(
         build_docs_and_reporting_steps(

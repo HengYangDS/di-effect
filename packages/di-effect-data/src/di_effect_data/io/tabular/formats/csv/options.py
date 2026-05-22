@@ -15,8 +15,9 @@ from collections.abc import MutableMapping
 from collections.abc import Sequence
 from typing import Literal
 
+from attrs import frozen
+
 from di_effect_core.normalize.chars import normalize_optional_char
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

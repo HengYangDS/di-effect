@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from re import Match
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.repo.paths.strings import normalize_repo_path

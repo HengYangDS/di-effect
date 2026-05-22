@@ -15,8 +15,9 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from attrs import frozen
+
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================

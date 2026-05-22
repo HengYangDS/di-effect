@@ -12,7 +12,8 @@ Boundary: pure in-memory parsing only; no filesystem, process, or network access
 import re
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.section_governance.model.rules import Profile
 from di_effect_tooling.repo.section_governance.model.rules import RuleSet
 

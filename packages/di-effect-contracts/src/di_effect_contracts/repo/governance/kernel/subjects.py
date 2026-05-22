@@ -12,10 +12,11 @@ Boundary: subject row construction and coercion only; no planning, proof selecti
 from collections.abc import Iterable
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from attrs import field
+from attrs import frozen
+
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .normalization import first_source_value
 from .normalization import metadata_mapping

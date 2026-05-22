@@ -87,7 +87,7 @@ db = injector.resolve(Database)
 
 ```python
 ## Exceptions
-from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 ## Result
@@ -635,7 +635,7 @@ except DependencyNotFoundError as e:
 ## ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_foundation.runtime.cache import cache, cached_property
+from functools import cache, cached_property
 
 
 @cache  # target: see Benchmark Guide
@@ -779,7 +779,7 @@ result = await async_injector.run(handler)
 
 | ADR | Decision                    | Code Surface                                |
 | --- | --------------------------- | ------------------------------------------- |
-| 001 | Immutability                | `di_effect_foundation.runtime.attrs.frozen` |
+| 001 | Immutability                | `attrs.frozen` |
 | 002 | Five-layer architecture     | effect/computation/injector layering        |
 | 003 | Effect standardization      | Result + Effect + Computation               |
 | 004 | Injector.run returns Result | `def run() -> Result[E, T]`                 |
@@ -856,7 +856,7 @@ def flat_map_correct(effect: Effect, f: Callable) -> Effect:
 ```python
 from typing import Any
 import inspect
-from di_effect_foundation.runtime.cache import cache
+from functools import cache
 
 
 ## Incorrect: reflect every time (slow)

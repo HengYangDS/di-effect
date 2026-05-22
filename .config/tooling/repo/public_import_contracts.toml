@@ -132,11 +132,6 @@ canonical_import = "from di_effect_core.exceptions.resolution.cycle import Depen
 forbidden_from = ["di_effect_core.exceptions"]
 
 [[contract]]
-symbol = "tomllib"
-canonical_import = "from di_effect_foundation.packaging.toml import tomllib"
-forbidden_from = ["di_effect_foundation"]
-
-[[contract]]
 symbol = "TaskWorktreeBootstrapResult"
 canonical_import = "from di_effect_tooling.repo.task_worktree.bootstrap.model import TaskWorktreeBootstrapResult"
 forbidden_from = ["di_effect_tooling.repo.task_worktree.bootstrap"]

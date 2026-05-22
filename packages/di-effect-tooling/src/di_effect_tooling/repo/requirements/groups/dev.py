@@ -12,7 +12,8 @@ Boundary: Reads root pyproject.toml only; no writes or subprocess execution.
 from collections.abc import Iterable
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.config.pyproject import require_pyproject_mapping_value
 from di_effect_tooling.repo.config.pyproject import require_pyproject_str_tuple
 from di_effect_tooling.repo.config.pyproject import require_repo_pyproject_mapping

@@ -9,7 +9,7 @@ Boundary: canonical metadata records only; no comparison or normalization logic.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

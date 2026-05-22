@@ -13,10 +13,11 @@ from collections.abc import Mapping
 from typing import TypeVar
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

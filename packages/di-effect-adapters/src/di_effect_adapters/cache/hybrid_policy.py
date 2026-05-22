@@ -9,7 +9,7 @@ Boundary: Policy evaluation only; Redis client and cache runtime live in sibling
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

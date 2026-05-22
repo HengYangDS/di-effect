@@ -35,8 +35,8 @@ from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy
+from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.manager import current_scope_name
-from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Type Checking

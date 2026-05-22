@@ -11,7 +11,8 @@ Boundary: pack manifest validation only; entry scanning and artifact rendering l
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.resource.packs.payloads import load_manifest_payload
 
 # ============================================================================

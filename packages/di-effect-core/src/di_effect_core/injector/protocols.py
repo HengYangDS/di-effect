@@ -24,8 +24,8 @@ from di_effect_core.injector.global_cache import GlobalCache
 from di_effect_core.injector.plan_cache.core import PlanCache
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.core import Registry
+from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Type Checking

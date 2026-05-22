@@ -13,6 +13,8 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from typing import Any
 
+from attrs import frozen
+
 import di_effect_core.keys.core as keys
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
@@ -25,7 +27,6 @@ from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.registry.scope import Scope
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.scope.manager import current_scope_name
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

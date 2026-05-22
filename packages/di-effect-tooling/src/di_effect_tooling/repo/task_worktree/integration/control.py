@@ -12,7 +12,8 @@ planning, and upstream cleanup live in sibling modules.
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.task_worktree.integration.branches import (
     build_default_integration_worktree_path,

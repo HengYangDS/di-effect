@@ -9,8 +9,9 @@ Boundary: Does not perform validation or IO.
 # Imports
 # ============================================================================
 
+from attrs import frozen
+
 from di_effect_cli.doctor.output.serializers import safe_json
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

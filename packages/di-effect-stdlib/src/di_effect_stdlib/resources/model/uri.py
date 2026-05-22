@@ -9,7 +9,8 @@ Boundary: No filesystem IO.
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 
 # ============================================================================

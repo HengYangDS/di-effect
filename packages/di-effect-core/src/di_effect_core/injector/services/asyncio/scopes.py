@@ -14,6 +14,9 @@ from collections.abc import AsyncIterator
 from collections.abc import Callable
 from collections.abc import Mapping
 from contextlib import AbstractContextManager
+from contextlib import asynccontextmanager
+
+from attrs import frozen
 
 from di_effect_core.events.context import event_context
 from di_effect_core.events.context import new_scope_id
@@ -22,8 +25,6 @@ from di_effect_core.hooks.core import build_hook_context
 from di_effect_core.injector.protocols import AsyncInjectorContext
 from di_effect_core.injector.scopes import build_scope_stats
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.stdlib.contextlib import asynccontextmanager
 
 # ============================================================================
 # Public API

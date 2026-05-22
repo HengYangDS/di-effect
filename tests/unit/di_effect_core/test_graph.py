@@ -4,12 +4,13 @@
 # Imports
 # ============================================================================
 
+from graphlib import CycleError
 from typing import NoReturn
 
+import attrs
 import pytest
 
 import di_effect_core.graph.core as graph_module
-import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.collections.pset import pset
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.graph.core import DependencyGraph
@@ -21,8 +22,7 @@ from di_effect_core.keys.core import TypeKey
 from di_effect_core.keys.identity import key_id
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.stdlib.graphlib import CycleError
+from di_effect_core.runtime.maps.backend import map_backend
 from tests._json import parse_json_mapping_text
 from tests._namespace import TestNamespace
 

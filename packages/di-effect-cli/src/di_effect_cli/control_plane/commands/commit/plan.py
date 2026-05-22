@@ -11,14 +11,15 @@ Boundary: Does not stage or commit changes; reads git status only.
 
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_cli.control_plane.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.control_plane.git.diff import git_count_file_lines
 from di_effect_cli.control_plane.git.diff import git_diff_numstat
 from di_effect_cli.control_plane.git.status import git_status_entries
 from di_effect_cli.control_plane.io.paths import get_paths
 from di_effect_cli.control_plane.state.analysis.control.coordination import build_coordination_state
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

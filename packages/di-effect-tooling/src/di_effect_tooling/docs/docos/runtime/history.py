@@ -10,7 +10,6 @@ from collections.abc import Callable
 from datetime import date
 from pathlib import Path
 
-from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stdout
@@ -46,7 +45,7 @@ def resolve_git_last_modified_date(path: str, root: Path) -> date | None:
     if not value:
         return None
     try:
-        return date_fromisoformat(value[:10])
+        return date.fromisoformat(value[:10])
     except ValueError:
         return None
 

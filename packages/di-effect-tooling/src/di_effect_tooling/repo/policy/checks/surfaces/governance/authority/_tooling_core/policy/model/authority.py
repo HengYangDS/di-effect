@@ -7,8 +7,9 @@
 from datetime import date
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.repo.policy.checks.surfaces.governance.authority._tooling_core.policy.constants import (
     _DISCOVERY_ROOT_ONLY,
 )

@@ -9,9 +9,8 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Sequence
 
+from attrs import frozen
 from typing_extensions import TypedDict
-
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

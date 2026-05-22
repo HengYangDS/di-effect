@@ -1,35 +1,35 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-05-22
 ---
 
 # Core Dependency Policy
 
 - **Status**: Active
-- **Last Updated**: 2026-03-01
+- **Last Updated**: 2026-05-22
 - **Reference map**:
   [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
-Core dependencies are minimal and stable:
+Core dependencies are explicit and package-local. Python 3.12 is the active runtime floor, so
+stdlib APIs are imported directly and no compatibility package owns backports or facade imports.
 
-- di-effect-foundation (attrs via compat)
-- pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools
-- graphlib backport or networkx for graph operations
+## Core Runtime Dependencies
 
-Optional dependencies in core are allowed only for plugin integrations, and must degrade to no-op
-when missing.
+`di-effect-core` owns only dependencies needed by core runtime semantics:
 
-## Compatibility Base (di-effect-foundation)
+- value-object and typing metadata: `attrs`, `typing-extensions`, `packaging`
+- immutable data and map backend policy: `pyrsistent`
+- plugin/runtime support: `pluggy`, `lazy-object-proxy`
+- bounded cache/resilience support: `cachetools`
 
-Compatibility is extracted into a minimal, stable package:
+Optional extras remain capability-specific. The `immutables` extra belongs to `di-effect-core`
+because `di_effect_core.runtime.maps.backend` owns backend selection.
 
-- backports, map_backend, and shared constants live in di-effect-foundation.
-- core and stdlib import from `di_effect_foundation.*` directly; no forwarding-only layers.
-- compat is the only public import path for these symbols.
-- import from
+## Boundary Rules
 
-  ```text
-  di_effect_foundation.{attrs,cache,contextlib,dispatch,resources,toml,zoneinfo,metadata,map_backend,constants}
-  ```
-
-  (no root-level forwarding-only surfaces).
+- Packages declare the third-party dependencies they import.
+- Stdlib helpers use stdlib module names directly.
+- `di_effect_foundation` source trees and imports are retired and must not reappear in active
+  package, example, or metadata surfaces.
+- New shared helpers must live in the package that owns their semantics, not in a generic
+  compatibility layer.

@@ -12,7 +12,8 @@ Boundary: No registry mutation.
 from typing import Any
 from typing import Union
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.normalize.path import normalize_dotted_name
 
 # ============================================================================

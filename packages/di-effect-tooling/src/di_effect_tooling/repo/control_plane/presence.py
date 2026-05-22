@@ -31,7 +31,6 @@ from di_effect_core.normalize.tokens.numbers import optional_int_token
 from di_effect_core.normalize.tokens.paths import path_token
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
 from di_effect_core.normalize.tokens.text import text_token
-from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 from di_effect_stdlib.runtime.time import utc_datetime
 from di_effect_tooling.repo.control_plane.checkout import apply_checkout_metadata
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
@@ -436,7 +435,7 @@ def _parse_timestamp(value: str) -> datetime | None:
     if token.endswith('Z'):
         token = token[:-1] + '+00:00'
     try:
-        return datetime_fromisoformat(token)
+        return datetime.fromisoformat(token)
     except ValueError:
         return None
 

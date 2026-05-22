@@ -12,7 +12,7 @@ Boundary: naming validation plus report emission only; CLI parsing stays in the 
 import re
 from pathlib import Path
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check
 from di_effect_tooling.docs.runtime.paths import is_translation_backup

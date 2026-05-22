@@ -12,9 +12,12 @@ Boundary: No resolution or execution.
 import json
 import re
 from collections.abc import Iterable
+from graphlib import CycleError
+from graphlib import TopologicalSorter
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.collections.pset import PSet
 from di_effect_core.collections.pset import pset
 from di_effect_core.constants import DEFAULT_ENCODING
@@ -35,10 +38,8 @@ from di_effect_core.optional.probes import core_optional_dependency
 from di_effect_core.optional.registry import DEPENDENCY_NETWORKX
 from di_effect_core.optional.registry import DEPENDENCY_ORJSON
 from di_effect_core.registry.registration import Registration
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.stdlib.graphlib import CycleError
-from di_effect_foundation.stdlib.graphlib import TopologicalSorter
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
 # Types and Constants

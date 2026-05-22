@@ -11,7 +11,8 @@ Boundary: read-only Git diagnostics only; no branch mutation or worktree creatio
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.git.commands.graph import git_unique_patch_commits
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.process.commands.execution.run import run_command

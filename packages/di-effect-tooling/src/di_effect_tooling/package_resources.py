@@ -10,9 +10,9 @@ Boundary: Package-resource reads only; no parsing or filesystem writes.
 # ============================================================================
 
 from collections.abc import Sequence
+from importlib.resources import files
 
 from di_effect_core.constants import DEFAULT_ENCODING
-from di_effect_foundation.packaging.resources import files
 from di_effect_stdlib.io.text import read_text
 
 # ============================================================================

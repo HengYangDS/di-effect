@@ -352,7 +352,7 @@ def test_collect_convergence_shape_snapshot_detects_structural_boilerplate(
         tmp_path / 'pkg' / 'attrs_owned.py',
         '\n'.join(
             [
-                'from di_effect_foundation.runtime.attrs import frozen',
+                'from attrs import frozen',
                 '',
                 '@frozen',
                 'class Owned:',
@@ -687,7 +687,7 @@ def test_convergence_shape_strict_budget_reports_findings(tmp_path: Path) -> Non
     )
 
     assert issues[0] == 'manual_data_inits:1: exceeds max 0'
-    assert 'use di_effect_foundation.runtime.attrs' in issues[1]
+    assert 'use attrs' in issues[1]
     assert 'private_passthrough_functions:1: exceeds max 0' in issues
     assert 'pkg/local.py:1: _outer->_inner' in issues
     expected_issue_fields = {

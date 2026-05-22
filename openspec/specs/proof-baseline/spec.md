@@ -409,45 +409,32 @@ are anonymous or past review.
 - THEN the proof baseline MUST fail the policy load
 - AND maintainers MUST renew or retire the exception before merge
 
-### Requirement: Compat Import Governance Derives From Canonical Authority Policies
+### Requirement: Python Runtime Import Governance Retires Foundation Wrappers
 
-Repo-local compat import proof gates MUST derive governed raw-import bans and typing-backport
-constraints from the canonical authority policies that own those decisions, rather than from a
-second parallel compat-import policy catalog.
+Repo-local Python runtime proof gates MUST reject the retired `di_effect_foundation` namespace and
+MUST allow Python 3.12 stdlib APIs and explicitly declared third-party dependencies to be imported
+directly by their owning packages.
 
-#### Scenario: compat capability raw-import bans derive from the authority catalog
+#### Scenario: retired foundation imports fail
 
-- GIVEN a `compat` authority declares canonical ownership for one compatibility capability plus the
-  raw runtime, stdlib, stdlib-symbol, backport, or script-TOML imports that must stay banned
-- WHEN the compat import proof gate evaluates governed Python sources
-- THEN the proof baseline MUST derive those bans directly from the compatibility authority catalog
-- AND direct raw imports of those governed providers MUST fail without a second compat-import policy
-  file
+- GIVEN a governed Python source imports `di_effect_foundation` or any submodule below it
+- WHEN the portability import proof gate evaluates governed Python sources
+- THEN the proof baseline MUST fail that source
+- AND the guidance MUST direct maintainers to Python 3.12 stdlib APIs or canonical package modules
 
-#### Scenario: stdlib same-name shim bans derive from the authority catalog
+#### Scenario: retired foundation source trees fail
 
-- GIVEN a `stdlib_same_name` authority records one canonical stdlib module that MUST NOT grow a
-  same-name `di_effect_foundation` shim
-- WHEN the compat import proof gate evaluates the repository
-- THEN the proof baseline MUST fail any governed `di_effect_foundation.<module>` shim import or
-  module definition for that module
-- AND the ban MUST be derived from the authority catalog rather than a duplicate shim registry
+- GIVEN any package source root contains a `di_effect_foundation` package directory
+- WHEN the portability module-boundary proof evaluates repository package roots
+- THEN the proof baseline MUST fail that source tree
+- AND the package MUST NOT be treated as an allowed compatibility owner
 
-#### Scenario: typing backport governance derives from python-version compatibility policy
+#### Scenario: direct dependency ownership replaces wrapper ownership
 
-- GIVEN python-version compatibility policy declares the canonical typing backport module, the
-  disallowed stdlib typing symbols, and the required runtime dependency
-- WHEN the compat import proof gate evaluates governed Python sources and package metadata
-- THEN imports of those governed symbols from `typing` MUST fail
-- AND packages that import the canonical typing backport module MUST declare the configured runtime
-  dependency
-
-#### Scenario: archive preservation helpers use foundation attrs
-
-- GIVEN the OpenSpec archive preservation helper needs immutable internal row objects
-- WHEN portability import proof evaluates the helper
-- THEN it MUST use `di_effect_foundation.runtime.attrs` instead of direct `dataclasses` imports
-- AND hosted policy MUST fail if the helper bypasses the canonical foundation attrs wrapper
+- GIVEN a package imports `attrs` or another third-party runtime directly
+- WHEN package dependency proof evaluates package metadata
+- THEN that package MUST declare the dependency directly
+- AND no Python runtime wrapper package MAY own the dependency on its behalf
 
 ### Requirement: RepoOS Proof Rejects Authority Shadowing
 

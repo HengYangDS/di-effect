@@ -3,7 +3,7 @@
 # Do not edit by hand.
 # SSOT: pyproject.toml (project.dependencies).
 
-di-effect-foundation>=0.4.0
+attrs>=26.1.0
 typing-extensions>=4.15.0
 packaging>=26.2
 pyrsistent>=0.20.0,<1.0

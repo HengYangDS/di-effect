@@ -11,11 +11,12 @@ Boundary: Does not submit or manage DolphinScheduler jobs; only builds payloads.
 
 import hashlib
 import json
+import shlex
 from collections.abc import Mapping
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.normalize.tokens.numbers import int_token
-from di_effect_foundation.stdlib.shlex import shell_join
 from di_effect_orchestration.contracts.adapters import AdapterManifest
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationTask
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource
@@ -187,7 +188,7 @@ def _task_raw_script(task: CompiledOrchestrationTask) -> str:
     ]
     return '{}\n{} "${{DI_EFFECT_ORCHESTRATION_TASK_INPUTS_JSON:-[]}}"'.format(
         'set -eu',
-        shell_join(command),
+        shlex.join(str(part) for part in command),
     )
 
 

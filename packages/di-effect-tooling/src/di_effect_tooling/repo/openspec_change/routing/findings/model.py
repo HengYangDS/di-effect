@@ -11,7 +11,7 @@ Boundary: finding model and text rendering only; entry-to-finding projection sta
 
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

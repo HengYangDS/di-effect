@@ -9,7 +9,8 @@ Boundary: No resolution logic; only metric aggregation.
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 
 # ============================================================================

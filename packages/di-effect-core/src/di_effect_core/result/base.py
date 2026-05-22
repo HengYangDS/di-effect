@@ -17,11 +17,12 @@ from typing import ClassVar
 from typing import TypeVar
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

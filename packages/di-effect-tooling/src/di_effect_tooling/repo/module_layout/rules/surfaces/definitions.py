@@ -37,8 +37,8 @@ def empty_export_shell_violations(tree: ast.Module, context: str) -> list[str]:
 
 
 def import_only_shell_violations(tree: ast.Module, path: Path) -> list[str]:
-    """Return violations for import-only shell modules outside explicit compat/package boundaries."""
-    if path.name == '__init__.py' or 'di_effect_foundation' in str(path):
+    """Return violations for import-only shell modules outside package-boundary files."""
+    if path.name == '__init__.py':
         return []
     body = _body_without_docstring(tree)
     if not body:
@@ -128,13 +128,11 @@ def trivial_alias_violations(tree: ast.Module, context: str) -> list[str]:
 
 def pure_forwarding_module_violations(
     tree: ast.Module,
-    path: Path,
+    _path: Path,
     contract: ModuleLayoutContract | None,
 ) -> list[str]:
     """Return pure-forwarding-module violations."""
     if contract is None or contract.reach != 'public':
-        return []
-    if 'di_effect_foundation' in str(path):
         return []
     issue = _pure_forwarding_module_issue(tree)
     return [issue] if issue else []

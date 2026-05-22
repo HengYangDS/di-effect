@@ -12,12 +12,13 @@ Boundary: No registry or plan execution logic.
 from collections.abc import Callable
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.scopes import request_scope_context
 from di_effect_core.injector.scopes import session_context
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

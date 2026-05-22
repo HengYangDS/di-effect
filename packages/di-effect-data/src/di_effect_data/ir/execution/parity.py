@@ -12,7 +12,7 @@ Boundary: Result comparison and reporting only.
 import sys
 from typing import Any
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Public API

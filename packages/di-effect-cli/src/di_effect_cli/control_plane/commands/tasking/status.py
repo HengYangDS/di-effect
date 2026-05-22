@@ -13,6 +13,9 @@ is available.
 import sys
 from pathlib import Path
 
+from attrs import evolve
+from attrs import has
+
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     resolve_agent_awareness,
 )
@@ -48,8 +51,6 @@ from di_effect_contracts.repo.metadata.task_kernel import normalize_task_kernel_
 from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
 from di_effect_core.normalize.tokens.text import text_token
-from di_effect_foundation.runtime.attrs import evolve
-from di_effect_foundation.runtime.attrs import has
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 from di_effect_tooling.repo.control_plane.convergence import convergence_remediation

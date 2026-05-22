@@ -12,6 +12,8 @@ Boundary: Read-only aggregation of control-plane state; no rendering or mutation
 from typing import Any
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_cli.control_plane.io.paths import get_paths
 from di_effect_cli.control_plane.state.analysis.awareness.model import build_coordination_awareness
 from di_effect_cli.control_plane.state.analysis.control.convergence import (
@@ -27,7 +29,6 @@ from di_effect_cli.control_plane.state.storage.events import load_events
 from di_effect_cli.control_plane.state.storage.leases import load_leases
 from di_effect_cli.control_plane.state.storage.tasks import build_state
 from di_effect_cli.control_plane.state.storage.tasks import status_counts
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.task_execution.store.registry import current_executions_by_task
 from di_effect_tooling.repo.task_execution.store.registry import load_executions

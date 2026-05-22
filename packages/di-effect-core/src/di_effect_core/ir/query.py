@@ -9,7 +9,8 @@ Boundary: Public IR contract only; individual node families live in sibling quer
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.ir.query_relations import AggregateNodeIR
 from di_effect_core.ir.query_relations import JoinNodeIR
 from di_effect_core.ir.query_sources import ReadNodeIR

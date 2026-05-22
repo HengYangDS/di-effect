@@ -12,12 +12,12 @@ from typing import Any
 from typing import TextIO
 
 from _hook.planning.steps import _HookStep
+from attrs import field
+from attrs import frozen
+from attrs import mutable
 
 from _pre_commit.runtime.groups.execution import _build_step_group_runtime
 from _pre_commit.runtime.groups.execution import _run_pre_commit_step_groups
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Private Helpers

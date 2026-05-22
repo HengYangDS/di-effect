@@ -24,7 +24,7 @@ from di_effect_cli.control_plane.commands.operations._control_loop.gates import 
     start_contract_gap_fields,
 )
 from di_effect_cli.control_plane.core.validation import force_note_option
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================

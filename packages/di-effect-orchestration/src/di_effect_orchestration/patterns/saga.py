@@ -12,9 +12,10 @@ Boundary: No persistence or message transport.
 from collections.abc import Callable
 from collections.abc import Iterable
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

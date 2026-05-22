@@ -16,6 +16,8 @@ from collections.abc import MutableMapping
 from urllib.parse import urlencode
 from urllib.parse import urlparse
 
+from attrs import frozen
+
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_core.normalize.numbers import normalize_float
 from di_effect_core.normalize.numbers import normalize_int
@@ -30,7 +32,6 @@ from di_effect_data.io.connectors.semantics import SOURCE_RETRY_ON_STATUS_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_RETRY_WAIT_S_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URI_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URL_KEY
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

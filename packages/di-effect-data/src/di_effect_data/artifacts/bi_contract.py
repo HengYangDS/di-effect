@@ -11,10 +11,11 @@ Boundary: Does not emit contracts or persist metadata.
 
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

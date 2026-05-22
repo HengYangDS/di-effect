@@ -10,10 +10,9 @@ Boundary: No dependency resolution.
 # ============================================================================
 
 from collections.abc import Callable
+from functools import cache
 from typing import Any
 from typing import get_type_hints
-
-from di_effect_foundation.runtime.cache import cache
 
 # ============================================================================
 # Types and Constants

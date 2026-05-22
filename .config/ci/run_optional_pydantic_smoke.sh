@@ -56,7 +56,6 @@ fi
 "${venv_python}" -m pip install --disable-pip-version-check -r "${requirements_path}"
 
 for package_dir in \
-  "${root}/packages/di-effect-foundation" \
   "${root}/packages/di-effect-core" \
   "${root}/packages/di-effect-stdlib"; do
   "${venv_python}" -m pip install --disable-pip-version-check -e "${package_dir}"

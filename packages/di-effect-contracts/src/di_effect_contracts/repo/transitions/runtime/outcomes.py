@@ -11,10 +11,11 @@ Boundary: outcome value construction only; no Chronicle writing or projection IO
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from attrs import field
+from attrs import frozen
+
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .evidence import EvidenceBundle
 from .fields import DEFAULT_OUTCOME_STATUS

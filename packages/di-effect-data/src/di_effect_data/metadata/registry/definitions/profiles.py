@@ -9,7 +9,7 @@ Boundary: profile-definition semantics only; no registry loading or parsing beha
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

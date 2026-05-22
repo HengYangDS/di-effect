@@ -7,7 +7,7 @@
 from collections.abc import Callable
 from typing import Any
 
-from di_effect_foundation.runtime.attrs import define
+from attrs import define
 
 # ============================================================================
 # Public API

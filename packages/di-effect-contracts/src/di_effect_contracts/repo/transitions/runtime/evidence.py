@@ -12,10 +12,11 @@ Boundary: evidence value construction only; no proof execution or file IO.
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from attrs import field
+from attrs import frozen
+
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .fields import DEFAULT_EVIDENCE_STATUS
 from .normalization import normalize_transition_runtime_status

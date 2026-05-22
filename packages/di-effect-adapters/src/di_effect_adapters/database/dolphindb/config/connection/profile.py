@@ -9,11 +9,12 @@ Boundary: Connection data composition only; no vendor-argument projection or run
 # Imports
 # ============================================================================
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_adapters.database.dolphindb.config.connection.connect import DdbConnectOptions
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.session import DdbSessionOptions
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

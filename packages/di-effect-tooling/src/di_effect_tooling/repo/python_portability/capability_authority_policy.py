@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -211,7 +212,7 @@ def _canonical_module_names(
         if authority.authority_kind != 'python_portability':
             continue
         module = authority.canonical_module
-        prefix = 'di_effect_foundation.'
+        prefix = 'di_effect_core.'
         if not module.startswith(prefix):
             raise ValueError(
                 f'python portability authority canonical_module must start with {prefix!r}: {module!r}'
@@ -313,7 +314,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         dedupe=True,
     )
 
-    authorities = _parse_authorities(payload['authority'])
+    authorities = _parse_authorities(payload.get('authority', []))
     module_globals['PYTHON_PORTABILITY_AUTHORITIES'] = authorities
     module_globals['PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES'] = _canonical_module_names(
         authorities
@@ -337,9 +338,9 @@ _PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH = Path(
 PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH = (
     _PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH.as_posix()
 )
-_PORTABILITY_PACKAGE_MODULE_PREFIX = 'di_effect_foundation.'
-_PORTABILITY_PACKAGE_NAME = 'di-effect-foundation'
-_PORTABILITY_SRC_ROOT = 'packages/di-effect-foundation/src'
+_PORTABILITY_PACKAGE_MODULE_PREFIX = 'di_effect_core.'
+_PORTABILITY_PACKAGE_NAME = 'di-effect-core'
+_PORTABILITY_SRC_ROOT = 'packages/di-effect-core/src'
 _AUTHORITY_KINDS = frozenset({'python_portability', 'stdlib_same_name'})
 _DOTTED_MODULE_NAME_RE = re.compile(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$')
 _BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(

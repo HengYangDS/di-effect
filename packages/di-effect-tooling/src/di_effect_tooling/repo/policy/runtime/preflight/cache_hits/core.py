@@ -15,7 +15,8 @@ from pathlib import Path
 from threading import RLock
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import CacheEntriesLoader
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (

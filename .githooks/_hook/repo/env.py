@@ -9,8 +9,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
+from attrs import frozen
+
 import _hook.repo.loading as repo_loading
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================

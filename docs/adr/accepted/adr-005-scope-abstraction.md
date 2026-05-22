@@ -120,7 +120,7 @@ This ADR defines which budgets apply.
   backport notes remain in [ADR-008](adr-008-backports-integration.md) as historical context.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend
   selection/semantics follow [ADR-029](adr-029-mapbackend-strategy.md).
@@ -265,8 +265,8 @@ from contextvars import ContextVar
 from threading import Lock
 from typing import Any, Optional
 
-import di_effect_foundation.runtime.attrs as attrs
-from di_effect_foundation.runtime.map_backend import map_backend
+import attrs
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.scope.context import ScopeContext
 
@@ -373,6 +373,6 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC  | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial scope model                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
-[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-3]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py

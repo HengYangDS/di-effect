@@ -15,7 +15,6 @@ import sys
 import warnings
 from pathlib import Path
 
-from di_effect_foundation.stdlib.pathlib import is_relative_to
 from di_effect_tooling.python.version import is_python_at_least
 from di_effect_tooling.repo.layout.spec import RepoLayout
 from di_effect_tooling.repo.paths.packages import package_src_paths
@@ -169,4 +168,4 @@ def _normalized_sys_path_entry(entry: str) -> Path:
 
 
 def _is_nested_repo_entry(entry: Path, repo_root: Path) -> bool:
-    return entry != repo_root and is_relative_to(entry, repo_root)
+    return entry != repo_root and entry.is_relative_to(repo_root)

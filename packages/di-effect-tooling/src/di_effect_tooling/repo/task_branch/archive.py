@@ -14,8 +14,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import evolve
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import evolve
+from attrs import frozen
+
 from di_effect_stdlib.runtime.time import utc_now_token
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.process.commands.execution.run import run_command

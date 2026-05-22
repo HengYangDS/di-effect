@@ -14,6 +14,9 @@ Chronicle writer, projection publisher, or rollback behavior.
 
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import GovernanceIntent
@@ -35,8 +38,6 @@ from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutc
 from di_effect_contracts.repo.transitions.runtime.outcomes import build_transition_outcome
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_core.result.base import Result
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 from .adapters.runtime import GovernanceRuntimeAdapterResult
 from .adapters.runtime import GovernanceRuntimeAdapters

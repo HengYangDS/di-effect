@@ -17,7 +17,7 @@ from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve

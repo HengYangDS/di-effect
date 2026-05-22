@@ -64,9 +64,9 @@ def _translate_step(
 
     # Basic logical query IR support for SQL steps
     if payload.get(RESOURCE_TYPE) == RESOURCE_TYPE_SQL:
-        # Create a minimal logical plan foundation
+        # Create a minimal logical plan baseline.
         uri = str(payload.get(RESOURCE_URI) or '')
-        # For this foundation stage, if it's a SQL resource, we might want to
+        # For this baseline stage, if it's a SQL resource, we might want to
         # represent it differently. But if we use ReadNodeIR, let's make sure
         # it's understood as a query if it's a file.
         # Actually, let's just pass the SQL text in the payload for now.

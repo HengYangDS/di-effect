@@ -157,7 +157,7 @@ def test_run_emits_failure_report_when_contract_issues_exist(
     monkeypatch.setattr(
         module,
         'PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP',
-        {'attrs': ('di-effect-foundation', 'python_portability.attrs')},
+        {'attrs': ('di-effect-stdlib', 'python_portability.attrs')},
     )
     monkeypatch.setattr(
         module,

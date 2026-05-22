@@ -12,7 +12,8 @@ Boundary: no filesystem mutation or policy enforcement.
 from pathlib import Path
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 
 # ============================================================================

@@ -7,10 +7,10 @@
 from collections.abc import Sequence
 
 from _hook.planning.steps import _HookStep
+from attrs import frozen
 
 from _pre_push.runtime.state import _finish
 from _pre_push.runtime.state import _RunState
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

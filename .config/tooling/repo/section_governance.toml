@@ -46,14 +46,14 @@ required_sections = [
   "Justfile",
   "Quality Gates",
   "Temporal Governance Shortest Path",
-  "Autonomy Foundation Rollout Lanes",
+  "Autonomy Core Rollout Lanes",
   "Autonomy Evolution Rollout Lanes",
 ]
 section_order = [
   "Justfile",
   "Quality Gates",
   "Temporal Governance Shortest Path",
-  "Autonomy Foundation Rollout Lanes",
+  "Autonomy Core Rollout Lanes",
   "Autonomy Evolution Rollout Lanes",
 ]
 

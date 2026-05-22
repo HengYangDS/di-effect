@@ -15,10 +15,10 @@ from collections.abc import Sequence
 
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.optional.core import require_callable
-from di_effect_foundation.runtime.boundaries.sdk import call_sdk
-from di_effect_foundation.runtime.boundaries.sdk import import_sdk
-from di_effect_foundation.runtime.boundaries.sdk import optional_sdk_attr
-from di_effect_foundation.runtime.boundaries.sdk import sdk_module_name
+from di_effect_core.runtime.sdk.boundary import call_sdk
+from di_effect_core.runtime.sdk.boundary import import_sdk
+from di_effect_core.runtime.sdk.boundary import optional_sdk_attr
+from di_effect_core.runtime.sdk.boundary import sdk_module_name
 from di_effect_governance.catalog.assets import DataAssetRef
 from di_effect_governance.runtime.integrations.dependencies import require_governance_dependency
 from di_effect_governance.runtime.integrations.registry import INTEGRATION_OPENLINEAGE

@@ -11,7 +11,8 @@ Boundary: catalog state only; loading and schema validation live in sibling modu
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.mcp.runtime.configuration.component_catalog.schema.keys import (
     CATALOG_SCHEMA_VERSION,
 )

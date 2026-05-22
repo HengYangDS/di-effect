@@ -7,7 +7,7 @@
 from collections.abc import Iterable
 from pathlib import Path
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_tooling.runtime.shape import mapping_or_empty
 

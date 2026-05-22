@@ -56,7 +56,7 @@ def test_forwarding_violations_detect_private_name_forwarding() -> None:
 def test_iter_targets_uses_canonical_source_paths(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    compat_src = tmp_path / 'packages' / 'di-effect-foundation' / 'src' / 'di_effect_foundation'
+    compat_src = tmp_path / 'packages' / 'di-effect-example' / 'src' / 'di_effect_example'
     (compat_src / 'runtime').mkdir(parents=True, exist_ok=True)
     (compat_src / 'packaging').mkdir(parents=True, exist_ok=True)
     (compat_src / 'runtime' / 'alpha.py').write_text('value = 1\n', encoding='utf-8')
@@ -65,9 +65,9 @@ def test_iter_targets_uses_canonical_source_paths(
         module,
         'TARGET_PATHS',
         {
-            'packages/di-effect-foundation/src/di_effect_foundation/runtime/alpha.py',
-            'packages/di-effect-foundation/src/di_effect_foundation/packaging/beta.py',
-            'packages/di-effect-foundation/src/di_effect_foundation/runtime/missing.py',
+            'packages/di-effect-example/src/di_effect_example/runtime/alpha.py',
+            'packages/di-effect-example/src/di_effect_example/packaging/beta.py',
+            'packages/di-effect-example/src/di_effect_example/runtime/missing.py',
         },
     )
 
@@ -83,9 +83,7 @@ def test_main_emits_failure_report_when_violations_detected(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     reports = capture_reports(monkeypatch)
-    target = (
-        tmp_path / 'packages' / 'di-effect-foundation' / 'src' / 'di_effect_foundation' / 'alpha.py'
-    )
+    target = tmp_path / 'packages' / 'di-effect-example' / 'src' / 'di_effect_example' / 'alpha.py'
 
     patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
     monkeypatch.setattr(module, '_iter_targets', lambda root: [target])  # noqa: ARG005
@@ -98,7 +96,7 @@ def test_main_emits_failure_report_when_violations_detected(
         reports,
         module,
         [
-            'packages/di-effect-foundation/src/di_effect_foundation/alpha.py:7: private import alias "_zone"'
+            'packages/di-effect-example/src/di_effect_example/alpha.py:7: private import alias "_zone"'
         ],
         rows=[('Files', 1)],
         require_sections=True,

@@ -13,14 +13,14 @@ import logging
 import threading
 from collections.abc import Callable
 
+import attrs
 import pluggy
 
-import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.context import current_event_context
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.exceptions.configuration.violation import ContractError
-from di_effect_foundation.runtime.map_backend import map_backend_info
+from di_effect_core.runtime.maps.backend import map_backend_info
 
 # ============================================================================
 # Types and Constants

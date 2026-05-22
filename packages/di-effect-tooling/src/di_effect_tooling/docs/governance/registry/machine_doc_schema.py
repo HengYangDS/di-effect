@@ -15,7 +15,7 @@ from pathlib import Path
 import yaml
 
 from di_effect_core.diagnostics.checks import visible_issue_messages
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text

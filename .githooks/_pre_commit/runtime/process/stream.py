@@ -15,8 +15,7 @@ from typing import TextIO
 
 import _hook.runtime.process as hook_process_module
 from _hook.repo.loading import _load_tooling_commands_module
-
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

@@ -12,7 +12,7 @@ Boundary: pure candidate projection and report assembly; does not mutate leases 
 from di_effect_cli.control_plane.payload.coercion import object_dict
 from di_effect_cli.control_plane.payload.coercion import object_list
 from di_effect_cli.control_plane.state.analysis.closeout.plan import closeout_plan_summary_lines
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API

@@ -71,7 +71,7 @@ def render_pyproject(path: Path, internal_order: Sequence[str]) -> str:
             requires_python=requires_python,
         )
     )
-    lines.extend(render_dependencies_section(name, project, internal_order, path))
+    lines.extend(render_dependencies_section(project, internal_order, path))
     lines.extend(render_scripts_section(project, path))
     lines.extend(render_optional_section(name, project, path))
     lines.extend(render_build_tool_section(data, path))

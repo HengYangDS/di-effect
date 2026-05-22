@@ -21,8 +21,9 @@ from subprocess import SubprocessError
 from typing import Any
 from typing import cast
 
+from attrs import frozen
+
 import di_effect_tooling.mcp.runtime.operations.smoke.diagnostics as smoke_diagnostics
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import open_text
 from di_effect_tooling.mcp.runtime.configuration.payload.payloads import read_json
 from di_effect_tooling.mcp.runtime.configuration.payload.templates import render_template_text

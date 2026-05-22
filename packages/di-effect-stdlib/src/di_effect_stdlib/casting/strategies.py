@@ -21,8 +21,9 @@ from typing import Protocol
 from typing import Union
 from typing import cast as typing_cast
 
+from attrs import frozen
+
 from di_effect_core.policy.strategies import StrategyRegistry
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.casting.converters import _TYPE_CONVERTERS
 from di_effect_stdlib.casting.converters import build_collection
 from di_effect_stdlib.casting.converters import to_dict_value

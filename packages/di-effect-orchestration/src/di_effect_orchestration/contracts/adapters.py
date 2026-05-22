@@ -12,14 +12,15 @@ Boundary: No runtime behavior beyond definitions.
 from typing import TYPE_CHECKING
 from typing import Protocol
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.ir.base import PipelineIR
 from di_effect_core.ir.query import QueryPlanIR
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
 from di_effect_data.runtime.context import AdapterContext
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking

@@ -14,9 +14,10 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.runtime.fingerprints.content import digest_text
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.paths import relative_path
 from di_effect_tooling.git.commands.refs import git_head_sha
 from di_effect_tooling.process.commands.execution.run import run_command

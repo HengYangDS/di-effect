@@ -15,8 +15,9 @@ from copy import deepcopy
 from pathlib import Path
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.exceptions.configuration.config import ConfigError
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.config.files import load_config_mapping
 from di_effect_tooling.config.files import resolve_config_path
 from di_effect_tooling.mcp.runtime.configuration.schema.normalization import normalize_aliases

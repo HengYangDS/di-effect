@@ -17,7 +17,8 @@ from typing import TYPE_CHECKING
 from typing import TypeVar
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.computation.marker_contracts import MARKER_MODE_STRICT
 from di_effect_core.computation.marker_contracts import MARKER_MODE_WARN
 from di_effect_core.computation.marker_contracts import build_dependency_contract_error
@@ -38,12 +39,12 @@ from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import MapBackendSelection
+from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_core.runtime.maps.backend import select_map_backend
 from di_effect_core.typing.type_hints import PRIMITIVE_TYPES
 from di_effect_core.typing.type_hints import get_type_hints_cached
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import MapBackendSelection
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.runtime.map_backend import select_map_backend
 
 # ============================================================================
 # Types and Constants

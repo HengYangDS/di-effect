@@ -87,7 +87,7 @@ def test_scan_file_accepts_typing_extensions_import(tmp_path: Path) -> None:
     assert uses_typing_extensions is False
 
 
-def test_scan_file_flags_direct_attrs_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_direct_attrs_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'import attrs\n',
@@ -96,10 +96,10 @@ def test_scan_file_flags_direct_attrs_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'import attrs')]
+    assert hits == []
 
 
-def test_scan_file_flags_dataclasses_from_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_dataclasses_from_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from dataclasses import dataclass\n',
@@ -108,10 +108,10 @@ def test_scan_file_flags_dataclasses_from_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from dataclasses import dataclass')]
+    assert hits == []
 
 
-def test_scan_file_flags_dataclasses_field_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_dataclasses_field_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from dataclasses import field\n',
@@ -120,7 +120,7 @@ def test_scan_file_flags_dataclasses_field_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from dataclasses import field')]
+    assert hits == []
 
 
 def test_scan_file_flags_disallowed_graphlib_compat_wrapper(tmp_path: Path) -> None:
@@ -135,7 +135,7 @@ def test_scan_file_flags_disallowed_graphlib_compat_wrapper(tmp_path: Path) -> N
     assert hits == [(1, 'from di_effect_foundation.graphlib import TopologicalSorter')]
 
 
-def test_scan_file_flags_direct_graphlib_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_direct_graphlib_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from graphlib import TopologicalSorter\n',
@@ -144,13 +144,13 @@ def test_scan_file_flags_direct_graphlib_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from graphlib import TopologicalSorter')]
+    assert hits == []
 
 
 def test_scan_file_accepts_canonical_graphlib_wrapper(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
-        'from di_effect_foundation.stdlib.graphlib import TopologicalSorter\n',
+        'from graphlib import TopologicalSorter\n',
     )
 
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
@@ -183,7 +183,7 @@ def test_find_disallowed_portability_modules_detects_graphlib_wrapper(
     assert matches == [wrapper]
 
 
-def test_scan_file_flags_direct_tomllib_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_direct_tomllib_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'import tomllib\n',
@@ -192,10 +192,10 @@ def test_scan_file_flags_direct_tomllib_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'import tomllib')]
+    assert hits == []
 
 
-def test_scan_file_flags_direct_cached_property_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_direct_cached_property_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from functools import cached_property\n',
@@ -204,10 +204,10 @@ def test_scan_file_flags_direct_cached_property_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from functools import cached_property')]
+    assert hits == []
 
 
-def test_scan_file_flags_direct_cache_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_direct_cache_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from functools import cache\n',
@@ -216,10 +216,10 @@ def test_scan_file_flags_direct_cache_import(tmp_path: Path) -> None:
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from functools import cache')]
+    assert hits == []
 
 
-def test_scan_file_flags_direct_asynccontextmanager_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_direct_asynccontextmanager_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from contextlib import asynccontextmanager\n',
@@ -228,10 +228,10 @@ def test_scan_file_flags_direct_asynccontextmanager_import(tmp_path: Path) -> No
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from contextlib import asynccontextmanager')]
+    assert hits == []
 
 
-def test_scan_file_flags_direct_singledispatchmethod_import(tmp_path: Path) -> None:
+def test_scan_file_accepts_direct_singledispatchmethod_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from functools import singledispatchmethod\n',
@@ -240,10 +240,10 @@ def test_scan_file_flags_direct_singledispatchmethod_import(tmp_path: Path) -> N
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from functools import singledispatchmethod')]
+    assert hits == []
 
 
-def test_scan_file_flags_parent_module_import_of_disallowed_stdlib_submodule(
+def test_scan_file_accepts_parent_module_import_of_stdlib_submodule(
     tmp_path: Path,
 ) -> None:
     path = write_text_fixture(
@@ -254,10 +254,10 @@ def test_scan_file_flags_parent_module_import_of_disallowed_stdlib_submodule(
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'from importlib import resources')]
+    assert hits == []
 
 
-def test_scan_file_flags_contextlib_symbol_via_module_attribute(tmp_path: Path) -> None:
+def test_scan_file_accepts_contextlib_symbol_via_module_attribute(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'import contextlib\n\nVALUE = contextlib.nullcontext\n',
@@ -266,10 +266,10 @@ def test_scan_file_flags_contextlib_symbol_via_module_attribute(tmp_path: Path) 
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(3, 'VALUE = contextlib.nullcontext')]
+    assert hits == []
 
 
-def test_scan_file_flags_functools_symbol_via_alias_attribute(tmp_path: Path) -> None:
+def test_scan_file_accepts_functools_symbol_via_alias_attribute(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'import functools as f\n\nVALUE = f.cached_property\n',
@@ -278,7 +278,7 @@ def test_scan_file_flags_functools_symbol_via_alias_attribute(tmp_path: Path) ->
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(3, 'VALUE = f.cached_property')]
+    assert hits == []
 
 
 def test_scan_file_flags_typing_star_import(tmp_path: Path) -> None:
@@ -293,7 +293,7 @@ def test_scan_file_flags_typing_star_import(tmp_path: Path) -> None:
     assert hits == [(1, 'from typing import *')]
 
 
-def test_scan_file_flags_disallowed_import_inside_inline_python_command(tmp_path: Path) -> None:
+def test_scan_file_accepts_stdlib_import_inside_inline_python_command(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         '\n'.join(
@@ -313,7 +313,7 @@ def test_scan_file_flags_disallowed_import_inside_inline_python_command(tmp_path
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(4, "    'import importlib.metadata as metadata',")]
+    assert hits == []
 
 
 def test_scan_file_accepts_safe_inline_python_command(tmp_path: Path) -> None:
@@ -513,7 +513,7 @@ def test_scan_file_avoids_ast_walk_for_direct_import_checks(
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
     assert uses_typing_extensions is False
-    assert hits == [(1, 'import attrs')]
+    assert hits == []
     assert calls == []
 
 
@@ -598,13 +598,14 @@ def test_package_declares_typing_extensions_dependency(tmp_path: Path) -> None:
     assert scan_module.package_declares_dependency(package_dir, 'typing-extensions')
 
 
-def test_derived_policy_includes_authority_owned_raw_import_bans() -> None:
+def test_derived_policy_has_no_runtime_portability_authorities() -> None:
     defaults = _defaults()
 
-    assert 'attrs' in defaults.disallowed_runtime_modules
-    assert 'dataclasses' in defaults.disallowed_stdlib
-    assert ('functools', 'cache') in defaults.disallowed_stdlib_module_symbols
-    assert 'graphlib' in defaults.disallowed_modules
+    assert defaults.disallowed_runtime_modules == ()
+    assert defaults.disallowed_stdlib == ()
+    assert defaults.disallowed_stdlib_module_symbols == ()
+    assert defaults.disallowed_modules == set()
+    assert 'import di_effect_foundation' in defaults.import_text_scan_hints
 
 
 def test_derived_policy_retired_typing_backport_authority() -> None:

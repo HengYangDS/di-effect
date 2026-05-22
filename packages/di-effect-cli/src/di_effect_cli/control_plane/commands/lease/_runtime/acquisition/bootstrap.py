@@ -14,7 +14,7 @@ import os
 from di_effect_core.normalize.tokens.text import first_text_token
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_core.normalize.tokens.text import text_token_is
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.process.commands.argv import build_repo_local_di_effect_command
 
 # ============================================================================

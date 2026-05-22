@@ -8,7 +8,7 @@ from collections.abc import Mapping
 
 from di_effect_cli.control_plane.commands.commit.runtime.models.context import CommitContext
 from di_effect_cli.control_plane.commands.commit.runtime.models.plan import LockedCommitPlan
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API

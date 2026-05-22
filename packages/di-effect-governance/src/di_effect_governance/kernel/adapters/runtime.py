@@ -14,6 +14,9 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from typing import cast
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.transitions.runtime.evidence import build_evidence_bundle
@@ -25,8 +28,6 @@ from di_effect_contracts.repo.transitions.runtime.outcomes import build_transiti
 from di_effect_contracts.repo.transitions.runtime.runs import build_transition_run
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

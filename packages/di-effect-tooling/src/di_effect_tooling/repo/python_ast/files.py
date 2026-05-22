@@ -15,7 +15,8 @@ from collections.abc import Iterable
 from collections.abc import Iterator
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.io.text import read_text
 

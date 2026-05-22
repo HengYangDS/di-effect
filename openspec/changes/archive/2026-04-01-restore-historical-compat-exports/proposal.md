@@ -52,7 +52,7 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py`
+  - `packages/di-effect-foundation/src/di_effect_foundation/runtime/maps/backend.py`
   - `packages/di-effect-stdlib/src/di_effect_stdlib/logging/core.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/host/clients.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`

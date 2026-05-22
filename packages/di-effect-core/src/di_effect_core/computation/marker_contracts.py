@@ -12,6 +12,7 @@ Boundary: No computation execution or injector orchestration.
 import inspect
 from collections.abc import Callable
 from collections.abc import Mapping
+from functools import cache
 
 from di_effect_core.diagnostics.validation import ValidationIssue
 from di_effect_core.diagnostics.validation import ValidationReport
@@ -22,12 +23,11 @@ from di_effect_core.markers.kinds import KIND_PARAM
 from di_effect_core.markers.kinds import KIND_VALUE
 from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.runtime.lazy import Lazy
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import MapBackendSelection
+from di_effect_core.runtime.maps.backend import map_backend
+from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_core.typing.type_hints import get_type_hints_cached
-from di_effect_foundation.runtime.cache import cache
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import MapBackendSelection
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Types and Constants

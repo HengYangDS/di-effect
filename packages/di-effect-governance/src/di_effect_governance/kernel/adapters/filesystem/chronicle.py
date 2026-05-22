@@ -13,10 +13,11 @@ Boundary: local event JSON writing only; no Chronicle store compaction, mutation
 from collections.abc import Mapping
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
-from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir

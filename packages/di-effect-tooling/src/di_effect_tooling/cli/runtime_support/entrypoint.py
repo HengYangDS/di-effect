@@ -18,9 +18,9 @@ from typing import cast
 
 from lazy_object_proxy import Proxy
 
-from di_effect_foundation.runtime.boundaries.sdk import call_sdk
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.runtime.sdk.boundary import call_sdk
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.reporting.output import emit
 from di_effect_tooling.cli.reporting.output import is_log_json
 from di_effect_tooling.cli.reporting.presentation import render_report_payload

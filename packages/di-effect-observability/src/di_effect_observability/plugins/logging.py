@@ -19,7 +19,7 @@ from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.hooks.core import hookimpl
 from di_effect_core.optional.core import optional_available
 from di_effect_core.serde.core import safe_encode
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.manifest import PluginManifest
 from di_effect_observability.runtime.integrations.dependencies import (
     observability_optional_dependency,

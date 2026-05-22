@@ -152,16 +152,16 @@ def test_run_check_detects_python_target_drift(
 
 
 def test_iter_packages_uses_canonical_package_name_for_directory_alias(tmp_path: Path) -> None:
-    package_dir = tmp_path / 'packages' / 'compat-local'
+    package_dir = tmp_path / 'packages' / 'alias-local'
     package_dir.mkdir(parents=True, exist_ok=True)
     (package_dir / 'src').mkdir(parents=True, exist_ok=True)
     write_toml_mapping_text_file(
         package_dir / 'pyproject.toml',
-        '[project]\nname = "di-effect-foundation"\nversion = "0.1.0"\n',
+        '[project]\nname = "di-effect-example"\nversion = "0.1.0"\n',
     )
 
     assert list(sync_tooling_lists._iter_packages(tmp_path)) == [  # noqa: SLF001
-        ('di-effect-foundation', 'di_effect_foundation', 'packages/compat-local/src')
+        ('di-effect-example', 'di_effect_example', 'packages/alias-local/src')
     ]
 
 

@@ -11,13 +11,14 @@ Boundary: No scope binding or handler wrapping.
 
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.tokens.numbers import optional_int_token
 from di_effect_core.normalize.tokens.text import text_token
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_stdlib.interop.headers import coerce_header_value
 from di_effect_stdlib.interop.headers import find_header_value
 from di_effect_stdlib.interop.headers import header_mapping_from

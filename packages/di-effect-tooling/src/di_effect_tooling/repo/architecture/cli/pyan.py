@@ -11,7 +11,7 @@ Boundary: CLI/reporting only; file scanning and graph generation live in sibling
 
 from pathlib import Path
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command

@@ -68,7 +68,7 @@ from di_effect_cli.control_plane.state.storage.leases import load_leases
 from di_effect_cli.control_plane.state.storage.leases import touch_lease_file
 from di_effect_cli.control_plane.state.views.board import sync_control_plane_views
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.control_plane.convergence import convergence_action_error
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace

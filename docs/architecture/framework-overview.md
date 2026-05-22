@@ -45,7 +45,6 @@ do not export public API.
 | Package                                                                       | Role                                                                                                      |
 | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | [`di-effect-core`](../../packages/di-effect-core/README.md)                   | Core runtime, computation algebra, dependency injection, graph, hooks, diagnostics, and policy primitives |
-| [`di-effect-foundation`](../../packages/di-effect-foundation/README.md)       | Python portability and persistent-map compatibility boundary                                              |
 | [`di-effect-contracts`](../../packages/di-effect-contracts/README.md)         | Provider-neutral declarations and repository transition contracts                                         |
 | [`di-effect-adapters`](../../packages/di-effect-adapters/README.md)           | Provider-specific adapter substrate for database, storage, cache, and messaging bindings                  |
 | [`di-effect-data`](../../packages/di-effect-data/README.md)                   | Pipeline DSL, data contracts, runtime IO, artifacts, CDC, and data quality families                       |
@@ -60,9 +59,9 @@ do not export public API.
 | [`di-effect-cli`](../../packages/di-effect-cli/README.md)                     | Local human and agent command surface for the repository system                                           |
 | [`di-effect-tooling`](../../packages/di-effect-tooling/README.md)             | Repository automation, DocsOps, MCP runtime and servers, packaging, checks, and quality operations        |
 
-The foundation package is the only approved portability surface. Do not add alternate compatibility
-modules, package-root forwarding shells, or caller-preservation aliases. Exact Python 3.12+
-authority lives in package metadata, `python_portability_authority`, and runtime-readiness gates.
+Python 3.12 stdlib APIs are imported directly. Do not add alternate compatibility modules,
+package-root forwarding shells, or caller-preservation aliases. Retired namespace guards prevent
+`di_effect_foundation` from reappearing.
 
 ## Runtime Map
 
@@ -82,7 +81,7 @@ The core runtime is built from concrete modules with narrow responsibilities:
 | Threading       | [`di_effect_core/injector/variants/threading.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py)                                                                 | Thread-safe injector scope writes and shared session binding                  |
 | Asyncio         | [`di_effect_core/injector/variants/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py)                                                                     | Async registration, resolution, execution, and scopes                         |
 | Hooks           | [`di_effect_core/hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                                                                   | Pluggy-backed event and encoding hook manager                                 |
-| Map backend     | [`di_effect_foundation/runtime/map_backend.py`](../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py)                                                               | Persistent map selection and diagnostics                                      |
+| Map backend     | [`di_effect_core/runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py)                                                                                 | Persistent map selection and diagnostics                                      |
 
 ## Quick Start Guide
 

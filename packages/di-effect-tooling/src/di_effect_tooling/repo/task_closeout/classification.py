@@ -9,7 +9,8 @@ Boundary: Pure decision helpers only; no filesystem, git, or execution-registry 
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )

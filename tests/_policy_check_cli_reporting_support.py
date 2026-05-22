@@ -10,10 +10,10 @@ Boundary: test-only reporting protocol helpers for policy-check CLI surfaces.
 from collections.abc import Sequence
 
 import pytest
+from attrs import evolve
 
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
-from di_effect_foundation.runtime.attrs import evolve
 from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================

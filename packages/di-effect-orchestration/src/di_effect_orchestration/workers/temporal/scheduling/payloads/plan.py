@@ -6,7 +6,8 @@
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_orchestration.workers.temporal.scheduling.payloads.identity import ScheduleIdentity
 from di_effect_orchestration.workers.temporal.scheduling.payloads.identity import ScheduleRoute
 from di_effect_orchestration.workers.temporal.scheduling.payloads.timing import ScheduleCadence

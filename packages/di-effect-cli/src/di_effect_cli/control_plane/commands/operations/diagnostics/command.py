@@ -66,7 +66,7 @@ from di_effect_cli.control_plane.state.views.coordination.sync_state.payload imp
 )
 from di_effect_core.normalize.tokens.sequences.lists import list_tokens
 from di_effect_core.normalize.tokens.sequences.rendered import unique_rendered_values
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.control_plane.convergence import convergence_remediation

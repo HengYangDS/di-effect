@@ -14,7 +14,8 @@ validation stays in the sibling owner module.
 from functools import lru_cache
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.policy.loading import load_toml_policy_strict
 from di_effect_tooling.runtime.shape import mapping_or_empty
 

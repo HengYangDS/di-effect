@@ -112,7 +112,7 @@ This ADR defines which budgets apply.
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
@@ -284,7 +284,7 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity. | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Amended      | Global cache proposal                           | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py

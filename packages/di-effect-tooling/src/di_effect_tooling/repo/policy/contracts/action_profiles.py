@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.repo_ontology.bindings import repo_contract_binding_indexes
 from di_effect_tooling.repo.repo_ontology.bindings import resolve_asset_kind_prefix
 from di_effect_tooling.repo.repo_ontology.bindings import validate_repo_contract_binding

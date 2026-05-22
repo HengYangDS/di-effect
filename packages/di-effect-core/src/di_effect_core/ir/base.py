@@ -11,7 +11,8 @@ Boundary: immutable data structures only.
 
 import json
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.runtime.fingerprints.content import digest_text
 from di_effect_core.serde.core import safe_encode
 

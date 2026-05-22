@@ -134,12 +134,8 @@ def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
 
 def _guidance_bullets() -> Sequence[str]:
     return [
-        (
-            'use di_effect_foundation.<capability> wrappers instead of direct stdlib or backport imports'
-        ),
-        f'use {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module} instead of typing backports from typing',
-        'use di_effect_foundation.runtime.attrs instead of attrs or dataclasses',
-        f'declare runtime dependency `{PORTABILITY_IMPORT_DEFAULTS.required_typing_extensions_dependency}` when importing {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module}',
+        'remove retired di_effect_foundation imports; use Python 3.12 stdlib APIs or canonical package modules directly',
+        'declare direct runtime dependencies such as attrs in the package that imports them',
         (
             'fixed config readers must use '
             'di_effect_stdlib.config.loaders.formats.toml.load_toml_mapping, '

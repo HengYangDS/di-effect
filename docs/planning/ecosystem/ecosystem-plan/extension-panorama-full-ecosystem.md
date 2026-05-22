@@ -19,12 +19,12 @@ The extension landscape includes 27 packages grouped by tier, plus internal tool
 Status legend: **Implemented** (code + tests), **Partial** (tier has at least one delivered
 package), **Planned** (not delivered).
 
-### Foundation Coverage
+### Shared Foundation Coverage
 
-| Package              | Role               | Status      | Notes                                               |
-| -------------------- | ------------------ | ----------- | --------------------------------------------------- |
-| di-effect-foundation | Compatibility base | Implemented | Backports + map_backend                             |
-| di-effect-stdlib     | Utilities          | Implemented | Config, logging, casting, text, validation adapters |
+| Package          | Role      | Status      | Notes                                               |
+| ---------------- | --------- | ----------- | --------------------------------------------------- |
+| di-effect-core   | Runtime   | Implemented | Python 3.12 runtime floor, map backend, core algebra |
+| di-effect-stdlib | Utilities | Implemented | Config, logging, casting, text, validation adapters |
 
 #### Tier Summary
 

@@ -16,12 +16,13 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import cast
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

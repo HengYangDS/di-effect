@@ -17,7 +17,8 @@ from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping

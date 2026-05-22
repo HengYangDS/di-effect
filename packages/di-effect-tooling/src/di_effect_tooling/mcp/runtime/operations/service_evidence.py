@@ -18,7 +18,6 @@ from datetime import datetime
 from datetime import timedelta
 from pathlib import Path
 
-from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappings
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.runtime.time import utc_datetime
@@ -240,7 +239,7 @@ def _event_timestamp(event: Mapping[str, object]) -> datetime | None:
     if not raw:
         return None
     try:
-        parsed = datetime_fromisoformat(raw)
+        parsed = datetime.fromisoformat(raw)
     except ValueError:
         return None
     if parsed.tzinfo is None:

@@ -14,6 +14,9 @@ mutation.
 from collections.abc import Iterable
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.transitions.runtime.context.capability_packs import (
     build_capability_pack_contract,
 )
@@ -22,8 +25,6 @@ from di_effect_contracts.repo.transitions.runtime.context.providers import (
     build_transition_provider_membrane,
 )
 from di_effect_data.pipeline.plan.runtime_plans import build_pipeline_pack_manifest
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_governance.kernel.runtime_plans import build_governance_pack_manifest
 from di_effect_orchestration.runtime.compiled.runtime_plans import build_orchestration_pack_manifest
 from di_effect_orchestration.runtime.projections.runtime_plans import (

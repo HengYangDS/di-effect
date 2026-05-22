@@ -17,7 +17,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

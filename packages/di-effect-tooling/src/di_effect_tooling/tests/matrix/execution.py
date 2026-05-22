@@ -18,8 +18,9 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import IO
 
+from attrs import frozen
+
 import di_effect_tooling.tests.matrix.discovery as discovery_helpers
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_stdlib.io.text import open_text

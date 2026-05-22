@@ -12,10 +12,11 @@ Boundary: plan value construction only; no runtime execution or proof IO.
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from attrs import field
+from attrs import frozen
+
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .artifacts import TransitionArtifact
 from .artifacts import coerce_transition_artifacts

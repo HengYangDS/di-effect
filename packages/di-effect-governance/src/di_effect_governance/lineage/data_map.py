@@ -12,8 +12,9 @@ Boundary: Does not crawl source systems.
 from collections.abc import Iterable as IterableABC
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_core.normalize.projection.mapping import mapping_payload
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_governance.policy.access import AccessPolicy
 from di_effect_governance.policy.access_decision import AccessDecision
 from di_effect_governance.policy.audit import build_audit_event

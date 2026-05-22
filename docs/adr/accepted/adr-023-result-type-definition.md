@@ -148,7 +148,7 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-4] with slots; no
+- **Project Standard**: Use [`attrs.frozen`][ref-4] with slots; no
   dataclasses; follow [Guidelines: Context + Rationale (Docs Mirror)][ref-5].
 - **Error Type**: E is bound to Exception (not BaseException); Safe API catches Exception or an
   explicit subset only.
@@ -426,7 +426,7 @@ Appendix content is retained in this ADR; no external appendix file is required.
 [ref-11]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/result/combinators.py
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py
-[ref-4]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-4]: https://www.attrs.org/en/stable/api.html
 [ref-5]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py

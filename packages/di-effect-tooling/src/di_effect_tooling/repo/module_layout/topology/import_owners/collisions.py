@@ -11,7 +11,7 @@ Boundary: import-owner collisions only; no AST, size, import-order, or export an
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API
@@ -63,8 +63,8 @@ def _collision_exists_inside_root(collision: _ModulePackageCollision, root: Path
     return (
         collision.module_path.is_file()
         and collision.package_init_path.is_file()
-        and _is_relative_to(collision.module_path, root)
-        and _is_relative_to(collision.package_init_path, root)
+        and collision.module_path.is_relative_to(root)
+        and collision.package_init_path.is_relative_to(root)
     )
 
 
@@ -80,11 +80,3 @@ def _module_package_collision_message(
         f'{module_rel} and {package_rel} both claim the same module name; keep exactly '
         'one owner and move behavior into semantic submodules'
     )
-
-
-def _is_relative_to(path: Path, root: Path) -> bool:
-    try:
-        path.relative_to(root)
-    except ValueError:
-        return False
-    return True

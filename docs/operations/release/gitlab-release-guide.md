@@ -115,8 +115,8 @@ lives under `var/artifacts/packages/<package>/`.
 ```text
 var/artifacts/packages/di-effect-core/di_effect_core-<semver>-py3-none-any.whl
 var/artifacts/packages/di-effect-core/di_effect_core-<semver>.tar.gz
-var/artifacts/packages/di-effect-foundation/di_effect_foundation-<semver>-py3-none-any.whl
-var/artifacts/packages/di-effect-foundation/di_effect_foundation-<semver>.tar.gz
+var/artifacts/packages/di-effect-stdlib/di_effect_stdlib-<semver>-py3-none-any.whl
+var/artifacts/packages/di-effect-stdlib/di_effect_stdlib-<semver>.tar.gz
 ```
 
 ### Asset Upload Process

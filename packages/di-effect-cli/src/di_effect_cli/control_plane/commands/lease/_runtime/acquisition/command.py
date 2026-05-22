@@ -15,7 +15,7 @@ from di_effect_cli.control_plane.commands.operations.observation.command import 
 from di_effect_core.normalize.tokens.sequences.text import sorted_text_tokens
 from di_effect_core.normalize.tokens.text import text_token
 from di_effect_core.normalize.tokens.text import text_token_in
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================

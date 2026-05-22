@@ -11,7 +11,7 @@ Boundary: model shape only; normalization and loading live in siblings.
 
 from datetime import date
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

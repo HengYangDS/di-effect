@@ -16,6 +16,7 @@ import sys
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
+from importlib.metadata import entry_points
 from pathlib import Path
 from typing import cast
 
@@ -30,7 +31,6 @@ from di_effect_core.config.env import get_env_raw
 from di_effect_core.hooks.plugins import manifest_payload
 from di_effect_core.hooks.plugins import validate_manifest_payload
 from di_effect_core.optional.core import require_callable
-from di_effect_foundation.packaging.distribution import entry_points
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload

@@ -12,7 +12,7 @@ Boundary: Parse policy file with strict validation.
 from pathlib import Path
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields

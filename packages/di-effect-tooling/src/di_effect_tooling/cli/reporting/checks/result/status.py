@@ -12,8 +12,9 @@ Boundary: report orchestration and the shared status-result shape only; no scann
 from collections.abc import Callable
 from typing import Any
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success

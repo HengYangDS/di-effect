@@ -17,7 +17,7 @@ default_profile = "default"
 
 # Capability merge order. This defines provider resolution order and override semantics.
 capability_order = [
-  "foundation",
+  "baseline",
   "docs",
   "memory",
   "skills",
@@ -47,7 +47,7 @@ agentic-verify = "data-platform"
 # ---------------------------------------------------------------------------
 # Capabilities (MECE axes)
 # ---------------------------------------------------------------------------
-[capabilities.foundation]
+[capabilities.baseline]
 cardinality = "one"
 description = "Core shared toolchain baseline."
 
@@ -76,9 +76,9 @@ description = "Data-platform connectors for validation workflows."
 # ---------------------------------------------------------------------------
 # Providers (one provider selected per capability)
 # ---------------------------------------------------------------------------
-[providers.foundation.standard]
+[providers.baseline.standard]
 components = ["shared_core", "memory_base"]
-description = "Default foundation stack."
+description = "Default baseline stack."
 
 [providers.docs.none]
 components = []
@@ -127,7 +127,7 @@ description = "Data-platform validation overlay."
 [profiles.default]
 description = "Baseline core profile."
 [profiles.default.providers]
-foundation = "standard"
+baseline = "standard"
 docs = "none"
 memory = "none"
 skills = "none"
@@ -137,7 +137,7 @@ data_platform = "none"
 [profiles."docs-memory"]
 description = "Docs + semantic memory profile."
 [profiles."docs-memory".providers]
-foundation = "standard"
+baseline = "standard"
 docs = "context_local"
 memory = "semantic_local"
 skills = "none"
@@ -147,7 +147,7 @@ data_platform = "none"
 [profiles."data-platform"]
 description = "Data-platform verification profile."
 [profiles."data-platform".providers]
-foundation = "standard"
+baseline = "standard"
 docs = "none"
 memory = "none"
 skills = "none"

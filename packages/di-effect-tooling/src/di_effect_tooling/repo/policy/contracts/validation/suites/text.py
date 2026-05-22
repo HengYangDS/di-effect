@@ -11,7 +11,8 @@ Boundary: immutable suite declarations only; no validation, source reads, or pol
 
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.policy.contracts.validation.suites.rules.markers import MarkerRule
 
 # ============================================================================

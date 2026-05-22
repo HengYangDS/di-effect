@@ -17,6 +17,8 @@ from collections.abc import Mapping
 from typing import Union
 from typing import cast
 
+from attrs import frozen
+
 import di_effect_core.keys.core as keys
 from di_effect_core.concurrency.asyncio import run_sync_callable
 from di_effect_core.events.payloads import dependency_event
@@ -29,10 +31,9 @@ from di_effect_core.keys.identity import key_display
 from di_effect_core.keys.normalize import normalize_dep_key
 from di_effect_core.runtime.lazy import lazy_target
 from di_effect_core.runtime.lazy import make_lazy
+from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.runtime.wrapping import is_async_callable
 from di_effect_core.scope.manager import current_scope_name
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Types and Constants

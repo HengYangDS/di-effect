@@ -38,7 +38,7 @@ without making any vendor-specific wrapper root canonical.
   alias shells, or `retired_*` / `deprecated_*` wrappers as caller-preservation shields.
 - Python 3.12 is the active runtime floor. Do not add compatibility surfaces, split-authority
   modules, forwarding wrappers, or temporary exception budgets.
-- Canonical symbol names are part of the contract. Do not import canonical foundation helpers under
+- Canonical symbol names are part of the contract. Do not import canonical map-backend helpers under
   removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain
   removed naming.
 - Do not add executable-surface alias shells such as `from x import y as main` or `main = run_y`;

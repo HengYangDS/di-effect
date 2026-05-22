@@ -11,16 +11,20 @@ Boundary: No runtime behavior beyond definitions.
 
 from collections import Counter
 from collections.abc import Mapping
+from graphlib import CycleError
 from typing import Optional
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.computation.core import Computation
 from di_effect_core.diagnostics.validation import issue
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_core.runtime.effect import Effect
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_data.metadata.merge import merge_metadata
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
 from di_effect_data.metadata.registry.defaults import DEFAULT_METADATA_REGISTRY
@@ -41,9 +45,6 @@ from di_effect_data.pipeline.spec.normalization import _topological_order
 from di_effect_data.pipeline.spec.normalization import _unique_edges
 from di_effect_data.pipeline.spec.schedule import infer_schedule_granularity
 from di_effect_data.runtime.context import RunContext
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.stdlib.graphlib import CycleError
 
 # ============================================================================
 # Public API

@@ -13,7 +13,6 @@ import os
 from datetime import date
 from pathlib import Path
 
-from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
@@ -367,7 +366,7 @@ def _parse_iso_date(raw: object) -> date | None:
     if not token:
         return None
     try:
-        return date_fromisoformat(token)
+        return date.fromisoformat(token)
     except ValueError:
         return None
 

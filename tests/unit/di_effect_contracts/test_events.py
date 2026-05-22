@@ -10,7 +10,7 @@ import pytest
 
 from di_effect_contracts.events import Event
 from di_effect_contracts.events import new_event
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
 # Tests

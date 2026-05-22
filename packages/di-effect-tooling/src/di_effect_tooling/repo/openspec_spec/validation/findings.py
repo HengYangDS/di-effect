@@ -9,7 +9,7 @@ Boundary: Pure value modeling only.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

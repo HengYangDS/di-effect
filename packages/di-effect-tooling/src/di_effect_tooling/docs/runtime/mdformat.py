@@ -18,11 +18,12 @@ from pathlib import Path
 from re import Match
 from types import MappingProxyType
 
-from di_effect_foundation.runtime.attrs import define
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.boundaries.sdk import call_sdk
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from attrs import define
+from attrs import frozen
+
+from di_effect_core.runtime.sdk.boundary import call_sdk
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.lint.paths.markdown import MDFORMAT_CONFIG
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (

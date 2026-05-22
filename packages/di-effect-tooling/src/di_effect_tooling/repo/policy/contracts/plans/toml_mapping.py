@@ -12,7 +12,8 @@ Boundary: TOML payload loading plus in-memory suite execution only; no CLI or co
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.policy.contracts.payloads.toml import TomlPayloadSpec
 from di_effect_tooling.repo.policy.contracts.payloads.toml import load_toml_payloads
 from di_effect_tooling.repo.policy.contracts.payloads.toml import loaded_payload_mapping

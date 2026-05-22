@@ -12,9 +12,9 @@ from pathlib import Path
 import _hook.planning.steps as hook_steps
 import _hook.runtime.changed_scope as hook_changed_scope
 from _hook.planning.steps import _HookStep
+from attrs import frozen
 
 from _pre_push.planning.step_builders.assembly import _build_pre_push_steps
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

@@ -13,8 +13,11 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_data.pipeline.dsl.steps import _apply_defaults
 from di_effect_data.pipeline.dsl.steps import _fanout_edges_from_steps
 from di_effect_data.pipeline.dsl.steps import _resolve_step
@@ -29,8 +32,6 @@ from di_effect_data.pipeline.spec.normalization import _to_edges
 from di_effect_data.pipeline.spec.normalization import _to_tuple
 from di_effect_data.pipeline.spec.normalization import _unique_edges
 from di_effect_data.runtime.context import RunContext
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API

@@ -12,7 +12,8 @@ Boundary: package topology policy loading and normalization only.
 from pathlib import Path
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_policy
@@ -30,7 +31,7 @@ _PACKAGE_TOPOLOGY_TRACKS = (
 )
 _PACKAGE_TOPOLOGY_ROLES = (
     'kernel',
-    'foundation',
+    'utility',
     'contracts',
     'subject',
     'surface',

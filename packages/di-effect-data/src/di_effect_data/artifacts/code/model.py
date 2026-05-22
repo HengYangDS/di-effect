@@ -14,10 +14,11 @@ from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from typing import cast
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.artifacts.code.hashing import is_valid_hash
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

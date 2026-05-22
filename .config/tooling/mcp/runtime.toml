@@ -24,7 +24,6 @@ default_server_names = [
 # Environment package set
 # Repo packages that must be available in the MCP runtime environment.
 repo_packages = [
-  "di-effect-foundation",
   "di-effect-core",
   "di-effect-stdlib",
   "di-effect-contracts",

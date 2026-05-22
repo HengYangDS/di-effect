@@ -12,12 +12,13 @@ Boundary: No orchestration or lifecycle management beyond the adapter surface.
 from collections.abc import Callable
 from collections.abc import Mapping
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.exceptions.resolution.optional import DependencyError
-from di_effect_foundation.runtime.boundaries.sdk import call_sdk
-from di_effect_foundation.runtime.boundaries.sdk import import_sdk
-from di_effect_foundation.runtime.boundaries.sdk import optional_int
-from di_effect_foundation.runtime.boundaries.sdk import supported_kwargs
+from di_effect_core.runtime.sdk.boundary import call_sdk
+from di_effect_core.runtime.sdk.boundary import import_sdk
+from di_effect_core.runtime.sdk.boundary import optional_int
+from di_effect_core.runtime.sdk.boundary import supported_kwargs
 from di_effect_orchestration.contracts.adapters import AdapterManifest
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationTask
 from di_effect_orchestration.runtime.compiled.source import CompiledOrchestrationSource

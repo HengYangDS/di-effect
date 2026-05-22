@@ -13,11 +13,12 @@ import time
 from collections.abc import Mapping
 from collections.abc import Sequence
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.constants import SEVERITY_INFO
 from di_effect_core.events.context import event_context_map
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

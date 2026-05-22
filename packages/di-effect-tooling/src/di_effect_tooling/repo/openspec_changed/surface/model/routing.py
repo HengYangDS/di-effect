@@ -4,7 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
 from di_effect_tooling.repo.openspec_change.routing.findings.model import OpenSpecRoutingFinding
 from di_effect_tooling.repo.openspec_change.routing.surface import OpenSpecChangeRoutingSurface

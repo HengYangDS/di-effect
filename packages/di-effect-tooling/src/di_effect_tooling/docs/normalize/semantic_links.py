@@ -18,7 +18,7 @@ from pathlib import Path
 from collections.abc import Iterable
 from re import Match
 from collections.abc import Sequence
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
@@ -32,7 +32,7 @@ from di_effect_tooling.docs.docos.control_plane import resolve_redirect_target
 from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 
 # ============================================================================

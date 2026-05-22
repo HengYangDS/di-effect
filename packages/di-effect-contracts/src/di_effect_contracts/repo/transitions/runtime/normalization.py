@@ -19,8 +19,8 @@ from di_effect_contracts.repo.transitions.contract.normalization import (
 from di_effect_contracts.repo.transitions.contract.normalization import (
     normalize_transition_contract_tokens,
 )
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .fields import DEFAULT_PLAN_MODE
 from .fields import TRANSITION_RUN_MODES

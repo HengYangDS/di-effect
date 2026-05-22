@@ -13,11 +13,12 @@ Chronicle persistence.
 from collections.abc import Iterable
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.transitions.contract.build import build_transition_contract
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .intents import GovernanceIntent
 from .normalization import merge_token_rows

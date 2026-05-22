@@ -11,7 +11,8 @@ Boundary: immutable suite declarations only; no validation, policy loading, or f
 
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.policy.contracts.validation.suites.rules.alignment import AlignmentRule
 from di_effect_tooling.repo.policy.contracts.validation.suites.rules.expected import (
     ExpectedValueRule,

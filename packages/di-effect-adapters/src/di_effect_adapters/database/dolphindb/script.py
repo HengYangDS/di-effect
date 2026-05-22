@@ -11,7 +11,7 @@ Boundary: No session creation, pooling, or DI provider wiring.
 
 from collections.abc import Mapping
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.resources.resolver import resolve_resource_path
 

@@ -13,8 +13,9 @@ Boundary: local projection JSON writing only; no provider publishing, mutation, 
 from collections.abc import Mapping
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
-from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir

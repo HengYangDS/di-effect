@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TextIO
 
 from _hook.planning.steps import _HookStep
+from attrs import frozen
 
 from _pre_push.runtime.gate import _materialized_pre_push_steps
 from _pre_push.runtime.gate import _resolve_pre_push_docker_runtime
@@ -21,7 +22,6 @@ from _pre_push.runtime.scope import _ScopePlanResolution
 from _pre_push.runtime.state import _build_state
 from _pre_push.runtime.state import _finish
 from _pre_push.runtime.state import _RunState
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

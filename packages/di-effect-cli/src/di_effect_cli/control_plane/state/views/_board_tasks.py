@@ -26,7 +26,7 @@ from di_effect_cli.control_plane.state.analysis.execution.continuity import (
 )
 from di_effect_contracts.repo.metadata.task_kernel import normalize_task_kernel_metadata_snapshot
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

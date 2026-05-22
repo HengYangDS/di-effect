@@ -12,7 +12,8 @@ Boundary: JSON payload persistence only; domain-specific status and summary sema
 from collections.abc import Mapping
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.artifacts.writing.json_document import (
     write_json_document_output,
 )

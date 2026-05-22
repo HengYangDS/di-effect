@@ -9,8 +9,9 @@ Boundary: file IO only; catalog parsing and behavior live in sibling `catalog`.
 # Imports
 # ============================================================================
 
+from importlib.resources import files
+
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
-from di_effect_foundation.packaging.resources import files
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================

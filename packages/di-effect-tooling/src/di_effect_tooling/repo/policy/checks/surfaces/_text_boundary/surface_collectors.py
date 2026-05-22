@@ -17,7 +17,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.python_ast.collectors import bind_governed_issue_collector
 from di_effect_tooling.repo.python_ast.collectors import collect_governed_python_issues
 from di_effect_tooling.repo.python_ast.collectors import collect_pattern_rule_issues

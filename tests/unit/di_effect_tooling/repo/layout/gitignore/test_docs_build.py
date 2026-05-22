@@ -8,7 +8,6 @@ import subprocess
 from pathlib import Path
 from uuid import uuid4
 
-from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 
@@ -67,4 +66,4 @@ def test_docs_build_non_python_artifacts_remain_ignored() -> None:
         )
         assert 'docs/_build/' in completed.stdout
     finally:
-        unlink_missing_ok(probe)
+        probe.unlink(missing_ok=True)

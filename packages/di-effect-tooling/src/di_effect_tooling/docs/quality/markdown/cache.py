@@ -13,9 +13,10 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 
 # ============================================================================

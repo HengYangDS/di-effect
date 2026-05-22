@@ -17,8 +17,8 @@ from di_effect_ai.tooling.registry import ToolRegistry
 from di_effect_core.exceptions.resolution.optional import DependencyError
 from di_effect_core.optional.core import require_callable
 from di_effect_core.optional.core import require_optional
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Types and Constants

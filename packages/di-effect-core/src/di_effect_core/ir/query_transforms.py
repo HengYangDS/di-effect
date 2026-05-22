@@ -12,7 +12,7 @@ Boundary: Unary data models only; source nodes, joins, aggregates, and plan cont
 from typing import TYPE_CHECKING
 from typing import Union
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Type Checking

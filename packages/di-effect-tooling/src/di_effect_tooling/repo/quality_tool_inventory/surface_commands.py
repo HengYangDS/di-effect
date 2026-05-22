@@ -4,10 +4,10 @@
 # Imports
 # ============================================================================
 
+import shlex
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.stdlib.shlex import shell_join
 from di_effect_tooling.cli.command_plane_projection import canonicalize_command_plane_tokens
 
 from ._surface_core import _clean_token
@@ -57,7 +57,7 @@ def normalize_command_string(
         root=root,
         known_paths=known_paths,
     )
-    return shell_join(normalized) if normalized else text
+    return shlex.join(str(part) for part in normalized) if normalized else text
 
 
 def command_tokens_to_repo_surface_paths(
@@ -117,7 +117,7 @@ def describe_command(
             known_paths=known_paths,
         )
         return {
-            'command': shell_join(normalized) if normalized else text,
+            'command': shlex.join(str(part) for part in normalized) if normalized else text,
             'tool': _tool_token_from_normalized_command(normalized),
             'surface_paths': [],
         }

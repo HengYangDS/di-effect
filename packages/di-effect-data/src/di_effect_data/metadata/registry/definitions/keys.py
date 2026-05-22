@@ -11,7 +11,7 @@ Boundary: key-definition semantics only; no registry loading or default-state be
 
 from typing import Any
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

@@ -11,10 +11,11 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import as_completed
 from pathlib import Path
 
+from attrs import frozen
+
 from _pre_push.runtime.step_runners.parallel_capture import _docker_shadow_process_env
 from _pre_push.runtime.step_runners.parallel_capture import _emit_captured_output
 from _pre_push.runtime.step_runners.parallel_shadow import _cleanup_parallel_shadow_root
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

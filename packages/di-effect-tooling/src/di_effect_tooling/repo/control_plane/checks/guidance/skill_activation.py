@@ -17,8 +17,9 @@ from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
 
+from attrs import frozen
+
 import di_effect_tooling.process.control_plane_authority as control_plane_authority
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.report import emit_line
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome

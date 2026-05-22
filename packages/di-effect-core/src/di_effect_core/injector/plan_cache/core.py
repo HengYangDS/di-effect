@@ -14,9 +14,9 @@ import time
 from collections.abc import Callable
 from typing import cast
 
+import attrs
 from cachetools import LRUCache
 
-import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.injector.plan_cache.models import PlanCacheEntry
 from di_effect_core.injector.plan_cache.models import PlanCacheStats

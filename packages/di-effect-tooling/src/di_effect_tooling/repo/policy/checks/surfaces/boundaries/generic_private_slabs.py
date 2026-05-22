@@ -16,8 +16,9 @@ from collections.abc import Iterable
 from collections.abc import Sequence
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_core.runtime.fingerprints.content import digest_tokens
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.paths import existing_files
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint

@@ -10,9 +10,9 @@ from pathlib import Path
 from typing import cast
 
 import pytest
+from attrs import frozen
 
 import di_effect_tooling.repo.architecture.runtime.pyan as module
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from tests._namespace import TestNamespace
 

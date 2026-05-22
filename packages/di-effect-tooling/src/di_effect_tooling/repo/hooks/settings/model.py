@@ -9,7 +9,7 @@ Boundary: data model only; parsing and semantic accessors live in sibling module
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

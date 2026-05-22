@@ -38,11 +38,11 @@ def _write_package(tmp_path: Path, directory_name: str, package_name: str) -> Pa
 
 
 def test_iter_targets_accepts_canonical_name_for_directory_alias(tmp_path: Path) -> None:
-    _write_package(tmp_path, 'compat-local', 'di-effect-foundation')
+    _write_package(tmp_path, 'alias-local', 'di-effect-example')
 
-    targets = list(module._iter_targets(tmp_path, ['di-effect-foundation']))  # noqa: SLF001
+    targets = list(module._iter_targets(tmp_path, ['di-effect-example']))  # noqa: SLF001
 
-    assert targets == [tmp_path / 'packages' / 'compat-local' / 'pyproject.toml']
+    assert targets == [tmp_path / 'packages' / 'alias-local' / 'pyproject.toml']
 
 
 def test_run_emits_failure_report_for_layout_mismatches(

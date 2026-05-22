@@ -13,8 +13,8 @@ Boundary: comparison and payload construction only; no backend execution, file I
 from collections.abc import Mapping
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

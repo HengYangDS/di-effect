@@ -9,7 +9,7 @@ Boundary: frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

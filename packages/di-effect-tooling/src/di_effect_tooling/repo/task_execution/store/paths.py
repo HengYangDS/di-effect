@@ -11,7 +11,7 @@ Boundary: Model declaration only; no store access or transition logic.
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

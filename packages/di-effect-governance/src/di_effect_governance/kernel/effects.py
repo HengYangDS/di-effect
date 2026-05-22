@@ -16,6 +16,8 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import GovernanceIntent
@@ -30,7 +32,6 @@ from di_effect_contracts.repo.transitions.contract.normalization import (
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

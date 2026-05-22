@@ -13,8 +13,7 @@ from pathlib import Path
 import _hook.runtime.shadow as hook_shadow_module
 import _hook.runtime.timing as hook_timing
 from _hook.planning.steps import _HookStep
-
-from di_effect_foundation.runtime.attrs import mutable
+from attrs import mutable
 
 # ============================================================================
 # Private Helpers

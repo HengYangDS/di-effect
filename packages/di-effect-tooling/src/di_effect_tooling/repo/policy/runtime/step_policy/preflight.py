@@ -12,7 +12,7 @@ Boundary: preflight contract only; registry declarations live in registry.
 from collections.abc import Callable
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

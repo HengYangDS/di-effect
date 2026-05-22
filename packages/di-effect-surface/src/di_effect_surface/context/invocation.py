@@ -15,13 +15,14 @@ from collections.abc import Sequence
 from contextlib import contextmanager
 from typing import Any
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.events.context import event_context
 from di_effect_core.normalize.strings import normalize_non_empty_str
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.scope.builder import context_builder
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
 from di_effect_stdlib.interop.headers import coerce_header_value
 from di_effect_stdlib.interop.headers import find_header_value
 

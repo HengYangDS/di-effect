@@ -74,17 +74,17 @@ def test_collect_violations_reports_parse_error(tmp_path: Path) -> None:
 def test_resolve_package_roots_uses_canonical_module_name_for_directory_alias(
     tmp_path: Path,
 ) -> None:
-    package_dir = tmp_path / 'packages' / 'compat-local'
-    module_root = package_dir / 'src' / 'di_effect_foundation'
+    package_dir = tmp_path / 'packages' / 'alias-local'
+    module_root = package_dir / 'src' / 'di_effect_example'
     module_root.mkdir(parents=True, exist_ok=True)
     write_text_fixture(
         package_dir / 'pyproject.toml',
-        '[project]\nname = "di-effect-foundation"\nversion = "0.1.0"\n',
+        '[project]\nname = "di-effect-example"\nversion = "0.1.0"\n',
     )
 
     roots = module._resolve_package_roots(tmp_path)  # noqa: SLF001
 
-    assert roots == {'di_effect_foundation': module_root}
+    assert roots == {'di_effect_example': module_root}
 
 
 def test_run_skips_when_no_changed_python_files(

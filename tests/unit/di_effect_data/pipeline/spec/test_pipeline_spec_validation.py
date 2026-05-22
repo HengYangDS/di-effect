@@ -5,6 +5,7 @@
 # ============================================================================
 
 from collections.abc import Callable
+from graphlib import CycleError
 
 import pytest
 
@@ -16,7 +17,6 @@ from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.pipeline.spec.core import StepSpec
-from di_effect_foundation.stdlib.graphlib import CycleError
 
 # ============================================================================
 # Private Helpers

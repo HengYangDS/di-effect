@@ -12,7 +12,8 @@ Boundary: Parse tracked policy only; no repository scanning.
 from pathlib import Path
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_policy

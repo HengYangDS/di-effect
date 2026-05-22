@@ -11,8 +11,9 @@ Boundary: Session-constructor data and projection only; no connect-call behavior
 
 from typing import TYPE_CHECKING
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking

@@ -11,9 +11,10 @@ Boundary: data contracts only; no traversal, normalization, or cycle logic.
 
 from collections.abc import Mapping
 
-import di_effect_foundation.runtime.attrs as attrs
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+import attrs
+
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
 # Definition Support

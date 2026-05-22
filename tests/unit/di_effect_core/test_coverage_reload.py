@@ -54,7 +54,7 @@ def test_core_constants_reload() -> None:
 
 
 def test_map_backend_reload_roundtrip() -> None:
-    import di_effect_foundation.runtime.map_backend as map_backend_module
+    import di_effect_core.runtime.maps.backend as map_backend_module
 
     map_backend_module = importlib.reload(map_backend_module)
     result = map_backend_module.map_backend({'alpha': 1})
@@ -93,11 +93,11 @@ def test_diagnostics_report_reload() -> None:
 
 
 def test_core_exceptions_reload() -> None:
-    base_path = importlib.util.find_spec('di_effect_core.exceptions.foundation.base').origin
+    base_path = importlib.util.find_spec('di_effect_core.exceptions.base').origin
     config_path = importlib.util.find_spec('di_effect_core.exceptions.configuration.config').origin
     optional_path = importlib.util.find_spec('di_effect_core.exceptions.resolution.optional').origin
 
-    base_exc = _load_module(base_path, 'di_effect_core.exceptions.foundation.base.__coverage__')
+    base_exc = _load_module(base_path, 'di_effect_core.exceptions.base.__coverage__')
     config_exc = _load_module(
         config_path, 'di_effect_core.exceptions.configuration.config.__coverage__'
     )

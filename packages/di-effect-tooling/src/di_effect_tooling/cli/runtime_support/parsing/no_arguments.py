@@ -11,7 +11,7 @@ Boundary: no-argument token classification only; compact option parsing lives in
 
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

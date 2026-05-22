@@ -11,11 +11,12 @@ Boundary: No engine creation, sessionmaker creation, or DI provider wiring.
 
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_adapters.database.sql.execution.loading import read_sql_file
 from di_effect_adapters.database.sqlalchemy.driver import resolve_text
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API

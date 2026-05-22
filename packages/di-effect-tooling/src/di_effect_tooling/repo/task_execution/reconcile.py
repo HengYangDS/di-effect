@@ -12,7 +12,8 @@ Boundary: Reads task-closeout audit state and writes only missing execution reco
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.task_branch.handoff import is_task_handoff_branch_name
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_closeout.audit import audit_task_closeout

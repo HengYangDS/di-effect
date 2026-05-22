@@ -11,7 +11,7 @@ Boundary: repository-local docs-build orchestration only; no CLI parsing.
 
 from pathlib import Path
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.location import validate_evidence_options

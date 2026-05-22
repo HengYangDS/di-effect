@@ -7,6 +7,7 @@
 import time
 from collections.abc import Callable
 from collections.abc import Sequence
+from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 
@@ -19,8 +20,6 @@ import di_effect_tooling.repo.policy.runtime.execution.control as policy_executi
 import di_effect_tooling.repo.policy.runtime.execution.timing as policy_execution_timing
 import di_effect_tooling.repo.policy.runtime.listing as policy_listing
 import di_effect_tooling.repo.policy.scope.changes as policy_changes
-from di_effect_foundation.stdlib.contextlib import nullcontext
-from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.reporting.output import suppress_output
@@ -594,7 +593,7 @@ def _cleanup_policy_scoped_target_files(root: Path, paths: Sequence[Path]) -> No
         except (OSError, ValueError):
             continue
         try:
-            unlink_missing_ok(resolved)
+            resolved.unlink(missing_ok=True)
         except OSError:
             continue
         _prune_empty_parents(resolved.parent, stop_at=(root / 'var').resolve())

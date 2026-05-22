@@ -12,8 +12,9 @@ from pathlib import Path
 from typing import Any
 from typing import TextIO
 
+from attrs import frozen
+
 import _hook.runtime.locking as hook_locking
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

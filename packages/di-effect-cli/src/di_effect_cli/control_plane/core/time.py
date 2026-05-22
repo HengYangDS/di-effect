@@ -11,7 +11,6 @@ Boundary: Uses only local clock; no external time sources.
 
 from datetime import datetime
 
-from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 from di_effect_stdlib.runtime.time import utc_now
 
 # ============================================================================
@@ -32,6 +31,6 @@ def parse_ts(value: str | None) -> datetime | None:
     if raw.endswith('Z'):
         raw = raw[:-1] + '+00:00'
     try:
-        return datetime_fromisoformat(raw)
+        return datetime.fromisoformat(raw)
     except ValueError:
         return None

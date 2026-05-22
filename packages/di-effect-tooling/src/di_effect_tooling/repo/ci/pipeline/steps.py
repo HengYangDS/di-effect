@@ -11,9 +11,10 @@ Boundary: plan assembly only; no environment mutation or step execution.
 
 import sys
 
+from attrs import frozen
+
 import di_effect_tooling.repo.runtime.commands.checks.docs.commands as docs_command_kernel
 import di_effect_tooling.repo.runtime.commands.execution.builders as shared_command_kernel
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.process.commands.rows import build_command_row
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_module_command,

@@ -9,7 +9,7 @@ Boundary: data model only; no validation execution or policy loading.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

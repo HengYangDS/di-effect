@@ -54,21 +54,21 @@ def test_collect_requirements_uses_package_catalog_records(tmp_path: Path) -> No
             {
                 'all': ['di-effect-core[pydantic]'],
                 'pydantic': ['pydantic>=2'],
-                'redis': ['redis>=5', 'di-effect-foundation>=0.3'],
+                'redis': ['redis>=5', 'di-effect-example>=0.3'],
                 'logging': ['structlog>=24'],
             },
         ),
         _package_record(
             tmp_path,
-            'compat-local',
-            'di-effect-foundation',
+            'alias-local',
+            'di-effect-example',
             {
                 'redis': ['redis>=5'],
                 'postgres': ['psycopg>=3'],
             },
         ),
     ]
-    internal = {'di-effect-core', 'di-effect-foundation'}
+    internal = {'di-effect-core', 'di-effect-example'}
 
     requirements = module._collect_requirements(  # noqa: SLF001
         package_records,
@@ -86,20 +86,20 @@ def test_collect_profile_requirements_uses_package_catalog_records(tmp_path: Pat
             'di-effect-core',
             'di-effect-core',
             {
-                'redis': ['redis>=5', 'di-effect-foundation>=0.3'],
+                'redis': ['redis>=5', 'di-effect-example>=0.3'],
                 'postgres': ['psycopg>=3'],
             },
         ),
         _package_record(
             tmp_path,
-            'compat-local',
-            'di-effect-foundation',
+            'alias-local',
+            'di-effect-example',
             {
                 'redis': ['redis>=5'],
             },
         ),
     ]
-    internal = {'di-effect-core', 'di-effect-foundation'}
+    internal = {'di-effect-core', 'di-effect-example'}
     profile_sets = {
         'cache': {'redis'},
         'db': {'postgres'},

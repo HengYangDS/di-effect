@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_foundation.runtime.boundaries.sdk import call_sdk
+from di_effect_core.runtime.sdk.boundary import call_sdk
 from di_effect_tooling.cli.runtime_support.binding import resolve_callsite_namespace
 from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_callable
 from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_path

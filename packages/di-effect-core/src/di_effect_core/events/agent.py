@@ -9,7 +9,7 @@ Boundary: data models only.
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Public API

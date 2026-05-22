@@ -12,7 +12,8 @@ Boundary: Data contract only; no IO, transport implementation, or subscription r
 from collections.abc import Mapping
 from collections.abc import MutableMapping
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.normalize.projection.execution import project_mapping
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.projection.model import projection_fields

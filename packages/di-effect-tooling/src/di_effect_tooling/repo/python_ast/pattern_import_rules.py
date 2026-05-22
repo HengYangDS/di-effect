@@ -9,7 +9,7 @@ Boundary: Data models only; no AST walking, resolution, or filesystem behavior.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

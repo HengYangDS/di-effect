@@ -9,8 +9,9 @@ Boundary: Frozen record declarations only; no validation or file access.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.repo.repo_ontology.model.authority import RepoAuthorityContract
 from di_effect_tooling.repo.repo_ontology.model.catalog import RepoAssetKind
 from di_effect_tooling.repo.repo_ontology.model.catalog import RepoRelationType

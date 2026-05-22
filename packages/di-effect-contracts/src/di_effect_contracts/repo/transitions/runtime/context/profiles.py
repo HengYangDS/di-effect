@@ -12,6 +12,9 @@ Boundary: profile and manifest normalization only; no backend execution, proof I
 from collections.abc import Mapping
 from typing import cast
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.transitions.runtime.fields import DEFAULT_PLAN_MODE
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_mode,
@@ -24,10 +27,8 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_contracts.repo.transitions.runtime.plans import build_transition_plan
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
 # Public API

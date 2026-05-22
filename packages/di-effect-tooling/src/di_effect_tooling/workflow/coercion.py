@@ -12,8 +12,6 @@ Boundary: Pure parsing/clamping logic with no file or process side effects.
 from datetime import UTC
 from datetime import datetime
 
-from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
-
 # ============================================================================
 # Public API
 # ============================================================================
@@ -27,7 +25,7 @@ def parse_utc_timestamp(raw: str) -> datetime | None:
     try:
         if value.endswith('Z'):
             return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=UTC)
-        parsed = datetime_fromisoformat(value)
+        parsed = datetime.fromisoformat(value)
         if parsed.tzinfo is None:
             return parsed.replace(tzinfo=UTC)
         return parsed.astimezone(UTC)

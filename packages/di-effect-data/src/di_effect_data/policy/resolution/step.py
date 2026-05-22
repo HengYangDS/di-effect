@@ -13,13 +13,13 @@ from collections.abc import Mapping
 from typing import cast
 
 from di_effect_core.diagnostics.validation import issue
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_data.metadata.merge import merge_metadata
 from di_effect_data.metadata.validation.issue_levels import LEVEL_ERROR
 from di_effect_data.metadata.validation.issue_levels import LEVEL_WARNING
 from di_effect_data.policy.resolution.bounds import apply_policy_lower_bounds
 from di_effect_data.policy.resolution.bounds import is_numeric_policy_value
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API

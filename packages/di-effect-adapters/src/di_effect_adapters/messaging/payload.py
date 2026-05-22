@@ -15,7 +15,7 @@ from collections.abc import Mapping as MappingABC
 from typing import Union
 
 from di_effect_contracts.events import Event
-from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

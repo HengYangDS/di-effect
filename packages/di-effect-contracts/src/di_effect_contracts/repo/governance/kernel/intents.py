@@ -11,10 +11,11 @@ Boundary: intent construction only; no subject resolution, planning, IO, or proo
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from attrs import field
+from attrs import frozen
+
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .normalization import DEFAULT_INTENT_STAGE
 from .normalization import build_governance_intent_id

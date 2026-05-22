@@ -11,8 +11,8 @@ Boundary: data model only; token parsing stays in arguments.py.
 
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
 
 # ============================================================================
 # Public API

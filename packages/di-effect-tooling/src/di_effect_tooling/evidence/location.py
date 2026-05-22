@@ -12,8 +12,8 @@ Boundary: path resolution only; assumption IO and session lifecycle stay elsewhe
 import os
 from pathlib import Path
 
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_DIR_ENV
 from di_effect_tooling.cli.runtime_support.entrypoint import EVIDENCE_LOG_ENV
 from di_effect_tooling.cli.runtime_support.entrypoint import typer

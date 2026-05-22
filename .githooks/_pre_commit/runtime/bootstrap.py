@@ -25,6 +25,7 @@ from _hook.repo.surfaces.docker import AUTONOMY_COMPOSE_RELATIVE
 from _hook.repo.surfaces.settings import load_repo_hook_settings_module
 from _hook.worktree.primary import _run_primary_worktree_branch_guard
 from _hook.worktree.primary import _run_primary_worktree_mutation_guard
+from attrs import frozen
 
 import _pre_commit.runtime.control as pre_commit_control
 from _pre_commit.planning.runtime import _build_pre_commit_planning_runtime_bindings
@@ -45,7 +46,6 @@ from _pre_commit.runtime.step_runners.bindings import _PreCommitActionRuntimeBin
 from _pre_commit.runtime.step_runners.bindings import _PreCommitActionRuntimeConfig
 from _pre_commit.staging import _build_pre_commit_scope_runtime_bindings
 from _pre_commit.staging import _PreCommitScopeRuntimeBindings
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

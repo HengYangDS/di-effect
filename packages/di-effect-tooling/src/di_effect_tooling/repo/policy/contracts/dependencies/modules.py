@@ -16,8 +16,9 @@ from pathlib import Path
 from typing import TypeGuard
 from typing import cast
 
+from attrs import frozen
+
 import di_effect_tooling.repo.module.dependency_policy as module_dependency_contracts
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_stdlib.io.text import read_text

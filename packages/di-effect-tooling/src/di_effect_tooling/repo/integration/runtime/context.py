@@ -13,7 +13,8 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.evidence.assumptions import record_assumption
 from di_effect_tooling.evidence.session import EvidenceSession

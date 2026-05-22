@@ -11,8 +11,7 @@ Boundary: pure string/regex matching only; no filesystem access, process executi
 
 import re
 from collections.abc import Sequence
-
-from di_effect_foundation.runtime.cache import cache
+from functools import cache
 
 # ============================================================================
 # Public API

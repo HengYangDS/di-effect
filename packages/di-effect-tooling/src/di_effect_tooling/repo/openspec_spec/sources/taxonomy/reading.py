@@ -14,8 +14,9 @@ rendering stays in sibling owner modules.
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.loading.discovery import (
     live_capability_dirs,

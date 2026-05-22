@@ -1,12 +1,12 @@
 ---
 Status: Generated
-Date: 2026-05-20
+Date: 2026-05-22
 ---
 
 # Decision Coverage Matrix
 
 - **Status**: Generated
-- **Last Updated**: 2026-05-20
+- **Last Updated**: 2026-05-22
 - **Scope**: ADR/DEC ledger, evidence, impact, and graph coverage
 - **Reference map**: [Decision Record Operating Model][ref-1]
 
@@ -27,7 +27,7 @@ the source records and registries.
 | [ADR-005](../adr/accepted/adr-005-scope-abstraction.md)                                                    | Accepted   | 2.3     | 2026-05-13 | Accepted, Amended, Clarified             | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-006](../adr/accepted/adr-006-constructor-injection.md)                                                | Accepted   | 2.3     | 2026-05-13 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-007](../adr/accepted/adr-007-exceptions-implementation.md)                                            | Accepted   | 3.1     | 2026-05-13 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
-| [ADR-008](../adr/accepted/adr-008-backports-integration.md)                                                | Accepted   | 3.12    | 2026-05-20 | Accepted, Amended, Clarified             | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
+| [ADR-008](../adr/accepted/adr-008-backports-integration.md)                                                | Accepted   | 4.0     | 2026-05-22 | -                                        | -                                      | -                                      | implementation, registry                                                   | review   |
 | [ADR-009](../adr/accepted/adr-009-type-variable-management.md)                                             | Accepted   | 3.6     | 2026-05-13 | Accepted, Amended, Clarified             | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-010](../adr/accepted/adr-010-async-processing.md)                                                     | Accepted   | 2.3     | 2026-05-13 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-011](../adr/accepted/adr-011-observability-strategy.md)                                               | Accepted   | 2.2     | 2026-05-13 | Accepted, Clarified                      | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
@@ -51,7 +51,7 @@ the source records and registries.
 | [ADR-029](../adr/accepted/adr-029-mapbackend-strategy.md)                                                  | Accepted   | 1.6     | 2026-05-13 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-030](../adr/accepted/adr-030-dependency-key-policy.md)                                                | Accepted   | 1.1     | 2026-05-13 | Accepted, Clarified                      | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-031](../adr/accepted/adr-031-field-capability-absorption.md)                                          | Accepted   | 2.0     | 2026-05-13 | Amended, Superseded                      | body                                   | authority, supersession                | decision-reference, implementation, registry                               | complete |
-| [ADR-032](../adr/accepted/adr-032-python-portability-boundary.md)                                          | Accepted   | 1.8     | 2026-05-20 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
+| [ADR-032](../adr/accepted/adr-032-python-portability-boundary.md)                                          | Accepted   | 2.0     | 2026-05-22 | -                                        | -                                      | -                                      | implementation, registry                                                   | review   |
 | [ADR-033](../adr/accepted/adr-033-dependency-cycle-policy.md)                                              | Accepted   | 1.0     | 2026-05-13 | Accepted                                 | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-034](../adr/accepted/adr-034-pipeline-dsl-specification.md)                                           | Accepted   | 1.2     | 2026-05-13 | Accepted, Amended                        | body                                   | authority                              | decision-reference, implementation, registry                               | complete |
 | [ADR-035](../adr/accepted/adr-035-orchestration-adapter-contract.md)                                       | Accepted   | 1.1     | 2026-05-13 | Accepted, Clarified                      | body                                   | authority                              | decision-reference, implementation, registry                               | complete |

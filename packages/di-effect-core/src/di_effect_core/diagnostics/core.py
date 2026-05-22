@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Public API

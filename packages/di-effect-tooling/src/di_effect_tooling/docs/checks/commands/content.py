@@ -13,7 +13,7 @@ from pathlib import Path
 
 import di_effect_tooling.docs.content.markdown.line_breaks.validation as markdown_line_break_validation
 import di_effect_tooling.docs.content.runtime as content_runtime
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
 from di_effect_tooling.cli.runtime_support.cache import cache_option

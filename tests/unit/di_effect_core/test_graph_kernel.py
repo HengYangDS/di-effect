@@ -4,12 +4,13 @@
 # Imports
 # ============================================================================
 
+from graphlib import CycleError
+
 import pytest
 
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
-from di_effect_foundation.stdlib.graphlib import CycleError
 
 # ============================================================================
 # Tests

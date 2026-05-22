@@ -11,7 +11,6 @@ test_python_roots = ["tests"]
 
 [allow]
 direct_toml_parser_paths = [
-  "packages/di-effect-foundation/src/di_effect_foundation/packaging/toml.py",
   "packages/di-effect-stdlib/src/di_effect_stdlib/config/loaders/formats/toml.py",
 ]
 direct_line_read_paths = [

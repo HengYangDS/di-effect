@@ -9,7 +9,8 @@ Boundary: Data contract only; no graph traversal logic.
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.keys.core import DepKey
 
 # ============================================================================

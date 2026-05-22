@@ -13,11 +13,12 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import final
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.types import E
 from di_effect_core.types import T
-from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Type Checking

@@ -11,7 +11,7 @@ import re
 from collections import Counter
 from pathlib import Path
 from collections.abc import Sequence
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check

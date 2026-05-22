@@ -9,9 +9,9 @@ Boundary: tool target mapping only; dependency graph construction lives in sibli
 # Imports
 # ============================================================================
 
+from functools import cache
 from pathlib import Path
 
-from di_effect_foundation.runtime.cache import cache
 from di_effect_tooling.tests.changed.common import unique_existing_paths
 from di_effect_tooling.tests.changed.python_dependencies import _collect_reverse_dependency_targets
 from di_effect_tooling.tests.changed.python_dependencies import (

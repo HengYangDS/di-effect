@@ -9,8 +9,8 @@ Boundary: Typer declaration objects only; env resolution, loading, and validatio
 # Imports
 # ============================================================================
 
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.typing.typer import TyperOptionFactory
 

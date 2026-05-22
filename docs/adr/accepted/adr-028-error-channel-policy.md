@@ -117,7 +117,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
@@ -316,7 +316,7 @@ def price_handler() -> Result[Exception, int]:
 | 1.1     | 2026-02-28 | Amended      | Doc maintenance: update Result import paths. | Changes active ruling while preserving the decision identity.      | [References](#references) + [Decision](#decision)               |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
-[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/foundation/base.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py

@@ -112,7 +112,7 @@ This ADR defines which budgets apply.
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
   (see [tox.ini](../../../tox.ini)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
@@ -300,7 +300,7 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Rename deps node ids to providers in diagram | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                 |
 | 1.0     | 2026-01-21 | Accepted     | Initial async direction                      | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py

@@ -24,8 +24,8 @@ from di_effect_core.markers.spec import parse_param_annotation
 from di_effect_core.registry.registration import Registration
 from di_effect_core.runtime.lazy import Lazy
 from di_effect_core.runtime.wrapping import is_async_callable
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.type_hints import get_type_hints_cached
-from di_effect_foundation.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Type Checking

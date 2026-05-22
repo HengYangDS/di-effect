@@ -16,7 +16,7 @@ from typing import cast
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Failure
 from di_effect_core.result.outcomes import Success
-from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

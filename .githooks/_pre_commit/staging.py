@@ -8,10 +8,11 @@ from collections.abc import Callable
 from collections.abc import Sequence
 from functools import partial
 
+from attrs import frozen
+
 from _pre_commit.runtime.process.git_scope import _read_index
 from _pre_commit.runtime.process.git_scope import _staged_files
 from _pre_commit.runtime.process.git_scope import _unstaged_files
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

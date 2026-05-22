@@ -8,6 +8,7 @@ import importlib.util
 import sys
 
 import pytest
+from attrs import mutable
 
 import di_effect_orchestration.platforms.dagster as dagster_module
 from di_effect_core.exceptions.resolution.optional import DependencyError
@@ -17,7 +18,6 @@ from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.dsl.steps import step
 from di_effect_data.pipeline.plan.compiler import compile_pipeline
 from di_effect_data.runtime.context import AdapterContext
-from di_effect_foundation.runtime.attrs import mutable
 from di_effect_orchestration.platforms.dagster import DagsterAdapter
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
 from tests._namespace import TestNamespace

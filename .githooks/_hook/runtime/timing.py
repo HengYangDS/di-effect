@@ -9,9 +9,10 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
+from attrs import frozen
+
 from _hook.repo.loading import _load_stdlib_text_module
 from _hook.repo.surfaces.runtime import load_repo_control_plane_env_module
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.runtime.time import utc_now
 
 # ============================================================================

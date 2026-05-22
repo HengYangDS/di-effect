@@ -18,7 +18,6 @@ from di_effect_tooling.repo.artifact_defaults import SESSION_HANDOFF_REPORTS_ROO
 from di_effect_tooling.repo.layout.githooks import GITHOOKS_DIRNAME
 from di_effect_tooling.repo.layout.githooks import is_extensionless_githook_entrypoint_path
 from di_effect_tooling.repo.layout.packages import CLI_PACKAGE
-from di_effect_tooling.repo.layout.packages import COMPAT_PACKAGE
 from di_effect_tooling.repo.layout.packages import CORE_PACKAGE
 from di_effect_tooling.repo.layout.packages import DATA_PACKAGE
 from di_effect_tooling.repo.layout.workspace import DOCS_DIRNAME
@@ -171,7 +170,6 @@ def _build_change_flags(paths: list[str]) -> dict[str, bool]:
         'specs': _has_prefix(normalized, ['openspec/specs/']),
         'changes': _has_prefix(normalized, ['openspec/changes/']),
         'core': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{CORE_PACKAGE}/']),
-        'compat': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{COMPAT_PACKAGE}/']),
         'data': _has_prefix(normalized, [f'{PACKAGES_DIRNAME}/{DATA_PACKAGE}/']),
         'cli': _has_prefix(
             normalized,

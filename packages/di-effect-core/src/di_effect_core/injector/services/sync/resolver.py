@@ -12,14 +12,15 @@ Boundary: No registry mutation or plan execution logic.
 from collections.abc import Mapping
 from typing import Union
 
+from attrs import frozen
+
 import di_effect_core.injector.resolve_ops.resolve as resolve_ops
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.injector.resolve_ops.factory import create_instance
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.registration import Registration
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
+from di_effect_core.runtime.maps.backend import MapBackend
 
 # ============================================================================
 # Public API

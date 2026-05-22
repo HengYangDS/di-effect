@@ -13,10 +13,11 @@ import ast
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
+from functools import cache
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.cache import cache
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 
 from .common import unique_existing_paths

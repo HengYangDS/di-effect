@@ -24,6 +24,8 @@ from collections.abc import Callable
 from typing import Protocol
 from typing import cast
 
+from attrs import field
+from attrs import mutable
 from cachetools import LFUCache
 from cachetools import LRUCache
 from cachetools import TTLCache
@@ -36,9 +38,7 @@ from di_effect_core.runtime.fingerprints.content import digest_text
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_core.runtime.wrapping import wraps_async_only
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import mutable
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

@@ -12,8 +12,9 @@ Boundary: No implicit IO at import time.
 from collections.abc import Mapping
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_core.exceptions.configuration.config import ConfigError
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.layout.config import load_layout_overrides
 from di_effect_tooling.repo.layout.dirnames import ARTIFACTS_DIRNAME
 from di_effect_tooling.repo.layout.dirnames import BENCHMARKS_DIRNAME

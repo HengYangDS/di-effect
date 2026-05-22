@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_core.optional.core import require_callable
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_data.io.connectors.semantics import CONNECTOR_MEMMAP
 from di_effect_data.io.connectors.semantics import SINK_PATH_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_PATH_KEY
@@ -31,7 +32,6 @@ from di_effect_data.memmap.spec.metadata import MEMMAP_SHAPE_KEY
 from di_effect_data.memmap.spec.metadata import MEMMAP_SHARD_ROWS_KEY
 from di_effect_data.memmap.spec.payload import memmap_dir_spec_from_metadata
 from di_effect_data.memmap.spec.payload import memmap_spec_from_metadata
-from di_effect_foundation.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 

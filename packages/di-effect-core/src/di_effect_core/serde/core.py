@@ -27,15 +27,15 @@ from typing import Final
 from typing import Protocol
 from typing import cast
 
+import attrs
 from typing_extensions import runtime_checkable
 
-import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.serde.exceptions import SerializedExceptionDict
 from di_effect_core.serde.exceptions import serialize_exception
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

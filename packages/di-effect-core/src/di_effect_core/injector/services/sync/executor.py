@@ -13,6 +13,8 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from typing import Any
 
+from attrs import frozen
+
 from di_effect_core.compiler.core import ExecutionPlan
 from di_effect_core.computation.core import Computation
 from di_effect_core.injector.plan_cache.core import PlanCacheEntry
@@ -33,7 +35,6 @@ from di_effect_core.injector.plan_ops.run import run_with_metrics
 from di_effect_core.injector.protocols import InjectorContext
 from di_effect_core.injector.resolution_metrics import ResolutionMetrics
 from di_effect_core.result.base import Result
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

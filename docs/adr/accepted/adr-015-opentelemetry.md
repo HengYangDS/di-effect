@@ -119,7 +119,7 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
@@ -290,6 +290,6 @@ Notes:
 | 2.2     | 2026-01-26 | Clarified    | Clarify exporter boundary                             | Narrows interpretation without expanding decision authority.  | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-21 | Amended      | Plugin-based integration proposed                     | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py

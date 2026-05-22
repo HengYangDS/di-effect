@@ -13,7 +13,8 @@ from collections.abc import Iterable
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.docs.docos.control_plane import iter_registry_documents

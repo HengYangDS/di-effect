@@ -13,15 +13,16 @@ from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
+from graphlib import CycleError
+from graphlib import TopologicalSorter
 from typing import Protocol
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.collections.pset import pset
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
-from di_effect_foundation.stdlib.graphlib import CycleError
-from di_effect_foundation.stdlib.graphlib import TopologicalSorter
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 from .models import GraphEdge
 from .models import GraphNode

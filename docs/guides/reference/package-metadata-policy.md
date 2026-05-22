@@ -41,7 +41,7 @@
 - `track` expresses whether the package belongs to the shared substrate/boundary layer, the
   repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
   `capability`.
-- `role` expresses the package function inside that track: `kernel`, `foundation`, `contracts`,
+- `role` expresses the package function inside that track: `kernel`, `utility`, `contracts`,
   `subject`, `surface`, `adapter`, `operations`, or `proof`.
 - `disposition = "keep"` means the package is an active top-level host on the current physical
   surface. A kept package may still be a staging shell instead of a target-state canonical root.
@@ -102,13 +102,10 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 - **Internal deps first**: list all `di-effect-*` dependencies before third-party deps.
 - **Internal order**: follow the ecosystem tiers from
-  [`eco-001-ecosystem-plan.md`](../../planning/archive/eco-001-ecosystem-plan.md) (core → compat →
-  stdlib → tiered packages in tier order).
-- **Third-party groups**: use functional groups and omit empty ones: Foundation (type system +
-  metadata), Immutable Data, Plugin/Runtime, Caching/Resilience, CLI Runtime, Test Runtime, Other.
-- **Compatibility packages** (`di-effect-foundation`): group by python portability capability
-  (foundation, immutables, async/context, decorators/dispatch, importlib metadata/resources,
-  graph/timezone, toml), not by Python version ordering.
+  [`eco-001-ecosystem-plan.md`](../../planning/archive/eco-001-ecosystem-plan.md) (core → stdlib →
+  tiered packages in tier order).
+- **Third-party groups**: use functional groups and omit empty ones: Type System + Metadata,
+  Immutable Data, Plugin/Runtime, Caching/Resilience, CLI Runtime, Test Runtime, Other.
 - **Within a group**: sort by package name; for version-split entries, list the baseline (smaller
   Python) constraint first and the modern constraint second; keep variants adjacent.
 - **Version ranges**: always write bounds in ascending order (`>=min,<max`); never reverse. Apply
@@ -125,8 +122,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 
 - Regenerate canonical layouts: `di-effect repo package layout pyproject`
 - Check layouts without rewriting: `di-effect repo check layout package-pyproject`
-- Narrow to a package:
-  `di-effect repo check layout package-pyproject --package di-effect-foundation`
+- Narrow to a package: `di-effect repo check layout package-pyproject --package di-effect-core`
 - Policy gate (layout): `di-effect repo check layout package-pyproject`
 
 ---
@@ -172,8 +168,8 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 ## Dependency Policy
 
 - `di-effect-core` is the base runtime dependency for extension packages.
-- `di-effect-foundation` provides backports and compatibility shims; use it when a package imports
-  compat helpers.
+- Python 3.12 stdlib APIs are imported directly; packages declare third-party dependencies they
+  import directly.
 - Internal `di-effect-*` dependencies must declare the current release-train lower bound
   (`>=<monorepo release version>`) in both `dependencies` and `optional-dependencies`.
 - Do not add pre-3.12 marker splits to active package metadata.
@@ -253,9 +249,8 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 | di-effect-ai            | mcp             | langchain, llama-index, openai                                                                                          |
 | di-effect-cli           | none            | rich, tqdm                                                                                                              |
 | di-effect-contracts     | none            | none                                                                                                                    |
-| di-effect-core          | orjson          | docs, graph, makefun, resilience, wrapt                                                                                 |
+| di-effect-core          | orjson          | docs, graph, immutables, makefun, resilience, wrapt                                                                     |
 | di-effect-data          | kafka           | api, croniter, dask, dbt, delta, fsspec, great_expectations, memmap, pandas, polars, pyarrow, ray, sftp, soda           |
-| di-effect-foundation    | none            | immutables                                                                                                              |
 | di-effect-governance    | none            | datahub, openlineage, openmetadata                                                                                      |
 | di-effect-observability | logging         | metrics, otel, resources, stdlib                                                                                        |
 | di-effect-orchestration | kafka           | airflow, dagster, dolphinscheduler, prefect, rabbitmq, rx, temporal                                                     |

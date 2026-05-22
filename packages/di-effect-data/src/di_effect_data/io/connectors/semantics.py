@@ -11,8 +11,9 @@ Boundary: Static connector semantics only; no runtime IO, SDK probing, or payloa
 
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_data.metadata.keys.resource import RESOURCE_URI
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

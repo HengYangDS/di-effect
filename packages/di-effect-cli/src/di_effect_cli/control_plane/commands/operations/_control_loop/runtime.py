@@ -15,7 +15,7 @@ from pathlib import Path
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.presentation import section_payload
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
 

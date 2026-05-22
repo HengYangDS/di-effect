@@ -19,8 +19,9 @@ from collections.abc import MutableMapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_core.normalize.tokens.sequences.text import collect_text_tokens
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.paths.packages import package_src_paths

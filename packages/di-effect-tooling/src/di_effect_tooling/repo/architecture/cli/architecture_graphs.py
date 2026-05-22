@@ -22,7 +22,7 @@ import di_effect_tooling.repo.architecture.cli.pyan as pyan
 import di_effect_tooling.repo.architecture.cli.pydeps as pydeps
 import di_effect_tooling.repo.architecture.cli.pyreverse as pyreverse
 import di_effect_tooling.tools.likec4.command as likec4
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command

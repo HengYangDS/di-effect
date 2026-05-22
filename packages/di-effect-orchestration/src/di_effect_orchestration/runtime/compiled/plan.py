@@ -13,12 +13,13 @@ from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledAssetBinding
 from di_effect_orchestration.runtime.compiled.artifacts import CompiledOrchestrationTrigger
 from di_effect_orchestration.runtime.providers.policies import provider_policy

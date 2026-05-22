@@ -23,7 +23,7 @@ ADR requirements.
 ```python
 from typing import Any, Callable, Type
 
-from di_effect_foundation.runtime.map_backend import (
+from di_effect_core.runtime.maps.backend import (
     MapBackend,
     MapBackendSelection,
     map_backend,
@@ -50,7 +50,7 @@ class Registry:
 
 ```python
 from typing import Tuple
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 
 @frozen(slots=True)
@@ -77,7 +77,7 @@ mappings, and free of mutable objects. Normalization is owned by the ExecutionPl
 from threading import Lock
 from typing import Any, Callable, Type
 
-from di_effect_foundation.runtime.map_backend import MapBackend, map_backend
+from di_effect_core.runtime.maps.backend import MapBackend, map_backend
 
 
 class Scope:
@@ -100,11 +100,11 @@ class Scope:
 #### DependencyGraph - attrs + map_backend/pset
 
 ```python
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import map_backend
 from pyrsistent import pset
 from typing import Type
 
-from di_effect_foundation.runtime.attrs import frozen, field
+from attrs import frozen, field
 
 
 @frozen(slots=True)
@@ -125,8 +125,8 @@ class DependencyGraph:
 ```python
 from typing import Any, Callable, Tuple
 
-from di_effect_foundation.runtime.attrs import frozen, field
-from di_effect_foundation.runtime.map_backend import MapBackend, map_backend
+from attrs import frozen, field
+from di_effect_core.runtime.maps.backend import MapBackend, map_backend
 from di_effect_core.types import T
 
 
@@ -149,12 +149,12 @@ class Computation:
     hooks: Tuple[Any, ...] = ()
 ```
 
-#### Simple value objects - di_effect_foundation.runtime.attrs.frozen
+#### Simple value objects - attrs.frozen
 
-See [`di_effect_foundation.runtime.attrs.frozen`][ref-2].
+See [`attrs.frozen`][ref-2].
 
 ```python
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 
 @frozen
@@ -201,7 +201,7 @@ Backend diagnostics payload is defined in [ADR-029](../adr-029-mapbackend-strate
 #### Retention Configuration Sketch - Enterprise
 
 ```python
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 
 @frozen(slots=True)
@@ -223,5 +223,5 @@ Notes:
 MapBackend microbench results are defined in [ADR-029](../adr-029-mapbackend-strategy.md).
 System-level targets remain in "Performance and Stability Targets".
 
-[ref-1]: ../../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
-[ref-2]: ../../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: ../../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-2]: https://www.attrs.org/en/stable/api.html

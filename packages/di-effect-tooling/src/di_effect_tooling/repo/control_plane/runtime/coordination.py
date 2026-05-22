@@ -16,7 +16,6 @@ from pathlib import Path
 
 from di_effect_core.events.agent import AgentPulse
 from di_effect_core.normalize.tokens.numbers import int_token
-from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_tooling.process.control_plane_authority import (
     clear_noncanonical_changed_manifest_fields,
@@ -131,7 +130,7 @@ def prune_stale_pulses(root: Path | None = None) -> int:
 
         timestamp = int_token(payload.get('timestamp'))
         if now - timestamp > STALE_AGENT_THRESHOLD_SECONDS:
-            unlink_missing_ok(path)
+            path.unlink(missing_ok=True)
             pruned_count += 1
 
     return pruned_count

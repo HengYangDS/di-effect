@@ -13,7 +13,6 @@ import re
 from datetime import UTC
 from datetime import datetime
 
-from di_effect_foundation.stdlib.strings import removeprefix
 from di_effect_tooling.repo.task_worktree.branches.identity import normalize_task_branch_name
 from di_effect_tooling.repo.task_worktree.primary.status import PrimaryWorktreeStatus
 
@@ -65,7 +64,7 @@ def resolve_task_worktree_handoff_branch(
 
 
 def _handoff_branch_suffix(source_branch: str) -> str:
-    source_suffix = removeprefix(str(source_branch), 'task/')
+    source_suffix = str(source_branch).removeprefix('task/')
     collapsed = _HANDOFF_SUFFIX_PATTERN.sub('', source_suffix)
     return _safe_branch_suffix(collapsed)
 

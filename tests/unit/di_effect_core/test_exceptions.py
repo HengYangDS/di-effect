@@ -9,8 +9,8 @@ from typing import NoReturn
 import pytest
 
 from di_effect_core.diagnostics.core import DiagnosticsReport
+from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.configuration.config import ConfigError
-from di_effect_core.exceptions.foundation.base import Error
 from di_effect_core.exceptions.resolution.cycle import DependencyCycleError
 from di_effect_core.exceptions.resolution.injection import InjectionError
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError

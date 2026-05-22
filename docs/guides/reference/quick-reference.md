@@ -304,7 +304,7 @@ first with `di = di.use(Injector())`.
 ```python
 ## ADR-007: inherit from Error
 from di_effect_core.injector.variants.core import Injector
-from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.exceptions.base import Error
 from di_effect_core.exceptions.resolution.missing import DependencyNotFoundError
 
 
@@ -327,7 +327,7 @@ except DependencyNotFoundError as e:
 ## ADR-008: backports
 from typing import Any
 import inspect
-from di_effect_foundation.runtime.cache import cache, cached_property
+from functools import cache, cached_property
 
 
 @cache  # target: see Benchmark Guide

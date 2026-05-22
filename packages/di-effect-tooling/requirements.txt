@@ -4,13 +4,13 @@
 # SSOT: pyproject.toml (project.dependencies).
 
 di-effect-core>=0.4.0
-di-effect-foundation>=0.4.0
 di-effect-stdlib>=0.4.0
 di-effect-contracts>=0.4.0
 di-effect-adapters>=0.4.0
 di-effect-data>=0.4.0
 di-effect-orchestration>=0.4.0
 di-effect-governance>=0.4.0
+attrs>=26.1.0
 typing-extensions>=4.15.0
 lazy-object-proxy>=1.12.0
 click>=8.4.0

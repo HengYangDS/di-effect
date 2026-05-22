@@ -12,7 +12,8 @@ Boundary: reads CI env vars and repository policy; does not modify repository st
 import os
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command

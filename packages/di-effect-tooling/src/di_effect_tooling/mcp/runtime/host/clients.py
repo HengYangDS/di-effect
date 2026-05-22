@@ -12,7 +12,7 @@ Boundary: Returns path strings and lightweight descriptors only; no filesystem m
 import os
 import pathlib
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

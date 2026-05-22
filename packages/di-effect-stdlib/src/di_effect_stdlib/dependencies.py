@@ -16,7 +16,7 @@ from di_effect_core.optional.dependencies import OptionalDependencyProbe
 from di_effect_core.optional.dependencies import (
     build_optional_dependency_probe_mapping_from_records,
 )
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.registry import dependency_descriptor
 from di_effect_stdlib.registry import dependency_ids
 

@@ -13,10 +13,10 @@ import ast
 import re
 from collections.abc import Iterable
 from collections.abc import Sequence
+from functools import cache
 from pathlib import Path
 
 import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_policy
-from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_stdlib.io.text import read_text
@@ -68,8 +68,6 @@ def package_declares_dependency(package_dir: Path, requirement_name: str) -> boo
 def scan_file(path: Path, *, is_script: bool) -> tuple[list[tuple[int, str]], bool]:
     """Scan one file for disallowed portability or backport imports."""
     hits: list[tuple[int, str]] = []
-    if 'di_effect_foundation' in path.parts:
-        return hits, False
     content = _read_source_text(path)
     if not _may_need_portability_scan(content):
         return hits, False
@@ -84,26 +82,19 @@ def scan_file(path: Path, *, is_script: bool) -> tuple[list[tuple[int, str]], bo
 
 
 def find_disallowed_portability_modules(root: Path) -> list[Path]:
-    """Return forbidden python portability module definitions present in the repository."""
+    """Return retired foundation module definitions present in the repository."""
     matches: list[Path] = []
     seen: set[Path] = set()
     for src in package_src_paths(root):
         portability_package_dir = src / 'di_effect_foundation'
         if not portability_package_dir.is_dir():
             continue
-        for name in PORTABILITY_IMPORT_DEFAULTS.disallowed_modules:
-            candidates = (
-                portability_package_dir / f'{name}.py',
-                portability_package_dir / name / '__init__.py',
-            )
-            for candidate in candidates:
-                if not candidate.is_file():
-                    continue
-                resolved = safe_resolve(candidate)
-                if resolved in seen:
-                    continue
-                seen.add(resolved)
-                matches.append(candidate)
+        for candidate in portability_package_dir.rglob('*.py'):
+            resolved = safe_resolve(candidate)
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            matches.append(candidate)
     return sorted(matches)
 
 
@@ -154,11 +145,7 @@ def _module_disallowed_symbols(module: str) -> tuple[str, ...]:
 
 @cache
 def _is_disallowed_portability_path(module: str) -> bool:
-    if not module.startswith('di_effect_foundation.'):
-        return False
-    suffix = module[len('di_effect_foundation.') :]
-    head = suffix.split('.', 1)[0]
-    return head in PORTABILITY_IMPORT_DEFAULTS.disallowed_modules
+    return module == 'di_effect_foundation' or module.startswith('di_effect_foundation.')
 
 
 class _PortabilityImportVisitor(ast.NodeVisitor):
@@ -239,13 +226,10 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
             if any(alias.name in disallowed_symbols for alias in node.names):
                 self._record_hit(lineno=lineno)
             return True
-        if module != 'di_effect_foundation':
-            return False
-        if any(
-            alias.name in PORTABILITY_IMPORT_DEFAULTS.disallowed_modules for alias in node.names
-        ):
+        if module == 'di_effect_foundation':
             self._record_hit(lineno=lineno)
-        return True
+            return True
+        return False
 
     def _record_if_portability_path_import_from(
         self,

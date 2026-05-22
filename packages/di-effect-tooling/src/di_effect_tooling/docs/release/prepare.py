@@ -17,7 +17,7 @@ from pathlib import Path
 
 from typing_extensions import TypedDict
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.command_plane_projection import canonicalize_command_plane_tokens
 from di_effect_tooling.cli.reporting.output import emit_line

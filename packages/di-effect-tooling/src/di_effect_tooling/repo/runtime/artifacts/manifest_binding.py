@@ -16,7 +16,8 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.paths.strings import relative_posix_path
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_output
 

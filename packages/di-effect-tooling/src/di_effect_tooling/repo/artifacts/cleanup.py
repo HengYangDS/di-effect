@@ -177,7 +177,7 @@ def _matches_prefix(root: Path, path: Path, prefixes: Iterable[Path]) -> bool:
         relative = path.resolve().relative_to(root.resolve())
     except ValueError:
         return False
-    return any(relative == prefix or _is_relative_to(relative, prefix) for prefix in prefixes)
+    return any(relative == prefix or relative.is_relative_to(prefix) for prefix in prefixes)
 
 
 def _dedupe_parent_targets(root: Path, paths: Iterable[Path]) -> list[Path]:
@@ -191,7 +191,7 @@ def _dedupe_parent_targets(root: Path, paths: Iterable[Path]) -> list[Path]:
         resolved.append(candidate)
     selected: list[Path] = []
     for path in sorted(resolved, key=lambda item: len(item.parts)):
-        if any(_is_relative_to(path, parent) for parent in selected):
+        if any(path.is_relative_to(parent) for parent in selected):
             continue
         selected.append(path)
     return sorted(selected, key=lambda item: item.relative_to(root.resolve()).as_posix())
@@ -200,14 +200,6 @@ def _dedupe_parent_targets(root: Path, paths: Iterable[Path]) -> list[Path]:
 def _is_under_root(root: Path, path: Path) -> bool:
     try:
         path.resolve().relative_to(root.resolve())
-    except ValueError:
-        return False
-    return True
-
-
-def _is_relative_to(path: Path, parent: Path) -> bool:
-    try:
-        path.relative_to(parent)
     except ValueError:
         return False
     return True

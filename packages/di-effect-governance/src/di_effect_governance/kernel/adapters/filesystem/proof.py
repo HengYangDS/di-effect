@@ -12,6 +12,9 @@ Boundary: explicit command execution only; no mutation orchestration, rollback, 
 from collections.abc import Mapping
 from pathlib import Path
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
@@ -20,8 +23,6 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.plans import TransitionPlan
 from di_effect_core.result.base import Result
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir

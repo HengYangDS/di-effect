@@ -12,7 +12,8 @@ Boundary: changed-surface ownership only; aggregate and workspace-consistency ow
 from collections.abc import Iterable
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.openspec_spec.validation.paths import OPEN_SPEC_CONTROL_NAMES
 from di_effect_tooling.repo.openspec_spec.validation.paths import is_archive_openspec_path
 from di_effect_tooling.repo.paths.strings import normalize_rel_path

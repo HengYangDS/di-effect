@@ -9,7 +9,8 @@ Boundary: No resolution or execution metrics.
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.constants import DEFAULT_RESOLUTION_TIMEOUT_MS
 from di_effect_core.constants import MAX_DEPENDENCY_GRAPH_SIZE
 from di_effect_core.constants import MAX_FACTORY_EXECUTION_TIME_MS

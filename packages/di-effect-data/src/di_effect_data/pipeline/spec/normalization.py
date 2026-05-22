@@ -25,9 +25,9 @@ from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.runtime.effect import Effect
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.types import T
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Type Checking

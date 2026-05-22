@@ -17,7 +17,7 @@ from typing import cast
 
 from di_effect_core.runtime.wrapping import wraps
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_observability.plugins.metrics import get_metrics_collector
 
 # ============================================================================

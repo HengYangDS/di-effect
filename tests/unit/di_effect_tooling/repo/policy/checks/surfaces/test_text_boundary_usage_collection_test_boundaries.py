@@ -165,7 +165,7 @@ def test_collect_issues_flags_test_toml_parse_from_path_read_text(tmp_path: Path
         'tests/unit/test_profile.py',
         '\n'.join(
             [
-                'from di_effect_foundation.packaging.toml import tomllib',
+                'import tomllib',
                 '',
                 'def test_parse(path):',
                 "    return tomllib.loads(path.read_text(encoding='utf-8'))",

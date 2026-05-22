@@ -52,7 +52,7 @@ def test_defaults_are_loaded() -> None:
     assert injector.forbidden_from == ('di_effect_core', 'di_effect_core.injector')
 
 
-def test_defaults_include_foundational_boundary_contracts() -> None:
+def test_defaults_include_active_boundary_contracts() -> None:
     contracts = {
         contract.symbol: contract
         for contract in public_import_contracts.PUBLIC_IMPORT_CONTRACTS_CONTRACTS
@@ -73,10 +73,8 @@ def test_defaults_include_foundational_boundary_contracts() -> None:
         'from di_effect_core.exceptions.resolution.cycle import DependencyCycleError'
     )
     assert contracts['DependencyCycleError'].forbidden_from == ('di_effect_core.exceptions',)
-    assert contracts['tomllib'].canonical_import == (
-        'from di_effect_foundation.packaging.toml import tomllib'
-    )
-    assert contracts['tomllib'].forbidden_from == ('di_effect_foundation',)
+    assert 'tomllib' not in contracts
+    assert not any(module.startswith('di_effect_foundation') for module in module_contracts)
     assert {
         'di_effect_tooling.repo.opportunity.cli',
         'di_effect_tooling.repo.task_worktree.bootstrap',

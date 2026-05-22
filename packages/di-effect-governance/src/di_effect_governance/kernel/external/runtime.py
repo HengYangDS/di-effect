@@ -14,6 +14,9 @@ execution, evidence persistence, or rollback behavior.
 from collections.abc import Iterable
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.governance.external.composition import ExternalGovernanceProfile
 from di_effect_contracts.repo.governance.external.composition import (
     build_external_transition_profile,
@@ -28,8 +31,6 @@ from di_effect_contracts.repo.transitions.runtime.normalization import (
 )
 from di_effect_contracts.repo.transitions.runtime.outcomes import TransitionOutcome
 from di_effect_core.result.base import Result
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.effects import GovernanceEffectEnv
 from di_effect_governance.kernel.runtime import GovernanceTransitionRuntime

@@ -15,9 +15,9 @@ Mapping guideline:
 - Runtime + semantics -> di-effect-core
 - Utilities -> di-effect-stdlib
 - Field functionality -> di-effect-core contracts (no facade)
-- Prior effect variants -> deprecated or moved to experimental/python portability package
+- Prior effect variants -> retired or moved to the package that owns their semantics
 
 Compatibility policy:
 
-- No forwarding-only layers. Migrations update import paths directly to the owning package (for
-  example `di_effect_foundation.*`).
+- No forwarding-only layers. Migrations update import paths directly to stdlib, third-party
+  packages, or the concrete `di_effect_*` package that owns the behavior.

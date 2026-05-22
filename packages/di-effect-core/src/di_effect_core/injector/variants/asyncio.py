@@ -27,8 +27,8 @@ from di_effect_core.injector.variants.core import Injector
 from di_effect_core.registry.core import Registry
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.maps.backend import MapBackend
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_foundation.runtime.map_backend import MapBackend
 
 # ============================================================================
 # Public API

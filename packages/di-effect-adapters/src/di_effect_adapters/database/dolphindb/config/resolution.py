@@ -11,10 +11,11 @@ Boundary: Input resolution only; no vendor kwargs projection or session creation
 
 from typing import cast
 
+from attrs import evolve
+
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
 from di_effect_adapters.database.dolphindb.config.session_reuse import DdbSessionReuseConfig
-from di_effect_foundation.runtime.attrs import evolve
 
 # ============================================================================
 # Public API

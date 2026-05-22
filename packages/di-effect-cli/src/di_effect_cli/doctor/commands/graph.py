@@ -14,7 +14,7 @@ import di_effect_cli.doctor.output.writers as output_writers
 import di_effect_cli.doctor.runtime.command_support as command_support
 from di_effect_cli.console import rich_print
 from di_effect_cli.doctor.output.serializers import emit_json
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_tooling.cli.reporting.presentation import render_section
 from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
 from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp

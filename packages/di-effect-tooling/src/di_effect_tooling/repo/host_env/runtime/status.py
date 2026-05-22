@@ -11,7 +11,8 @@ Boundary: data structures and reporting only.
 
 import sys
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.host_env.contract import HostEnvContract
 
 # ============================================================================

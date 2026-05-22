@@ -15,10 +15,9 @@ listing, or phase implementation plan.
 ## Authority Trace
 
 This implementation map is derived from package source trees, package READMEs, and the tracked
-Python 3.12+ foundation policy, especially
-[`di-effect-core`](../../packages/di-effect-core/README.md) and
-[`di-effect-foundation`](../../packages/di-effect-foundation/README.md). It points to owners; it
-does not define public API by itself.
+Python 3.12+ runtime policy, especially
+[`di-effect-core`](../../packages/di-effect-core/README.md). It points to owners; it does not define
+public API by itself.
 
 ## Core Runtime Modules
 
@@ -41,14 +40,11 @@ does not define public API by itself.
 | Optional dependency registry | [`optional/`](../../packages/di-effect-core/src/di_effect_core/optional)                                                                                                                                                                                                                                                                                                                                                             |
 | Serialization                | [`serde/`](../../packages/di-effect-core/src/di_effect_core/serde)                                                                                                                                                                                                                                                                                                                                                                   |
 
-## Compatibility Boundary
+## Runtime Boundary
 
-[`di-effect-foundation`](../../packages/di-effect-foundation/README.md) owns the approved Python
-3.12+ foundation surface. The active Python 3.12+ policy is governed by package metadata,
-`python_portability_authority`, and runtime-readiness gates.
-
-Do not add compatibility helpers in core, tooling, or architecture docs to preserve old caller
-names.
+Python 3.12 stdlib APIs are imported directly. Real reusable primitives live in their semantic
+owner modules such as `di_effect_core.runtime.maps.backend`; the retired `di_effect_foundation`
+namespace must not be documented as an active import surface.
 
 ## Support And Extension Packages
 
@@ -79,7 +75,7 @@ from di_effect_core.injector.variants.asyncio import AsyncInjector
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.injector.variants.threading import ThreadSafeInjector
 from di_effect_core.keys.core import NameKey, TypeKey
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import map_backend
 ```
 
 Avoid package-root imports and alias imports. If a caller needs a new public surface, add the

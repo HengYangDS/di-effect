@@ -11,8 +11,9 @@ Boundary: Settings resolution only; client creation and data access live in sibl
 
 import os
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

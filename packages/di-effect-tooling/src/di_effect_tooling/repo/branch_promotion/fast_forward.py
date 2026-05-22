@@ -13,7 +13,8 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.git.commands.graph import git_is_ancestor
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.git.commands.refs import resolve_remote_default_branch

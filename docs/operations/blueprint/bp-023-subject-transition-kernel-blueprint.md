@@ -239,13 +239,13 @@ That is why package topology must separate rails physically while keeping one ke
 
 The package array derived from this kernel is not one flat list. It resolves into:
 
-- a `shared` track for substrate and boundary shells used by both rails,
+- a `shared` track for substrate used by both rails,
 - a `system` track for the repository self-hosting system, and
 - a `capability` track for the `di-effect` capability system.
 
 Current target-state package groups are:
 
-- `shared`: `di-effect-core`, `di-effect-foundation`, `di-effect-stdlib`, `di-effect-contracts`,
+- `shared`: `di-effect-core`, `di-effect-stdlib`, `di-effect-contracts`,
   `di-effect-core (runtime.invocation)`, `di-effect-adapters`, `di-effect-test`
 - `system`: `di-effect-governance`, `di-effect-tooling`
 - `capability`: `di-effect-ai`, `di-effect-data`, `di-effect-orchestration`,

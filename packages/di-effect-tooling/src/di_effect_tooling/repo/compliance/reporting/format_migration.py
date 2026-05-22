@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import di_effect_tooling.repo.compliance.reporting.format_migration_cache as format_migration_cache
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
 from di_effect_stdlib.io.paths import format_path

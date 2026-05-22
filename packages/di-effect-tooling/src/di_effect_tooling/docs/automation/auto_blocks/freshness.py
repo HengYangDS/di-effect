@@ -9,8 +9,8 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.stdlib.datetime import date_fromisoformat
+from attrs import frozen
+
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.runtime.time import utc_today
@@ -121,7 +121,7 @@ def _read_metadata(path: Path, field: str) -> date | None:
         match = pattern.match(line.strip())
         if match:
             try:
-                return date_fromisoformat(match.group(1))
+                return date.fromisoformat(match.group(1))
             except ValueError:
                 return None
     return None

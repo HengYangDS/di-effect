@@ -11,8 +11,8 @@ Boundary: target contract only; no backend execution, network IO, or provider mu
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

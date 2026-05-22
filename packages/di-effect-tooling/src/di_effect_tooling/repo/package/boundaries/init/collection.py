@@ -12,7 +12,8 @@ Boundary: repository walking and git-diff target resolution only; no CLI reporti
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.paths import relative_path
 from di_effect_tooling.git.commands.changes import git_changed_files

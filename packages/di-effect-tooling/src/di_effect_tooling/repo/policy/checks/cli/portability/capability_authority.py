@@ -57,7 +57,7 @@ CANONICAL_TARGETS = {
     for authority in PYTHON_PORTABILITY_AUTHORITIES
     for symbol in authority.canonical_symbols
 }
-_RETIRED_ALIAS_MODULE_PREFIXES = ('di_effect_foundation.runtime.map_backend',)
+_RETIRED_ALIAS_MODULE_PREFIXES = ('di_effect_core.runtime.maps.backend',)
 _RETIRED_ALIAS_TOKENS = ('pmap',)
 
 # ============================================================================

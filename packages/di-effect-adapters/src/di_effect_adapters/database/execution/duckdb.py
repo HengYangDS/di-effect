@@ -16,7 +16,7 @@ from di_effect_core.ir.query import FilterNodeIR
 from di_effect_core.ir.query import ProjectNodeIR
 from di_effect_core.ir.query import QueryPlanIR
 from di_effect_core.ir.query import ReadNodeIR
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API

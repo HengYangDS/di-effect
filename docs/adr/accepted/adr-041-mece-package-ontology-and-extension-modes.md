@@ -185,7 +185,7 @@ Track is not a new kernel. It is only a derived partition of replaceable package
 Within those tracks, package roles stay minimal:
 
 1. `kernel`
-1. `foundation`
+1. `utility`
 1. `contracts`
 1. `subject`
 1. `surface`
@@ -198,8 +198,7 @@ The target canonical package array is therefore:
 | Track        | Role         | Canonical package         | Meaning                                                          |
 | ------------ | ------------ | ------------------------- | ---------------------------------------------------------------- |
 | `shared`     | `kernel`     | `di-effect-core`          | pure kernel semantics                                            |
-| `shared`     | `foundation` | `di-effect-foundation`    | version and runtime compatibility boundary                       |
-| `shared`     | `foundation` | `di-effect-stdlib`        | generic utility substrate                                        |
+| `shared`     | `utility`    | `di-effect-stdlib`        | generic utility substrate                                        |
 | `shared`     | `contracts`  | `di-effect-contracts`     | provider-neutral declarations, schemas, registries, manifests    |
 | `shared`     | `surface`    | `di-effect-surface`       | CLI, MCP, API, web, and other invocation surfaces                |
 | `shared`     | `adapter`    | `di-effect-adapters`      | provider-specific integrations and backend bindings              |
@@ -229,7 +228,7 @@ their retained provider-specific code now lives directly under
 self-hosting system. The role name therefore needs to work for both tracks. `subject` does that.
 
 The capability track still contains business/domain subjects, but the role name no longer assumes
-that every non-foundation package is a business capability package.
+that every non-substrate package is a business capability package.
 
 ### Shared Track Is Not A Third Semantic Center
 
@@ -237,7 +236,7 @@ The shared track does not violate the system/capability model because it owns on
 shell concerns that both rails need:
 
 - kernel semantics,
-- shared utility foundation,
+- shared utility substrate,
 - stable contracts and IR types,
 - invocation shells,
 - provider shells, and

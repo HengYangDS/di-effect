@@ -10,7 +10,7 @@ Boundary: CLI/reporting orchestration only; probe execution logic stays in sibli
 # ============================================================================
 
 import di_effect_tooling.openspec.runtime.probe as probe
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION

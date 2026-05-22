@@ -13,11 +13,12 @@ from collections.abc import Callable
 from typing import Protocol
 from typing import overload
 
+from attrs import frozen
+
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.registry.scope import Scope
 from di_effect_core.result.base import Result
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Definition Support

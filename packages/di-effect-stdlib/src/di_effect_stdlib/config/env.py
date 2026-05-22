@@ -14,8 +14,9 @@ import typing
 from collections.abc import Callable
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_stdlib.casting.core import cast
 from di_effect_stdlib.config._env_support import _cast_list_items
 from di_effect_stdlib.config._env_support import _get_env_collection

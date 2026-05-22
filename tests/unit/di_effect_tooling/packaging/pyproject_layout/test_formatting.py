@@ -224,14 +224,14 @@ def test_render_license_line_none_raises() -> None:
 
 
 def test_format_dependencies_empty() -> None:
-    result = formatting._format_dependencies('test-pkg', [], [])  # noqa: SLF001
+    result = formatting._format_dependencies([], [])  # noqa: SLF001
     assert any('dependencies' in line for line in result)
 
 
 def test_format_dependencies_with_internal() -> None:
     deps = ['di-effect-core>=0.1', 'numpy>=1.0']
     order = ['di-effect-core']
-    result = formatting._format_dependencies('test-pkg', deps, order)  # noqa: SLF001
+    result = formatting._format_dependencies(deps, order)  # noqa: SLF001
     text = '\n'.join(result)
     assert 'di-effect-core' in text
     assert 'numpy' in text

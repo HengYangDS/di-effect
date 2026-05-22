@@ -7,6 +7,7 @@
 from collections.abc import Callable
 
 from _hook.planning.steps import _HookStep
+from attrs import frozen
 
 from _pre_push.planning.commands import _pre_push_semantic_commands
 from _pre_push.planning.commands import _PrePushSemanticCommands
@@ -18,7 +19,6 @@ from _pre_push.planning.step_builders.semantic import _core_pre_push_steps
 from _pre_push.planning.step_builders.semantic import _full_policy_step
 from _pre_push.planning.step_builders.semantic import _strict_semantic_steps
 from _pre_push.planning.step_builders.templates import _template_steps
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

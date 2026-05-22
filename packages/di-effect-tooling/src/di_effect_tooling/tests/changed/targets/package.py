@@ -9,9 +9,9 @@ Boundary: package target mapping only; dependency graph construction lives in si
 # Imports
 # ============================================================================
 
+from functools import cache
 from pathlib import Path
 
-from di_effect_foundation.runtime.cache import cache
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise_cli_error
 from di_effect_tooling.repo.layout.workspace import PACKAGES_DIRNAME
 from di_effect_tooling.repo.package.inventory.records import PackageRecord

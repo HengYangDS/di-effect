@@ -14,9 +14,10 @@ from typing import TYPE_CHECKING
 from typing import Any
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphNode
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.repo.repo_ontology.bindings import repo_contract_binding_indexes
 from di_effect_tooling.repo.repo_ontology.bindings import validate_repo_contract_binding
 from di_effect_tooling.repo.repo_ontology.identifiers import name_from_prefixed_id

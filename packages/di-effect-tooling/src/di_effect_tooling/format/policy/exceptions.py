@@ -14,7 +14,6 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.paths.strings import normalize_rel_path as normalize_rel_path_source
@@ -76,7 +75,7 @@ def build_format_exception_report(
 
 
 def _is_expired(expiry: str, *, today: date) -> bool:
-    return date_fromisoformat(expiry) < today
+    return date.fromisoformat(expiry) < today
 
 
 def _format_exception_report_payload(
@@ -233,7 +232,7 @@ def _registry_entry_validation_issue(
     if not reason:
         return f'Exception entry #{idx} has empty reason for {path}.'
     try:
-        date_fromisoformat(expiry)
+        date.fromisoformat(expiry)
     except ValueError:
         return f'Exception entry #{idx} has invalid expires_on for {path}: {expiry}'
     return None

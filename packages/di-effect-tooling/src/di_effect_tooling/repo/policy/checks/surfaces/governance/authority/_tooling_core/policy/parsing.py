@@ -8,7 +8,6 @@ from datetime import date
 from pathlib import Path
 from typing import cast
 
-from di_effect_foundation.stdlib.datetime import date_fromisoformat
 from di_effect_tooling.repo.policy.checks.surfaces.governance.authority._tooling_core.policy.constants import (
     _STATUS_MIGRATION_INVENTORY,
 )
@@ -161,7 +160,7 @@ def _optional_date(raw: object, *, label: str) -> date | None:
         return None
     token = require_string(raw, field=label)
     try:
-        return date_fromisoformat(token)
+        return date.fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 

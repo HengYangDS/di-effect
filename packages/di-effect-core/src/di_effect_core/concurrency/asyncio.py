@@ -23,14 +23,15 @@ from collections.abc import Sequence
 from typing import TypeVar
 from typing import cast
 
+from attrs import field
+from attrs import mutable
+
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 from di_effect_core.result.predicates import is_result_instance
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.runtime.wrapping import wraps_async_or_sync
 from di_effect_core.types import T
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Types and Constants

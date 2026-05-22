@@ -24,8 +24,9 @@ from typing import Union
 from typing import cast
 from typing import overload
 
-import di_effect_foundation.runtime.attrs as attrs
-from di_effect_foundation.typing.dynamic import DynamicValue
+import attrs
+
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants
@@ -171,7 +172,7 @@ def _load_pyrsistent() -> DynamicValue:
         return cast(DynamicValue, pyrsistent)
     except ImportError as exc:
         raise ImportError(
-            'pyrsistent is required by di_effect_foundation.runtime.map_backend; '
+            'pyrsistent is required by di_effect_core.runtime.maps.backend; '
             'install a supported pyrsistent version.'
         ) from exc
 

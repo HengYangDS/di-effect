@@ -12,7 +12,8 @@ Boundary: Local filesystem inspection only; no subprocess or network access.
 from collections.abc import Iterable
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.openspec_spec.validation.checks import validate_delta_spec_findings
 from di_effect_tooling.repo.openspec_spec.validation.checks import (

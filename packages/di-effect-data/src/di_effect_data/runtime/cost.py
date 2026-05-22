@@ -11,7 +11,7 @@ Boundary: Does not perform billing or metering.
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

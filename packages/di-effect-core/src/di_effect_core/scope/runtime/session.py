@@ -11,7 +11,8 @@ Boundary: session binding construction only; no contextvar or cleanup logic.
 
 from collections.abc import Mapping
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.keys.core import NameKey
 from di_effect_core.scope.context import ScopeContext
 

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import di_effect_tooling.mcp.runtime.host.clients as client_host
 from di_effect_core.exceptions.configuration.config import ConfigError
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_tooling.cli.reporting.output import emit_line

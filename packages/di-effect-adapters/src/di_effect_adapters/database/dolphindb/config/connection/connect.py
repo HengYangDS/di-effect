@@ -12,9 +12,10 @@ Boundary: Connect-call data and projection only; no `Session(...)` behavior.
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking

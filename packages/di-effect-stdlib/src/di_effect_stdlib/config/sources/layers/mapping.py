@@ -12,7 +12,8 @@ Boundary: No registry state.
 from collections.abc import Mapping
 from typing import Any
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.config.sources.contracts.candidates import ConfigCandidate
 
 # ============================================================================

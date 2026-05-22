@@ -150,7 +150,7 @@ def test_explain_profile_includes_inheritance_and_gate_trace() -> None:
     trace = payload['provider_selection_trace']
     assert trace['work_tracking']['selected_in_profile'] == 'agentic-team'
     assert trace['skills']['selected_in_profile'] == 'agentic-memory'
-    assert trace['foundation']['selected_in_profile'] == 'docs-memory'
+    assert trace['baseline']['selected_in_profile'] == 'docs-memory'
     gate_trace = payload['gate_trace_by_stage']
     assert gate_trace['edit']['profile_edits']['remove'] == ['docs-mcp-server']
     assert 'gitlab' in gate_trace['release']['resolved_required']
@@ -170,9 +170,9 @@ def test_load_assembly_mapping_rejects_inline_components(tmp_path: Path) -> None
         {
             'schema_version': 1,
             'default_profile': 'default',
-            'capability_order': ['foundation'],
+            'capability_order': ['baseline'],
             'gate_stages': ['plan'],
-            'capabilities': {'foundation': {'cardinality': 'one'}},
+            'capabilities': {'baseline': {'cardinality': 'one'}},
             'components': {
                 'base': {
                     'resource': 'mcp.shared.json',
@@ -184,8 +184,8 @@ def test_load_assembly_mapping_rejects_inline_components(tmp_path: Path) -> None
                     },
                 }
             },
-            'providers': {'foundation': {'standard': {'components': ['base']}}},
-            'profiles': {'default': {'providers': {'foundation': 'standard'}}},
+            'providers': {'baseline': {'standard': {'components': ['base']}}},
+            'profiles': {'default': {'providers': {'baseline': 'standard'}}},
             'gate': {'base': {'plan': ['filesystem']}},
         },
     )
@@ -225,11 +225,11 @@ def test_assembly_from_mapping_rejects_unsupported_schema_version() -> None:
             {
                 'schema_version': 999,
                 'default_profile': 'default',
-                'capability_order': ['foundation'],
+                'capability_order': ['baseline'],
                 'gate_stages': ['plan'],
                 'aliases': {},
                 'capabilities': {
-                    'foundation': {
+                    'baseline': {
                         'cardinality': 'one',
                     }
                 },
@@ -245,7 +245,7 @@ def test_assembly_from_mapping_rejects_unsupported_schema_version() -> None:
                     }
                 },
                 'providers': {
-                    'foundation': {
+                    'baseline': {
                         'standard': {
                             'components': ['base'],
                         }
@@ -253,7 +253,7 @@ def test_assembly_from_mapping_rejects_unsupported_schema_version() -> None:
                 },
                 'profiles': {
                     'default': {
-                        'providers': {'foundation': 'standard'},
+                        'providers': {'baseline': 'standard'},
                     }
                 },
                 'gate': {
@@ -274,12 +274,12 @@ def test_assembly_from_mapping_rejects_missing_provider_selection() -> None:
             {
                 'default_profile': 'default',
                 'schema_version': 1,
-                'capability_order': ['foundation'],
+                'capability_order': ['baseline'],
                 'gate_stages': ['plan'],
                 'contract_profiles': ['default'],
                 'aliases': {},
                 'capabilities': {
-                    'foundation': {
+                    'baseline': {
                         'cardinality': 'one',
                     }
                 },
@@ -295,7 +295,7 @@ def test_assembly_from_mapping_rejects_missing_provider_selection() -> None:
                     }
                 },
                 'providers': {
-                    'foundation': {
+                    'baseline': {
                         'standard': {
                             'components': ['base'],
                         }
@@ -324,12 +324,12 @@ def test_assembly_from_mapping_rejects_ambiguous_export_conflict() -> None:
             {
                 'default_profile': 'default',
                 'schema_version': 1,
-                'capability_order': ['foundation'],
+                'capability_order': ['baseline'],
                 'gate_stages': ['plan'],
                 'contract_profiles': ['default'],
                 'aliases': {},
                 'capabilities': {
-                    'foundation': {
+                    'baseline': {
                         'cardinality': 'one',
                     }
                 },
@@ -354,7 +354,7 @@ def test_assembly_from_mapping_rejects_ambiguous_export_conflict() -> None:
                     },
                 },
                 'providers': {
-                    'foundation': {
+                    'baseline': {
                         'standard': {
                             'components': ['base_a', 'base_b'],
                         }
@@ -362,7 +362,7 @@ def test_assembly_from_mapping_rejects_ambiguous_export_conflict() -> None:
                 },
                 'profiles': {
                     'default': {
-                        'providers': {'foundation': 'standard'},
+                        'providers': {'baseline': 'standard'},
                     }
                 },
                 'gate': {

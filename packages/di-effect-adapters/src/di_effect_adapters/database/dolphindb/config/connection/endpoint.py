@@ -12,9 +12,10 @@ Boundary: Endpoint and credential data only; no runtime connection behavior.
 from urllib.parse import SplitResult
 from urllib.parse import urlsplit
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_core.normalize.strings import normalize_optional_str
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

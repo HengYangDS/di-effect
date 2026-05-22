@@ -32,7 +32,7 @@ def test_core_constants_values() -> None:
 
 
 def test_map_backend_helpers() -> None:
-    import di_effect_foundation.runtime.map_backend as map_backend_module
+    import di_effect_core.runtime.maps.backend as map_backend_module
 
     data = {'alpha': 1}
     result = map_backend_module.map_backend(data)

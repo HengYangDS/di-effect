@@ -12,7 +12,8 @@ Boundary: text payload loading plus in-memory suite execution only; no CLI or co
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.policy.contracts.payloads.text import TextPayloadSpec
 from di_effect_tooling.repo.policy.contracts.payloads.text import load_text_payloads
 from di_effect_tooling.repo.policy.contracts.payloads.text import loaded_text_payload_mapping

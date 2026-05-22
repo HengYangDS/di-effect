@@ -9,12 +9,13 @@ Boundary: Profile composition and reuse sizing only; vendor-native pool semantic
 # Imports
 # ============================================================================
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_adapters.database.dolphindb.config.connection.endpoint import DdbEndpoint
 from di_effect_adapters.database.dolphindb.config.connection.profile import DdbConnectionConfig
 from di_effect_adapters.database.resource_pool import normalize_keepalive
 from di_effect_adapters.database.resource_pool import normalize_pool_size
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

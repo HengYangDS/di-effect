@@ -13,10 +13,10 @@ import sys
 import uuid
 from typing import NoReturn
 
+import attrs
 import pytest
 
 import di_effect_core.serde.core as serde
-import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 from di_effect_core.hooks.core import get_global_hooks
 from di_effect_core.hooks.core import hookimpl

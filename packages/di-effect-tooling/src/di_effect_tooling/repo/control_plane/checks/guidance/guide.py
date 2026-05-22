@@ -10,8 +10,9 @@ from collections.abc import Sequence
 from pathlib import Path
 from re import Pattern
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.git.commands.files import git_ls_files

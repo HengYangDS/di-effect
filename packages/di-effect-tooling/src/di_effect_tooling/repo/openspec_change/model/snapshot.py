@@ -14,8 +14,9 @@ proposal-contract and tasks-status reading stay in their external owners.
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.repo.openspec_change.metadata.capabilities import (
     MODIFIED_CAPABILITIES_SECTION,
 )

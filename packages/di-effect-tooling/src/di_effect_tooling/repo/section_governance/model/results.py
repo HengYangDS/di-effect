@@ -9,7 +9,7 @@ Boundary: data-model definitions only; no filesystem access, process execution, 
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

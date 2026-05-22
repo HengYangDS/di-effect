@@ -11,6 +11,9 @@ Boundary: profile projection only; no project scanning, command execution, proof
 
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_contracts.repo.governance.external.evidence import EvidenceSink
 from di_effect_contracts.repo.governance.external.policy import PolicyProfile
 from di_effect_contracts.repo.governance.external.project import ProjectProfile
@@ -21,10 +24,8 @@ from di_effect_contracts.repo.transitions.runtime.context.profiles import build_
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_tokens,
 )
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
 # Public API

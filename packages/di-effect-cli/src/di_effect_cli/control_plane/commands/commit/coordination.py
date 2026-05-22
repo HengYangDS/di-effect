@@ -16,7 +16,7 @@ from di_effect_cli.control_plane.core.constants import OVERLAP_PREVIEW_LIMIT
 from di_effect_cli.control_plane.core.time import parse_ts
 from di_effect_cli.control_plane.core.worktree import checkout_single_writer_error
 from di_effect_contracts.repo.events.rows import event_text
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.runtime.time import utc_datetime
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 from di_effect_tooling.repo.control_plane.checkout import same_worktree_root

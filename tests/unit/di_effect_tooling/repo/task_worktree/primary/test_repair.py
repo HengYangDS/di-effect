@@ -8,9 +8,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from attrs import evolve
 
 import di_effect_tooling.repo.task_worktree.primary.repair as module
-from di_effect_foundation.runtime.attrs import evolve
 from tests._mock import mock_call_keyword_args
 from tests._mock import mock_call_positional_args
 from tests._task_worktree_support import completed

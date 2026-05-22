@@ -11,6 +11,8 @@ Boundary: Writes only task-scoped handoff artifacts under the local control-plan
 
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_cli.control_plane.commands.operations.observation.command import (
     finalize_agent_observation_sync,
 )
@@ -56,7 +58,6 @@ from di_effect_cli.control_plane.state.views.coordination.rendering import (
 from di_effect_core.normalize.projection.mapping import mapping_payload
 from di_effect_core.normalize.tokens.text import first_text_token
 from di_effect_core.normalize.tokens.text import text_token
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace

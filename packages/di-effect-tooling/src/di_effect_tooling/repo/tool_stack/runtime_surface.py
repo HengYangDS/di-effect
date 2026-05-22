@@ -9,7 +9,7 @@ Boundary: Pure metadata derivation; no filesystem or process access.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 from .catalog import TOOL_STACK_POLICY_ALLOWED_LAUNCHERS
 from .catalog import ToolStackLauncherProfile

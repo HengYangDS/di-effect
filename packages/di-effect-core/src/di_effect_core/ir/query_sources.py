@@ -9,7 +9,7 @@ Boundary: Leaf data models only; plan composition and relational transforms live
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Public API

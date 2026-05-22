@@ -12,7 +12,8 @@ Boundary: Execution only; compilation lives in sibling modules.
 from collections.abc import Mapping
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.compiler.spec_plan import PlanRunner
 from di_effect_core.compiler.spec_plan import run_plan as core_run_plan
 from di_effect_core.injector.variants.core import Injector

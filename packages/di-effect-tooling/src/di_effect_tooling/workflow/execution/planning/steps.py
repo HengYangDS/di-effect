@@ -9,7 +9,8 @@ Boundary: step metadata only; execution lives in workflow execution support.
 # Imports
 # ============================================================================
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 import di_effect_tooling.repo.runtime.commands.checks.docs.commands as docs_command_kernel
 import di_effect_tooling.repo.runtime.commands.execution.builders as shared_command_kernel
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (

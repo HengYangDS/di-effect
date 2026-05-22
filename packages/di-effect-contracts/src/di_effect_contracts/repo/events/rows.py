@@ -19,7 +19,6 @@ from di_effect_contracts.repo.events.lease import is_lease_acquire_event_type
 from di_effect_contracts.repo.events.lease import normalize_lease_event_type
 from di_effect_contracts.repo.payloads.access import mapping_copy
 from di_effect_contracts.repo.payloads.access import payload_mapping
-from di_effect_foundation.stdlib.datetime import datetime_fromisoformat
 
 # ============================================================================
 # Types and Constants
@@ -204,7 +203,7 @@ def _parse_utc_timestamp(raw: str) -> datetime | None:
     try:
         if value.endswith('Z'):
             return datetime.strptime(value, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=UTC)
-        parsed = datetime_fromisoformat(value)
+        parsed = datetime.fromisoformat(value)
         if parsed.tzinfo is None:
             return parsed.replace(tzinfo=UTC)
         return parsed.astimezone(UTC)

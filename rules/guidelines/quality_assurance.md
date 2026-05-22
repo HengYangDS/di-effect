@@ -71,7 +71,7 @@ Use this gate before merge, handoff, or refactor closeout. Fix failed items befo
 
 ### Stages
 
-1. Foundation: validate behavior quickly with concrete code and clear tests.
+1. Baseline: validate behavior quickly with concrete code and clear tests.
 1. Robustness: split by semantic owner when duplication or coupling appears.
 1. Scalability: add registries, manifests, and automated gates only when they remove real
    coordination or validation cost.

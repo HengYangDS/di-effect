@@ -107,7 +107,7 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Policy**: Use stdlib locking primitives; avoid bespoke concurrency stacks.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
@@ -256,7 +256,7 @@ Notes:
 ```python
 from typing import Any
 from threading import Lock
-from di_effect_foundation.runtime.map_backend import MapBackend, map_backend
+from di_effect_core.runtime.maps.backend import MapBackend, map_backend
 
 
 class ScopeStore:
@@ -289,9 +289,9 @@ Notes:
 | 2.2     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial thread safety strategy                  | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py
-[ref-6]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py

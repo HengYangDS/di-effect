@@ -10,8 +10,9 @@ from collections.abc import Callable
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.policy.checks.governance.semantic_identifier_review.policy.model.policy import (
     SemanticIdentifierReviewPolicy,

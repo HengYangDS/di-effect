@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TextIO
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Private Helpers

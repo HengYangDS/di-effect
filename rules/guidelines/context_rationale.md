@@ -27,19 +27,18 @@ schema, or runbook owners.
 ### Python-Portability Policy
 
 - Python 3.12-3.14 compatibility is a design boundary, not a local patch.
-- Use the Python-portability boundary and typing backports from the
-  [SSOT Reference Map](appendices/ssot_reference_map.md).
-- Do not add direct backport imports or call-site version checks.
+- Use Python 3.12 stdlib APIs directly and route runtime primitives through the semantic owner named
+  in the [SSOT Reference Map](appendices/ssot_reference_map.md).
+- Do not add direct backport imports, local stdlib wrappers, or call-site version checks.
 - Use modern generic forms for new code unless a local contract intentionally keeps legacy spelling.
 
-### Python-Portability Boundary
+### Python Runtime Boundary
 
-- The approved foundation boundary is
-  [`packages/di-effect-foundation`](../../packages/di-effect-foundation).
+- The `di_effect_foundation` namespace is retired.
 - Required dependencies fail fast. Optional extras use the project optional-dependency helpers and
   remain private module state.
-- Map backend selection, cache helpers, importlib resources/metadata, contextlib helpers, and typing
-  helpers route through this boundary.
+- Map backend selection lives in `di_effect_core.runtime.maps.backend`; stdlib helpers use Python
+  3.12 modules directly.
 
 ### ADR Alignment
 

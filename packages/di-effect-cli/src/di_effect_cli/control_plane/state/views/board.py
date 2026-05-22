@@ -12,6 +12,9 @@ Boundary: Reads snapshots and writes board artifacts only through explicit sync 
 from typing import Any
 from typing import cast
 
+from attrs import evolve
+from attrs import has
+
 from di_effect_cli.control_plane.core.text import preview_tokens
 from di_effect_cli.control_plane.core.time import now_ts
 from di_effect_cli.control_plane.core.worktree import require_checkout_single_writer
@@ -34,8 +37,6 @@ from di_effect_cli.control_plane.state.views.board_coordination import (
     render_recent_coordination_events,
 )
 from di_effect_cli.control_plane.state.views.convergence import convergence_board_lines
-from di_effect_foundation.runtime.attrs import evolve
-from di_effect_foundation.runtime.attrs import has
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 from di_effect_tooling.repo.control_plane.directives import evaluate_agent_directive_ack
 from di_effect_tooling.repo.control_plane.directives import summarize_directive_compliance

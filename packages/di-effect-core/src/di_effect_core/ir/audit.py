@@ -11,7 +11,7 @@ Boundary: immutable governance metadata only.
 
 import datetime
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Public API

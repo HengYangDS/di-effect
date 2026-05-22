@@ -12,7 +12,8 @@ Boundary: type declarations only; no filesystem access or orchestration.
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 
 # ============================================================================

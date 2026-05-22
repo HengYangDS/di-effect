@@ -7,8 +7,8 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import mutable
+from attrs import field
+from attrs import mutable
 
 # ============================================================================
 # Private Helpers

@@ -13,7 +13,7 @@ from collections.abc import Iterable
 from collections.abc import Iterator
 from typing import TypeVar
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

@@ -12,7 +12,8 @@ Boundary: Test-run option contracts only; filesystem and subprocess execution st
 from collections.abc import Mapping
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 

@@ -12,8 +12,8 @@ Boundary: No execution logic.
 from collections.abc import Mapping
 from typing import Any
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
 
 # ============================================================================
 # Public API

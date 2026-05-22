@@ -7,8 +7,7 @@
 from collections.abc import Callable
 
 from _hook.repo.surfaces.policy import load_execution_boundary_step_ids
-
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Private Helpers

@@ -13,7 +13,8 @@ already landed or explicitly selected for preservation-only cleanup.
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.git.commands.graph import git_ref_is_landed
 from di_effect_tooling.git.commands.refs import git_is_dirty
 from di_effect_tooling.process.commands.execution.run import run_command

@@ -14,7 +14,8 @@ from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.python_ast.collectors import bind_governed_issue_collector
 from di_effect_tooling.repo.python_ast.collectors import collect_boundary_parse_issues
 from di_effect_tooling.repo.python_ast.collectors import collect_visitor_issues
@@ -56,7 +57,7 @@ def collect_direct_toml_parser_issues(
         ),
         allowed_paths=set(state.direct_toml_parser_allowed_paths),
         module_cache=module_cache,
-        source_contains_any=('tomllib', 'di_effect_foundation.packaging.toml'),
+        source_contains_any=('tomllib',),
     )
 
 
@@ -236,7 +237,6 @@ class _TomlFileWriteVisitor(SingleScopeAssignmentTrackingVisitor[set[str]]):
 # ============================================================================
 
 _TEST_TOML_MODULE = 'tomllib'
-_TEST_COMPAT_TOML_MODULE = 'di_effect_foundation.packaging.toml'
 _TEXT_IO_MODULE = 'di_effect_stdlib.io.text'
 _TOML_WRITE_TEXT_ISSUE = 'direct TOML file write via path.write_text(...)'
 _TOML_TEXT_HELPER_WRITE_ISSUE = 'direct TOML file write via write_text(...)'
@@ -258,10 +258,6 @@ _toml_module_aliases = bind_projected_module_alias_resolver(
     canonical_aliases=(_TEST_TOML_MODULE,),
     import_projections={
         _TEST_TOML_MODULE: '',
-        _TEST_COMPAT_TOML_MODULE: '.tomllib',
-    },
-    from_import_projections={
-        (_TEST_COMPAT_TOML_MODULE, 'tomllib'): '',
     },
 )
 _toml_load_function_aliases = bind_imported_symbol_alias_resolver(

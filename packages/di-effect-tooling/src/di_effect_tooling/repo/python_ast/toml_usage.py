@@ -159,15 +159,11 @@ def _iter_disallowed_import_issues(tree: ast.AST, rel_path: str) -> Iterable[str
                 if module_name == 'tomllib':
                     yield f'{rel_path}:{node.lineno}: direct TOML parser import via tomllib'
                     continue
-                if module_name == 'di_effect_foundation.packaging.toml':
-                    yield (
-                        f'{rel_path}:{node.lineno}: direct TOML parser import via di_effect_foundation.packaging.toml'
-                    )
             continue
         if not isinstance(node, ast.ImportFrom):
             continue
         module_name = str(node.module or '').strip()
-        if module_name not in {'tomllib', 'di_effect_foundation.packaging.toml'}:
+        if module_name != 'tomllib':
             continue
         for alias in node.names:
             imported_name = str(alias.name or '').strip()
@@ -188,25 +184,10 @@ def _binds_tomllib_name(tree: ast.AST) -> bool:
 def _iter_tomllib_local_bindings(tree: ast.AST) -> Iterable[str]:
     for node in ast.walk(tree):
         yield from _iter_stdlib_tomllib_local_bindings(node)
-        yield from _iter_compat_tomllib_local_bindings(node)
 
 
 def _iter_stdlib_tomllib_local_bindings(node: ast.AST) -> Iterable[str]:
     if not isinstance(node, ast.Import):
-        return ()
-    return tuple(
-        local_name
-        for alias in node.names
-        if str(alias.name or '').strip() == 'tomllib'
-        for local_name in [str(alias.asname or alias.name or '').strip()]
-        if local_name
-    )
-
-
-def _iter_compat_tomllib_local_bindings(node: ast.AST) -> Iterable[str]:
-    if not isinstance(node, ast.ImportFrom):
-        return ()
-    if str(node.module or '').strip() != 'di_effect_foundation.packaging.toml':
         return ()
     return tuple(
         local_name

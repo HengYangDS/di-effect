@@ -12,7 +12,8 @@ Boundary: file reads only; no subprocess or network access.
 import re
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================

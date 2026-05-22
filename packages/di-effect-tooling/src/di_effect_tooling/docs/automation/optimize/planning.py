@@ -6,7 +6,8 @@
 
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.docs.automation.optimize.options import AutoOptimizationOptions
 from di_effect_tooling.repo.runtime.commands.checks.docs.commands import (
     build_docs_content_check_command,

@@ -7,11 +7,12 @@
 from collections.abc import Sequence
 from pathlib import Path
 
+from attrs import field
+from attrs import frozen
+
 import di_effect_tooling.docs.docos.registry.cache as registry_sync_cache
 import di_effect_tooling.docs.docos.registry.render as registry_render
 import di_effect_tooling.docs.docos.registry.sync as registry_sync
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text

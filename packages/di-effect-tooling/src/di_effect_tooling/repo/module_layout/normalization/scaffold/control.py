@@ -12,7 +12,8 @@ Boundary: scaffold control only; classification and node predicates stay in sibl
 import ast
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.module_layout.context.sections import helper_section_for_context
 from di_effect_tooling.repo.module_layout.normalization.scaffold.classification import (
     classify_scaffold_node,

@@ -15,6 +15,8 @@ from typing import TYPE_CHECKING
 from typing import Optional
 from typing import cast
 
+from attrs import frozen
+
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.normalize.sequence import normalize_str_sequence
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -23,7 +25,6 @@ from di_effect_data.metadata.registry.definitions.keys import is_valid_metadata_
 from di_effect_data.metadata.registry.definitions.profiles import RegistryRequirements
 from di_effect_data.metadata.registry.definitions.scope_types import ALLOWED_METADATA_SCOPES
 from di_effect_data.metadata.registry.definitions.scope_types import ALLOWED_METADATA_TYPES
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Type Checking

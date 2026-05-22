@@ -13,7 +13,8 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_stdlib.runtime.time import utc_now_token
 from di_effect_tooling.repo.paths.publication import resolve_publication_paths

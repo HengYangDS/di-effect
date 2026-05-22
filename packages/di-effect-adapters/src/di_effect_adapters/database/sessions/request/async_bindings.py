@@ -13,6 +13,7 @@ from collections.abc import AsyncIterator
 from collections.abc import Awaitable
 from collections.abc import Callable
 from collections.abc import Mapping
+from contextlib import asynccontextmanager
 
 from di_effect_adapters.database.sessions.awaitables import maybe_await
 from di_effect_adapters.database.sessions.connection import acquire_connection_async
@@ -24,7 +25,6 @@ from di_effect_adapters.database.sessions.keys import DEFAULT_CONNECTION_KEY
 from di_effect_adapters.database.sessions.keys import DEFAULT_SESSION_KEY
 from di_effect_core.result.safe import DEFAULT_SAFE_EXCEPTIONS
 from di_effect_core.scope.builder import context_builder
-from di_effect_foundation.stdlib.contextlib import asynccontextmanager
 
 # ============================================================================
 # Public API

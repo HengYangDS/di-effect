@@ -33,14 +33,14 @@ def _policy_text() -> str:
                 'target_surface_role = "assemblies"',
                 '',
                 '[[assembly]]',
-                'assembly_id = "pkg:di-effect-foundation"',
-                'assembly = "di-effect-foundation"',
+                'assembly_id = "pkg:di-effect-core"',
+                'assembly = "di-effect-core"',
                 'allowed_dependency_ids = []',
                 '',
                 '[[assembly]]',
-                'assembly_id = "pkg:di-effect-core"',
-                'assembly = "di-effect-core"',
-                'allowed_dependency_ids = ["pkg:di-effect-foundation"]',
+                'assembly_id = "pkg:di-effect-stdlib"',
+                'assembly = "di-effect-stdlib"',
+                'allowed_dependency_ids = ["pkg:di-effect-core"]',
             ]
         )
         + '\n'
@@ -59,16 +59,12 @@ def test_defaults_are_loaded() -> None:
     assert module.ASSEMBLY_DEPENDENCY_CONTRACTS_TARGET_SURFACE_ROLE == 'assemblies'
     assert module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-contracts'] == (
         'di-effect-core',
-        'di-effect-foundation',
     )
-    assert module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-core'] == (
-        'di-effect-foundation',
-    )
+    assert module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-core'] == ()
     assert set(module.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES['di-effect-cli']) == {
         'di-effect-adapters',
         'di-effect-contracts',
         'di-effect-core',
-        'di-effect-foundation',
         'di-effect-stdlib',
         'di-effect-tooling',
     }
@@ -77,7 +73,6 @@ def test_defaults_are_loaded() -> None:
         'di-effect-contracts',
         'di-effect-core',
         'di-effect-data',
-        'di-effect-foundation',
         'di-effect-governance',
         'di-effect-orchestration',
         'di-effect-stdlib',
@@ -92,8 +87,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
     reloaded = importlib.reload(module)
     try:
         assert reloaded.ASSEMBLY_DEPENDENCY_ALLOWED_INTERNAL_DEPENDENCIES == {
-            'di-effect-foundation': (),
-            'di-effect-core': ('di-effect-foundation',),
+            'di-effect-core': (),
+            'di-effect-stdlib': ('di-effect-core',),
         }
     finally:
         monkeypatch.delenv('DI_EFFECT_ASSEMBLY_DEPENDENCY_CONTRACTS_PATH', raising=False)
@@ -118,14 +113,14 @@ def test_policy_rejects_dependency_cycles(monkeypatch: pytest.MonkeyPatch, tmp_p
                 'target_surface_role = "assemblies"',
                 '',
                 '[[assembly]]',
-                'assembly_id = "pkg:di-effect-foundation"',
-                'assembly = "di-effect-foundation"',
-                'allowed_dependency_ids = ["pkg:di-effect-core"]',
-                '',
-                '[[assembly]]',
                 'assembly_id = "pkg:di-effect-core"',
                 'assembly = "di-effect-core"',
-                'allowed_dependency_ids = ["pkg:di-effect-foundation"]',
+                'allowed_dependency_ids = ["pkg:di-effect-stdlib"]',
+                '',
+                '[[assembly]]',
+                'assembly_id = "pkg:di-effect-stdlib"',
+                'assembly = "di-effect-stdlib"',
+                'allowed_dependency_ids = ["pkg:di-effect-core"]',
             ]
         )
         + '\n',
@@ -137,8 +132,8 @@ def test_policy_rejects_dependency_cycles(monkeypatch: pytest.MonkeyPatch, tmp_p
             ValueError,
             match=(
                 'assembly dependency cycle detected: '
-                '(di-effect-foundation -> di-effect-core -> di-effect-foundation'
-                '|di-effect-core -> di-effect-foundation -> di-effect-core)'
+                '(di-effect-core -> di-effect-stdlib -> di-effect-core'
+                '|di-effect-stdlib -> di-effect-core -> di-effect-stdlib)'
             ),
         ):
             reloaded = importlib.reload(module)

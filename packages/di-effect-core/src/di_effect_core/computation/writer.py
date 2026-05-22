@@ -14,7 +14,8 @@ from typing import Any
 from typing import TypeVar
 from typing import cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.result.base import Result
 from di_effect_core.runtime.effect import Effect
 

@@ -127,7 +127,7 @@ This ADR defines which budgets apply.
 
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
@@ -320,7 +320,7 @@ payload = {
 #### GraphStatistics Data Object - Illustrative Only
 
 ```python
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 from typing import Dict, Optional, Tuple
 
 
@@ -344,6 +344,6 @@ class GraphStatistics:
 | 2.2     | 2026-01-26 | Amended      | Rename to export format; add statistics SSOT and merge visualization scope | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-21 | Accepted     | Initial export format                                                      | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/graph/stats.py

@@ -12,7 +12,6 @@ Boundary: local process execution and report assembly only; terminal output belo
 import shutil
 from pathlib import Path
 
-from di_effect_foundation.stdlib.pathlib import relative_to_or_none
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
@@ -131,7 +130,9 @@ def _display_compose_file(root: Path, compose_file: Path) -> str:
 def _display_env_file(root: Path, env_file: Path | None) -> str | None:
     if env_file is None:
         return None
-    relative_env_file = relative_to_or_none(env_file, root)
-    if relative_env_file is not None:
+    try:
+        relative_env_file = env_file.relative_to(root)
         return relative_env_file.as_posix()
+    except ValueError:
+        pass
     return env_file.as_posix()

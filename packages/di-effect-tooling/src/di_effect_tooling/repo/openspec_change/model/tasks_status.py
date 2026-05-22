@@ -13,7 +13,8 @@ import re
 from pathlib import Path
 from re import Match
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import reject_utf8_bom
 

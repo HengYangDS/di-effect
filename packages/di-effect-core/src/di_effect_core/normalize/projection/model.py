@@ -12,7 +12,7 @@ Boundary: no projection execution, mapping coercion, domain semantics, IO, or mu
 from collections.abc import Callable
 from collections.abc import Iterable
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Types and Constants

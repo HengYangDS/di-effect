@@ -14,9 +14,10 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import Any
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

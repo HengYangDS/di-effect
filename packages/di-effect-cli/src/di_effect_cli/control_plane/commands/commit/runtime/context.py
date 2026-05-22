@@ -6,7 +6,7 @@
 
 from collections.abc import Mapping
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 from .models.context import CommitContext
 from .models.context import CommitTaskBinding

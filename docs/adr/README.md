@@ -34,7 +34,7 @@ generated [Decision Knowledge Graph](../_generated/decision-graph.md).
 
 | Artifact                 | Path                                                                     | Role                                                                         |
 | ------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| ADR Index                | [adr-index.md](adr-index.md)                                             | Architecture authority; accepted=40, superseded=1, latest_change=2026-05-20. |
+| ADR Index                | [adr-index.md](adr-index.md)                                             | Architecture authority; accepted=40, superseded=1, latest_change=2026-05-22. |
 | ADR Dependency Map       | [adr-dependency-map.md](adr-dependency-map.md)                           | Generated decision-reference rows for every primary ADR record.              |
 | ADR Implementation Links | [adr-code-links.md](adr-code-links.md)                                   | Authored forward implementation links plus generated reverse lookup.         |
 | Decision Knowledge Graph | [decision-graph.md](../_generated/decision-graph.md)                     | Generated cross-family edge audit for ADR and DEC records.                   |

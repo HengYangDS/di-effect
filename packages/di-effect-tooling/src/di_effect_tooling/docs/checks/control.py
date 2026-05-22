@@ -11,7 +11,7 @@ Boundary: executes subprocess steps and evidence lifecycle, but does not define 
 
 from pathlib import Path
 
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.docs.runtime.paths import partition_docs

@@ -11,7 +11,7 @@ Boundary: pyproject table extraction only; no policy comparison or CLI reporting
 
 from collections.abc import Mapping as MappingABC
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================

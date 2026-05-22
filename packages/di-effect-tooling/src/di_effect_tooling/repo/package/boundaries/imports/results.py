@@ -9,7 +9,7 @@ Boundary: result records only; no repository walking or dependency inference.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

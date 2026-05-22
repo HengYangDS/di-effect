@@ -23,7 +23,7 @@ import di_effect_tooling.python.cli.mypy.context as context_runtime
 import di_effect_tooling.python.cli.mypy.execution as execution_runtime
 import di_effect_tooling.python.env_roots as python_env_roots
 import di_effect_tooling.repo.python.targets as python_targets
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip

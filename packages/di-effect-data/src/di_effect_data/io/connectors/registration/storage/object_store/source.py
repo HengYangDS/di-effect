@@ -13,6 +13,8 @@ import json
 from collections.abc import Callable
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_adapters.storage.oss import read_oss_object
 from di_effect_adapters.storage.s3 import read_s3_object
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -30,7 +32,6 @@ from di_effect_data.io.connectors.semantics import SOURCE_TYPE_KEY
 from di_effect_data.io.connectors.semantics import SOURCE_URI_KEY
 from di_effect_data.io.runtime.handlers import SourceHandler
 from di_effect_data.io.tabular.formats.csv.rows import read_csv_payload
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

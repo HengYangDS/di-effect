@@ -15,8 +15,8 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from typing import cast
 
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 
 # ============================================================================
 # Public API

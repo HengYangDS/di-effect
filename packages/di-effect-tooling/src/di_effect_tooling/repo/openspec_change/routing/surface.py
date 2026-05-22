@@ -12,7 +12,8 @@ Boundary: routing-surface aggregation only; routing-entry readers and findings p
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
 from di_effect_tooling.repo.openspec_change.routing.entries.reading import (
     read_change_routing_entries_for_change_folder,

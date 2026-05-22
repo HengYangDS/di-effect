@@ -13,11 +13,12 @@ projection publishing, mutation, or rollback behavior.
 from collections.abc import Mapping
 from pathlib import Path
 
+from attrs import frozen
+
 from di_effect_contracts.repo.transitions.runtime.evidence import EvidenceBundle
 from di_effect_contracts.repo.transitions.runtime.normalization import (
     normalize_transition_runtime_text,
 )
-from di_effect_foundation.runtime.attrs import frozen
 
 from .io import safe_filename_token
 from .io import target_dir

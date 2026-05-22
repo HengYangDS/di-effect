@@ -11,7 +11,8 @@ Boundary: reads Git state only; repair/mutation helpers live in `repair`.
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.refs import git_head_branch
 from di_effect_tooling.git.commands.refs import git_head_sha

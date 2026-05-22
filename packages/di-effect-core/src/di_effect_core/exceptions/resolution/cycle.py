@@ -11,8 +11,8 @@ Boundary: No logging or formatting side effects.
 
 from collections.abc import Sequence
 
-from di_effect_core.exceptions.foundation.base import Error
-from di_effect_core.exceptions.foundation.context import build_error_context
+from di_effect_core.exceptions.base import Error
+from di_effect_core.exceptions.context import build_error_context
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display
 

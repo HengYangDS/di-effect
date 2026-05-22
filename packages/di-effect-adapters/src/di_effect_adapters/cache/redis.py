@@ -24,7 +24,7 @@ from di_effect_core.normalize.tokens.numbers import int_token
 from di_effect_core.optional.core import optional_available
 from di_effect_core.optional.core import require_callable
 from di_effect_core.runtime.cache import AsyncCacheBase
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

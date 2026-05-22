@@ -7,8 +7,9 @@
 import ast
 from pathlib import Path
 
+from attrs import frozen
+
 import di_effect_tooling.repo.policy.contracts.action_profiles as action_profile_contracts
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value

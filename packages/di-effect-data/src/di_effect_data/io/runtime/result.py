@@ -11,7 +11,7 @@ Boundary: Data model only; no execution behavior.
 
 from collections.abc import Mapping
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

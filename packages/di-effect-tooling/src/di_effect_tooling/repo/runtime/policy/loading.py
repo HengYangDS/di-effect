@@ -13,11 +13,11 @@ import importlib.util
 import os
 from collections.abc import Callable
 from copy import deepcopy
+from functools import cache
 from functools import lru_cache
 from pathlib import Path
 from typing import TypeVar
 
-from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import parse_toml_mapping
 from di_effect_tooling.package_resources import read_package_resource_text

@@ -4,7 +4,8 @@
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.openspec_changed.surface.aggregation import flatten_values
 from di_effect_tooling.repo.openspec_spec.delta.path_audit import OpenSpecSpecPathAudit
 from di_effect_tooling.repo.openspec_spec.validation.findings import OpenSpecSpecFinding

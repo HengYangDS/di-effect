@@ -13,7 +13,8 @@ from collections.abc import Callable
 from collections.abc import Sequence
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 

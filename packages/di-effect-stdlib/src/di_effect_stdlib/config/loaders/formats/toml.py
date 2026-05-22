@@ -9,6 +9,7 @@ Boundary: TOML mapping semantics only.
 # Imports
 # ============================================================================
 
+import tomllib
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
@@ -16,8 +17,8 @@ from pathlib import Path
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.optional.core import OptionalDependency
-from di_effect_foundation.typing.dynamic import DynamicValue
-from di_effect_foundation.typing.dynamic import as_dynamic
+from di_effect_core.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_stdlib.dependencies import stdlib_optional_dependency
 from di_effect_stdlib.io.text import read_text as read_text_path
 from di_effect_stdlib.registry import DEPENDENCY_TOMLI_W
@@ -124,11 +125,8 @@ def load_optional_toml_mapping(
 
 
 def _load_tomllib() -> DynamicValue:
-    """Load the TOML parser through the python portability module at runtime."""
-    compat_module = as_dynamic(
-        __import__('di_effect_foundation.packaging.toml', fromlist=['tomllib'])
-    )
-    return compat_module.tomllib
+    """Load the Python 3.12 standard TOML parser."""
+    return as_dynamic(tomllib)
 
 
 def _require_mapping(payload: object, *, label: str) -> dict[str, object]:

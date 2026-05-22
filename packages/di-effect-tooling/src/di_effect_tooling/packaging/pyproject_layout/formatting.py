@@ -26,7 +26,7 @@ _MAJOR_DIVIDER = '# ============================================================
 _MINOR_DIVIDER = '# ---------------------------------------------------------------------------'
 _MIN_VARIANTS = 2
 _RUNTIME_GROUPS = [
-    ('Foundation (Type System + Metadata)', ['attrs', 'typing-extensions', 'packaging']),
+    ('Type System + Metadata', ['attrs', 'typing-extensions', 'packaging']),
     ('Immutable Data', ['pyrsistent']),
     ('Plugin/Runtime', ['pluggy', 'lazy-object-proxy']),
     ('Caching/Resilience', ['cachetools', 'tenacity']),
@@ -34,18 +34,6 @@ _RUNTIME_GROUPS = [
     ('Schema Validation', ['jsonschema']),
     ('Local HTTP Runtime', ['fastapi', 'uvicorn']),
     ('Test Runtime', ['pytest']),
-]
-_COMPAT_GROUPS = [
-    ('Foundation (Type System + Metadata)', ['attrs', 'typing-extensions', 'packaging']),
-    ('Immutable Data', ['pyrsistent']),
-    ('Async/Context Backports', ['async-generator', 'contextvars']),
-    (
-        'Decorators/Dispatch Backports',
-        ['backports.cached_property', 'singledispatchmethod'],
-    ),
-    ('Importlib Metadata/Resources', ['importlib-metadata', 'importlib-resources']),
-    ('Graph/Timezone Backports', ['graphlib_backport', 'backports.zoneinfo']),
-    ('TOML Parsing', ['tomli']),
 ]
 
 # ============================================================================
@@ -259,11 +247,7 @@ def _normalize_internal(deps: Sequence[str], order: Sequence[str]) -> list[str]:
     return sorted(deps, key=sort_key)
 
 
-def _format_dependencies(
-    package: str,
-    deps: Sequence[str],
-    internal_order: Sequence[str],
-) -> list[str]:
+def _format_dependencies(deps: Sequence[str], internal_order: Sequence[str]) -> list[str]:
     internal: list[str] = []
     third_party: list[str] = []
     for dep in deps:
@@ -277,9 +261,8 @@ def _format_dependencies(
     if internal:
         groups.append(('Internal Dependencies', _normalize_internal(internal, internal_order)))
 
-    group_defs = _COMPAT_GROUPS if package == 'di-effect-foundation' else _RUNTIME_GROUPS
     remaining = list(third_party)
-    for title, names in group_defs:
+    for title, names in _RUNTIME_GROUPS:
         collected, remaining = _collect_group(remaining, names)
         if collected:
             groups.append((title, collected))

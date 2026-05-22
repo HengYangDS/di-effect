@@ -12,7 +12,8 @@ Boundary: No execution or resolution.
 import json
 from typing import Any
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.computation.core import Computation
 from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.identity import key_display

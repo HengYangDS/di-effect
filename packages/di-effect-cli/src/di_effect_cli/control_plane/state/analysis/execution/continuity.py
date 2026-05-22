@@ -12,6 +12,8 @@ Boundary: Read-only continuity resolution; no mutation of state or registry.
 from pathlib import Path
 from typing import Any
 
+from attrs import frozen
+
 from di_effect_cli.control_plane.io.paths import handoff_json_path
 from di_effect_cli.control_plane.io.paths import path_ref
 from di_effect_contracts.repo.transitions.capsule.normalization import (
@@ -21,7 +23,6 @@ from di_effect_contracts.repo.transitions.capsule.normalization import (
     resolve_transition_capsule_snapshot,
 )
 from di_effect_contracts.repo.transitions.capsule.queries import transition_capsule_has_handoff
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.control_plane.checkout import canonical_checkout_metadata
 

@@ -1,23 +1,18 @@
-"""Python portability module boundary check.
+"""Retired foundation module boundary check.
 
-Responsibility: ensure `di_effect_foundation` contains only canonical Python-portability modules.
+Responsibility: ensure the removed ``di_effect_foundation`` package cannot reappear.
 Usage: invoke via `di-effect repo check portability module-boundary`.
-Boundary: validates tracked module layout against Python-portability authority policy only.
+Boundary: validates source-package absence only; import usage is checked separately.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-from collections.abc import Iterable
 from pathlib import Path
 
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
-from di_effect_tooling.repo.layout.packages import COMPAT_PACKAGE
-from di_effect_tooling.repo.paths.packages import package_module_path
-from di_effect_tooling.repo.python_portability.capability_authority_policy import (
-    PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES,
-)
+from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -27,66 +22,35 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-CHECK_TITLE = 'Python portability module boundary'
-CHECK_HINT = (
-    'register canonical Python 3.12 foundation modules in authority policy; temporary '
-    'modules are forbidden'
-)
-CHECK_DESCRIPTION = 'Ensure `di_effect_foundation` contains only canonical foundation modules.'
+CHECK_TITLE = 'Retired foundation module boundary'
+CHECK_HINT = 'delete di_effect_foundation source trees; use Python 3.12 stdlib or canonical package modules directly'
+CHECK_DESCRIPTION = 'Ensure the retired `di_effect_foundation` package is absent.'
 DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.portability.module-boundary')
-CANONICAL_MODULES = set(PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES)
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _canonical_modules() -> set:
-    return set(CANONICAL_MODULES)
-
-
-def _iter_actual_modules(root: Path) -> Iterable[str]:
-    base = package_module_path(COMPAT_PACKAGE, root)
-    for path in sorted(base.rglob('*.py')):
-        if path.name == '__init__.py':
-            continue
-        yield '.'.join(path.relative_to(base).with_suffix('').parts)
-
-
-def _module_relpath(module_name: str) -> str:
-    return '{}.py'.format(module_name.replace('.', '/'))
-
-
-def _missing_canonical_modules(actual_modules: Iterable[str]) -> list[str]:
-    actual = set(actual_modules)
-    return sorted(_canonical_modules() - actual)
-
-
-def _unexpected_modules(actual_modules: Iterable[str]) -> list[str]:
-    actual = set(actual_modules)
-    return sorted(actual - _canonical_modules())
-
-
-def _actual_modules(root: Path) -> tuple[str, ...]:
-    return tuple(_iter_actual_modules(root))
-
-
-def _summary_rows(root: Path) -> tuple[tuple[str, int], ...]:
-    return (
-        ('Canonical modules', len(_canonical_modules())),
-        ('Actual modules', len(_actual_modules(root))),
+def _retired_module_dirs(root: Path) -> tuple[Path, ...]:
+    return tuple(
+        sorted(
+            src / 'di_effect_foundation'
+            for src in package_src_paths(root)
+            if (src / 'di_effect_foundation').exists()
+        )
     )
 
 
-def _collect_issues(root: Path) -> list[str]:
-    actual_modules = _actual_modules(root)
-    issues = []
+def _summary_rows(root: Path) -> tuple[tuple[str, int], ...]:
+    return (('Retired source directories', len(_retired_module_dirs(root))),)
 
-    for module_name in _missing_canonical_modules(actual_modules):
-        issues.append(f'missing_canonical_python_portability_module:{_module_relpath(module_name)}')
-    for module_name in _unexpected_modules(actual_modules):
-        issues.append(f'unregistered_python_portability_module:{_module_relpath(module_name)}')
-    return issues
+
+def _collect_issues(root: Path) -> list[str]:
+    return [
+        f'retired_foundation_source:{path.relative_to(root).as_posix()}'
+        for path in _retired_module_dirs(root)
+    ]
 
 
 # ============================================================================

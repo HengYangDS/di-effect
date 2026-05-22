@@ -52,7 +52,7 @@ from di_effect_cli.control_plane.state.views.coordination.awareness.views import
 from di_effect_cli.control_plane.state.views.coordination.sync_state.payload import (
     sync_state_payload,
 )
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_report
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload

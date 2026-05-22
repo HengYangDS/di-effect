@@ -450,7 +450,7 @@ teams (architecture vs business) (3) symmetric 3-character names. **See** FAQ Q4
 from typing import Any
 from di_effect_core.runtime.di import di
 from di_effect_core.runtime.effect import Effect
-from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.exceptions.base import Error
 from di_effect_core.injector.variants.core import Injector
 from di_effect_core.markers.injection import Inject
 from di_effect_core.result.base import Result

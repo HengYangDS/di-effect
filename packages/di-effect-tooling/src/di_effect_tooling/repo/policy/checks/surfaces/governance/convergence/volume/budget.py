@@ -9,7 +9,7 @@ Boundary: data contract only; no git inspection, reporting, or command-plane reg
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

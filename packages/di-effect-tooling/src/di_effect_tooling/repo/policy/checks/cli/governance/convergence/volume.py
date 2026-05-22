@@ -12,7 +12,8 @@ Boundary: CLI/report orchestration only; git inspection lives in the surface own
 import os
 from collections.abc import Sequence
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.cli.reporting.checks.snapshot import run_snapshot_issue_check_cli
 from di_effect_tooling.cli.runtime_support.parsing.arguments import (
     parse_compact_cli_args_with_integer_options,

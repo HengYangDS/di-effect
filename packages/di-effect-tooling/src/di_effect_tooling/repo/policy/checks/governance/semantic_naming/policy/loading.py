@@ -18,9 +18,9 @@ from re import Pattern
 from typing import TYPE_CHECKING
 from typing import cast
 
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.stdlib.datetime import date_fromisoformat
+from attrs import field
+from attrs import frozen
+
 from di_effect_stdlib.runtime.time import utc_today
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
@@ -148,7 +148,7 @@ def _as_optional_change_slug(raw: object, *, label: str) -> str:
 def _as_iso_date(raw: object, *, label: str) -> date:
     token = require_string(raw, field=label)
     try:
-        return date_fromisoformat(token)
+        return date.fromisoformat(token)
     except ValueError as exc:
         raise ValueError(f'{label} must use YYYY-MM-DD: {token!r}') from exc
 

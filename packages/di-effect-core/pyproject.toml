@@ -22,13 +22,9 @@ authors = [{ name = "di-effect contributors" }]
 # ==============================================================================
 dependencies = [
   # ---------------------------------------------------------------------------
-  # Internal Dependencies
+  # Type System + Metadata
   # ---------------------------------------------------------------------------
-  "di-effect-foundation>=0.4.0",
-
-  # ---------------------------------------------------------------------------
-  # Foundation (Type System + Metadata)
-  # ---------------------------------------------------------------------------
+  "attrs>=26.1.0",
   "typing-extensions>=4.15.0",
   "packaging>=26.2",
 
@@ -69,6 +65,10 @@ orjson = [
   "orjson>=3.11.8",
 ]
 
+immutables = [
+  "immutables>=0.20",
+]
+
 wrapt = [
   "wrapt>=2.1.2",
 ]
@@ -90,6 +90,7 @@ all = [
   "di-effect-core[graph]",
   "di-effect-core[makefun]",
   "di-effect-core[orjson]",
+  "di-effect-core[immutables]",
   "di-effect-core[wrapt]",
   "di-effect-core[resilience]",
   "di-effect-core[docs]",

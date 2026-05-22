@@ -11,7 +11,6 @@ Boundary: report-path normalization and environment shaping only; suite executio
 
 from pathlib import Path
 
-from di_effect_foundation.stdlib.pathlib import unlink_missing_ok
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_str
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
@@ -66,7 +65,7 @@ def _is_writable_dir(path: Path) -> bool:
         path.mkdir(parents=True, exist_ok=True)
         probe = path / '.write-probe'
         write_text_path(probe, 'probe', encoding='utf-8')
-        unlink_missing_ok(probe)
+        probe.unlink(missing_ok=True)
     except OSError:
         return False
     return True

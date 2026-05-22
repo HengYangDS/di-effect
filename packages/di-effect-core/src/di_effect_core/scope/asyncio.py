@@ -10,10 +10,10 @@ Boundary: No registry mutation or hook emission.
 # ============================================================================
 
 from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from di_effect_core.scope.context import ScopeContext
 from di_effect_core.scope.manager import ScopeManager
-from di_effect_foundation.stdlib.contextlib import asynccontextmanager
 
 # ============================================================================
 # Public API

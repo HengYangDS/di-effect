@@ -116,7 +116,7 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Keys are immutable and hashable ([ADR-001](adr-001-immutability.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
@@ -145,8 +145,8 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 | Component                                                                     | Data Structure                                                                                                                                                           | Rationale                         |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
 | DepKey                                                                        | Union of [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Explicit key type boundary        |
-| [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) wrapper around `type`                    | Stable, hashable identity         |
-| [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) wrapper around canonical string          | Stable, collision-safe names      |
+| [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) wrapper around `type`                    | Stable, hashable identity         |
+| [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) wrapper around canonical string          | Stable, collision-safe names      |
 | Path                                                                          | Tuple of segments -> NameKey                                                                                                                                             | Deterministic naming from paths   |
 | Alias map                                                                     | Map[DepKey, DepKey]                                                                                                                                                      | Explicit bridge between key kinds |
 
@@ -281,7 +281,7 @@ flowchart LR
 
 ```python
 from typing import Tuple
-from di_effect_foundation.runtime.attrs import frozen, field
+from attrs import frozen, field
 
 
 @frozen
@@ -333,5 +333,5 @@ def name_key_from_path(path: Path) -> NameKey:
 | 1.1     | 2026-01-26 | Clarified    | Allow bare type shorthand at API boundaries; clarify normalization and key metadata properties | Narrows interpretation without expanding decision authority.       | frontmatter + [Decision Change Ledger](#decision-change-ledger) |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate

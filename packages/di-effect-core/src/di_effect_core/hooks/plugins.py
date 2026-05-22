@@ -13,7 +13,8 @@ import json
 from typing import Any
 from typing import cast as typing_cast
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.optional.core import require_callable
 

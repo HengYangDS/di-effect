@@ -12,7 +12,7 @@ Boundary: Composite data models only; source nodes, unary transforms, and plan c
 from typing import TYPE_CHECKING
 from typing import Union
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Type Checking

@@ -20,13 +20,14 @@ from contextlib import AbstractContextManager
 from contextlib import contextmanager
 from typing import cast
 
+import attrs
+
 import di_effect_core.scope.async_ops as scope_async_ops
 import di_effect_core.scope.runtime.active as scope_active
 import di_effect_core.scope.runtime.cleanup as scope_cleanup
 import di_effect_core.scope.runtime.instances as scope_instances
 import di_effect_core.scope.runtime.session as scope_session
 import di_effect_core.scope.sync_ops as scope_sync_ops
-import di_effect_foundation.runtime.attrs as attrs
 from di_effect_core.constants import MAX_SINGLETON_CACHE_SIZE
 from di_effect_core.exceptions.configuration.violation import ContractError
 from di_effect_core.exceptions.resolution.scope import InvalidScopeError
@@ -34,11 +35,11 @@ from di_effect_core.keys.core import DepKey
 from di_effect_core.keys.normalize import ensure_dep_key
 from di_effect_core.registry.registration import Registration
 from di_effect_core.registry.scope import Scope
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import MapBackendFactory
+from di_effect_core.runtime.maps.backend import map_backend
 from di_effect_core.scope.context import _SCOPE_MISSING
 from di_effect_core.scope.context import ScopeContext
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import MapBackendFactory
-from di_effect_foundation.runtime.map_backend import map_backend
 
 # ============================================================================
 # Public API

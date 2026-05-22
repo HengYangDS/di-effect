@@ -15,8 +15,9 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import Protocol
 
+from attrs import frozen
+
 from di_effect_core.normalize.numbers import normalize_float
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================

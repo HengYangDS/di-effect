@@ -100,16 +100,7 @@ def _stdlib_same_name_modules() -> set[str]:
 
 
 def _flat_compat_module_names() -> set[str]:
-    modules = set(_stdlib_same_name_modules())
-    prefix = 'di_effect_foundation.stdlib.'
-    modules.update(
-        _unique_strings(
-            authority.canonical_module[len(prefix) :].split('.', 1)[0]
-            for authority in _portability_authorities()
-            if authority.canonical_module.startswith(prefix)
-        )
-    )
-    return modules
+    return set(_stdlib_same_name_modules())
 
 
 def _portability_runtime_modules() -> tuple[str, ...]:
@@ -161,6 +152,7 @@ def _build_stdlib_symbol_map() -> dict[str, tuple[str, ...]]:
 
 def _module_import_hints(module: str) -> tuple[str, ...]:
     hints = [f'import {module}', f'from {module} import']
+    hints.append(f'from {module}.')
     if '.' in module:
         parent = module.rsplit('.', 1)[0]
         hints.append(f'from {parent} import')
@@ -168,7 +160,7 @@ def _module_import_hints(module: str) -> tuple[str, ...]:
 
 
 def _build_import_text_scan_hints() -> tuple[str, ...]:
-    modules: set[str] = {'di_effect_foundation'}
+    modules: set[str] = {_RETIRED_FOUNDATION_MODULE}
     if _TYPING_BACKPORT_CANONICAL_MODULE:
         modules.add(_TYPING_BACKPORT_CANONICAL_MODULE)
     modules.update(_DISALLOWED_RUNTIME_MODULES)
@@ -176,7 +168,6 @@ def _build_import_text_scan_hints() -> tuple[str, ...]:
     modules.update(_DISALLOWED_STDLIB)
     modules.update(_SCRIPT_TOML_MODULES)
     modules.update(module for module, _ in _DISALLOWED_STDLIB_MODULE_SYMBOLS)
-    modules.update(f'di_effect_foundation.{module}' for module in _DISALLOWED_MODULES)
 
     hints: set[str] = set()
     for module in modules:
@@ -189,6 +180,7 @@ def _build_import_text_scan_hints() -> tuple[str, ...]:
 # ============================================================================
 
 _DISALLOWED_MODULES = _flat_compat_module_names()
+_RETIRED_FOUNDATION_MODULE = 'di_effect_foundation'
 _DISALLOWED_RUNTIME_MODULES = _portability_runtime_modules()
 _DISALLOWED_STDLIB_MODULE_SYMBOLS = _portability_stdlib_module_symbols()
 _DISALLOWED_TYPING_SYMBOLS: set[str] = set()

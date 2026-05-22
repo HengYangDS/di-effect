@@ -9,9 +9,10 @@ Boundary: value models only; no registry state or provider SDK imports.
 # Imports
 # ============================================================================
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

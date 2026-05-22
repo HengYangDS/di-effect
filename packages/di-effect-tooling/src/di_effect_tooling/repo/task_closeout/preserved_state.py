@@ -11,7 +11,8 @@ Boundary: Reconciles execution authority, reads task-closeout audit state, and d
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.task_branch.handoff import collapse_task_handoff_branch_name
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditEntry
 from di_effect_tooling.repo.task_closeout.audit import TaskCloseoutAuditResult

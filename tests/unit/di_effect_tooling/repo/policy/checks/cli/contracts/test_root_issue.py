@@ -15,11 +15,11 @@ from typing import NoReturn
 from typing import cast
 
 import pytest
+from attrs import evolve
+from attrs import field
+from attrs import frozen
 
 import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
-from di_effect_foundation.runtime.attrs import evolve
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintIssueCheckCache
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck

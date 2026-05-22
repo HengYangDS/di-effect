@@ -9,7 +9,7 @@ Boundary: value models only; no provider registry state or policy compilation.
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

@@ -11,7 +11,8 @@ Boundary: No registry mutation or IO.
 
 from collections.abc import Callable
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.registry.scope import Scope
 
 # ============================================================================

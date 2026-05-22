@@ -22,9 +22,9 @@ def test_defaults_are_loaded() -> None:
         'optional(',
         'require_optional(',
     )
-    assert (
-        'di-effect-foundation' in optional_dependencies_policy.OPTIONAL_DEPENDENCIES_IGNORE_UNUSED
-    )
+    assert optional_dependencies_policy.OPTIONAL_DEPENDENCIES_IGNORE_UNUSED == {
+        'di-effect-core': ('immutables',)
+    }
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

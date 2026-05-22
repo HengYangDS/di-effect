@@ -9,7 +9,7 @@ Boundary: No logging or formatting side effects.
 # Imports
 # ============================================================================
 
-from di_effect_core.exceptions.foundation.base import Error
+from di_effect_core.exceptions.base import Error
 
 # ============================================================================
 # Exceptions

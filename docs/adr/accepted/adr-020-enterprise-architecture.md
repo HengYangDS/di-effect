@@ -119,12 +119,11 @@ This ADR defines which budgets apply.
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md),
   [ADR-015](adr-015-opentelemetry.md)).
 - **Dependency Versions**: Dependency ranges are SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Python-portability boundary**: Runtime backports and backend selection live in
-  [`di-effect-foundation`](../../../packages/di-effect-foundation/README.md)
-  ([ADR-032](adr-032-python-portability-boundary.md)).
+- **Python runtime boundary**: Python 3.12 stdlib APIs are imported directly; backend selection lives
+  in `di_effect_core.runtime.maps.backend` ([ADR-032](adr-032-python-portability-boundary.md)).
 - **Stdlib boundary**: Core does not depend on
-  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib depends on compat and
-  may depend on core types.
+  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib may depend on core
+  types.
 - **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
   (see [tox.ini](../../../tox.ini)).
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
@@ -133,10 +132,9 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Backports**: Allowed; typing-only backports use `typing_extensions`
-  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
-  [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-3] for simple value
+- **Backports**: Runtime backport wrappers are retired; typing-only backports use
+  `typing_extensions` when required ([ADR-009](adr-009-type-variable-management.md)).
+- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -144,11 +142,11 @@ This ADR defines which budgets apply.
 
 ## Decision
 
-**Selected Approach**: A five-tier ecosystem layout with dedicated compat and stdlib foundations.
+**Selected Approach**: A package ecosystem layout with core, utility, contract, surface, adapter,
+capability, and system hosts.
 
 | Tier       | Role                                      | Examples                                                                                                                                                                                                                                                                                   |
 | ---------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Compat     | Runtime backports and backends            | [di-effect-foundation](../../../packages/di-effect-foundation/README.md)                                                                                                                                                                                                                   |
 | Core       | Core kernel                               | [di-effect-core](../../../packages/di-effect-core/README.md)                                                                                                                                                                                                                               |
 | Stdlib     | Optional utilities (no runtime semantics) | [di-effect-stdlib](../../../packages/di-effect-stdlib/README.md)                                                                                                                                                                                                                           |
 | Extensions | Optional packages                         | [di-effect-observability](../../../packages/di-effect-observability/README.md), [di-effect-data](../../../packages/di-effect-data/README.md), [di-effect-orchestration](../../../packages/di-effect-orchestration/README.md), [di-effect-test](../../../packages/di-effect-test/README.md) |
@@ -159,13 +157,12 @@ This ADR defines which budgets apply.
 - Optional capabilities are grouped as extras defined in pyproject (for example config, validation,
   performance, immutables, parallel) to keep core focused and dependency-robust.
 - Stdlib provides config/serde/logging utilities; core does not depend on stdlib; stdlib may depend
-  on compat and core types.
+  on core types.
 - Extension packages should reuse existing dependencies (dynaconf, structlog, prometheus,
   opentelemetry, networkx) rather than reimplementing stacks.
 - Extension packages follow semantic versioning and publish compatibility ranges for core versions.
-- Compatibility backports and backend selectors live in
-  [`di-effect-foundation`](../../../packages/di-effect-foundation/README.md); core depends on compat
-  directly ([ADR-032](adr-032-python-portability-boundary.md)).
+- Runtime backport wrappers are retired; backend selectors live in core
+  ([ADR-032](adr-032-python-portability-boundary.md)).
 
 ---
 
@@ -208,11 +205,7 @@ This ADR defines which budgets apply.
 ```mermaid
 %%{init: {"flowchart": {"curve": "basis", "htmlLabels": true, "nodeSpacing": 36, "padding": 8, "rankSpacing": 44}, "theme": "base", "themeVariables": {"fontSize": "12px"}}}%%
 flowchart LR
- subgraph Compat["Compat package"]
- direction TB
- CompatPkg["di-effect-foundation"]:::boundary
- end
- subgraph Core["Core package"]
+subgraph Core["Core package"]
  direction TB
  Kernel["di-effect-core"]:::core
  end
@@ -231,14 +224,14 @@ flowchart LR
  Vendors["Vendor adapters"]:::user
  Partners["Partner tooling"]:::user
  end
- CompatPkg --> Kernel --> StdlibPkg --> Extensions --> Ecosystem
+ Kernel --> StdlibPkg --> Extensions --> Ecosystem
  classDef core fill:#ffffff,stroke:#334155,stroke-width:2px,color:#0f172a
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
  classDef user fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a
 ```
 
 **Isolation Mechanism**: Core remains dependency-robust and does not depend on stdlib or extensions;
-stdlib and extensions may depend on core/compat and integrate via hooks and explicit extras.
+stdlib and extensions may depend on core and integrate via hooks and explicit extras.
 
 ---
 
@@ -289,25 +282,25 @@ EXTENSIONS = {
     "contracts": {
         "package": "di-effect-contracts",
         "tier": 2,
-        "dependencies": ["core", "compat"],
+        "dependencies": ["core"],
         "min_core": "1.x",
     },
     "surface": {
         "package": "di-effect-surface",
         "tier": 2,
-        "dependencies": ["core", "compat", "stdlib"],
+        "dependencies": ["core", "stdlib"],
         "min_core": "1.x",
     },
     "adapters": {
         "package": "di-effect-adapters",
         "tier": 2,
-        "dependencies": ["core", "compat", "contracts"],
+        "dependencies": ["core", "contracts"],
         "min_core": "1.x",
     },
     "data": {
         "package": "di-effect-data",
         "tier": 2,
-        "dependencies": ["core", "compat", "stdlib", "adapters"],
+        "dependencies": ["core", "stdlib", "adapters"],
         "min_core": "1.x",
     },
     "test": {
@@ -319,64 +312,64 @@ EXTENSIONS = {
     "cli": {
         "package": "di-effect-cli",
         "tier": 2,
-        "dependencies": ["core", "compat", "stdlib", "tooling"],
+        "dependencies": ["core", "stdlib", "tooling"],
         "min_core": "1.x",
     },
     "security": {
         "package": "di-effect-security",
         "tier": 2,
-        "dependencies": ["core", "compat"],
+        "dependencies": ["core"],
         "min_core": "1.x",
     },
     # Tier 3: Integrations
     "db": {
         "package": "di-effect-adapters",
         "tier": 3,
-        "dependencies": ["core", "compat", "stdlib", "adapters"],
+        "dependencies": ["core", "stdlib", "adapters"],
         "min_core": "1.x",
     },
     "cloud": {
         "package": "di-effect-adapters",
         "tier": 3,
-        "dependencies": ["core", "compat", "adapters"],
+        "dependencies": ["core", "adapters"],
         "min_core": "1.x",
     },
     # Tier 4: Advanced extensions
     "distributed": {
         "package": "di-effect-data",
         "tier": 4,
-        "dependencies": ["core", "compat", "stdlib", "adapters", "db", "cloud"],
+        "dependencies": ["core", "stdlib", "adapters", "db", "cloud"],
         "min_core": "1.x",
     },
     "observability": {
         "package": "di-effect-observability",
         "tier": 4,
-        "dependencies": ["core", "compat", "stdlib"],
+        "dependencies": ["core", "stdlib"],
         "min_core": "1.x",
     },
     "event_surfaces": {
         "package": "di-effect-contracts + di-effect-orchestration + di-effect-adapters",
         "tier": 4,
-        "dependencies": ["core", "compat", "contracts"],
+        "dependencies": ["core", "contracts"],
         "min_core": "1.x",
     },
     # Tier 5: Enterprise scenarios
     "orchestration": {
         "package": "di-effect-orchestration",
         "tier": 5,
-        "dependencies": ["core", "compat", "contracts", "data", "stdlib"],
+        "dependencies": ["core", "contracts", "data", "stdlib"],
         "min_core": "1.x",
     },
     "governance": {
         "package": "di-effect-governance",
         "tier": 5,
-        "dependencies": ["core", "compat"],
+        "dependencies": ["core"],
         "min_core": "1.x",
     },
     "ai": {
         "package": "di-effect-ai",
         "tier": 5,
-        "dependencies": ["core", "compat"],
+        "dependencies": ["core"],
         "min_core": "1.x",
     },
 }
@@ -408,7 +401,7 @@ Notes:
 
 | Version | Date       | Change Class | Authority Delta                                                | Impact                                                             | Evidence                                                                |
 | ------- | ---------- | ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| 1.7     | 2026-02-01 | Clarified    | Refresh extension index dependencies (compat/stdlib alignment) | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.7     | 2026-02-01 | Clarified    | Refresh extension index dependencies (core/stdlib alignment) | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.6     | 2026-01-29 | Amended      | Reinforce curated dependency policy and app-layer minimization | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.5     | 2026-01-26 | Amended      | Add compat tier and adapter contract constraints               | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.4     | 2026-01-26 | Amended      | Promote to Accepted; confirm extension index SSOT              | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
@@ -416,7 +409,7 @@ Notes:
 
 [ref-1]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-2]: ../../guides/usage/application-patterns.md
-[ref-3]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-3]: https://www.attrs.org/en/stable/api.html
 [ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-5]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-6]: ../../planning/archive/eco-001-ecosystem-plan.md

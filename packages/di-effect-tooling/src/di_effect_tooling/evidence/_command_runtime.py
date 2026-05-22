@@ -22,7 +22,8 @@ from pathlib import Path
 from typing import IO
 from typing import TextIO
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.process.commands.execution.run import start_text_command
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS

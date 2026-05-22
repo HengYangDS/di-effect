@@ -9,7 +9,7 @@ Boundary: Pure constants and naming helpers; no filesystem, process, or network 
 # Imports
 # ============================================================================
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Private Helpers

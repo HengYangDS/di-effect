@@ -11,7 +11,8 @@ Boundary: orchestration only; branch resolution and transfer live in sibling mod
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.git.commands.graph import git_ref_is_landed
 from di_effect_tooling.repo.task_worktree.bootstrap.control import TaskWorktreeBootstrapResult
 from di_effect_tooling.repo.task_worktree.bootstrap.control import ensure_task_worktree

@@ -9,10 +9,11 @@ Boundary: Data model only; no IO behavior.
 # Imports
 # ============================================================================
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.memmap.spec.layout import ALLOWED_MODES
 from di_effect_data.memmap.spec.layout import ALLOWED_ORDERS
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

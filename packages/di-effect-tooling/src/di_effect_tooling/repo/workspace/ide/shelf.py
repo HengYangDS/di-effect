@@ -17,7 +17,8 @@ import xml.etree.ElementTree as ET
 from contextlib import suppress
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.runtime.time import utc_now_format
 from di_effect_stdlib.runtime.time import utc_now_token

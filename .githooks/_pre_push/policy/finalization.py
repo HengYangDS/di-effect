@@ -11,8 +11,7 @@ from pathlib import Path
 from typing import TextIO
 
 import _hook.runtime.timing as hook_timing
-
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Private Helpers

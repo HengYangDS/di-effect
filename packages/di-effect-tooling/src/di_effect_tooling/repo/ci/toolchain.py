@@ -13,7 +13,8 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_core.normalize.numbers import normalize_int
 from di_effect_tooling.repo.ci.catalog import external_quality_tool_names
 from di_effect_tooling.repo.ci.gitlab_validation import GITLAB_VALIDATOR_TOOL_NAMES

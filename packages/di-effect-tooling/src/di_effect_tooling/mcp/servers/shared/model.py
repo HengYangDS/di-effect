@@ -11,7 +11,7 @@ Boundary: models only; path resolution and process behavior live in sibling modu
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

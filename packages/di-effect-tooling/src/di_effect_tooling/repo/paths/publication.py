@@ -11,7 +11,8 @@ Boundary: path resolution and directory creation only; no JSON IO or subprocess 
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 
 # ============================================================================

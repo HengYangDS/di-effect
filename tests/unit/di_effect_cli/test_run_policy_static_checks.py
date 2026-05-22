@@ -1,4 +1,4 @@
-"""Tests run_policy static foundation and governance step selection."""
+"""Tests run_policy static baseline and governance step selection."""
 
 # ============================================================================
 # Imports
@@ -40,7 +40,7 @@ from di_effect_tooling.workflow.execution.support.policy_runtime import should_r
 # ============================================================================
 
 
-def test_policy_steps_use_public_entrypoints_for_static_foundation_checks(tmp_path: Path) -> None:
+def test_policy_steps_use_public_entrypoints_for_static_baseline_checks(tmp_path: Path) -> None:
     steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
         changed_only=False,
         base=None,

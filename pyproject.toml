@@ -156,7 +156,6 @@ addopts = """-ra
 --benchmark-disable
 -m 'not benchmark'
 --cov=di_effect_core
---cov=di_effect_foundation
 --cov=di_effect_stdlib
 --cov=di_effect_observability
 --cov=di_effect_test
@@ -211,7 +210,6 @@ branch = true
 data_file = "var/reports/tests/.coverage"
 source = [
   "di_effect_core",
-  "di_effect_foundation",
   "di_effect_stdlib",
   "di_effect_observability",
   "di_effect_test",
@@ -581,7 +579,6 @@ ignore-one-line-docstrings = true
 force-single-line = true
 known-first-party = [
   "di_effect_core",
-  "di_effect_foundation",
   "di_effect_stdlib",
   "di_effect_observability",
   "di_effect_test",

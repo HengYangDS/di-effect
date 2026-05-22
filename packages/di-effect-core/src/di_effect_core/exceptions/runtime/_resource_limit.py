@@ -10,8 +10,8 @@ Boundary: base exception state only; concrete error variants live in sibling mod
 # ============================================================================
 
 from di_effect_core.exceptions.configuration.violation import ContractError
-from di_effect_foundation.runtime.map_backend import MapBackend
-from di_effect_foundation.runtime.map_backend import map_backend
+from di_effect_core.runtime.maps.backend import MapBackend
+from di_effect_core.runtime.maps.backend import map_backend
 
 # ============================================================================
 # Private Helpers

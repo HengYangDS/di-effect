@@ -11,6 +11,8 @@ Boundary: No connection pooling or transaction management.
 
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_adapters.database.execution.adbc.connection import connect_adbc_dbapi
 from di_effect_adapters.database.execution.adbc.connection import load_optional_dbapi
 from di_effect_adapters.database.execution.adbc.cursor import close_cursor
@@ -23,8 +25,7 @@ from di_effect_adapters.integrations.registry import DEPENDENCY_ADBC_DRIVER_MANA
 from di_effect_adapters.integrations.registry import DEPENDENCY_ADBC_DRIVER_POSTGRESQL
 from di_effect_adapters.integrations.registry import DEPENDENCY_ADBC_DRIVER_SQLITE
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Types and Constants

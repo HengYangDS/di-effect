@@ -12,7 +12,8 @@ Boundary: Pure AST analysis only; no filesystem or policy loading.
 import ast
 from collections.abc import Iterator
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
+
 from di_effect_tooling.repo.python_ast.taint.targets import iter_target_names
 
 # ============================================================================

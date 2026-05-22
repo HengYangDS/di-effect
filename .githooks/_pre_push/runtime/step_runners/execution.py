@@ -11,9 +11,10 @@ from collections.abc import Sequence
 from functools import partial
 from pathlib import Path
 
+from attrs import frozen
+
 import _pre_push.runtime.step_runners.serial as pre_push_serial
 from _pre_push.runtime.step_runners.parallel import _run_parallel_named_steps
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

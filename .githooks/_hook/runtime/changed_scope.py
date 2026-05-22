@@ -8,11 +8,12 @@ from collections.abc import Mapping
 from functools import lru_cache
 from pathlib import Path
 
+from attrs import frozen
+
 from _hook.repo.env import _merge_process_env
 from _hook.repo.surfaces.runtime import load_repo_changed_scope_frontloading_module
 from _hook.repo.surfaces.runtime import load_repo_control_plane_env_module
 from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Private Helpers

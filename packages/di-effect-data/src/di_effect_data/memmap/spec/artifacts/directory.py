@@ -12,13 +12,14 @@ Boundary: Data models only; no IO behavior.
 from collections.abc import Mapping
 from typing import Any
 
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
 from di_effect_data.memmap.spec.layout import ALLOWED_MODES
 from di_effect_data.memmap.spec.layout import ALLOWED_ORDERS
 from di_effect_data.memmap.spec.layout import DEFAULT_MANIFEST_NAME
 from di_effect_data.memmap.spec.metadata import MEMMAP_FILES_KEY
 from di_effect_data.memmap.spec.metadata import MEMMAP_MANIFEST_KEY
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

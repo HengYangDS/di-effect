@@ -11,13 +11,14 @@ Boundary: Delegates execution to sibling modules.
 
 from collections.abc import MutableMapping
 
+from attrs import frozen
+
 from di_effect_core.policy.engine import PolicyEngine
 from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.io.runtime.manager import IOManager
 from di_effect_data.io.runtime.result import PipelineIOResult
 from di_effect_data.metadata.registry.catalog import MetadataRegistry
 from di_effect_data.pipeline.spec.core import PipelineSpec
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Public API

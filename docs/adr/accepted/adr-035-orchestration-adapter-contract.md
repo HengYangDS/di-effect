@@ -132,7 +132,7 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-1] for value objects;
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for value objects;
   no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
@@ -172,9 +172,9 @@ parity tests.
 | Component                   | Data Structure                                                                                                                  | Rationale                                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | OrchestrationAdapter        | Protocol                                                                                                                        | Small, testable adapter surface                                                                  |
-| CompiledOrchestrationPlan   | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) | Compile shared trigger, lineage, governance, context, and task semantics once                    |
-| CompiledOrchestrationSource | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) | Reusable adapter input encapsulating validated executable task bindings beside one compiled plan |
-| AdapterContext              | [`di_effect_foundation.runtime.attrs.frozen`](../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py) | Immutable runtime context                                                                        |
+| CompiledOrchestrationPlan   | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Compile shared trigger, lineage, governance, context, and task semantics once                    |
+| CompiledOrchestrationSource | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Reusable adapter input encapsulating validated executable task bindings beside one compiled plan |
+| AdapterContext              | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Immutable runtime context                                                                        |
 | ExportArtifact              | Mapping[str, object]                                                                                                            | Orchestrator-neutral export summary                                                              |
 | ValidationProfile           | str                                                                                                                             | CI enforcement profile (base or governance)                                                      |
 
@@ -390,7 +390,7 @@ See [Acceptance Gates - Executable Checklist][ref-6] for the canonical checklist
 ```python
 from typing import Mapping, Optional, Tuple
 from typing_extensions import Protocol
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 
 @frozen
@@ -428,7 +428,7 @@ class OrchestrationAdapter(Protocol):
 | 1.1     | 2026-04-19 | Clarified    | Clarify adapter boundary vs durable execution | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                               | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys

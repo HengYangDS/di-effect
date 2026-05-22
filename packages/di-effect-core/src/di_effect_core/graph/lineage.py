@@ -12,13 +12,14 @@ Boundary: Does not ingest lineage from external systems or apply governance poli
 from collections.abc import Iterable
 from collections.abc import Mapping
 
+from attrs import field
+from attrs import frozen
+from attrs import mutable
+
 from di_effect_core.graph.kernel.graph import GraphKernel
 from di_effect_core.graph.kernel.models import GraphEdge
 from di_effect_core.graph.kernel.models import GraphNode
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
-from di_effect_foundation.runtime.attrs import mutable
 
 # ============================================================================
 # Types and Constants

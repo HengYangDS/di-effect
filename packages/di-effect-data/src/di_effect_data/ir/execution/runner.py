@@ -11,12 +11,13 @@ Boundary: Emits audit envelopes but does not persist them.
 
 from typing import Protocol
 
+from attrs import frozen
+
 from di_effect_core.ir.audit import AuditEnvelope
 from di_effect_core.ir.base import PipelineIR
 from di_effect_data.ir.translation.builder import translate_spec_to_ir
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from di_effect_data.runtime.context import AdapterContext
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Protocols

@@ -130,7 +130,7 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-2] for simple value
+- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
 - **Dependency Policy**: Core remains stdlib-first; optional adapters are explicit and lazy.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
@@ -431,7 +431,7 @@ Notes:
 | 1.0     | 2026-01-24 | Accepted     | Initial draft and library evaluation                           | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
-[ref-2]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-2]: https://www.attrs.org/en/stable/api.html
 [ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/serde/hooks.py

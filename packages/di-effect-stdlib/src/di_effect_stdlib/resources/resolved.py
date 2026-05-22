@@ -11,7 +11,7 @@ Boundary: Data contract only; no resolution behavior.
 
 from pathlib import Path
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
 
 # ============================================================================
 # Public API

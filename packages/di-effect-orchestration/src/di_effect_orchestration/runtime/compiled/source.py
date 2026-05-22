@@ -14,9 +14,10 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import cast
 
+from attrs import field
+from attrs import frozen
+
 from di_effect_core.normalize.strings import normalize_non_empty_str
-from di_effect_foundation.runtime.attrs import field
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_orchestration.runtime.compiled.plan import CompiledOrchestrationPlan
 
 # ============================================================================

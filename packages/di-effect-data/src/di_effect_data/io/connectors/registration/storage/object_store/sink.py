@@ -12,6 +12,8 @@ Boundary: No public registration API ownership.
 from collections.abc import Callable
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_adapters.storage.object_store import coerce_object_payload_bytes
 from di_effect_adapters.storage.oss import write_oss_object
 from di_effect_adapters.storage.s3 import write_s3_object
@@ -33,7 +35,6 @@ from di_effect_data.io.connectors.tabular.rows import count_rows
 from di_effect_data.io.connectors.tabular.rows import mapping_rows
 from di_effect_data.io.runtime.handlers import SinkHandler
 from di_effect_data.io.tabular.formats.csv.rows import write_csv_payload
-from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 
 # ============================================================================

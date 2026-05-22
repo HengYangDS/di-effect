@@ -11,7 +11,7 @@ Boundary: data model only; no projection execution or domain branching.
 
 from collections.abc import Callable
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Types and Constants

@@ -87,7 +87,6 @@ def render_project_metadata(
 
 
 def render_dependencies_section(
-    name: str,
     project: Mapping[str, object],
     internal_order: Sequence[str],
     path: Path,
@@ -101,7 +100,7 @@ def render_dependencies_section(
     )
     lines: list[str] = []
     lines.extend(formatting._major('Runtime Dependencies'))
-    lines.extend(formatting._format_dependencies(name, dependencies, internal_order))
+    lines.extend(formatting._format_dependencies(dependencies, internal_order))
     lines.append('')
     return lines
 

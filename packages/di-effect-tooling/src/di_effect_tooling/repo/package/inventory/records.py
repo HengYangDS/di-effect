@@ -11,7 +11,7 @@ Boundary: model only; pyproject traversal and record loading live in `inventory.
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import frozen
 
 # ============================================================================
 # Public API

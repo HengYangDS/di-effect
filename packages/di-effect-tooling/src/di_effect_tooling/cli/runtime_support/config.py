@@ -11,11 +11,11 @@ Boundary: No command execution; parses config and env only.
 
 import ast
 from collections.abc import Iterable
+from functools import cache
 from pathlib import Path
 from typing import Any
 
 from di_effect_core.exceptions.configuration.config import ConfigError
-from di_effect_foundation.runtime.cache import cache
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import configure_logging
 from di_effect_tooling.cli.runtime_support.binding import resolve_callsite_namespace

@@ -27,7 +27,6 @@ from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import JSON_MAX_SIZE
 from di_effect_core.normalize.sequence import normalize_choice
 from di_effect_core.optional.core import optional_available
-from di_effect_foundation.stdlib.datetime import parse_isoformat
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_stdlib.constants.limits import DEFAULT_LRU_CACHE_SIZE
 from di_effect_stdlib.constants.strings import DECIMAL_POINT
@@ -201,13 +200,20 @@ def _parse_iso_manual(value: str) -> object:
     raise ValueError(f'Invalid isoformat: {value!r}')
 
 
+def _parse_isoformat(value: str) -> datetime.date | datetime.datetime:
+    """Parse one ISO date or datetime with Python 3.12 stdlib behavior."""
+    if 'T' in value or ' ' in value:
+        return datetime.datetime.fromisoformat(value)
+    return datetime.date.fromisoformat(value)
+
+
 def _stdlib_isoparse(value: str) -> object:
     """Return stdlib isoparse."""
     raw = value.strip()
     if not raw:
         raise ValueError('Invalid isoformat: empty')
     try:
-        return parse_isoformat(raw)
+        return _parse_isoformat(raw)
     except ValueError as exc:
         raise ValueError(f'Invalid isoformat: {value!r}') from exc
 

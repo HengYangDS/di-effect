@@ -9,7 +9,7 @@
 import json
 import re
 from pathlib import Path
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_optional_json_mapping
 from di_effect_stdlib.io.paths import normalize_path
 from di_effect_stdlib.io.text import read_lines

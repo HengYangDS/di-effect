@@ -116,10 +116,9 @@ This ADR defines which budgets apply.
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
-- **Python-portability boundary**: MapBackend selection lives in
-  [`di_effect_foundation.runtime.map_backend`][ref-1]; core depends on compat directly
-  ([ADR-032](adr-032-python-portability-boundary.md)).
-- **Project Standard**: Use [`di_effect_foundation.runtime.attrs.frozen`][ref-2] for simple value
+- **Python runtime boundary**: MapBackend selection lives in
+  [`di_effect_core.runtime.maps.backend`][ref-1] ([ADR-032](adr-032-python-portability-boundary.md)).
+- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value
   objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
@@ -139,9 +138,9 @@ path, pyrsistent fallback) and a strict semantics contract.
 
 **Notes**:
 
-- Selection logic is implemented in [`di_effect_foundation.runtime.map_backend`][ref-4]
+- Selection logic is implemented in [`di_effect_core.runtime.maps.backend`][ref-4]
   ([ADR-032](adr-032-python-portability-boundary.md)).
-- Core code imports the compat selector directly; `di-effect-foundation` is the public import path.
+- Core code imports the selector directly from `di_effect_core.runtime.maps.backend`.
 
 ### Key Properties Coverage
 
@@ -219,8 +218,8 @@ flowchart LR
  classDef boundary fill:#eef2ff,stroke:#6366f1,stroke-width:2px,color:#111827
 ```
 
-**Isolation Mechanism**: Core code depends on the compat MapBackend selector; backend choice is
-hidden behind the Python-portability boundary.
+**Isolation Mechanism**: Core code depends on the canonical MapBackend selector; backend choice is
+kept inside `di_effect_core.runtime.maps.backend`.
 
 ---
 
@@ -261,8 +260,8 @@ hidden behind the Python-portability boundary.
   ([ADR-029 appendix](adr-029-mapbackend-strategy/appendix.md)).
 - **Selection rule**: Auto selection happens per call; explicit selection passed in to avoid global
   state.
-- **Compat location**: Selector implementation lives in
-  [`di_effect_foundation.runtime.map_backend`][ref-9]; core imports compat directly.
+- **Canonical location**: Selector implementation lives in
+  [`di_effect_core.runtime.maps.backend`][ref-9]; callers import that owner directly.
 
 ---
 
@@ -307,12 +306,12 @@ semantics contract, diagnostics payload, and performance notes.
 | 1.1     | 2026-01-26 | Amended      | Add Python-portability boundary ownership and re-export                 | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
-[ref-2]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/attrs.py
+[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-2]: https://www.attrs.org/en/stable/api.html
 [ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
-[ref-4]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
-[ref-5]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
-[ref-6]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
-[ref-7]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
-[ref-8]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
-[ref-9]: ../../../packages/di-effect-foundation/src/di_effect_foundation/runtime/map_backend.py
+[ref-4]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-5]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-6]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-7]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-9]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py

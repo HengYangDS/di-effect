@@ -13,7 +13,8 @@ Boundary: CLI binding plus act-specific command normalization and execution only
 
 from pathlib import Path
 
-import di_effect_foundation.runtime.attrs as attrs
+import attrs
+
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION

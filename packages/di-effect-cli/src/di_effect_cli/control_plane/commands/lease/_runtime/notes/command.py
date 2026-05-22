@@ -13,7 +13,7 @@ from di_effect_cli.control_plane.commands.operations.observation.command import 
     finalize_agent_observation_sync,
 )
 from di_effect_core.normalize.tokens.text import text_token
-from di_effect_foundation.typing.dynamic import DynamicValue
+from di_effect_core.typing.dynamic import DynamicValue
 
 # ============================================================================
 # Public API

@@ -1,4 +1,4 @@
-"""Foundation step slice for the policy catalog.
+"""Baseline step slice for the policy catalog.
 
 Responsibility: Define validation, dependency, CLI, and contract baseline steps.
 Usage: Imported by the policy catalog composition layer during step assembly.
@@ -57,8 +57,8 @@ from di_effect_tooling.repo.runtime.commands.checks.repo.portability import (
 # ============================================================================
 
 
-def build_foundation_steps(context: PolicyStepContext) -> list[PolicyStep]:
-    """Build the foundation policy step slice from prepared context."""
+def build_baseline_steps(context: PolicyStepContext) -> list[PolicyStep]:
+    """Build the baseline policy step slice from prepared context."""
     package_metadata_policy_command = context['package_metadata_policy_command']
     root = context['root']
     include_cli_checks = context['include_cli_checks']

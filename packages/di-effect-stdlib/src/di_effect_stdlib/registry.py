@@ -11,12 +11,13 @@ Boundary: static dependency metadata only; no optional backend imports or helper
 
 from collections.abc import Mapping
 
+from attrs import frozen
+
 from di_effect_core.optional.catalog import ecosystem_optional_dependency_descriptor
 from di_effect_core.optional.dependencies import OptionalDependencyDescriptor
 from di_effect_core.optional.registry import registry_ids
 from di_effect_core.optional.registry import registry_record
 from di_effect_core.optional.registry import registry_requirement
-from di_effect_foundation.runtime.attrs import frozen
 
 # ============================================================================
 # Types and Constants

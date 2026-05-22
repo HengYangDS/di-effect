@@ -23,18 +23,11 @@ disposition = "keep"
 reason = "Semantic kernel and canonical host for shared reusable primitives."
 
 [[package]]
-name = "di-effect-foundation"
-track = "shared"
-role = "foundation"
-disposition = "keep"
-reason = "Python 3.12 foundation package for shared runtime primitives."
-
-[[package]]
 name = "di-effect-stdlib"
 track = "shared"
-role = "foundation"
+role = "utility"
 disposition = "keep"
-reason = "Shared utility foundation for config, io, text, and validation helpers."
+reason = "Shared utility host for config, IO, text, and validation helpers."
 
 [[package]]
 name = "di-effect-contracts"

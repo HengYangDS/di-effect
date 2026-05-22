@@ -11,7 +11,9 @@ Boundary: one semantic owner for aggregate data, construction, and repository-fo
 
 from pathlib import Path
 
-from di_effect_foundation.runtime.attrs import frozen
+from attrs import field
+from attrs import frozen
+
 from di_effect_tooling.repo.openspec_change.model.findings import OPENSPEC_CHANGE_FINDING_ADVISORY
 from di_effect_tooling.repo.openspec_change.model.findings import OPENSPEC_CHANGE_FINDING_ERROR
 from di_effect_tooling.repo.openspec_change.model.findings import OPENSPEC_CHANGE_FINDING_PROPOSAL
@@ -50,7 +52,7 @@ class OpenSpecChangeSurfaceAggregate:
     """Aggregated active OpenSpec single-change surface."""
 
     snapshot: OpenSpecChangeSnapshot
-    routing_surface: OpenSpecChangeRoutingSurface = OpenSpecChangeRoutingSurface()
+    routing_surface: OpenSpecChangeRoutingSurface = field(factory=OpenSpecChangeRoutingSurface)
     delta_spec_audits: tuple[OpenSpecSpecPathAudit, ...] = ()
     findings: tuple[OpenSpecChangeFinding, ...] = ()
 
