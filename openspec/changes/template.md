@@ -90,8 +90,9 @@ When all active tasks are complete, prefer:
 di-effect repo openspec official archive <slug> --yes
 ```
 
-After the official archive succeeds, run `di-effect repo openspec archive-layout --check` so
-repo-local archive shape remains canonical.
+After the official archive succeeds, run `di-effect repo openspec archive-layout --check` and
+`di-effect repo openspec check live-spec-diff` so repo-local archive shape and the live-spec scope
+and scenario guard remain canonical.
 
 If live specs are already synchronized or the change is doc or tooling-only, use:
 

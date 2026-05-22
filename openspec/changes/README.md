@@ -56,7 +56,8 @@ di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
 
 The official OpenSpec archive command is the lifecycle authority. After it succeeds, run
-`di-effect repo openspec archive-layout --check` so repo-local archive shape stays canonical. Use
+`di-effect repo openspec archive-layout --check` and `di-effect repo openspec check live-spec-diff`
+so repo-local archive shape and the live-spec scope and scenario guard stay canonical. Use
 `--skip-specs` only when live specs are already synchronized or the change does not need live spec
 materialization.
 

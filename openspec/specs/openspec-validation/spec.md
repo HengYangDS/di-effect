@@ -44,7 +44,7 @@ and this repository's direct live capability model while permitting repo-local f
 - AND supporting docs such as `design.md` MUST remain optional rather than acting as normative
   routing registries
 
-#### Scenario: fast policy includes live-spec retention guard
+#### Scenario: fast policy includes live-spec scope and scenario guard
 
 - GIVEN the fast policy governance slice is assembled
 - WHEN OpenSpec validation checks are selected

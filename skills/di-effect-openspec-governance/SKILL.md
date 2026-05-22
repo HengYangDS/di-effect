@@ -35,7 +35,8 @@ repo-local guardrails and agent-agnostic reuse.
    (`openspec/changes/<slug>/`) and archive only via official `openspec archive <slug>` semantics.
 1. For canonical repo closeout, use `openspec archive <slug> --yes` or the delegated
    `di-effect repo openspec official archive <slug> --yes`, then run
-   `di-effect repo openspec archive-layout --check`.
+   `di-effect repo openspec archive-layout --check` and
+   `di-effect repo openspec check live-spec-diff`.
 1. Treat [`openspec/schemas/di-effect-spec-driven/`](../../openspec/schemas/di-effect-spec-driven/)
    as the canonical repo-owned schema layer.
 1. Keep repository-owned reusable workflow guidance under [`skills/`](../README.md).
@@ -61,7 +62,8 @@ repo-local guardrails and agent-agnostic reuse.
 - If a host-specific adapter exists, treat it as a local consumer of the tracked shared skills
   rather than repository truth.
 - If any wrapper still describes manual folder moves or `repo openspec archive-change`, treat it as
-  stale and use the official CLI archive command plus archive-layout validation instead.
+  stale and use the official CLI archive command plus archive-layout and live-spec-diff validation
+  instead.
 - If archive layout drifts, use the existing normalizer and artifact-path checks instead of
   hand-editing archive folders.
 - If capability boundaries feel too coarse, update the boundary map first and only promote a new
