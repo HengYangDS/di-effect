@@ -64,6 +64,45 @@ def test_collect_live_spec_diff_issues_allows_removed_delta(tmp_path: Path) -> N
     assert issues == ()
 
 
+def test_collect_live_spec_diff_issues_ignores_inline_marker_mentions(tmp_path: Path) -> None:
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='\n'.join(
+            (
+                '+++ b/openspec/specs/kernel/spec.md',
+                '-#### Scenario: old behavior remains explicit',
+            )
+        ),
+        delta_texts=('Out of scope: `## REMOVED Requirements` marker mentions are not deltas.\n',),
+    )
+
+    assert issues == (
+        'openspec/specs/kernel/spec.md removed `old behavior remains explicit` without '
+        '`## REMOVED Requirements` or `## RENAMED Requirements` delta',
+    )
+
+
+def test_changed_delta_texts_reads_delta_specs_only(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proposal = tmp_path / 'openspec/changes/demo/proposal.md'
+    delta = tmp_path / 'openspec/changes/demo/specs/kernel/spec.md'
+    proposal.parent.mkdir(parents=True)
+    delta.parent.mkdir(parents=True)
+    proposal.write_text('## REMOVED Requirements\n', encoding='utf-8')
+    delta.write_text('## MODIFIED Requirements\n', encoding='utf-8')
+    monkeypatch.setattr(
+        module,
+        '_changed_paths',
+        lambda _root: (
+            'openspec/changes/demo/proposal.md',
+            'openspec/changes/demo/specs/kernel/spec.md',
+        ),
+    )
+
+    assert module._changed_delta_texts(tmp_path) == ('## MODIFIED Requirements\n',)  # noqa: SLF001
+
+
 def test_live_spec_diff_main_passes_when_no_live_specs_changed(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

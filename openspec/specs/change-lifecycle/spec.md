@@ -68,6 +68,14 @@ change state actually transitioned to canonical archive state.
 - AND it MUST include complete `Progress` that matches checked and total checklist counts
 - AND deferred downstream work MUST NOT appear as unchecked archived checklist items
 
+#### Scenario: official archive runs live-spec retention guard after success
+
+- GIVEN `di-effect repo openspec official archive <slug> --yes` reports upstream success
+- WHEN the repository wrapper completes the archive invocation
+- THEN it MUST run `di-effect repo openspec check live-spec-diff`
+- AND the wrapper MUST fail when that guard reports accidental live scenario deletion
+- AND the wrapper MUST preserve the official archive output before reporting guard failure
+
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 
 Repo-local OpenSpec archive closeout MUST preserve valid repo-relative Markdown links after an

@@ -100,6 +100,9 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Keep classifications MECE: structural skill drift, evidence-backed new-skill candidates, and
   evidence-backed coverage gaps are separate opportunity categories. Treat meta-skill evidence as a
   separate second-order category, not as an ordinary domain-skill create request.
+- Treat Chinese and English execution notes as equal evidence inputs. Normalize them into the same
+  stable opportunity taxonomy rather than creating language-specific skill categories or prose-only
+  backlogs.
 - Treat terminal skill-system analysis as bounded governance, not a license to create a monolithic
   meta skill. Map the question through Tao, subject, contract, proof, chronicle, and evolution; then
   name the smallest SSOT or gate that should change.

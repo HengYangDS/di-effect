@@ -44,6 +44,13 @@ and this repository's direct live capability model while permitting repo-local f
 - AND supporting docs such as `design.md` MUST remain optional rather than acting as normative
   routing registries
 
+#### Scenario: fast policy includes live-spec retention guard
+
+- GIVEN the fast policy governance slice is assembled
+- WHEN OpenSpec validation checks are selected
+- THEN the policy MUST include `di-effect repo openspec check live-spec-diff`
+- AND the guard MUST share the same implementation used by archive closeout and promotion readiness
+
 ### Requirement: Proposal Dynamic Facet Metadata Is Validated
 
 Repository OpenSpec validation MUST treat optional proposal dynamic facet metadata as repo-local
@@ -275,3 +282,13 @@ manual spec edits.
 - WHEN the changed OpenSpec delta surface declares removed or renamed requirements
 - THEN the live-spec diff guard MAY pass
 - AND official OpenSpec validation and repo-local archive layout checks MUST still run separately
+
+#### Scenario: removal authorization must be a delta spec heading
+
+- GIVEN a changed live spec removes one or more scenario headings
+- AND changed proposal, design, or task text merely mentions `## REMOVED Requirements` or
+  `## RENAMED Requirements`
+- WHEN the live-spec diff guard evaluates the changed OpenSpec delta surface
+- THEN it MUST ignore non-delta-spec mentions of those marker strings
+- AND it MUST only treat exact second-level headings in changed OpenSpec delta spec files as removal
+  or rename authorization

@@ -69,6 +69,45 @@ def test_main_forwards_args_and_returns_upstream_exit_code(
     assert captured.err == 'upstream failure\n'
 
 
+def test_main_runs_live_spec_diff_guard_after_successful_archive(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    calls = []
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_openspec_command',
+        lambda *, strict_powershell_host: ['openspec'],
+    )
+
+    def _fake_run_command(command: object, **kwargs: object) -> object:  # noqa: ANN001
+        calls.append((list(command), kwargs))
+        if len(calls) == 1:
+            return command_result(returncode=0, stdout='archived\n')
+        return command_result(returncode=3, stderr='live spec diff failed\n')
+
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+
+    code = module.main(['archive', 'demo', '--yes'])
+    captured = capsys.readouterr()
+
+    assert code == 3
+    assert calls == [
+        (
+            ['openspec', 'archive', 'demo', '--yes'],
+            {'cwd': tmp_path, 'capture_output': True, 'check': False},
+        ),
+        (
+            ['di-effect', 'repo', 'openspec', 'check', 'live-spec-diff'],
+            {'cwd': tmp_path, 'capture_output': True, 'check': False},
+        ),
+    ]
+    assert captured.out == 'archived\n'
+    assert captured.err == 'live spec diff failed\n'
+
+
 def test_main_reports_resolution_error(monkeypatch: pytest.MonkeyPatch) -> None:
     seen = {}
 

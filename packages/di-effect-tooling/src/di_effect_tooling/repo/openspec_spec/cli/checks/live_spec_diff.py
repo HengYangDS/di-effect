@@ -44,7 +44,7 @@ _MODULE_NAME = 'di_effect_tooling.repo.openspec_spec.cli.checks.live_spec_diff'
 _REEXEC_ENV = 'DI_EFFECT_REPO_OPENSPEC_LIVE_SPEC_DIFF_REEXEC'
 _REMOVED_SCENARIO_RE = re.compile(r'^-#### Scenario: (?P<title>.+?)\s*$')
 _DIFF_SPEC_PATH_RE = re.compile(r'^\+\+\+ b/(?P<path>openspec/specs/[^/]+/spec\.md)$')
-_EXPLICIT_REMOVAL_MARKERS = ('## REMOVED Requirements', '## RENAMED Requirements')
+_EXPLICIT_REMOVAL_HEADING_RE = re.compile(r'^## (?:REMOVED|RENAMED) Requirements\s*$')
 
 # ============================================================================
 # CLI
@@ -192,7 +192,7 @@ def _changed_live_spec_paths(root: Path) -> tuple[str, ...]:
 def _changed_delta_texts(root: Path) -> tuple[str, ...]:
     texts = []
     for path in _changed_paths(root):
-        if not path.startswith('openspec/changes/') or not path.endswith('.md'):
+        if not _is_change_delta_spec_path(path):
             continue
         full_path = root / path
         if full_path.is_file():
@@ -222,7 +222,15 @@ def _base_range_args(root: Path) -> tuple[str, ...]:
 
 
 def _declares_explicit_removal_or_rename(texts: Iterable[str]) -> bool:
-    return any(marker in text for text in texts for marker in _EXPLICIT_REMOVAL_MARKERS)
+    return any(
+        _EXPLICIT_REMOVAL_HEADING_RE.match(line.strip())
+        for text in texts
+        for line in text.splitlines()
+    )
+
+
+def _is_change_delta_spec_path(path: str) -> bool:
+    return path.startswith('openspec/changes/') and '/specs/' in path and path.endswith('/spec.md')
 
 
 def _git_diff_lines(root: Path, args: Sequence[str]) -> tuple[str, ...]:

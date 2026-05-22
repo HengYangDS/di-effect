@@ -103,3 +103,66 @@ def test_skill_opportunity_report_classifies_routing_and_decay_meta_signals(
     rows = payload['opportunities']
     assert isinstance(rows, list)
     assert [row['meta_skill_kind'] for row in rows] == ['evaluate', 'lifecycle']
+
+
+def test_skill_opportunity_report_mines_chinese_skill_gap_markers(tmp_path: Path) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    fullwidth_colon = '\uff1a'
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        f'用户纠偏{fullwidth_colon}需要技能{fullwidth_colon}di-effect-release-orchestration。',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:di-effect-release-orchestration:unmapped_skill_invocation',
+            'skill': 'candidate:di-effect-release-orchestration',
+            'issue': 'unmapped_skill_invocation',
+            'severity': 45,
+            'evidence': (
+                '1 evidence source(s) mention unknown skill '
+                '$di-effect-release-orchestration: var/evidence/run-1/notes.md'
+            ),
+            'category': 'evidence_new_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/run-1/notes.md'],
+        }
+    ]
+
+
+def test_skill_opportunity_report_classifies_chinese_meta_skill_signals(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    fullwidth_colon = '\uff1a'
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        (
+            f'元技能{fullwidth_colon}skill-proof-harness。\n'
+            '多技能组合出现技能冲突, 路由错了且触发错误。\n'
+            '技能过时并有引用漂移; 技能清单需要结构化技能; 技能供应链和提示注入风险。'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['meta_skill_kind'] for row in rows] == [
+        'compose',
+        'evaluate',
+        'lifecycle',
+        'represent',
+        'safety',
+        'skill-proof-harness',
+    ]

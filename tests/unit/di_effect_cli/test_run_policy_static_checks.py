@@ -33,6 +33,7 @@ from di_effect_tooling.repo.runtime.commands.checks.repo.runtime import (
 from di_effect_tooling.repo.runtime.commands.checks.repo.worktree import (
     build_repo_worktree_check_command,
 )
+from di_effect_tooling.workflow.execution.support.policy_runtime import should_run_step
 
 # ============================================================================
 # Tests
@@ -381,6 +382,12 @@ def test_policy_steps_use_module_entrypoints_for_static_governance_checks(tmp_pa
                 python_executable=sys.executable,
             ),
         ],
+        'Check OpenSpec live spec diff': [
+            *build_command_plane_tool_command(
+                'repo.openspec.check.live-spec-diff',
+                python_executable=sys.executable,
+            ),
+        ],
         'Check OpenSpec change completeness': [
             *build_command_plane_tool_command(
                 'repo.openspec.check.change-completeness',
@@ -397,3 +404,37 @@ def test_policy_steps_use_module_entrypoints_for_static_governance_checks(tmp_pa
 
     for label, command in expected_exact.items():
         assert by_label[label]['command'] == command
+
+
+def test_fast_policy_runs_openspec_live_spec_diff_guard(tmp_path: Path) -> None:
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base=None,
+        head=None,
+        root=tmp_path,
+        changed_files=['openspec/specs/change-lifecycle/spec.md'],
+        docs_scoped_files=None,
+        docs_changed_only=False,
+        mypy_changed_only=False,
+        cli_changed_only=False,
+        flags={},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    step = next(row for row in steps if row['label'] == 'Check OpenSpec live spec diff')
+
+    assert step['command'] == [
+        *build_command_plane_tool_command(
+            'repo.openspec.check.live-spec-diff',
+            python_executable=sys.executable,
+        ),
+    ]
+    assert should_run_step(
+        step,
+        changed_only=True,
+        flags={},
+        changed_files=['openspec/specs/change-lifecycle/spec.md'],
+        policy_mode='fast',
+    )

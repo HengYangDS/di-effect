@@ -5,7 +5,7 @@
 [meta]
 version = 2
 owner = "architecture-committee"
-updated = "2026-05-21"
+updated = "2026-05-22"
 
 [retired]
 skill_names = [
@@ -724,8 +724,11 @@ path_globs = [
   ".config/tooling/repo/skill_activation_contracts.toml",
   ".config/tooling/repo/skill_proofs.yaml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/**",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_*.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_proof/**",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/artifacts/skill_opportunities.py",
   "skills/**",
+  "tests/unit/di_effect_tooling/repo/opportunity/test_skill_*.py",
 ]
 pre_reads = [
   "skills/README.md",
@@ -735,12 +738,14 @@ pre_reads = [
 during_rules = [
   "treat skills as reusable workflow contracts and keep activation coverage machine-readable",
   "feed repeated misses, gate failures, and coordination friction back into the skill portfolio instead of leaving them as chat-only lessons",
+  "mine English and Chinese execution evidence into the same stable skill-opportunity taxonomy instead of treating language choice as a separate authority",
   "prove each retained skill has a distinct trigger, authority order, stop conditions, validation path, and interface alignment",
 ]
 post_checks = [
   "run di-effect control-plane check skill-activation --working-tree-scope after changing skill routing or governance metadata",
   "run di-effect control-plane check backend when skill interface surfaces change",
   "run di-effect repo opportunity skill-proof --check --fail-on-findings after changing skill proof suites",
+  "run targeted skill opportunity tests when evidence mining, scanner, or proof runtime code changes",
   "scan active skill surfaces for stale commands, deleted paths, and noncanonical provider names before closure",
   "record whether the changed contracts increase coverage and reduce ambiguous routing",
 ]

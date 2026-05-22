@@ -11,6 +11,7 @@ Boundary: command discovery and passthrough only; OpenSpec remains the lifecycle
 
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from di_effect_tooling.cli.reporting.output import emit_passthrough
 from di_effect_tooling.cli.runtime_support.entrypoint import report_cli_error
@@ -21,6 +22,9 @@ from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_required_command_plane_tool_command,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -39,6 +43,8 @@ Examples:
 
 Use `{command_name} help` for the upstream OpenSpec help output.
 """
+_OFFICIAL_ARCHIVE_COMMAND = 'archive'
+_LIVE_SPEC_DIFF_TOOL_ID = 'repo.openspec.check.live-spec-diff'
 
 # ============================================================================
 # Private Helpers
@@ -47,6 +53,37 @@ Use `{command_name} help` for the upstream OpenSpec help output.
 
 def _is_local_help_request(args: Sequence[str]) -> bool:
     return not args or tuple(args) in {('--help',), ('-h',)}
+
+
+def _is_archive_invocation(args: Sequence[str]) -> bool:
+    return bool(args) and args[0] == _OFFICIAL_ARCHIVE_COMMAND
+
+
+def _emit_command_output(result: object) -> None:
+    stdout = command_stdout(result)
+    stderr = command_stderr(result)
+    if stdout:
+        emit_passthrough(stdout, stream=sys.stdout, end='' if stdout.endswith('\n') else '\n')
+    if stderr:
+        emit_passthrough(stderr, stream=sys.stderr, end='' if stderr.endswith('\n') else '\n')
+
+
+def _run_live_spec_diff_guard(root: Path) -> int:
+    try:
+        command = build_required_command_plane_tool_command(_LIVE_SPEC_DIFF_TOOL_ID)
+    except RuntimeError as exc:
+        return report_cli_error(str(exc))
+    try:
+        result = run_command(
+            command,
+            cwd=root,
+            capture_output=True,
+            check=False,
+        )
+    except OSError as exc:
+        return report_cli_error(f'Failed to execute OpenSpec live-spec diff guard: {exc}')
+    _emit_command_output(result)
+    return command_exit_code(result)
 
 
 # ============================================================================
@@ -68,6 +105,7 @@ def main(
             end='',
         )
         return 0
+    root = repo_root()
     try:
         command = [*resolve_openspec_command(strict_powershell_host=True), *trailing]
     except RuntimeError as exc:
@@ -75,17 +113,15 @@ def main(
     try:
         result = run_command(
             command,
-            cwd=repo_root(),
+            cwd=root,
             capture_output=True,
             check=False,
         )
     except OSError as exc:
         return report_cli_error(f'Failed to execute official OpenSpec CLI: {exc}')
 
-    stdout = command_stdout(result)
-    stderr = command_stderr(result)
-    if stdout:
-        emit_passthrough(stdout, stream=sys.stdout, end='' if stdout.endswith('\n') else '\n')
-    if stderr:
-        emit_passthrough(stderr, stream=sys.stderr, end='' if stderr.endswith('\n') else '\n')
-    return command_exit_code(result)
+    _emit_command_output(result)
+    exit_code = command_exit_code(result)
+    if exit_code != 0 or not _is_archive_invocation(trailing):
+        return exit_code
+    return _run_live_spec_diff_guard(root)

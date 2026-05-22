@@ -196,6 +196,13 @@ It classifies evidence rows separately from structural portfolio drift:
 | `evidence_contract_gap` | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match | Update coverage or split/create a narrower skill |
 | `evidence_meta_skill`   | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills               | Evaluate as second-order portfolio mechanism     |
 
+Evidence mining is language-tolerant for the repository's operating language. It recognizes English
+and Chinese markers for unknown skills, meta-skill candidates, routing misses, trigger errors,
+negative controls, skill lifecycle drift, skill representation gaps, and skill safety/supply-chain
+signals. Keep the taxonomy English and machine-stable (`compose`, `evaluate`, `lifecycle`,
+`represent`, `safety`) even when evidence text is Chinese; the output category is the SSOT-facing
+classification, not a translation layer.
+
 The repeated-source rule is intentional: a single uncovered path mention is usually routing noise,
 while two independent evidence sources justify a backlog row. Unknown `$skill` invocations are
 already explicit user or runtime intent and can surface after one source, but they still require
