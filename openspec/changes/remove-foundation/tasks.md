@@ -25,5 +25,6 @@
 
 ## Status
 
-Implementation is in progress. Code and metadata migration is complete; active documentation and
-final validation remain.
+Implementation is in progress. Code and metadata migration is complete; active documentation is
+aligned, and final push validation is closing package metadata import-order fallout from direct
+`attrs` adoption.
