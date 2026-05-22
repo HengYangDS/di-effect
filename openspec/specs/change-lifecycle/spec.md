@@ -8,7 +8,9 @@ OpenSpec change lifecycle semantics: when a change is required, where active wor
 stay change-local, and when archive becomes authoritative.
 
 ---
+
 ## Requirements
+
 ### Requirement: Spec-Driven Change Process
 
 Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec
