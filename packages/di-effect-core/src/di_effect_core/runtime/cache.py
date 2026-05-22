@@ -482,10 +482,13 @@ async def _async_cached_call(
 def _build_cache(strategy: str, maxsize: int, ttl: float | None) -> _CacheStore:
     """Create a cache instance for the selected strategy."""
     if strategy == 'lru':
-        return LRUCache(maxsize=maxsize)
+        return cast(_CacheStore, LRUCache[str, object](maxsize=maxsize))
     if strategy == 'lfu':
-        return LFUCache(maxsize=maxsize)
+        return cast(_CacheStore, LFUCache[str, object](maxsize=maxsize))
     if strategy == 'ttl':
-        return TTLCache(maxsize=maxsize, ttl=300.0 if ttl is None else ttl)
+        return cast(
+            _CacheStore,
+            TTLCache[str, object, float](maxsize=maxsize, ttl=300.0 if ttl is None else ttl),
+        )
     msg = f'Unknown cache strategy: {strategy}'
     raise ValueError(msg)

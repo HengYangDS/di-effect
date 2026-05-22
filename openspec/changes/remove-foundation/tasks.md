@@ -26,5 +26,6 @@
 ## Status
 
 Implementation is in progress. Code and metadata migration is complete; active documentation is
-aligned, and final push validation is closing direct `attrs` adoption fallout: import ordering and
-historical redundant casts are being removed instead of preserved as compatibility noise.
+aligned, and final push validation is closing direct dependency fallout: import ordering, historical
+redundant casts, and the explicit cachetools-to-cache-protocol boundary are being tightened instead
+of preserved as compatibility noise.
