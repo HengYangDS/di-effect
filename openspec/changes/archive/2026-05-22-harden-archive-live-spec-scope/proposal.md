@@ -48,7 +48,12 @@ None.
 - Affected code/tests:
 
   - `di-effect repo openspec check live-spec-diff`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/live_spec_diff.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/live_spec_diff.py
+    ```
+
   - `packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json`
   - `tests/unit/di_effect_tooling/repo/openspec_spec/cli/test_live_spec_diff.py`
   - `skills/openspec-change-archive/SKILL.md`

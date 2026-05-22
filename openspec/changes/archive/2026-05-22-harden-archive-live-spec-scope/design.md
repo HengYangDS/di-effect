@@ -4,10 +4,10 @@
 
 ## Decision
 
-Reuse `di-effect repo openspec check live-spec-diff` as the single guard surface. The command already
-runs after successful official archive through the repo command plane, participates in fast policy,
-and is present in promotion readiness. Extending that command keeps archive validation in one place
-instead of adding a parallel archive-specific checker.
+Reuse `di-effect repo openspec check live-spec-diff` as the single guard surface. The command
+already runs after successful official archive through the repo command plane, participates in fast
+policy, and is present in promotion readiness. Extending that command keeps archive validation in
+one place instead of adding a parallel archive-specific checker.
 
 The guard compares changed live spec paths to changed delta spec paths by capability name:
 
