@@ -23,6 +23,27 @@ variance is represented in governed policy data.
 
 Use this gate before merge, handoff, or refactor closeout. Fix failed items before claiming closure.
 
+### Tool Selection
+
+Use one blocking tool per semantic domain. A faster tool replaces an incumbent only when it
+preserves the same contract, reduces the maintained surface, and has repository evidence for zero
+unresolved diagnostic drift. Otherwise it stays advisory.
+
+| Domain                    | Blocking selection                         | Replacement posture                                                                   |
+| ------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Python lint and format    | Ruff check and Ruff format                 | Keep. Do not reintroduce Black, isort, Flake8, or Pylint as parallel style owners.    |
+| Python type contracts     | mypy                                       | Keep as SSOT until a faster checker proves equivalent on this repo. Use ty or Pyrefly |
+|                           |                                            | only as canary lanes before promotion.                                                |
+| Python docstring contract | pydoclint plus Ruff DOC rules              | Keep pydoclint for signature semantics. Treat docformatter as retireable local        |
+|                           |                                            | cleanup once Ruff/pydoclint cover the required behavior.                              |
+| Markdown format and lint  | mdformat plus markdownlint-cli2            | Keep unless dprint or Prettier proves byte-stable output and rule parity.             |
+| TOML                      | Taplo                                      | Keep; evaluate Tombi only if schema diagnostics or maintenance justify migration.     |
+| YAML, JSON, INI           | Existing tool-bound formatters and linters | Keep dedicated tools unless the format-selection policy proves a lower-entity stack.  |
+| Prose style               | Vale                                       | Keep for repo-specific semantic rules; use Harper, textlint, or alex only as advice.  |
+| Shell                     | shfmt plus ShellCheck                      | Keep.                                                                                 |
+| Hook orchestration        | pre-commit                                 | Evaluate faster runners only as orchestration swaps; they must not change gate        |
+|                           |                                            | semantics.                                                                            |
+
 ### Design
 
 - [ ] The changed surface has one semantic owner.

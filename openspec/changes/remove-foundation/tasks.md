@@ -1,7 +1,7 @@
 # Tasks
 
 - State: active
-- Progress: 10/11 completed
+- Progress: 11/12 completed
 
 ## Change Preparation
 
@@ -16,6 +16,8 @@
 - [x] Update package dependencies and generated requirements.
 - [x] Rewrite portability governance as retired-namespace enforcement.
 - [x] Update active docs, ADRs, and generated summaries.
+- [x] Harden tooling-list synchronization so retired package directories cannot enter mypy targets
+  through filesystem globbing.
 
 ## Validation
 

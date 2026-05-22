@@ -295,7 +295,20 @@ disable_error_code = [
   "var-annotated",
 ]
 files = [
-  "packages/*/src",
+  "packages/di-effect-core/src",
+  "packages/di-effect-stdlib/src",
+  "packages/di-effect-contracts/src",
+  "packages/di-effect-surface/src",
+  "packages/di-effect-adapters/src",
+  "packages/di-effect-ai/src",
+  "packages/di-effect-data/src",
+  "packages/di-effect-observability/src",
+  "packages/di-effect-orchestration/src",
+  "packages/di-effect-security/src",
+  "packages/di-effect-governance/src",
+  "packages/di-effect-tooling/src",
+  "packages/di-effect-cli/src",
+  "packages/di-effect-test/src",
 ]
 
 [[tool.mypy.overrides]]

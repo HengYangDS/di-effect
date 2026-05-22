@@ -2,6 +2,15 @@
 
 ---
 
+## Contents
+
+- [Gate Selection Matrix](#gate-selection-matrix)
+- [Tool Ownership Boundary](#tool-ownership-boundary)
+- [Canonical Commands](#canonical-commands)
+- [Failure Classification](#failure-classification)
+- [Failure Record](#failure-record)
+- [Coverage-Only Blocker Playbook](#coverage-only-blocker-playbook)
+
 ## Gate Selection Matrix
 
 | Change type                    | Fast baseline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Hardened closure gate                                   |
@@ -20,6 +29,20 @@ escalating.
 Remote GitHub Actions or GitLab hosted pipeline failures are not ordinary gate-selection problems
 when the same local gate or emulator does not reproduce them. Route those to
 `$di-effect-ci-runtime-parity-diagnosis` with the provider run evidence.
+
+### Tool Ownership Boundary
+
+Use [quality assurance tool selection][ref-1] as the SSOT for blocking tools and replacement
+criteria. Gate triage may add faster advisory lanes, but it must not promote a tool to blocking
+status until the candidate preserves the incumbent semantic contract and has zero unresolved
+diagnostic drift in this repository.
+
+- Keep Ruff as the Python lint and format owner.
+- Keep mypy as the blocking Python type-contract owner.
+- Use ty or Pyrefly only as canary lanes until parity evidence closes their repo diagnostics.
+- Keep Vale as the prose semantic owner for repo-specific terminology and policy rules.
+- Treat orchestration swaps such as faster pre-commit runners as runner changes only; they must not
+  change gate semantics.
 
 ### Canonical Commands
 
@@ -93,3 +116,5 @@ for that command surface, not as a failure of the underlying policy.
 1. Identify uncovered hotspots from coverage report.
 1. Add targeted tests in the smallest affected modules first.
 1. Re-run strict tests until fail-under passes.
+
+[ref-1]: ../../../rules/guidelines/quality_assurance.md#tool-selection

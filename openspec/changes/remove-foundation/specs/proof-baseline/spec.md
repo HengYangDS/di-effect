@@ -24,6 +24,14 @@ directly by their owning packages.
 - THEN the proof baseline MUST fail that source tree
 - AND the package MUST NOT be treated as an allowed compatibility owner
 
+#### Scenario: retired package directories do not enter type-check target authority
+
+- GIVEN a deleted package leaves an empty or untracked directory under `packages/`
+- WHEN tooling list synchronization materializes full-repo mypy targets
+- THEN the target list MUST derive from tracked package metadata rather than `packages/*/src`
+  filesystem globbing
+- AND retired local directories MUST NOT become type-check authority by their physical presence
+
 #### Scenario: direct dependency ownership replaces wrapper ownership
 
 - GIVEN a package imports `attrs` or another third-party runtime directly

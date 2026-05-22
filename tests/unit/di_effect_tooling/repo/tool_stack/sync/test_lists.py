@@ -99,7 +99,11 @@ def test_run_updates_tool_targets_from_python_policy(
         'di_effect_zeta',
     ]
     assert tool['mypy']['python_version'] == '3.9'
-    assert tool['mypy']['files'] == ['packages/*/src']
+    assert tool['mypy']['files'] == [
+        'packages/di-effect-alpha/src',
+        'packages/di-effect-rusty/src',
+        'packages/di-effect-zeta/src',
+    ]
     assert tool['ty']['environment']['python-version'] == '3.10'
     assert tool['ty']['environment']['extra-paths'] == ['./packages/retired/src']
     assert tool['ruff']['target-version'] == 'py311'
@@ -120,7 +124,7 @@ def test_run_check_detects_mypy_files_drift(
     pyproject_path = tmp_path / 'pyproject.toml'
     content = read_text(pyproject_path, encoding='utf-8')
     content = content.replace(
-        '"packages/*/src",',
+        '"packages/di-effect-alpha/src",',
         '"packages/retired/src",',
         1,
     )
@@ -162,6 +166,18 @@ def test_iter_packages_uses_canonical_package_name_for_directory_alias(tmp_path:
 
     assert list(sync_tooling_lists._iter_packages(tmp_path)) == [  # noqa: SLF001
         ('di-effect-example', 'di_effect_example', 'packages/alias-local/src')
+    ]
+
+
+def test_mypy_file_targets_use_tracked_package_src_paths() -> None:
+    packages = [
+        ('di-effect-core', 'di_effect_core', 'packages/di-effect-core/src'),
+        ('di-effect-tooling', 'di_effect_tooling', 'packages/di-effect-tooling/src'),
+    ]
+
+    assert sync_tooling_lists._mypy_file_targets(packages) == [  # noqa: SLF001
+        'packages/di-effect-core/src',
+        'packages/di-effect-tooling/src',
     ]
 
 

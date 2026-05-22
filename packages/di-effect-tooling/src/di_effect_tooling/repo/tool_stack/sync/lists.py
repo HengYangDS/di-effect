@@ -39,7 +39,6 @@ SECTION_MYPY = 'tool.mypy'
 SECTION_TY_ENV = 'tool.ty.environment'
 SECTION_RUFF = 'tool.ruff'
 SECTION_RUFF_ISORT = 'tool.ruff.lint.isort'
-MYPY_FILES_GLOB = 'packages/*/src'
 
 # ============================================================================
 # Private Helpers
@@ -61,6 +60,11 @@ def _normalize_order(modules: list[str], preferred: list[str] | None) -> list[st
         remaining = sorted(item for item in modules if item not in ordered)
         return ordered + remaining
     return sorted(modules)
+
+
+def _mypy_file_targets(packages: Sequence[tuple[str, str, str]]) -> list[str]:
+    """Return tracked package src paths for mypy's full-repo file scope."""
+    return [src_path for _, _, src_path in packages]
 
 
 def _format_addopts(tokens: Sequence[str]) -> str:
@@ -231,7 +235,7 @@ def _run(args: object) -> int:
     _replace_scalar(lines, SECTION_TY_ENV, 'python-version', ty_python)
     _replace_scalar(lines, SECTION_RUFF, 'target-version', _to_ruff_target(ruff_python))
     _replace_list(lines, SECTION_COVERAGE, 'source', ordered_modules)
-    _replace_list(lines, SECTION_MYPY, 'files', [MYPY_FILES_GLOB])
+    _replace_list(lines, SECTION_MYPY, 'files', _mypy_file_targets(packages))
     _replace_list(lines, SECTION_RUFF_ISORT, 'known-first-party', ordered_modules)
 
     updated = '\n'.join(lines)
