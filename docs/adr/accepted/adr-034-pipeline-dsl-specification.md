@@ -119,8 +119,8 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-8] for value objects;
-  no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-9]).
+- **Project Standard**: Use [`attrs.frozen`][ref-8] for value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-9]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics defined in [ADR-002](adr-002-effect-five-layer.md),
@@ -159,12 +159,12 @@ schema and graph separation, compiled to core
 
 ### Key Object Mapping - SSOT
 
-| Component    | Data Structure                                                                                                                  | Rationale                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Component    | Data Structure                                             | Rationale                                |
+| ------------ | ---------------------------------------------------------- | ---------------------------------------- |
 | StepSpec     | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Immutable step definition                |
 | PipelineSpec | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Immutable pipeline definition            |
-| Metadata     | MapBackend[str, object]                                                                                                         | Policy and integration hooks (immutable) |
-| Edges        | Tuple\[Tuple[str, str], ...\]                                                                                                   | Pipeline graph, not DI graph             |
+| Metadata     | MapBackend[str, object]                                    | Policy and integration hooks (immutable) |
+| Edges        | Tuple\[Tuple[str, str], ...\]                              | Pipeline graph, not DI graph             |
 
 **Notes**:
 

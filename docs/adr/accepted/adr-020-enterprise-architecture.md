@@ -119,8 +119,9 @@ This ADR defines which budgets apply.
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md),
   [ADR-015](adr-015-opentelemetry.md)).
 - **Dependency Versions**: Dependency ranges are SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Python runtime boundary**: Python 3.12 stdlib APIs are imported directly; backend selection lives
-  in `di_effect_core.runtime.maps.backend` ([ADR-032](adr-032-python-portability-boundary.md)).
+- **Python runtime boundary**: Python 3.12 stdlib APIs are imported directly; backend selection
+  lives in `di_effect_core.runtime.maps.backend`
+  ([ADR-032](adr-032-python-portability-boundary.md)).
 - **Stdlib boundary**: Core does not depend on
   [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md); stdlib may depend on core
   types.
@@ -134,8 +135,8 @@ This ADR defines which budgets apply.
 
 - **Backports**: Runtime backport wrappers are retired; typing-only backports use
   `typing_extensions` when required ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -401,7 +402,7 @@ Notes:
 
 | Version | Date       | Change Class | Authority Delta                                                | Impact                                                             | Evidence                                                                |
 | ------- | ---------- | ------------ | -------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| 1.7     | 2026-02-01 | Clarified    | Refresh extension index dependencies (core/stdlib alignment) | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                         |
+| 1.7     | 2026-02-01 | Clarified    | Refresh extension index dependencies (core/stdlib alignment)   | Narrows interpretation without expanding decision authority.       | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.6     | 2026-01-29 | Amended      | Reinforce curated dependency policy and app-layer minimization | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |
 | 1.5     | 2026-01-26 | Amended      | Add compat tier and adapter contract constraints               | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Architecture Boundary](#architecture-boundary) |
 | 1.4     | 2026-01-26 | Amended      | Promote to Accepted; confirm extension index SSOT              | Changes active ruling while preserving the decision identity.      | [Decision](#decision) + [Rationale](#rationale)                         |

@@ -112,15 +112,15 @@ This ADR defines which budgets apply.
 
 - **Type Hints**: Public APIs must be typed
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-1]).
-- **Immutability**: Core objects favor [`attrs.frozen`][ref-2] where
-  appropriate ([ADR-001](adr-001-immutability.md)).
+- **Immutability**: Core objects favor [`attrs.frozen`][ref-2] where appropriate
+  ([ADR-001](adr-001-immutability.md)).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **Dependency reuse**: Use makefun/wrapt from [`pyproject.toml`](../../../pyproject.toml) for
   signature-safe helpers.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.

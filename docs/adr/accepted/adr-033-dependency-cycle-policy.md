@@ -121,8 +121,8 @@ This ADR defines which budgets apply.
 - **Exceptions**: Use core exception types for cycle errors
   ([ADR-007](adr-007-exceptions-implementation.md)).
 - **Immutability**: Graph structures are immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
 **Continued**:
 

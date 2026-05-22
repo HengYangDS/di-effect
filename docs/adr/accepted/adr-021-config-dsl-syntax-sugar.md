@@ -85,16 +85,14 @@ without compromising type safety?
 - Clear boundary between config layer and core APIs.
 - Validation and mapping tools for configuration input.
 - Use standard formats (TOML/JSON/.env) with existing parsers/backports, not custom parsers.
-- Map configuration into typed [`attrs.frozen`][ref-1] objects before
-  execution.
+- Map configuration into typed [`attrs.frozen`][ref-1] objects before execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
 ### Assumptions
 
 - **Optional layer**: Config adapter is opt-in; core runs without it.
 - **Validation first**: Config is validated before [`Injector`][ref-2] execution.
-- **Typed models**: Config maps to [`attrs.frozen`][ref-3] or validated
-  models.
+- **Typed models**: Config maps to [`attrs.frozen`][ref-3] or validated models.
 
 ### Non-Goals
 
@@ -122,8 +120,8 @@ This ADR defines which budgets apply.
   [ADR-026](adr-026-serialization-strategy.md)).
 - **Backports**: Allowed; parsing uses stdlib/backports
   ([ADR-008](adr-008-backports-integration.md)) when the relevant scope requires it.
-- **Project Standard**: Use [`attrs.frozen`][ref-4] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-5]).
+- **Project Standard**: Use [`attrs.frozen`][ref-4] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-5]).
 
 **Continued**:
 
@@ -142,8 +140,8 @@ custom DSL in core.
 - Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if the relevant scope
   requires it.
-- The adapter maps config to typed [`attrs.frozen`][ref-6] models
-  before [`Injector`][ref-7] execution.
+- The adapter maps config to typed [`attrs.frozen`][ref-6] models before [`Injector`][ref-7]
+  execution.
 - Schema validation stays outside core and is explicitly chosen by the user (marshmallow or pydantic
   v1).
 
@@ -362,8 +360,8 @@ class ApiConfig(BaseModel):
 Notes:
 
 - Pydantic 2 is the validated option for Python 3.12+ runtime validation.
-- Pydantic 2 is optional and stays outside core; map to
-  [`attrs.frozen`][ref-8] if the relevant scope requires it.
+- Pydantic 2 is optional and stays outside core; map to [`attrs.frozen`][ref-8] if the relevant
+  scope requires it.
 - Keep Pydantic out of core unless a governed adapter profile selects it explicitly.
 
 ---

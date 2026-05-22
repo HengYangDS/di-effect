@@ -107,8 +107,8 @@ This ADR defines which budgets apply.
   custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 
 **Continued**:

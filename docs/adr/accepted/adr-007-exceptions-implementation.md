@@ -124,12 +124,12 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
+- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
 - **Implementation locality**: Exceptions are implemented in [`di_effect_core.exceptions`][ref-4],
   not reused from other packages.
-- **Dependency Policy**: Use [`attrs`][ref-5] (attrs wrapper) and
-  pyrsistent for immutable context; avoid unnecessary heavy dependencies in the error path.
+- **Dependency Policy**: Use [`attrs`][ref-5] (attrs wrapper) and pyrsistent for immutable context;
+  avoid unnecessary heavy dependencies in the error path.
 
 **Continued**:
 
@@ -155,11 +155,11 @@ base class and a flat hierarchy of framework-specific error subclasses.
 
 ### Key Object Mapping - SSOT
 
-| Component        | Data Structure                                                                                                         | Rationale                                     |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Base error       | [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py) | Immutable context + structured logging        |
-| Framework errors | Flat subclasses                                                                                                        | Predictable taxonomy without deep inheritance |
-| Hook emission    | [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py)           | Pluggable observability events                |
+| Component        | Data Structure                                                                                               | Rationale                                     |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| Base error       | [`di_effect_core.exceptions.Error`](../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py)  | Immutable context + structured logging        |
+| Framework errors | Flat subclasses                                                                                              | Predictable taxonomy without deep inheritance |
+| Hook emission    | [`di_effect_core.hooks.core.HookManager`](../../../packages/di-effect-core/src/di_effect_core/hooks/core.py) | Pluggable observability events                |
 
 **Notes**:
 

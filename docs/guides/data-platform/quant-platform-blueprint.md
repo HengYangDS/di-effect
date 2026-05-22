@@ -107,7 +107,7 @@ Package grouping (condensed):
 
 | Group            | Packages (examples)                                               | Role                                   | Assessment                            |
 | ---------------- | ----------------------------------------------------------------- | -------------------------------------- | ------------------------------------- |
-| Kernel           | di-effect-core, di-effect-stdlib            | deterministic runtime                  | clear boundaries, good stability      |
+| Kernel           | di-effect-core, di-effect-stdlib                                  | deterministic runtime                  | clear boundaries, good stability      |
 | Platform DSL     | di-effect-data                                                    | spec + policy + data workflows         | canonical host is di-effect-data      |
 | Orchestration    | di-effect-orchestration                                           | workflow + messaging coordination      | canonical host is correct             |
 | Governance + obs | di-effect-governance, di-effect-observability, di-effect-security | audit, lineage, access control         | good separation, avoid cross-coupling |

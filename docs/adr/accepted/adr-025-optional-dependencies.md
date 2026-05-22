@@ -108,8 +108,8 @@ deterministic behavior, version validation, thread safety, and observability?
 ### Assumptions
 
 - [`di_effect_core.exceptions.DependencyError`][ref-2] exists and is the canonical error type.
-- [`importlib.metadata`][ref-3] provides `version()` for package lookup
-  (backports shim remains available).
+- [`importlib.metadata`][ref-3] provides `version()` for package lookup (backports shim remains
+  available).
 - [`di_effect_core.hooks.core.HookManager`][ref-4] is the plugin manager; optional hook emission
   uses it ([ADR-027](adr-027-hook-contracts.md)).
 - `lazy-object-proxy` and `packaging` are core dependencies.
@@ -137,18 +137,19 @@ This ADR defines which budgets apply.
   bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Error Type**: Use [`di_effect_core.exceptions.DependencyError`][ref-5] only.
-- **Backports**: Version lookup must use [`importlib.metadata`][ref-6]
-  (backports shim remains available) ([ADR-008](adr-008-backports-integration.md),
+- **Backports**: Version lookup must use [`importlib.metadata`][ref-6] (backports shim remains
+  available) ([ADR-008](adr-008-backports-integration.md),
   [ADR-032](adr-032-python-portability-boundary.md)).
 - **Extension index**: Optional extensions are listed in
   [ADR-020](adr-020-enterprise-architecture.md).
 
 **Continued**:
 
-- **Project Standard**: Use [`attrs.frozen`][ref-7] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-8]).
+- **Project Standard**: Use [`attrs.frozen`][ref-7] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-8]).
 - **Python runtime boundary**: Python 3.12 stdlib APIs are imported directly; optional third-party
-  packages stay behind optional-dependency helpers ([ADR-032](adr-032-python-portability-boundary.md)).
+  packages stay behind optional-dependency helpers
+  ([ADR-032](adr-032-python-portability-boundary.md)).
 - **Isolation**: The module does not import optional packages at import time.
 - **Observability safety**: Hook failures must not raise
   ([ADR-011](adr-011-observability-strategy.md)).
@@ -190,13 +191,13 @@ emits `di.optional.resolve`.
 
 ### Integration Mapping
 
-| Dependency                                                                                                                                 | Usage                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
-| `lazy_object_proxy.Proxy`                                                                                                                  | Transparent lazy proxy  |
-| `packaging.specifiers`                                                                                                                     | PEP 440 validation      |
-| [`importlib.metadata`](https://docs.python.org/3/library/importlib.metadata.html) | Metadata version lookup |
-| [`di_effect_core.exceptions.DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py)       | DependencyError type    |
-| [`di_effect_core.optional.hooks`](../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py)                                   | Hook dispatch adapter   |
+| Dependency                                                                                                                           | Usage                   |
+| ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------- |
+| `lazy_object_proxy.Proxy`                                                                                                            | Transparent lazy proxy  |
+| `packaging.specifiers`                                                                                                               | PEP 440 validation      |
+| [`importlib.metadata`](https://docs.python.org/3/library/importlib.metadata.html)                                                    | Metadata version lookup |
+| [`di_effect_core.exceptions.DependencyError`](../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py) | DependencyError type    |
+| [`di_effect_core.optional.hooks`](../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py)                             | Hook dispatch adapter   |
 
 ### Adapter Contract - SSOT
 
@@ -306,8 +307,8 @@ flowchart LR
 
 ## Compatibility Strategy
 
-- Use [`importlib.metadata`][ref-14] for version lookup across Python
-  versions (backports shim remains available).
+- Use [`importlib.metadata`][ref-14] for version lookup across Python versions (backports shim
+  remains available).
 - Use PEP 440 validation via `packaging.SpecifierSet`.
 - Keep error semantics aligned with `DependencyError`.
 - Maintain API parity with prior optional loader to ease migration.

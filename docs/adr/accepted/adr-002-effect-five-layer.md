@@ -100,8 +100,8 @@ enabling enterprise-grade extension and runtime orchestration?
 
 - **Surface discipline**: The default path uses Registry/Injector only; optional features remain
   outside core flows.
-- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via
-  `attrs`, pyrsistent) rather than custom frameworks.
+- **Dependency reuse**: Hooks and metadata reuse existing packages (pluggy, attrs via `attrs`,
+  pyrsistent) rather than custom frameworks.
 - **No duplication**: Layer 3/4 reuse registry/graph/Scope components instead of parallel runtime
   stacks.
 

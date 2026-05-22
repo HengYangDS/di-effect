@@ -120,8 +120,8 @@ This ADR defines which budgets apply.
   backport notes remain in [ADR-008](adr-008-backports-integration.md) as historical context.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend
   selection/semantics follow [ADR-029](adr-029-mapbackend-strategy.md).
 - **Thread Safety**: Scope write paths follow [ADR-012](adr-012-thread-safety.md).

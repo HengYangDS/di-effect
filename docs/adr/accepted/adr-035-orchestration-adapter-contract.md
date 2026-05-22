@@ -132,8 +132,8 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for value objects;
-  no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges and markers are SSOT in
   [pyproject.toml](../../../pyproject.toml).
 - **Core boundary**: Core semantics in [ADR-002](adr-002-effect-five-layer.md),
@@ -169,14 +169,14 @@ parity tests.
 
 ### Key Object Mapping - SSOT
 
-| Component                   | Data Structure                                                                                                                  | Rationale                                                                                        |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| OrchestrationAdapter        | Protocol                                                                                                                        | Small, testable adapter surface                                                                  |
+| Component                   | Data Structure                                             | Rationale                                                                                        |
+| --------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| OrchestrationAdapter        | Protocol                                                   | Small, testable adapter surface                                                                  |
 | CompiledOrchestrationPlan   | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Compile shared trigger, lineage, governance, context, and task semantics once                    |
 | CompiledOrchestrationSource | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Reusable adapter input encapsulating validated executable task bindings beside one compiled plan |
 | AdapterContext              | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Immutable runtime context                                                                        |
-| ExportArtifact              | Mapping[str, object]                                                                                                            | Orchestrator-neutral export summary                                                              |
-| ValidationProfile           | str                                                                                                                             | CI enforcement profile (base or governance)                                                      |
+| ExportArtifact              | Mapping[str, object]                                       | Orchestrator-neutral export summary                                                              |
+| ValidationProfile           | str                                                        | CI enforcement profile (base or governance)                                                      |
 
 **Notes**:
 

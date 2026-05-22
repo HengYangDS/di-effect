@@ -117,9 +117,10 @@ This ADR defines which budgets apply.
   [ADR-008](adr-008-backports-integration.md).
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Python runtime boundary**: MapBackend selection lives in
-  [`di_effect_core.runtime.maps.backend`][ref-1] ([ADR-032](adr-032-python-portability-boundary.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
+  [`di_effect_core.runtime.maps.backend`][ref-1]
+  ([ADR-032](adr-032-python-portability-boundary.md)).
+- **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-3]).
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
 - **Dependency Versions**: Version ranges and extras SSOT in

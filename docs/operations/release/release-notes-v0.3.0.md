@@ -30,7 +30,7 @@ package-scoped context without scattering release history back into package root
 | Package                                                                          | Impact     | Scan first                                                                 |
 | -------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
 | [`di-effect-core`](../../../packages/di-effect-core/README.md)                   | Major      | runtime/DI reset, explicit `di = di.use(injector)`, explicit `MapBackend`  |
-| `di-effect-foundation`       | Medium     | compatibility boundary, explicit submodule imports, backport ownership     |
+| `di-effect-foundation`                                                           | Medium     | compatibility boundary, explicit submodule imports, backport ownership     |
 | [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md)               | Medium     | optional utility layer, casting/logging/resource helper alignment          |
 | [`di-effect-data`](../../../packages/di-effect-data/README.md)                   | Major      | pipeline DSL, runtime IO, AdapterContext, quality catalog, graph inference |
 | [`di-effect-surface`](../../../packages/di-effect-surface/README.md)             | Medium     | request/web/gRPC/MCP transport helpers, MCP client surface                 |
@@ -271,8 +271,7 @@ Root artifact check prevents `.benchmarks/` in project root.
 - **Supported**: Python 3.6 - 3.13
 - **Tested**: Full matrix (py36, py37, py38, py39, py310, py311, py312, py313)
 - **Default Dev**: Python 3.12
-- **Compatibility Package**:
-  `di-effect-foundation` (backports + shims)
+- **Compatibility Package**: `di-effect-foundation` (backports + shims)
 
 ---
 

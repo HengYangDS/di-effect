@@ -115,8 +115,8 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)), runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Layering**: Architecture boundaries are defined in [ADR-002](adr-002-effect-five-layer.md).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Result Semantics**: Result is defined in [ADR-023](adr-023-result-type-definition.md).

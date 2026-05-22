@@ -81,7 +81,7 @@ The core runtime is built from concrete modules with narrow responsibilities:
 | Threading       | [`di_effect_core/injector/variants/threading.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/threading.py)                                                                 | Thread-safe injector scope writes and shared session binding                  |
 | Asyncio         | [`di_effect_core/injector/variants/asyncio.py`](../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py)                                                                     | Async registration, resolution, execution, and scopes                         |
 | Hooks           | [`di_effect_core/hooks/core.py`](../../packages/di-effect-core/src/di_effect_core/hooks/core.py)                                                                                                   | Pluggy-backed event and encoding hook manager                                 |
-| Map backend     | [`di_effect_core/runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py)                                                                                 | Persistent map selection and diagnostics                                      |
+| Map backend     | [`di_effect_core/runtime/maps/backend.py`](../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py)                                                                               | Persistent map selection and diagnostics                                      |
 
 ## Quick Start Guide
 

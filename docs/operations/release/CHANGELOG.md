@@ -44,8 +44,7 @@ All notable changes to the di-effect monorepo will be documented in this file.
   [`di-effect-observability`](../../../packages/di-effect-observability/README.md),
   [`di-effect-security`](../../../packages/di-effect-security/README.md),
   [`di-effect-test`](../../../packages/di-effect-test/README.md),
-  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md),
-  `di-effect-foundation`, and
+  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md), `di-effect-foundation`, and
   [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md): release metadata and
   internal dependency floors are aligned to the same `0.4.0` train.
 
@@ -169,9 +168,9 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 - [`di-effect-core`](../../../packages/di-effect-core/README.md): the runtime, DI, computation, and
   graph foundation was reset around the new package structure and explicit binding model.
-- `di-effect-foundation` and
-  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md): compatibility/backport and
-  optional utility surfaces were narrowed into explicit capability modules.
+- `di-effect-foundation` and [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md):
+  compatibility/backport and optional utility surfaces were narrowed into explicit capability
+  modules.
 - [`di-effect-data`](../../../packages/di-effect-data/README.md): pipeline DSL, runtime IO, data
   quality catalog, graph projection, and runtime helper surfaces became first-class release
   subjects.

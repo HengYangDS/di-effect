@@ -113,8 +113,8 @@ This ADR defines which budgets apply.
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per [ADR-008](adr-008-backports-integration.md)/
   [ADR-032](adr-032-python-portability-boundary.md).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
 

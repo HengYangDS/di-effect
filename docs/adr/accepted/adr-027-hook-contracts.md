@@ -116,8 +116,8 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **Dependency reuse**: Use pluggy (core dependency) for hook contracts.
 - **Dependency policy**: Curated dependencies are allowed; zero-dependency is not a goal.
 - **Safe encoding**: Payloads must be safe-encodable ([ADR-026](adr-026-serialization-strategy.md)).

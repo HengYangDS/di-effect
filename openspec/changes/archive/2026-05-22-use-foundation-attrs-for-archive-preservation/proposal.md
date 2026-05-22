@@ -43,7 +43,12 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/preservation.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/preservation.py
+    ```
+
   - `openspec/specs/proof-baseline/spec.md`
 
 - Interfaces, migrations, or operational risks:

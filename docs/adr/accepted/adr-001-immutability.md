@@ -126,9 +126,9 @@ targets while supporting version management, concurrency safety, and deep immuta
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
-- **Project Standard**: Simple value objects use
-  [`attrs.frozen`][ref-1] (wrapper with capability-driven slots guard
-  for Generic + slots); **no dataclasses** ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Simple value objects use [`attrs.frozen`][ref-1] (wrapper with
+  capability-driven slots guard for Generic + slots); **no dataclasses**
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Policy**: Immutability uses [`attrs.frozen`][ref-3]
 
   - tuples for value objects; `pyrsistent` is used where structural sharing matters (graph).
@@ -164,16 +164,16 @@ targets while supporting version management, concurrency safety, and deep immuta
 
 #### Key Object Mapping - SSOT
 
-| Component       | Data Structure                                                                                                                  | Rationale                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Registry        | Mutable shell + `MapBackend`                                                                                                    | Version semantics + hot path performance  |
-| DependencyGraph | `attrs.frozen` + `map_backend` + `pset`                                                                                         | Graph structure + structural sharing      |
-| ExecutionPlan   | `attrs.frozen` + tuple                                                                                                          | Stable cache key + ordered access         |
-| Registration    | `attrs.frozen`                                                                                                                  | Immutable record, minimal overhead        |
-| Computation     | `attrs.frozen` + tuple + `MapBackend`                                                                                           | Immutable description + hot path metadata |
-| Scope           | Mutable store + `MapBackend` + `Lock`                                                                                           | Copy-on-Write concurrent reads            |
+| Component       | Data Structure                                             | Rationale                                 |
+| --------------- | ---------------------------------------------------------- | ----------------------------------------- |
+| Registry        | Mutable shell + `MapBackend`                               | Version semantics + hot path performance  |
+| DependencyGraph | `attrs.frozen` + `map_backend` + `pset`                    | Graph structure + structural sharing      |
+| ExecutionPlan   | `attrs.frozen` + tuple                                     | Stable cache key + ordered access         |
+| Registration    | `attrs.frozen`                                             | Immutable record, minimal overhead        |
+| Computation     | `attrs.frozen` + tuple + `MapBackend`                      | Immutable description + hot path metadata |
+| Scope           | Mutable store + `MapBackend` + `Lock`                      | Copy-on-Write concurrent reads            |
 | Config          | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) | Simple value object, uniform style        |
-| Result          | See [ADR-023](adr-023-result-type-definition.md)                                                                                | Result semantics SSOT                     |
+| Result          | See [ADR-023](adr-023-result-type-definition.md)           | Result semantics SSOT                     |
 
 **Notes**:
 
@@ -214,13 +214,12 @@ See [`attrs.frozen`][ref-8].
 
 - **Simple value objects**: Shallow immutability is enough for \<5 fields without nested
   collections.
-- **Uniform style**: Project standard uses attrs via [`attrs`][ref-5]
-  only, avoids dual stacks.
+- **Uniform style**: Project standard uses attrs via [`attrs`][ref-5] only, avoids dual stacks.
 - **Decision note**: Compared with dataclasses, attrs keeps the project on one value-object model
   and matches project standards.
-- **Compatibility**: Use [`attrs.frozen`][ref-6]; compat only disables
-  slots for Generic classes when the runtime cannot support slots + Generic. `cached_property`
-  relies on `__dict__` on older Python; avoid slots-only classes when using it.
+- **Compatibility**: Use [`attrs.frozen`][ref-6]; compat only disables slots for Generic classes
+  when the runtime cannot support slots + Generic. `cached_property` relies on `__dict__` on older
+  Python; avoid slots-only classes when using it.
 - **Scope**: Shallow immutability only; nested collections should be persistent or frozen.
 
 ---

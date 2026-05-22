@@ -5,7 +5,7 @@
 ## Why
 
 Skill activation contracts already list closeout `post_checks`, and skill proof suites already carry
-`closure_validation` cases. Those two machine-readable surfaces can currently drift: a new required
+`closure_validation` cases. Those two machine-readable surfaces can drift when a new required
 `di-effect` command may be added to `post_checks` without any closure proof validating that command
 family. That leaves a manual review burden for exactly the kind of SKILL surface drift the portfolio
 gate should detect.

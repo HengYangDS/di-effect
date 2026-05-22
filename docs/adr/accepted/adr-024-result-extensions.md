@@ -119,8 +119,8 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
-- **Project Standard**: Use [`attrs.frozen`][ref-1] with slots; no
-  dataclasses; follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
+- **Project Standard**: Use [`attrs.frozen`][ref-1] with slots; no dataclasses; follow
+  [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and

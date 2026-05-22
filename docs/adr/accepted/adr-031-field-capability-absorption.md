@@ -123,8 +123,8 @@ This ADR defines which budgets apply.
   [`DependencyGraph`](../../../packages/di-effect-core/src/di_effect_core/graph/__init__.py) is
   authoritative ([ADR-018](adr-018-graph-persistence.md)).
 - **Immutability**: Core data structures remain immutable ([ADR-001](adr-001-immutability.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
+- **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 
 **Continued**:
 

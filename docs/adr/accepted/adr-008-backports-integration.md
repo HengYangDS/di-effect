@@ -33,20 +33,20 @@ wrapper package.
 
 ## Canonical Forms
 
-| Concern               | Canonical form                         |
-| --------------------- | -------------------------------------- |
-| Cache helpers         | `functools.cache`, `cached_property`   |
-| Context helpers       | `contextlib`                           |
-| Dispatch              | `functools.singledispatchmethod`       |
-| Import metadata       | `importlib.metadata`                   |
-| Import resources      | `importlib.resources`                  |
-| Graph sorting         | `graphlib`                             |
-| Path helpers          | `pathlib` methods                      |
-| String helpers        | native `str` methods                   |
-| TOML parsing          | `tomllib` through the TOML loader      |
-| Time zones            | `zoneinfo`                             |
-| Value objects         | direct `attrs` imports                 |
-| Persistent map choice | `di_effect_core.runtime.maps.backend`   |
+| Concern               | Canonical form                        |
+| --------------------- | ------------------------------------- |
+| Cache helpers         | `functools.cache`, `cached_property`  |
+| Context helpers       | `contextlib`                          |
+| Dispatch              | `functools.singledispatchmethod`      |
+| Import metadata       | `importlib.metadata`                  |
+| Import resources      | `importlib.resources`                 |
+| Graph sorting         | `graphlib`                            |
+| Path helpers          | `pathlib` methods                     |
+| String helpers        | native `str` methods                  |
+| TOML parsing          | `tomllib` through the TOML loader     |
+| Time zones            | `zoneinfo`                            |
+| Value objects         | direct `attrs` imports                |
+| Persistent map choice | `di_effect_core.runtime.maps.backend` |
 
 ## Rules
 

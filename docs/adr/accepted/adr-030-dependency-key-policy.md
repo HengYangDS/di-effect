@@ -116,8 +116,8 @@ This ADR defines which budgets apply.
   (see [tox.ini](../../../tox.ini)).
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
-- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value
-  objects; no dataclasses ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
+- **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
+  ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Keys are immutable and hashable ([ADR-001](adr-001-immutability.md)).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and packages in [`pyproject.toml`](../../../pyproject.toml);
@@ -145,8 +145,8 @@ aliasing, deterministic normalization at API boundaries, and canonical string id
 | Component                                                                     | Data Structure                                                                                                                                                           | Rationale                         |
 | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
 | DepKey                                                                        | Union of [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) and [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | Explicit key type boundary        |
-| [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) wrapper around `type`                    | Stable, hashable identity         |
-| [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) wrapper around canonical string          | Stable, collision-safe names      |
+| [`TypeKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) wrapper around `type`                                                                                         | Stable, hashable identity         |
+| [`NameKey`](../../../packages/di-effect-core/src/di_effect_core/keys/core.py) | [`attrs.frozen`](https://www.attrs.org/en/stable/api.html) wrapper around canonical string                                                                               | Stable, collision-safe names      |
 | Path                                                                          | Tuple of segments -> NameKey                                                                                                                                             | Deterministic naming from paths   |
 | Alias map                                                                     | Map[DepKey, DepKey]                                                                                                                                                      | Explicit bridge between key kinds |
 

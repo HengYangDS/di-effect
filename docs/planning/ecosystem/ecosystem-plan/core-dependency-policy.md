@@ -10,8 +10,8 @@ Date: 2026-05-22
 - **Reference map**:
   [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)
 
-Core dependencies are explicit and package-local. Python 3.12 is the active runtime floor, so
-stdlib APIs are imported directly and no compatibility package owns backports or facade imports.
+Core dependencies are explicit and package-local. Python 3.12 is the active runtime floor, so stdlib
+APIs are imported directly and no compatibility package owns backports or facade imports.
 
 ## Core Runtime Dependencies
 

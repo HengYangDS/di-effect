@@ -945,7 +945,7 @@
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [],
       "registry_path": "adr/accepted/adr-032-python-portability-boundary.md",
-      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python",
+      "scope": "[di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python runtime",
       "status": "Accepted",
       "superseded_by": [],
       "supersedes": [],

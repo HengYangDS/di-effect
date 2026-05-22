@@ -777,17 +777,17 @@ result = await async_injector.run(handler)
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-| ADR | Decision                    | Code Surface                                |
-| --- | --------------------------- | ------------------------------------------- |
-| 001 | Immutability                | `attrs.frozen` |
-| 002 | Five-layer architecture     | effect/computation/injector layering        |
-| 003 | Effect standardization      | Result + Effect + Computation               |
-| 004 | Injector.run returns Result | `def run() -> Result[E, T]`                 |
-| 005 | Scope management            | Scope/ScopeManager                          |
-| 010 | AsyncInjector               | `asyncio.gather`                            |
-| 012 | ThreadSafeInjector          | lock-free reads + scope write locks         |
-| 013 | Progressive compilation     | `registry._version`                         |
-| 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`                 |
+| ADR | Decision                    | Code Surface                         |
+| --- | --------------------------- | ------------------------------------ |
+| 001 | Immutability                | `attrs.frozen`                       |
+| 002 | Five-layer architecture     | effect/computation/injector layering |
+| 003 | Effect standardization      | Result + Effect + Computation        |
+| 004 | Injector.run returns Result | `def run() -> Result[E, T]`          |
+| 005 | Scope management            | Scope/ScopeManager                   |
+| 010 | AsyncInjector               | `asyncio.gather`                     |
+| 012 | ThreadSafeInjector          | lock-free reads + scope write locks  |
+| 013 | Progressive compilation     | `registry._version`                  |
+| 018 | Mermaid + JSON              | `to_mermaid()`, `to_json()`          |
 
 ---
 

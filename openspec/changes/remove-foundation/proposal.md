@@ -2,9 +2,9 @@
 
 ## Summary
 
-Remove `di-effect-foundation` as a runtime package and retire the `di_effect_foundation`
-namespace. Python 3.12 is the runtime floor, so thin compatibility wrappers around stdlib APIs and
-`attrs` no longer justify a package-level abstraction.
+Remove `di-effect-foundation` as a runtime package and retire the `di_effect_foundation` namespace.
+Python 3.12 is the runtime floor, so thin compatibility wrappers around stdlib APIs and `attrs` no
+longer justify a package-level abstraction.
 
 ## Why
 
@@ -38,8 +38,8 @@ None.
   packages leave no active package, CI, IDE, MCP, requirements, or generated package-list surface;
   facet:lifecycle=implementation,validation; facet:surface=schema,mcp,docs
 - `layer-direction`: subject=runtime-capability-owner-directness; reuse=extend; change=runtime
-  capability ownership resolves to concrete modules directly rather than package-level
-  compatibility wrappers; facet:lifecycle=implementation,validation; facet:surface=schema,docs
+  capability ownership resolves to concrete modules directly rather than package-level compatibility
+  wrappers; facet:lifecycle=implementation,validation; facet:surface=schema,docs
 - `proof-baseline`: subject=python-runtime-foundation-retirement; reuse=extend; change=Python
   runtime import proof rejects the retired foundation namespace while allowing Python 3.12 stdlib
   and directly declared third-party imports; facet:lifecycle=implementation,validation;

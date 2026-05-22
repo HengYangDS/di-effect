@@ -15,9 +15,8 @@ listing, or phase implementation plan.
 ## Authority Trace
 
 This implementation map is derived from package source trees, package READMEs, and the tracked
-Python 3.12+ runtime policy, especially
-[`di-effect-core`](../../packages/di-effect-core/README.md). It points to owners; it does not define
-public API by itself.
+Python 3.12+ runtime policy, especially [`di-effect-core`](../../packages/di-effect-core/README.md).
+It points to owners; it does not define public API by itself.
 
 ## Core Runtime Modules
 
@@ -42,9 +41,9 @@ public API by itself.
 
 ## Runtime Boundary
 
-Python 3.12 stdlib APIs are imported directly. Real reusable primitives live in their semantic
-owner modules such as `di_effect_core.runtime.maps.backend`; the retired `di_effect_foundation`
-namespace must not be documented as an active import surface.
+Python 3.12 stdlib APIs are imported directly. Real reusable primitives live in their semantic owner
+modules such as `di_effect_core.runtime.maps.backend`; the retired `di_effect_foundation` namespace
+must not be documented as an active import surface.
 
 ## Support And Extension Packages
 

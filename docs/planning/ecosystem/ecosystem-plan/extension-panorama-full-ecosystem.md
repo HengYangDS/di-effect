@@ -21,10 +21,10 @@ package), **Planned** (not delivered).
 
 ### Shared Foundation Coverage
 
-| Package          | Role      | Status      | Notes                                               |
-| ---------------- | --------- | ----------- | --------------------------------------------------- |
+| Package          | Role      | Status      | Notes                                                |
+| ---------------- | --------- | ----------- | ---------------------------------------------------- |
 | di-effect-core   | Runtime   | Implemented | Python 3.12 runtime floor, map backend, core algebra |
-| di-effect-stdlib | Utilities | Implemented | Config, logging, casting, text, validation adapters |
+| di-effect-stdlib | Utilities | Implemented | Config, logging, casting, text, validation adapters  |
 
 #### Tier Summary
 

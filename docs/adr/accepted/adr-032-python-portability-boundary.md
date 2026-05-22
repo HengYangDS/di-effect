@@ -22,8 +22,8 @@ links:
 - **Decision Version**: 2.0
 - **Decision Change Date**: 2026-05-22
 - **Record Review Date**: 2026-05-22
-- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python
-  runtime boundary
+- **Scope**: [di-effect-core](../../../packages/di-effect-core/README.md) / Global / Python runtime
+  boundary
 - **Reference map**: [ADR Index](../adr-index.md)
 
 ## Decision
@@ -37,21 +37,21 @@ contracts.
 
 ## Runtime Ownership
 
-| Concern                    | Canonical owner                                      |
-| -------------------------- | ---------------------------------------------------- |
-| Value objects              | Direct `attrs` imports with package-local dependency |
-| Cache helpers              | `functools`                                         |
-| Context managers           | `contextlib`                                        |
-| Date/time ISO parsing      | `datetime.date` and `datetime.datetime`             |
-| Import metadata            | `importlib.metadata`                                |
-| Import resources           | `importlib.resources`                               |
-| Path helpers               | `pathlib`                                           |
-| Shell joining              | `shlex`                                             |
-| TOML parsing               | `tomllib` inside the canonical TOML loader          |
-| Time zones                 | `zoneinfo`                                          |
-| Persistent map selection   | `di_effect_core.runtime.maps.backend`                |
-| Dynamic typing helpers     | `di_effect_core.typing.dynamic`                     |
-| SDK boundary helpers       | `di_effect_core.runtime.sdk.boundary`               |
+| Concern                  | Canonical owner                                      |
+| ------------------------ | ---------------------------------------------------- |
+| Value objects            | Direct `attrs` imports with package-local dependency |
+| Cache helpers            | `functools`                                          |
+| Context managers         | `contextlib`                                         |
+| Date/time ISO parsing    | `datetime.date` and `datetime.datetime`              |
+| Import metadata          | `importlib.metadata`                                 |
+| Import resources         | `importlib.resources`                                |
+| Path helpers             | `pathlib`                                            |
+| Shell joining            | `shlex`                                              |
+| TOML parsing             | `tomllib` inside the canonical TOML loader           |
+| Time zones               | `zoneinfo`                                           |
+| Persistent map selection | `di_effect_core.runtime.maps.backend`                |
+| Dynamic typing helpers   | `di_effect_core.typing.dynamic`                      |
+| SDK boundary helpers     | `di_effect_core.runtime.sdk.boundary`                |
 
 ## Dependency Policy
 
