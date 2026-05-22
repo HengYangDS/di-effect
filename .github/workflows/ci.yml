@@ -171,7 +171,11 @@ jobs:
             di-effect policy run --mode "${mode}"
           fi
         else
-          di-effect policy run --mode "${mode}"
+          if [ "${mode}" = "full" ]; then
+            di-effect policy run --mode "${mode}" --profile full-cached
+          else
+            di-effect policy run --mode "${mode}"
+          fi
         fi
     - name: Python public/private governance gates
       run: |

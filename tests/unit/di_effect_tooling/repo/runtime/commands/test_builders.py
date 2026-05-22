@@ -84,6 +84,20 @@ def test_build_policy_cli_command_supports_governance_facts_manifest() -> None:
     )
 
 
+def test_build_policy_cli_command_supports_explicit_profile() -> None:
+    assert module.build_policy_cli_command(
+        policy_mode='full',
+        profile='full-cached',
+    ) == module.build_required_command_plane_tool_command(
+        'policy.run',
+        '--mode',
+        'full',
+        '--profile',
+        'full-cached',
+        python_executable=module.sys.executable,
+    )
+
+
 def test_build_policy_command_forwards_governance_facts_manifest() -> None:
     assert module.build_policy_command(
         'changed',

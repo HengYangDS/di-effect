@@ -93,19 +93,28 @@ def build_policy_profile_steps(
 def policy_profile_env(
     profile_name: object,
     profiles: Mapping[str, object],
+    env_sets: Mapping[str, object] | None = None,
 ) -> dict[str, str]:
     """Return process env overrides declared by one named policy profile."""
     normalized_name = normalize_policy_profile_name(profile_name)
     if normalized_name is None:
         return {}
     profile = _profile_mapping(profiles, normalized_name)
-    return (
+    resolved: dict[str, str] = {}
+    for env_set_name in require_string_tuple(
+        profile.get('env_sets', []),
+        field=f'profiles.{normalized_name}.env_sets',
+        dedupe=True,
+    ):
+        resolved.update(_env_set_mapping(env_sets, env_set_name))
+    resolved.update(
         _optional_string_mapping(
             profile.get('env'),
             field=f'profiles.{normalized_name}.env',
         )
         or {}
     )
+    return resolved
 
 
 def apply_policy_profile_step_overrides(
@@ -147,6 +156,24 @@ def _profile_mapping(profiles: Mapping[str, object], profile_name: str) -> dict[
         return {str(item_key): item_value for item_key, item_value in value.items()}
     known = ', '.join(sorted(str(key) for key in profiles)) or '<none>'
     raise ValueError(f'Unknown policy profile {profile_name!r}. Available profiles: {known}')
+
+
+def _env_set_mapping(env_sets: Mapping[str, object] | None, env_set_name: str) -> dict[str, str]:
+    if env_sets is None:
+        raise ValueError(f'Unknown policy env set {env_set_name!r}. Available env sets: <none>')
+    normalized = normalize_policy_profile_name(env_set_name)
+    for key, value in env_sets.items():
+        if normalize_policy_profile_name(key) != normalized:
+            continue
+        return (
+            _optional_string_mapping(
+                value,
+                field=f'env_sets.{env_set_name}',
+            )
+            or {}
+        )
+    known = ', '.join(sorted(str(key) for key in env_sets)) or '<none>'
+    raise ValueError(f'Unknown policy env set {env_set_name!r}. Available env sets: {known}')
 
 
 def _apply_text_defaults(args: RuntimeNamespace, profile: Mapping[str, object]) -> None:

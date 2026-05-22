@@ -202,6 +202,7 @@ def _build_core_steps(
 
     policy = shared_command_kernel.build_policy_cli_command(
         policy_mode='local' if mode == 'fast' else mode,
+        profile='full-cached' if mode == 'full' else None,
         changed_only=mode == 'fast',
         governance_facts_manifest=governance_facts_manifest,
         frontloaded_scope=mode == 'fast' and not governance_facts_manifest,

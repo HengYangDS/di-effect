@@ -24,9 +24,9 @@ def _profiles() -> dict:
             'mypy_changed_only': 'false',
             'cli_changed_only': 'false',
             'mermaid_cache': 'true',
+            'env_sets': ['policy-cache-enabled'],
             'env': {
-                'DI_EFFECT_TEXT_BOUNDARY_CACHE': '1',
-                'DI_EFFECT_PYDOCLINT_CACHE': '1',
+                'DI_EFFECT_PYDOCLINT_CACHE': 'profile-override',
             },
             'steps': [
                 {
@@ -52,10 +52,7 @@ def _profiles() -> dict:
             'cli_changed_only': 'false',
             'mermaid_cache': 'false',
             'force_no_cache': True,
-            'env': {
-                'DI_EFFECT_PYDOCLINT_CACHE': '0',
-                'DI_EFFECT_DOCSTR_COVERAGE_CACHE': '0',
-            },
+            'env_sets': ['policy-cache-disabled'],
             'steps': [
                 {
                     'label': 'Run kernel-convergence close-first regression',
@@ -69,6 +66,20 @@ def _profiles() -> dict:
                     'requires': [],
                 }
             ],
+        },
+    }
+
+
+def _env_sets() -> dict:
+    return {
+        'policy-cache-enabled': {
+            'DI_EFFECT_TEXT_BOUNDARY_CACHE': '1',
+            'DI_EFFECT_PYDOCLINT_CACHE': '1',
+        },
+        'policy-cache-disabled': {
+            'DI_EFFECT_TEXT_BOUNDARY_CACHE': '0',
+            'DI_EFFECT_PYDOCLINT_CACHE': '0',
+            'DI_EFFECT_DOCSTR_COVERAGE_CACHE': '0',
         },
     }
 
@@ -135,21 +146,35 @@ def test_build_policy_profile_steps_uses_registered_command_plane_tool() -> None
 
 
 def test_policy_profile_env_returns_profile_process_env_overrides() -> None:
-    env = module.policy_profile_env('kernel_convergence_closure_uncached', _profiles())
+    env = module.policy_profile_env(
+        'kernel_convergence_closure_uncached',
+        _profiles(),
+        _env_sets(),
+    )
 
     assert env == {
+        'DI_EFFECT_TEXT_BOUNDARY_CACHE': '0',
         'DI_EFFECT_PYDOCLINT_CACHE': '0',
         'DI_EFFECT_DOCSTR_COVERAGE_CACHE': '0',
     }
 
 
 def test_policy_profile_env_returns_cached_closure_overrides() -> None:
-    env = module.policy_profile_env('kernel_convergence_closure', _profiles())
+    env = module.policy_profile_env(
+        'kernel_convergence_closure',
+        _profiles(),
+        _env_sets(),
+    )
 
     assert env == {
         'DI_EFFECT_TEXT_BOUNDARY_CACHE': '1',
-        'DI_EFFECT_PYDOCLINT_CACHE': '1',
+        'DI_EFFECT_PYDOCLINT_CACHE': 'profile-override',
     }
+
+
+def test_policy_profile_env_fails_closed_for_unknown_env_set() -> None:
+    with pytest.raises(ValueError, match='Unknown policy env set'):
+        module.policy_profile_env('kernel_convergence_closure', _profiles(), {})
 
 
 def test_apply_policy_profile_step_overrides_forces_explicit_no_cache() -> None:

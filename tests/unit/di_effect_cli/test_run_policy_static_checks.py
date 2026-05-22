@@ -323,6 +323,7 @@ def test_policy_steps_use_module_entrypoints_for_static_governance_checks(tmp_pa
                 'repo.check.mcp.service-evidence',
                 python_executable=sys.executable,
             ),
+            '--refresh',
         ],
         'Check policy SSOT guard': [
             *build_repo_governance_check_command('policy-ssot'),

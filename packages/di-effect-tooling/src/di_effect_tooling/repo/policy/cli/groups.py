@@ -5,6 +5,7 @@
 # ============================================================================
 
 _POLICY_GROUP_ORDER: tuple[str, ...] = (
+    'triage',
     'bootstrap',
     'repo_structure',
     'dependencies',
@@ -21,6 +22,7 @@ _POLICY_GROUP_ORDER: tuple[str, ...] = (
     'misc',
 )
 _GROUP_LABELS = {
+    'triage': 'Triage',
     'bootstrap': 'Bootstrap/Sync',
     'repo_structure': 'Repository Structure',
     'dependencies': 'Dependency & Metadata',
@@ -38,6 +40,24 @@ _GROUP_LABELS = {
 }
 _GROUP_INDEX = {name: idx for idx, name in enumerate(_POLICY_GROUP_ORDER)}
 _GROUP_RULES: tuple[dict, ...] = (
+    {
+        'group': 'triage',
+        'labels': (
+            'Validate policy registry',
+            'Check action profile contracts',
+            'Check package metadata',
+            'Check tooling lists',
+            'Check quality tooling inventory',
+            'Check DocOS artifacts',
+            'Check doc registry sync',
+            'Check decision version guard',
+            'Check markdown format (mdformat)',
+            'Check import style',
+            'Check MCP/service invocation evidence',
+            'Check OpenSpec artifact path contract',
+            'Check OpenSpec live spec diff',
+        ),
+    },
     {
         'group': 'mcp_runtime',
         'label_tokens': ('mcp',),
@@ -167,10 +187,15 @@ def _matches_group_rule(
     rule: dict,
 ) -> bool:
     return (
-        _contains_any(label, tuple(rule.get('label_tokens', ())))
+        _matches_exact_label(label, tuple(rule.get('labels', ())))
+        or _contains_any(label, tuple(rule.get('label_tokens', ())))
         or _contains_any(command, tuple(rule.get('command_tokens', ())))
         or bool(requires & set(rule.get('requires', ())))
     )
+
+
+def _matches_exact_label(label: str, labels: tuple[str, ...]) -> bool:
+    return label in {str(item).lower() for item in labels}
 
 
 def _contains_any(text: str, tokens: tuple[str, ...]) -> bool:

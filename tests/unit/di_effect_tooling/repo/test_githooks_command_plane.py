@@ -67,6 +67,17 @@ def test_pre_push_semantic_commands_use_public_command_plane() -> None:
         '--governance-facts-manifest',
         'var/reports/governance.json',
     ]
+    assert commands.policy_full_host == [
+        'di-effect',
+        'policy',
+        'run',
+        '--mode',
+        'full',
+        '--profile',
+        'full-cached',
+        '--governance-facts-manifest',
+        'var/reports/governance.json',
+    ]
     assert commands.changed_tests_host == [
         'di-effect',
         'test',
@@ -79,6 +90,7 @@ def test_pre_push_semantic_commands_use_public_command_plane() -> None:
     ]
     assert commands.skill_activation_docker == commands.skill_activation_host
     assert commands.policy_docker == commands.policy_host
+    assert commands.policy_full_docker == commands.policy_full_host
     assert commands.changed_tests_docker == commands.changed_tests_host
 
 

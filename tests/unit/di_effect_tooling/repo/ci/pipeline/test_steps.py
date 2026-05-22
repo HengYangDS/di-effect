@@ -53,7 +53,15 @@ def test_build_steps_full_mode() -> None:
     assert [step['name'] for step in result] == ['pre_commit', 'policy', 'tests']
     assert '--all-files' in result[0]['command']
     assert result[1]['command'][:4] == ['di-effect', 'policy', 'run', '--mode']
-    assert result[1]['command'][-1] == 'full'
+    assert result[1]['command'] == [
+        'di-effect',
+        'policy',
+        'run',
+        '--mode',
+        'full',
+        '--profile',
+        'full-cached',
+    ]
     assert result[2]['command'][:3] == ['di-effect', 'test', 'run']
     assert '--no-cov-fail' in result[2]['command']
 

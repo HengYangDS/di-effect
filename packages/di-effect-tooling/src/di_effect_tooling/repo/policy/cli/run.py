@@ -59,6 +59,7 @@ _ACTION_PROFILE_ID = 'act:run_policy'
 _PROFILE = load_action_profile(_ACTION_PROFILE_ID)
 _PROFILE_DEFAULTS = action_profile_table(_PROFILE, 'defaults', action_id=_ACTION_PROFILE_ID)
 _PROFILE_PROFILES = mapping_or_empty(_PROFILE.get('profiles'))
+_PROFILE_ENV_SETS = mapping_or_empty(_PROFILE.get('env_sets'))
 _FAST_LOCAL_POLICY_MODES = (policy_constants.POLICY_MODE_FAST, policy_constants.POLICY_MODE_LOCAL)
 _FAST_LOCAL_FULL_POLICY_MODES = (*_FAST_LOCAL_POLICY_MODES, policy_constants.POLICY_MODE_FULL)
 _CHANGED_SCOPE_DEFAULTS = (
@@ -471,6 +472,7 @@ def _run_policy_execution(
         policy_profiles.policy_profile_env(
             getattr(args, 'profile', None),
             _PROFILE_PROFILES,
+            _PROFILE_ENV_SETS,
         )
     )
     env.setdefault('DI_EFFECT_RESOURCE_STRICT', '1')

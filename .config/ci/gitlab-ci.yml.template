@@ -398,7 +398,11 @@ policy:
         di-effect policy run --mode "${policy_mode}"
       fi
     else
-      di-effect policy run --mode "${policy_mode}"
+      if [ "${policy_mode}" = "full" ]; then
+        di-effect policy run --mode "${policy_mode}" --profile full-cached
+      else
+        di-effect policy run --mode "${policy_mode}"
+      fi
     fi
   - |
     set -euo pipefail

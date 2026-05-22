@@ -80,7 +80,7 @@ def _pre_push_semantic_commands(
     )
     policy_full_commands = _governed_public_tool_commands(
         tool_id='policy.run',
-        args=('--mode', 'full'),
+        args=('--mode', 'full', '--profile', 'full-cached'),
         governance_manifest_rel_path=governance_manifest_rel_path,
     )
     changed_test_commands = _governed_public_tool_commands(

@@ -224,6 +224,7 @@ def build_governance_steps(context: PolicyStepContext) -> list[PolicyStep]:
         build_policy_tool_step(
             'Check MCP/service invocation evidence',
             'repo.check.mcp.service-evidence',
+            '--refresh',
         ),
         build_policy_step(
             'Check policy SSOT guard',

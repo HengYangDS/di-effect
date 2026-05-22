@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.repo.policy.cli.groups as policy_groups
 import di_effect_tooling.repo.policy.cli.run as module
 from tests._namespace import TestNamespace
 
@@ -168,3 +169,31 @@ def test_policy_list_mode_applies_uncached_profile_runtime_contract(
     smoke_step = next(step for step in captured['steps'] if step['label'] == 'Check CLI smoke')
     assert smoke_step['command'][-1] == '--no-cache'
     assert captured['profile_name'] == 'kernel-convergence-closure-uncached'
+
+
+def test_policy_grouping_frontloads_triage_checks() -> None:
+    grouped = policy_groups._attach_step_groups(  # noqa: SLF001
+        [
+            {
+                'label': 'Check mypy',
+                'command': ['di-effect', 'repo', 'check', 'quality', 'mypy'],
+                'requires': ['python'],
+            },
+            {
+                'label': 'Check markdown format (mdformat)',
+                'command': ['di-effect', 'docs', 'format', 'markdown', '--check'],
+                'requires': ['markdown', 'lint_config'],
+            },
+            {
+                'label': 'Check MCP/service invocation evidence',
+                'command': ['di-effect', 'repo', 'check', 'mcp', 'service-evidence', '--refresh'],
+                'requires': [],
+            },
+        ]
+    )
+
+    assert [step['label'] for step in grouped[:2]] == [
+        'Check markdown format (mdformat)',
+        'Check MCP/service invocation evidence',
+    ]
+    assert all(step['group_key'] == 'triage' for step in grouped[:2])

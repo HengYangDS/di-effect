@@ -57,6 +57,7 @@ class AgenticWorkflowCommandSpec:
 def build_policy_command(
     mode: str,
     *,
+    profile: str | None = None,
     governance_facts_manifest: str | None = None,
     working_tree_scope: bool = False,
     frontloaded_scope: bool = False,
@@ -70,6 +71,7 @@ def build_policy_command(
     if normalized == 'fast':
         return build_policy_cli_command(
             fast=True,
+            profile=profile,
             governance_facts_manifest=governance_facts_manifest,
             working_tree_scope=working_tree_scope,
             frontloaded_scope=frontloaded_scope,
@@ -77,12 +79,14 @@ def build_policy_command(
     if normalized == 'changed':
         return build_policy_cli_command(
             changed_only=True,
+            profile=profile,
             governance_facts_manifest=governance_facts_manifest,
             working_tree_scope=working_tree_scope,
             frontloaded_scope=frontloaded_scope,
         )
     return build_policy_cli_command(
         policy_mode=normalized,
+        profile=profile,
         governance_facts_manifest=governance_facts_manifest,
         working_tree_scope=working_tree_scope,
         frontloaded_scope=frontloaded_scope,
@@ -92,6 +96,7 @@ def build_policy_command(
 def build_policy_cli_command(
     *,
     policy_mode: str | None = None,
+    profile: str | None = None,
     changed_only: bool = False,
     fast: bool = False,
     governance_facts_manifest: str | None = None,
@@ -116,6 +121,9 @@ def build_policy_cli_command(
     command = _build_public_tool_command('policy.run')
     if normalized_mode:
         command.extend(['--mode', normalized_mode])
+    profile_token = str(profile or '').strip()
+    if profile_token:
+        command.extend(['--profile', profile_token])
     if fast:
         command.append('--fast')
     if changed_only:
