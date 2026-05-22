@@ -4,8 +4,8 @@
 
 ## Status
 
-- State: active
-- Progress: 11/12 completed
+- State: archived
+- Progress: 12/12 completed
 - Last Updated: 2026-05-23
 
 ---
@@ -33,4 +33,4 @@
 
 - [x] 2.1 Run focused unit tests for `mypy`, `pydoclint`, and Python preflight cache probes.
 - [x] 2.2 Run OpenSpec validation and changed-scope policy proof.
-- [ ] 2.3 Run closeout, push, and remote CI without skip.
+- [x] 2.3 Run closeout, push, and remote CI without skip.
