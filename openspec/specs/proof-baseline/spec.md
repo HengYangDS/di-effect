@@ -7,9 +7,7 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -443,6 +441,13 @@ second parallel compat-import policy catalog.
 - THEN imports of those governed symbols from `typing` MUST fail
 - AND packages that import the canonical typing backport module MUST declare the configured runtime
   dependency
+
+#### Scenario: archive preservation helpers use foundation attrs
+
+- GIVEN the OpenSpec archive preservation helper needs immutable internal row objects
+- WHEN portability import proof evaluates the helper
+- THEN it MUST use `di_effect_foundation.runtime.attrs` instead of direct `dataclasses` imports
+- AND hosted policy MUST fail if the helper bypasses the canonical foundation attrs wrapper
 
 ### Requirement: RepoOS Proof Rejects Authority Shadowing
 

@@ -13,9 +13,9 @@ Boundary: static Markdown merge only; official OpenSpec remains lifecycle author
 
 from collections.abc import Mapping
 from collections.abc import Sequence
-from dataclasses import dataclass
 from pathlib import Path
 
+from di_effect_foundation.runtime.attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 
@@ -33,13 +33,13 @@ _REMOVAL_SECTIONS = frozenset(('REMOVED Requirements', 'RENAMED Requirements'))
 _WILDCARD_REQUIREMENT = '*'
 
 
-@dataclass(frozen=True)
+@frozen(slots=True)
 class _ScenarioBlock:
     title: str
     lines: tuple[str, ...]
 
 
-@dataclass(frozen=True)
+@frozen(slots=True)
 class _RequirementBlock:
     title: str
     start: int
