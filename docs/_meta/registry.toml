@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-05-18"
+updated = "2026-05-22"
 source = "docos"
 
 [[domains]]
@@ -360,7 +360,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ADR-010"
 path = "adr/accepted/adr-008-backports-integration.md"
-title = "ADR-008: Backports Integration"
+title = "ADR-008: Backports Integration Retired"
 type = "decision"
 domain = "ADR"
 status = "accepted"
@@ -744,7 +744,7 @@ notes = ""
 [[documents]]
 doc_id = "DOC-ADR-034"
 path = "adr/accepted/adr-032-python-portability-boundary.md"
-title = "ADR-032: Python Portability Package Boundary"
+title = "ADR-032: Python Runtime Boundary"
 type = "decision"
 domain = "ADR"
 status = "accepted"
