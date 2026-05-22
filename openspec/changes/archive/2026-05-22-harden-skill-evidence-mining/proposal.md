@@ -4,7 +4,7 @@
 
 ## Why
 
-Skill self-evolution currently depends on retained execution evidence, but the scanner only
+As of 2026-05-22, skill self-evolution depends on retained execution evidence, but the scanner only
 recognized English markers for unknown skills and second-order meta-skill signals. The repository's
 actual operating language often includes Chinese corrections such as missing skills, wrong routing,
 trigger errors, lifecycle drift, representation gaps, and safety concerns.

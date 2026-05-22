@@ -4,10 +4,10 @@
 
 ## Why
 
-Hosted CI currently spends runner time on heavyweight lanes even when the diff cannot affect those
-lanes, and several hosted lanes wait for policy completion despite not consuming policy artifacts.
-That creates slow feedback for documentation, skill, and CI-template edits without increasing proof
-strength.
+As of 2026-05-22, hosted CI spends runner time on heavyweight lanes even when the diff cannot affect
+those lanes, and several hosted lanes wait for policy completion despite not consuming policy
+artifacts. That creates slow feedback for documentation, skill, and CI-template edits without
+increasing proof strength.
 
 ---
 

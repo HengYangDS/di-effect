@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
-- Policy steps: 198
-- Policy tools: 146
+- Policy steps: 199
+- Policy tools: 147
 - Pre-commit hooks: 65
 - Pre-commit tools: 61
 - just recipes (quality): 88
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          176 |            163 |
-| full      |          176 |            168 |
-| scheduled |          177 |            176 |
+| local     |          177 |            164 |
+| full      |          177 |            169 |
+| scheduled |          178 |            177 |
 
 ## Policy Steps
 
@@ -83,6 +83,7 @@
 | Check Mermaid render                         | `docs.check.quality`                                     | `full,local,scheduled` | `docs,lint_config`                     | `di-effect docs check quality mermaid-render --root docs`                                                                                                                                                                                |
 | Check OpenSpec artifact path contract        | `repo.openspec.check.artifact-paths`                     | `full,local,scheduled` | `ci_templates,markdown`                | `di-effect repo openspec check artifact-paths`                                                                                                                                                                                           |
 | Check OpenSpec change completeness           | `repo.openspec.check.change-completeness`                | `full,local,scheduled` | \`\`                                   | `di-effect repo openspec check change-completeness`                                                                                                                                                                                      |
+| Check OpenSpec live spec diff                | `repo.openspec.check.live-spec-diff`                     | `full,local,scheduled` | \`\`                                   | `di-effect repo openspec check live-spec-diff`                                                                                                                                                                                           |
 | Check OpenSpec taxonomy overview             | `repo.openspec.taxonomy.check`                           | `full,local,scheduled` | `openspec_taxonomy`                    | `di-effect repo openspec taxonomy check`                                                                                                                                                                                                 |
 | Check Python blank-line layout               | `repo.check.layout.python-blank-lines`                   | `full,scheduled`       | `python`                               | `di-effect repo check layout python-blank-lines`                                                                                                                                                                                         |
 | Check Python blank-line layout               | `repo.check.layout.python-blank-lines`                   | `local`                | `python`                               | `di-effect repo check layout python-blank-lines --changed-only`                                                                                                                                                                          |
