@@ -13,8 +13,8 @@
 
 ## 2. Verification
 
-- [x] 2.1 Update focused tests for initializer ownership, finalization calls, and shfmt-stable
-      cache keep-file assertions.
+- [x] 2.1 Update focused tests for initializer ownership, finalization calls, and shfmt-stable cache
+  keep-file assertions.
 - [x] 2.2 Run template sync check, focused tests, OpenSpec validation, and fast policy.
 
 ## Status
