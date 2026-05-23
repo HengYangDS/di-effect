@@ -1,7 +1,7 @@
 # Tasks
 
-- State: active
-- Progress: 11/12 completed
+- State: archived
+- Progress: 12/12 completed
 
 ## Change Preparation
 
@@ -23,11 +23,9 @@
 
 - [x] Compile changed package sources.
 - [x] Run focused changed-scope tests and policy checks.
-- [ ] Run closeout, promote to integration branches, and push without CI skip.
+- [x] Run closeout, promote to integration branches, and push without CI skip.
 
 ## Status
 
-Implementation is in progress. Code and metadata migration is complete; active documentation is
-aligned, and final push validation is closing direct dependency fallout: import ordering, historical
-redundant casts, the explicit cachetools-to-cache-protocol boundary, and full-policy import-style
-normalization are being tightened instead of preserved as compatibility noise.
+Implementation, focused validation, closeout, promotion, push, and hosted CI validation are
+complete.
