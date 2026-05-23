@@ -15,7 +15,7 @@ from pathlib import Path
 
 import di_effect_tooling.repo.policy.contracts.imports.public.loading.contracts as public_import_contracts
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.repo.python_ast.files import has_python_shebang
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_policy_attributes
@@ -110,18 +110,22 @@ def compute_supported_targets_fingerprint(
     cache_version: int,
     extra_paths: Sequence[Path] = (),
 ) -> str | None:
-    """Return a stat fingerprint for supported import-scan inputs."""
+    """Return a content fingerprint for supported import-scan inputs."""
     targets = tuple(iter_supported_targets(root, paths))
     tokens = [f'{cache_key}:v{cache_version}']
     tokens.append('scope:' + '\0'.join(str(path) for path in paths))
     fingerprint_inputs = [Path(__file__).resolve()]
     fingerprint_inputs.extend(_resolve_fingerprint_path(root, path) for path in extra_paths)
-    if not append_path_stat_tokens(tokens, fingerprint_inputs):
+    if not append_path_content_tokens(tokens, fingerprint_inputs, root=root):
         return None
     if not targets:
         tokens.append('targets:none')
         return fingerprint_tokens(tokens)
-    if not append_path_stat_tokens(tokens, sorted(path.resolve() for path in targets)):
+    if not append_path_content_tokens(
+        tokens,
+        sorted(path.resolve() for path in targets),
+        root=root,
+    ):
         return None
     return fingerprint_tokens(tokens)
 

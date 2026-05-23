@@ -49,6 +49,7 @@ class PortabilityImportCheckResult:
     disallowed_portability_module_paths: tuple[Path, ...]
     dependency_violations: tuple[Path, ...]
     targets: tuple[Path, ...]
+    root: Path = Path()
     cache_hit: bool = False
     cache_path: Path | None = None
     cache_entries: dict | None = None
@@ -85,6 +86,7 @@ def collect_portability_import_check_result(
             disallowed_portability_module_paths=(),
             dependency_violations=(),
             targets=targets,
+            root=root,
             cache_hit=True,
             cache_path=cache_path,
             cache_entries=cache_entries,
@@ -106,6 +108,7 @@ def collect_portability_import_check_result(
         disallowed_portability_module_paths=disallowed_portability_module_paths,
         dependency_violations=dependency_violations,
         targets=targets,
+        root=root,
         cache_hit=False,
         cache_path=cache_path,
         cache_entries=cache_entries,
@@ -129,7 +132,7 @@ def persist_portability_import_check_result(result: PortabilityImportCheckResult
     workflow_cache.save_cache_fingerprint(
         path=result.cache_path,
         entries=result.cache_entries,
-        key=portability_imports_policy.cache_key(result.targets),
+        key=portability_imports_policy.cache_key(result.targets, root=result.root),
         fingerprint=result.fingerprint,
         version=CACHE_VERSION,
         extra=None if result.repo_state is None else {'repo_state': result.repo_state},
@@ -170,7 +173,7 @@ def _resolve_cache_context(
 
     cache_path = _resolve_cache_path(root)
     cache_entries = workflow_cache.load_cache_entries(cache_path, expected_version=CACHE_VERSION)
-    cached = cache_entries.get(portability_imports_policy.cache_key(targets), {})
+    cached = cache_entries.get(portability_imports_policy.cache_key(targets, root=root), {})
     cached_entry = cast(dict[str, object], cached) if isinstance(cached, dict) else {}
     scope = portability_imports_policy.portability_repo_state_scope(
         root,
@@ -210,7 +213,7 @@ def _resolve_cache_context(
             workflow_cache.save_cache_fingerprint(
                 path=cache_path,
                 entries=cache_entries,
-                key=portability_imports_policy.cache_key(targets),
+                key=portability_imports_policy.cache_key(targets, root=root),
                 fingerprint=fingerprint,
                 version=CACHE_VERSION,
                 extra={'repo_state': repo_state},

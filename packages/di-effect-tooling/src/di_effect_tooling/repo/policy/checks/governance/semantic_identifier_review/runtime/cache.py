@@ -55,7 +55,7 @@ def compute_semantic_identifier_review_fingerprint(
     view = policy_view or review_policy.load_semantic_identifier_review_policy()
     targets = _iter_default_targets(root, view)
     fingerprint_paths = _semantic_identifier_review_fingerprint_paths(root, targets)
-    scope_fingerprint = fingerprint_path_content_fingerprint(fingerprint_paths)
+    scope_fingerprint = fingerprint_path_content_fingerprint(fingerprint_paths, root=root)
     if not scope_fingerprint:
         return None
     return digest_tokens(('semantic_identifier_review', str(CACHE_VERSION), scope_fingerprint))

@@ -19,8 +19,8 @@ from pathlib import Path
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_stats import path_stat_token
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_AUDIT_MODES
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWN_SCOPE
 from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_MARKDOWNLINT_CONFIG

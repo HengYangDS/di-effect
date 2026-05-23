@@ -377,7 +377,7 @@ def _run() -> int:
         root,
         scan_roots=_scan_roots(),
     )
-    cache_key = import_boundary_cache_key(boundary_files)
+    cache_key = import_boundary_cache_key(boundary_files, root=root)
     return run_fingerprint_check(
         title='Import boundary contracts',
         root=root,

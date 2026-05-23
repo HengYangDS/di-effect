@@ -16,7 +16,7 @@ from pathlib import Path
 
 import di_effect_tooling.cli.runtime_support.cache as workflow_cache
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
 from di_effect_tooling.repo.layout.packages import CLI_PACKAGE
 from di_effect_tooling.repo.paths.packages import package_module_path
@@ -79,7 +79,7 @@ def entry_fingerprint(entry: CliEntry, root: Path) -> str | None:
     source_path = _entry_source_path(entry, root)
     if source_path is None or not source_path.is_file():
         return None
-    source_token = path_stat_token(source_path)
+    source_token = path_content_token(source_path, root=root)
     if source_token is None:
         return None
     env_fingerprint = _environment_fingerprint(root)
@@ -131,23 +131,16 @@ def _environment_fingerprint(root: Path) -> str:
 def _path_tokens(root: Path, paths: Iterable[Path]) -> tuple[str, ...]:
     tokens = []
     for path in paths:
-        token = path_stat_token(path, label=_path_label(root, path))
+        token = path_content_token(path, root=root)
         if token is not None:
             tokens.append(token)
     return tuple(tokens)
 
 
-def _path_label(root: Path, path: Path) -> str:
-    try:
-        return path.resolve().relative_to(root.resolve()).as_posix()
-    except (OSError, ValueError):
-        return path.as_posix()
-
-
 def _existing_path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
     tokens = []
     for rel in paths:
-        token = path_stat_token(root / rel, label=rel)
+        token = path_content_token(root / rel, root=root)
         if token is not None:
             tokens.append(token)
     return tuple(tokens)

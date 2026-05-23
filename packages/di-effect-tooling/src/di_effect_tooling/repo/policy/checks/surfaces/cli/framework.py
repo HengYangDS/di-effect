@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.git.commands.files import git_ls_files
@@ -64,7 +64,7 @@ def compute_cli_framework_fingerprint(
     pathspecs: Sequence[str],
 ) -> str | None:
     """Compute a cache fingerprint for CLI framework inspection inputs."""
-    return _compute_fingerprint(_collect_candidates(root, pathspecs))
+    return _compute_fingerprint(root, _collect_candidates(root, pathspecs))
 
 
 # ============================================================================
@@ -115,13 +115,14 @@ def _collect_file_violations(root: Path, files: Iterable[Path]) -> list[tuple[st
     return violations
 
 
-def _compute_fingerprint(candidates: Sequence[Path]) -> str | None:
+def _compute_fingerprint(root: Path, candidates: Sequence[Path]) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
-    if not append_path_stat_tokens(tokens, [Path(__file__).resolve()]):
+    if not append_path_content_tokens(tokens, [Path(__file__).resolve()], root=root):
         return None
-    if candidates and not append_path_stat_tokens(
+    if candidates and not append_path_content_tokens(
         tokens,
         sorted(path.resolve() for path in candidates),
+        root=root,
     ):
         return None
     if not candidates:

@@ -16,7 +16,8 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
+from di_effect_core.runtime.fingerprints.filesystem_paths import fingerprint_path_label
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.metadata.inventory.discovery import iter_cli_command_sources
 from di_effect_tooling.repo.module.import_surface import resolve_module_file
@@ -116,18 +117,26 @@ def compute_cli_config_fingerprint(root: Path) -> str | None:
 
 def _compute_fingerprint(root: Path) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
-    if not append_path_stat_tokens(tokens, [Path(__file__).resolve()]):
+    if not append_path_content_tokens(tokens, [Path(__file__).resolve()], root=root):
         return None
     policy_path = _effective_policy_path(root)
-    if policy_path.exists() and not append_path_stat_tokens(tokens, [policy_path.resolve()]):
+    if policy_path.exists() and not append_path_content_tokens(
+        tokens,
+        [policy_path.resolve()],
+        root=root,
+    ):
         return None
     if not policy_path.exists():
-        tokens.append(f'policy-missing:{policy_path.as_posix()}')
+        tokens.append(f'policy-missing:{fingerprint_path_label(policy_path, root=root)}')
     doc_path = root / Path(_DOC_PATH)
-    if doc_path.exists() and not append_path_stat_tokens(tokens, [doc_path.resolve()]):
+    if doc_path.exists() and not append_path_content_tokens(
+        tokens,
+        [doc_path.resolve()],
+        root=root,
+    ):
         return None
     sources = list(_collect_fingerprint_sources(root))
-    if sources and not append_path_stat_tokens(tokens, sorted(sources)):
+    if sources and not append_path_content_tokens(tokens, sorted(sources), root=root):
         return None
     if not sources:
         tokens.append('sources:none')

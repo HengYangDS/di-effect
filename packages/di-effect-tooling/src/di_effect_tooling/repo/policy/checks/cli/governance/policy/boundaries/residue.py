@@ -12,7 +12,7 @@ from re import Pattern
 from collections.abc import Iterable, Sequence
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
@@ -445,7 +445,7 @@ def _path_tokens(root: Path, paths: Iterable[Path]) -> tuple[str, ...]:
     tokens: list[str] = []
     for path in sorted({item.resolve() for item in paths}, key=lambda item: item.as_posix()):
         rel = _to_rel(root, path) or path.as_posix()
-        token = path_stat_token(path, label=rel)
+        token = path_content_token(path, root=root)
         tokens.append(token or f'{rel}:missing')
     return tuple(tokens)
 

@@ -11,7 +11,7 @@ from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_cache_key as fingerprint_cache_key,
 )
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
-    compute_path_fingerprint as fingerprint_path_fingerprint,
+    compute_repo_path_content_fingerprint,
 )
 from di_effect_tooling.repo.policy.contracts.imports.boundary.paths.normalization import (
     safe_resolve,
@@ -25,9 +25,9 @@ from di_effect_tooling.repo.policy.contracts.imports.boundary.policy.settings im
 # ============================================================================
 
 
-def cache_key(boundary_files: Sequence[Path]) -> str:
+def cache_key(boundary_files: Sequence[Path], *, root: Path | None = None) -> str:
     """Return a stable cache key for one import-boundary scan scope."""
-    return fingerprint_cache_key(boundary_files)
+    return fingerprint_cache_key(boundary_files, root=root)
 
 
 def compute_fingerprint(
@@ -43,7 +43,7 @@ def compute_fingerprint(
         IMPORT_BOUNDARY_CACHE_INPUT_PATHS if input_paths is None else input_paths,
         script_path=script_path,
     )
-    return fingerprint_path_fingerprint(contributor_paths)
+    return compute_repo_path_content_fingerprint(root, contributor_paths)
 
 
 def iter_cache_input_paths(

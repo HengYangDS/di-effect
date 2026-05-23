@@ -95,7 +95,7 @@ def _run(args: ChangedScopeCliArgs) -> int:
         requested_paths or None,
         scope_rows=policy_state.scope_rows,
     )
-    cache_key = module_dependency_policy.cache_key(governed_files)
+    cache_key = module_dependency_policy.cache_key(governed_files, root=root)
     return run_fingerprint_issue_check(
         title=CHECK_TITLE,
         root=root,

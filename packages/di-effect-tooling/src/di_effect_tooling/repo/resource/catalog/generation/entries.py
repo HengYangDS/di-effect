@@ -12,7 +12,7 @@ Boundary: per-pack resource entry semantics only; multi-pack duplicate/version c
 from collections.abc import Iterable
 from pathlib import Path
 
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
 from di_effect_stdlib.resources.paths import DDB_EXTENSION
 from di_effect_stdlib.resources.paths import DDB_RESOURCE_TYPE
 from di_effect_stdlib.resources.paths import DEFAULT_SQL_DIALECT

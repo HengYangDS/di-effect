@@ -59,7 +59,7 @@ from di_effect_tooling.repo.policy.checks.command_surfaces.command_literals impo
 )
 from di_effect_tooling.repo.policy.checks.results import ScopedIssueResult
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
-    compute_path_fingerprint as fingerprint_path_fingerprint,
+    compute_repo_path_content_fingerprint,
 )
 from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
@@ -231,7 +231,7 @@ def compute_command_literal_fingerprint(
         head=None,
     )
     input_paths = _command_literal_fingerprint_paths(root, scope_paths)
-    scope_fingerprint = fingerprint_path_fingerprint(input_paths)
+    scope_fingerprint = compute_repo_path_content_fingerprint(root, input_paths)
     if not scope_fingerprint:
         return None
     return digest_tokens(('command_literals', str(CACHE_VERSION), scope_fingerprint))

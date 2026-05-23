@@ -34,7 +34,7 @@ from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_cache_key as fingerprint_cache_key,
 )
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
-    compute_path_fingerprint as fingerprint_path_fingerprint,
+    compute_repo_path_content_fingerprint,
 )
 from di_effect_tooling.repo.python_ast.inspection import iter_import_targets
 
@@ -87,9 +87,9 @@ def iter_governed_python_files(
     return [found[key] for key in sorted(found)]
 
 
-def cache_key(paths: Sequence[Path]) -> str:
+def cache_key(paths: Sequence[Path], *, root: Path | None = None) -> str:
     """Return a stable cache key for a module-dependency scan run."""
-    return fingerprint_cache_key(paths)
+    return fingerprint_cache_key(paths, root=root)
 
 
 def compute_fingerprint(
@@ -118,7 +118,7 @@ def compute_fingerprint(
     if script_path is not None:
         _add(script_path)
 
-    return fingerprint_path_fingerprint(inputs)
+    return compute_repo_path_content_fingerprint(root, inputs)
 
 
 def collect_module_scope_violations(

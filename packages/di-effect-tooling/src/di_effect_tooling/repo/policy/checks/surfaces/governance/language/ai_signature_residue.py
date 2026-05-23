@@ -17,7 +17,9 @@ from di_effect_stdlib.io.paths import existing_files
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
-from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint
+from di_effect_tooling.repo.policy.contracts.fingerprint import (
+    compute_repo_path_content_fingerprint,
+)
 
 # ============================================================================
 # Types and Constants
@@ -90,8 +92,8 @@ def should_scan_path(path: str) -> bool:
 def compute_ai_signature_residue_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope AI-signature residue inputs."""
     scan_paths = [root / rel for rel in tracked_paths(root) if should_scan_path(rel)]
-    scope_fingerprint = compute_path_fingerprint(
-        existing_files((*scan_paths, root / _CLI_ENTRYPOINT_PATH, Path(__file__)))
+    scope_fingerprint = compute_repo_path_content_fingerprint(
+        root, existing_files((*scan_paths, root / _CLI_ENTRYPOINT_PATH, Path(__file__)))
     )
     if not scope_fingerprint:
         return None

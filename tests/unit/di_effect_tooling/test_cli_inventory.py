@@ -13,7 +13,7 @@ import di_effect_tooling.cli.metadata.inventory.build as build_mod
 import di_effect_tooling.cli.metadata.inventory.cache as cache_mod
 import di_effect_tooling.cli.metadata.inventory.discovery as discovery_mod
 import di_effect_tooling.cli.metadata.inventory.docstrings as doc_mod
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_stats import path_stat_token
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 

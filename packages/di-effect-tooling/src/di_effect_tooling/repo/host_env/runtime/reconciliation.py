@@ -13,7 +13,7 @@ import os
 import shutil
 from pathlib import Path
 
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.repo.host_env.contract import HostEnvContract

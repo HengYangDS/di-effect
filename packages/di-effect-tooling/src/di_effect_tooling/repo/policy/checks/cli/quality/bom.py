@@ -13,8 +13,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
-from di_effect_core.runtime.fingerprints.filesystem import resolve_fingerprint_path
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
+from di_effect_core.runtime.fingerprints.filesystem_paths import resolve_fingerprint_path
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
@@ -94,7 +94,7 @@ def _run_bom_check(args: object) -> int:
         default_path=DEFAULT_CACHE_PATH,
         cache_version=CACHE_VERSION,
         cache_key='bom',
-        fingerprint_provider=lambda: _compute_fingerprint(paths),
+        fingerprint_provider=lambda: _compute_fingerprint(root, paths),
         run_check=lambda _cache_state: _run_bom_scan(root, paths),
         value=cache_allowed,
         check_version=False,
@@ -150,10 +150,10 @@ def _scan_file(path: Path) -> tuple[bool, bool]:
     return data.startswith(b'\xef\xbb\xbf'), b'\r' in data
 
 
-def _compute_fingerprint(paths: Iterable[Path]) -> str:
+def _compute_fingerprint(root: Path, paths: Iterable[Path]) -> str:
     tokens = [f'version:{CACHE_VERSION}']
     for path in sorted(paths):
-        token = path_stat_token(path)
+        token = path_content_token(path, root=root)
         if token is None:
             continue
         tokens.append(token)

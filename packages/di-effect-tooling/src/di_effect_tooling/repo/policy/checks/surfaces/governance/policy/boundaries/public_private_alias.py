@@ -18,7 +18,9 @@ from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_SCAN_ROOTS
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
-from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint
+from di_effect_tooling.repo.policy.contracts.fingerprint import (
+    compute_repo_path_content_fingerprint,
+)
 from di_effect_tooling.repo.python_ast.files import has_python_shebang
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
 
@@ -87,7 +89,10 @@ def resolve_public_private_alias_scan_paths(root: Path) -> list[Path]:
 
 def compute_public_private_alias_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope public/private alias-boundary inputs."""
-    scope_fingerprint = compute_path_fingerprint(_public_private_alias_fingerprint_paths(root))
+    scope_fingerprint = compute_repo_path_content_fingerprint(
+        root,
+        _public_private_alias_fingerprint_paths(root),
+    )
     if not scope_fingerprint:
         return None
     return digest_tokens(('public_private_alias_boundary', str(CACHE_VERSION), scope_fingerprint))

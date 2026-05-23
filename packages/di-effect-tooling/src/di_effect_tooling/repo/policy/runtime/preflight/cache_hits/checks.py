@@ -156,7 +156,7 @@ def import_boundary_contracts_preflight_cache_hit(
         step_env,
         binding=_IMPORT_BOUNDARY_PROBE.binding,
         load_entries=load_cache_entries,
-        key=import_boundary_cache_key(boundary_files),
+        key=import_boundary_cache_key(boundary_files, root=root),
         fingerprint=fingerprint,
     )
 
@@ -199,7 +199,7 @@ def module_dependency_contracts_preflight_cache_hit(
         step_env,
         binding=probe_spec.binding,
         load_entries=load_cache_entries,
-        key=module_dependency_contracts_logic.cache_key(governed_files),
+        key=module_dependency_contracts_logic.cache_key(governed_files, root=root),
         fingerprint=fingerprint,
     )
 
@@ -239,7 +239,7 @@ def package_import_contracts_preflight_cache_hit(
         step_env,
         binding=_PACKAGE_IMPORT_PROBE.binding,
         load_entries=load_cache_entries,
-        key=package_import_contracts_policy.cache_key(package_dirs),
+        key=package_import_contracts_policy.cache_key(package_dirs, root=root),
         fingerprint=fingerprint,
     )
 
@@ -271,7 +271,7 @@ def portability_imports_preflight_cache_hit(
         binding=_PORTABILITY_IMPORTS_PROBE.binding,
         load_entries=load_cache_entries,
     )
-    cache_key = portability_imports_policy.cache_key(targets)
+    cache_key = portability_imports_policy.cache_key(targets, root=root)
     repo_state = portability_imports_policy.compute_portability_repo_state(
         root,
         targets,

@@ -14,7 +14,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.paths import stable_paths
@@ -112,7 +112,7 @@ def compute_private_import_boundary_fingerprint(
     inputs = [Path(__file__).resolve()]
     inputs.extend(_package_pyproject_paths(module_roots.values()))
     inputs.extend(target_paths)
-    if not append_path_stat_tokens(tokens, stable_paths(inputs)):
+    if not append_path_content_tokens(tokens, stable_paths(inputs), root=root):
         return None
     return fingerprint_tokens(tokens)
 

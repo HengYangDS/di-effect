@@ -167,6 +167,19 @@ def test_compute_command_literal_fingerprint_tracks_full_scope_files(tmp_path: P
     assert inspection_module.compute_command_literal_fingerprint(tmp_path) != first
 
 
+def test_compute_command_literal_fingerprint_is_worktree_neutral(tmp_path: Path) -> None:
+    first = tmp_path / 'first'
+    second = tmp_path / 'second'
+    for root in (first, second):
+        target = root / 'docs' / 'guide.md'
+        target.parent.mkdir(parents=True)
+        target.write_text('No command literals here.\n', encoding='utf-8')
+
+    assert inspection_module.compute_command_literal_fingerprint(
+        first
+    ) == inspection_module.compute_command_literal_fingerprint(second)
+
+
 def test_cli_skips_full_scope_command_literals_on_cache_hit(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

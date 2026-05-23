@@ -14,35 +14,29 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_fingerprint
-from di_effect_core.runtime.fingerprints.filesystem import resolve_fingerprint_path
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_fingerprint
+from di_effect_core.runtime.fingerprints.filesystem_paths import fingerprint_path_label
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def compute_cache_key(paths: Sequence[Path]) -> str:
+def compute_cache_key(paths: Sequence[Path], *, root: Path | None = None) -> str:
     """Return a stable cache key for a sequence of paths."""
-    normalized = sorted(resolve_fingerprint_path(path).as_posix() for path in paths)
+    normalized = sorted(fingerprint_path_label(path, root=root) for path in paths)
     return digest_tokens(normalized)
 
 
-def compute_path_fingerprint(paths: Iterable[Path]) -> str | None:
-    """Return a stable fingerprint for a set of file paths based on mtime and size."""
-    return path_stat_fingerprint(sorted(paths))
-
-
-def compute_path_content_fingerprint(paths: Iterable[Path]) -> str | None:
+def compute_path_content_fingerprint(
+    paths: Iterable[Path],
+    *,
+    root: Path | None = None,
+) -> str | None:
     """Return a stable fingerprint for a set of file paths based on file contents."""
-    normalized = sorted(resolve_fingerprint_path(path) for path in paths)
-    if not normalized:
-        return None
-    tokens = []
-    for path in normalized:
-        digest = file_content_digest(path)
-        if digest is None:
-            return None
-        tokens.append(f'{path.as_posix()}:{digest}')
-    return digest_tokens(tokens)
+    return path_content_fingerprint(sorted(paths), root=root)
+
+
+def compute_repo_path_content_fingerprint(root: Path, paths: Iterable[Path]) -> str | None:
+    """Return a checkout-neutral content fingerprint for repo-owned paths."""
+    return path_content_fingerprint(sorted(paths), root=root)

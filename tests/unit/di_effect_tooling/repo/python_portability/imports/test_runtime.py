@@ -242,7 +242,7 @@ def test_collect_check_result_skips_on_cache_hit(
         runtime_module.workflow_cache,
         'load_cache_entries',
         lambda *args, **kwargs: {
-            portability_imports_policy.cache_key([target]): {
+            portability_imports_policy.cache_key([target], root=tmp_path): {
                 'fingerprint': 'stale',
                 'repo_state': {'head': 'abc', 'dirty': 'def'},
             }
@@ -312,7 +312,7 @@ def test_collect_check_result_backfills_repo_state_on_fingerprint_cache_hit(
         runtime_module.workflow_cache,
         'load_cache_entries',
         lambda *args, **kwargs: {
-            portability_imports_policy.cache_key([target]): {'fingerprint': 'abc'}
+            portability_imports_policy.cache_key([target], root=tmp_path): {'fingerprint': 'abc'}
         },
     )
     monkeypatch.setattr(
@@ -343,7 +343,7 @@ def test_collect_check_result_backfills_repo_state_on_fingerprint_cache_hit(
 
     assert result.cache_hit is True
     assert len(saved) == 1
-    assert saved[0]['key'] == portability_imports_policy.cache_key([target])
+    assert saved[0]['key'] == portability_imports_policy.cache_key([target], root=tmp_path)
     assert saved[0]['fingerprint'] == 'abc'
     assert saved[0]['extra'] == {'repo_state': {'head': 'abc', 'dirty': 'def'}}
 
@@ -406,7 +406,7 @@ def test_collect_check_result_records_repo_state_for_cold_cache_success(
     assert result.cache_hit is False
     assert result.repo_state == {'head': 'abc', 'dirty': 'def'}
     assert len(saved) == 1
-    assert saved[0]['key'] == portability_imports_policy.cache_key([target])
+    assert saved[0]['key'] == portability_imports_policy.cache_key([target], root=tmp_path)
     assert saved[0]['fingerprint'] == 'abc'
     assert saved[0]['extra'] == {'repo_state': {'head': 'abc', 'dirty': 'def'}}
 
@@ -450,6 +450,6 @@ def test_persist_portability_import_check_result_only_saves_after_success(
     )
 
     assert len(saved) == 1
-    assert saved[0]['key'] == portability_imports_policy.cache_key((target,))
+    assert saved[0]['key'] == portability_imports_policy.cache_key((target,), root=Path())
     assert saved[0]['fingerprint'] == 'abc'
     assert saved[0]['extra'] == {'repo_state': {'head': 'abc', 'dirty': 'def'}}

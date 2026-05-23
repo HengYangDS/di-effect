@@ -10,8 +10,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_tooling.docs.runtime.mdformat import format_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
@@ -157,7 +157,7 @@ def compute_quality_tool_inventory_fingerprint(root: Path) -> str | None:
         return None
     tokens = []
     for path in _filter_quality_tool_inventory_input_paths(root, paths):
-        token = path_stat_token(path)
+        token = path_content_token(path, root=root)
         if token is None:
             return None
         tokens.append(token)

@@ -22,8 +22,9 @@ import di_effect_tooling.cli.metadata.inventory.docstrings as inventory_docstrin
 import di_effect_tooling.cli.metadata.inventory.modules as inventory_modules
 import di_effect_tooling.repo.runtime.command_plane_registry.catalog as command_plane_catalog
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
+from di_effect_core.runtime.fingerprints.filesystem_paths import fingerprint_path_label
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -188,8 +189,8 @@ def _emit_timing(*, enabled: bool, label: str, started: float) -> None:
     emit_line(f'CLI inventory timing: {label}={elapsed:.2f}s')
 
 
-def _source_token() -> str | None:
-    return path_stat_token(Path(__file__))
+def _source_token(root: Path) -> str | None:
+    return path_content_token(Path(__file__), root=root)
 
 
 def _collect_cli_sources(root: Path) -> list[Path]:
@@ -226,7 +227,7 @@ def _compute_fingerprint(  # noqa: C901
     root: Path, runbook: Path, config_dir: Path | None
 ) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
-    source_token = _source_token()
+    source_token = _source_token(root)
     if source_token:
         tokens.append(f'source:{source_token}')
     inventory_module_paths = [
@@ -237,9 +238,13 @@ def _compute_fingerprint(  # noqa: C901
         Path(inventory_docstrings.__file__).resolve(),
         Path(inventory_modules.__file__).resolve(),
     ]
-    if not append_path_stat_tokens(tokens, inventory_module_paths):
+    if not append_path_content_tokens(tokens, inventory_module_paths, root=root):
         return None
-    if not append_path_stat_tokens(tokens, iter_cli_command_plane_registry_payload_paths()):
+    if not append_path_content_tokens(
+        tokens,
+        iter_cli_command_plane_registry_payload_paths(),
+        root=root,
+    ):
         return None
 
     if config_dir:
@@ -247,11 +252,11 @@ def _compute_fingerprint(  # noqa: C901
             config_path = config_dir / name
             if not config_path.exists():
                 continue
-            if not append_path_stat_tokens(tokens, [config_path]):
+            if not append_path_content_tokens(tokens, [config_path], root=root):
                 return None
             break
-    tokens.append(f'runbook:{runbook.resolve().as_posix()}')
-    if not append_path_stat_tokens(tokens, [runbook.resolve()]):
+    tokens.append(f'runbook:{fingerprint_path_label(runbook, root=root)}')
+    if not append_path_content_tokens(tokens, [runbook.resolve()], root=root):
         return None
 
     docstring_tokens = inventory_docstrings.collect_cli_docstring_fingerprints(root)
@@ -260,7 +265,7 @@ def _compute_fingerprint(  # noqa: C901
         return fingerprint_tokens(tokens)
 
     sources = _collect_cli_sources(root)
-    if not append_path_stat_tokens(tokens, sorted(sources)):
+    if not append_path_content_tokens(tokens, sorted(sources), root=root):
         return None
     return fingerprint_tokens(tokens)
 

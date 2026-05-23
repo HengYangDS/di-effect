@@ -20,7 +20,7 @@ from attrs import field
 from attrs import frozen
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.runtime_support.parsing.arguments import (
     parse_compact_cli_args_with_integer_options,
@@ -333,10 +333,10 @@ def compute_convergence_shape_fingerprint(
     for key, value in sorted(effective_budget.limits.items()):
         tokens.append(f'budget.{key}:{value}')
     policy_paths = sorted(Path(__file__).resolve().parent.rglob('*.py'))
-    if not append_path_stat_tokens(tokens, policy_paths, label='policy'):
+    if not append_path_content_tokens(tokens, policy_paths, root=root, label='policy'):
         return None
     source_paths = sorted(_iter_python_files(root, effective_scan_roots))
-    if not append_path_stat_tokens(tokens, source_paths, label='source'):
+    if not append_path_content_tokens(tokens, source_paths, root=root, label='source'):
         return None
     return fingerprint_tokens(tokens)
 

@@ -162,6 +162,7 @@ def _run_module_layout_check(args: RuntimeNamespace) -> int:  # noqa: C901
         if fingerprint_target_files is None:
             return None
         return module_layout_cache.compute_fingerprint(
+            root,
             fingerprint_target_files,
             schema,
             command_path=_ENTRYPOINT_PATH,

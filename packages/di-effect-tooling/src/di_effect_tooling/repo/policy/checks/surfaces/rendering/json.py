@@ -16,7 +16,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import relative_path
 from di_effect_stdlib.io.text import read_text
@@ -135,7 +135,7 @@ def compute_json_rendering_fingerprint(
     base: str | None = None,
     head: str | None = None,
 ) -> str | None:
-    """Return a stat fingerprint for JSON-rendering policy inputs."""
+    """Return a content fingerprint for JSON-rendering policy inputs."""
     scope_paths, scope_notice = resolve_json_rendering_scope_paths(
         root,
         explicit_paths=explicit_paths,
@@ -157,7 +157,7 @@ def compute_json_rendering_fingerprint(
     ]
     inputs = [root / JSON_RENDERING_POLICY_DEFAULT_PATH, Path(__file__).resolve()]
     inputs.extend(sorted(path.resolve() for path in scope_paths))
-    if not append_path_stat_tokens(tokens, inputs):
+    if not append_path_content_tokens(tokens, inputs, root=root):
         return None
     return fingerprint_tokens(tokens)
 

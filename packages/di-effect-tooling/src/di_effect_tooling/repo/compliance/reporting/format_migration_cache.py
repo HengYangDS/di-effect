@@ -14,8 +14,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
 from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.paths.strings import normalize_repo_path
@@ -46,14 +46,14 @@ def compute_fingerprint(
     path_filters: Sequence[str] = (),
     owner_filters: Sequence[str] = (),
 ) -> str | None:
-    """Return a content-independent fingerprint for format-migration inputs."""
+    """Return a checkout-neutral content fingerprint for format-migration inputs."""
     tokens = [
         f'{CACHE_KEY}:v{CACHE_VERSION}',
         'paths:' + '\0'.join(_normalize_path_filters(path_filters, root)),
         'owners:' + '\0'.join(_normalize_owner_filters(owner_filters)),
     ]
     input_paths = _input_paths(root)
-    if not append_path_stat_tokens(tokens, input_paths):
+    if not append_path_content_tokens(tokens, input_paths, root=root):
         return None
     return digest_tokens(tokens)
 

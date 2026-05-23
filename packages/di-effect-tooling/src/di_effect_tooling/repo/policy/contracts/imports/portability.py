@@ -21,7 +21,7 @@ from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_cache_key as fingerprint_cache_key,
 )
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
-    compute_path_fingerprint as fingerprint_path_fingerprint,
+    compute_repo_path_content_fingerprint,
 )
 from di_effect_tooling.repo.python_portability.imports.cache import compute_repo_state
 from di_effect_tooling.repo.python_portability.imports.cache import repo_state_scope
@@ -81,7 +81,7 @@ def compute_fingerprint(
         package_targets,
         script_path=script_path,
     )
-    return fingerprint_path_fingerprint(input_paths)
+    return compute_repo_path_content_fingerprint(root, input_paths)
 
 
 def compute_portability_repo_state(
@@ -118,9 +118,9 @@ def portability_repo_state_scope(
     )
 
 
-def cache_key(targets: Sequence[Path]) -> str:
+def cache_key(targets: Sequence[Path], *, root: Path | None = None) -> str:
     """Return a stable cache key for a portability-import scan run."""
-    return fingerprint_cache_key(targets)
+    return fingerprint_cache_key(targets, root=root)
 
 
 # ============================================================================

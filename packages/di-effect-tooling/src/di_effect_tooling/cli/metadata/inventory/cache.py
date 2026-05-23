@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from typing import cast
 
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_stats import path_stat_token
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.io.paths import format_path

@@ -21,8 +21,8 @@ import di_effect_tooling.format.policy.state as format_policy_state
 import di_effect_tooling.repo.policy.checks.surfaces.command_surfaces.literals as command_literals_surface
 import di_effect_tooling.repo.policy.checks.surfaces.format.template_schema as format_template_schema
 from di_effect_core.runtime.fingerprints.content import digest_tokens
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
@@ -428,7 +428,7 @@ def _dedupe_paths(paths: Iterable[Path]) -> Sequence[Path]:
 
 
 def _path_fingerprint_token(root: Path, path: Path) -> str:
-    token = path_stat_token(path)
+    token = path_content_token(path, root=root)
     if token is not None:
         return token
     try:

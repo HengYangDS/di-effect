@@ -21,7 +21,9 @@ from attrs import frozen
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.paths import existing_files
 from di_effect_stdlib.io.paths import stable_paths
-from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint
+from di_effect_tooling.repo.policy.contracts.fingerprint import (
+    compute_repo_path_content_fingerprint,
+)
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
 from di_effect_tooling.repo.python_ast.files import parse_python_module
 
@@ -103,7 +105,7 @@ def collect_generic_private_slab_issues(root: Path) -> list[str]:
 def compute_generic_private_slab_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope generic private-slab inputs."""
     paths = _generic_private_slab_fingerprint_paths(root)
-    scope_fingerprint = compute_path_fingerprint(paths)
+    scope_fingerprint = compute_repo_path_content_fingerprint(root, paths)
     if not scope_fingerprint:
         return None
     return digest_tokens(('generic_private_slabs', str(CACHE_VERSION), scope_fingerprint))

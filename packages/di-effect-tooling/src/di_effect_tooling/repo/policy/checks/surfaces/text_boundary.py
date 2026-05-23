@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
 from di_effect_tooling.repo.python_ast.files import ParsedPythonModuleCache
 from di_effect_tooling.repo.python_ast.files import iter_repo_python_paths
 from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope

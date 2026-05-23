@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_sys_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -91,7 +91,7 @@ def _compute_fingerprint(root: Path) -> str | None:
         root / 'packages/di-effect-core/src/di_effect_core/hooks/plugins.py',
         root / 'packages/di-effect-core/src/di_effect_core/events/constants.py',
     ]
-    if not append_path_stat_tokens(tokens, paths):
+    if not append_path_content_tokens(tokens, paths, root=root):
         return None
     return fingerprint_tokens(tokens)
 

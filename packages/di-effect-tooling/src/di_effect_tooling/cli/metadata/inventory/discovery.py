@@ -14,7 +14,7 @@ import re
 from collections.abc import Iterable
 from pathlib import Path
 
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_stats import path_stat_token
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.metadata.inventory.cache import _load_cli_command_cache
 from di_effect_tooling.cli.metadata.inventory.cache import _prune_cli_command_cache

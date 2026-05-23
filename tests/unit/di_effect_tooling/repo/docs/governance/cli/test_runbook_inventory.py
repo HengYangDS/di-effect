@@ -149,14 +149,20 @@ def test_compute_fingerprint_tracks_command_plane_registry_payloads(
     manifest.write_text('{}\n', encoding='utf-8')
     extension.write_text('{}\n', encoding='utf-8')
     captured_paths = []
-    append_path_stat_tokens = sync_cli_inventory.append_path_stat_tokens
+    append_path_content_tokens = sync_cli_inventory.append_path_content_tokens
 
-    def _capture_path_stat_tokens(tokens: object, paths: object, *, label: object = None) -> object:
+    def _capture_path_content_tokens(
+        tokens: object,
+        paths: object,
+        *,
+        root: object = None,
+        label: object = None,
+    ) -> object:
         paths = tuple(paths)
         captured_paths.extend(paths)
-        return append_path_stat_tokens(tokens, paths, label=label)
+        return append_path_content_tokens(tokens, paths, root=root, label=label)
 
-    monkeypatch.setattr(sync_cli_inventory, '_source_token', lambda: 'source')
+    monkeypatch.setattr(sync_cli_inventory, '_source_token', lambda _root: 'source')
     monkeypatch.setattr(
         sync_cli_inventory,
         'iter_cli_command_plane_registry_payload_paths',
@@ -169,8 +175,8 @@ def test_compute_fingerprint_tracks_command_plane_registry_payloads(
     )
     monkeypatch.setattr(
         sync_cli_inventory,
-        'append_path_stat_tokens',
-        _capture_path_stat_tokens,
+        'append_path_content_tokens',
+        _capture_path_content_tokens,
     )
 
     fingerprint = sync_cli_inventory._compute_fingerprint(  # noqa: SLF001

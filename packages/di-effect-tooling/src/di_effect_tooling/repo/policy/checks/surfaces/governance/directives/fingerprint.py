@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
+from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,

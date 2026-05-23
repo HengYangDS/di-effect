@@ -20,7 +20,7 @@ from di_effect_tooling.repo.policy.contracts.fingerprint import (
     compute_cache_key as fingerprint_cache_key,
 )
 from di_effect_tooling.repo.policy.contracts.fingerprint import (
-    compute_path_fingerprint as fingerprint_path_fingerprint,
+    compute_repo_path_content_fingerprint,
 )
 
 # ============================================================================
@@ -53,9 +53,9 @@ def resolve_selected_package_records(
     return resolved_records
 
 
-def cache_key(package_dirs: Sequence[Path]) -> str:
+def cache_key(package_dirs: Sequence[Path], *, root: Path | None = None) -> str:
     """Return a stable cache key for a package-directory set."""
-    return fingerprint_cache_key(package_dirs)
+    return fingerprint_cache_key(package_dirs, root=root)
 
 
 def compute_fingerprint(
@@ -75,7 +75,7 @@ def compute_fingerprint(
         ),
         script_path=script_path,
     )
-    return fingerprint_path_fingerprint(contributor_paths)
+    return compute_repo_path_content_fingerprint(root, contributor_paths)
 
 
 # ============================================================================

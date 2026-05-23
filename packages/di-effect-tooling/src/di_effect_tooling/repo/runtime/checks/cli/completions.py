@@ -12,7 +12,7 @@ Boundary: validates completion outputs and cache state only; generation logic st
 from pathlib import Path
 
 import di_effect_tooling.repo.workspace.cli.completions as generate_completions_module
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_fingerprint
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_fingerprint
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import normalize_path
@@ -215,7 +215,7 @@ def _compute_fingerprint(root: Path, paths: list[Path]) -> str | None:
     files = _collect_cli_files(root, paths)
     if not files:
         return None
-    return path_stat_fingerprint(sorted(files))
+    return path_content_fingerprint(sorted(files), root=root)
 
 
 # ============================================================================

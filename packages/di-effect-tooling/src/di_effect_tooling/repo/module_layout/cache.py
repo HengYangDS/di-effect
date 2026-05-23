@@ -14,8 +14,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
-from di_effect_core.runtime.fingerprints.filesystem import path_stat_token
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
 from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateScope
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
@@ -35,6 +35,7 @@ CACHE_KEY = 'module_layout'
 
 
 def compute_fingerprint(
+    root: Path,
     target_files: list[Path],
     schema: dict,
     *,
@@ -44,20 +45,25 @@ def compute_fingerprint(
 ) -> str | None:
     """Return a stable fingerprint for one module-layout target set."""
     tokens = [f'version:{CACHE_VERSION}']
-    command_token = path_stat_token(command_path)
+    command_token = path_content_token(command_path, root=root)
     if command_token:
         tokens.append(f'command:{command_token}')
-    if policy_paths and not append_path_stat_tokens(
+    if policy_paths and not append_path_content_tokens(
         tokens,
         sorted(path.resolve() for path in policy_paths),
+        root=root,
         label='policy',
     ):
         return None
-    if schema_path.exists() and not append_path_stat_tokens(tokens, [schema_path]):
+    if schema_path.exists() and not append_path_content_tokens(tokens, [schema_path], root=root):
         return None
     if schema:
         tokens.append('schema:loaded')
-    if not append_path_stat_tokens(tokens, sorted(path.resolve() for path in target_files)):
+    if not append_path_content_tokens(
+        tokens,
+        sorted(path.resolve() for path in target_files),
+        root=root,
+    ):
         return None
     return fingerprint_tokens(tokens)
 

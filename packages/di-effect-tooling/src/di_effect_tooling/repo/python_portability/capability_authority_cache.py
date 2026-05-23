@@ -16,7 +16,9 @@ from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import existing_files
 from di_effect_tooling.repo.paths.strings import relative_posix_path_or_empty
-from di_effect_tooling.repo.policy.contracts.fingerprint import compute_path_fingerprint
+from di_effect_tooling.repo.policy.contracts.fingerprint import (
+    compute_repo_path_content_fingerprint,
+)
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
     PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS,
 )
@@ -76,7 +78,8 @@ def resolve_python_portability_authority_scan_paths(root: Path) -> dict[str, Pat
 
 def compute_python_portability_authority_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for full-scope Python portability authority inputs."""
-    scope_fingerprint = compute_path_fingerprint(
+    scope_fingerprint = compute_repo_path_content_fingerprint(
+        root,
         existing_files(
             (
                 *resolve_python_portability_authority_scan_paths(root).values(),
@@ -85,7 +88,7 @@ def compute_python_portability_authority_fingerprint(root: Path) -> str | None:
                 root / _POLICY_DEFAULT_PATH,
                 Path(__file__),
             )
-        )
+        ),
     )
     if not scope_fingerprint:
         return None

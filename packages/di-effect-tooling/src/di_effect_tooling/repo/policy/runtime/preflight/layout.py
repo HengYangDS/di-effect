@@ -93,6 +93,7 @@ def module_layout_preflight_cache_hit(
         return True
     target_files = module_layout_runtime.resolve_targets(root, schema)
     fingerprint = module_layout_cache.compute_fingerprint(
+        root,
         target_files,
         schema,
         command_path=entrypoint_path,

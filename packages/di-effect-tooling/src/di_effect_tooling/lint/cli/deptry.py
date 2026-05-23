@@ -16,7 +16,7 @@ from collections.abc import Mapping as MappingABC
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -160,7 +160,7 @@ def compute_deptry_fingerprint(
     packages: list[PackageRecord],
     executable: str,
 ) -> str | None:
-    """Return a stat fingerprint for one deptry package set."""
+    """Return a content fingerprint for one deptry package set."""
     tokens = [
         f'{CACHE_KEY}:v{CACHE_VERSION}',
         'packages:' + '\0'.join(package.directory_name for package in packages),
@@ -179,7 +179,7 @@ def compute_deptry_fingerprint(
     for package in packages:
         inputs.append(package.pyproject_path)
         inputs.extend(iter_repo_paths_by_suffix(package.src_path, suffixes=['.py', '.pyi']))
-    if not append_path_stat_tokens(tokens, _unique_paths(inputs)):
+    if not append_path_content_tokens(tokens, _unique_paths(inputs), root=root):
         return None
     return fingerprint_tokens(tokens)
 

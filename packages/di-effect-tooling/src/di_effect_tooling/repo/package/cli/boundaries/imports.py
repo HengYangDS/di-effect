@@ -108,7 +108,7 @@ def _run(requested_paths: Sequence[str], *, entrypoint_path: Path | None) -> int
         return PACKAGE_METADATA_ERROR_EXIT_CODE
 
     package_dirs = [package.directory for package in package_records]
-    cache_key = package_import_contracts_policy.cache_key(package_dirs)
+    cache_key = package_import_contracts_policy.cache_key(package_dirs, root=root)
     return run_fingerprint_check(
         title=CHECK_TITLE,
         root=root,

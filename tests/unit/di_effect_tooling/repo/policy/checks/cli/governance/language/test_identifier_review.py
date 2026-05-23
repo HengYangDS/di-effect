@@ -651,6 +651,28 @@ def test_compute_semantic_identifier_review_fingerprint_tracks_full_scope_files(
     )
 
 
+def test_compute_semantic_identifier_review_fingerprint_is_worktree_neutral(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _patch_review_scope(monkeypatch)
+    policy_view = module.review_policy.load_semantic_identifier_review_policy()
+    first = tmp_path / 'first'
+    second = tmp_path / 'second'
+    for root in (first, second):
+        target = root / 'packages' / 'pkg' / 'runtime.py'
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text('value = 1\n', encoding='utf-8')
+
+    assert module.compute_semantic_identifier_review_fingerprint(
+        first,
+        policy_view=policy_view,
+    ) == module.compute_semantic_identifier_review_fingerprint(
+        second,
+        policy_view=policy_view,
+    )
+
+
 def test_run_skips_full_scope_semantic_identifier_review_on_cache_hit(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

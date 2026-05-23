@@ -16,7 +16,7 @@ from pathlib import Path
 from attrs import frozen
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem_content import append_path_content_tokens
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 
 # ============================================================================
@@ -74,7 +74,7 @@ def compute_markdown_check_fingerprint(
     option_tokens: Sequence[str] = (),
     extra_input_paths: Sequence[Path] = (),
 ) -> str | None:
-    """Return a stat fingerprint for one Markdown check input scope."""
+    """Return a content fingerprint for one Markdown check input scope."""
     tokens = [
         f'key:{key}',
         f'version:{CACHE_VERSION}',
@@ -85,11 +85,12 @@ def compute_markdown_check_fingerprint(
         _resolve_input_path(root, path)
         for path in (*_COMMON_INPUT_PATHS, *tuple(extra_input_paths))
     ]
-    if not append_path_stat_tokens(tokens, input_paths):
+    if not append_path_content_tokens(tokens, input_paths, root=root):
         return None
-    if selected_paths and not append_path_stat_tokens(
+    if selected_paths and not append_path_content_tokens(
         tokens,
         sorted(path.resolve() for path in selected_paths),
+        root=root,
     ):
         return None
     if not selected_paths:

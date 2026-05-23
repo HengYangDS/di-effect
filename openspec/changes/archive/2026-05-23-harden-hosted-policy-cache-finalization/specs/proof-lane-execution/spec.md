@@ -48,3 +48,11 @@ third-party tool runtime cache directories as hosted policy cache paths.
 - WHEN non-policy jobs restore policy cache state
 - THEN those jobs MUST restore the cache without writing it back
 - AND the policy job MUST be the only hosted GitLab job that can push updates for that policy cache
+
+#### Scenario: hosted policy cache fingerprints are checkout-neutral
+
+- GIVEN a hosted policy job restores cache entries created by a prior checkout with identical
+  repo-owned inputs
+- WHEN policy preflight evaluates cache keys and fingerprints for repo-owned cache surfaces
+- THEN cache-hit predicates MUST NOT depend on checkout absolute paths or fresh checkout mtimes
+- AND governed content changes MUST still invalidate the affected cache entry

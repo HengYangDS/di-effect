@@ -13,6 +13,7 @@ import ast
 from pathlib import Path
 
 from di_effect_core.runtime.fingerprints.content import digest_text
+from di_effect_core.runtime.fingerprints.filesystem_paths import fingerprint_path_label
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.metadata.inventory.cache import _docstring_cache_get
 from di_effect_tooling.cli.metadata.inventory.cache import _docstring_cache_set
@@ -49,6 +50,7 @@ def collect_cli_docstring_fingerprints(root: Path) -> list[str] | None:
         tokens.append(
             _docstring_fingerprint(
                 prefix=command_module,
+                root=root,
                 path=doc_path,
                 cache_ctx=cache_ctx,
             )
@@ -62,7 +64,7 @@ def collect_cli_docstring_fingerprints(root: Path) -> list[str] | None:
         if doc_path is None or doc_path in seen_doc_paths:
             continue
         seen_doc_paths.add(doc_path)
-        tokens.append(_docstring_fingerprint(path=doc_path, cache_ctx=cache_ctx))
+        tokens.append(_docstring_fingerprint(root=root, path=doc_path, cache_ctx=cache_ctx))
     _finalize_docstring_cache(cache_ctx)
     return tokens
 
@@ -109,12 +111,13 @@ def _first_sentence(text: str) -> str:
 
 def _docstring_fingerprint(
     *,
+    root: Path,
     path: Path,
     cache_ctx: dict | None,
     prefix: str | None = None,
 ) -> str:
     digest = digest_text(module_docstring(path, cache_ctx=cache_ctx))
-    path_token = path.as_posix()
+    path_token = fingerprint_path_label(path, root=root)
     if prefix is not None:
         return f'{prefix}:{path_token}:{digest}'
     return f'{path_token}:{digest}'

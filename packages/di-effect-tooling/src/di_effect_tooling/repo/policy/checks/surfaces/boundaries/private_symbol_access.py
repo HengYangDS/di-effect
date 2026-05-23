@@ -58,7 +58,7 @@ def compute_private_symbol_access_fingerprint(
     if targets is None:
         targets = _iter_package_python_files(package_roots)
     fingerprint_paths = _private_symbol_access_fingerprint_paths(root, targets)
-    scope_fingerprint = fingerprint_path_content_fingerprint(fingerprint_paths)
+    scope_fingerprint = fingerprint_path_content_fingerprint(fingerprint_paths, root=root)
     if not scope_fingerprint:
         return None
     return digest_tokens(('private_symbol_access', str(CACHE_VERSION), scope_fingerprint))
