@@ -25,11 +25,14 @@ REPO_ROOT_ENV = 'DI_EFFECT_REPO_ROOT'
 
 
 def resolve_cache_base_root(root: Path, *, env: Mapping[str, str] | None = None) -> Path:
-    """Resolve the root that owns explicit relative cache path values."""
+    """Resolve the root that owns relative cache path values."""
+    resolved_root = root.resolve()
     raw_root = str((env or os.environ).get(REPO_ROOT_ENV, '') or '').strip()
     if raw_root:
-        return Path(raw_root).expanduser().resolve()
-    return root.resolve()
+        declared_root = Path(raw_root).expanduser().resolve()
+        if _path_belongs_to_root(resolved_root, declared_root):
+            return declared_root
+    return resolved_root
 
 
 def resolve_cache_path_value(
@@ -43,3 +46,18 @@ def resolve_cache_path_value(
     if path.is_absolute():
         return path.resolve()
     return (resolve_cache_base_root(root, env=env) / path).resolve()
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _path_belongs_to_root(path: Path, root: Path) -> bool:
+    if path == root:
+        return True
+    try:
+        path.relative_to(root)
+    except ValueError:
+        return False
+    return True

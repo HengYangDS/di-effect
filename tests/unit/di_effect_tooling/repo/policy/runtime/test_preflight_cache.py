@@ -471,6 +471,26 @@ def test_runtime_cache_resolve_default_path_uses_declared_repo_root(
     )
 
 
+def test_runtime_cache_resolve_default_path_ignores_unrelated_declared_repo_root(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    repo_root = tmp_path / 'repo'
+    isolated_root = tmp_path / 'isolated'
+    repo_root.mkdir()
+    isolated_root.mkdir()
+    monkeypatch.setenv('DI_EFFECT_REPO_ROOT', str(repo_root))
+
+    assert (
+        resolve_cache_path(
+            root=isolated_root,
+            value=None,
+            env_name='DI_EFFECT_DEMO_CACHE_PATH',
+            default_path=Path('var/cache/default.json'),
+        )
+        == (isolated_root / 'var/cache/default.json').resolve()
+    )
+
+
 def test_entrypoint_cache_hit_emits_payload_diagnostic(
     caplog: pytest.LogCaptureFixture, tmp_path: Path
 ) -> None:

@@ -2751,7 +2751,7 @@ third-party tool runtime cache directories as hosted policy cache paths.
 
 - GIVEN a hosted policy job declares `DI_EFFECT_REPO_ROOT`
 - AND a policy preflight probe resolves a relative cache path from an override or default
-- WHEN the caller root and declared repository root differ
+- WHEN the caller root is inside the declared repository root and the two roots differ
 - THEN the relative cache path MUST resolve against `DI_EFFECT_REPO_ROOT`
 - AND cache diagnostics MUST display the path relative to that same declared repository root
 

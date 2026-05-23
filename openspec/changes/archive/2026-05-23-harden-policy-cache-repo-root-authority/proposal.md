@@ -3,8 +3,8 @@
 ## Summary
 
 Make relative policy cache paths resolve against the declared repository root when
-`DI_EFFECT_REPO_ROOT` is present, so hosted CI cache readers and cache surface diagnostics share one
-root authority.
+`DI_EFFECT_REPO_ROOT` is present and owns the caller root, so hosted CI cache readers and cache
+surface diagnostics share one root authority.
 
 ## Why
 
@@ -17,7 +17,8 @@ root authority.
 
 ## What Changes
 
-- Add a cache base-root resolver that uses `DI_EFFECT_REPO_ROOT` before the caller root.
+- Add a cache base-root resolver that uses `DI_EFFECT_REPO_ROOT` before the caller root when the
+  caller root belongs to that declared repository tree.
 - Resolve explicit relative cache paths and default relative cache paths against that cache base
   root.
 - Display preflight cache diagnostic paths relative to the same base root.
