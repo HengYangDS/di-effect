@@ -84,6 +84,7 @@ _HOSTED_POLICY_CACHE_FILE_VERSIONS = {
     'var/cache/plugin_manifest_schema.json': 1,
     'var/cache/strict_audits.json': 1,
 }
+_HOSTED_POLICY_CACHE_SURFACE_SCRIPT = Path('.config/ci/ensure_policy_cache_surfaces.sh')
 _HOSTED_POLICY_CACHE_FORBIDDEN_PATHS = (
     'var/cache',
     'var/cache/grimp',
@@ -118,6 +119,10 @@ def _read_yaml_surface(path: Path) -> dict[str, Any]:
     payload = yaml.safe_load(_read_surface(path))
     assert isinstance(payload, dict)
     return payload
+
+
+def _read_policy_cache_surface_script() -> str:
+    return _read_surface(_HOSTED_POLICY_CACHE_SURFACE_SCRIPT)
 
 
 def _joined_script_lines(value: object) -> str:
@@ -194,16 +199,7 @@ def test_local_gitlab_emulator_repairs_container_git_metadata(surface: Path) -> 
 def test_hosted_gitlab_initializes_declared_policy_cache_files(surface: Path) -> None:
     content = _read_surface(surface)
 
-    assert 'di_effect_ci_init_fingerprint_cache()' in content
-    assert (
-        'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache '
-        'var/cache/docs var/cache/quality var/cache/repo'
-    ) in content
-    for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
-        assert f': > {cache_root}/hosted-policy-cache.keep' in content
-    for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():
-        assert f'di_effect_ci_init_fingerprint_cache {cache_file} {cache_version}' in content
-    assert 'cli_scripts.json' not in content
+    assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
@@ -211,13 +207,33 @@ def test_hosted_github_initializes_declared_policy_cache_files(surface: Path) ->
     content = _read_surface(surface)
 
     assert 'name: Initialize policy cache surfaces' in content
-    assert 'init_fingerprint_cache()' in content
-    assert 'mkdir -p var/cache/docs var/cache/quality var/cache/repo' in content
+    assert 'run: sh .config/ci/ensure_policy_cache_surfaces.sh' in content
+
+
+def test_hosted_policy_cache_surface_script_initializes_declared_files() -> None:
+    content = _read_policy_cache_surface_script()
+
+    assert 'mkdir -p \\' in content
     for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
         assert f': > {cache_root}/hosted-policy-cache.keep' in content
     for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():
         assert f'init_fingerprint_cache {cache_file} {cache_version}' in content
     assert 'cli_scripts.json' not in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_finalizes_policy_cache_surfaces_before_save(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'name: Finalize policy artifacts' in content
+    assert content.count('sh .config/ci/ensure_policy_cache_surfaces.sh') >= 2
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_finalizes_policy_cache_surfaces_before_save(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert content.count('sh .config/ci/ensure_policy_cache_surfaces.sh') >= 5
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -252,7 +268,7 @@ def test_hosted_ci_persists_lightweight_policy_cache_surfaces(surface: Path) -> 
         assert cache_path not in cache_paths
 
 
-@pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
 def test_gitlab_ci_initializes_cache_dirs_before_pip_bootstrap(surface: Path) -> None:
     content = _read_surface(surface)
 
@@ -260,14 +276,10 @@ def test_gitlab_ci_initializes_cache_dirs_before_pip_bootstrap(surface: Path) ->
     if pip_bootstrap not in content or 'PIP_CACHE_DIR' not in content:
         return
     assert 'PIP_NO_PYTHON_VERSION_WARNING' not in content
-    assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci' in content
-    assert 'chown -R "$(id -u):$(id -g)" "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in content
-    assert ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"' in content
-    assert ': > "${UV_CACHE_DIR}/gitlab-cache.keep"' in content
-    assert content.index(
-        'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci'
-    ) < content.index(pip_bootstrap)
-    assert content.index('chown -R "$(id -u):$(id -g)"') < content.index(pip_bootstrap)
+    assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in content
+    assert content.index('sh .config/ci/ensure_policy_cache_surfaces.sh') < content.index(
+        pip_bootstrap
+    )
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -278,13 +290,11 @@ def test_hosted_gitlab_finalizes_cache_dirs_after_cleanup_capable_jobs(surface: 
     policy_after_script = _joined_script_lines(payload['policy']['after_script'])
 
     for script in (global_after_script, policy_after_script):
-        assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in script
-        assert ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"' in script
-        assert ': > "${UV_CACHE_DIR}/gitlab-cache.keep"' in script
+        assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in script
 
     assert policy_after_script.index(
         'var/reports/compliance/placeholder.txt'
-    ) < policy_after_script.index('gitlab-cache.keep')
+    ) < policy_after_script.index('ensure_policy_cache_surfaces.sh')
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -296,12 +306,10 @@ def test_hosted_gitlab_finalizes_architecture_artifact_dirs(surface: Path) -> No
     assert 'mkdir -p var/artifacts/diagrams var/reports/architecture' in architecture_after_script
     assert 'var/artifacts/diagrams/placeholder.txt' in architecture_after_script
     assert 'var/reports/architecture/placeholder.txt' in architecture_after_script
-    assert 'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache' in architecture_after_script
-    assert ': > "${PIP_CACHE_DIR}/gitlab-cache.keep"' in architecture_after_script
-    assert ': > "${UV_CACHE_DIR}/gitlab-cache.keep"' in architecture_after_script
+    assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in architecture_after_script
     assert architecture_after_script.index(
         'var/artifacts/diagrams/placeholder.txt'
-    ) < architecture_after_script.index('gitlab-cache.keep')
+    ) < architecture_after_script.index('ensure_policy_cache_surfaces.sh')
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)

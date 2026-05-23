@@ -1,0 +1,21 @@
+# Tasks
+
+- State: archived
+- Progress: 6/6 completed
+- Last Updated: 2026-05-23
+
+## 1. Implementation
+
+- [x] 1.1 Add the shared hosted policy cache surface initializer script.
+- [x] 1.2 Replace duplicated GitLab cache initialization with the shared script.
+- [x] 1.3 Replace duplicated GitHub cache initialization with the shared script.
+- [x] 1.4 Re-run the initializer from hosted finalization paths before cache save/upload.
+
+## 2. Verification
+
+- [x] 2.1 Update focused tests for initializer ownership and finalization calls.
+- [x] 2.2 Run template sync check, focused tests, OpenSpec validation, and fast policy.
+
+## Status
+
+Archived. Implementation and verification are complete.

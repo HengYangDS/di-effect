@@ -71,33 +71,7 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-policy-cache-
     - name: Initialize policy cache surfaces
-      run: |
-        set -euo pipefail
-        mkdir -p var/cache/docs var/cache/quality var/cache/repo
-        : > var/cache/docs/hosted-policy-cache.keep
-        : > var/cache/quality/hosted-policy-cache.keep
-        : > var/cache/repo/hosted-policy-cache.keep
-        init_fingerprint_cache() {
-          cache_path="$1"
-          cache_version="$2"
-          if [ ! -f "${cache_path}" ]; then
-            printf '{\n  "version": %s,\n  "entries": {}\n}\n' "${cache_version}" > "${cache_path}"
-          fi
-        }
-        init_fingerprint_cache var/cache/artifact_path_markers.json 1
-        init_fingerprint_cache var/cache/bom.json 1
-        init_fingerprint_cache var/cache/cli_config.json 1
-        init_fingerprint_cache var/cache/cli_completions.json 1
-        init_fingerprint_cache var/cache/cli_framework.json 1
-        init_fingerprint_cache var/cache/cli_plugins.json 1
-        init_fingerprint_cache var/cache/cli_smoke.json 2
-        init_fingerprint_cache var/cache/cli_commands.json 1
-        init_fingerprint_cache var/cache/cli_docstrings.json 1
-        init_fingerprint_cache var/cache/cli_inventory.json 1
-        init_fingerprint_cache var/cache/markdownlint.json 1
-        init_fingerprint_cache var/cache/module_layout.json 2
-        init_fingerprint_cache var/cache/plugin_manifest_schema.json 1
-        init_fingerprint_cache var/cache/strict_audits.json 1
+      run: sh .config/ci/ensure_policy_cache_surfaces.sh
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
@@ -245,6 +219,7 @@ jobs:
     - name: Finalize policy artifacts
       if: ${{ always() }}
       run: |
+        sh .config/ci/ensure_policy_cache_surfaces.sh
         mkdir -p var/artifacts/likec4 var/reports/compliance
         test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
         test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt

@@ -2651,6 +2651,14 @@ third-party tool runtime cache directories as hosted policy cache paths.
 - AND it MUST initialize declared singleton fingerprint cache files with the current cache payload
   version before hosted cache save or upload observes them
 
+#### Scenario: hosted cache finalization re-materializes declared singleton files
+
+- GIVEN a hosted GitHub or GitLab policy job completes its policy commands
+- WHEN hosted cache save or upload is about to observe declared policy cache paths
+- THEN the job MUST re-run the shared policy cache surface initializer
+- AND every declared singleton policy cache file MUST exist even if no policy check updated that
+  cache during the job
+
 ### Requirement: Changed-Scope Policy Lanes Share The Cached Fast Profile
 
 Fast and local changed-scope policy lanes MUST invoke policy through one repository-owned cached
