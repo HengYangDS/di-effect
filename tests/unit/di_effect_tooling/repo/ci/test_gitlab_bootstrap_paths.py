@@ -280,6 +280,7 @@ def test_hosted_gitlab_policy_cache_has_single_writer(surface: Path) -> None:
     assert policy_cache['policy'] == 'pull-push'
     assert policy_cache['key'] == default_cache['key']
     assert policy_cache['paths'] == default_cache['paths']
+    assert payload['policy']['resource_group'] == 'policy-cache'
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)

@@ -330,6 +330,7 @@ after_script:
 # ==============================================================================
 policy:
   stage: policy
+  resource_group: policy-cache
   cache:
     <<: *policy_cache
     policy: pull-push
