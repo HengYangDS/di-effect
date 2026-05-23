@@ -4,10 +4,10 @@
 
 ## Why
 
-Hosted CI currently runs a full-repository pre-commit gitleaks scan and then runs a commit-range
-gitleaks binary scan in the same `gitleaks` job. For ordinary push and merge-request verification,
-the commit-range scan is the blocking proof for newly introduced secrets, while the full-repository
-scan repeats expensive historical coverage on every pipeline.
+Before this change, hosted CI ran a full-repository pre-commit gitleaks scan and then ran a
+commit-range gitleaks binary scan in the same `gitleaks` job. For ordinary push and merge-request
+verification, the commit-range scan is the blocking proof for newly introduced secrets, while the
+full-repository scan repeats expensive historical coverage on every pipeline.
 
 The CI closeout evidence shows `gitleaks` is one of the slower always-on jobs. Moving full-repo
 secret scanning to scheduled pipelines keeps broad historical detection while reducing routine CI

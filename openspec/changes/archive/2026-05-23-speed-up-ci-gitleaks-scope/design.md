@@ -4,8 +4,8 @@
 
 ## Context
 
-The hosted `gitleaks` job installs the same gitleaks binary used for JSON reporting and currently
-executes two proofs in one push/MR pipeline:
+Before this change, the hosted `gitleaks` job installed the same gitleaks binary used for JSON
+reporting and executed two proofs in one push/MR pipeline:
 
 - a full-repository pre-commit hook run with `--all-files`;
 - a direct gitleaks binary scan over `base..head`, or the current commit when no base is available.
@@ -74,8 +74,8 @@ gitleaks configuration rule.
 
 ## Risks / Trade-offs
 
-- Risk: an old pre-existing secret may be found later by the scheduled full scan rather than on the
-  next ordinary push. Mitigation: ordinary pushes still block newly introduced secrets through the
+- Risk: an old pre-existing secret may be found by a scheduled full scan instead of on the next
+  ordinary push. Mitigation: ordinary pushes still block newly introduced secrets through the
   commit-range scan; scheduled CI retains full historical coverage.
 
 ---
