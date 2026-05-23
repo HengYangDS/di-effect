@@ -344,6 +344,9 @@ instead of pushing a task branch.
   `rules:changes` so unrelated pushes do not pay runner startup, dependency bootstrap, or artifact
   upload cost for those lanes. Schedules, manual/API/triggered runs, and tags run the heavy lanes
   fail-closed.
+- Hosted GitLab installs the Chromium-compatible Mermaid browser only when full/scheduled proof,
+  unavailable diff, CI/Mermaid runtime changes, or changed Markdown containing Mermaid fences make
+  Mermaid rendering possible; unrelated fast diffs skip that browser bootstrap.
 - Hosted GitLab heavy lanes set `needs: []` so relevant validation can start when the pipeline is
   created instead of waiting for the policy stage. Hosted GitHub mirrors that non-serialized shape
   by avoiding unnecessary `needs: policy` edges and cancelling obsolete runs for the same ref.

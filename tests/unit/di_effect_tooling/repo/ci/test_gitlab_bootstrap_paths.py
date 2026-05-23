@@ -253,6 +253,20 @@ def test_hosted_gitlab_fast_policy_uses_cached_profile(surface: Path) -> None:
     assert 'di-effect policy run --mode "${policy_mode}" --profile fast-cached' in content
 
 
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_mermaid_browser_bootstrap_is_diff_aware(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'install_mermaid_browser="0"' in content
+    assert (
+        'Skipping Mermaid browser bootstrap: Mermaid render is not selected for this diff.'
+        in content
+    )
+    assert "grep -E '\\.(md|markdown)$'" in content
+    assert '(```|~~~)[[:space:]]*mermaid' in content
+    assert 'installing Mermaid browser fail-closed' in content
+
+
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
 def test_hosted_github_fast_policy_uses_cached_profile(surface: Path) -> None:
     content = _read_surface(surface)

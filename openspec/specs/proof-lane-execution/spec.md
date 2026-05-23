@@ -981,6 +981,15 @@ are not CI-safe in the hosted runner environment.
   even when optional generators skip output
 - AND it MUST install `actionlint` before shared hosted-CI validation can lint GitHub workflows
 
+#### Scenario: hosted GitLab proof lanes avoid irrelevant Mermaid browser bootstrap
+
+- GIVEN a hosted GitLab proof lane runs a fast changed-scope proof with a resolvable base/head
+- WHEN the changed scope does not include Mermaid render configuration, Mermaid render code, CI
+  bootstrap code, or Markdown files containing Mermaid fences
+- THEN the lane MUST skip Chromium-compatible browser bootstrap before proof execution
+- AND it MUST still install the browser fail-closed for full, scheduled, unavailable-diff, or
+  Mermaid-relevant changed scopes
+
 #### Scenario: hosted documentation proof lanes stay within the CI diff scope
 
 - GIVEN a hosted GitLab documentation proof lane runs outside scheduled full-audit pipelines

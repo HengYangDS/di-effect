@@ -242,6 +242,35 @@ def test_bound_cache_entry_matches_emits_match_diagnostic(
     )
 
 
+def test_bound_cache_entry_matches_reports_missing_key(
+    caplog: pytest.LogCaptureFixture, tmp_path: Path
+) -> None:
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
+    cache_path = tmp_path / 'custom.json'
+
+    def _load_entries(_path: Path, *, expected_version: int) -> dict:
+        assert expected_version == 7
+        return {}
+
+    assert not cache_hit_core.bound_cache_entry_matches(
+        tmp_path,
+        {
+            'DI_EFFECT_DEMO_CACHE_PATH': str(cache_path),
+            'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS': '1',
+        },
+        binding=binding,
+        load_entries=_load_entries,
+        key='demo',
+        fingerprint='fresh',
+    )
+
+    assert (
+        'Preflight cache match diagnostic: key=demo path=custom.json entries=0 '
+        'key_present=no cached_fingerprint=none expected_fingerprint=fresh '
+        'outputs=unchecked hit=no reason=key_missing.' in caplog.text
+    )
+
+
 def test_entrypoint_cache_hit_emits_payload_diagnostic(
     caplog: pytest.LogCaptureFixture, tmp_path: Path
 ) -> None:

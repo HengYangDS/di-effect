@@ -328,13 +328,21 @@ def _cache_entry_match_result(
             'none',
             'unchecked',
         )
-    cached = entries.get(key, {})
     key_present = key in entries
+    if not key_present:
+        return _CacheEntryMatchResult(
+            False,
+            'key_missing',
+            False,
+            'none',
+            'unchecked',
+        )
+    cached = entries[key]
     if not isinstance(cached, dict):
         return _CacheEntryMatchResult(
             False,
-            'key_missing' if not key_present else 'entry_not_mapping',
-            key_present,
+            'entry_not_mapping',
+            True,
             'none',
             'unchecked',
         )
