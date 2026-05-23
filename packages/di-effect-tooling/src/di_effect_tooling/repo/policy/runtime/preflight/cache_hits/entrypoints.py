@@ -13,6 +13,7 @@ from collections.abc import Callable
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import _UNSET
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.core import (
     bound_cache_entry_matches,
@@ -34,6 +35,12 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.argv impor
 )
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_DIAGNOSTIC_TOKEN_LIMIT = 12
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -52,7 +59,18 @@ def entrypoint_cache_hit(
 ) -> bool:
     """Return whether one entrypoint-bound cache probe hits."""
     payload = resolve_probe_payload(step, step_env, spec=spec)
-    if payload is None or (payload and not allow_payload):
+    if payload is None:
+        _emit_payload_diagnostic(step, step_env, spec=spec, key=key, reason='payload_unresolved')
+        return False
+    if payload and not allow_payload:
+        _emit_payload_diagnostic(
+            step,
+            step_env,
+            spec=spec,
+            key=key,
+            reason='payload_not_allowed',
+            payload=payload,
+        )
         return False
     return bound_cache_entry_matches(
         root,
@@ -125,3 +143,31 @@ def _command_part_matches(actual: str, expected: str, *, index: int) -> bool:
     if index == 0 and expected == 'python':
         return Path(actual).stem.lower().startswith('python')
     return actual == expected
+
+
+def _emit_payload_diagnostic(
+    step: dict,
+    step_env: dict[str, str],
+    *,
+    spec: PythonEntryPointProbeSpec,
+    key: str,
+    reason: str,
+    payload: Sequence[str] | None = None,
+) -> None:
+    if not env_mapping_enabled(step_env, 'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS', default=False):
+        return
+    emit_line(
+        'Preflight cache payload diagnostic: '
+        f'key={key} module={spec.module} reason={reason} '
+        f'payload={_bounded_tokens(payload or ())} command={_bounded_tokens(step_command(step))}.'
+    )
+
+
+def _bounded_tokens(tokens: Sequence[str]) -> str:
+    if not tokens:
+        return 'none'
+    normalized = [str(token) for token in tokens]
+    rendered = ' '.join(normalized[:_DIAGNOSTIC_TOKEN_LIMIT])
+    if len(normalized) > _DIAGNOSTIC_TOKEN_LIMIT:
+        rendered = f'{rendered} +{len(normalized) - _DIAGNOSTIC_TOKEN_LIMIT} more'
+    return rendered

@@ -18,6 +18,7 @@ from typing import cast
 from attrs import frozen
 
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
+from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import CacheEntriesLoader
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PreflightCacheBindingSpec,
@@ -83,6 +84,21 @@ def resolve_bound_cache_entries(
         default_path=binding.default_cache_path,
         version=binding.cache_version,
         load_entries=load_entries,
+    )
+
+
+def resolve_bound_cache_path(
+    root: Path,
+    step_env: dict[str, str],
+    *,
+    binding: PreflightCacheBindingSpec,
+) -> Path:
+    """Resolve the cache path for one declared preflight cache binding."""
+    return _resolve_cache_path_from_env(
+        root,
+        step_env,
+        env_name=binding.cache_path_env_name,
+        default_path=binding.default_cache_path,
     )
 
 
@@ -177,15 +193,12 @@ def cache_entry_matches(
     outputs: object = _UNSET,
 ) -> bool:
     """Return whether one cached mapping matches the expected fingerprint and outputs."""
-    cached = entries.get(key, {})
-    if not isinstance(cached, dict):
-        return False
-    cached_mapping = cast(dict[str, object], cached)
-    if cached_mapping.get('fingerprint') != fingerprint:
-        return False
-    if outputs is _UNSET:
-        return True
-    return cached_mapping.get('outputs') == outputs
+    return _cache_entry_match_result(
+        entries,
+        key=key,
+        fingerprint=fingerprint,
+        outputs=outputs,
+    ).hit
 
 
 def repo_state_entry_matches(
@@ -222,19 +235,28 @@ def bound_cache_entry_matches(
     outputs: object = _UNSET,
 ) -> bool:
     """Return whether one cache binding contains the expected entry."""
-    if not fingerprint:
-        return False
-    return cache_entry_matches(
-        resolve_bound_cache_entries(
-            root,
-            step_env,
-            binding=binding,
-            load_entries=load_entries,
-        ),
+    cache_path = resolve_bound_cache_path(root, step_env, binding=binding)
+    cache_entries = _load_cache_entries_for_run(
+        cache_path,
+        version=binding.cache_version,
+        load_entries=load_entries,
+    )
+    result = _cache_entry_match_result(
+        cache_entries,
         key,
         fingerprint,
         outputs=outputs,
     )
+    _emit_cache_match_diagnostic(
+        root,
+        step_env,
+        path=cache_path,
+        entries=cache_entries,
+        key=key,
+        fingerprint=fingerprint,
+        result=result,
+    )
+    return result.hit
 
 
 # ============================================================================
@@ -280,6 +302,99 @@ def _cache_entries_token(
     except OSError:
         file_state = None
     return (id(load_entries), path.resolve().as_posix(), version, file_state)
+
+
+@frozen
+class _CacheEntryMatchResult:
+    hit: bool
+    reason: str
+    key_present: bool
+    cached_fingerprint: str
+    output_status: str
+
+
+def _cache_entry_match_result(
+    entries: Mapping[str, object],
+    key: str,
+    fingerprint: str | None,
+    *,
+    outputs: object = _UNSET,
+) -> _CacheEntryMatchResult:
+    if not fingerprint:
+        return _CacheEntryMatchResult(
+            False,
+            'expected_fingerprint_missing',
+            False,
+            'none',
+            'unchecked',
+        )
+    cached = entries.get(key, {})
+    key_present = key in entries
+    if not isinstance(cached, dict):
+        return _CacheEntryMatchResult(
+            False,
+            'key_missing' if not key_present else 'entry_not_mapping',
+            key_present,
+            'none',
+            'unchecked',
+        )
+    cached_mapping = cast(dict[str, object], cached)
+    cached_fingerprint = str(cached_mapping.get('fingerprint') or 'none')
+    if cached_fingerprint != fingerprint:
+        return _CacheEntryMatchResult(
+            False,
+            'fingerprint_mismatch',
+            True,
+            cached_fingerprint,
+            'unchecked',
+        )
+    if outputs is _UNSET:
+        return _CacheEntryMatchResult(True, 'match', True, cached_fingerprint, 'unchecked')
+    if cached_mapping.get('outputs') == outputs:
+        return _CacheEntryMatchResult(True, 'match', True, cached_fingerprint, 'match')
+    return _CacheEntryMatchResult(
+        False,
+        'outputs_mismatch',
+        True,
+        cached_fingerprint,
+        'mismatch',
+    )
+
+
+def _emit_cache_match_diagnostic(
+    root: Path,
+    step_env: dict[str, str],
+    *,
+    path: Path,
+    entries: Mapping[str, object],
+    key: str,
+    fingerprint: str | None,
+    result: _CacheEntryMatchResult,
+) -> None:
+    if not env_mapping_enabled(step_env, 'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS', default=False):
+        return
+    emit_line(
+        'Preflight cache match diagnostic: '
+        f'key={key} path={_display_cache_path(root, path)} entries={len(entries)} '
+        f'key_present={_yes_no(result.key_present)} '
+        f'cached_fingerprint={result.cached_fingerprint} '
+        f'expected_fingerprint={fingerprint or "none"} '
+        f'outputs={result.output_status} hit={_yes_no(result.hit)} '
+        f'reason={result.reason}.'
+    )
+
+
+def _display_cache_path(root: Path, path: Path) -> str:
+    resolved_root = root.resolve()
+    resolved_path = path.resolve()
+    try:
+        return resolved_path.relative_to(resolved_root).as_posix()
+    except ValueError:
+        return resolved_path.as_posix()
+
+
+def _yes_no(value: bool) -> str:
+    return 'yes' if value else 'no'
 
 
 def _resolve_cache_path_from_env(

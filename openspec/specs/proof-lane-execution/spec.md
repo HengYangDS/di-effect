@@ -1644,6 +1644,18 @@ repeated runtime work.
 - THEN it MUST use the canonical text IO boundary that returns the text and split lines together
 - AND it MUST NOT open-code `Path.read_text(...).splitlines()` inside the proof lane
 
+#### Scenario: preflight cache diagnostics expose match predicates
+
+- GIVEN policy preflight cache diagnostics are enabled
+- WHEN an entrypoint-bound preflight cache probe cannot resolve the step command or rejects an
+  unsupported payload
+- THEN it MUST emit a bounded payload diagnostic with cache key, module, reason, payload tokens, and
+  command tokens
+- WHEN a bound cache predicate evaluates a cache entry
+- THEN it MUST emit a bounded match diagnostic with cache path, entry count, key presence, cached
+  fingerprint, expected fingerprint, output status, hit status, and reason
+- AND these diagnostics MUST NOT change cache-hit semantics
+
 ### Requirement: Lazy Policy State Remains Import-Light And Analyzer-Visible
 
 TOML-backed policy modules used by proof lanes MUST keep import-time policy loading lazy while still

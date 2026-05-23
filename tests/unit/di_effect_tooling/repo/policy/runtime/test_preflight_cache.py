@@ -213,6 +213,62 @@ def test_bound_cache_entry_matches_uses_binding_authority(tmp_path: Path) -> Non
     }
 
 
+def test_bound_cache_entry_matches_emits_match_diagnostic(
+    caplog: pytest.LogCaptureFixture, tmp_path: Path
+) -> None:
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
+    cache_path = tmp_path / 'custom.json'
+
+    def _load_entries(_path: Path, *, expected_version: int) -> dict:
+        assert expected_version == 7
+        return {'demo': {'fingerprint': 'fresh'}}
+
+    assert cache_hit_core.bound_cache_entry_matches(
+        tmp_path,
+        {
+            'DI_EFFECT_DEMO_CACHE_PATH': str(cache_path),
+            'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS': '1',
+        },
+        binding=binding,
+        load_entries=_load_entries,
+        key='demo',
+        fingerprint='fresh',
+    )
+
+    assert (
+        'Preflight cache match diagnostic: key=demo path=custom.json entries=1 '
+        'key_present=yes cached_fingerprint=fresh expected_fingerprint=fresh '
+        'outputs=unchecked hit=yes reason=match.' in caplog.text
+    )
+
+
+def test_entrypoint_cache_hit_emits_payload_diagnostic(
+    caplog: pytest.LogCaptureFixture, tmp_path: Path
+) -> None:
+    spec = cache_hit_model.PythonEntryPointProbeSpec(
+        binding=_policy_preflight_cache_support.preflight_cache_binding(cache_version=1),
+        module='demo.module',
+    )
+
+    hit = cache_hit_entrypoints.entrypoint_cache_hit(
+        tmp_path,
+        {'command': ['python', '-m', 'other.module']},
+        {'DI_EFFECT_DEMO_CACHE': '1', 'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS': '1'},
+        spec=spec,
+        load_entries=_policy_preflight_cache_support.fail_if_called(
+            'payload miss should not load cache entries'
+        ),
+        key='demo',
+        fingerprint=lambda _root: 'fresh',
+    )
+
+    assert hit is False
+    assert (
+        'Preflight cache payload diagnostic: key=demo module=demo.module '
+        'reason=payload_unresolved payload=none command=python -m other.module.' in caplog.text
+    )
+
+
 def test_command_cache_context_matches_command_path_entry(tmp_path: Path) -> None:
     calls = {}
     cache_path = tmp_path / 'command.json'
