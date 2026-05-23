@@ -110,7 +110,7 @@ def compute_fingerprint(
     """Return a fingerprint for strict-audit inputs."""
     selected_modes = _normalize_modes(modes)
     tokens = ['strict-audits', CACHE_VERSION, *selected_modes]
-    tokens.extend(_path_tokens(root, _ENV_FINGERPRINT_SOURCES))
+    tokens.extend(_repo_content_path_tokens(root, _ENV_FINGERPRINT_SOURCES))
     tokens.extend(
         _config_tokens(
             root, selected_modes, ruff_config, markdownlint_config, mdformat_config, vale_config
@@ -140,7 +140,7 @@ def compute_repo_state(
             'strict-audits-runtime',
             str(CACHE_VERSION),
             *selected_modes,
-            *_runtime_path_tokens(root, _ENV_FINGERPRINT_SOURCES),
+            *_repo_content_path_tokens(root, _ENV_FINGERPRINT_SOURCES),
             *_runtime_config_tokens(
                 root,
                 selected_modes,
@@ -222,7 +222,7 @@ def _config_tokens(
         config_paths.append(mdformat_config)
     if 'vale' in modes:
         config_paths.append(vale_config)
-    return _path_tokens(root, config_paths)
+    return _repo_content_path_tokens(root, config_paths)
 
 
 def _runtime_config_tokens(
@@ -242,7 +242,7 @@ def _runtime_config_tokens(
         config_paths.append(mdformat_config)
     if 'vale' in modes:
         config_paths.append(vale_config)
-    return _runtime_path_tokens(root, config_paths)
+    return _repo_content_path_tokens(root, config_paths)
 
 
 def _tool_tokens(modes: Sequence[str]) -> tuple[str, ...]:
@@ -294,7 +294,7 @@ def _scoped_file_tokens(
         resolved = raw if raw.is_absolute() else root / raw
         tokens.append(f'scope:{raw.as_posix()}')
         for candidate in _iter_scope_files(resolved, suffixes=suffix_set):
-            token = path_stat_token(candidate)
+            token = _repo_content_token(root, candidate, label='scope-file')
             if token is not None:
                 tokens.append(token)
     return tuple(tokens)
@@ -312,18 +312,7 @@ def _iter_scope_files(path: Path, *, suffixes: frozenset[str]) -> tuple[Path, ..
     )
 
 
-def _path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
-    tokens = []
-    for raw_path in paths:
-        path = Path(str(raw_path))
-        resolved = path if path.is_absolute() else root / path
-        token = path_stat_token(resolved, label=path.as_posix())
-        if token is not None:
-            tokens.append(token)
-    return tuple(tokens)
-
-
-def _runtime_path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
+def _repo_content_path_tokens(root: Path, paths: Iterable[str]) -> tuple[str, ...]:
     tokens = []
     for raw_path in paths:
         path = Path(str(raw_path))

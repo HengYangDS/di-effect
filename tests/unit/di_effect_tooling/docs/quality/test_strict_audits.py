@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import os
 from pathlib import Path
 
 import pytest
@@ -200,6 +201,69 @@ def test_strict_audit_repo_state_runtime_is_worktree_neutral(
     )
 
     assert first_state == second_state
+
+
+def test_strict_audit_fingerprint_is_worktree_and_mtime_neutral(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    first_root = tmp_path / 'first'
+    second_root = tmp_path / 'second'
+    for root, timestamp in ((first_root, 100), (second_root, 200)):
+        (root / 'docs').mkdir(parents=True)
+        write_toml_mapping_text_file(root / 'pyproject.toml', '[project]\nname = "demo"\n')
+        (root / 'vale.ini').write_text('[*.md]\nBasedOnStyles = project\n', encoding='utf-8')
+        (root / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
+        for path in root.rglob('*'):
+            if path.is_file():
+                os.utime(path, (timestamp, timestamp))
+
+    monkeypatch.setattr(strict_audit_cache, '_ENV_FINGERPRINT_SOURCES', ('pyproject.toml',))
+    monkeypatch.setattr(strict_audit_cache, 'QUALITY_STRICT_MARKDOWN_SCOPE', ('docs',))
+    monkeypatch.setattr(strict_audit_cache, 'QUALITY_STRICT_VALE_SCOPE', ('docs',))
+    monkeypatch.setattr(strict_audit_cache, '_tool_tokens', lambda _modes: ('tool:vale:fixed',))
+
+    first_fingerprint = strict_audit_cache.compute_fingerprint(
+        first_root,
+        modes=['vale'],
+        vale_config='vale.ini',
+    )
+    second_fingerprint = strict_audit_cache.compute_fingerprint(
+        second_root,
+        modes=['vale'],
+        vale_config='vale.ini',
+    )
+
+    assert first_fingerprint == second_fingerprint
+
+
+def test_strict_audit_fingerprint_changes_when_governed_content_changes(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    (tmp_path / 'docs').mkdir()
+    write_toml_mapping_text_file(tmp_path / 'pyproject.toml', '[project]\nname = "demo"\n')
+    (tmp_path / 'vale.ini').write_text('[*.md]\nBasedOnStyles = project\n', encoding='utf-8')
+    guide_path = tmp_path / 'docs' / 'guide.md'
+    guide_path.write_text('# Guide\n', encoding='utf-8')
+    monkeypatch.setattr(strict_audit_cache, '_ENV_FINGERPRINT_SOURCES', ('pyproject.toml',))
+    monkeypatch.setattr(strict_audit_cache, 'QUALITY_STRICT_MARKDOWN_SCOPE', ('docs',))
+    monkeypatch.setattr(strict_audit_cache, 'QUALITY_STRICT_VALE_SCOPE', ('docs',))
+    monkeypatch.setattr(strict_audit_cache, '_tool_tokens', lambda _modes: ('tool:vale:fixed',))
+
+    before = strict_audit_cache.compute_fingerprint(
+        tmp_path,
+        modes=['vale'],
+        vale_config='vale.ini',
+    )
+    guide_path.write_text('# Guide\n\nUpdated.\n', encoding='utf-8')
+    after = strict_audit_cache.compute_fingerprint(
+        tmp_path,
+        modes=['vale'],
+        vale_config='vale.ini',
+    )
+
+    assert before != after
 
 
 def test_run_strict_audits_skips_when_cache_is_fresh(
