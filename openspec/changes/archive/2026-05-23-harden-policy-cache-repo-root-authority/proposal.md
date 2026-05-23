@@ -18,7 +18,8 @@ root authority.
 ## What Changes
 
 - Add a cache base-root resolver that uses `DI_EFFECT_REPO_ROOT` before the caller root.
-- Resolve explicit relative cache paths and default relative cache paths against that cache base root.
+- Resolve explicit relative cache paths and default relative cache paths against that cache base
+  root.
 - Display preflight cache diagnostic paths relative to the same base root.
 - Cover the hosted-CI shape where policy preflight receives a package-level root while the cache
   files live under the declared repo root.
