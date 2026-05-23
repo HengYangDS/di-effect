@@ -64,5 +64,5 @@ None.
 
   - Hosted policy cache keys stay tied to dependency locks and `pyproject.toml`.
   - Existing cache files remain in their current schema and paths.
-  - First hosted runs may be cold; later equivalent runs should restore substantially more policy
-    cache hits.
+  - First hosted runs may be cold; runs after a successful cache upload should restore substantially
+    more policy cache hits.
