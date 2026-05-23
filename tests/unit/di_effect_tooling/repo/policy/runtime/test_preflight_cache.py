@@ -15,6 +15,7 @@ import di_effect_tooling.repo.policy.runtime.preflight_cache as preflight_cache
 import di_effect_tooling.repo.policy.runtime.step_policy.preflight as step_policy_preflight
 import di_effect_tooling.repo.policy.runtime.step_policy.step as step_policy_step
 import tests._policy_preflight_cache_support as _policy_preflight_cache_support
+from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from tests._namespace import TestNamespace
 from tests._tooling_reporting_support import capture_message_sink
 
@@ -237,6 +238,7 @@ def test_bound_cache_entry_matches_emits_match_diagnostic(
 
     assert (
         'Preflight cache match diagnostic: key=demo path=custom.json entries=1 '
+        'load_reason=custom_loader cache_version=unchecked expected_version=7 '
         'key_present=yes cached_fingerprint=fresh expected_fingerprint=fresh '
         'outputs=unchecked hit=yes reason=match.' in caplog.text
     )
@@ -266,6 +268,38 @@ def test_bound_cache_entry_matches_reports_missing_key(
 
     assert (
         'Preflight cache match diagnostic: key=demo path=custom.json entries=0 '
+        'load_reason=custom_loader cache_version=unchecked expected_version=7 '
+        'key_present=no cached_fingerprint=none expected_fingerprint=fresh '
+        'outputs=unchecked hit=no reason=key_missing.' in caplog.text
+    )
+
+
+def test_bound_cache_entry_matches_reports_standard_cache_version_mismatch(
+    caplog: pytest.LogCaptureFixture, tmp_path: Path
+) -> None:
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
+    cache_path = tmp_path / 'custom.json'
+    _policy_preflight_cache_support.write_preflight_cache_hit(
+        cache_path,
+        version=6,
+        key='demo',
+    )
+
+    assert not cache_hit_core.bound_cache_entry_matches(
+        tmp_path,
+        {
+            'DI_EFFECT_DEMO_CACHE_PATH': str(cache_path),
+            'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS': '1',
+        },
+        binding=binding,
+        load_entries=load_cache_entries,
+        key='demo',
+        fingerprint='fresh',
+    )
+
+    assert (
+        'Preflight cache match diagnostic: key=demo path=custom.json entries=0 '
+        'load_reason=version_mismatch cache_version=6 expected_version=7 '
         'key_present=no cached_fingerprint=none expected_fingerprint=fresh '
         'outputs=unchecked hit=no reason=key_missing.' in caplog.text
     )

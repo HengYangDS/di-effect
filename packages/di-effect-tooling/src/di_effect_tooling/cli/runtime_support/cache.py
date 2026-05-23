@@ -18,11 +18,10 @@ from attrs import frozen
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_core.typing.dynamic import as_dynamic
-from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
+from di_effect_tooling.cli.runtime_support.cache_entries import load_cache_entries_result
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -89,16 +88,7 @@ def load_cache_entries(
     path: Path | None, *, expected_version: int | None = None
 ) -> dict[str, object]:
     """Load cache entries from a cache payload."""
-    if path is None:
-        return {}
-    try:
-        payload = mapping_or_empty(load_json_mapping(path, encoding='utf-8'))
-    except (OSError, TypeError, ValueError):
-        return {}
-    if expected_version is not None and payload.get('version') != int(expected_version):
-        return {}
-    entries = payload.get('entries', {})
-    return mapping_or_empty(entries)
+    return load_cache_entries_result(path, expected_version=expected_version).entries
 
 
 def resolve_fingerprint_cache_state(

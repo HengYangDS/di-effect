@@ -19,6 +19,8 @@ from attrs import frozen
 
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime_support.cache_entries import load_cache_entries_result
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import CacheEntriesLoader
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PreflightCacheBindingSpec,
@@ -251,6 +253,8 @@ def bound_cache_entry_matches(
         root,
         step_env,
         path=cache_path,
+        version=binding.cache_version,
+        load_entries=load_entries,
         entries=cache_entries,
         key=key,
         fingerprint=fingerprint,
@@ -374,6 +378,8 @@ def _emit_cache_match_diagnostic(
     step_env: dict[str, str],
     *,
     path: Path,
+    version: int | None,
+    load_entries: CacheEntriesLoader,
     entries: Mapping[str, object],
     key: str,
     fingerprint: str | None,
@@ -381,9 +387,16 @@ def _emit_cache_match_diagnostic(
 ) -> None:
     if not env_mapping_enabled(step_env, 'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS', default=False):
         return
+    load_reason, cache_version = _cache_load_diagnostic(
+        path,
+        version=version,
+        load_entries=load_entries,
+    )
     emit_line(
         'Preflight cache match diagnostic: '
         f'key={key} path={_display_cache_path(root, path)} entries={len(entries)} '
+        f'load_reason={load_reason} cache_version={cache_version} '
+        f'expected_version={version if version is not None else "unchecked"} '
         f'key_present={_yes_no(result.key_present)} '
         f'cached_fingerprint={result.cached_fingerprint} '
         f'expected_fingerprint={fingerprint or "none"} '
@@ -403,6 +416,18 @@ def _display_cache_path(root: Path, path: Path) -> str:
 
 def _yes_no(value: bool) -> str:
     return 'yes' if value else 'no'
+
+
+def _cache_load_diagnostic(
+    path: Path,
+    *,
+    version: int | None,
+    load_entries: CacheEntriesLoader,
+) -> tuple[str, str]:
+    if load_entries is not load_cache_entries:
+        return 'custom_loader', 'unchecked'
+    result = load_cache_entries_result(path, expected_version=version)
+    return result.reason, str(result.cache_version if result.cache_version is not None else 'none')
 
 
 def _resolve_cache_path_from_env(

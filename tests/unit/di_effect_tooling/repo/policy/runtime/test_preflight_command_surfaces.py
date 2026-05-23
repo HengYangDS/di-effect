@@ -374,3 +374,31 @@ def test_agent_directives_preflight_cache_hit(
             path_env=agent_directives.CACHE_PATH_ENV,
         ),
     )
+
+
+def test_agent_directives_preflight_cache_hit_uses_default_root_cache_path(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    write_preflight_cache_hit(
+        tmp_path / agent_directives.DEFAULT_CACHE_PATH,
+        version=agent_directives.CACHE_VERSION,
+        key=agent_directives.CACHE_KEY,
+    )
+    monkeypatch.setattr(
+        agent_directives,
+        'compute_agent_directives_fingerprint',
+        lambda _root: 'fresh',
+    )
+
+    assert module.AGENT_DIRECTIVES_PREFLIGHT_CACHE_HIT(
+        tmp_path,
+        {
+            'command': [
+                'python',
+                '-m',
+                'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.directives',
+            ],
+        },
+        {agent_directives.CACHE_ENV: '1'},
+    )
