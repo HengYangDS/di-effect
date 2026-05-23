@@ -591,6 +591,13 @@ support context that enforces public/private section placement.
 - THEN path-declared bootstrap calls MUST stay in the canonical `Bootstrap` section
 - AND those calls MUST NOT be downgraded into generic `Types and Constants` or `Config` sections
 
+#### Scenario: tests conftest isolates ambient repo-root authority
+
+- GIVEN hosted or local CI exports `DI_EFFECT_REPO_ROOT` for repository command execution
+- WHEN pytest unit tests construct temporary repository roots
+- THEN the shared pytest configuration MUST clear ambient `DI_EFFECT_REPO_ROOT` before each test
+- AND tests that need a declared repository root MUST set it explicitly within that test
+
 ### Requirement: Module Namespace Imports Use Concrete Module Paths
 
 Proof lanes MUST reject imports that bind a module namespace by importing the submodule through its

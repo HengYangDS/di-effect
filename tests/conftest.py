@@ -121,6 +121,7 @@ def _isolate_control_plane_changed_scope_env(monkeypatch: pytest.MonkeyPatch) ->
     """Keep unit tests hermetic under hosted/local CI governance bindings."""
     monkeypatch.delenv('DI_EFFECT_GOVERNANCE_FACTS_MANIFEST', raising=False)
     monkeypatch.delenv('DI_EFFECT_CHANGED_SCOPE_AUTHORITY', raising=False)
+    monkeypatch.delenv('DI_EFFECT_REPO_ROOT', raising=False)
 
 
 # ============================================================================
