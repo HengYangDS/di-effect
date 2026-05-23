@@ -425,8 +425,9 @@ suites:
       - ./di-effect repo check layout python-blank-lines --changed-only
       - ./di-effect docs check fast
       - ./di-effect repo check layout module-layout --changed-only --no-cache
+      - ./di-effect policy run --profile fast-cached --working-tree-scope
       acceptance:
-      - Docs, module-layout, governed Python, and Python blank-line gate command surfaces remain valid.
+      - Docs, module-layout, governed Python, Python blank-line, and cached policy profile command surfaces remain valid.
     - id: quality-gate-infra-composition
       kind: composition_activation
       prompt: Triage a failing pre-commit or module-layout gate caused by changed repo baseline config.

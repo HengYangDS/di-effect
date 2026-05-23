@@ -1,6 +1,6 @@
 ---
 name: di-effect-quality-gate-triage
-description: Triage repository quality gates in di-effect with an explicit fast-to-full escalation path. Use when tasks need gate selection, execution ordering, failure classification, and next rerun choice for tests, coverage, docs, lint, type checks, or policy runs; do not use for remote-only GitHub Actions or GitLab pipeline drift.
+description: Triage repository quality gates in di-effect with a cached changed-scope to full escalation path. Use when tasks need gate selection, execution ordering, failure classification, and next rerun choice for tests, coverage, docs, lint, type checks, or policy runs; do not use for remote-only GitHub Actions or GitLab pipeline drift.
 ---
 
 # DI Effect Quality Gate Triage
@@ -24,12 +24,14 @@ until fast checks are stable.
 1. Prefer `di-effect test run --fast` for code changes.
 1. Prefer `di-effect docs check fast` for docs-only changes only when that command imports cleanly;
    otherwise run reachable narrow doc-governance checks and record the docs command-plane blocker.
-1. For mixed/code-sensitive edits, use `di-effect policy run --mode fast --working-tree-scope` as
-   the default local-first baseline.
+1. For mixed/code-sensitive edits, use
+   `di-effect policy run --profile fast-cached --working-tree-scope` as the default local-first
+   baseline.
 1. For Python module/public-private drift, run normalizer first, then the dedicated governance loop
    before broad reruns.
 1. Escalate to hardened gates when fast checks pass:
-1. Use `di-effect policy run --mode full` for contract-sensitive or multi-surface updates.
+1. Use `di-effect policy run --profile full-cached` for contract-sensitive or multi-surface closure
+   after the cached fast profile is clean.
 1. Use `di-effect test run` before final closure when code changed materially.
 1. Triage failures by class:
 1. Test failures: reproduce with focused pytest args or changed-test workflow.
@@ -57,8 +59,12 @@ until fast checks are stable.
   `di-effect repo check layout module-layout --changed-only --no-cache`, `public-api-registry`,
   `private-symbol-access`, `public-private-alias-boundary`, and `exception-budget` before treating
   failures as generic lint.
-- Prefer `di-effect policy run --mode fast --working-tree-scope` before
-  `di-effect policy run --mode full` to reduce noisy failures and keep root-cause loops short.
+- Prefer `di-effect policy run --profile fast-cached --working-tree-scope` before
+  `di-effect policy run --profile full-cached` to reduce noisy failures and keep root-cause loops
+  short.
+- Use raw `--mode fast` or `--mode full` only when diagnosing policy profile resolution, cache
+  behavior, or a missing profile surface; record that reason before treating the result as closure
+  evidence.
 - If `docs check`, `policy run`, or any public gate command fails before the gate starts, classify
   it as a command-plane import/runtime blocker and use reachable narrower checks as evidence.
 - If failures cross architecture/public API boundaries, route back to SSOT/ADR updates before code

@@ -1,4 +1,4 @@
 interface:
   display_name: "DI Effect Quality Gate Triage"
   short_description: "Triage policy, lint, type, test, and coverage gates"
-  default_prompt: "Use $di-effect-quality-gate-triage; choose the smallest local gate rerun, classify the first failure, and run module-layout/governed-python lanes before broad policy for Python boundary drift."
+  default_prompt: "Use $di-effect-quality-gate-triage; choose the smallest local gate rerun, prefer the cached changed-scope policy profile, classify the first failure, and run module-layout/governed-python lanes before broad policy for Python boundary drift."

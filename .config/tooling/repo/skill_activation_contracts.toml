@@ -546,6 +546,7 @@ post_checks = [
   "di-effect repo check layout governed-python --changed-only",
   "di-effect repo check layout python-blank-lines --changed-only",
   "di-effect repo check layout module-layout --changed-only --no-cache",
+  "di-effect policy run --profile fast-cached --working-tree-scope",
   "report exact commands, exit codes, and unresolved blockers",
   "verify exception-budget growth through a diff-based gate when protected baselines or allowlists changed",
   "leave coverage-only or policy-only failures explicit rather than hiding them behind broad reruns",
