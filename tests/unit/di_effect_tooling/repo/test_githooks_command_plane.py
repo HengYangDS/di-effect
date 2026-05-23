@@ -63,6 +63,8 @@ def test_pre_push_semantic_commands_use_public_command_plane() -> None:
         'run',
         '--mode',
         'local',
+        '--profile',
+        'fast-cached',
         '--changed-only',
         '--governance-facts-manifest',
         'var/reports/governance.json',

@@ -75,7 +75,7 @@ def _pre_push_semantic_commands(
     )
     policy_commands = _governed_public_tool_commands(
         tool_id='policy.run',
-        args=('--mode', 'local', '--changed-only'),
+        args=('--mode', 'local', '--profile', 'fast-cached', '--changed-only'),
         governance_manifest_rel_path=governance_manifest_rel_path,
     )
     policy_full_commands = _governed_public_tool_commands(

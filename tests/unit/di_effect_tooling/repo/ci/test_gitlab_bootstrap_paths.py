@@ -220,6 +220,28 @@ def test_hosted_github_initializes_declared_policy_cache_files(surface: Path) ->
     assert 'cli_scripts.json' not in content
 
 
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_fast_policy_uses_cached_profile(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert (
+        'di-effect policy run --mode "${policy_mode}" --profile fast-cached '
+        '--base "${base}" --head "${head}"'
+    ) in content
+    assert 'di-effect policy run --mode "${policy_mode}" --profile fast-cached' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_fast_policy_uses_cached_profile(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert (
+        'di-effect policy run --mode "${mode}" --profile fast-cached '
+        '--base "${base}" --head "${head}"'
+    ) in content
+    assert 'di-effect policy run --mode "${mode}" --profile fast-cached' in content
+
+
 @pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
 def test_hosted_ci_persists_lightweight_policy_cache_surfaces(surface: Path) -> None:
     cache_paths = _hosted_policy_cache_paths(surface)

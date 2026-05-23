@@ -148,6 +148,18 @@ cli_changed_only = "false"
 mermaid_cache = "true"
 env_sets = ["policy-cache-enabled"]
 
+[profiles."fast-cached"]
+description = "Changed-scope policy profile with runtime caches enabled."
+evidence_tag = "fast_cached"
+policy_mode = "fast"
+fast = true
+changed_only = true
+docs_changed_only = "true"
+mypy_changed_only = "true"
+cli_changed_only = "true"
+mermaid_cache = "true"
+env_sets = ["policy-cache-enabled"]
+
 [profiles."kernel-convergence-closure"]
 description = "Continuous closure profile for kernel-convergence verification."
 evidence_tag = "kernel_convergence_closure"

@@ -16,6 +16,18 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 def _profiles() -> dict:
     return {
+        'fast-cached': {
+            'description': 'Changed-scope policy profile with runtime caches enabled.',
+            'evidence_tag': 'fast_cached',
+            'policy_mode': 'fast',
+            'fast': True,
+            'changed_only': True,
+            'docs_changed_only': 'true',
+            'mypy_changed_only': 'true',
+            'cli_changed_only': 'true',
+            'mermaid_cache': 'true',
+            'env_sets': ['policy-cache-enabled'],
+        },
         'kernel-convergence-closure': {
             'description': 'Closure lane.',
             'evidence_tag': 'kernel_convergence_closure',
@@ -120,6 +132,23 @@ def test_apply_policy_profile_defaults_uses_normalized_profile_name() -> None:
     assert args.docs_changed_only is False
     assert args.mypy_changed_only is False
     assert args.cli_changed_only is False
+    assert args.mermaid_cache is True
+
+
+def test_apply_policy_profile_defaults_preserves_explicit_mode_for_cached_fast_profile() -> None:
+    args = _args()
+    args.profile = 'fast_cached'
+    args.policy_mode = 'local'
+
+    module.apply_policy_profile_defaults(args, _profiles())
+
+    assert args.evidence_tag == 'fast_cached'
+    assert args.policy_mode == 'local'
+    assert args.fast is True
+    assert args.changed_only is True
+    assert args.docs_changed_only is True
+    assert args.mypy_changed_only is True
+    assert args.cli_changed_only is True
     assert args.mermaid_cache is True
 
 

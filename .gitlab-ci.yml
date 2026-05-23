@@ -418,9 +418,9 @@ policy:
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
-        di-effect policy run --mode "${policy_mode}" --base "${base}" --head "${head}"
+        di-effect policy run --mode "${policy_mode}" --profile fast-cached --base "${base}" --head "${head}"
       else
-        di-effect policy run --mode "${policy_mode}"
+        di-effect policy run --mode "${policy_mode}" --profile fast-cached
       fi
     else
       if [ "${policy_mode}" = "full" ]; then

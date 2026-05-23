@@ -200,9 +200,10 @@ def _build_core_steps(
     if mode == 'full':
         pre_commit.extend(['--all-files', '--hook-stage', 'manual', '--color'])
 
+    policy_profile = {'fast': 'fast-cached', 'full': 'full-cached'}.get(mode)
     policy = shared_command_kernel.build_policy_cli_command(
         policy_mode='local' if mode == 'fast' else mode,
-        profile='full-cached' if mode == 'full' else None,
+        profile=policy_profile,
         changed_only=mode == 'fast',
         governance_facts_manifest=governance_facts_manifest,
         frontloaded_scope=mode == 'fast' and not governance_facts_manifest,

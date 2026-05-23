@@ -72,8 +72,16 @@ def test_build_steps_fast_mode() -> None:
 
     assert [step['name'] for step in result] == ['pre_commit', 'policy', 'tests']
     assert '--all-files' not in result[0]['command']
-    assert 'local' in result[1]['command']
-    assert '--changed-only' in result[1]['command']
+    assert result[1]['command'] == [
+        'di-effect',
+        'policy',
+        'run',
+        '--mode',
+        'local',
+        '--profile',
+        'fast-cached',
+        '--changed-only',
+    ]
     assert result[2]['command'][:3] == ['di-effect', 'test', 'changed']
     assert '--fast' in result[2]['command']
     assert '--fallback' in result[2]['command']
@@ -87,6 +95,7 @@ def test_build_steps_fast_mode_uses_explicit_governance_manifest() -> None:
         governance_facts_manifest='var/tmp/ci/gitlab-local/governance-facts.json',
     )
 
+    assert result[1]['command'][5:7] == ['--profile', 'fast-cached']
     assert result[1]['command'][-2:] == [
         '--governance-facts-manifest',
         'var/tmp/ci/gitlab-local/governance-facts.json',
