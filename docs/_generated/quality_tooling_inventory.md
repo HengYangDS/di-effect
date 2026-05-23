@@ -24,8 +24,8 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced surfaces: 322
-- transitively covered surfaces: 322
+- direct-referenced surfaces: 324
+- transitively covered surfaces: 324
 - uncovered check surfaces:
 - uncovered run surfaces:
 - principles tracked: 11

@@ -4,9 +4,9 @@
 
 ## Why
 
-Hosted GitLab fast proof lanes currently install the Chromium browser stack before policy or docs
-proof can decide whether Mermaid rendering is relevant. On clean arm64 runners that pulls a large
-browser dependency set even for diffs whose changed Markdown contains no Mermaid fences.
+On 2026-05-23, hosted GitLab fast proof lanes install the Chromium browser stack before policy or
+docs proof can decide whether Mermaid rendering is relevant. On clean arm64 runners that pulls a
+large browser dependency set even for diffs whose changed Markdown contains no Mermaid fences.
 
 The CI bootstrap should stay fail-closed when the proof scope is broad or Mermaid-relevant, while
 avoiding browser installation for fast changed-scope runs that can prove Mermaid render is outside
@@ -36,9 +36,9 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: subject=hosted-mermaid-browser-bootstrap; reuse=refine;
-  change=hosted GitLab proof lanes avoid Chromium bootstrap when a fast changed-scope diff proves
-  Mermaid render is not selected; facet:lifecycle=validation
+- `proof-lane-execution`: subject=hosted-mermaid-browser-bootstrap; reuse=refine; change=hosted
+  GitLab proof lanes avoid Chromium bootstrap when a fast changed-scope diff proves Mermaid render
+  is not selected; facet:lifecycle=validation
 
 ## Impact
 
