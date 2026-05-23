@@ -8,8 +8,8 @@
   a single authority while `cache.py` stays below module-layout split thresholds.
 - Treat non-standard preflight loaders as `custom_loader` in generic diagnostics; do not infer
   schema state for caches that do not use the shared fingerprint-cache JSON payload.
-- Make diagnostics observational only. A payload that misses today must still miss after the change;
-  the added fields explain why it missed.
+- Make diagnostics observational only. A payload that missed before this change must still miss
+  after the change; the added fields explain why it missed.
 
 ## Rejected Alternatives
 
