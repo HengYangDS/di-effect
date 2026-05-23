@@ -374,6 +374,43 @@ def test_bound_cache_entry_matches_reports_root_relative_standard_cache_path(
     )
 
 
+def test_bound_cache_entry_matches_uses_declared_repo_root_cache_path(
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    repo_root = tmp_path / 'repo'
+    policy_root = repo_root / 'packages/di-effect-tooling'
+    cache_path = repo_root / 'var/cache/demo.json'
+    policy_root.mkdir(parents=True)
+    _policy_preflight_cache_support.write_preflight_cache_hit(
+        cache_path,
+        version=7,
+        key='demo',
+    )
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
+    monkeypatch.setenv('DI_EFFECT_REPO_ROOT', str(repo_root))
+
+    assert cache_hit_core.bound_cache_entry_matches(
+        policy_root,
+        {
+            'DI_EFFECT_DEMO_CACHE_PATH': 'var/cache/demo.json',
+            'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS': '1',
+        },
+        binding=binding,
+        load_entries=load_cache_entries,
+        key='demo',
+        fingerprint='fresh',
+    )
+
+    assert (
+        'Preflight cache match diagnostic: key=demo path=var/cache/demo.json entries=1 '
+        'load_reason=ok cache_version=7 expected_version=7 '
+        'key_present=yes cached_fingerprint=fresh expected_fingerprint=fresh '
+        'outputs=unchecked hit=yes reason=match.' in caplog.text
+    )
+
+
 def test_runtime_cache_resolve_cache_path_uses_root_relative_env_override(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -392,6 +429,45 @@ def test_runtime_cache_resolve_cache_path_uses_root_relative_env_override(
             default_path=Path('var/cache/default.json'),
         )
         == (root / 'var/cache/demo.json').resolve()
+    )
+
+
+def test_runtime_cache_resolve_cache_path_uses_declared_repo_root(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    repo_root = tmp_path / 'repo'
+    policy_root = repo_root / 'packages/di-effect-tooling'
+    policy_root.mkdir(parents=True)
+    monkeypatch.setenv('DI_EFFECT_REPO_ROOT', str(repo_root))
+    monkeypatch.setenv('DI_EFFECT_DEMO_CACHE_PATH', 'var/cache/demo.json')
+
+    assert (
+        resolve_cache_path(
+            root=policy_root,
+            value=None,
+            env_name='DI_EFFECT_DEMO_CACHE_PATH',
+            default_path=Path('var/cache/default.json'),
+        )
+        == (repo_root / 'var/cache/demo.json').resolve()
+    )
+
+
+def test_runtime_cache_resolve_default_path_uses_declared_repo_root(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    repo_root = tmp_path / 'repo'
+    policy_root = repo_root / 'packages/di-effect-tooling'
+    policy_root.mkdir(parents=True)
+    monkeypatch.setenv('DI_EFFECT_REPO_ROOT', str(repo_root))
+
+    assert (
+        resolve_cache_path(
+            root=policy_root,
+            value=None,
+            env_name='DI_EFFECT_DEMO_CACHE_PATH',
+            default_path=Path('var/cache/default.json'),
+        )
+        == (repo_root / 'var/cache/default.json').resolve()
     )
 
 

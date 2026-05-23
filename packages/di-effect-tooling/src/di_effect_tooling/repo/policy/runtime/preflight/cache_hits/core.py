@@ -21,6 +21,7 @@ from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.cli.runtime_support.cache_entries import load_cache_entries_result
+from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_base_root
 from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_path_value
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import CacheEntriesLoader
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
@@ -412,7 +413,14 @@ def _display_cache_path(root: Path, path: Path) -> str:
     try:
         return resolved_path.relative_to(resolved_root).as_posix()
     except ValueError:
-        return resolved_path.as_posix()
+        pass
+    cache_base_root = resolve_cache_base_root(root)
+    if cache_base_root != resolved_root:
+        try:
+            return resolved_path.relative_to(cache_base_root).as_posix()
+        except ValueError:
+            pass
+    return resolved_path.as_posix()
 
 
 def _yes_no(value: bool) -> str:

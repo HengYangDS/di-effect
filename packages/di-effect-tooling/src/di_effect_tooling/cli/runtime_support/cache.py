@@ -21,6 +21,7 @@ from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.cli.runtime_support.cache_entries import load_cache_entries_result
+from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_base_root
 from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_path_value
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
@@ -84,7 +85,9 @@ def resolve_cache_path(
     resolved_env = resolve_cache_path_value(root=root, value=raw)
     if resolved_env is not None:
         return resolved_env
-    return (root / default_path).resolve()
+    if default_path.is_absolute():
+        return default_path.expanduser().resolve()
+    return (resolve_cache_base_root(root) / default_path).resolve()
 
 
 def load_cache_entries(
