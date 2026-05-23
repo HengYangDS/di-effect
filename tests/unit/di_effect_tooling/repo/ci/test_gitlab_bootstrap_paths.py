@@ -197,6 +197,26 @@ def test_hosted_gitlab_direct_helpers_use_stable_tool_bin(surface: Path) -> None
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_full_repo_gitleaks_scan_is_scheduled(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert '[ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]' in content
+    assert '--hook gitleaks --all-files' in content
+    assert 'commit-range scan follows' in content
+    assert f'{_STABLE_CI_BIN}/gitleaks detect --source . --config .gitleaks.toml' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_full_repo_gitleaks_scan_is_scheduled(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert '[ "${GITHUB_EVENT_NAME:-}" = "schedule" ]' in content
+    assert '--hook gitleaks --all-files' in content
+    assert 'commit-range scan follows' in content
+    assert '.bin/gitleaks detect --source . --config .gitleaks.toml' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
 def test_hosted_gitlab_repairs_local_linked_worktree_git_metadata(surface: Path) -> None:
     content = _read_surface(surface)
 

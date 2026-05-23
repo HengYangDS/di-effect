@@ -263,11 +263,15 @@ jobs:
         curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
           | tar -xz -C .bin gitleaks
         echo "$(pwd)/.bin" >> "$GITHUB_PATH"
-    - name: Run gitleaks (all files)
+    - name: Run gitleaks
       run: |
+        set -euo pipefail
         mkdir -p var/reports/gitleaks
-        set -o pipefail
-        di-effect repo pre-commit run --pre-commit-config .pre-commit-config.yaml --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
+        if [ "${GITHUB_EVENT_NAME:-}" = "schedule" ]; then
+          di-effect repo pre-commit run --pre-commit-config .pre-commit-config.yaml --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
+        else
+          printf 'scheduled full-repo pre-commit gitleaks scan skipped for event=%s; commit-range scan follows.\n' "${GITHUB_EVENT_NAME:-unknown}" | tee var/reports/gitleaks/gitleaks.log
+        fi
         base=""
         head="${GITHUB_SHA:-HEAD}"
         if [ -n "${GITHUB_BASE_SHA:-}" ]; then
@@ -279,9 +283,9 @@ jobs:
           base=""
         fi
         if [ -n "${base}" ]; then
-          .bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+          .bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
         else
-          .bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+          .bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
         fi
     - name: Upload gitleaks report
       if: ${{ always() }}

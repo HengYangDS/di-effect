@@ -550,8 +550,13 @@ gitleaks:
     chmod +x "${ci_bin_dir}/gitleaks"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   - mkdir -p var/reports/gitleaks
-  - set -o pipefail
-  - di-effect repo pre-commit run --pre-commit-config .pre-commit-config.yaml --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
+  - |
+    set -euo pipefail
+    if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+      di-effect repo pre-commit run --pre-commit-config .pre-commit-config.yaml --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
+    else
+      printf 'scheduled full-repo pre-commit gitleaks scan skipped for source=%s; commit-range scan follows.\n' "${CI_PIPELINE_SOURCE:-unknown}" | tee var/reports/gitleaks/gitleaks.log
+    fi
   - |
     set -euo pipefail
     base=""
@@ -565,9 +570,9 @@ gitleaks:
       base=""
     fi
     if [ -n "${base}" ]; then
-      var/tools/ci/bin/gitleaks detect --source . --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     else
-      var/tools/ci/bin/gitleaks detect --source . --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+      var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     fi
   artifacts:
     when: always

@@ -263,6 +263,8 @@ def test_run_executes_pre_commit_and_binary_scan(
                 str(binary),
                 'detect',
                 '--no-git',
+                '--config',
+                '.gitleaks.toml',
                 '--report-format',
                 'json',
                 '--report-path',
@@ -280,15 +282,19 @@ def test_gitleaks_stage_contract_matches_hosted_ci_and_local_cli() -> None:
     root = repo_root()
     hook = _load_pre_commit_hook(root, hook_id='gitleaks')
     hook_stages = hook.get('stages') or []
+    hook_args = hook.get('args') or []
 
     assert 'manual' in hook_stages
+    assert '--config' in hook_args
+    assert '.gitleaks.toml' in hook_args
+    assert (root / '.gitleaks.toml').is_file()
     assert _extract_gitleaks_hook_invocations(' '.join(module._build_pre_commit_command())) == [  # noqa: SLF001
         {'config': '.pre-commit-config.yaml', 'stage': 'manual'}
     ]
     for rel_path in _HOSTED_GITLEAKS_SURFACES:
-        invocations = _extract_gitleaks_hook_invocations(
-            (root / rel_path).read_text(encoding='utf-8')
-        )
+        content = (root / rel_path).read_text(encoding='utf-8')
+        assert '--config .gitleaks.toml' in content
+        invocations = _extract_gitleaks_hook_invocations(content)
         assert invocations == [{'config': '.pre-commit-config.yaml', 'stage': 'manual'}]
         for invocation in invocations:
             stage = invocation['stage']

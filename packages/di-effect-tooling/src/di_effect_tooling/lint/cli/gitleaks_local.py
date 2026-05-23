@@ -36,6 +36,7 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_comma
 
 GITLEAKS_BINARY_ENV = 'DI_EFFECT_GITLEAKS_BIN'
 DEFAULT_REPORT_PATH = Path('var/reports/gitleaks/report.json')
+DEFAULT_CONFIG_PATH = Path('.gitleaks.toml')
 _PRE_COMMIT_LABEL = 'Running pre-commit gitleaks'
 _BINARY_LABEL = 'Running gitleaks binary scan'
 
@@ -140,6 +141,8 @@ def _build_binary_command(binary: Path, *, report_path: Path) -> list[str]:
         str(binary),
         'detect',
         '--no-git',
+        '--config',
+        str(DEFAULT_CONFIG_PATH),
         '--report-format',
         'json',
         '--report-path',

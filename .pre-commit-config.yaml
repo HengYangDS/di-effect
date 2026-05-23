@@ -103,7 +103,7 @@ repos:
   rev: v8.18.4
   hooks:
   - id: gitleaks
-    args: [detect, --source, ., --redact]
+    args: [detect, --source, ., --config, .gitleaks.toml, --redact]
     stages: [manual]
 
   # ============================================================================

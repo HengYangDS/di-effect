@@ -4,28 +4,5 @@
 # Prefer rotating/removing the secret; only ignore when risk-assessed and documented.
 # Example:
 # d4f1e2b3c4d5e6f7g8h9i0examplefingerprint
-# False positives: policy registry keys named "key" trigger the generic-api-key rule.
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1067
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1074
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1081
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1109
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1116
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1123
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:868
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:876
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:884
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:916
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:924
-878e429b57e9caac105d2e87396d5170a26080ff:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:932
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1067
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1074
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1081
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1109
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1116
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml:generic-api-key:1123
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:868
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:876
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:884
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:916
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:924
-61dea8eb1efa7de468e9a09a76cd179e86b5a9f4:packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json:generic-api-key:932
+# Durable false-positive policy belongs in `.gitleaks.toml`.
+# Use this file only for one-off fingerprint suppressions after risk review.
