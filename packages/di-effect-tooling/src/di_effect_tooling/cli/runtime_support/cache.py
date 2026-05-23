@@ -21,6 +21,7 @@ from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.cli.runtime_support.cache_entries import load_cache_entries_result
+from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_path_value
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 
 # ============================================================================
@@ -76,11 +77,13 @@ def resolve_cache_path(
     default_path: Path,
 ) -> Path:
     """Resolve cache file path from CLI override, env override, or default."""
-    if value:
-        return Path(value).expanduser().resolve()
+    resolved_value = resolve_cache_path_value(root=root, value=value)
+    if resolved_value is not None:
+        return resolved_value
     raw = os.environ.get(env_name)
-    if raw:
-        return Path(raw).expanduser().resolve()
+    resolved_env = resolve_cache_path_value(root=root, value=raw)
+    if resolved_env is not None:
+        return resolved_env
     return (root / default_path).resolve()
 
 

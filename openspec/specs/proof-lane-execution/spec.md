@@ -2739,6 +2739,14 @@ third-party tool runtime cache directories as hosted policy cache paths.
   fresh checkout mtimes
 - AND governed content changes MUST still invalidate the affected cache entry
 
+#### Scenario: hosted policy cache path overrides are repo-root relative
+
+- GIVEN a hosted policy job restores a repo-owned cache file under `var/cache`
+- AND the policy step environment provides that cache path as relative path text
+- WHEN policy preflight resolves the cache path from the environment
+- THEN it MUST resolve the relative cache path against the repository root
+- AND standard cache diagnostics for a valid restored payload MUST report `load_reason=ok`
+
 ### Requirement: Changed-Scope Policy Lanes Share The Cached Fast Profile
 
 Fast and local changed-scope policy lanes MUST invoke policy through one repository-owned cached

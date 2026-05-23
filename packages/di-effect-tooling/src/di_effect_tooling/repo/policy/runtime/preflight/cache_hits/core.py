@@ -21,6 +21,7 @@ from di_effect_stdlib.constants.bools import STR_TO_BOOL
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
 from di_effect_tooling.cli.runtime_support.cache_entries import load_cache_entries_result
+from di_effect_tooling.cli.runtime_support.caching.paths import resolve_cache_path_value
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import CacheEntriesLoader
 from di_effect_tooling.repo.policy.runtime.preflight.cache_hits.model import (
     PreflightCacheBindingSpec,
@@ -130,9 +131,9 @@ class CommandCacheContext:
         path_value = self.option_value('--cache-path')
         if path_value is None:
             path_value = str(self.env.get(self.binding.cache_path_env_name, '') or '').strip()
-        if path_value:
-            path = Path(path_value).expanduser()
-            return path.resolve() if path.is_absolute() else (root / path).resolve()
+        resolved_path = resolve_cache_path_value(root=root, value=path_value)
+        if resolved_path is not None:
+            return resolved_path
         return (root / self.binding.default_cache_path).resolve()
 
     def option_value(self, option: str) -> str | None:
@@ -438,6 +439,7 @@ def _resolve_cache_path_from_env(
     default_path: Path,
 ) -> Path:
     raw = str(env.get(env_name, '') or '').strip()
-    if raw:
-        return Path(raw).expanduser().resolve()
+    resolved_path = resolve_cache_path_value(root=root, value=raw)
+    if resolved_path is not None:
+        return resolved_path
     return (root / default_path).resolve()

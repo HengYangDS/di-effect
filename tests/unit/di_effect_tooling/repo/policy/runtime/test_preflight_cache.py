@@ -16,6 +16,7 @@ import di_effect_tooling.repo.policy.runtime.step_policy.preflight as step_polic
 import di_effect_tooling.repo.policy.runtime.step_policy.step as step_policy_step
 import tests._policy_preflight_cache_support as _policy_preflight_cache_support
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.cli.runtime_support.cache import resolve_cache_path
 from tests._namespace import TestNamespace
 from tests._tooling_reporting_support import capture_message_sink
 
@@ -191,6 +192,37 @@ def test_resolve_bound_cache_entries_memoizes_stable_cache_file(tmp_path: Path) 
     assert calls == {'count': 1}
 
 
+def test_resolve_bound_cache_entries_uses_root_relative_env_path(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    root = tmp_path / 'repo'
+    cwd = tmp_path / 'cwd'
+    root.mkdir()
+    cwd.mkdir()
+    calls = {}
+
+    def _load_entries(path: Path, *, expected_version: int) -> dict:
+        calls['path'] = path
+        calls['expected_version'] = expected_version
+        return {'ok': True}
+
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
+    monkeypatch.chdir(cwd)
+
+    loaded = cache_hit_core.resolve_bound_cache_entries(
+        root,
+        {'DI_EFFECT_DEMO_CACHE_PATH': 'var/cache/demo.json'},
+        binding=binding,
+        load_entries=_load_entries,
+    )
+
+    assert loaded == {'ok': True}
+    assert calls == {
+        'path': (root / 'var/cache/demo.json').resolve(),
+        'expected_version': 7,
+    }
+
+
 def test_bound_cache_entry_matches_uses_binding_authority(tmp_path: Path) -> None:
     calls = {}
     binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
@@ -302,6 +334,64 @@ def test_bound_cache_entry_matches_reports_standard_cache_version_mismatch(
         'load_reason=version_mismatch cache_version=6 expected_version=7 '
         'key_present=no cached_fingerprint=none expected_fingerprint=fresh '
         'outputs=unchecked hit=no reason=key_missing.' in caplog.text
+    )
+
+
+def test_bound_cache_entry_matches_reports_root_relative_standard_cache_path(
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / 'repo'
+    cwd = tmp_path / 'cwd'
+    cache_path = root / 'var/cache/demo.json'
+    cwd.mkdir()
+    _policy_preflight_cache_support.write_preflight_cache_hit(
+        cache_path,
+        version=7,
+        key='demo',
+    )
+    binding = _policy_preflight_cache_support.preflight_cache_binding(cache_version=7)
+    monkeypatch.chdir(cwd)
+
+    assert cache_hit_core.bound_cache_entry_matches(
+        root,
+        {
+            'DI_EFFECT_DEMO_CACHE_PATH': 'var/cache/demo.json',
+            'DI_EFFECT_POLICY_CACHE_DIAGNOSTICS': '1',
+        },
+        binding=binding,
+        load_entries=load_cache_entries,
+        key='demo',
+        fingerprint='fresh',
+    )
+
+    assert (
+        'Preflight cache match diagnostic: key=demo path=var/cache/demo.json entries=1 '
+        'load_reason=ok cache_version=7 expected_version=7 '
+        'key_present=yes cached_fingerprint=fresh expected_fingerprint=fresh '
+        'outputs=unchecked hit=yes reason=match.' in caplog.text
+    )
+
+
+def test_runtime_cache_resolve_cache_path_uses_root_relative_env_override(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    root = tmp_path / 'repo'
+    cwd = tmp_path / 'cwd'
+    root.mkdir()
+    cwd.mkdir()
+    monkeypatch.chdir(cwd)
+    monkeypatch.setenv('DI_EFFECT_DEMO_CACHE_PATH', 'var/cache/demo.json')
+
+    assert (
+        resolve_cache_path(
+            root=root,
+            value=None,
+            env_name='DI_EFFECT_DEMO_CACHE_PATH',
+            default_path=Path('var/cache/default.json'),
+        )
+        == (root / 'var/cache/demo.json').resolve()
     )
 
 
