@@ -41,8 +41,8 @@ repo quality policy.
 1. Verify any newly cited public command with `--help` before embedding it in docs, skills, or
    runbooks.
 1. Use fast loop first (`RUN-11`, targeted pytest, or changed tests).
-1. For policy-sensitive edits, run `di-effect policy run --mode fast --working-tree-scope` before
-   full gates.
+1. For policy-sensitive edits, run `di-effect policy run --profile fast-cached --working-tree-scope`
+   before full gates.
 1. Run quality gates required by impact level (see
    [Code Change Implementation Reference](references/feature_delivery_reference.md)).
 1. Summarize with evidence.
@@ -59,8 +59,8 @@ repo quality policy.
 - Cross-package callers must not use imported `_private` attributes. Promote a public semantic leaf
   in the owning module instead.
 - Prefer changed-scope loops (`di-effect test changed --working-tree-scope`,
-  `di-effect policy run --mode fast --working-tree-scope`) before full-suite closure to reduce noisy
-  reruns.
+  `di-effect policy run --profile fast-cached --working-tree-scope`) before full-suite closure to
+  reduce noisy reruns.
 - If only [`docs/`](../../docs/README.md) are changed, use `$di-effect-knowledge-surface-governance`
   instead.
 - If task board claiming/releasing is the core need, use

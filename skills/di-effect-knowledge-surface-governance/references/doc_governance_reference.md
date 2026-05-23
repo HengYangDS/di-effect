@@ -24,11 +24,11 @@ If fast/content/auto-block commands fail to import, record the command-plane blo
 reachable governance commands below for the doc slice.
 
 ```bash
-# Full policy gate
-di-effect policy run
+# Full cached policy gate
+di-effect policy run --profile full-cached
 
-# Changed-only policy gate
-di-effect policy run --mode fast --working-tree-scope
+# Changed-only cached policy gate
+di-effect policy run --profile fast-cached --working-tree-scope
 
 # Core reachable SSOT checks
 di-effect docs check governance naming
@@ -46,12 +46,12 @@ di-effect docs build
 
 ### Change-Type Matrix
 
-| Change type                  | Required checks                                                                                                                                                         | Optional reinforcement                                  |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| Edit existing SSOT doc       | `di-effect docs check governance naming`, `di-effect docs check governance registry-validation`, plus `di-effect docs check content doc-anchors` only when import-clean | `di-effect policy run --mode fast --working-tree-scope` |
-| Add/remove SSOT docs         | Above + `di-effect docs sync design-doc-counts --check`                                                                                                                 | `di-effect policy run --mode full`                      |
-| Update runbooks/docs indexes | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                                                          | `di-effect docs build`                                  |
-| Rules docs update            | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                                                          | `di-effect policy run --mode fast --working-tree-scope` |
+| Change type                  | Required checks                                                                                                                                                         | Optional reinforcement                                            |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Edit existing SSOT doc       | `di-effect docs check governance naming`, `di-effect docs check governance registry-validation`, plus `di-effect docs check content doc-anchors` only when import-clean | `di-effect policy run --profile fast-cached --working-tree-scope` |
+| Add/remove SSOT docs         | Above + `di-effect docs sync design-doc-counts --check`                                                                                                                 | `di-effect policy run --profile full-cached`                      |
+| Update runbooks/docs indexes | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                                                          | `di-effect docs build`                                            |
+| Rules docs update            | `di-effect docs check fast` if import-clean; otherwise governance naming + registry validation                                                                          | `di-effect policy run --profile fast-cached --working-tree-scope` |
 
 ### Governance Rules
 

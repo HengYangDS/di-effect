@@ -30,7 +30,7 @@ policy.
 1. Run `di-effect docs auto-blocks` when auto blocks drift only after `--help` imports cleanly;
    otherwise record the command-plane blocker and patch the governed source directly.
 1. Run RUN-01 for cross-document or release-facing changes.
-1. Prefer `di-effect policy run --mode fast --working-tree-scope` before full policy runs.
+1. Prefer `di-effect policy run --profile fast-cached --working-tree-scope` before full policy runs.
 1. Run docs build/link checks when publishing paths or Sphinx surfaces are affected.
 1. Close with governance summary.
 1. Report changed docs, checks executed, and unresolved review obligations.
