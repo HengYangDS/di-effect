@@ -48,10 +48,7 @@ variables:
   DI_EFFECT_CLI_DEBUG: "1"
   DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE: "1"
 
-default:
-  interruptible: true
-
-cache:
+.policy_cache: &policy_cache
   key:
     files:
     - .config/requirements/requirements-dev.lock
@@ -77,6 +74,13 @@ cache:
   - var/cache/module_layout.json
   - var/cache/plugin_manifest_schema.json
   - var/cache/strict_audits.json
+
+default:
+  interruptible: true
+
+cache:
+  <<: *policy_cache
+  policy: pull
 
 before_script:
 - |
@@ -326,6 +330,9 @@ after_script:
 # ==============================================================================
 policy:
   stage: policy
+  cache:
+    <<: *policy_cache
+    policy: pull-push
   script:
   - mkdir -p var/artifacts/likec4 var/reports/compliance
   - printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt

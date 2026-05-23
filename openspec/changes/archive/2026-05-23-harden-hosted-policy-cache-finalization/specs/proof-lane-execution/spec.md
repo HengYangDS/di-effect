@@ -41,3 +41,10 @@ third-party tool runtime cache directories as hosted policy cache paths.
 - THEN the job MUST re-run the shared policy cache surface initializer
 - AND every declared singleton policy cache file MUST exist even if no policy check updated that
   cache during the job
+
+#### Scenario: hosted GitLab policy cache has one writer
+
+- GIVEN hosted GitLab jobs share the policy cache key and path set
+- WHEN non-policy jobs restore policy cache state
+- THEN those jobs MUST restore the cache without writing it back
+- AND the policy job MUST be the only hosted GitLab job that can push updates for that policy cache

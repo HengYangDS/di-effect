@@ -270,6 +270,19 @@ def test_hosted_ci_persists_lightweight_policy_cache_surfaces(surface: Path) -> 
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_policy_cache_has_single_writer(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+
+    default_cache = payload['cache']
+    policy_cache = payload['policy']['cache']
+
+    assert default_cache['policy'] == 'pull'
+    assert policy_cache['policy'] == 'pull-push'
+    assert policy_cache['key'] == default_cache['key']
+    assert policy_cache['paths'] == default_cache['paths']
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
 def test_gitlab_ci_initializes_cache_dirs_before_pip_bootstrap(surface: Path) -> None:
     content = _read_surface(surface)
 

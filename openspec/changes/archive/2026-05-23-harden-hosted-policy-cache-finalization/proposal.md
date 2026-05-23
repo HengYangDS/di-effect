@@ -16,6 +16,8 @@ cache files were missing at cache-save time, so GitLab saved only a partial cach
 - Add `.config/ci/ensure_policy_cache_surfaces.sh` as the shared hosted cache surface initializer.
 - Call the initializer from GitLab and GitHub after cache restore.
 - Call the same initializer from hosted policy finalization paths before cache save/upload.
+- Keep hosted GitLab policy cache writes single-owned by the `policy` job while non-policy jobs
+  restore the cache read-only.
 - Update focused CI template tests to verify the shared initializer, finalization calls, and
   formatter-stable keep-file assertions.
 
