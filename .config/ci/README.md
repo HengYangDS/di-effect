@@ -204,13 +204,14 @@ first failing gate has already been classified and fixed.
    warnings, uv hardlink fallback warnings, and unavailable external tools are drift signals unless
    they are intentionally documented. Debian package post-install messages such as the `xdg-utils`
    `update-alternatives` missing manpage warning are external package noise when the browser-backed
-   docs checks and markdownlint pass. Hosted GitLab bootstrap pre-seeds and finalizes the pip and uv
-   cache directories with non-hidden sentinel files so cleanup-capable jobs do not produce
-   repo-owned `no matching files` warnings during cache upload; a first-run cache miss is classified
-   as runner cache state rather than source drift. Hosted GitLab policy cache writeback is
-   serialized by the `policy-cache` resource group; when GitLab logs cache extraction but policy
-   still reports `cache=0/N` after a warm run, compare the
-   `Policy cache surface summary (before-policy)` and
+   docs checks and markdownlint pass. Hosted GitLab keeps the pip/uv dependency download cache
+   separate from repo-owned policy result caches; dependency cache entries may be written by normal
+   jobs after dependency bootstrap, while policy result cache writeback is serialized by the
+   `policy-cache` resource group. Hosted GitLab bootstrap pre-seeds and finalizes declared cache
+   directories with non-hidden sentinel files so cleanup-capable jobs do not produce repo-owned
+   `no matching files` warnings during cache upload; a first-run cache miss is classified as runner
+   cache state rather than source drift. When GitLab logs cache extraction but policy still reports
+   `cache=0/N` after a warm run, compare the `Policy cache surface summary (before-policy)` and
    `Policy cache fingerprint summary (before-policy)` lines with the preflight cache diagnostic
    lines before changing policy fingerprints. If the before-policy summary has no entries or the
    stable entry digest changes unexpectedly between runner cache archives, inspect the Runner cache
@@ -434,9 +435,11 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
   `di-effect ci gitlab-local` before falling back to in-container git diffs. Synthetic git baselines
   are for copied-worktree repair only; they must not expand a changed-only docs lane into an
   accidental full-repo docs check.
-- GitLab CI bootstraps pip/uv cache directories before the first pip invocation, restores cache
-  ownership for the current container user, avoids the deprecated pip python-version-warning switch,
-  and sets `UV_LINK_MODE=copy` so cache/filesystem topology warnings do not hide real job failures.
+- GitLab CI keeps dependency download cache paths (`var/cache/pip`, `var/cache/uv`) separate from
+  repo-owned policy result cache paths. It bootstraps both cache groups before the first pip
+  invocation, restores cache ownership for the current container user, avoids the deprecated pip
+  python-version-warning switch, and sets `UV_LINK_MODE=copy` so cache/filesystem topology warnings
+  do not hide real job failures.
 - Hosted GitLab policy cache effectiveness depends on deterministic Runner cache storage. A
   local-only Runner cache with fragmented Docker volumes can restore and save cache archives while
   still starving policy preflight of the cache entries written by a different runner slot.

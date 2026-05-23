@@ -125,6 +125,28 @@ def _read_policy_cache_surface_script() -> str:
     return _read_surface(_HOSTED_POLICY_CACHE_SURFACE_SCRIPT)
 
 
+def _gitlab_cache_entries(
+    payload: dict[str, Any], *, job: str | None = None
+) -> list[dict[str, Any]]:
+    cache = payload[job]['cache'] if job else payload.get('cache')
+    entries = cache if isinstance(cache, list) else [cache]
+    assert all(isinstance(entry, dict) for entry in entries)
+    return entries
+
+
+def _gitlab_cache_by_prefix(
+    payload: dict[str, Any],
+    prefix: str,
+    *,
+    job: str | None = None,
+) -> dict[str, Any]:
+    for entry in _gitlab_cache_entries(payload, job=job):
+        key = entry.get('key')
+        if isinstance(key, dict) and key.get('prefix') == prefix:
+            return entry
+    raise AssertionError(f'GitLab cache with prefix {prefix!r} not found')
+
+
 def _joined_script_lines(value: object) -> str:
     if isinstance(value, list):
         return '\n'.join(str(item) for item in value)
@@ -134,8 +156,7 @@ def _joined_script_lines(value: object) -> str:
 def _hosted_policy_cache_paths(surface: Path) -> tuple[str, ...]:
     payload = _read_yaml_surface(surface)
     if surface in _HOSTED_GITLAB_CI_SURFACES:
-        cache = payload.get('cache')
-        assert isinstance(cache, dict)
+        cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache')
         paths = cache.get('paths')
         assert isinstance(paths, list)
         return tuple(str(path) for path in paths)
@@ -292,14 +313,35 @@ def test_hosted_ci_persists_lightweight_policy_cache_surfaces(surface: Path) -> 
 def test_hosted_gitlab_policy_cache_has_single_writer(surface: Path) -> None:
     payload = _read_yaml_surface(surface)
 
-    default_cache = payload['cache']
-    policy_cache = payload['policy']['cache']
+    default_cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache')
+    policy_cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache', job='policy')
 
     assert default_cache['policy'] == 'pull'
     assert policy_cache['policy'] == 'pull-push'
     assert policy_cache['key'] == default_cache['key']
     assert policy_cache['paths'] == default_cache['paths']
     assert payload['policy']['resource_group'] == 'policy-cache'
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_dependency_cache_is_separate_from_policy_results(
+    surface: Path,
+) -> None:
+    payload = _read_yaml_surface(surface)
+
+    default_dependency_cache = _gitlab_cache_by_prefix(payload, 'dependency-cache')
+    default_policy_cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache')
+    policy_dependency_cache = _gitlab_cache_by_prefix(payload, 'dependency-cache', job='policy')
+
+    dependency_paths = set(default_dependency_cache['paths'])
+    policy_paths = set(default_policy_cache['paths'])
+
+    assert default_dependency_cache['policy'] == 'pull-push'
+    assert policy_dependency_cache['policy'] == 'pull-push'
+    assert dependency_paths == {'var/cache/pip', 'var/cache/uv'}
+    assert 'var/cache/pip' not in policy_paths
+    assert 'var/cache/uv' not in policy_paths
+    assert not dependency_paths & policy_paths
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)

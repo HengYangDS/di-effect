@@ -48,15 +48,23 @@ variables:
   DI_EFFECT_CLI_DEBUG: "1"
   DI_EFFECT_UNIVERSAL_GATE_MIRROR_ENFORCE: "1"
 
-.policy_cache: &policy_cache
+.dependency_cache: &dependency_cache
   key:
     files:
     - .config/requirements/requirements-dev.lock
     - pyproject.toml
-    prefix: policy-cache
+    prefix: dependency-cache
   paths:
   - var/cache/pip
   - var/cache/uv
+
+.policy_result_cache: &policy_result_cache
+  key:
+    files:
+    - .config/requirements/requirements-dev.lock
+    - pyproject.toml
+    prefix: policy-result-cache
+  paths:
   - var/cache/docs
   - var/cache/quality
   - var/cache/repo
@@ -79,7 +87,9 @@ default:
   interruptible: true
 
 cache:
-  <<: *policy_cache
+- <<: *dependency_cache
+  policy: pull-push
+- <<: *policy_result_cache
   policy: pull
 
 before_script:
@@ -385,7 +395,9 @@ policy:
     DI_EFFECT_POLICY_CACHE_DIAGNOSTICS: "1"
     DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS: "1"
   cache:
-    <<: *policy_cache
+  - <<: *dependency_cache
+    policy: pull-push
+  - <<: *policy_result_cache
     policy: pull-push
   script:
   - mkdir -p var/artifacts/likec4 var/reports/compliance

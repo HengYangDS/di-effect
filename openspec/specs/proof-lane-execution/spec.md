@@ -2693,12 +2693,23 @@ third-party tool runtime cache directories as hosted policy cache paths.
 - AND it MUST enable policy preflight cache diagnostics so a warm cache with `cache=0/N` exposes
   whether entries were missing, disabled, stale, or not governed by a preflight policy
 
+#### Scenario: hosted GitLab dependency cache is separate from policy result cache
+
+- GIVEN hosted GitLab jobs restore dependency and policy result caches
+- WHEN cache keys and path sets are inspected
+- THEN the pip/uv dependency download cache MUST use a separate key and path set from repo-owned
+  policy result caches
+- AND normal hosted GitLab jobs MAY write back the dependency download cache after dependency
+  bootstrap
+- AND normal hosted GitLab jobs MUST NOT write back repo-owned policy result cache paths
+
 #### Scenario: hosted GitLab policy cache has one writer
 
-- GIVEN hosted GitLab jobs share the policy cache key and path set
-- WHEN non-policy jobs restore policy cache state
+- GIVEN hosted GitLab jobs share the policy result cache key and path set
+- WHEN non-policy jobs restore policy result cache state
 - THEN those jobs MUST restore the cache without writing it back
-- AND the policy job MUST be the only hosted GitLab job that can push updates for that policy cache
+- AND the policy job MUST be the only hosted GitLab job that can push updates for that policy result
+  cache
 - AND hosted GitLab policy jobs MUST serialize cache writeback across concurrent pipelines
 
 #### Scenario: hosted policy cache fingerprints are checkout-neutral
