@@ -2659,6 +2659,17 @@ third-party tool runtime cache directories as hosted policy cache paths.
 - AND every declared singleton policy cache file MUST exist even if no policy check updated that
   cache during the job
 
+#### Scenario: hosted policy cache surfaces are observable before policy preflight
+
+- GIVEN a hosted GitHub or GitLab policy job restores policy cache state
+- WHEN the job initializes cache surfaces and then starts the cached policy profile
+- THEN it MUST emit a concise policy-cache surface summary that reports JSON file count, non-empty
+  entry-file count, total cache entries, unreadable JSON count, byte size, and a bounded sample of
+  non-empty cache files
+- AND it MUST emit that summary immediately before policy preflight runs
+- AND it MUST enable policy preflight cache diagnostics so a warm cache with `cache=0/N` exposes
+  whether entries were missing, disabled, stale, or not governed by a preflight policy
+
 #### Scenario: hosted GitLab policy cache has one writer
 
 - GIVEN hosted GitLab jobs share the policy cache key and path set

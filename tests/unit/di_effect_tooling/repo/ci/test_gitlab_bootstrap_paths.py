@@ -207,7 +207,7 @@ def test_hosted_github_initializes_declared_policy_cache_files(surface: Path) ->
     content = _read_surface(surface)
 
     assert 'name: Initialize policy cache surfaces' in content
-    assert 'run: sh .config/ci/ensure_policy_cache_surfaces.sh' in content
+    assert 'run: DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-restore sh ' in content
 
 
 def test_hosted_policy_cache_surface_script_initializes_declared_files() -> None:
@@ -215,6 +215,8 @@ def test_hosted_policy_cache_surface_script_initializes_declared_files() -> None
     normalized_content = content.replace(': > ', ': >')
 
     assert 'mkdir -p \\' in content
+    assert 'DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS' in content
+    assert 'Policy cache surface summary' in content
     for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
         assert f': >{cache_root}/hosted-policy-cache.keep' in normalized_content
     for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():
@@ -281,6 +283,53 @@ def test_hosted_gitlab_policy_cache_has_single_writer(surface: Path) -> None:
     assert policy_cache['key'] == default_cache['key']
     assert policy_cache['paths'] == default_cache['paths']
     assert payload['policy']['resource_group'] == 'policy-cache'
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_policy_cache_diagnostics_are_enabled(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+
+    variables = payload['policy']['variables']
+
+    assert variables['DI_EFFECT_POLICY_CACHE_DIAGNOSTICS'] == '1'
+    assert variables['DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS'] == '1'
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_policy_cache_diagnostics_are_enabled(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+
+    variables = payload['jobs']['policy']['env']
+
+    assert variables['DI_EFFECT_POLICY_CACHE_DIAGNOSTICS'] == '1'
+    assert variables['DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS'] == '1'
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_reports_policy_cache_surfaces_before_policy(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    summary = (
+        'DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy '
+        'sh .config/ci/ensure_policy_cache_surfaces.sh'
+    )
+
+    assert summary in content
+    assert content.index(summary) < content.index('di-effect policy run')
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_reports_policy_cache_surfaces_before_policy(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'name: Summarize policy cache surfaces' in content
+    assert (
+        'DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy '
+        'sh .config/ci/ensure_policy_cache_surfaces.sh'
+    ) in content
+    assert content.index('name: Summarize policy cache surfaces') < content.index(
+        'name: Policy gates'
+    )
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)

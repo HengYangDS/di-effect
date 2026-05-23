@@ -36,6 +36,8 @@ jobs:
       DI_EFFECT_MERMAID_CACHE: "1"
       DI_EFFECT_MERMAID_JOBS: "8"
       DI_EFFECT_POLICY_CHANGED_ONLY: "1"
+      DI_EFFECT_POLICY_CACHE_DIAGNOSTICS: "1"
+      DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS: "1"
       GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       GITHUB_EVENT_BEFORE: ${{ github.event.before }}
     steps:
@@ -71,7 +73,7 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-policy-cache-
     - name: Initialize policy cache surfaces
-      run: sh .config/ci/ensure_policy_cache_surfaces.sh
+      run: DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-restore sh .config/ci/ensure_policy_cache_surfaces.sh
     - name: Setup Node
       uses: actions/setup-node@v4
       with:
@@ -157,6 +159,8 @@ jobs:
         else
           echo "OpenSpec MCP smoke skipped."
         fi
+    - name: Summarize policy cache surfaces
+      run: DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy sh .config/ci/ensure_policy_cache_surfaces.sh
     - name: Policy gates
       run: |
         mode="${DI_EFFECT_POLICY_MODE:-}"
@@ -219,7 +223,7 @@ jobs:
     - name: Finalize policy artifacts
       if: ${{ always() }}
       run: |
-        sh .config/ci/ensure_policy_cache_surfaces.sh
+        DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=policy-finalize sh .config/ci/ensure_policy_cache_surfaces.sh
         mkdir -p var/artifacts/likec4 var/reports/compliance
         test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
         test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt

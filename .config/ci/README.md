@@ -209,8 +209,10 @@ first failing gate has already been classified and fixed.
    repo-owned `no matching files` warnings during cache upload; a first-run cache miss is classified
    as runner cache state rather than source drift. Hosted GitLab policy cache writeback is
    serialized by the `policy-cache` resource group; when GitLab logs cache extraction but policy
-   still reports `cache=0/N` after a warm run, inspect the Runner cache backend or `/cache` volume
-   topology before changing policy fingerprints.
+   still reports `cache=0/N` after a warm run, compare the
+   `Policy cache surface summary (before-policy)` line with the preflight cache diagnostic lines
+   before changing policy fingerprints. If the before-policy summary has no entries, inspect the
+   Runner cache backend or `/cache` volume topology first.
 
 1. Verify hosted template projections are in sync:
 
@@ -433,6 +435,10 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 - Hosted GitLab policy cache effectiveness depends on deterministic Runner cache storage. A
   local-only Runner cache with fragmented Docker volumes can restore and save cache archives while
   still starving policy preflight of the cache entries written by a different runner slot.
+- Hosted policy lanes emit a bounded `Policy cache surface summary` before cached policy preflight
+  and enable preflight cache diagnostics. Treat a warm `cache=0/N` with non-empty before-policy
+  entries as a cache-predicate/fingerprint problem; treat empty before-policy entries as restore or
+  runner-cache storage drift.
 - Optional docs link probes must stay quiet when their external executable is absent. `lychee`
   absence should emit the explicit skipped-check line, not a required-tool error report, unless a
   lane has intentionally made link checking mandatory.

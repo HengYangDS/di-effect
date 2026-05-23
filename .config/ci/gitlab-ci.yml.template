@@ -130,7 +130,7 @@ before_script:
     exit 1
   fi
 - |
-  sh .config/ci/ensure_policy_cache_surfaces.sh
+  DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-pip sh .config/ci/ensure_policy_cache_surfaces.sh
   mkdir -p var/tmp/ci
   di_effect_ci_pip_install() {
     if python -m pip install --help 2>/dev/null | grep -q -- '--root-user-action'; then
@@ -147,7 +147,7 @@ before_script:
     return "${pip_status}"
   }
   di_effect_ci_pip_install --upgrade pip uv
-- sh .config/ci/ensure_policy_cache_surfaces.sh
+- DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-pip-bootstrap sh .config/ci/ensure_policy_cache_surfaces.sh
 - |
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
@@ -181,7 +181,7 @@ before_script:
 - di-effect repo check runtime dev-toolchain
 
 after_script:
-- sh .config/ci/ensure_policy_cache_surfaces.sh
+- DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-script sh .config/ci/ensure_policy_cache_surfaces.sh
 
 .install_node_24: &install_node_24 |
   set -e
@@ -331,6 +331,9 @@ after_script:
 policy:
   stage: policy
   resource_group: policy-cache
+  variables:
+    DI_EFFECT_POLICY_CACHE_DIAGNOSTICS: "1"
+    DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS: "1"
   cache:
     <<: *policy_cache
     policy: pull-push
@@ -353,6 +356,7 @@ policy:
         fi
       fi
     fi
+  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy sh .config/ci/ensure_policy_cache_surfaces.sh
   - |
     policy_mode="${DI_EFFECT_POLICY_MODE:-}"
     if [ -z "${policy_mode}" ]; then
@@ -433,7 +437,7 @@ policy:
   - mkdir -p var/artifacts/likec4 var/reports/compliance
   - test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
   - test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt
-  - sh .config/ci/ensure_policy_cache_surfaces.sh
+  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=policy-after-script sh .config/ci/ensure_policy_cache_surfaces.sh
   artifacts:
     when: always
     paths:
@@ -637,7 +641,7 @@ architecture:
   - mkdir -p var/artifacts/diagrams var/reports/architecture
   - test -s var/artifacts/diagrams/placeholder.txt || printf 'placeholder\n' > var/artifacts/diagrams/placeholder.txt
   - test -s var/reports/architecture/placeholder.txt || printf 'placeholder\n' > var/reports/architecture/placeholder.txt
-  - sh .config/ci/ensure_policy_cache_surfaces.sh
+  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=architecture-after-script sh .config/ci/ensure_policy_cache_surfaces.sh
   artifacts:
     when: always
     paths:
