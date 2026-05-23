@@ -47,6 +47,54 @@ _HOSTED_CI_CHANGED_PATH_FILTER_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
 )
+_HOSTED_POLICY_CACHE_ROOTS = (
+    'var/cache/docs',
+    'var/cache/quality',
+    'var/cache/repo',
+)
+_HOSTED_POLICY_CACHE_FILES = (
+    'var/cache/artifact_path_markers.json',
+    'var/cache/bom.json',
+    'var/cache/cli_config.json',
+    'var/cache/cli_completions.json',
+    'var/cache/cli_framework.json',
+    'var/cache/cli_plugins.json',
+    'var/cache/cli_smoke.json',
+    'var/cache/cli_commands.json',
+    'var/cache/cli_docstrings.json',
+    'var/cache/cli_inventory.json',
+    'var/cache/markdownlint.json',
+    'var/cache/module_layout.json',
+    'var/cache/plugin_manifest_schema.json',
+    'var/cache/strict_audits.json',
+)
+_HOSTED_POLICY_CACHE_FILE_VERSIONS = {
+    'var/cache/artifact_path_markers.json': 1,
+    'var/cache/bom.json': 1,
+    'var/cache/cli_config.json': 1,
+    'var/cache/cli_completions.json': 1,
+    'var/cache/cli_framework.json': 1,
+    'var/cache/cli_plugins.json': 1,
+    'var/cache/cli_smoke.json': 2,
+    'var/cache/cli_commands.json': 1,
+    'var/cache/cli_docstrings.json': 1,
+    'var/cache/cli_inventory.json': 1,
+    'var/cache/markdownlint.json': 1,
+    'var/cache/module_layout.json': 2,
+    'var/cache/plugin_manifest_schema.json': 1,
+    'var/cache/strict_audits.json': 1,
+}
+_HOSTED_POLICY_CACHE_FORBIDDEN_PATHS = (
+    'var/cache',
+    'var/cache/grimp',
+    'var/cache/hypothesis',
+    'var/cache/import-linter',
+    'var/cache/mypy',
+    'var/cache/policy/scoped_targets',
+    'var/cache/pycache',
+    'var/cache/pytest_cache',
+    'var/cache/ruff',
+)
 _HOSTED_GITLAB_PATH_AWARE_JOBS = (
     'docs',
     'architecture',
@@ -76,6 +124,28 @@ def _joined_script_lines(value: object) -> str:
     if isinstance(value, list):
         return '\n'.join(str(item) for item in value)
     return str(value)
+
+
+def _hosted_policy_cache_paths(surface: Path) -> tuple[str, ...]:
+    payload = _read_yaml_surface(surface)
+    if surface in _HOSTED_GITLAB_CI_SURFACES:
+        cache = payload.get('cache')
+        assert isinstance(cache, dict)
+        paths = cache.get('paths')
+        assert isinstance(paths, list)
+        return tuple(str(path) for path in paths)
+    policy = payload.get('jobs', {}).get('policy')
+    assert isinstance(policy, dict)
+    steps = policy.get('steps')
+    assert isinstance(steps, list)
+    for step in steps:
+        if isinstance(step, dict) and step.get('name') == 'Restore policy caches':
+            step_with = step.get('with')
+            assert isinstance(step_with, dict)
+            raw_path = step_with.get('path')
+            assert isinstance(raw_path, str)
+            return tuple(line.strip() for line in raw_path.splitlines() if line.strip())
+    raise AssertionError(f'Restore policy caches step not found in {surface}')
 
 
 # ============================================================================
@@ -124,9 +194,40 @@ def test_local_gitlab_emulator_repairs_container_git_metadata(surface: Path) -> 
 def test_hosted_gitlab_initializes_declared_policy_cache_files(surface: Path) -> None:
     content = _read_surface(surface)
 
-    assert '- var/cache/cli_commands.json' in content
-    assert '> var/cache/cli_commands.json' in content
+    assert 'di_effect_ci_init_fingerprint_cache()' in content
+    assert (
+        'mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache '
+        'var/cache/docs var/cache/quality var/cache/repo'
+    ) in content
+    for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
+        assert f': > {cache_root}/hosted-policy-cache.keep' in content
+    for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():
+        assert f'di_effect_ci_init_fingerprint_cache {cache_file} {cache_version}' in content
     assert 'cli_scripts.json' not in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_initializes_declared_policy_cache_files(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'name: Initialize policy cache surfaces' in content
+    assert 'init_fingerprint_cache()' in content
+    assert 'mkdir -p var/cache/docs var/cache/quality var/cache/repo' in content
+    for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
+        assert f': > {cache_root}/hosted-policy-cache.keep' in content
+    for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():
+        assert f'init_fingerprint_cache {cache_file} {cache_version}' in content
+    assert 'cli_scripts.json' not in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
+def test_hosted_ci_persists_lightweight_policy_cache_surfaces(surface: Path) -> None:
+    cache_paths = _hosted_policy_cache_paths(surface)
+
+    for cache_path in (*_HOSTED_POLICY_CACHE_ROOTS, *_HOSTED_POLICY_CACHE_FILES):
+        assert cache_path in cache_paths
+    for cache_path in _HOSTED_POLICY_CACHE_FORBIDDEN_PATHS:
+        assert cache_path not in cache_paths
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
