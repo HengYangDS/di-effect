@@ -278,10 +278,34 @@ def _scope_tokens(root: Path, modes: Sequence[str]) -> tuple[str, ...]:
 def _repo_state_globs(modes: Sequence[str]) -> tuple[str, ...]:
     globs = []
     if 'ruff' in modes:
-        globs.extend(('**/*.py', '**/*.pyi'))
-    if bool(set(modes) & _MARKDOWN_MODES):
-        globs.append('**/*.md')
+        globs.extend(_scope_globs(QUALITY_STRICT_RUFF_SCOPE, suffixes=_PYTHON_SUFFIXES))
+    if bool({'markdownlint', 'mdformat'} & set(modes)):
+        globs.extend(_scope_globs(QUALITY_STRICT_MARKDOWN_SCOPE, suffixes=_MARKDOWN_SUFFIXES))
+    if 'vale' in modes:
+        globs.extend(_scope_globs(QUALITY_STRICT_VALE_SCOPE, suffixes=_MARKDOWN_SUFFIXES))
     return tuple(globs or ('**',))
+
+
+def _scope_globs(scope: Sequence[str], *, suffixes: Iterable[str]) -> tuple[str, ...]:
+    suffix_set = frozenset(str(suffix).lower() for suffix in suffixes)
+    globs = []
+    for raw_path in scope:
+        token = str(raw_path or '').strip().replace('\\', '/')
+        if not token:
+            continue
+        if any(marker in token for marker in ('*', '?', '[')):
+            globs.append(token)
+            continue
+        normalized = token.rstrip('/')
+        if not normalized:
+            continue
+        suffix = Path(normalized).suffix.lower()
+        if suffix:
+            if suffix in suffix_set:
+                globs.append(normalized)
+            continue
+        globs.extend(f'{normalized}/**/*{suffix}' for suffix in sorted(suffix_set))
+    return tuple(dict.fromkeys(globs))
 
 
 def _scoped_file_tokens(

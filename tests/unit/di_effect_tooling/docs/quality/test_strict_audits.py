@@ -13,6 +13,7 @@ import di_effect_tooling.docs.quality.strict.cache as strict_audit_cache
 import di_effect_tooling.docs.quality.strict.cli.audits as strict_audits
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
 from di_effect_tooling.cli.runtime_support.cache import cache_entry_matches_fingerprint
+from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_text_file
 
@@ -201,6 +202,42 @@ def test_strict_audit_repo_state_runtime_is_worktree_neutral(
     )
 
     assert first_state == second_state
+
+
+def test_strict_audit_repo_state_scope_uses_configured_markdown_scope(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'QUALITY_STRICT_MARKDOWN_SCOPE',
+        ('docs', 'README.md'),
+    )
+    monkeypatch.setattr(strict_audit_cache, 'QUALITY_STRICT_VALE_SCOPE', ('rules',))
+
+    markdown_scope = strict_audit_cache.repo_state_scope(['markdownlint'])
+    vale_scope = strict_audit_cache.repo_state_scope(['vale'])
+
+    assert tuple(markdown_scope.path_globs) == ('docs/**/*.md', 'README.md')
+    assert tuple(vale_scope.path_globs) == ('rules/**/*.md',)
+
+
+def test_strict_audit_repo_state_scope_ignores_unscoped_skill_markdown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'QUALITY_STRICT_MARKDOWN_SCOPE',
+        ('docs', 'rules', 'README.md'),
+    )
+    monkeypatch.setattr(strict_audit_cache, 'QUALITY_STRICT_VALE_SCOPE', ('docs', 'rules'))
+
+    combined_scope = strict_audit_cache.repo_state_scope(['markdownlint', 'mdformat', 'vale'])
+
+    assert not matches_any_path_glob(
+        'skills/di-effect-quality-gate-triage/SKILL.md',
+        combined_scope.path_globs,
+    )
+    assert matches_any_path_glob('docs/guides/reference/example.md', combined_scope.path_globs)
 
 
 def test_strict_audit_fingerprint_is_worktree_and_mtime_neutral(
