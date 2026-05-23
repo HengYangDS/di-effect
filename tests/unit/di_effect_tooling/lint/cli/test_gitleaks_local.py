@@ -49,18 +49,37 @@ def _extract_gitleaks_hook_invocations(content: str) -> list[dict[str, str]]:
         line = raw_line.strip()
         if line.startswith('- '):
             line = line[2:].strip()
-        if 'di-effect repo pre-commit run' not in line:
-            continue
-        if '--hook gitleaks' not in line or '--hook-stage' not in line:
+        if '--hook-stage' not in line:
             continue
         tokens = shlex.split(line, posix=True)
-        invocations.append(
-            {
-                'config': _token_after(tokens, '--pre-commit-config'),
-                'stage': _token_after(tokens, '--hook-stage'),
-            }
-        )
+        if _tokens_select_local_gitleaks_wrapper(tokens):
+            invocations.append(
+                {
+                    'config': _token_after(tokens, '--pre-commit-config'),
+                    'stage': _token_after(tokens, '--hook-stage'),
+                }
+            )
+        elif _tokens_select_native_gitleaks_hook(tokens):
+            invocations.append(
+                {
+                    'config': _token_after(tokens, '--config'),
+                    'stage': _token_after(tokens, '--hook-stage'),
+                }
+            )
     return invocations
+
+
+def _tokens_select_local_gitleaks_wrapper(tokens: list[str]) -> bool:
+    return (
+        tokens[:4] == ['di-effect', 'repo', 'pre-commit', 'run']
+        and '--hook' in tokens
+        and _token_after(tokens, '--hook') == 'gitleaks'
+        and '--pre-commit-config' in tokens
+    )
+
+
+def _tokens_select_native_gitleaks_hook(tokens: list[str]) -> bool:
+    return tokens[:3] == ['pre-commit', 'run', 'gitleaks'] and '--config' in tokens
 
 
 def _token_after(tokens: list[str], option: str) -> str:

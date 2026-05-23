@@ -201,7 +201,7 @@ def test_hosted_gitlab_full_repo_gitleaks_scan_is_scheduled(surface: Path) -> No
     content = _read_surface(surface)
 
     assert '[ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]' in content
-    assert '--hook gitleaks --all-files' in content
+    assert 'pre-commit run gitleaks --config .pre-commit-config.yaml --all-files' in content
     assert 'commit-range scan follows' in content
     assert f'{_STABLE_CI_BIN}/gitleaks detect --source . --config .gitleaks.toml' in content
 
@@ -211,9 +211,45 @@ def test_hosted_github_full_repo_gitleaks_scan_is_scheduled(surface: Path) -> No
     content = _read_surface(surface)
 
     assert '[ "${GITHUB_EVENT_NAME:-}" = "schedule" ]' in content
-    assert '--hook gitleaks --all-files' in content
+    assert 'pre-commit run gitleaks --config .pre-commit-config.yaml --all-files' in content
     assert 'commit-range scan follows' in content
     assert '.bin/gitleaks detect --source . --config .gitleaks.toml' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_gitleaks_job_uses_thin_bootstrap(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+    job = payload['gitleaks']
+    script = _joined_script_lines(job['script'])
+
+    assert job['before_script'] == []
+    assert job['after_script'] == []
+    assert job['cache'] == []
+    assert job['variables']['DI_EFFECT_CI_EXTRA_PACKAGES'] == 'curl'
+    assert 'uv pip install --system -r .config/requirements/requirements-dev.lock' not in script
+    assert 'di_effect_ci_pip_install --upgrade pip uv' not in script
+    assert 'python -m pip install --root-user-action=ignore pre-commit' in script
+    assert 'gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz' in script
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_gitleaks_job_uses_thin_bootstrap(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+    job = payload['jobs']['gitleaks']
+    steps = job['steps']
+    step_runs = '\n'.join(str(step.get('run', '')) for step in steps if isinstance(step, dict))
+    step_names = {str(step.get('name', '')) for step in steps if isinstance(step, dict)}
+
+    assert 'Install deps (lock)' not in step_names
+    assert '-r .config/requirements/requirements-dev.lock' not in step_runs
+    assert 'python -m pip install --root-user-action=ignore pre-commit' in step_runs
+    assert 'gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz' in step_runs
+    assert any(
+        step.get('name') == 'Setup Python for scheduled full scan'
+        and step.get('if') == "${{ github.event_name == 'schedule' }}"
+        for step in steps
+        if isinstance(step, dict)
+    )
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)

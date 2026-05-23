@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-22"
+updated = "2026-05-24"
 
 [scan]
 github_template = ".config/ci/github-actions.yml.template"
@@ -28,7 +28,7 @@ shared_required_tokens = [
   "DI_EFFECT_GOVERNANCE_FACTS_MANIFEST",
   "DI_EFFECT_CHANGED_SCOPE_AUTHORITY=governance_facts",
   "di-effect repo pre-commit run --pre-commit-config .pre-commit-fast.yaml --hook-stage manual --color",
-  "di-effect repo pre-commit run --hook gitleaks --all-files --hook-stage manual --color",
+  "pre-commit run gitleaks --config .pre-commit-config.yaml --all-files --hook-stage manual",
   ".bin/gitleaks detect --source . --log-opts",
   "di-effect docs check run",
   "di-effect repo architecture graphs",

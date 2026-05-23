@@ -92,14 +92,16 @@ cache:
 - <<: *policy_result_cache
   policy: pull
 
-before_script:
-- |
+.ensure_git_checkout: &ensure_git_checkout |
   missing_packages=""
   if ! command -v git >/dev/null 2>&1; then
     missing_packages="${missing_packages} git"
   fi
   if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
     missing_packages="${missing_packages} ca-certificates"
+  fi
+  if [ -n "${DI_EFFECT_CI_EXTRA_PACKAGES:-}" ]; then
+    missing_packages="${missing_packages} ${DI_EFFECT_CI_EXTRA_PACKAGES}"
   fi
   if [ -z "${missing_packages}" ]; then
     :
@@ -139,6 +141,9 @@ before_script:
     echo "CA certificates are required but could not be installed." >&2
     exit 1
   fi
+
+before_script:
+- *ensure_git_checkout
 - |
   DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-pip sh .config/ci/ensure_policy_cache_surfaces.sh
   mkdir -p var/tmp/ci
@@ -533,19 +538,27 @@ precommit:
 
 gitleaks:
   stage: policy
+  variables:
+    DI_EFFECT_CI_EXTRA_PACKAGES: "curl"
+  before_script: []
+  after_script: []
+  cache: []
   script:
-  - *install_pre_commit
+  - *ensure_git_checkout
   - |
     set -euo pipefail
-    if ! command -v curl >/dev/null 2>&1; then
-      export DEBIAN_FRONTEND=noninteractive
-      apt-get update
-      apt-get install -y --no-install-recommends curl
-    fi
     GITLEAKS_VERSION="8.18.4"
+    case "$(uname -m)" in
+      x86_64|amd64) gitleaks_arch="x64" ;;
+      aarch64|arm64) gitleaks_arch="arm64" ;;
+      *)
+        echo "Unsupported architecture for gitleaks: $(uname -m)" >&2
+        exit 1
+        ;;
+    esac
     ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
-    curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+    curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" \
       | tar -xz -C "${ci_bin_dir}" gitleaks
     chmod +x "${ci_bin_dir}/gitleaks"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
@@ -553,7 +566,8 @@ gitleaks:
   - |
     set -euo pipefail
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-      di-effect repo pre-commit run --pre-commit-config .pre-commit-config.yaml --hook gitleaks --all-files --hook-stage manual --color | tee var/reports/gitleaks/gitleaks.log
+      python -m pip install --root-user-action=ignore pre-commit
+      pre-commit run gitleaks --config .pre-commit-config.yaml --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
     else
       printf 'scheduled full-repo pre-commit gitleaks scan skipped for source=%s; commit-range scan follows.\n' "${CI_PIPELINE_SOURCE:-unknown}" | tee var/reports/gitleaks/gitleaks.log
     fi

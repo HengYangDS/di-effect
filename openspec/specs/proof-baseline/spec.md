@@ -838,6 +838,22 @@ commit-range leaks while reserving full-repository historical secret scans for s
 - THEN the job MUST run the full-repository pre-commit gitleaks `--all-files` scan
 - AND the job MUST keep the gitleaks binary JSON report path available for artifacts
 
+#### Scenario: ordinary hosted gitleaks uses thin bootstrap
+
+- GIVEN a hosted GitHub Actions or GitLab pipeline runs for a push or merge request
+- WHEN the `gitleaks` job prepares its runtime
+- THEN the job MUST NOT install the full repository development dependency lock
+- AND the job MUST install only the system tools and gitleaks binary needed for commit-range secret
+  scanning
+
+#### Scenario: GitLab gitleaks does not write shared dependency or policy caches
+
+- GIVEN hosted GitLab runs the `gitleaks` job
+- WHEN the job completes
+- THEN the job MUST NOT inherit the global dependency cache
+- AND the job MUST NOT inherit the global policy-result cache
+- AND the job MUST NOT run the global policy-cache finalizer
+
 ### Requirement: Gitleaks False-Positive Policy Uses Stable Configuration
 
 Stable secret-scan false-positive policy MUST live in a shared gitleaks configuration instead of

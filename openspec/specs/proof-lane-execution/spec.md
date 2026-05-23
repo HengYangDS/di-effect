@@ -1773,26 +1773,27 @@ compatibility import boundary.
 
 ### Requirement: Hosted Gitleaks Uses Full Config Manual Stage
 
-Hosted gitleaks proof lanes MUST invoke the pre-commit `gitleaks` hook from
-`.pre-commit-config.yaml` at the `manual` hook stage before any hosted binary delta scan runs. The
-local `di-effect repo check quality gitleaks` command MUST construct the same pre-commit
-config/stage command and MUST provide a pre-commit-only validation mode when binary scanning is
-proved by a separate lane.
+Hosted scheduled gitleaks proof lanes MUST invoke the pre-commit `gitleaks` hook from
+`.pre-commit-config.yaml` at the `manual` hook stage before the hosted binary scan runs. Ordinary
+hosted gitleaks proof lanes MAY skip that pre-commit full scan and rely on the hosted binary
+commit-range scan. The local `di-effect repo check quality gitleaks` command MUST construct the same
+pre-commit config/stage contract and MUST provide a pre-commit-only validation mode when binary
+scanning is proved by a separate lane.
 
 #### Scenario: GitLab hosted gitleaks pre-commit step selects the full config
 
-- GIVEN the GitLab hosted gitleaks job runs its pre-commit step
-- WHEN it invokes `di-effect repo pre-commit run`
-- THEN it MUST pass `--pre-commit-config .pre-commit-config.yaml`
-- AND it MUST pass `--hook gitleaks`
+- GIVEN the GitLab hosted gitleaks job runs its scheduled pre-commit step
+- WHEN it invokes the `gitleaks` hook
+- THEN it MUST select `.pre-commit-config.yaml`
+- AND it MUST target the `gitleaks` hook
 - AND it MUST pass `--hook-stage manual`
 
 #### Scenario: GitHub hosted gitleaks pre-commit step selects the full config
 
-- GIVEN the GitHub hosted gitleaks job runs its pre-commit step
-- WHEN it invokes `di-effect repo pre-commit run`
-- THEN it MUST pass `--pre-commit-config .pre-commit-config.yaml`
-- AND it MUST pass `--hook gitleaks`
+- GIVEN the GitHub hosted gitleaks job runs its scheduled pre-commit step
+- WHEN it invokes the `gitleaks` hook
+- THEN it MUST select `.pre-commit-config.yaml`
+- AND it MUST target the `gitleaks` hook
 - AND it MUST pass `--hook-stage manual`
 
 #### Scenario: Local gitleaks command proves the same pre-commit contract
