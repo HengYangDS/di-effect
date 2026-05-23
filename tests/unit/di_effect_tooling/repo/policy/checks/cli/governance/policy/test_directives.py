@@ -400,6 +400,36 @@ def test_agent_directives_fingerprint_tracks_import_scan_roots(tmp_path: Path) -
     assert after != before
 
 
+def test_agent_directives_fingerprint_ignores_runtime_cache_directories(
+    tmp_path: Path,
+) -> None:
+    _write_valid_directive_repo(tmp_path)
+    before = fingerprint_surface.compute_agent_directives_fingerprint(tmp_path)
+    pycache = (
+        tmp_path
+        / 'packages/di-effect-cli/src/di_effect_cli/control_plane/commands/lease/__pycache__'
+    )
+    pycache.mkdir()
+    (pycache / 'scan_probe.cpython-312.pyc').write_bytes(b'cache')
+    (pycache / 'shadow.py').write_text('VALUE = 2\n', encoding='utf-8')
+
+    after = fingerprint_surface.compute_agent_directives_fingerprint(tmp_path)
+
+    assert before is not None
+    assert after == before
+
+
+def test_agent_directives_fingerprint_is_worktree_neutral(tmp_path: Path) -> None:
+    first_root = tmp_path / 'first'
+    second_root = tmp_path / 'second'
+    _write_valid_directive_repo(first_root)
+    _write_valid_directive_repo(second_root)
+
+    assert fingerprint_surface.compute_agent_directives_fingerprint(
+        first_root
+    ) == fingerprint_surface.compute_agent_directives_fingerprint(second_root)
+
+
 def test_collect_agent_directive_issues_flags_command_registry_path_drift(
     tmp_path: Path,
 ) -> None:

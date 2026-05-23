@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
-from di_effect_core.runtime.fingerprints.filesystem import append_path_stat_tokens
+from di_effect_core.runtime.fingerprints.filesystem import file_content_digest
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH,
@@ -51,10 +51,10 @@ def compute_agent_directives_fingerprint(root: Path) -> str | None:
     """Return a fingerprint for tracked agent-directive inputs."""
     tokens = [f'version:{CACHE_VERSION}']
     required_paths, optional_paths = _agent_directive_fingerprint_path_groups(root)
-    if not append_path_stat_tokens(tokens, required_paths, label='agent-directives'):
+    if not _append_input_tokens(tokens, root, required_paths, required=True):
         return None
     existing_optional_paths = tuple(path for path in optional_paths if path.exists())
-    if not append_path_stat_tokens(tokens, existing_optional_paths, label='agent-directives'):
+    if not _append_input_tokens(tokens, root, existing_optional_paths, required=False):
         return None
     return fingerprint_tokens(tokens)
 
@@ -104,13 +104,10 @@ def _directive_import_scan_fingerprint_paths(root: Path) -> list[Path]:
 
 def _import_scan_root_fingerprint_paths(path: Path) -> list[Path]:
     if path.is_file():
-        return [path] if path.suffix == '.py' else []
+        return [path] if path.suffix == '.py' and not _is_runtime_cache_path(path) else []
     if not path.is_dir():
         return []
-    paths = [path]
-    paths.extend(sorted(candidate for candidate in path.rglob('*') if candidate.is_dir()))
-    paths.extend(_iter_python_files((path,)))
-    return paths
+    return list(_iter_python_files((path,)))
 
 
 def _directive_deleted_path_parent_fingerprint_paths(root: Path) -> list[Path]:
@@ -118,9 +115,7 @@ def _directive_deleted_path_parent_fingerprint_paths(root: Path) -> list[Path]:
     for boundary in _directive_module_boundaries_for_fingerprint(root):
         for rel in _string_sequence(boundary.get('deleted_paths')):
             path = root / rel
-            paths.append(path.parent)
-            if path.exists():
-                paths.append(path)
+            paths.append(path)
     return paths
 
 
@@ -158,6 +153,42 @@ def _dedupe_paths(paths: Sequence[Path]) -> tuple[Path, ...]:
     return tuple(sorted(deduped))
 
 
+def _append_input_tokens(
+    tokens: list[str],
+    root: Path,
+    paths: Sequence[Path],
+    *,
+    required: bool,
+) -> bool:
+    for path in paths:
+        if not path.exists():
+            if required:
+                return False
+            continue
+        path_tokens = _input_tokens(root, path)
+        if not path_tokens:
+            return False
+        tokens.extend(path_tokens)
+    return True
+
+
+def _input_tokens(root: Path, path: Path) -> tuple[str, ...]:
+    label = _path_label(root, path)
+    if path.is_dir():
+        return (f'agent-directives:dir:{label}',)
+    digest = file_content_digest(path)
+    if digest is None:
+        return ()
+    return (f'agent-directives:file:{label}:{digest}',)
+
+
+def _path_label(root: Path, path: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.resolve().as_posix()
+
+
 def _mapping_at(
     payload: Mapping[str, object],
     keys: Sequence[str],
@@ -184,7 +215,7 @@ def _iter_python_files(roots: Sequence[Path]) -> tuple[Path, ...]:
     for root in roots:
         candidates = (root,) if root.is_file() else sorted(root.rglob('*.py'))
         for path in candidates:
-            if not path.is_file() or path.suffix != '.py':
+            if not path.is_file() or path.suffix != '.py' or _is_runtime_cache_path(path):
                 continue
             resolved = path.resolve()
             if resolved in seen:
@@ -192,3 +223,10 @@ def _iter_python_files(roots: Sequence[Path]) -> tuple[Path, ...]:
             seen.add(resolved)
             paths.append(path)
     return tuple(paths)
+
+
+def _is_runtime_cache_path(path: Path) -> bool:
+    return any(
+        part in {'__pycache__', '.mypy_cache', '.pytest_cache', '.ruff_cache'}
+        for part in path.parts
+    )
