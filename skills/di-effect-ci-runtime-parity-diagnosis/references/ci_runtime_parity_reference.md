@@ -162,10 +162,12 @@ Prefer mechanism fixes for these patterns:
   fingerprints. If GitLab Runner logs a local cache restore without a shared backend, multiple
   Docker cache volumes can make each runner slot observe a different warm state; use a shared cache
   backend or shared `/cache` mount and keep the policy job as the serialized cache writer.
-- Hosted policy cache diagnosis has two evidence layers. The
-  `Policy cache surface summary (before-policy)` line proves whether repo-owned cache JSON entries
-  exist before policy preflight; preflight cache diagnostic lines then classify misses as disabled
-  controls, stale/missing entries, or steps without a declared preflight policy.
+- Hosted policy cache diagnosis has two evidence layers. Cache-surface evidence combines the
+  `Policy cache surface summary (before-policy)` line, which proves whether repo-owned cache JSON
+  entries exist before policy preflight, with the `Policy cache fingerprint summary (before-policy)`
+  line, which proves whether the canonical agent-directives cache fingerprint matches current repo
+  inputs. Preflight cache diagnostic lines then classify misses as disabled controls, stale/missing
+  entries, or steps without a declared preflight policy.
 - A full-suite test pass plus a coverage fail is a gate-design failure, not a product regression.
   Keep the report artifact if useful, but put fail-under enforcement in the lane that explicitly
   owns coverage policy.

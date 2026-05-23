@@ -217,6 +217,9 @@ def test_hosted_policy_cache_surface_script_initializes_declared_files() -> None
     assert 'mkdir -p \\' in content
     assert 'DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS' in content
     assert 'Policy cache surface summary' in content
+    assert 'entry_digest=' in content
+    assert 'Policy cache fingerprint summary' in content
+    assert 'key=agent-directives' in content
     for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
         assert f': >{cache_root}/hosted-policy-cache.keep' in normalized_content
     for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():

@@ -16,8 +16,10 @@ emit_policy_cache_surface_summary() {
     return 0
   fi
   python - <<'PY'
+import hashlib
 import json
 import os
+import sys
 from pathlib import Path
 
 root = Path("var/cache")
@@ -31,6 +33,8 @@ bytes_total = 0
 entry_total = 0
 nonempty = []
 unreadable = 0
+entry_digest_parts = []
+agent_cached_fingerprint = ""
 for path in json_files:
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -49,16 +53,89 @@ for path in json_files:
     entry_total += count
     if count:
         nonempty.append(f"{path.as_posix()}={count}")
+    rel = path.as_posix()
+    for key, value in sorted(entries.items()):
+        fingerprint = ""
+        output_digest = "none"
+        if isinstance(value, dict):
+            raw_fingerprint = value.get("fingerprint")
+            if isinstance(raw_fingerprint, str):
+                fingerprint = raw_fingerprint
+            if "outputs" in value:
+                output_payload = json.dumps(
+                    value.get("outputs"),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    default=str,
+                )
+                output_digest = hashlib.sha256(output_payload.encode("utf-8")).hexdigest()
+        entry_digest_parts.append(f"{rel}\0{key}\0{fingerprint}\0{output_digest}")
+    if rel == "var/cache/repo/agent_directives.json":
+        cached = entries.get("agent-directives")
+        if isinstance(cached, dict) and isinstance(cached.get("fingerprint"), str):
+            agent_cached_fingerprint = str(cached["fingerprint"])
 
 sample = ", ".join(nonempty[:12]) or "none"
 if len(nonempty) > 12:
     sample = f"{sample}, +{len(nonempty) - 12} more"
+entry_digest = (
+    hashlib.sha256("\n".join(entry_digest_parts).encode("utf-8")).hexdigest()
+    if entry_digest_parts
+    else "none"
+)
 
 print(
     "Policy cache surface summary "
     f"({label}): json_files={cache_json_files} entry_files={len(nonempty)} "
     f"entries={entry_total} unreadable_json={unreadable} bytes={bytes_total} "
-    f"sample={sample}."
+    f"entry_digest={entry_digest} sample={sample}."
+)
+
+def _current_agent_directives_fingerprint():
+    repo_root = Path.cwd()
+    for rel in (
+        "packages/di-effect-core/src",
+        "packages/di-effect-stdlib/src",
+        "packages/di-effect-tooling/src",
+        "packages/di-effect-cli/src",
+    ):
+        src_path = repo_root / rel
+        if src_path.is_dir():
+            sys.path.insert(0, str(src_path))
+    try:
+        from di_effect_tooling.repo.policy.checks.surfaces.governance.directives import (
+            fingerprint as agent_directives,
+        )
+    except Exception as exc:
+        return "", f"import_unavailable:{exc.__class__.__name__}"
+    try:
+        fingerprint = agent_directives.compute_agent_directives_fingerprint(repo_root)
+    except Exception as exc:
+        return "", f"fingerprint_unavailable:{exc.__class__.__name__}"
+    if not fingerprint:
+        return "", "fingerprint_missing"
+    return str(fingerprint), "ok"
+
+
+agent_current_fingerprint, current_reason = _current_agent_directives_fingerprint()
+if current_reason != "ok":
+    match = "unknown"
+    reason = current_reason
+elif not agent_cached_fingerprint:
+    match = "no"
+    reason = "cached_key_missing"
+elif agent_cached_fingerprint == agent_current_fingerprint:
+    match = "yes"
+    reason = "match"
+else:
+    match = "no"
+    reason = "fingerprint_mismatch"
+
+print(
+    "Policy cache fingerprint summary "
+    f"({label}): key=agent-directives path=var/cache/repo/agent_directives.json "
+    f"cached={agent_cached_fingerprint or 'none'} "
+    f"current={agent_current_fingerprint or 'none'} match={match} reason={reason}."
 )
 PY
 }
