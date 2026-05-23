@@ -14,6 +14,9 @@ again in finalization/after-script paths so cache save observes every declared p
 This treats cache path existence as a hosted CI lifecycle contract rather than an incidental side
 effect of a particular policy check writing a cache entry.
 
+Template tests assert the cache surface semantics rather than formatter-specific shell spacing, so
+`shfmt` cannot desynchronize the checked-in script from the hosted CI contract.
+
 ## Alternatives Rejected
 
 - Keep only before-script initialization: rejected because policy or cleanup steps can leave

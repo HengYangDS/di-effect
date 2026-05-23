@@ -212,10 +212,11 @@ def test_hosted_github_initializes_declared_policy_cache_files(surface: Path) ->
 
 def test_hosted_policy_cache_surface_script_initializes_declared_files() -> None:
     content = _read_policy_cache_surface_script()
+    normalized_content = content.replace(': > ', ': >')
 
     assert 'mkdir -p \\' in content
     for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
-        assert f': > {cache_root}/hosted-policy-cache.keep' in content
+        assert f': >{cache_root}/hosted-policy-cache.keep' in normalized_content
     for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():
         assert f'init_fingerprint_cache {cache_file} {cache_version}' in content
     assert 'cli_scripts.json' not in content
