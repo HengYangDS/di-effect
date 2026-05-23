@@ -753,7 +753,7 @@ def test_main_only_caches_success(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
     assert saved[0] == {
         'path': tmp_path / 'cache.json',
         'entries': {},
-        'key': import_boundary_cache_key([boundary_file]),
+        'key': import_boundary_cache_key([boundary_file], root=tmp_path),
         'fingerprint': 'abc',
         'version': module.CACHE_VERSION,
     }

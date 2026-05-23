@@ -282,7 +282,7 @@ def test_main_skips_on_cache_hit(monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     assert exit_code == 0
     assert len(calls) == 1
     assert calls[0]['title'] == module.CHECK_TITLE
-    assert calls[0]['cache_key'] == module_dependency_policy.cache_key([target])
+    assert calls[0]['cache_key'] == module_dependency_policy.cache_key([target], root=tmp_path)
     assert calls[0]['fingerprint_provider']() == 'abc'
 
 
@@ -343,4 +343,4 @@ def test_main_only_saves_cache_after_success(
     assert exit_code == 0
     assert len(calls) == 2
     assert calls[1]['cache_version'] == module.CACHE_VERSION
-    assert calls[1]['cache_key'] == module_dependency_policy.cache_key([target])
+    assert calls[1]['cache_key'] == module_dependency_policy.cache_key([target], root=tmp_path)
