@@ -166,3 +166,70 @@ def test_skill_opportunity_report_classifies_chinese_meta_skill_signals(
         'safety',
         'skill-proof-harness',
     ]
+
+
+def test_skill_opportunity_report_classifies_skill_discovery_gap_as_evaluate(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        (
+            'New skill discovery still has gaps; self-discovery needs stronger evidence.\n'
+            '新skills发现仍然有缺口, 自我发现不能只靠聊天记忆.'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:meta:evaluate:meta_skill_evidence',
+            'skill': 'candidate:meta:evaluate',
+            'issue': 'meta_skill_evidence',
+            'severity': 50,
+            'evidence': (
+                '1 evidence source(s) mention meta-skill signal evaluate: '
+                'var/evidence/run-1/notes.md'
+            ),
+            'category': 'evidence_meta_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/run-1/notes.md'],
+            'meta_skill_kind': 'evaluate',
+        }
+    ]
+
+
+def test_skill_opportunity_report_ignores_generated_policy_evidence(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    evidence_root = tmp_path / 'var' / 'evidence' / 'fast_cached'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'governance-facts-1.json').write_text(
+        (
+            '{"activation_obligations": ["run targeted skill opportunity tests", '
+            '"run skill proof"], "note": "new skill discovery still has gaps"}'
+        ),
+        encoding='utf-8',
+    )
+    (evidence_root / 'manifest.json').write_text(
+        '{"summary": "skill proof completed"}',
+        encoding='utf-8',
+    )
+    (evidence_root / 'policy-gates.log').write_text(
+        'skill proof and self-discovery evidence appeared in a generated policy log',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []

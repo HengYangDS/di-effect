@@ -79,6 +79,13 @@ _META_SKILL_SIGNAL_GROUPS = {
         'trigger accuracy',
         'fresh-agent',
         'overfit audit',
+        'new skill discovery',
+        'new-skill discovery',
+        'skill discovery gap',
+        'skill opportunity discovery',
+        'skill self-discovery',
+        'self-discovery',
+        'self discovery',
         '技能触发错误',
         '技能触发误判',
         '技能路由错误',
@@ -89,6 +96,15 @@ _META_SKILL_SIGNAL_GROUPS = {
         '负控',
         '负面控制',
         '前向测试',
+        '新技能发现',
+        '新 skill 发现',
+        '新skills发现',
+        '技能发现缺口',
+        '技能机会发现',
+        '发现新技能',
+        '发现新 skill',
+        '发现新skill',
+        '自我发现',
     ),
     'lifecycle': (
         'split skill',
@@ -154,6 +170,8 @@ _EVIDENCE_ROOTS = (
     Path(SKILLS_HISTORY_DIR),
 )
 _EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'),)
+_GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
+_GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
 _MAX_EVIDENCE_FILE_BYTES = 200_000
 _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
@@ -315,12 +333,26 @@ def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
         for path in evidence_root.rglob('*'):
             if not path.is_file() or path.suffix.lower() not in _EVIDENCE_FILE_SUFFIXES:
                 continue
+            if _is_generated_policy_evidence_file(root, path):
+                continue
             files.append(path)
     for relative_file in _EVIDENCE_FILES:
         path = root / relative_file
         if path.is_file():
             files.append(path)
     return tuple(sorted(set(files)))
+
+
+def _is_generated_policy_evidence_file(root: Path, path: Path) -> bool:
+    rel_path = _repo_rel(root, path)
+    if not rel_path.startswith('var/evidence/'):
+        return False
+    if path.name in _GENERATED_POLICY_EVIDENCE_NAMES:
+        return True
+    return (
+        path.name.startswith(_GENERATED_POLICY_GOVERNANCE_FACT_PREFIX)
+        and path.suffix.lower() == '.json'
+    )
 
 
 def _read_limited_text(path: Path) -> str:

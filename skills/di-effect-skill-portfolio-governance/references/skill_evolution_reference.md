@@ -212,10 +212,18 @@ Do not feed the live `var/artifacts/skills/opportunities.*` output back into the
 history snapshots or concrete execution evidence so the loop discovers new signals rather than
 amplifying its previous output.
 
+Do not mine generated policy artifacts such as `var/evidence/**/governance-facts-*.json`,
+`manifest.json`, or `policy-gates.log` as skill evidence. They can quote activation obligations or
+changed file text and would otherwise amplify scanner and proof commands into false opportunities.
+
 Routing near-misses such as wrong-skill triggers, activation misses, and routing corrections map to
 the `evaluate` meta-skill family. Skill decay signals such as stale skills, reference drift, and
 command drift map to the `lifecycle` family. Keep those signals in the bounded taxonomy rather than
 creating an open-ended meta-skill category for every phrasing variation.
+
+Generic discovery-loop gaps such as "new skill discovery" or "skill self-discovery" also map to the
+`evaluate` family. Do not infer an ordinary new-skill candidate unless the evidence names an
+explicit missing skill.
 
 ---
 
