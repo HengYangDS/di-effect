@@ -195,6 +195,85 @@ def test_main_normalizes_new_archive_markdown_before_live_spec_guard(
     assert max(len(line) for line in guard_seen['new_text'].splitlines()) <= 100
 
 
+def test_main_normalizes_new_archive_tasks_state_before_live_spec_guard(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = []
+    guard_seen = {}
+    archive_root = tmp_path / 'openspec' / 'changes' / 'archive'
+    old_archive = archive_root / '2026-05-23-demo'
+    old_archive.mkdir(parents=True)
+    old_tasks = '\n'.join(
+        [
+            '# Tasks: Old Demo',
+            '',
+            '## Status',
+            '',
+            '- State: active',
+            '- Progress: 1/1 completed',
+            '',
+            '## Implementation',
+            '',
+            '- [x] Done',
+            '',
+        ]
+    )
+    (old_archive / 'tasks.md').write_text(old_tasks, encoding='utf-8')
+    new_archive = archive_root / '2026-05-24-demo'
+    new_tasks = '\n'.join(
+        [
+            '# Tasks: New Demo',
+            '',
+            '## Status',
+            '',
+            '- State: active',
+            '- Progress: 1/1 completed',
+            '',
+            '## Implementation',
+            '',
+            '- [x] Done',
+            '',
+        ]
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        module,
+        'resolve_openspec_command',
+        lambda *, strict_powershell_host: ['openspec'],
+    )
+    monkeypatch.setattr(module, 'capture_live_spec_texts', lambda root: {})
+    monkeypatch.setattr(module, 'read_active_change_delta_texts', lambda *, root, change_id: ())
+    monkeypatch.setattr(
+        module,
+        'preserve_archived_modified_requirement_scenarios',
+        lambda *, root, before_texts, delta_texts: (),
+    )
+
+    def _fake_run_command(command: object, **kwargs: object) -> object:  # noqa: ANN001,ARG001
+        calls.append(list(command))
+        if len(calls) == 1:
+            new_archive.mkdir()
+            (new_archive / 'tasks.md').write_text(new_tasks, encoding='utf-8')
+            return command_result(returncode=0, stdout='archived\n')
+        guard_seen['new_tasks'] = (new_archive / 'tasks.md').read_text(encoding='utf-8')
+        guard_seen['old_tasks'] = (old_archive / 'tasks.md').read_text(encoding='utf-8')
+        return command_result(returncode=0, stdout='guard passed\n')
+
+    monkeypatch.setattr(module, 'run_command', _fake_run_command)
+
+    code = module.main(['archive', 'demo', '--yes'])
+
+    assert code == 0
+    assert calls == [
+        ['openspec', 'archive', 'demo', '--yes'],
+        ['di-effect', 'repo', 'openspec', 'check', 'live-spec-diff'],
+    ]
+    assert guard_seen['old_tasks'] == old_tasks
+    assert '- State: archived' in guard_seen['new_tasks']
+    assert '- Progress: 1/1 completed' in guard_seen['new_tasks']
+
+
 def test_main_reports_resolution_error(monkeypatch: pytest.MonkeyPatch) -> None:
     seen = {}
 

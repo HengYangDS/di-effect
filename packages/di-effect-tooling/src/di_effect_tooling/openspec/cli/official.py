@@ -22,6 +22,7 @@ from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.repo.openspec_change.model.tasks_status import normalize_openspec_tasks_state
 from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import capture_live_spec_texts
 from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import (
     preserve_archived_modified_requirement_scenarios,
@@ -112,6 +113,26 @@ def _normalize_new_archive_markdown(
     return tuple(changed_paths)
 
 
+def _normalize_new_archive_tasks_state(
+    root: Path, *, before_dirs: frozenset[Path]
+) -> tuple[Path, ...]:
+    changed_paths: list[Path] = []
+    for archive_dir in sorted(_archive_dirs(root) - before_dirs):
+        tasks_path = archive_dir / 'tasks.md'
+        if not tasks_path.is_file():
+            continue
+        try:
+            text = read_text(tasks_path, encoding='utf-8')
+        except OSError:
+            continue
+        normalized, changed = normalize_openspec_tasks_state(text, state='archived')
+        if not changed:
+            continue
+        write_text_path(tasks_path, normalized, encoding='utf-8', newline='\n')
+        changed_paths.append(tasks_path)
+    return tuple(changed_paths)
+
+
 def _run_live_spec_diff_guard(root: Path) -> int:
     try:
         command = build_required_command_plane_tool_command(_LIVE_SPEC_DIFF_TOOL_ID)
@@ -182,5 +203,6 @@ def main(
         before_texts=live_spec_snapshot,
         delta_texts=delta_texts,
     )
+    _normalize_new_archive_tasks_state(root, before_dirs=archive_dirs_before)
     _normalize_new_archive_markdown(root, before_dirs=archive_dirs_before)
     return _run_live_spec_diff_guard(root)

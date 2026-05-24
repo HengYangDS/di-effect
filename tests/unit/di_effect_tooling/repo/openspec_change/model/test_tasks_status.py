@@ -125,6 +125,45 @@ def test_parse_openspec_tasks_status_reports_mismatched_progress() -> None:
     assert status.progress_is_complete is True
 
 
+def test_normalize_openspec_tasks_state_updates_existing_state_line() -> None:
+    normalized, changed = module.normalize_openspec_tasks_state(
+        '\n'.join(
+            [
+                '# Tasks: Demo',
+                '',
+                '## Status',
+                '',
+                '- State: active',
+                '- Progress: 1/1 completed',
+                '',
+            ]
+        ),
+        state='archived',
+    )
+
+    assert changed is True
+    assert '- State: archived' in normalized
+    assert '- Progress: 1/1 completed' in normalized
+
+
+def test_normalize_openspec_tasks_state_leaves_missing_state_visible() -> None:
+    text = '# Tasks: Demo\n\n## Status\n\n- Progress: 1/1 completed\n'
+
+    normalized, changed = module.normalize_openspec_tasks_state(text, state='archived')
+
+    assert changed is False
+    assert normalized == text
+
+
+def test_normalize_openspec_tasks_state_is_noop_for_matching_state() -> None:
+    text = '# Tasks: Demo\n\n## Status\n\n- State: archived\n- Progress: 1/1 completed\n'
+
+    normalized, changed = module.normalize_openspec_tasks_state(text, state='archived')
+
+    assert changed is False
+    assert normalized == text
+
+
 def test_read_openspec_tasks_status_returns_missing_status_for_missing_file(
     tmp_path: Path,
 ) -> None:

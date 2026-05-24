@@ -107,6 +107,17 @@ def parse_openspec_tasks_status(text: str) -> OpenSpecTasksStatus:
     )
 
 
+def normalize_openspec_tasks_state(text: str, *, state: str) -> tuple[str, bool]:
+    """Normalize an existing OpenSpec tasks state line."""
+    content = reject_utf8_bom(str(text or ''), source='OpenSpec tasks status text')
+    normalized_state = str(state).strip()
+    if not normalized_state:
+        msg = 'OpenSpec tasks state must not be empty.'
+        raise ValueError(msg)
+    normalized, replacements = _STATE_RE.subn(f'- State: {normalized_state}', content, count=1)
+    return normalized, replacements > 0 and normalized != content
+
+
 def read_openspec_tasks_status(tasks_path: Path) -> OpenSpecTasksStatus:
     """Read and parse one OpenSpec tasks file."""
     if not tasks_path.is_file():
