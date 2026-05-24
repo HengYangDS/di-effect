@@ -225,6 +225,16 @@ suites:
       - ./di-effect control-plane check backend
       acceptance:
       - Control-plane activation and backend skill surfaces remain coherent.
+    - id: control-plane-infra-composition
+      kind: composition_activation
+      prompt: Update control-plane task-state, lease, sync-state, or commit-guardrail configuration under tracked repo config while preserving repo baseline governance evidence.
+      expected_primary_skill: di-effect-control-plane-task-coordination
+      expected_supporting_skills:
+      - di-effect-repo-infrastructure-governance
+      acceptance:
+      - The agent treats control-plane task coordination as the primary owner for task-state, lease, sync-state, and commit-guardrail mechanisms.
+      - The agent uses repo infrastructure governance only as the supporting boundary for tracked config, repo baseline, and projection validation obligations.
+      - The case proves the declared coactivation edge without moving control-plane coordination truth into generic repo infrastructure governance.
   di-effect-knowledge-surface-governance:
     purpose: Prove that SSOT doc governance activates for governed documentation, rules, registry, and metadata work.
     cases:
