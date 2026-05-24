@@ -59,13 +59,6 @@ def _extract_gitleaks_hook_invocations(content: str) -> list[dict[str, str]]:
                     'stage': _token_after(tokens, '--hook-stage'),
                 }
             )
-        elif _tokens_select_native_gitleaks_hook(tokens):
-            invocations.append(
-                {
-                    'config': _token_after(tokens, '--config'),
-                    'stage': _token_after(tokens, '--hook-stage'),
-                }
-            )
     return invocations
 
 
@@ -76,10 +69,6 @@ def _tokens_select_local_gitleaks_wrapper(tokens: list[str]) -> bool:
         and _token_after(tokens, '--hook') == 'gitleaks'
         and '--pre-commit-config' in tokens
     )
-
-
-def _tokens_select_native_gitleaks_hook(tokens: list[str]) -> bool:
-    return tokens[:3] == ['pre-commit', 'run', 'gitleaks'] and '--config' in tokens
 
 
 def _token_after(tokens: list[str], option: str) -> str:
@@ -297,7 +286,7 @@ def test_run_executes_pre_commit_and_binary_scan(
     assert lines == ['Output: var/reports/gitleaks/report.json']
 
 
-def test_gitleaks_stage_contract_matches_hosted_ci_and_local_cli() -> None:
+def test_local_gitleaks_stage_contract_matches_pre_commit_hook() -> None:
     root = repo_root()
     hook = _load_pre_commit_hook(root, hook_id='gitleaks')
     hook_stages = hook.get('stages') or []
@@ -310,15 +299,12 @@ def test_gitleaks_stage_contract_matches_hosted_ci_and_local_cli() -> None:
     assert _extract_gitleaks_hook_invocations(' '.join(module._build_pre_commit_command())) == [  # noqa: SLF001
         {'config': '.pre-commit-config.yaml', 'stage': 'manual'}
     ]
+
+
+def test_hosted_gitleaks_surfaces_use_binary_config_without_pre_commit_hook() -> None:
+    root = repo_root()
     for rel_path in _HOSTED_GITLEAKS_SURFACES:
         content = (root / rel_path).read_text(encoding='utf-8')
         assert '--config .gitleaks.toml' in content
-        invocations = _extract_gitleaks_hook_invocations(content)
-        assert invocations == [{'config': '.pre-commit-config.yaml', 'stage': 'manual'}]
-        for invocation in invocations:
-            stage = invocation['stage']
-            assert stage in hook_stages, (
-                f'{rel_path.as_posix()}: gitleaks uses --hook-stage {stage}, '
-                'but .pre-commit-config.yaml does not declare that stage'
-            )
-            assert invocation['config'] == '.pre-commit-config.yaml'
+        assert 'pre-commit run gitleaks' not in content
+        assert _extract_gitleaks_hook_invocations(content) == []

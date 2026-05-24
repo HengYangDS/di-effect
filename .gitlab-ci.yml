@@ -538,6 +538,7 @@ precommit:
 
 gitleaks:
   stage: policy
+  image: alpine:3.20
   variables:
     DI_EFFECT_CI_EXTRA_PACKAGES: "curl"
   before_script: []
@@ -566,10 +567,9 @@ gitleaks:
   - |
     set -euo pipefail
     if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
-      python -m pip install --root-user-action=ignore pre-commit
-      pre-commit run gitleaks --config .pre-commit-config.yaml --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
+      printf 'scheduled full-repo gitleaks binary scan follows for source=%s.\n' "${CI_PIPELINE_SOURCE:-unknown}" | tee var/reports/gitleaks/gitleaks.log
     else
-      printf 'scheduled full-repo pre-commit gitleaks scan skipped for source=%s; commit-range scan follows.\n' "${CI_PIPELINE_SOURCE:-unknown}" | tee var/reports/gitleaks/gitleaks.log
+      printf 'scheduled full-repo gitleaks binary scan skipped for source=%s; commit-range scan follows.\n' "${CI_PIPELINE_SOURCE:-unknown}" | tee var/reports/gitleaks/gitleaks.log
     fi
   - |
     set -euo pipefail
@@ -583,7 +583,9 @@ gitleaks:
     if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
       base=""
     fi
-    if [ -n "${base}" ]; then
+    if [ "${CI_PIPELINE_SOURCE:-}" = "schedule" ]; then
+      var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --report-format json --report-path var/reports/gitleaks/report.json --redact
+    elif [ -n "${base}" ]; then
       var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
     else
       var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact

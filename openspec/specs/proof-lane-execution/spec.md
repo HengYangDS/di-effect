@@ -1771,30 +1771,29 @@ compatibility import boundary.
 - WHEN the full pre-push policy lane runs again
 - THEN the portability import check MUST pass
 
-### Requirement: Hosted Gitleaks Uses Full Config Manual Stage
+### Requirement: Gitleaks Uses Shared Config Across Hosted And Local Lanes
 
-Hosted scheduled gitleaks proof lanes MUST invoke the pre-commit `gitleaks` hook from
-`.pre-commit-config.yaml` at the `manual` hook stage before the hosted binary scan runs. Ordinary
-hosted gitleaks proof lanes MAY skip that pre-commit full scan and rely on the hosted binary
-commit-range scan. The local `di-effect repo check quality gitleaks` command MUST construct the same
-pre-commit config/stage contract and MUST provide a pre-commit-only validation mode when binary
-scanning is proved by a separate lane.
+Hosted gitleaks proof lanes MUST use the gitleaks binary with `.gitleaks.toml` for both scheduled
+full-repository scans and ordinary commit-range scans. The local
+`di-effect repo check quality gitleaks` command MUST construct the repository pre-commit
+config/stage contract and MUST provide a pre-commit-only validation mode when binary scanning is
+proved by a separate lane.
 
-#### Scenario: GitLab hosted gitleaks pre-commit step selects the full config
+#### Scenario: GitLab hosted gitleaks uses shared binary config
 
-- GIVEN the GitLab hosted gitleaks job runs its scheduled pre-commit step
-- WHEN it invokes the `gitleaks` hook
-- THEN it MUST select `.pre-commit-config.yaml`
-- AND it MUST target the `gitleaks` hook
-- AND it MUST pass `--hook-stage manual`
+- GIVEN the GitLab hosted gitleaks job runs
+- WHEN it invokes gitleaks
+- THEN it MUST use the gitleaks binary
+- AND it MUST pass `--config .gitleaks.toml`
+- AND it MUST NOT invoke `pre-commit run gitleaks`
 
-#### Scenario: GitHub hosted gitleaks pre-commit step selects the full config
+#### Scenario: GitHub hosted gitleaks uses shared binary config
 
-- GIVEN the GitHub hosted gitleaks job runs its scheduled pre-commit step
-- WHEN it invokes the `gitleaks` hook
-- THEN it MUST select `.pre-commit-config.yaml`
-- AND it MUST target the `gitleaks` hook
-- AND it MUST pass `--hook-stage manual`
+- GIVEN the GitHub hosted gitleaks job runs
+- WHEN it invokes gitleaks
+- THEN it MUST use the gitleaks binary
+- AND it MUST pass `--config .gitleaks.toml`
+- AND it MUST NOT invoke `pre-commit run gitleaks`
 
 #### Scenario: Local gitleaks command proves the same pre-commit contract
 
@@ -1806,10 +1805,11 @@ scanning is proved by a separate lane.
 
 #### Scenario: Template and hook metadata drift is front-loaded
 
-- GIVEN a hosted template, generated hosted projection, local gitleaks command, or
-  `.pre-commit-config.yaml` hook stage changes
+- GIVEN a hosted template, generated hosted projection, local gitleaks command, or `.gitleaks.toml`
+  config path changes
 - WHEN focused unit tests run
-- THEN they MUST fail if the hosted gitleaks pre-commit command no longer matches the full-config
+- THEN they MUST fail if hosted gitleaks no longer uses the shared binary config
+- AND they MUST fail if the local gitleaks pre-commit command no longer matches the full-config
   manual-stage hook contract
 
 ### Requirement: GitLab CI Bootstrap Uses Registered Stable Runtime State

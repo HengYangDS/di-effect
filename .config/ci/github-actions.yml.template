@@ -251,15 +251,6 @@ jobs:
       GITHUB_EVENT_BEFORE: ${{ github.event.before }}
     steps:
     - *checkout
-    - name: Setup Python for scheduled full scan
-      if: ${{ github.event_name == 'schedule' }}
-      uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
-        cache: "pip"
-    - name: Install pre-commit for scheduled full scan
-      if: ${{ github.event_name == 'schedule' }}
-      run: python -m pip install --root-user-action=ignore pre-commit
     - name: Install gitleaks (binary)
       run: |
         set -euo pipefail
@@ -281,9 +272,9 @@ jobs:
         set -euo pipefail
         mkdir -p var/reports/gitleaks
         if [ "${GITHUB_EVENT_NAME:-}" = "schedule" ]; then
-          pre-commit run gitleaks --config .pre-commit-config.yaml --all-files --hook-stage manual --color always | tee var/reports/gitleaks/gitleaks.log
+          printf 'scheduled full-repo gitleaks binary scan follows for event=%s.\n' "${GITHUB_EVENT_NAME:-unknown}" | tee var/reports/gitleaks/gitleaks.log
         else
-          printf 'scheduled full-repo pre-commit gitleaks scan skipped for event=%s; commit-range scan follows.\n' "${GITHUB_EVENT_NAME:-unknown}" | tee var/reports/gitleaks/gitleaks.log
+          printf 'scheduled full-repo gitleaks binary scan skipped for event=%s; commit-range scan follows.\n' "${GITHUB_EVENT_NAME:-unknown}" | tee var/reports/gitleaks/gitleaks.log
         fi
         base=""
         head="${GITHUB_SHA:-HEAD}"
@@ -295,7 +286,9 @@ jobs:
         if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
           base=""
         fi
-        if [ -n "${base}" ]; then
+        if [ "${GITHUB_EVENT_NAME:-}" = "schedule" ]; then
+          .bin/gitleaks detect --source . --config .gitleaks.toml --report-format json --report-path var/reports/gitleaks/report.json --redact
+        elif [ -n "${base}" ]; then
           .bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
         else
           .bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
