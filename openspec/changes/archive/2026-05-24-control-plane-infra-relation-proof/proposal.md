@@ -9,10 +9,10 @@ coordination semantics. Some of those flows use tracked `.config/` control-plane
 repo baseline wiring, so the activation contract allows coactivation with
 `di-effect-repo-infrastructure-governance`.
 
-That relation is real but currently unproved. This change proves the owner decision for the common
-case where a control-plane mechanism update touches repo infrastructure surfaces: control-plane
-coordination remains primary, and repo infrastructure governance supplies the baseline/config
-supporting boundary.
+That relation is real but was unproved in the retained proof ledger before this change. This change
+proves the owner decision for the common case where a control-plane mechanism update touches repo
+infrastructure surfaces: control-plane coordination remains primary, and repo infrastructure
+governance supplies the baseline/config supporting boundary.
 
 ---
 

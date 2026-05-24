@@ -52,6 +52,7 @@ chronicle evidence of skill friction.
 
 - Add a focused unit test that writes retained evidence containing both English and Chinese
   discovery-gap language with no explicit skill name.
-- Confirm `skill-scan --check` remains clean after regenerating artifacts if needed.
+- Confirm `skill-scan --check` remains clean after regenerating artifacts when the check reports
+  drift.
 - Confirm running policy before `skill-scan` does not create recursive false opportunities.
 - Run OpenSpec, docs, focused tests, activation routing, and changed-scope policy.

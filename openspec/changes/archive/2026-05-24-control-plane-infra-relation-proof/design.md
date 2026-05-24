@@ -72,7 +72,8 @@ placement does not silently move coordination truth into generic repo infrastruc
 ## Migration Plan
 
 - Add the proof case and delta spec scenario.
-- Regenerate proof artifacts if needed and validate the changed surfaces.
+- Regenerate proof artifacts when `skill-proof --check` reports drift and validate the changed
+  surfaces.
 - Archive the OpenSpec change after validation.
 
 ---

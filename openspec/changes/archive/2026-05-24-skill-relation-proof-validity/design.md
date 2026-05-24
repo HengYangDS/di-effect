@@ -44,9 +44,8 @@ case would pass the same static proof validation used by the proof report.
 - Risk: relation coverage can become stricter and expose gaps that were previously hidden by weak
   cases. That is intended; coverage should mean usable evidence, not merely a shape that names two
   skills.
-- Trade-off: relation coverage now calls case validation while the report later validates cases for
-  result rows. The extra pass is small and keeps the relation coverage module read-only and
-  deterministic.
+- Trade-off: relation coverage calls case validation before the report builds case result rows. The
+  extra pass is small and keeps the relation coverage module read-only and deterministic.
 
 ---
 

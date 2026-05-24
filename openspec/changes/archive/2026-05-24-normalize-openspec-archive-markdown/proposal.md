@@ -5,8 +5,8 @@
 ## Why
 
 The official OpenSpec archive flow can create archive README text that violates this repository's
-strict Markdown line-break policy. The failure then appears later in hosted docs CI, after the
-archive lifecycle itself already succeeded.
+strict Markdown line-break policy. The failure then appears during hosted docs CI after archive
+closeout, after the archive lifecycle itself already succeeded.
 
 That creates avoidable back-and-forth: agents correctly use the official archive command, but a
 repo-specific formatting invariant is discovered only after remote publication.

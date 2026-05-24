@@ -70,7 +70,8 @@ that case rather than creating another one.
 ## Migration Plan
 
 - Extend the existing proof case and add the live spec scenario.
-- Regenerate proof artifacts if needed and validate the changed surfaces.
+- Regenerate proof artifacts when `skill-proof --check` reports drift and validate the changed
+  surfaces.
 - Archive the OpenSpec change after validation.
 
 ---

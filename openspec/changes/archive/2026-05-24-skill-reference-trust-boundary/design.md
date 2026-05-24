@@ -62,8 +62,9 @@ plus `.config/tooling/repo/skill_proofs.yaml` remain the routing and proof SSOT.
 
 ## Risks / Trade-offs
 
-- Broader scanning can surface new findings in currently clean portfolios. Mitigation: the row is
-  deterministic and points to the exact file, and trust language can be added in the same reference.
+- Broader scanning can surface new findings in portfolios with zero scanner findings before this
+  change. Mitigation: the row is deterministic and points to the exact file, and trust language can
+  be added in the same reference.
 - Keyword scanning is conservative rather than semantic. Mitigation: it enforces only explicit
   external skill source phrases and explicit trust-boundary language, matching the existing scanner
   behavior.

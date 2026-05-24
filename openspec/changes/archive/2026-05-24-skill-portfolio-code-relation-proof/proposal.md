@@ -6,7 +6,7 @@
 
 The skill portfolio suite already contains a `multilingual-evidence-mining` proof case that asks
 agents to harden scanner or runtime evidence handling. That task shape normally touches
-package-owned code and focused tests, but the proof currently names only
+package-owned code and focused tests, but before this change the proof named only
 `di-effect-skill-portfolio-governance`.
 
 That leaves the relation with `di-effect-code-change-implementation` under-proven. The important
