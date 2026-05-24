@@ -49,9 +49,8 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
 - Public emulator surfaces: `di-effect ci emulation --mode check|github|gitlab|both`,
   `di-effect ci act`, and `di-effect ci gitlab-local`
 - Docker gate compose/project defaults are resolved from
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults/runtime` `autonomy.py`
-  ([source][ref-3]). Do not hand-copy ad hoc `docker compose --project-name ... -f tools/...`
-  command strings.
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py` ([source][ref-3]).
+  Do not hand-copy ad hoc `docker compose --project-name ... -f tools/...` command strings.
 - Local full gate with automatic cross-platform safe fixes:
   `di-effect ci pipeline --mode full --auto-fix-cross-platform`
 - Local full gate with automatic cross-platform safe fixes + refactor opportunity scan:
@@ -206,12 +205,13 @@ first failing gate has already been classified and fixed.
    `update-alternatives` missing manpage warning are external package noise when the browser-backed
    docs checks and markdownlint pass. Hosted GitLab keeps the pip/uv dependency download cache
    separate from repo-owned policy result caches; dependency cache entries may be written by normal
-   jobs after dependency bootstrap, while policy result cache writeback is serialized by the
-   `policy-cache` resource group. Hosted GitLab bootstrap pre-seeds and finalizes declared cache
-   directories with non-hidden sentinel files so cleanup-capable jobs do not produce repo-owned
-   `no matching files` warnings during cache upload; a first-run cache miss is classified as runner
-   cache state rather than source drift. When GitLab logs cache extraction but policy still reports
-   `cache=0/N` after a warm run, compare the `Policy cache surface summary (before-policy)` and
+   jobs after dependency bootstrap, while policy result cache writeback is isolated by GitLab ref
+   slug and serialized only inside the same ref's `policy-cache-${CI_COMMIT_REF_SLUG}` resource
+   group. Hosted GitLab bootstrap pre-seeds and finalizes declared cache directories with non-hidden
+   sentinel files so cleanup-capable jobs do not produce repo-owned `no matching files` warnings
+   during cache upload; a first-run cache miss is classified as runner cache state rather than
+   source drift. When GitLab logs cache extraction but policy still reports `cache=0/N` after a warm
+   run, compare the `Policy cache surface summary (before-policy)` and
    `Policy cache fingerprint summary (before-policy)` lines with the preflight cache diagnostic
    lines before changing policy fingerprints. If the before-policy summary has no entries or the
    stable entry digest changes unexpectedly between runner cache archives, inspect the Runner cache
@@ -465,7 +465,7 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 [ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
 [ref-10]: ../../docs/guides/reference/runbook-registry.md
 [ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
-[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults/runtime/autonomy.py
+[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
 [ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py
 [ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
 [ref-6]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py

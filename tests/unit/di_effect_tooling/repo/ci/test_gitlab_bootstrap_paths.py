@@ -96,6 +96,8 @@ _HOSTED_POLICY_CACHE_FORBIDDEN_PATHS = (
     'var/cache/pytest_cache',
     'var/cache/ruff',
 )
+_GITLAB_POLICY_RESULT_CACHE_PREFIX = 'policy-result-cache-${CI_COMMIT_REF_SLUG}'
+_GITLAB_POLICY_CACHE_RESOURCE_GROUP = 'policy-cache-${CI_COMMIT_REF_SLUG}'
 _HOSTED_POLICY_DUPLICATE_GOVERNANCE_GATES = (
     'Python public/private governance gates',
     'DI_EFFECT_MODULE_LAYOUT_FULL=1 di-effect repo check layout module-layout --no-cache',
@@ -167,7 +169,7 @@ def _joined_script_lines(value: object) -> str:
 def _hosted_policy_cache_paths(surface: Path) -> tuple[str, ...]:
     payload = _read_yaml_surface(surface)
     if surface in _HOSTED_GITLAB_CI_SURFACES:
-        cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache')
+        cache = _gitlab_cache_by_prefix(payload, _GITLAB_POLICY_RESULT_CACHE_PREFIX)
         paths = cache.get('paths')
         assert isinstance(paths, list)
         return tuple(str(path) for path in paths)
@@ -382,17 +384,21 @@ def test_hosted_ci_persists_lightweight_policy_cache_surfaces(surface: Path) -> 
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
-def test_hosted_gitlab_policy_cache_has_single_writer(surface: Path) -> None:
+def test_hosted_gitlab_policy_cache_has_single_writer_per_ref(surface: Path) -> None:
     payload = _read_yaml_surface(surface)
 
-    default_cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache')
-    policy_cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache', job='policy')
+    default_cache = _gitlab_cache_by_prefix(payload, _GITLAB_POLICY_RESULT_CACHE_PREFIX)
+    policy_cache = _gitlab_cache_by_prefix(
+        payload,
+        _GITLAB_POLICY_RESULT_CACHE_PREFIX,
+        job='policy',
+    )
 
     assert default_cache['policy'] == 'pull'
     assert policy_cache['policy'] == 'pull-push'
     assert policy_cache['key'] == default_cache['key']
     assert policy_cache['paths'] == default_cache['paths']
-    assert payload['policy']['resource_group'] == 'policy-cache'
+    assert payload['policy']['resource_group'] == _GITLAB_POLICY_CACHE_RESOURCE_GROUP
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -402,7 +408,7 @@ def test_hosted_gitlab_dependency_cache_is_separate_from_policy_results(
     payload = _read_yaml_surface(surface)
 
     default_dependency_cache = _gitlab_cache_by_prefix(payload, 'dependency-cache')
-    default_policy_cache = _gitlab_cache_by_prefix(payload, 'policy-result-cache')
+    default_policy_cache = _gitlab_cache_by_prefix(payload, _GITLAB_POLICY_RESULT_CACHE_PREFIX)
     policy_dependency_cache = _gitlab_cache_by_prefix(payload, 'dependency-cache', job='policy')
 
     dependency_paths = set(default_dependency_cache['paths'])

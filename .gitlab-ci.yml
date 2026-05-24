@@ -63,7 +63,7 @@ variables:
     files:
     - .config/requirements/requirements-dev.lock
     - pyproject.toml
-    prefix: policy-result-cache
+    prefix: policy-result-cache-${CI_COMMIT_REF_SLUG}
   paths:
   - var/cache/docs
   - var/cache/quality
@@ -395,7 +395,7 @@ after_script:
 # ==============================================================================
 policy:
   stage: policy
-  resource_group: policy-cache
+  resource_group: policy-cache-${CI_COMMIT_REF_SLUG}
   variables:
     DI_EFFECT_POLICY_CACHE_DIAGNOSTICS: "1"
     DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS: "1"
