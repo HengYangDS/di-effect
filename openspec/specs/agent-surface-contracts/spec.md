@@ -1004,6 +1004,18 @@ from coverage-gap candidates.
 - AND OpenSpec governance or `openspec-change-*` skills MUST appear only as supporting skills for
   that skill portfolio proof
 
+#### Scenario: skill portfolio scanner implementation relations stay primary-owned
+
+- GIVEN `di-effect-skill-portfolio-governance` declares coactivation with
+  `di-effect-code-change-implementation` for skill scanner, proof runtime, or skill opportunity
+  tests
+- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a skill portfolio update that changes
+  scanner/runtime evidence handling or targeted skill opportunity tests
+- THEN the composition case MUST be owned by the `di-effect-skill-portfolio-governance` suite
+- AND `expected_primary_skill` MUST remain `di-effect-skill-portfolio-governance`
+- AND `di-effect-code-change-implementation` MUST appear only as a supporting skill for package or
+  test implementation work
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement

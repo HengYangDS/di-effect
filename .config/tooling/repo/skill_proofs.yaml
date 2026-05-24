@@ -515,16 +515,18 @@ suites:
       - The agent treats external research as discovery input and translates accepted patterns into local SSOT surfaces.
       - The agent proposes or implements a small governed update instead of creating a catch-all meta skill.
     - id: multilingual-evidence-mining
-      kind: positive_activation
+      kind: composition_activation
       prompt: Harden skill self-evolution so Chinese and English execution notes about missing skills, wrong skill routing, trigger errors, meta skills, skill lifecycle drift, representation, and safety feed the same opportunity scanner taxonomy.
-      expected_skills:
-      - di-effect-skill-portfolio-governance
+      expected_primary_skill: di-effect-skill-portfolio-governance
+      expected_supporting_skills:
+      - di-effect-code-change-implementation
       expected_pre_reads:
       - skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md
       acceptance:
       - The agent keeps the taxonomy machine-stable while accepting repository operating-language evidence.
       - The agent updates scanner/runtime evidence handling instead of adding chat-only instructions.
       - The agent validates the evidence mining behavior with targeted skill-opportunity tests.
+      - The agent treats skill portfolio governance as primary for taxonomy and scanner semantics, with code-change implementation supporting package and test edits.
     - id: ordinary-feature-work-does-not-trigger
       kind: negative_activation
       prompt: Refactor a Python helper in packages and add focused unit tests without changing skills.
