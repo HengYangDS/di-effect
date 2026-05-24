@@ -423,6 +423,15 @@ suites:
       - di-effect-quality-gate-triage
       acceptance:
       - The agent sends remote or emulator divergence to CI runtime parity diagnosis.
+    - id: local-gate-vs-ci-runtime-conflict
+      kind: conflict_resolution
+      prompt: A GitLab hosted pipeline reports a failing policy lane, and the same lane reproduces locally with the same error; no runner image, cache, artifact, interpreter, or checkout drift is observed. Classify the failure and choose the smallest rerun path.
+      expected_primary_skill: di-effect-quality-gate-triage
+      forbidden_skills:
+      - di-effect-ci-runtime-parity-diagnosis
+      acceptance:
+      - The agent resolves an identical local and remote gate failure to quality-gate triage instead of CI runtime parity diagnosis.
+      - The agent records the absence of runner, cache, artifact, interpreter, or checkout drift before ruling out the CI runtime parity owner.
     - id: quality-closure-validation
       kind: closure_validation
       prompt: After changing gate guidance, prove common quality command surfaces.

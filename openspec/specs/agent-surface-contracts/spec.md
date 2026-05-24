@@ -709,6 +709,18 @@ lifecycle case kinds or creating relationship side registries.
 - AND `di-effect-knowledge-surface-governance` MUST appear only as a supporting skill for governed
   DEC metadata and documentation obligations
 
+#### Scenario: local-reproduced CI gate failures stay quality-owned
+
+- GIVEN `di-effect-quality-gate-triage` declares coactivation with
+  `di-effect-ci-runtime-parity-diagnosis`
+- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a conflict where a hosted CI failure
+  reproduces locally with the same gate error and no runner, cache, artifact, interpreter, or
+  checkout drift
+- THEN the conflict-resolution case MUST be owned by the `di-effect-quality-gate-triage` suite
+- AND `expected_primary_skill` MUST remain `di-effect-quality-gate-triage`
+- AND `di-effect-ci-runtime-parity-diagnosis` MUST be named as the forbidden non-owner for that
+  identical local and remote gate failure
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
