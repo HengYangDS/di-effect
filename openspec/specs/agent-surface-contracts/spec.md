@@ -733,6 +733,18 @@ lifecycle case kinds or creating relationship side registries.
 - AND `di-effect-code-change-implementation` MUST appear only as a supporting skill for package and
   test implementation discipline
 
+#### Scenario: workspace control-plane relation proofs stay bootstrap-owned
+
+- GIVEN `di-effect-agent-workspace-bootstrap` declares coactivation with
+  `di-effect-control-plane-task-coordination` for workspace readiness that must verify or consume
+  control-plane sync-state
+- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a workspace bootstrap update that also checks
+  control-plane readiness, peer-state routing, or sync-state evidence
+- THEN the composition case MUST be owned by the `di-effect-agent-workspace-bootstrap` suite
+- AND `expected_primary_skill` MUST remain `di-effect-agent-workspace-bootstrap`
+- AND `di-effect-control-plane-task-coordination` MUST appear only as a supporting skill for
+  coordination readiness rather than replacing the workspace bootstrap owner
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
