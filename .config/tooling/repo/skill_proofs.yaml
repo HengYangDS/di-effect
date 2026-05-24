@@ -485,6 +485,15 @@ suites:
       - di-effect-repo-infrastructure-governance
       acceptance:
       - The agent keeps docs-only governance on the SSOT doc skill.
+    - id: repo-baseline-code-implementation-composition
+      kind: composition_activation
+      prompt: Update the module-layout or policy-front-door checker implementation under packages with focused tests because the repo baseline rule changed.
+      expected_primary_skill: di-effect-repo-infrastructure-governance
+      expected_supporting_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent treats repo infrastructure governance as the primary owner for baseline rule implementation even when the patch lands under packages or tests.
+      - The agent treats code-change implementation as the supporting boundary for package and test editing discipline, not as the semantic owner of the repo baseline rule.
     - id: baseline-closure-validation
       kind: closure_validation
       prompt: After changing repo baseline guidance, prove activation and module layout gates.

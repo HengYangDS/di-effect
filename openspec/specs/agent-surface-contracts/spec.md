@@ -721,6 +721,18 @@ lifecycle case kinds or creating relationship side registries.
 - AND `di-effect-ci-runtime-parity-diagnosis` MUST be named as the forbidden non-owner for that
   identical local and remote gate failure
 
+#### Scenario: repo infrastructure code relation proofs stay baseline-owned
+
+- GIVEN `di-effect-repo-infrastructure-governance` declares coactivation with
+  `di-effect-code-change-implementation` for repo baseline enforcement implementation under package
+  or test paths
+- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a repo baseline rule update implemented
+  through module-layout, governed-Python, policy-front-door, or focused test code
+- THEN the composition case MUST be owned by the `di-effect-repo-infrastructure-governance` suite
+- AND `expected_primary_skill` MUST remain `di-effect-repo-infrastructure-governance`
+- AND `di-effect-code-change-implementation` MUST appear only as a supporting skill for package and
+  test implementation discipline
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
