@@ -687,6 +687,17 @@ lifecycle case kinds or creating relationship side registries.
 - AND `di-effect-code-change-implementation` MUST appear only as a supporting skill for package or
   test implementation work
 
+#### Scenario: workspace guide relation proofs stay bootstrap-owned
+
+- GIVEN `di-effect-agent-workspace-bootstrap` declares coactivation with
+  `di-effect-knowledge-surface-governance` for tracked agentic workspace guide updates
+- WHEN `.config/tooling/repo/skill_proofs.yaml` proves an agent workspace bootstrap update that also
+  refreshes `docs/operations/agentic-workspace.md`
+- THEN the composition case MUST be owned by the `di-effect-agent-workspace-bootstrap` suite
+- AND `expected_primary_skill` MUST remain `di-effect-agent-workspace-bootstrap`
+- AND `di-effect-knowledge-surface-governance` MUST appear only as a supporting skill for governed
+  documentation obligations
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill

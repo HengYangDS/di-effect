@@ -48,13 +48,15 @@ suites:
       - Skill activation, backend-neutral skill interfaces, and bootstrap post-check command families remain valid.
     - id: bootstrap-profile-infra-composition
       kind: composition_activation
-      prompt: Bootstrap the agent workspace while refreshing MCP profile projections and repo baseline config evidence from tracked policy.
+      prompt: Bootstrap the agent workspace while refreshing MCP profile projections, repo baseline config evidence, and the tracked agentic workspace guide from policy.
       expected_primary_skill: di-effect-agent-workspace-bootstrap
       expected_supporting_skills:
+      - di-effect-knowledge-surface-governance
       - di-effect-mcp-profile-projection
       - di-effect-repo-infrastructure-governance
       acceptance:
-      - The agent treats workspace bootstrap as the primary owner, with MCP profile projection and repo infrastructure governance as supporting evidence boundaries.
+      - The agent treats workspace bootstrap as the primary owner, with knowledge-surface governance, MCP profile projection, and repo infrastructure governance as supporting evidence boundaries.
+      - The agent keeps docs/operations guidance governed as documentation while preserving workspace bootstrap as the semantic owner for role matrix and provider/profile readiness.
       - The case proves only declared coactivation edges and keeps relation authority in the activation contract.
   di-effect-ci-runtime-parity-diagnosis:
     purpose: Prove that CI runtime parity diagnosis activates for remote, hosted, or emulator divergence.
