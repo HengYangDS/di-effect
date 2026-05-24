@@ -2759,7 +2759,9 @@ third-party tool runtime cache directories as hosted policy cache paths.
 ### Requirement: Changed-Scope Policy Lanes Share The Cached Fast Profile
 
 Fast and local changed-scope policy lanes MUST invoke policy through one repository-owned cached
-fast profile that preserves changed-scope semantics.
+fast profile that preserves changed-scope semantics. Hosted policy jobs MUST use the selected cached
+policy profile as the single authority for Python/public-private governance checks and MUST NOT run
+a duplicate CI-local shell-maintained governance gate after that profile completes.
 
 #### Scenario: hosted fast policy uses the shared cached fast profile
 
@@ -2788,6 +2790,15 @@ fast profile that preserves changed-scope semantics.
 - WHEN profile defaults and process environment overrides are materialized
 - THEN the profile MUST inherit `policy-cache-enabled`
 - AND docs, mypy, CLI, and Mermaid policy defaults MUST remain changed-scope compatible
+
+#### Scenario: hosted policy uses profile authority for governance gates
+
+- GIVEN GitHub and GitLab CI templates are synchronized
+- WHEN hosted policy jobs render their policy commands
+- THEN Python layout, public API, private-symbol, public/private alias, execution-surface, and
+  exception-budget governance MUST be selected by the policy profile
+- AND the rendered hosted policy job MUST NOT append a second CI-local shell block that invokes
+  those governance checks after `di-effect policy run` completes
 
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
 [ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py

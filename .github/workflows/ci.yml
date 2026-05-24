@@ -196,30 +196,6 @@ jobs:
             di-effect policy run --mode "${mode}"
           fi
         fi
-    - name: Python public/private governance gates
-      run: |
-        base=""
-        head="${GITHUB_SHA:-HEAD}"
-        if [ -n "${GITHUB_BASE_SHA:-}" ]; then
-          base="${GITHUB_BASE_SHA}"
-        elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
-          base="${GITHUB_EVENT_BEFORE}"
-        fi
-        if [ -n "${base}" ] && ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
-          base=""
-        fi
-        di-effect repo check layout governed-python
-        di-effect repo check layout python-blank-lines
-        DI_EFFECT_MODULE_LAYOUT_FULL=1 di-effect repo check layout module-layout --no-cache
-        di-effect repo check governance public-api-registry
-        di-effect repo check boundaries private-symbol-access
-        di-effect repo check governance public-private-alias-boundary
-        di-effect repo check boundaries execution
-        if [ -n "${base}" ]; then
-          di-effect repo check governance exception-budget --base "${base}" --head "${head}"
-        else
-          di-effect repo check governance exception-budget --base HEAD
-        fi
     - name: Finalize policy artifacts
       if: ${{ always() }}
       run: |

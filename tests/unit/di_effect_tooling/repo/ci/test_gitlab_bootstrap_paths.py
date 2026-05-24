@@ -96,6 +96,17 @@ _HOSTED_POLICY_CACHE_FORBIDDEN_PATHS = (
     'var/cache/pytest_cache',
     'var/cache/ruff',
 )
+_HOSTED_POLICY_DUPLICATE_GOVERNANCE_GATES = (
+    'Python public/private governance gates',
+    'DI_EFFECT_MODULE_LAYOUT_FULL=1 di-effect repo check layout module-layout --no-cache',
+    'di-effect repo check layout governed-python',
+    'di-effect repo check layout python-blank-lines',
+    'di-effect repo check governance public-api-registry',
+    'di-effect repo check boundaries private-symbol-access',
+    'di-effect repo check governance public-private-alias-boundary',
+    'di-effect repo check boundaries execution',
+    'di-effect repo check governance exception-budget --base',
+)
 _HOSTED_GITLAB_PATH_AWARE_JOBS = (
     'docs',
     'architecture',
@@ -329,6 +340,8 @@ def test_hosted_gitlab_fast_policy_uses_cached_profile(surface: Path) -> None:
         '--base "${base}" --head "${head}"'
     ) in content
     assert 'di-effect policy run --mode "${policy_mode}" --profile fast-cached' in content
+    for duplicate_gate in _HOSTED_POLICY_DUPLICATE_GOVERNANCE_GATES:
+        assert duplicate_gate not in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -354,6 +367,8 @@ def test_hosted_github_fast_policy_uses_cached_profile(surface: Path) -> None:
         '--base "${base}" --head "${head}"'
     ) in content
     assert 'di-effect policy run --mode "${mode}" --profile fast-cached' in content
+    for duplicate_gate in _HOSTED_POLICY_DUPLICATE_GOVERNANCE_GATES:
+        assert duplicate_gate not in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
