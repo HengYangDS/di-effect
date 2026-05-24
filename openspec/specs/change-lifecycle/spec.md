@@ -16,7 +16,9 @@ stay change-local, and when archive becomes authoritative.
 Every change to the system that is more than a one-line correction MUST be captured as an OpenSpec
 change folder before implementation begins, accepted current truth MUST remain under
 [`openspec/specs/`](../) `<capability>/spec.md`, and repo-local closeout MUST verify that active
-change state actually transitioned to canonical archive state.
+change state actually transitioned to canonical archive state. Repo-local archive closeout MUST also
+normalize repository-owned Markdown hygiene for newly generated archive artifacts before downstream
+post-archive guards run.
 
 #### Scenario: Task status remains synchronized until archive
 
@@ -85,6 +87,15 @@ change state actually transitioned to canonical archive state.
 - WHEN the repository wrapper completes the archive invocation
 - THEN pre-existing scenarios that are not named by the delta MUST remain in the live requirement
 - AND `di-effect repo openspec check live-spec-diff` MUST still run after preservation
+
+#### Scenario: official archive normalizes newly generated archive Markdown
+
+- GIVEN `di-effect repo openspec official archive <slug> --yes` reports upstream success
+- AND the official command creates a new directory under `openspec/changes/archive/`
+- WHEN the repository wrapper completes the archive invocation
+- THEN it MUST normalize Markdown line breaks inside the newly created archive directory before
+  running post-archive repo-local guards
+- AND it MUST NOT rewrite pre-existing archive directories as part of that archive invocation
 
 ### Requirement: Archive Closeout Preserves Archived Markdown Link Validity
 

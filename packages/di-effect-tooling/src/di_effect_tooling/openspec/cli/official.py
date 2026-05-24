@@ -13,8 +13,10 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_passthrough
 from di_effect_tooling.cli.runtime_support.entrypoint import report_cli_error
+from di_effect_tooling.docs.normalize.markdown.line_breaks import normalize_markdown_line_breaks
 from di_effect_tooling.process.commands.discovery import resolve_openspec_command
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -27,6 +29,7 @@ from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import (
 from di_effect_tooling.repo.openspec_spec.cli.archive.preservation import (
     read_active_change_delta_texts,
 )
+from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -84,6 +87,31 @@ def _emit_command_output(result: object) -> None:
         emit_passthrough(stderr, stream=sys.stderr, end='' if stderr.endswith('\n') else '\n')
 
 
+def _archive_dirs(root: Path) -> frozenset[Path]:
+    archive_root = root / 'openspec' / 'changes' / 'archive'
+    if not archive_root.is_dir():
+        return frozenset()
+    return frozenset(path for path in archive_root.iterdir() if path.is_dir())
+
+
+def _normalize_new_archive_markdown(
+    root: Path, *, before_dirs: frozenset[Path]
+) -> tuple[Path, ...]:
+    changed_paths: list[Path] = []
+    for archive_dir in sorted(_archive_dirs(root) - before_dirs):
+        for path in sorted(archive_dir.rglob('*.md')):
+            try:
+                text = read_text(path, encoding='utf-8')
+            except OSError:
+                continue
+            normalized, changed = normalize_markdown_line_breaks(text)
+            if not changed:
+                continue
+            write_text_path(path, normalized, encoding='utf-8', newline='\n')
+            changed_paths.append(path)
+    return tuple(changed_paths)
+
+
 def _run_live_spec_diff_guard(root: Path) -> int:
     try:
         command = build_required_command_plane_tool_command(_LIVE_SPEC_DIFF_TOOL_ID)
@@ -125,6 +153,7 @@ def main(
     archive_invocation = _is_archive_invocation(trailing)
     archive_change_id = _archive_change_id(trailing)
     live_spec_snapshot = capture_live_spec_texts(root) if archive_invocation else {}
+    archive_dirs_before = _archive_dirs(root) if archive_invocation else frozenset()
     delta_texts = (
         read_active_change_delta_texts(root=root, change_id=archive_change_id)
         if archive_invocation
@@ -153,4 +182,5 @@ def main(
         before_texts=live_spec_snapshot,
         delta_texts=delta_texts,
     )
+    _normalize_new_archive_markdown(root, before_dirs=archive_dirs_before)
     return _run_live_spec_diff_guard(root)
