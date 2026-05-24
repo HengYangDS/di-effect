@@ -698,6 +698,17 @@ lifecycle case kinds or creating relationship side registries.
 - AND `di-effect-knowledge-surface-governance` MUST appear only as a supporting skill for governed
   documentation obligations
 
+#### Scenario: OpenSpec DEC relation proofs stay governance-owned
+
+- GIVEN `di-effect-openspec-governance` declares coactivation with
+  `di-effect-knowledge-surface-governance` for accepted OpenSpec governance DEC updates
+- WHEN `.config/tooling/repo/skill_proofs.yaml` proves an OpenSpec governance proposal that also
+  refreshes `docs/dec/accepted/dec-001-open-spec-governance.md`
+- THEN the composition case MUST be owned by the `di-effect-openspec-governance` suite
+- AND `expected_primary_skill` MUST remain `di-effect-openspec-governance`
+- AND `di-effect-knowledge-surface-governance` MUST appear only as a supporting skill for governed
+  DEC metadata and documentation obligations
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill

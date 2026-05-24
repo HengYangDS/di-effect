@@ -365,12 +365,14 @@ suites:
       - The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.
     - id: openspec-governance-propose-composition
       kind: composition_activation
-      prompt: Draft a new OpenSpec proposal and delta while keeping repository-specific OpenSpec governance as the parent authority.
+      prompt: Draft a new OpenSpec proposal and delta while refreshing the accepted OpenSpec governance DEC as a governed knowledge surface.
       expected_primary_skill: di-effect-openspec-governance
       expected_supporting_skills:
+      - di-effect-knowledge-surface-governance
       - openspec-change-propose
       acceptance:
-      - The agent treats di-effect-openspec-governance as the parent owner and openspec-change-propose as the shared action helper.
+      - The agent treats di-effect-openspec-governance as the parent owner, with knowledge-surface governance handling DEC metadata and docs obligations.
+      - The agent treats openspec-change-propose as the shared action helper for proposal and delta drafting.
       - The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.
     - id: openspec-governance-apply-composition
       kind: composition_activation
