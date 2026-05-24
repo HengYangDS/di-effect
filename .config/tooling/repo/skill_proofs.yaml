@@ -563,6 +563,20 @@ suites:
       acceptance:
       - The agent treats skill portfolio governance as the primary owner and repo infrastructure governance as the supporting baseline boundary.
       - The case proves the declared coactivation edge without making generic repo infrastructure governance the owner of skill semantics.
+    - id: skill-portfolio-openspec-lifecycle-composition
+      kind: composition_activation
+      prompt: Explore, propose, apply, and archive an OpenSpec-backed skill portfolio proof update without moving skill semantics into OpenSpec lifecycle helpers.
+      expected_primary_skill: di-effect-skill-portfolio-governance
+      expected_supporting_skills:
+      - di-effect-openspec-governance
+      - openspec-change-explore
+      - openspec-change-propose
+      - openspec-change-apply
+      - openspec-change-archive
+      acceptance:
+      - The agent treats skill portfolio governance as the primary owner for skill semantics, activation contracts, and proof ledger changes.
+      - The agent treats di-effect OpenSpec governance and shared OpenSpec action skills as lifecycle helpers for the governed change, not as the owner of skill portfolio meaning.
+      - The case proves only declared coactivation edges and keeps relation authority in the activation contract.
   openspec-change-apply:
     purpose: Prove that OpenSpec apply activates only for implementing an active change checklist.
     cases:

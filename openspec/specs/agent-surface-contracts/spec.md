@@ -993,6 +993,17 @@ from coverage-gap candidates.
 - THEN it MUST map the signal to one of `compose`, `evaluate`, `lifecycle`, `represent`, or `safety`
 - AND it MUST preserve explicit candidate names separately from those bounded families
 
+#### Scenario: skill portfolio OpenSpec lifecycle relations stay primary-owned
+
+- GIVEN `di-effect-skill-portfolio-governance` declares coactivation with
+  `di-effect-openspec-governance` and shared `openspec-change-*` action skills
+- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a skill portfolio change that uses OpenSpec
+  explore, propose, apply, or archive lifecycle helpers
+- THEN the composition case MUST be owned by the `di-effect-skill-portfolio-governance` suite
+- AND `expected_primary_skill` MUST remain `di-effect-skill-portfolio-governance`
+- AND OpenSpec governance or `openspec-change-*` skills MUST appear only as supporting skills for
+  that skill portfolio proof
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement
