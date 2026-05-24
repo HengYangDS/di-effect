@@ -757,6 +757,17 @@ lifecycle case kinds or creating relationship side registries.
 - AND `di-effect-repo-infrastructure-governance` MUST appear only as a supporting skill for
   baseline/config governance rather than replacing the control-plane coordination owner
 
+#### Scenario: relation coverage accepts only passing proof cases
+
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a `composition_activation` or
+  `conflict_resolution` case that names relation participants
+- WHEN skill-proof builds activation-contract-derived relation coverage
+- THEN the relation MUST be marked covered only if the proof case passes static proof validation
+- AND a warning or failing proof case MUST NOT satisfy required, recommended, or optional relation
+  coverage
+- AND the report MUST keep the case finding visible while leaving the declared relation uncovered
+  until valid proof evidence exists
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill

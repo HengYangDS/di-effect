@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_tooling.repo.opportunity.skill_proof.case_validation import STATUS_WARN
+from di_effect_tooling.repo.opportunity.skill_proof.case_validation import evaluate_case
 from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_is_sequence
 from di_effect_tooling.repo.opportunity.skill_proof.contract import proof_string_sequence
 from di_effect_tooling.repo.opportunity.skill_proof.coverage import (
@@ -53,9 +54,10 @@ def build_skill_relation_proof_coverage(
     *,
     root: Path,
     contract_rows: Sequence[Mapping[str, object]],
+    known_skill_names: frozenset[str],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     """Build relation proof coverage rows and warning findings."""
-    proofed_relations = _proofed_relation_index(root)
+    proofed_relations = _proofed_relation_index(root, known_skill_names=known_skill_names)
     contract_index = _contract_index(contract_rows)
     rows = []
     findings = []
@@ -172,8 +174,13 @@ def _contract_index(
     return {str(row['name']): row for row in contract_rows if isinstance(row.get('name'), str)}
 
 
-def _proofed_relation_index(root: Path) -> dict[tuple[str, str, str], set[str]]:
+def _proofed_relation_index(
+    root: Path,
+    *,
+    known_skill_names: frozenset[str],
+) -> dict[tuple[str, str, str], set[str]]:
     proofed: dict[tuple[str, str, str], set[str]] = {}
+    proof_rel = SKILL_PROOFS_PATH.as_posix()
     for suite_name, suite in skill_proof_suites(root).items():
         suite_mapping = mapping_or_empty(suite)
         cases = suite_mapping.get('cases')
@@ -186,6 +193,15 @@ def _proofed_relation_index(root: Path) -> dict[tuple[str, str, str], set[str]]:
             case_mapping = mapping_or_empty(case)
             case_id = str(case_mapping.get('id') or f'case-{index}').strip()
             proof_case = f'{suite_name}:{case_id}'
+            if not _case_is_valid_relation_evidence(
+                root=root,
+                proof_rel=proof_rel,
+                suite_name=suite_name,
+                index=index,
+                case=cast(Mapping[object, object], case_mapping),
+                known_skill_names=known_skill_names,
+            ):
+                continue
             kind = str(case_mapping.get('kind') or '').strip()
             primary = str(case_mapping.get('expected_primary_skill') or '').strip()
             if kind == _COMPOSITION_KIND and primary:
@@ -226,6 +242,25 @@ def _add_proofed_relation(
     proof_case: str,
 ) -> None:
     proofed.setdefault(_relation_key(relation, source, target), set()).add(proof_case)
+
+
+def _case_is_valid_relation_evidence(
+    *,
+    root: Path,
+    proof_rel: str,
+    suite_name: str,
+    index: int,
+    case: Mapping[object, object],
+    known_skill_names: frozenset[str],
+) -> bool:
+    return not evaluate_case(
+        root=root,
+        skill_name=suite_name,
+        proof_rel=proof_rel,
+        index=index,
+        case=case,
+        known_skill_names=known_skill_names,
+    )
 
 
 def _relation_key(relation: str, source: str, target: str) -> tuple[str, str, str]:

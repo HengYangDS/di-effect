@@ -76,6 +76,7 @@ def build_skill_proof_report(*, root: Path, skills_root: Path) -> dict[str, obje
     relation_rows, relation_findings = build_skill_relation_proof_coverage(
         root=root,
         contract_rows=contract_rows,
+        known_skill_names=skill_names,
     )
     contract_index = {
         str(row['name']): row for row in contract_rows if isinstance(row.get('name'), str)

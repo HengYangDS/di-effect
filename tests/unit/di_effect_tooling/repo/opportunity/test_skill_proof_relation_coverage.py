@@ -258,6 +258,49 @@ def test_skill_proof_report_covers_support_relation_from_composition_case(
     ]
 
 
+def test_skill_proof_report_ignores_nonpassing_relation_cases(tmp_path: Path) -> None:
+    _write_fixture(tmp_path, include_relation_case=True)
+    proof_path = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_proofs.yaml'
+    proof_path.write_text(
+        read_text(proof_path, encoding='utf-8').replace(
+            'acceptance: ["parent primary skill uses action as the supporting relation"]',
+            'acceptance: ["parent handles the workflow"]',
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary']['required_relation_count'] == 1
+    assert payload['summary']['required_relation_uncovered_count'] == 1
+    assert payload['relation_coverage'] == [
+        {
+            'relation': 'may_coactivate',
+            'source_skill': 'di-effect-action',
+            'target_skill': 'di-effect-parent',
+            'status': 'uncovered',
+            'proof_priority': 'optional',
+            'recommendation_reasons': [],
+            'proof_cases': [],
+            'evidence': '.config/tooling/repo/skill_activation_contracts.toml',
+        },
+        {
+            'relation': 'supports',
+            'source_skill': 'di-effect-action',
+            'target_skill': 'di-effect-parent',
+            'status': 'uncovered',
+            'proof_priority': 'required',
+            'recommendation_reasons': [],
+            'proof_cases': [],
+            'evidence': '.config/tooling/repo/skill_activation_contracts.toml',
+        },
+    ]
+    assert [finding['check'] for finding in payload['findings']] == [
+        'proof_case_weak_relation_acceptance',
+        'proof_relation_uncovered',
+    ]
+
+
 def test_skill_proof_task_projection_projects_relation_findings(tmp_path: Path) -> None:
     _write_fixture(tmp_path, include_relation_case=False)
     report = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
