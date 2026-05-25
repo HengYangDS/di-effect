@@ -43,6 +43,7 @@ from di_effect_tooling.repo.opportunity.skill_proof.report import build_skill_pr
 from di_effect_tooling.repo.opportunity.skill_proof.report import render_skill_proof_markdown
 from di_effect_tooling.repo.opportunity.skill_proof.sync import build_skill_proof_task_projection
 from di_effect_tooling.repo.opportunity.skill_scan import collect_skill_opportunities
+from di_effect_tooling.repo.opportunity.skill_task_projection import build_skill_task_projection
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_path
 from di_effect_tooling.repo.runtime.arguments.access import namespace_str
@@ -559,45 +560,6 @@ def render_skill_opportunity_markdown(payload: Mapping[str, object]) -> str:
     return '\n'.join(lines) + '\n'
 
 
-def build_skill_task_projection(
-    *,
-    root: Path,
-    opportunities_path: Path,
-    provider: str,
-) -> dict[str, object]:
-    """Build local task rows for skill opportunities."""
-    payload = _load_mapping_output(root, opportunities_path)
-    rows = payload.get('opportunities')
-    opportunities = rows if isinstance(rows, list) else []
-    tasks = []
-    for row in opportunities:
-        if not isinstance(row, MappingABC):
-            continue
-        row_mapping = mapping_or_empty(row)
-        tasks.append(
-            {
-                'id': 'skill-opportunity:{}'.format(row_mapping.get('id')),
-                'title': '{}: {}'.format(
-                    row_mapping.get('skill'),
-                    row_mapping.get('issue'),
-                ),
-                'provider': provider,
-                'state': _DEFAULT_SYNC_POLICY['task_state'],
-                'source_opportunity': row_mapping.get('id'),
-                'severity': row_mapping.get('severity'),
-                'evidence': row_mapping.get('evidence'),
-                'category': row_mapping.get('category'),
-                'source_count': row_mapping.get('source_count'),
-            }
-        )
-    return {
-        'version': 1,
-        'provider': provider,
-        'task_count': len(tasks),
-        'tasks': tasks,
-    }
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -691,9 +653,9 @@ def _run_skill_sync(args: RuntimeNamespace) -> int:
     root = repo_root()
     opportunities = namespace_path(args, 'opportunities')
     output = namespace_path(args, 'output')
+    opportunity_payload = _load_mapping_output(root, opportunities)
     payload = build_skill_task_projection(
-        root=root,
-        opportunities_path=opportunities,
+        opportunity_payload,
         provider=namespace_str(args, 'provider', 'control_plane'),
     )
     if namespace_bool(args, 'check'):

@@ -168,6 +168,12 @@ di-effect repo opportunity skill-sync --apply --provider control_plane
 Review `var/artifacts/skills/opportunities.md`, `opportunities.json`, and `opportunity_tasks.json`
 before patching skills.
 
+`skill-sync` task rows preserve the source opportunity and route evidence-backed meta/new-skill or
+contract-gap rows back to `di-effect-skill-portfolio-governance` as `owner_skill`. Treat candidate
+labels such as `candidate:meta:evaluate` as evidence subjects, not as automatic skill names to
+create. Review retained `sources`, `meta_skill_kind`, and `recommended_action` before choosing
+`update`, `create`, `retire`, `split`, or no-op.
+
 ---
 
 ## Evidence Mining Semantics

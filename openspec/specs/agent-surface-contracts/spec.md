@@ -1186,6 +1186,18 @@ inputs.
 - AND the row MUST classify the signal as the bounded `evaluate` meta-skill family
 - AND hook timing events without budget overruns MUST NOT emit skill opportunity rows
 
+#### Scenario: skill-sync projects evidence owner and source context
+
+- GIVEN `di-effect repo opportunity skill-scan` emits an evidence-backed meta-skill opportunity row
+- WHEN `di-effect repo opportunity skill-sync` projects local task rows
+- THEN the projected task MUST name `di-effect-skill-portfolio-governance` as `owner_skill`
+- AND the projected task MUST preserve source opportunity id, severity, evidence, category,
+  source-count, and source paths when present
+- AND the projected task MUST preserve the meta-skill kind when present
+- AND the projected task MUST include a conservative recommended action that evaluates existing
+  skill portfolio proof, scanner, and evolution mechanics before creating, splitting, or renaming
+  skills
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement
