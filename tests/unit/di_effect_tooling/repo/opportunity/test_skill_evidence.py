@@ -495,6 +495,80 @@ def test_skill_opportunity_report_routes_remote_ci_scheduler_residual_to_existin
     ]
 
 
+def test_skill_opportunity_report_routes_remote_ci_created_residual_from_timestamps(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        (
+            '{"event": "remote_ci_pipeline_observation", "provider": "gitlab", '
+            '"pipeline_id": 2003, "ref": "dev", '
+            '"sha": "e9f8dc91ad7636cf5b47e5ef6cdab63d1029c701", '
+            '"status": "created", "created_at": "2026-05-25T13:51:42Z", '
+            '"observed_at": "2026-05-25T14:01:42Z", '
+            '"recovery_action": "api-create-same-ref", '
+            '"recovered_status": "created"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': ('di-effect-ci-runtime-parity-diagnosis:ci_runtime_residual_evidence'),
+            'skill': 'di-effect-ci-runtime-parity-diagnosis',
+            'issue': 'ci_runtime_residual_evidence',
+            'severity': 40,
+            'evidence': (
+                '1 evidence source(s) mention ci-runtime-parity residual: '
+                'var/evidence/ci/remote-pipelines.events.jsonl; source details: '
+                'var/evidence/ci/remote-pipelines.events.jsonl => '
+                'remote_ci_scheduler_residual: provider=gitlab; pipeline_id=2003; '
+                'ref=dev; status=created; recovery_action=api-create-same-ref; '
+                'recovered_status=created; age_seconds=600; sha=e9f8dc91ad76'
+            ),
+            'category': 'evidence_existing_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/ci/remote-pipelines.events.jsonl'],
+            'source_details': {
+                'var/evidence/ci/remote-pipelines.events.jsonl': (
+                    'remote_ci_scheduler_residual: provider=gitlab; pipeline_id=2003; '
+                    'ref=dev; status=created; recovery_action=api-create-same-ref; '
+                    'recovered_status=created; age_seconds=600; sha=e9f8dc91ad76'
+                )
+            },
+        }
+    ]
+
+
+def test_skill_opportunity_report_ignores_remote_ci_created_without_stuck_age(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        (
+            '{"event": "remote_ci_pipeline_observation", "provider": "gitlab", '
+            '"pipeline_id": 2003, "ref": "dev", "status": "created"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
+
+
 def test_skill_opportunity_report_ignores_closed_remote_ci_scheduler_residual(
     tmp_path: Path,
 ) -> None:

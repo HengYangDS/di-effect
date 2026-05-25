@@ -104,6 +104,10 @@ order as the unresolved residual posture. Rows with `scheduler_residual`, `manua
 `di-effect-ci-runtime-parity-diagnosis`; the next clean observation in file order closes the live
 opportunity.
 
+For stuck `created` or `waiting_for_resource` statuses, prefer concrete timing facts over prose:
+include `age_seconds`/`stuck_seconds`, or include the provider `created_at` timestamp plus a later
+`observed_at`, `checked_at`, or `detected_at` timestamp so the scanner can derive the stuck age.
+
 ## Root-Cause Patterns
 
 Prefer mechanism fixes for these patterns:

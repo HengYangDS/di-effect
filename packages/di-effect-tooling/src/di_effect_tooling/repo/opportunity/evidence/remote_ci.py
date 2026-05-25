@@ -11,6 +11,8 @@ Boundary: structured JSONL parsing only; no provider API calls or filesystem acc
 
 import json
 from collections.abc import Mapping
+from datetime import UTC
+from datetime import datetime
 
 # ============================================================================
 # Types and Constants
@@ -30,6 +32,7 @@ _REMOTE_CI_PIPELINE_EVENTS = frozenset(
 _REMOTE_CI_PROVIDERS = frozenset(('gitlab', 'github'))
 _REMOTE_CI_STUCK_STATUSES = frozenset(('created', 'waiting_for_resource'))
 _REMOTE_CI_STUCK_STATUS_MIN_SECONDS = 300.0
+_REMOTE_CI_OBSERVED_AT_KEYS = ('observed_at', 'checked_at', 'detected_at')
 
 # ============================================================================
 # Public API
@@ -93,9 +96,7 @@ def _has_remote_ci_scheduler_residual(payload: Mapping[object, object]) -> bool:
         return False
     if any(_payload_bool(payload, key) for key in ('stuck', 'stalled')):
         return True
-    age_seconds = _payload_float(payload, 'age_seconds')
-    stuck_seconds = _payload_float(payload, 'stuck_seconds')
-    return max(age_seconds, stuck_seconds) >= _REMOTE_CI_STUCK_STATUS_MIN_SECONDS
+    return _remote_ci_stuck_age_seconds(payload) >= _REMOTE_CI_STUCK_STATUS_MIN_SECONDS
 
 
 def _remote_ci_scheduler_residual_detail(payload: Mapping[object, object]) -> str:
@@ -119,6 +120,10 @@ def _remote_ci_scheduler_residual_detail(payload: Mapping[object, object]) -> st
         if value is None or str(value).strip() == '':
             continue
         detail_parts.append(f'{label}={value}')
+    if not any(key in payload for key in ('age_seconds', 'stuck_seconds')):
+        derived_age_seconds = _remote_ci_derived_age_seconds(payload)
+        if derived_age_seconds > 0:
+            detail_parts.append(f'age_seconds={_format_seconds(derived_age_seconds)}')
     sha = str(payload.get('sha') or '').strip()
     if sha:
         detail_parts.append(f'sha={sha[:12]}')
@@ -157,3 +162,48 @@ def _payload_float(payload: Mapping[object, object], key: str) -> float:
         except ValueError:
             return 0.0
     return 0.0
+
+
+def _remote_ci_stuck_age_seconds(payload: Mapping[object, object]) -> float:
+    return max(
+        _payload_float(payload, 'age_seconds'),
+        _payload_float(payload, 'stuck_seconds'),
+        _remote_ci_derived_age_seconds(payload),
+    )
+
+
+def _remote_ci_derived_age_seconds(payload: Mapping[object, object]) -> float:
+    created_at = _payload_datetime(payload, 'created_at')
+    observed_at = _payload_observed_datetime(payload)
+    if created_at is None or observed_at is None:
+        return 0.0
+    return max((observed_at - created_at).total_seconds(), 0.0)
+
+
+def _payload_observed_datetime(payload: Mapping[object, object]) -> datetime | None:
+    for key in _REMOTE_CI_OBSERVED_AT_KEYS:
+        value = _payload_datetime(payload, key)
+        if value is not None:
+            return value
+    return None
+
+
+def _payload_datetime(payload: Mapping[object, object], key: str) -> datetime | None:
+    value = str(payload.get(key) or '').strip()
+    if not value:
+        return None
+    if value.endswith('Z'):
+        value = f'{value[:-1]}+00:00'
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        return parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
+
+
+def _format_seconds(value: float) -> str:
+    if value.is_integer():
+        return str(int(value))
+    return f'{value:.3f}'.rstrip('0').rstrip('.')
