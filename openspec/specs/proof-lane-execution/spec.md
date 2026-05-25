@@ -2416,7 +2416,9 @@ ownership.
 
 Strict pre-push timing enforcement MUST continue to fail material timing regressions, but MUST NOT
 turn a successful proof run into a failed publication solely because elapsed time exceeds a timing
-budget by bounded local scheduler jitter.
+budget by bounded local scheduler jitter. Triggered full-policy publication work MUST use a
+dedicated timing stage and budget row so retained telemetry can distinguish protected full-policy
+latency from ordinary serial routing latency.
 
 #### Scenario: strict pre-push tolerates bounded timing jitter
 
@@ -2433,6 +2435,14 @@ budget by bounded local scheduler jitter.
 - WHEN hook timing finalization evaluates budget enforcement
 - THEN the hook MUST fail due to timing budget enforcement
 - AND the failure output MUST identify the exceeded stage and configured budget
+
+#### Scenario: full policy publication uses a dedicated timing budget
+
+- GIVEN `.githooks/pre-push` plans the triggered full policy publication gate
+- WHEN hook timing telemetry is finalized for that run
+- THEN the full policy step elapsed time MUST be accumulated under `policy_full`
+- AND budget checks MUST include a dedicated `policy_full` row
+- AND ordinary serial routing work MUST remain under `serial_steps`
 
 ### Requirement: Python 3.12 Epoch Optional Pydantic Proof Lanes Are Pydantic 2 Only
 

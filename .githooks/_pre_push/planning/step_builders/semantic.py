@@ -121,7 +121,7 @@ def _full_policy_step(
         group='semantic',
         enabled=enabled,
         detail=detail,
-        stage_key='serial_steps',
+        stage_key='policy_full',
         runtime=_HookStepRuntime(host_safe=host_safe('policy_full_triggered')),
         commands=_HookStepCommands(
             command_host=commands.policy_full_host,

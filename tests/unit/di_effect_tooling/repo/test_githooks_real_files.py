@@ -30,6 +30,7 @@ from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPO
 from di_effect_tooling.repo.layout.githooks import GITHOOK_PRIVATE_NAMESPACE_PATHS
 from tests._factories import repository_root
 from tests._githooks import HOOK_REPO_SETTINGS_SURFACE_MODULE_PATH
+from tests._githooks import PRE_PUSH_RUNTIME_ENTRYPOINT_PATH
 from tests._githooks import load_repo_githook_module
 
 # ============================================================================
@@ -368,6 +369,19 @@ def test_hook_timing_budget_ignores_bounded_jitter() -> None:
     assert module._budget_violations((('serial_steps', 120.0, 122.0),)) == [  # noqa: SLF001
         'serial_steps=122.00s > budget=120.00s',
     ]
+
+
+def test_pre_push_budget_defaults_include_full_policy_stage() -> None:
+    module = load_repo_githook_module(
+        'pre_push_entrypoint_budget_defaults_test',
+        PRE_PUSH_RUNTIME_ENTRYPOINT_PATH,
+    )
+
+    assert (
+        'policy_full',
+        module._PRE_PUSH_POLICY_FULL_BUDGET_SECONDS,  # noqa: SLF001
+        'policy_full',
+    ) in module._PRE_PUSH_BUDGET_DEFAULTS  # noqa: SLF001
 
 
 def test_hook_repo_settings_surface_loads_canonical_parser() -> None:

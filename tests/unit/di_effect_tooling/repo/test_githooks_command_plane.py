@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -16,6 +17,9 @@ from tests._githooks import load_repo_githook_module
 # ============================================================================
 
 _PRE_PUSH_COMMANDS_MODULE_PATH = Path('.githooks/_pre_push/planning/commands.py')
+_PRE_PUSH_SEMANTIC_STEP_BUILDERS_MODULE_PATH = Path(
+    '.githooks/_pre_push/planning/step_builders/semantic.py'
+)
 _PRE_COMMIT_CONFIG_MODULE_PATH = Path('.githooks/_pre_commit/planning/config.py')
 _PRE_COMMIT_PRE_COMMIT_MODULE_PATH = Path(
     '.githooks/_pre_commit/runtime/step_runners/pre_commit/command.py'
@@ -94,6 +98,23 @@ def test_pre_push_semantic_commands_use_public_command_plane() -> None:
     assert commands.policy_docker == commands.policy_host
     assert commands.policy_full_docker == commands.policy_full_host
     assert commands.changed_tests_docker == commands.changed_tests_host
+
+
+def test_pre_push_full_policy_step_uses_dedicated_timing_stage() -> None:
+    module = load_repo_githook_module(
+        '_test_pre_push_semantic_step_builders',
+        _PRE_PUSH_SEMANTIC_STEP_BUILDERS_MODULE_PATH,
+    )
+
+    step = module._full_policy_step(  # noqa: SLF001
+        enabled=True,
+        detail='full policy required',
+        commands=SimpleNamespace(policy_full_host=['host'], policy_full_docker=['docker']),
+        host_safe=lambda _step_id: True,
+    )
+
+    assert step['step_id'] == 'policy_full_triggered'
+    assert step['stage_key'] == 'policy_full'
 
 
 def test_pre_commit_command_prefers_public_pre_commit_executable(

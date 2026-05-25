@@ -32,6 +32,7 @@ class _RunState:
     stage_seconds: dict[str, float] = field(
         factory=lambda: {
             'docker_gate': 0.0,
+            'policy_full': 0.0,
             'serial_steps': 0.0,
             'template_steps': 0.0,
             'total': 0.0,
