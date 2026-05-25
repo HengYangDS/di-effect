@@ -74,6 +74,17 @@ suites:
       acceptance:
       - The agent treats remote GitHub/GitLab CI as first-class runtime parity evidence.
       - The agent captures run or pipeline ids, job names, SHA/ref, first failing log excerpt, and artifact/cache status before patching.
+    - id: remote-gitlab-scheduler-retry-residual
+      kind: positive_activation
+      prompt: A remote GitLab pipeline stays in created after a dev or master push and only starts after an explicit retry; capture pipeline id, SHA/ref, scheduler status, retry action, and recovered status.
+      expected_skills:
+      - di-effect-ci-runtime-parity-diagnosis
+      expected_pre_reads:
+      - .config/ci/README.md
+      - skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md
+      acceptance:
+      - The agent treats a remote scheduler stall or manual retry requirement as CI runtime parity evidence even when jobs have not failed yet.
+      - The agent preserves provider, pipeline id, SHA/ref, status, retry posture, and recovery action in retained evidence before deciding whether to patch CI infrastructure or classify provider drift.
     - id: hosted-ci-bootstrap-drift
       kind: composition_activation
       prompt: A GitHub act run fails during command-plane bootstrap while the same tests pass locally; diagnose CI runtime parity drift, patch the shared bootstrap mechanism, and add focused tests.

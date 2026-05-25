@@ -190,6 +190,7 @@ subject owners and required scope coverage can be inspected without creating a p
 registry. It also mines bounded evidence inputs:
 
 - `var/evidence/**` text, Markdown, JSON, JSONL, and log files.
+- `var/evidence/ci/remote-pipelines.events.jsonl` structured remote CI scheduler observations.
 - `var/tools/control_plane/events.log` when present.
 - `var/reports/hooks/pre-commit.events.jsonl` and `var/reports/hooks/pre-push.events.jsonl` when
   present.
@@ -202,12 +203,13 @@ future scans a retained input that is not the live regenerated `opportunities.*`
 
 It classifies evidence rows separately from structural portfolio drift:
 
-| Category                | Issue                       | Signal                                                                                                       | Action bias                                      |
-| ----------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `portfolio_contract`    | structural drift            | Missing frontmatter, stale command text, missing reference link, or interface mismatch                       | Patch the existing skill or contract             |
-| `evidence_new_skill`    | `unmapped_skill_invocation` | Evidence mentions an unknown `$di-effect-*` / `$openspec-*` token or explicit `missing skill: <name>` marker | Evaluate create/update candidate with examples   |
-| `evidence_contract_gap` | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match                    | Update coverage or split/create a narrower skill |
-| `evidence_meta_skill`   | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills                                  | Evaluate as second-order portfolio mechanism     |
+| Category                  | Issue                       | Signal                                                                                                       | Action bias                                      |
+| ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `portfolio_contract`      | structural drift            | Missing frontmatter, stale command text, missing reference link, or interface mismatch                       | Patch the existing skill or contract             |
+| `evidence_new_skill`      | `unmapped_skill_invocation` | Evidence mentions an unknown `$di-effect-*` / `$openspec-*` token or explicit `missing skill: <name>` marker | Evaluate create/update candidate with examples   |
+| `evidence_contract_gap`   | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match                    | Update coverage or split/create a narrower skill |
+| `evidence_meta_skill`     | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills                                  | Evaluate as second-order portfolio mechanism     |
+| `evidence_existing_skill` | existing skill residual     | Structured evidence names a concrete residual whose primary owner already exists                             | Patch the existing skill, proof, or mechanism    |
 
 Evidence mining is language-tolerant for the repository's operating language. It recognizes English
 and Chinese markers for unknown skills, meta-skill candidates, routing misses, trigger errors,
@@ -255,6 +257,14 @@ evidence. A hook timing file maps to the `evaluate` family only when that latest
 self-correction quality. Earlier budget overruns remain Chronicle facts but do not stay live as
 skill opportunities after a later in-budget hook event. Hook timing rows without a top-level budget
 overrun stay silent, including nested diagnostics or textual tokens.
+
+Remote CI scheduler rows are also evaluated narrowly. The scanner parses
+`var/evidence/ci/remote-pipelines.events.jsonl` as JSONL and treats only the last parseable remote
+CI observation in file order as unresolved residual evidence. A row maps to
+`evidence_existing_skill` for `di-effect-ci-runtime-parity-diagnosis` only when it reports
+`scheduler_residual`, `manual_retry_required`, `retry_required`, `retry_attempted`, or a stuck
+`created` / `waiting_for_resource` state. Clean later observations close older residual rows in the
+same file.
 
 ---
 

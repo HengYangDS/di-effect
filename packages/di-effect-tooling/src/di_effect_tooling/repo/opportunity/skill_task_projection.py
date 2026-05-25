@@ -33,6 +33,10 @@ _SKILL_OPPORTUNITY_ACTIONS = {
     'evidence_contract_gap': (
         'Review activation-contract coverage for the evidenced path before changing skill scope.'
     ),
+    'evidence_existing_skill': (
+        'Patch the existing skill, proof, or owned mechanism named by the evidence before creating '
+        'a new skill.'
+    ),
     'evidence_meta_skill': (
         'Evaluate the existing skill portfolio proof, scanner, and evolution loop before creating, '
         'splitting, or renaming skills.'
@@ -112,6 +116,8 @@ def _skill_opportunity_task_title(row: Mapping[str, object], *, owner_skill: str
         return f'{owner_skill}: review new-skill candidate {row.get("skill")}'
     if category == 'evidence_contract_gap':
         return f'{owner_skill}: review activation coverage gap'
+    if category == 'evidence_existing_skill':
+        return f'{owner_skill}: resolve retained existing-skill evidence'
     if category == 'portfolio_contract':
         return f'{owner_skill}: repair activation contract finding'
     return '{}: {}'.format(row.get('skill'), row.get('issue'))

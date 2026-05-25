@@ -9,7 +9,6 @@ Boundary: reads local evidence files and the canonical skill-activation contract
 # Imports
 # ============================================================================
 
-import json
 import re
 from collections import defaultdict
 from collections.abc import Mapping
@@ -18,6 +17,18 @@ from pathlib import Path
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
+from di_effect_tooling.repo.opportunity.evidence.hook_timing import HOOK_TIMING_EVIDENCE_FILES
+from di_effect_tooling.repo.opportunity.evidence.hook_timing import (
+    hook_timing_unresolved_budget_overrun_detail,
+)
+from di_effect_tooling.repo.opportunity.evidence.hook_timing import is_hook_timing_evidence_file
+from di_effect_tooling.repo.opportunity.evidence.remote_ci import CI_RUNTIME_PARITY_SKILL
+from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
+    is_remote_ci_pipeline_evidence_file,
+)
+from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
+    remote_ci_unresolved_scheduler_residual_detail,
+)
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.repo.runtime.skill_activation.model.scope import match_skill_names
@@ -184,11 +195,6 @@ _EVIDENCE_ROOTS = (
     Path(SKILLS_HISTORY_DIR),
 )
 _EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'),)
-_HOOK_TIMING_EVIDENCE_FILES = (
-    Path('var/reports/hooks/pre-commit.events.jsonl'),
-    Path('var/reports/hooks/pre-push.events.jsonl'),
-)
-_HOOK_TIMING_EVIDENCE_PATHS = frozenset(path.as_posix() for path in _HOOK_TIMING_EVIDENCE_FILES)
 _GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
 _GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
 _MAX_EVIDENCE_FILE_BYTES = 200_000
@@ -217,6 +223,8 @@ def collect_skill_evidence_opportunities(
         uncovered_path_sources,
         meta_skill_sources,
         meta_skill_source_details,
+        existing_skill_sources,
+        existing_skill_source_details,
     ) = _collect_evidence_sources(
         root=root,
         evidence_files=evidence_files,
@@ -227,6 +235,7 @@ def collect_skill_evidence_opportunities(
         *_unknown_skill_rows(unknown_skill_sources),
         *_uncovered_path_rows(uncovered_path_sources),
         *_meta_skill_rows(meta_skill_sources, meta_skill_source_details),
+        *_existing_skill_rows(existing_skill_sources, existing_skill_source_details),
     ]
 
 
@@ -246,19 +255,36 @@ def _collect_evidence_sources(
     dict[str, set[str]],
     dict[str, set[str]],
     dict[str, dict[str, str]],
+    dict[str, set[str]],
+    dict[str, dict[str, str]],
 ]:
     unknown_skill_sources: dict[str, set[str]] = defaultdict(set)
     uncovered_path_sources: dict[str, set[str]] = defaultdict(set)
     meta_skill_sources: dict[str, set[str]] = defaultdict(set)
     meta_skill_source_details: dict[str, dict[str, str]] = defaultdict(dict)
+    existing_skill_sources: dict[str, set[str]] = defaultdict(set)
+    existing_skill_source_details: dict[str, dict[str, str]] = defaultdict(dict)
     for evidence_file in evidence_files:
         rel_source = _repo_rel(root, evidence_file)
-        if _is_hook_timing_evidence_file(rel_source):
-            hook_timing_detail = _hook_timing_latest_budget_overrun_detail(evidence_file)
+        if is_hook_timing_evidence_file(rel_source):
+            hook_timing_detail = hook_timing_unresolved_budget_overrun_detail(
+                _read_limited_text(evidence_file)
+            )
             if hook_timing_detail is not None:
                 meta_skill_sources['evaluate'].add(rel_source)
                 if hook_timing_detail:
                     meta_skill_source_details['evaluate'][rel_source] = hook_timing_detail
+            continue
+        if is_remote_ci_pipeline_evidence_file(rel_source):
+            remote_ci_detail = remote_ci_unresolved_scheduler_residual_detail(
+                _read_limited_text(evidence_file)
+            )
+            if remote_ci_detail is not None:
+                existing_skill_sources[CI_RUNTIME_PARITY_SKILL].add(rel_source)
+                if remote_ci_detail:
+                    existing_skill_source_details[CI_RUNTIME_PARITY_SKILL][rel_source] = (
+                        remote_ci_detail
+                    )
             continue
         text = _read_limited_text(evidence_file)
         if not text:
@@ -277,6 +303,8 @@ def _collect_evidence_sources(
         uncovered_path_sources,
         meta_skill_sources,
         meta_skill_source_details,
+        existing_skill_sources,
+        existing_skill_source_details,
     )
 
 
@@ -377,6 +405,39 @@ def _meta_skill_rows(
     return rows
 
 
+def _existing_skill_rows(
+    existing_skill_sources: Mapping[str, set[str]],
+    existing_skill_source_details: Mapping[str, Mapping[str, str]],
+) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for skill_name, sources in sorted(existing_skill_sources.items()):
+        source_details = {
+            source: detail
+            for source, detail in sorted(existing_skill_source_details.get(skill_name, {}).items())
+            if source in sources and detail
+        }
+        extra: dict[str, object] = {}
+        if source_details:
+            extra['source_details'] = source_details
+        rows.append(
+            _row(
+                skill_name,
+                'ci_runtime_residual_evidence',
+                40,
+                _evidence_summary(
+                    'ci-runtime-parity residual',
+                    sources,
+                    source_details=source_details,
+                ),
+                category='evidence_existing_skill',
+                source_count=len(sources),
+                sources=tuple(sorted(sources)),
+                extra=extra,
+            )
+        )
+    return rows
+
+
 def _row(
     skill: str,
     issue: str,
@@ -419,7 +480,7 @@ def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
         path = root / relative_file
         if path.is_file():
             files.append(path)
-    for relative_file in _HOOK_TIMING_EVIDENCE_FILES:
+    for relative_file in HOOK_TIMING_EVIDENCE_FILES:
         path = root / relative_file
         if path.is_file():
             files.append(path)
@@ -442,39 +503,6 @@ def _read_limited_text(path: Path) -> str:
     if path.stat().st_size > _MAX_EVIDENCE_FILE_BYTES:
         return ''
     return read_text(path, encoding='utf-8', errors=EXTERNAL_TEXT_ERRORS)
-
-
-def _is_hook_timing_evidence_file(rel_source: str) -> bool:
-    return rel_source in _HOOK_TIMING_EVIDENCE_PATHS
-
-
-def _hook_timing_latest_budget_overrun_detail(path: Path) -> str | None:
-    text = _read_limited_text(path)
-    if not text:
-        return None
-    latest_budget_overrun_detail = None
-    for line in text.splitlines():
-        if not line.strip():
-            continue
-        try:
-            payload = json.loads(line)
-        except ValueError:
-            continue
-        if isinstance(payload, Mapping) and payload.get('budget_exceeded') is True:
-            latest_budget_overrun_detail = _hook_timing_budget_detail(payload)
-        elif isinstance(payload, Mapping):
-            latest_budget_overrun_detail = None
-    return latest_budget_overrun_detail
-
-
-def _hook_timing_budget_detail(payload: Mapping[object, object]) -> str:
-    violations = payload.get('budget_violations')
-    if not isinstance(violations, list):
-        return ''
-    violation_texts = [str(item).strip() for item in violations if str(item).strip()]
-    if not violation_texts:
-        return ''
-    return 'budget_violations: {}'.format('; '.join(violation_texts))
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:

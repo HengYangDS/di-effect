@@ -1,6 +1,6 @@
 ---
 name: di-effect-ci-runtime-parity-diagnosis
-description: Diagnose and harden CI runtime parity across local gates, emulators, remote GitHub Actions, and remote GitLab pipelines in di-effect. Use when hosted CI, GitHub Actions workflow runs, GitLab pipelines/jobs, GitHub act, GitLab local, command-plane bootstrap, changed-scope transport, sitecustomize startup, DI_EFFECT_PYTHON, artifact/cache upload, or MCP smoke evidence diverges by runner.
+description: Diagnose and harden CI runtime parity across local gates, emulators, remote GitHub Actions, and remote GitLab pipelines in di-effect. Use when hosted CI, GitHub Actions workflow runs, GitLab pipelines/jobs, remote pipeline scheduler stalls or manual retries, GitHub act, GitLab local, command-plane bootstrap, changed-scope transport, sitecustomize startup, DI_EFFECT_PYTHON, artifact/cache upload, or MCP smoke evidence diverges by runner.
 ---
 
 # DI Effect CI Runtime Parity Diagnosis
@@ -9,10 +9,11 @@ description: Diagnose and harden CI runtime parity across local gates, emulators
 
 ## Overview
 
-Use this skill when a CI failure appears only in remote GitHub/GitLab CI, hosted runners, or local
-emulators, or when the failure depends on runner image, startup interpreter state, copied
-workspaces, artifacts, caches, MCP runtime evidence, or changed-scope discovery. The goal is to fix
-the shared mechanism and prove the relevant local emulator before remote publication or rerun.
+Use this skill when a CI failure or scheduler residual appears only in remote GitHub/GitLab CI,
+hosted runners, or local emulators, or when the failure depends on runner image, startup interpreter
+state, copied workspaces, artifacts, caches, MCP runtime evidence, or changed-scope discovery. The
+goal is to fix the shared mechanism and prove the relevant local emulator before remote publication
+or rerun.
 
 ---
 
@@ -22,9 +23,10 @@ the shared mechanism and prove the relevant local emulator before remote publica
 1. Confirm primary checkout state, current task worktree, branch role, and whether push is allowed.
 1. Classify the observed signal source: remote GitHub Actions workflow/job, remote GitLab
    pipeline/job, GitHub `act`, GitLab local, or local `di-effect` gate.
-1. For remote-only failures, capture provider, run or pipeline URL/id, commit SHA/ref, job name,
-   runner image, first failing log excerpt, artifact/cache warning, and whether the branch is an
-   allowed `submit/*`, `dev`, or `master` publication surface.
+1. For remote-only failures or scheduler residuals, capture provider, run or pipeline URL/id, commit
+   SHA/ref, job name when present, runner image when present, first failing or stuck state excerpt,
+   artifact/cache warning, manual retry posture, and whether the branch is an allowed `submit/*`,
+   `dev`, or `master` publication surface.
 1. Read the closeout order in [`.config/ci/README.md`](../../.config/ci/README.md).
 1. Apply the pre-flight, in-flight, and post-closeout hardening loop in
    [references/ci_runtime_parity_reference.md][ref-1].

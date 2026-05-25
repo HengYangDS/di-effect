@@ -583,6 +583,8 @@ intent_tokens = [
   "remote-ci",
   "github-actions",
   "gitlab-pipeline",
+  "pipeline-retry",
+  "pipeline-scheduler",
   "workflow-run",
   "pipeline-job",
   "emulator",

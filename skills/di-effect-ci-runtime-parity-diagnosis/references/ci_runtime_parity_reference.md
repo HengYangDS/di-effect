@@ -7,6 +7,7 @@
 - [Closeout Gate Order](#closeout-gate-order)
 - [Hardening Loop](#hardening-loop)
 - [Failure Record](#failure-record)
+- [Retained Remote Scheduler Evidence](#retained-remote-scheduler-evidence)
 - [Root-Cause Patterns](#root-cause-patterns)
 - [Mechanism Lessons](#mechanism-lessons)
 
@@ -74,11 +75,33 @@ Capture these fields before changing strategy:
   artifact or cache warning.
 - For remote GitLab CI: pipeline URL/id, job name, commit SHA/ref, first failing log section, and
   artifact or cache warning.
+- For remote scheduler residuals: provider, run or pipeline id, ref, SHA, status, stuck age when
+  known, whether manual retry or retry was required, recovery action, and recovered status.
 - Warnings that mention missing artifacts, missing caches, failed `git` commands, skipped gates, or
   fallback interpreters. Classify these before treating a green emulator as proof.
 - Warnings from external action runtimes or Debian package maintainer scripts. Record them as
   classified noise only after repo-owned bootstrap and proof-lane warnings are absent.
 - Next smallest rerun command and why it proves the mechanism.
+
+## Retained Remote Scheduler Evidence
+
+When a hosted pipeline stalls in a provider scheduler state such as GitLab `created`, or when manual
+retry is required to move a remote pipeline forward, retain a compact JSONL observation under:
+
+```text
+var/evidence/ci/remote-pipelines.events.jsonl
+```
+
+Use one observation per line. Include only concrete provider facts:
+
+```json
+{"event":"remote_ci_pipeline_observation","provider":"gitlab","pipeline_id":1997,"ref":"master","sha":"a764c4ec","status":"success","manual_retry_required":true,"recovery_action":"retry","recovered_status":"success"}
+```
+
+`di-effect repo opportunity skill-scan` treats the last parseable remote CI observation in file
+order as the unresolved residual posture. Rows with `scheduler_residual`, `manual_retry_required`,
+`retry_required`, or a stuck `created`/`waiting_for_resource` status route to
+`di-effect-ci-runtime-parity-diagnosis`; a later clean observation closes the live opportunity.
 
 ## Root-Cause Patterns
 
