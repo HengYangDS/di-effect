@@ -19,9 +19,9 @@ instead of a permanent historical opportunity.
 
 ## Why
 
-`skill-scan` currently reports `candidate:meta:evaluate` when an approved hook timing JSONL file
-contains any historical `budget_exceeded=true` row. That preserves real Chronicle facts, but it also
-means an old pre-push slowdown keeps surfacing as a new skill-discovery opportunity after later hook
+`skill-scan` reported `candidate:meta:evaluate` when an approved hook timing JSONL file contained
+any historical `budget_exceeded=true` row. That preserves real Chronicle facts, but it also means an
+old pre-push slowdown keeps surfacing as a new skill-discovery opportunity after subsequent hook
 runs complete inside budget.
 
 For skill discovery, this is the wrong pressure: it turns closed feedback-loop latency into a

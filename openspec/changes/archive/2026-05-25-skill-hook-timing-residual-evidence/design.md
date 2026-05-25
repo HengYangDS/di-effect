@@ -7,7 +7,7 @@
 Hook timing JSONL files are retained Chronicle evidence. The current scanner reads the whole file
 and treats any top-level `budget_exceeded=true` row as active `evaluate` meta-skill evidence.
 
-That makes the report non-self-correcting. A later in-budget hook run should close the timing
+That makes the report non-self-correcting. A subsequent in-budget hook run should close the timing
 residual for opportunity discovery, while the historical JSONL still preserves the older fact.
 
 ---

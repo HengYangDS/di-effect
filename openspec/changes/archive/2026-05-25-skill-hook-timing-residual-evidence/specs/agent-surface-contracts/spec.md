@@ -18,7 +18,7 @@ inputs.
 - THEN the report MUST include a `meta_skill_evidence` row with category `evidence_meta_skill` only
   when the latest parseable hook timing event in that file has top-level `budget_exceeded=true`
 - AND the row MUST classify the signal as the bounded `evaluate` meta-skill family
-- AND earlier budget overruns followed by a later in-budget hook timing event MUST NOT emit a
+- AND earlier budget overruns followed by a subsequent in-budget hook timing event MUST NOT emit a
   current skill opportunity row
 
 #### Scenario: hook timing evidence uses structured budget-overrun fields

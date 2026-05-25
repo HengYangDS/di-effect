@@ -19,9 +19,9 @@ Make documentation link-probe output distinguish external-link and local-anchor 
 ## Why
 
 `di-effect docs check fast` runs two lychee probes after Vale: one for external links and one for
-local anchors. Both probes currently stream lychee's compact summary directly, so successful runs
-can show two identical-looking lines under `Vale prose passed.` without saying which probe produced
-each line.
+local anchors. Both probes streamed lychee's compact summary directly, so successful runs could show
+two identical-looking lines under `Vale prose passed.` without saying which probe produced each
+line.
 
 That weakens gate diagnosis. Operators should not infer proof-lane meaning from raw third-party tool
 output ordering.
