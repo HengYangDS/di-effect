@@ -12,7 +12,7 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm hook timing evidence currently relies on raw token matching.
+- [x] 0.1 Confirm pre-change hook timing evidence relied on raw token matching.
 - [x] 0.2 Confirm nested or textual hook timing tokens can cause false positive evaluate evidence.
 
 ---
