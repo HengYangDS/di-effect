@@ -35,6 +35,7 @@ from di_effect_tooling.repo.runtime.commands.checks.docs.commands import build_d
 
 from ._catalog import _CONTENT_DOC_IMPORTS
 from ._catalog import _CONTENT_DOC_MODULES
+from ._catalog import _CONTENT_LYCHEE_LINK_PROBE
 from ._catalog import _CONTENT_MARKDOWN_LINE_BREAKS
 from ._catalog import _CONTENT_MARKDOWN_MATH_FORMULAS
 from ._catalog import _CONTENT_MARKDOWN_STRUCTURE
@@ -43,7 +44,6 @@ from ._catalog import _DOC_AUTO_BLOCKS
 from ._catalog import _DOC_COMPACT_METRICS
 from ._catalog import _DOC_PATH_GUIDANCE
 from ._catalog import _DOC_REFERENCE_BREAKS
-from ._catalog import _LYCHEE_CONFIG
 from ._catalog import _LYCHEE_EXCLUDED_PATH_PARTS
 from ._catalog import _MARKDOWN_EOF
 from ._catalog import _MARKDOWN_FILENAME_CASING
@@ -114,10 +114,9 @@ def build_doc_links_steps(
 def build_lychee_steps(
     *,
     label: str,
+    probe: str,
     rel_docs: Sequence[str],
     rel_all: Sequence[str],
-    include_fragments: bool = False,
-    file_only: bool = False,
 ) -> list[Step]:
     """Build lychee steps with Windows-safe path batching."""
     raw_targets = list(rel_docs) if rel_docs else list(rel_all)
@@ -128,10 +127,9 @@ def build_lychee_steps(
         label,
         targets,
         lambda chunk: _build_lychee_command(
+            probe=probe,
             rel_docs=chunk if rel_docs else [],
             rel_all=chunk if not rel_docs else [],
-            include_fragments=include_fragments,
-            file_only=file_only,
         ),
     )
 
@@ -260,26 +258,21 @@ def _build_doc_links_command(
 
 def _build_lychee_command(
     *,
+    probe: str,
     rel_docs: Sequence[str],
     rel_all: Sequence[str],
-    include_fragments: bool = False,
-    file_only: bool = False,
 ) -> list[str]:
     exe = find_executable('lychee')
     if not exe:
         return [
             sys.executable,
             '-c',
-            "print('lychee is not available; skipping lychee link checks for this run')",
+            f"print('lychee is not available; skipping {probe} link check for this run')",
         ]
     targets = (
         list(rel_docs) if rel_docs else list(rel_all) if rel_all else list(DOC_CHECKS_LYCHEE_SCOPE)
     )
-    command = [exe, '--config', _LYCHEE_CONFIG]
-    if file_only:
-        command.extend(['--scheme', 'file'])
-    if include_fragments:
-        command.append('--include-fragments')
+    command = build_docs_content_check_command(_CONTENT_LYCHEE_LINK_PROBE, '--probe', probe)
     command.extend(targets)
     return command
 

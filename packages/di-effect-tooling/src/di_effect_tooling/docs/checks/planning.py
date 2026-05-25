@@ -15,8 +15,6 @@ from attrs import field
 from attrs import frozen
 
 from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_ENABLED
-from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY
-from di_effect_tooling.lint.gate_policy import DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS
 from di_effect_tooling.process.commands.argv import build_module_command
 from di_effect_tooling.repo.artifact_defaults import DOCS_ARTIFACTS
 
@@ -203,6 +201,7 @@ def build_doc_check_steps(
     steps.extend(
         build_lychee_steps(
             label='Check external links (lychee)',
+            probe='external-links',
             rel_docs=resolved_request.rel_docs,
             rel_all=resolved_request.rel_all,
         )
@@ -211,10 +210,9 @@ def build_doc_check_steps(
         steps.extend(
             build_lychee_steps(
                 label='Check local anchors (lychee)',
+                probe='local-anchors',
                 rel_docs=resolved_request.rel_docs,
                 rel_all=resolved_request.rel_all,
-                include_fragments=DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS,
-                file_only=DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY,
             )
         )
 

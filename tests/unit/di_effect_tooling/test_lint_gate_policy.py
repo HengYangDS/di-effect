@@ -83,8 +83,6 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 'codespell_scope = ["./docs/custom", "rules"]',
                 'lychee_scope = ["./docs/custom"]',
                 'local_anchors_enabled = false',
-                'local_anchors_file_only = false',
-                'local_anchors_include_fragments = false',
                 '',
                 '[doc_modules]',
                 'default_paths = ["./docs/custom", "README.md"]',
@@ -147,8 +145,6 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert module.DOC_CHECKS_CODESPELL_SCOPE == ('docs/custom', 'rules')
         assert module.DOC_CHECKS_LYCHEE_SCOPE == ('docs/custom',)
         assert module.DOC_CHECKS_LOCAL_ANCHORS_ENABLED is False
-        assert module.DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY is False
-        assert module.DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS is False
         assert module.DOC_MODULES_DEFAULT_PATHS == ('docs/custom', 'README.md')
         assert module.DOC_MODULES_LOCAL_PREFIXES == ('examples.', 'tools.')
         assert module.DOC_MODULES_EXTRA_SURFACE_FILENAMES == (

@@ -11,6 +11,7 @@ Boundary: CLI option binding plus small local helpers; core validation stays in 
 
 from pathlib import Path
 
+import di_effect_tooling.docs.content.lychee_links as lychee_links
 import di_effect_tooling.docs.content.markdown.line_breaks.validation as markdown_line_break_validation
 import di_effect_tooling.docs.content.runtime as content_runtime
 from di_effect_core.typing.dynamic import DynamicValue
@@ -26,6 +27,7 @@ from di_effect_tooling.cli.runtime_support.config import prepare_cli_args
 from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.docs.checks._catalog import _LYCHEE_CONFIG
 from di_effect_tooling.repo.policy.checks.surfaces.boundaries.docs_toml_helper_usage import (
     DOCS_TOML_HELPER_CHECK_TITLE,
 )
@@ -156,6 +158,18 @@ _SIDECAR_REGISTRY_OPTION = typer.Option(
     sidecar_validation.DEFAULT_REGISTRY.as_posix(),
     '--registry',
     help='Path to registry.toml.',
+)
+
+_LYCHEE_PROBE_OPTION = typer.Option(
+    'external-links',
+    '--probe',
+    help='Lychee probe to run: external-links or local-anchors.',
+)
+
+_LYCHEE_CONFIG_OPTION = typer.Option(
+    Path(_LYCHEE_CONFIG),
+    '--lychee-config',
+    help='Lychee configuration file.',
 )
 
 
@@ -375,6 +389,24 @@ def _doc_modules(
 @app.command(name='toml-helper-usage')
 def _toml_helper_usage() -> int:
     return DOCS_TOML_HELPER_CHECK.run(argv=())
+
+
+@app.command(name='link-probe')
+def _link_probe(
+    ctx: typer.Context,
+    probe: str = _LYCHEE_PROBE_OPTION,
+    lychee_config: Path = _LYCHEE_CONFIG_OPTION,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=lychee_links.run,
+    )
 
 
 # ============================================================================

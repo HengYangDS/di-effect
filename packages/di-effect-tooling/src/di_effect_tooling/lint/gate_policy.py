@@ -30,8 +30,6 @@ if TYPE_CHECKING:
     DOC_CHECKS_CODESPELL_SCOPE: tuple[str, ...]
     DOC_CHECKS_LYCHEE_SCOPE: tuple[str, ...]
     DOC_CHECKS_LOCAL_ANCHORS_ENABLED: bool
-    DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY: bool
-    DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS: bool
     DOC_MODULES_DEFAULT_PATHS: tuple[str, ...]
     DOC_MODULES_LOCAL_PREFIXES: tuple[str, ...]
     DOC_MODULES_EXTRA_SURFACE_FILENAMES: tuple[str, ...]
@@ -189,12 +187,6 @@ def _doc_policy_constants(payload: dict) -> dict[str, object]:
             normalize_paths=True,
         ),
         'DOC_CHECKS_LOCAL_ANCHORS_ENABLED': require_bool_like(doc_checks['local_anchors_enabled']),
-        'DOC_CHECKS_LOCAL_ANCHORS_FILE_ONLY': require_bool_like(
-            doc_checks['local_anchors_file_only']
-        ),
-        'DOC_CHECKS_LOCAL_ANCHORS_INCLUDE_FRAGMENTS': require_bool_like(
-            doc_checks['local_anchors_include_fragments']
-        ),
         'DOC_MODULES_DEFAULT_PATHS': _as_string_tuple(
             doc_modules['default_paths'],
             normalize_paths=True,

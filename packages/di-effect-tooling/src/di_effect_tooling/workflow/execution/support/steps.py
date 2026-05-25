@@ -9,6 +9,7 @@ Boundary: No policy-specific filtering; callers decide step selection.
 # Imports
 # ============================================================================
 
+import sys
 from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -43,7 +44,7 @@ def run_labeled_command(
     emit_failure: bool = True,
 ) -> int:
     """Run a labeled command step."""
-    emit_fn = emit or print
+    emit_fn = emit or _default_emit
     execute_fn = execute or _default_execute
     emit_fn(f'{label}...')
     exit_code = execute_fn(command, env, cwd)
@@ -217,6 +218,11 @@ def _normalize_step(step: Mapping[str, object]) -> tuple[str, tuple[str, ...]]:
             raise ValueError('Step command must contain non-empty string parts')
         normalized_command.append(part)
     return label_value, tuple(normalized_command)
+
+
+def _default_emit(message: str) -> None:
+    sys.stdout.write(f'{message}\n')
+    sys.stdout.flush()
 
 
 def _default_execute(

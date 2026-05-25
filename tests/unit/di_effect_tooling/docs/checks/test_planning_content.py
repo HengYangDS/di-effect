@@ -62,12 +62,38 @@ def test_lychee_fallback_uses_quiet_optional_executable_probe(
     )
 
     command = di_effect_tooling.docs.checks.content._build_lychee_command(  # noqa: SLF001
+        probe='external-links',
         rel_docs=['docs/guide.md'],
         rel_all=['README.md'],
     )
 
     assert command[:2] == [di_effect_tooling.docs.checks.content.sys.executable, '-c']
-    assert 'lychee is not available; skipping lychee link checks for this run' in command[2]
+    assert 'lychee is not available; skipping external-links link check for this run' in command[2]
+
+
+def test_build_lychee_command_uses_content_link_probe(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        di_effect_tooling.docs.checks.content,
+        'find_executable',
+        lambda name: '/usr/bin/lychee',
+    )
+
+    command = di_effect_tooling.docs.checks.content._build_lychee_command(  # noqa: SLF001
+        probe='local-anchors',
+        rel_docs=['docs/guide.md'],
+        rel_all=['README.md'],
+    )
+
+    assert command[:7] == [
+        'di-effect',
+        'docs',
+        'check',
+        'content',
+        'link-probe',
+        '--probe',
+        'local-anchors',
+    ]
+    assert command[-1] == 'docs/guide.md'
 
 
 def test_build_doc_check_steps_uses_shared_vale_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -121,6 +147,11 @@ def test_build_doc_check_steps_includes_vale_step_when_runtime_available(
 ) -> None:
     monkeypatch.setattr(di_effect_tooling.docs.checks.content, '_has_codespell', lambda: False)
     monkeypatch.setattr(
+        di_effect_tooling.docs.checks.content,
+        'find_executable',
+        lambda name: '/usr/bin/lychee',
+    )
+    monkeypatch.setattr(
         di_effect_tooling.docs.checks.content.vale_runtime,
         'has_vale',
         lambda: True,
@@ -148,3 +179,21 @@ def test_build_doc_check_steps_includes_vale_step_when_runtime_available(
     assert commands['Check prose lint (vale)'][:4] == ['di-effect', 'docs', 'check', 'prose']
     assert '--include-ssot' in commands['Check prose lint (vale)']
     assert 'README.md' in commands['Check prose lint (vale)']
+    assert commands['Check external links (lychee)'][:7] == [
+        'di-effect',
+        'docs',
+        'check',
+        'content',
+        'link-probe',
+        '--probe',
+        'external-links',
+    ]
+    assert commands['Check local anchors (lychee)'][:7] == [
+        'di-effect',
+        'docs',
+        'check',
+        'content',
+        'link-probe',
+        '--probe',
+        'local-anchors',
+    ]

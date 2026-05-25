@@ -17,8 +17,6 @@ codespell_scope = [
 ]
 lychee_scope = ["."]
 local_anchors_enabled = true
-local_anchors_file_only = true
-local_anchors_include_fragments = true
 
 [doc_modules]
 default_paths = [
