@@ -385,12 +385,19 @@ def test_skill_opportunity_report_mines_hook_timing_budget_as_evaluate(
             'severity': 50,
             'evidence': (
                 '1 evidence source(s) mention meta-skill signal evaluate: '
-                'var/reports/hooks/pre-push.events.jsonl'
+                'var/reports/hooks/pre-push.events.jsonl; source details: '
+                'var/reports/hooks/pre-push.events.jsonl => budget_violations: '
+                'serial_steps=182.32s > budget=120.00s'
             ),
             'category': 'evidence_meta_skill',
             'source_count': 1,
             'sources': ['var/reports/hooks/pre-push.events.jsonl'],
             'meta_skill_kind': 'evaluate',
+            'source_details': {
+                'var/reports/hooks/pre-push.events.jsonl': (
+                    'budget_violations: serial_steps=182.32s > budget=120.00s'
+                )
+            },
         }
     ]
 

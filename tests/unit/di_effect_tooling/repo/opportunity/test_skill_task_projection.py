@@ -28,6 +28,11 @@ def test_build_skill_task_projection_routes_meta_evidence_to_portfolio_owner() -
                     'source_count': 1,
                     'sources': ['var/reports/hooks/pre-push.events.jsonl'],
                     'meta_skill_kind': 'evaluate',
+                    'source_details': {
+                        'var/reports/hooks/pre-push.events.jsonl': (
+                            'budget_violations: policy_full=195.19s > budget=150.00s'
+                        )
+                    },
                 }
             ]
         },
@@ -61,6 +66,11 @@ def test_build_skill_task_projection_routes_meta_evidence_to_portfolio_owner() -
                 ),
                 'sources': ['var/reports/hooks/pre-push.events.jsonl'],
                 'meta_skill_kind': 'evaluate',
+                'source_details': {
+                    'var/reports/hooks/pre-push.events.jsonl': (
+                        'budget_violations: policy_full=195.19s > budget=150.00s'
+                    )
+                },
             }
         ],
     }

@@ -1209,6 +1209,17 @@ inputs.
 - AND nested diagnostic fields or textual tokens inside hook timing files MUST NOT trigger hook
   timing skill opportunity rows
 
+#### Scenario: hook timing budget evidence preserves source detail
+
+- GIVEN retained hook timing telemetry records JSONL rows under approved hook timing evidence files
+- AND the latest parseable row has top-level `budget_exceeded=true`
+- AND that row carries string `budget_violations`
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the emitted `evaluate` meta-skill opportunity row MUST preserve those budget violation
+  strings as source detail for the hook timing evidence file
+- AND `di-effect repo opportunity skill-sync` MUST preserve that source detail in the projected task
+  row
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement

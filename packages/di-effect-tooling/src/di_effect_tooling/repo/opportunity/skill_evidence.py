@@ -212,7 +212,12 @@ def collect_skill_evidence_opportunities(
         return []
     contract_rows = _load_contract_rows(root)
     known_skill_names = _known_skill_names(root=root, skills_root=skills_root, rows=contract_rows)
-    unknown_skill_sources, uncovered_path_sources, meta_skill_sources = _collect_evidence_sources(
+    (
+        unknown_skill_sources,
+        uncovered_path_sources,
+        meta_skill_sources,
+        meta_skill_source_details,
+    ) = _collect_evidence_sources(
         root=root,
         evidence_files=evidence_files,
         contract_rows=contract_rows,
@@ -221,7 +226,7 @@ def collect_skill_evidence_opportunities(
     return [
         *_unknown_skill_rows(unknown_skill_sources),
         *_uncovered_path_rows(uncovered_path_sources),
-        *_meta_skill_rows(meta_skill_sources),
+        *_meta_skill_rows(meta_skill_sources, meta_skill_source_details),
     ]
 
 
@@ -236,15 +241,24 @@ def _collect_evidence_sources(
     evidence_files: Sequence[Path],
     contract_rows: Sequence[Mapping[str, object]],
     known_skill_names: frozenset[str],
-) -> tuple[dict[str, set[str]], dict[str, set[str]], dict[str, set[str]]]:
+) -> tuple[
+    dict[str, set[str]],
+    dict[str, set[str]],
+    dict[str, set[str]],
+    dict[str, dict[str, str]],
+]:
     unknown_skill_sources: dict[str, set[str]] = defaultdict(set)
     uncovered_path_sources: dict[str, set[str]] = defaultdict(set)
     meta_skill_sources: dict[str, set[str]] = defaultdict(set)
+    meta_skill_source_details: dict[str, dict[str, str]] = defaultdict(dict)
     for evidence_file in evidence_files:
         rel_source = _repo_rel(root, evidence_file)
         if _is_hook_timing_evidence_file(rel_source):
-            if _hook_timing_latest_has_budget_overrun(evidence_file):
+            hook_timing_detail = _hook_timing_latest_budget_overrun_detail(evidence_file)
+            if hook_timing_detail is not None:
                 meta_skill_sources['evaluate'].add(rel_source)
+                if hook_timing_detail:
+                    meta_skill_source_details['evaluate'][rel_source] = hook_timing_detail
             continue
         text = _read_limited_text(evidence_file)
         if not text:
@@ -258,7 +272,12 @@ def _collect_evidence_sources(
             uncovered_path_sources=uncovered_path_sources,
             meta_skill_sources=meta_skill_sources,
         )
-    return unknown_skill_sources, uncovered_path_sources, meta_skill_sources
+    return (
+        unknown_skill_sources,
+        uncovered_path_sources,
+        meta_skill_sources,
+        meta_skill_source_details,
+    )
 
 
 def _collect_text_evidence_source(
@@ -325,19 +344,34 @@ def _uncovered_path_rows(
     return rows
 
 
-def _meta_skill_rows(meta_skill_sources: Mapping[str, set[str]]) -> list[dict[str, object]]:
+def _meta_skill_rows(
+    meta_skill_sources: Mapping[str, set[str]],
+    meta_skill_source_details: Mapping[str, Mapping[str, str]],
+) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for meta_skill_key, sources in sorted(meta_skill_sources.items()):
+        source_details = {
+            source: detail
+            for source, detail in sorted(meta_skill_source_details.get(meta_skill_key, {}).items())
+            if source in sources and detail
+        }
+        extra: dict[str, object] = {'meta_skill_kind': meta_skill_key}
+        if source_details:
+            extra['source_details'] = source_details
         rows.append(
             _row(
                 f'candidate:meta:{meta_skill_key}',
                 'meta_skill_evidence',
                 50,
-                _evidence_summary(f'meta-skill signal {meta_skill_key}', sources),
+                _evidence_summary(
+                    f'meta-skill signal {meta_skill_key}',
+                    sources,
+                    source_details=source_details,
+                ),
                 category='evidence_meta_skill',
                 source_count=len(sources),
                 sources=tuple(sorted(sources)),
-                extra={'meta_skill_kind': meta_skill_key},
+                extra=extra,
             )
         )
     return rows
@@ -414,11 +448,11 @@ def _is_hook_timing_evidence_file(rel_source: str) -> bool:
     return rel_source in _HOOK_TIMING_EVIDENCE_PATHS
 
 
-def _hook_timing_latest_has_budget_overrun(path: Path) -> bool:
+def _hook_timing_latest_budget_overrun_detail(path: Path) -> str | None:
     text = _read_limited_text(path)
     if not text:
-        return False
-    latest_budget_exceeded = False
+        return None
+    latest_budget_overrun_detail = None
     for line in text.splitlines():
         if not line.strip():
             continue
@@ -427,10 +461,20 @@ def _hook_timing_latest_has_budget_overrun(path: Path) -> bool:
         except ValueError:
             continue
         if isinstance(payload, Mapping) and payload.get('budget_exceeded') is True:
-            latest_budget_exceeded = True
+            latest_budget_overrun_detail = _hook_timing_budget_detail(payload)
         elif isinstance(payload, Mapping):
-            latest_budget_exceeded = False
-    return latest_budget_exceeded
+            latest_budget_overrun_detail = None
+    return latest_budget_overrun_detail
+
+
+def _hook_timing_budget_detail(payload: Mapping[object, object]) -> str:
+    violations = payload.get('budget_violations')
+    if not isinstance(violations, list):
+        return ''
+    violation_texts = [str(item).strip() for item in violations if str(item).strip()]
+    if not violation_texts:
+        return ''
+    return 'budget_violations: {}'.format('; '.join(violation_texts))
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:
@@ -534,12 +578,37 @@ def _is_ignored_evidence_path(rel_path: str) -> bool:
     )
 
 
-def _evidence_summary(subject: str, sources: set[str]) -> str:
+def _evidence_summary(
+    subject: str,
+    sources: set[str],
+    *,
+    source_details: Mapping[str, str] | None = None,
+) -> str:
     ordered_sources = sorted(sources)
     preview = ', '.join(ordered_sources[:_MAX_EVIDENCE_SOURCES_PER_ROW])
     if len(ordered_sources) > _MAX_EVIDENCE_SOURCES_PER_ROW:
         preview = f'{preview}, ...'
-    return f'{len(ordered_sources)} evidence source(s) mention {subject}: {preview}'
+    summary = f'{len(ordered_sources)} evidence source(s) mention {subject}: {preview}'
+    details = _evidence_source_detail_summary(ordered_sources, source_details or {})
+    if details:
+        summary = f'{summary}; source details: {details}'
+    return summary
+
+
+def _evidence_source_detail_summary(
+    ordered_sources: Sequence[str],
+    source_details: Mapping[str, str],
+) -> str:
+    detail_parts = [
+        f'{source} => {source_details[source]}'
+        for source in ordered_sources[:_MAX_EVIDENCE_SOURCES_PER_ROW]
+        if source_details.get(source)
+    ]
+    if not detail_parts:
+        return ''
+    if len(source_details) > _MAX_EVIDENCE_SOURCES_PER_ROW:
+        detail_parts.append('...')
+    return '; '.join(detail_parts)
 
 
 def _repo_rel(root: Path, path: Path) -> str:

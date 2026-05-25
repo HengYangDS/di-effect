@@ -11,6 +11,7 @@ Boundary: pure JSON payload transformation; does not scan skills or mutate work 
 
 from collections.abc import Mapping
 
+from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
 
@@ -77,6 +78,9 @@ def build_skill_task_projection(
         meta_skill_kind = row.get('meta_skill_kind')
         if isinstance(meta_skill_kind, str) and meta_skill_kind:
             task['meta_skill_kind'] = meta_skill_kind
+        source_details = mapping_or_empty(row.get('source_details'))
+        if source_details:
+            task['source_details'] = source_details
         tasks.append(task)
     return {
         'version': 1,
