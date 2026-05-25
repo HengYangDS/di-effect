@@ -9,6 +9,7 @@ Boundary: reads local evidence files and the canonical skill-activation contract
 # Imports
 # ============================================================================
 
+import json
 import re
 from collections import defaultdict
 from collections.abc import Mapping
@@ -97,8 +98,6 @@ _META_SKILL_SIGNAL_GROUPS = {
         'skill self-discovery',
         'self-discovery',
         'self discovery',
-        '"budget_exceeded": true',
-        '"budget_exceeded":true',
         'timing budget exceeded',
         'feedback loop latency',
         '技能触发错误',
@@ -189,6 +188,7 @@ _HOOK_TIMING_EVIDENCE_FILES = (
     Path('var/reports/hooks/pre-commit.events.jsonl'),
     Path('var/reports/hooks/pre-push.events.jsonl'),
 )
+_HOOK_TIMING_EVIDENCE_PATHS = frozenset(path.as_posix() for path in _HOOK_TIMING_EVIDENCE_FILES)
 _GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
 _GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
 _MAX_EVIDENCE_FILE_BYTES = 200_000
@@ -242,22 +242,47 @@ def _collect_evidence_sources(
     meta_skill_sources: dict[str, set[str]] = defaultdict(set)
     for evidence_file in evidence_files:
         rel_source = _repo_rel(root, evidence_file)
+        if _is_hook_timing_evidence_file(rel_source):
+            if _hook_timing_has_budget_overrun(evidence_file):
+                meta_skill_sources['evaluate'].add(rel_source)
+            continue
         text = _read_limited_text(evidence_file)
         if not text:
             continue
-        for meta_skill_key in _evidence_meta_skill_keys(text):
-            meta_skill_sources[meta_skill_key].add(rel_source)
-        for skill_name in _evidence_skill_names(text):
-            normalized_skill_name = _normalize_evidence_skill_name(skill_name, known_skill_names)
-            if normalized_skill_name not in known_skill_names:
-                unknown_skill_sources[normalized_skill_name].add(rel_source)
-        for rel_path in _evidence_repo_paths(text):
-            if _is_ignored_evidence_path(rel_path):
-                continue
-            if contract_rows and match_skill_names(contract_rows, rel_path):
-                continue
-            uncovered_path_sources[rel_path].add(rel_source)
+        _collect_text_evidence_source(
+            text=text,
+            rel_source=rel_source,
+            contract_rows=contract_rows,
+            known_skill_names=known_skill_names,
+            unknown_skill_sources=unknown_skill_sources,
+            uncovered_path_sources=uncovered_path_sources,
+            meta_skill_sources=meta_skill_sources,
+        )
     return unknown_skill_sources, uncovered_path_sources, meta_skill_sources
+
+
+def _collect_text_evidence_source(
+    *,
+    text: str,
+    rel_source: str,
+    contract_rows: Sequence[Mapping[str, object]],
+    known_skill_names: frozenset[str],
+    unknown_skill_sources: dict[str, set[str]],
+    uncovered_path_sources: dict[str, set[str]],
+    meta_skill_sources: dict[str, set[str]],
+) -> None:
+    for meta_skill_key in _evidence_meta_skill_keys(text):
+        meta_skill_sources[meta_skill_key].add(rel_source)
+    for skill_name in _evidence_skill_names(text):
+        normalized_skill_name = _normalize_evidence_skill_name(skill_name, known_skill_names)
+        if normalized_skill_name not in known_skill_names:
+            unknown_skill_sources[normalized_skill_name].add(rel_source)
+    for rel_path in _evidence_repo_paths(text):
+        if _is_ignored_evidence_path(rel_path):
+            continue
+        if contract_rows and match_skill_names(contract_rows, rel_path):
+            continue
+        uncovered_path_sources[rel_path].add(rel_source)
 
 
 def _unknown_skill_rows(
@@ -383,6 +408,26 @@ def _read_limited_text(path: Path) -> str:
     if path.stat().st_size > _MAX_EVIDENCE_FILE_BYTES:
         return ''
     return read_text(path, encoding='utf-8', errors=EXTERNAL_TEXT_ERRORS)
+
+
+def _is_hook_timing_evidence_file(rel_source: str) -> bool:
+    return rel_source in _HOOK_TIMING_EVIDENCE_PATHS
+
+
+def _hook_timing_has_budget_overrun(path: Path) -> bool:
+    text = _read_limited_text(path)
+    if not text:
+        return False
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            payload = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(payload, Mapping) and payload.get('budget_exceeded') is True:
+            return True
+    return False
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:

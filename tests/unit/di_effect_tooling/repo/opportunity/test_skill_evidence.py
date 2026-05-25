@@ -412,6 +412,28 @@ def test_skill_opportunity_report_ignores_hook_timing_without_budget_overrun(
     assert rows == []
 
 
+def test_skill_opportunity_report_ignores_nested_hook_timing_token(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    events_root = tmp_path / 'var' / 'reports' / 'hooks'
+    events_root.mkdir(parents=True)
+    (events_root / 'pre-push.events.jsonl').write_text(
+        (
+            '{"event": "pre_push_hook", "budget_exceeded": false, '
+            '"diagnostic": {"budget_exceeded": true}}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
+
+
 def test_skill_opportunity_report_ignores_generated_policy_evidence(
     tmp_path: Path,
 ) -> None:

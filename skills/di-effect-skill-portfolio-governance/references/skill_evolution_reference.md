@@ -248,9 +248,11 @@ Generic discovery-loop gaps such as "new skill discovery" or "skill self-discove
 `evaluate` family. Do not infer an ordinary new-skill candidate unless the evidence names an
 explicit missing skill.
 
-Hook timing rows are evaluated narrowly. A persisted hook event with `"budget_exceeded": true` maps
-to the `evaluate` family because feedback-loop latency weakens proof and self-correction quality.
-Hook timing rows without a budget overrun stay silent.
+Hook timing rows are evaluated narrowly. The scanner parses the approved hook timing files as JSONL.
+A persisted hook event maps to the `evaluate` family only when the parsed row has top-level
+`budget_exceeded` equal to boolean `true`, because feedback-loop latency weakens proof and
+self-correction quality. Hook timing rows without a top-level budget overrun stay silent, including
+nested diagnostics or textual tokens.
 
 ---
 

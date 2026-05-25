@@ -1198,6 +1198,16 @@ inputs.
   skill portfolio proof, scanner, and evolution mechanics before creating, splitting, or renaming
   skills
 
+#### Scenario: hook timing evidence uses structured budget-overrun fields
+
+- GIVEN retained hook timing telemetry records JSONL rows under approved hook timing evidence files
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN it MUST classify hook timing budget evidence from the parsed row's top-level
+  `budget_exceeded` boolean field
+- AND rows without top-level `budget_exceeded=true` MUST NOT emit hook timing skill opportunity rows
+- AND nested diagnostic fields or textual tokens inside hook timing files MUST NOT trigger hook
+  timing skill opportunity rows
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement
