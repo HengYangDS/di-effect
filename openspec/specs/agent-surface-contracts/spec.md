@@ -782,11 +782,21 @@ mining inputs.
 
 #### Scenario: unknown skill invocation becomes a candidate row
 
-- GIVEN retained evidence mentions an unknown `$skill` token or an explicit `missing skill: <name>`
-  marker
+- GIVEN retained evidence mentions an unknown `$di-effect-*` or `$openspec-*` skill token or an
+  explicit `missing skill: <name>` marker
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN the report MUST include an `unmapped_skill_invocation` row with category `evidence_new_skill`
 - AND the row MUST preserve evidence source paths and source count
+
+#### Scenario: generic shell variables are not skill candidates
+
+- GIVEN retained evidence contains lowercase shell or template variables such as `$path`,
+  `$provider`, or `$branch`
+- AND the evidence does not include an explicit missing-skill marker for those names
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the scanner MUST NOT emit `unmapped_skill_invocation` rows for those generic `$token` values
+- AND unknown `$token` invocations MUST count as new-skill evidence only when they use the
+  `$di-effect-*` or `$openspec-*` skill namespaces
 
 #### Scenario: repeated uncovered path evidence becomes a coverage-gap row
 

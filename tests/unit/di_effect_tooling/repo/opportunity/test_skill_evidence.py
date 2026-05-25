@@ -137,6 +137,55 @@ def test_skill_opportunity_report_mines_chinese_skill_gap_markers(tmp_path: Path
     ]
 
 
+def test_skill_opportunity_report_mines_namespaced_skill_tokens(tmp_path: Path) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        'User correction: use $di-effect-release-orchestration for release closeout.',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['skill'] for row in rows] == ['candidate:di-effect-release-orchestration']
+
+
+def test_skill_opportunity_report_ignores_generic_shell_tokens(tmp_path: Path) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        'Command note: set $path, $provider, and $branch before rerunning skill proof.',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:meta:evaluate:meta_skill_evidence',
+            'skill': 'candidate:meta:evaluate',
+            'issue': 'meta_skill_evidence',
+            'severity': 50,
+            'evidence': (
+                '1 evidence source(s) mention meta-skill signal evaluate: '
+                'var/evidence/run-1/notes.md'
+            ),
+            'category': 'evidence_meta_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/run-1/notes.md'],
+            'meta_skill_kind': 'evaluate',
+        }
+    ]
+
+
 def test_skill_opportunity_report_classifies_chinese_meta_skill_signals(
     tmp_path: Path,
 ) -> None:

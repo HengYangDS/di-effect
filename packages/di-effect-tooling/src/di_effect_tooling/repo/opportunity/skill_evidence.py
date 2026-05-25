@@ -27,6 +27,7 @@ from di_effect_tooling.runtime.shape import mapping_sequence
 # ============================================================================
 
 _SKILL_INVOCATION_TOKEN_RE = re.compile(r'\$[a-z0-9][a-z0-9-]*')
+_SKILL_INVOCATION_NAMESPACES = ('di-effect-', 'openspec-')
 _SKILL_GAP_MARKER_RE = re.compile(
     r'\b(?:missing|needed|candidate|new)\s+skill(?:\s+opportunity)?\s*[:=]\s*'
     r'([a-z0-9][a-z0-9-]*)',
@@ -385,7 +386,7 @@ def _known_skill_names(
 
 
 def _evidence_skill_names(text: str) -> tuple[str, ...]:
-    names = {token[1:] for token in _SKILL_INVOCATION_TOKEN_RE.findall(text)}
+    names = _namespaced_skill_invocation_names(text)
     names.update(match.group(1).lower() for match in _SKILL_GAP_MARKER_RE.finditer(text))
     names.update(match.group(1).lower() for match in _CJK_SKILL_GAP_MARKER_RE.finditer(text))
     names.difference_update(
@@ -398,6 +399,15 @@ def _evidence_skill_names(text: str) -> tuple[str, ...]:
         name for name in names if name.startswith('di-effect-') or f'di-effect-{name}' not in names
     }
     return tuple(sorted(normalized_names))
+
+
+def _namespaced_skill_invocation_names(text: str) -> set[str]:
+    names = set()
+    for token in _SKILL_INVOCATION_TOKEN_RE.findall(text):
+        name = token[1:]
+        if name.startswith(_SKILL_INVOCATION_NAMESPACES):
+            names.add(name)
+    return names
 
 
 def _evidence_meta_skill_keys(text: str) -> tuple[str, ...]:

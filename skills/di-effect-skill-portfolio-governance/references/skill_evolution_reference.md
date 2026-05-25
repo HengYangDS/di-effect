@@ -189,12 +189,12 @@ registry. It also mines bounded evidence inputs:
 
 It classifies evidence rows separately from structural portfolio drift:
 
-| Category                | Issue                       | Signal                                                                                    | Action bias                                      |
-| ----------------------- | --------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `portfolio_contract`    | structural drift            | Missing frontmatter, stale command text, missing reference link, or interface mismatch    | Patch the existing skill or contract             |
-| `evidence_new_skill`    | `unmapped_skill_invocation` | Evidence mentions an unknown `$skill` token or explicit `missing skill: <name>` marker    | Evaluate create/update candidate with examples   |
-| `evidence_contract_gap` | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match | Update coverage or split/create a narrower skill |
-| `evidence_meta_skill`   | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills               | Evaluate as second-order portfolio mechanism     |
+| Category                | Issue                       | Signal                                                                                                       | Action bias                                      |
+| ----------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| `portfolio_contract`    | structural drift            | Missing frontmatter, stale command text, missing reference link, or interface mismatch                       | Patch the existing skill or contract             |
+| `evidence_new_skill`    | `unmapped_skill_invocation` | Evidence mentions an unknown `$di-effect-*` / `$openspec-*` token or explicit `missing skill: <name>` marker | Evaluate create/update candidate with examples   |
+| `evidence_contract_gap` | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match                    | Update coverage or split/create a narrower skill |
+| `evidence_meta_skill`   | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills                                  | Evaluate as second-order portfolio mechanism     |
 
 Evidence mining is language-tolerant for the repository's operating language. It recognizes English
 and Chinese markers for unknown skills, meta-skill candidates, routing misses, trigger errors,
@@ -204,9 +204,11 @@ signals. Keep the taxonomy English and machine-stable (`compose`, `evaluate`, `l
 classification, not a translation layer.
 
 The repeated-source rule is intentional: a single uncovered path mention is usually routing noise,
-while two independent evidence sources justify a backlog row. Unknown `$skill` invocations are
-already explicit user or runtime intent and can surface after one source, but they still require
-human validation before creating a skill.
+while two independent evidence sources justify a backlog row. Unknown namespaced `$di-effect-*` or
+`$openspec-*` invocations are already explicit user or runtime intent and can surface after one
+source, but they still require human validation before creating a skill. Generic shell or template
+variables such as `$path`, `$provider`, and `$branch` do not count as skill invocations unless an
+explicit missing-skill marker names the candidate.
 
 Do not feed the live `var/artifacts/skills/opportunities.*` output back into the same scan. Use
 history snapshots or concrete execution evidence so the loop discovers new signals rather than
