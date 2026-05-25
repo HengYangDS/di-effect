@@ -53,9 +53,11 @@ from di_effect_tooling.repo.runtime.artifacts.sync import check_artifact_project
 from di_effect_tooling.repo.runtime.artifacts.sync import json_document_artifact_projection
 from di_effect_tooling.repo.runtime.artifacts.sync import run_artifact_sync
 from di_effect_tooling.repo.runtime.artifacts.sync import text_artifact_projection
+from di_effect_tooling.repo.runtime.artifacts.writing.publication import write_history_snapshot
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import collect_contract_report
+from di_effect_tooling.runtime.shape import int_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -605,6 +607,7 @@ def _run_skill_scan(args: RuntimeNamespace) -> int:
     root = repo_root()
     output = namespace_path(args, 'output')
     markdown_output = namespace_path(args, 'markdown_output')
+    output_path = _resolve_repo_relative(root, output)
     payload = build_skill_opportunity_report(
         root=root,
         skills_root=namespace_path(args, 'skills_root'),
@@ -612,12 +615,15 @@ def _run_skill_scan(args: RuntimeNamespace) -> int:
     markdown = render_skill_opportunity_markdown(payload)
     return _write_or_check_outputs(
         root,
-        _resolve_repo_relative(root, output),
+        output_path,
         payload,
         markdown_output,
         markdown,
         check=namespace_bool(args, 'check'),
         write_message=f'Wrote skill opportunities: {output.as_posix()}',
+        after_write=lambda: write_history_snapshot(
+            output_path, dict(payload), stem='opportunities'
+        ),
     )
 
 
@@ -642,7 +648,7 @@ def _run_skill_proof(args: RuntimeNamespace) -> int:
     if exit_code != 0:
         return exit_code
     summary = mapping_or_empty(payload.get('summary'))
-    failing_findings = int(summary.get('failing_finding_count') or 0)
+    failing_findings = int_value(summary.get('failing_finding_count'), default=0)
     if namespace_bool(args, 'fail_on_findings') and failing_findings > 0:
         emit_line(f'Behavior proof findings failed: {failing_findings}')
         return 1
@@ -836,6 +842,7 @@ def _write_or_check_outputs(
     *,
     check: bool,
     write_message: str,
+    after_write: Callable[[], object] | None = None,
 ) -> int:
     return run_artifact_sync(
         (
@@ -849,8 +856,18 @@ def _write_or_check_outputs(
         ),
         check=check,
         report=_ARTIFACT_CHECK_REPORT,
-        after_write=lambda: emit_line(write_message),
+        after_write=lambda: _after_write_outputs(write_message, after_write=after_write),
     )
+
+
+def _after_write_outputs(
+    write_message: str,
+    *,
+    after_write: Callable[[], object] | None,
+) -> None:
+    if after_write is not None:
+        after_write()
+    emit_line(write_message)
 
 
 def _check_mapping_output(root: Path, output: Path, payload: Mapping[str, object]) -> int:

@@ -774,11 +774,10 @@ Skill-opportunity discovery MUST mine bounded retained execution evidence for ex
 intent, repeated activation coverage gaps, second-order meta-skill signals, governed skill interface
 sidecar metadata drift, governed skill proof suite drift and lifecycle coverage, external skill
 provenance gaps, deterministic skill proof report status, portfolio proof coverage posture, proof
-coverage task projection, activation-contract health, activation-contract-derived coverage matrix
 posture, and activation-contract-derived relation proof coverage while preserving tracked skill
-activation contracts as the coverage and relation authority, excluding runtime artifact paths from
+structure, activation coverage, and proof ledgers as the SSOT, separating structural drift from
 coverage-gap candidates, and excluding generated policy governance-fact artifacts from evidence
-mining inputs.
+inputs.
 
 #### Scenario: unknown skill invocation becomes a candidate row
 
@@ -1140,6 +1139,15 @@ mining inputs.
 - WHEN `di-effect repo opportunity skill-scan` mines retained evidence
 - THEN the scanner MUST NOT use those generated policy artifacts as evidence sources
 - AND it MUST NOT emit meta-skill or new-skill candidate rows from generated policy artifact text
+
+#### Scenario: skill-scan writes retained history snapshots
+
+- GIVEN `di-effect repo opportunity skill-scan` writes `var/artifacts/skills/opportunities.json` and
+  `var/artifacts/skills/opportunities.md`
+- WHEN the command runs without `--check`
+- THEN it MUST also write one timestamped JSON snapshot under `var/artifacts/skills/history/`
+- AND the snapshot payload MUST match the generated skill-opportunity report payload
+- AND `di-effect repo opportunity skill-scan --check` MUST NOT create or update history snapshots
 
 ### Requirement: Skill References Share External Adoption Trust Boundary
 

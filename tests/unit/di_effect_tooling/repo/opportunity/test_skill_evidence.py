@@ -4,9 +4,15 @@
 # Imports
 # ============================================================================
 
+import shutil
 from pathlib import Path
 
+import pytest
+
+import di_effect_tooling.repo.opportunity.cli.command as opportunity_command
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from tests._json import load_json_mapping_file
 from tests._toml import write_toml_text_file
 
 # ============================================================================
@@ -282,3 +288,57 @@ def test_skill_opportunity_report_ignores_generated_policy_evidence(
     rows = payload['opportunities']
     assert isinstance(rows, list)
     assert rows == []
+
+
+def test_skill_scan_runner_writes_history_snapshot(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
+
+    exit_code = opportunity_command._run_skill_scan(
+        RuntimeNamespace(
+            skills_root=Path('skills'),
+            output=Path('var/artifacts/skills/opportunities.json'),
+            markdown_output=Path('var/artifacts/skills/opportunities.md'),
+            check=False,
+        )
+    )
+
+    assert exit_code == 0
+    latest_path = tmp_path / 'var' / 'artifacts' / 'skills' / 'opportunities.json'
+    history_files = sorted((latest_path.parent / 'history').glob('opportunities_*.json'))
+    assert len(history_files) == 1
+    assert load_json_mapping_file(history_files[0]) == load_json_mapping_file(latest_path)
+
+
+def test_skill_scan_check_does_not_write_history_snapshot(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
+    args = RuntimeNamespace(
+        skills_root=Path('skills'),
+        output=Path('var/artifacts/skills/opportunities.json'),
+        markdown_output=Path('var/artifacts/skills/opportunities.md'),
+        check=False,
+    )
+    assert opportunity_command._run_skill_scan(args) == 0
+    history_root = tmp_path / 'var' / 'artifacts' / 'skills' / 'history'
+    shutil.rmtree(history_root)
+
+    exit_code = opportunity_command._run_skill_scan(
+        RuntimeNamespace(
+            skills_root=Path('skills'),
+            output=Path('var/artifacts/skills/opportunities.json'),
+            markdown_output=Path('var/artifacts/skills/opportunities.md'),
+            check=True,
+        )
+    )
+
+    assert exit_code == 0
+    assert not history_root.exists()

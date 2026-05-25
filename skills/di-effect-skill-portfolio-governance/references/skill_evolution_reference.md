@@ -187,6 +187,11 @@ registry. It also mines bounded evidence inputs:
 - `var/tools/control_plane/events.log` when present.
 - `var/artifacts/skills/history/**` historical skill-opportunity JSON snapshots.
 
+When `di-effect repo opportunity skill-scan` writes the current JSON and Markdown reports, it also
+writes one timestamped JSON snapshot under `var/artifacts/skills/history/`. `--check` remains
+read-only and does not create history. This keeps the chronicle loop local and ignored while giving
+future scans a retained input that is not the live regenerated `opportunities.*` output.
+
 It classifies evidence rows separately from structural portfolio drift:
 
 | Category                | Issue                       | Signal                                                                                                       | Action bias                                      |
