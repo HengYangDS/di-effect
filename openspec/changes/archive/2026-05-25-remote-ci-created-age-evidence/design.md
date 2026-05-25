@@ -6,8 +6,9 @@
 
 The remote CI evidence parser intentionally does not classify every `created` status as a residual,
 because an immediately-created pipeline is normal. The missing middle is timestamp evidence: if an
-observation includes the provider creation time and a later observation time, the scanner can derive
-the same stuck-age fact without requiring manual `age_seconds` calculation.
+observation includes the provider creation time and an observation time at least 300 seconds after
+creation, the scanner can derive the same stuck-age fact without requiring manual `age_seconds`
+calculation.
 
 ---
 

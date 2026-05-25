@@ -105,8 +105,9 @@ order as the unresolved residual posture. Rows with `scheduler_residual`, `manua
 opportunity.
 
 For stuck `created` or `waiting_for_resource` statuses, prefer concrete timing facts over prose:
-include `age_seconds`/`stuck_seconds`, or include the provider `created_at` timestamp plus a later
-`observed_at`, `checked_at`, or `detected_at` timestamp so the scanner can derive the stuck age.
+include `age_seconds`/`stuck_seconds`, or include the provider `created_at` timestamp plus an
+`observed_at`, `checked_at`, or `detected_at` timestamp at least 300 seconds after creation so the
+scanner can derive the stuck age.
 
 ## Root-Cause Patterns
 

@@ -4,10 +4,10 @@
 
 ## Why
 
-Skill opportunity discovery now uses dedicated structured evidence parsers under
-`repo/opportunity/evidence/`, but those parser files currently activate only the generic code-change
-skill. That leaves the skill self-discovery mechanism partially outside the skill-portfolio owner
-that governs scanner semantics, taxonomy, and proof behavior.
+Skill opportunity discovery uses dedicated structured evidence parsers under
+`repo/opportunity/evidence/`, but those parser files activated only the generic code-change skill.
+That leaves the skill self-discovery mechanism partially outside the skill-portfolio owner that
+governs scanner semantics, taxonomy, and proof behavior.
 
 This is a small SSOT coverage correction: the code remains package implementation, but the semantic
 owner for skill evidence parser behavior must be the skill portfolio contract.

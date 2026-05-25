@@ -6,9 +6,9 @@
 
 Remote GitLab pipelines can stay in `created` without entering runner queue. The retained evidence
 contract already says stuck remote `created` states should route to
-`di-effect-ci-runtime-parity-diagnosis`, but the parser currently requires manual boolean flags or
-precomputed age seconds. That leaves a discovery gap when an observer records concrete provider
-timestamps instead of calculating duration by hand.
+`di-effect-ci-runtime-parity-diagnosis`, but the parser required manual boolean flags or precomputed
+age seconds. That leaves a discovery gap when an observer records concrete provider timestamps
+instead of calculating duration by hand.
 
 This change keeps the existing skill owner and evidence file. It makes the scanner derive stuck age
 from timestamp fields so the residual can be discovered from durable facts rather than chat memory.
