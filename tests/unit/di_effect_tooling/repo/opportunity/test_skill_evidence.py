@@ -20,13 +20,13 @@ from tests._toml import write_toml_text_file
 # ============================================================================
 
 
-def _write_demo_skill(tmp_path: Path) -> None:
-    skill_root = tmp_path / 'skills' / 'demo'
+def _write_demo_skill(tmp_path: Path, *, skill_name: str = 'demo') -> None:
+    skill_root = tmp_path / 'skills' / skill_name
     (skill_root / 'agents').mkdir(parents=True)
     (skill_root / 'SKILL.md').write_text(
         (
             '---\n'
-            'name: demo\n'
+            f'name: {skill_name}\n'
             'description: Demo skill. Use when validating skill evidence.\n'
             '---\n\n'
             '# Demo\n\n'
@@ -40,7 +40,7 @@ def _write_demo_skill(tmp_path: Path) -> None:
             'interface:\n'
             '  display_name: "Demo"\n'
             '  short_description: "Demo"\n'
-            '  default_prompt: "Use $demo to validate skill evidence."\n'
+            f'  default_prompt: "Use ${skill_name} to validate skill evidence."\n'
         ),
         encoding='utf-8',
     )
@@ -55,7 +55,7 @@ def _write_demo_skill(tmp_path: Path) -> None:
     )
 
 
-def _write_skill_contract(tmp_path: Path) -> None:
+def _write_skill_contract(tmp_path: Path, *, skill_name: str = 'demo') -> None:
     policy_root = tmp_path / '.config' / 'tooling' / 'repo'
     policy_root.mkdir(parents=True, exist_ok=True)
     write_toml_text_file(
@@ -67,7 +67,7 @@ def _write_skill_contract(tmp_path: Path) -> None:
             '[coverage]\n'
             'required_roots = ["skills"]\n\n'
             '[[skill]]\n'
-            'name = "demo"\n'
+            f'name = "{skill_name}"\n'
             'priority = 10\n'
             'subject = "demo"\n'
             'operation = "govern"\n'
@@ -78,7 +78,7 @@ def _write_skill_contract(tmp_path: Path) -> None:
             'excludes = []\n'
             'intent_tokens = ["demo"]\n'
             'path_globs = ["skills/**"]\n'
-            'pre_reads = ["skills/demo/SKILL.md"]\n'
+            f'pre_reads = ["skills/{skill_name}/SKILL.md"]\n'
             'during_rules = ["test"]\n'
             'post_checks = ["test"]\n'
             'broadcast_targets = ["knowledge"]\n'
@@ -150,6 +150,44 @@ def test_skill_opportunity_report_mines_namespaced_skill_tokens(tmp_path: Path) 
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
         'User correction: use $di-effect-release-orchestration for release closeout.',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['skill'] for row in rows] == ['candidate:di-effect-release-orchestration']
+
+
+def test_skill_opportunity_report_normalizes_known_skill_shorthand(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-quality-gate-triage')
+    _write_skill_contract(tmp_path, skill_name='di-effect-quality-gate-triage')
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        'User correction: missing skill: quality-gate-triage for local gate selection.',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
+
+
+def test_skill_opportunity_report_namespaces_bare_repo_skill_candidates(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-demo')
+    _write_skill_contract(tmp_path, skill_name='di-effect-demo')
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        'User correction: missing skill: release-orchestration.',
         encoding='utf-8',
     )
 

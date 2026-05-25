@@ -1149,6 +1149,23 @@ inputs.
 - AND the snapshot payload MUST match the generated skill-opportunity report payload
 - AND `di-effect repo opportunity skill-scan --check` MUST NOT create or update history snapshots
 
+#### Scenario: explicit skill shorthand resolves to canonical names
+
+- GIVEN retained evidence uses an explicit missing-skill marker with a bare skill shorthand
+- AND the tracked portfolio already contains a namespaced skill matching that shorthand
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the scanner MUST resolve the evidence to the existing canonical skill name before deciding
+  whether it is unknown
+- AND it MUST NOT emit a new-skill candidate for an existing canonical skill
+
+#### Scenario: bare repo skill candidates use the repository namespace
+
+- GIVEN retained evidence uses an explicit missing-skill marker with a bare unknown skill name
+- AND the active tracked portfolio uses namespaced repository skills without bare active skill names
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the scanner MUST emit the candidate under the repository `di-effect-*` namespace
+- AND namespaced `$di-effect-*` or `$openspec-*` evidence MUST remain unchanged
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement

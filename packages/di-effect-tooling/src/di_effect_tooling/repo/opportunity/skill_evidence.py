@@ -230,8 +230,9 @@ def _collect_evidence_sources(
         for meta_skill_key in _evidence_meta_skill_keys(text):
             meta_skill_sources[meta_skill_key].add(rel_source)
         for skill_name in _evidence_skill_names(text):
-            if skill_name not in known_skill_names:
-                unknown_skill_sources[skill_name].add(rel_source)
+            normalized_skill_name = _normalize_evidence_skill_name(skill_name, known_skill_names)
+            if normalized_skill_name not in known_skill_names:
+                unknown_skill_sources[normalized_skill_name].add(rel_source)
         for rel_path in _evidence_repo_paths(text):
             if _is_ignored_evidence_path(rel_path):
                 continue
@@ -408,6 +409,27 @@ def _namespaced_skill_invocation_names(text: str) -> set[str]:
         if name.startswith(_SKILL_INVOCATION_NAMESPACES):
             names.add(name)
     return names
+
+
+def _normalize_evidence_skill_name(name: str, known_skill_names: frozenset[str]) -> str:
+    if name in known_skill_names or name.startswith(_SKILL_INVOCATION_NAMESPACES):
+        return name
+    for namespace in _SKILL_INVOCATION_NAMESPACES:
+        namespaced_name = f'{namespace}{name}'
+        if namespaced_name in known_skill_names:
+            return namespaced_name
+    default_namespace = _default_candidate_namespace(known_skill_names)
+    if default_namespace:
+        return f'{default_namespace}{name}'
+    return name
+
+
+def _default_candidate_namespace(known_skill_names: frozenset[str]) -> str:
+    if any(not name.startswith(_SKILL_INVOCATION_NAMESPACES) for name in known_skill_names):
+        return ''
+    if any(name.startswith('di-effect-') for name in known_skill_names):
+        return 'di-effect-'
+    return ''
 
 
 def _evidence_meta_skill_keys(text: str) -> tuple[str, ...]:

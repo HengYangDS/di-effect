@@ -215,6 +215,11 @@ source, but they still require human validation before creating a skill. Generic
 variables such as `$path`, `$provider`, and `$branch` do not count as skill invocations unless an
 explicit missing-skill marker names the candidate.
 
+Explicit missing-skill markers may use shorthand, but the scanner normalizes them before reporting
+new-skill rows. If a bare name matches an existing namespaced skill, the existing canonical skill
+wins and no new-skill row is emitted. If the active portfolio is fully namespaced and a bare unknown
+repo-skill candidate appears, the scanner reports it under the repository `di-effect-*` namespace.
+
 Do not feed the live `var/artifacts/skills/opportunities.*` output back into the same scan. Use
 history snapshots or concrete execution evidence so the loop discovers new signals rather than
 amplifying its previous output.
