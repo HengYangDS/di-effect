@@ -198,6 +198,64 @@ def test_skill_opportunity_report_namespaces_bare_repo_skill_candidates(
     assert [row['skill'] for row in rows] == ['candidate:di-effect-release-orchestration']
 
 
+def test_skill_opportunity_report_normalizes_subject_first_known_skill_gap(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-quality-gate-triage')
+    _write_skill_contract(tmp_path, skill_name='di-effect-quality-gate-triage')
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        'User correction: skill gap: quality-gate-triage for local gate selection.',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
+
+
+def test_skill_opportunity_report_mines_english_subject_first_skill_gap(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-demo')
+    _write_skill_contract(tmp_path, skill_name='di-effect-demo')
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        'User correction: skill gap: release-orchestration.',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['skill'] for row in rows] == ['candidate:di-effect-release-orchestration']
+
+
+def test_skill_opportunity_report_mines_chinese_subject_first_skill_gap(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-demo')
+    _write_skill_contract(tmp_path, skill_name='di-effect-demo')
+    fullwidth_colon = '\uff1a'
+    evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
+    evidence_root.mkdir(parents=True)
+    (evidence_root / 'notes.md').write_text(
+        f'用户纠偏{fullwidth_colon}技能缺口{fullwidth_colon}release-orchestration。',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert [row['skill'] for row in rows] == ['candidate:di-effect-release-orchestration']
+
+
 def test_skill_opportunity_report_ignores_generic_shell_tokens(tmp_path: Path) -> None:
     _write_demo_skill(tmp_path)
     _write_skill_contract(tmp_path)

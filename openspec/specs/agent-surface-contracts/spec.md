@@ -1166,6 +1166,17 @@ inputs.
 - THEN the scanner MUST emit the candidate under the repository `di-effect-*` namespace
 - AND namespaced `$di-effect-*` or `$openspec-*` evidence MUST remain unchanged
 
+#### Scenario: subject-first skill-gap markers become candidate rows
+
+- GIVEN retained evidence uses a subject-first explicit skill-gap marker such as
+  `skill gap: <name>`, `skill needed: <name>`, or `技能缺口：<name>`
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the scanner MUST treat the marker as bounded explicit unknown-skill evidence
+- AND the extracted name MUST flow through the same canonical skill-name normalization used by
+  `missing skill: <name>` evidence
+- AND generic discovery-gap prose without a named skill candidate MUST remain bounded meta-skill
+  evidence rather than ordinary new-skill evidence
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement

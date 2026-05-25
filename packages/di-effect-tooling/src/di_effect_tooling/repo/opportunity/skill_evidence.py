@@ -33,8 +33,18 @@ _SKILL_GAP_MARKER_RE = re.compile(
     r'([a-z0-9][a-z0-9-]*)',
     re.IGNORECASE,
 )
+_SKILL_SUBJECT_FIRST_GAP_MARKER_RE = re.compile(
+    r'\bskill\s+(?:gap|needed|missing|candidate|opportunity)\s*[:=]\s*'
+    r'([a-z0-9][a-z0-9-]*)',
+    re.IGNORECASE,
+)
 _CJK_SKILL_GAP_MARKER_RE = re.compile(
     r'(?:缺少|需要|候选|新增|新的?)\s*(?:skill|技能)(?:机会|缺口)?\s*[\uFF1A:=]\s*'
+    r'([a-z0-9][a-z0-9-]*)',
+    re.IGNORECASE,
+)
+_CJK_SKILL_SUBJECT_FIRST_GAP_MARKER_RE = re.compile(
+    r'(?:skill|技能)\s*(?:机会|缺口|需要|缺少|候选)\s*[\uFF1A:=]\s*'
     r'([a-z0-9][a-z0-9-]*)',
     re.IGNORECASE,
 )
@@ -389,7 +399,13 @@ def _known_skill_names(
 def _evidence_skill_names(text: str) -> tuple[str, ...]:
     names = _namespaced_skill_invocation_names(text)
     names.update(match.group(1).lower() for match in _SKILL_GAP_MARKER_RE.finditer(text))
+    names.update(
+        match.group(1).lower() for match in _SKILL_SUBJECT_FIRST_GAP_MARKER_RE.finditer(text)
+    )
     names.update(match.group(1).lower() for match in _CJK_SKILL_GAP_MARKER_RE.finditer(text))
+    names.update(
+        match.group(1).lower() for match in _CJK_SKILL_SUBJECT_FIRST_GAP_MARKER_RE.finditer(text)
+    )
     names.difference_update(
         match.group(1).lower() for match in _META_SKILL_MARKER_RE.finditer(text)
     )

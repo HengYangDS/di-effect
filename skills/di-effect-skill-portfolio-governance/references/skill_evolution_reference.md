@@ -219,6 +219,9 @@ Explicit missing-skill markers may use shorthand, but the scanner normalizes the
 new-skill rows. If a bare name matches an existing namespaced skill, the existing canonical skill
 wins and no new-skill row is emitted. If the active portfolio is fully namespaced and a bare unknown
 repo-skill candidate appears, the scanner reports it under the repository `di-effect-*` namespace.
+Subject-first explicit markers such as `skill gap: <name>`, `skill needed: <name>`, and
+`技能缺口：<name>` follow the same extraction and normalization path. Keep this bounded to machine-shaped
+candidate names; generic discovery-gap prose remains meta-skill evidence.
 
 Do not feed the live `var/artifacts/skills/opportunities.*` output back into the same scan. Use
 history snapshots or concrete execution evidence so the loop discovers new signals rather than
