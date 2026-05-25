@@ -172,6 +172,23 @@ def test_is_ignorable_stdio_shutdown_error_rejects_non_broken_resource() -> None
     assert _is_ignorable_stdio_shutdown_error(exc, runtime=_runtime()) is False
 
 
+def test_timeout_failure_detail_identifies_phase_and_log(tmp_path: Path) -> None:
+    exc = _FakeExceptionGroup('timeout group', [TimeoutError()])
+    errlog = tmp_path / 'mcp_smoke_openspec.log'
+
+    message = smoke_module._timeout_failure_detail(  # noqa: SLF001
+        'openspec',
+        'call_tool openspec after 180s',
+        exc,
+        errlog,
+    )
+
+    assert (
+        message
+        == f'openspec MCP smoke timed out during call_tool openspec after 180s. Inspect {errlog}.'
+    )
+
+
 def test_check_server_ignores_broken_resource_error_after_success(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

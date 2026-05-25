@@ -54,4 +54,4 @@ args = { json_lines = true }
 [[smoke_tool_calls]]
 server = "openspec"
 tool = "openspec"
-args = { args = ["list", "--json"], timeout_seconds = 60 }
+args = { args = ["list", "--json"], timeout_seconds = 180 }

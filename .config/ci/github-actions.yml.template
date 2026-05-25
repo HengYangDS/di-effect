@@ -155,7 +155,7 @@ jobs:
         fi
         if [ "${run_mcp_smoke}" = "1" ]; then
           di-effect workspace mcp sync-local-clients --ensure-venv
-          di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv
+          di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec
         else
           echo "OpenSpec MCP smoke skipped."
         fi
@@ -200,15 +200,23 @@ jobs:
       if: ${{ always() }}
       run: |
         DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=policy-finalize sh .config/ci/ensure_policy_cache_surfaces.sh
-        mkdir -p var/artifacts/likec4 var/reports/compliance
+        mkdir -p var/artifacts/likec4 var/reports/compliance var/tools/mcp/smoke
         test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
         test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt
+        test -s var/tools/mcp/smoke/placeholder.txt || printf 'placeholder\n' > var/tools/mcp/smoke/placeholder.txt
     - name: Upload compliance report
       if: ${{ always() }}
       uses: actions/upload-artifact@v4
       with:
         name: compliance-report
         path: var/reports/compliance
+        if-no-files-found: error
+    - name: Upload MCP smoke logs
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: mcp-smoke-logs
+        path: var/tools/mcp/smoke
         if-no-files-found: error
     - name: Upload LikeC4 artifacts
       if: ${{ env.DI_EFFECT_LIKEC4 == '1' && always() }}

@@ -7,7 +7,7 @@
 - [Closeout Gate Order](#closeout-gate-order)
 - [Hardening Loop](#hardening-loop)
 - [Failure Record](#failure-record)
-- [Retained Remote Scheduler Evidence](#retained-remote-scheduler-evidence)
+- [Retained Remote CI Evidence](#retained-remote-ci-evidence)
 - [Root-Cause Patterns](#root-cause-patterns)
 - [Mechanism Lessons](#mechanism-lessons)
 
@@ -77,13 +77,18 @@ Capture these fields before changing strategy:
   artifact or cache warning.
 - For remote scheduler residuals: provider, run or pipeline id, ref, SHA, status, stuck age when
   known, whether manual retry or retry was required, recovery action, and recovered status.
+- For remote dependency residuals: provider, pipeline id, job id/name, ref, SHA, dependency source,
+  failure category, compact failure pattern, retry action, and recovered status.
+- For hosted MCP smoke residuals: provider, pipeline id, job id/name, ref, SHA, failed server, smoke
+  phase, timeout budget, retained `var/tools/mcp/smoke` artifact state, retry action, and recovered
+  status.
 - Warnings that mention missing artifacts, missing caches, failed `git` commands, skipped gates, or
   fallback interpreters. Classify these before treating a green emulator as proof.
 - Warnings from external action runtimes or Debian package maintainer scripts. Record them as
   classified noise only after repo-owned bootstrap and proof-lane warnings are absent.
 - Next smallest rerun command and why it proves the mechanism.
 
-## Retained Remote Scheduler Evidence
+## Retained Remote CI Evidence
 
 When a hosted pipeline stalls in a provider scheduler state such as GitLab `created`, or when manual
 retry is required to move a remote pipeline forward, retain a compact JSONL observation under:
@@ -98,10 +103,28 @@ Use one observation per line. Include only concrete provider facts:
 {"event":"remote_ci_pipeline_observation","provider":"gitlab","pipeline_id":1997,"ref":"master","sha":"a764c4ec","status":"success","manual_retry_required":true,"recovery_action":"retry","recovered_status":"success"}
 ```
 
+When a hosted job fails in provider runtime setup because external dependency sources time out, emit
+a job-level row with the smallest concrete pattern:
+
+```json
+{"event":"remote_ci_job_observation","provider":"gitlab","pipeline_id":2010,"job_id":16136,"job_name":"policy","ref":"dev","sha":"b87e9ebbc","status":"failed","failure_category":"dependency_fetch","dependency_source":"pypi","failure_pattern":"ReadTimeoutError","retry_required":true,"recovery_action":"job-retry"}
+```
+
+When a hosted policy job reaches the runner but fails in repo-local MCP smoke, retain the same
+job-level shape instead of treating it as a scheduler residual:
+
+```json
+{"event":"remote_ci_job_observation","provider":"gitlab","pipeline_id":2010,"job_id":16150,"job_name":"policy","ref":"dev","sha":"b87e9ebbc","status":"failed","failure_category":"mcp_smoke_timeout","failure_pattern":"openspec call_tool timed out after 60s","retry_required":true,"recovery_action":"increase-smoke-budget"}
+```
+
 `di-effect repo opportunity skill-scan` treats the last parseable remote CI observation in file
 order as the unresolved residual posture. Rows with `scheduler_residual`, `manual_retry_required`,
 `retry_required`, or a stuck `created`/`waiting_for_resource` status route to
-`di-effect-ci-runtime-parity-diagnosis`; the next clean observation in file order closes the live
+`di-effect-ci-runtime-parity-diagnosis`. Rows with `runtime_residual`, `dependency_residual`,
+`dependency_fetch_residual`, `external_dependency_residual`, `network_residual`, or
+`failure_category` values such as `dependency_fetch`, `package_install`, `network_timeout`,
+`pypi_timeout`, `apt_fetch`, `mcp_smoke_timeout`, or `runner_resource_pressure` route to the same
+owner when the row status is `failed`. The next clean observation in file order closes the live
 opportunity.
 
 For stuck `created` or `waiting_for_resource` statuses, prefer concrete timing facts over prose:
@@ -118,6 +141,7 @@ Prefer mechanism fixes for these patterns:
 | Empty changed scope in emulator                                              | Host governance facts transport and copied workspace baseline                                                      |
 | MCP dependency missing in hosted Python                                      | MCP smoke client re-exec and repo-local MCP venv selection                                                         |
 | MCP smoke `deadline exceeded` after venv re-exec                             | Outer smoke deadline must include init, list-tools, and tool-call time                                             |
+| Hosted OpenSpec MCP smoke fails after exactly the tool timeout budget        | Increase the OpenSpec tool-call budget, retain `var/tools/mcp/smoke`, and emit phase-specific timeout diagnostics  |
 | Startup `sitecustomize` noise during pip or venv bootstrap                   | Optional startup hook imports and dependency timing                                                                |
 | Hosted gitleaks says no hook exists in stage `manual`                        | Align full pre-commit config selection, templates, and local CLI stage                                             |
 | Hosted policy passes, then `var/tmp/ci/bin/di-effect` is missing             | Keep CI command-plane bootstrap and helper binaries under stable `var/tools/ci/bin`                                |

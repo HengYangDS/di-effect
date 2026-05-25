@@ -27,7 +27,7 @@ from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     is_remote_ci_pipeline_evidence_file,
 )
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
-    remote_ci_unresolved_scheduler_residual_detail,
+    remote_ci_unresolved_runtime_residual_detail,
 )
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
@@ -276,7 +276,7 @@ def _collect_evidence_sources(
                     meta_skill_source_details['evaluate'][rel_source] = hook_timing_detail
             continue
         if is_remote_ci_pipeline_evidence_file(rel_source):
-            remote_ci_detail = remote_ci_unresolved_scheduler_residual_detail(
+            remote_ci_detail = remote_ci_unresolved_runtime_residual_detail(
                 _read_limited_text(evidence_file)
             )
             if remote_ci_detail is not None:

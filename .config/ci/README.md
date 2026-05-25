@@ -293,6 +293,8 @@ instead of pushing a task branch.
   when available.
 - Hosted policy jobs finalize `var/reports/compliance` after cleanup-capable gates so failed jobs do
   not emit `no matching files` artifact warnings.
+- Hosted policy jobs also retain repo-local MCP smoke logs under `var/tools/mcp/smoke` so remote
+  OpenSpec smoke failures do not collapse to trace-only diagnostics.
 - Policy runs also generate `var/reports/compliance/cross-platform-portability.json` via
   `check_cross_platform_portability --report-path ...`.
 - `run_ci_pipeline --auto-scan-refactor-opportunities` emits ranked opportunity artifacts under

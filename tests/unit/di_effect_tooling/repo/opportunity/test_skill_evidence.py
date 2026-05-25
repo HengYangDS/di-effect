@@ -547,6 +547,149 @@ def test_skill_opportunity_report_routes_remote_ci_created_residual_from_timesta
     ]
 
 
+def test_skill_opportunity_report_routes_remote_ci_runtime_residual_to_existing_skill(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        (
+            '{"event": "remote_ci_job_observation", "provider": "gitlab", '
+            '"pipeline_id": 2010, "job_id": 16136, "job_name": "policy", '
+            '"stage": "policy", "ref": "dev", '
+            '"sha": "b87e9ebbcec915c91625051598429fc3fd753be1", '
+            '"status": "failed", "failure_category": "dependency_fetch", '
+            '"dependency_source": "pypi", "failure_pattern": "ReadTimeoutError", '
+            '"retry_required": true, "recovery_action": "job-retry", '
+            '"log_excerpt": "pip install mcp>=1.27.0 timed out"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': ('di-effect-ci-runtime-parity-diagnosis:ci_runtime_residual_evidence'),
+            'skill': 'di-effect-ci-runtime-parity-diagnosis',
+            'issue': 'ci_runtime_residual_evidence',
+            'severity': 40,
+            'evidence': (
+                '1 evidence source(s) mention ci-runtime-parity residual: '
+                'var/evidence/ci/remote-pipelines.events.jsonl; source details: '
+                'var/evidence/ci/remote-pipelines.events.jsonl => '
+                'remote_ci_runtime_residual: provider=gitlab; pipeline_id=2010; '
+                'job_id=16136; job_name=policy; stage=policy; ref=dev; status=failed; '
+                'failure_category=dependency_fetch; dependency_source=pypi; '
+                'failure_pattern=ReadTimeoutError; retry_required=True; '
+                'recovery_action=job-retry; sha=b87e9ebbcec9; '
+                'log_excerpt=pip install mcp>=1.27.0 timed out'
+            ),
+            'category': 'evidence_existing_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/ci/remote-pipelines.events.jsonl'],
+            'source_details': {
+                'var/evidence/ci/remote-pipelines.events.jsonl': (
+                    'remote_ci_runtime_residual: provider=gitlab; pipeline_id=2010; '
+                    'job_id=16136; job_name=policy; stage=policy; ref=dev; status=failed; '
+                    'failure_category=dependency_fetch; dependency_source=pypi; '
+                    'failure_pattern=ReadTimeoutError; retry_required=True; '
+                    'recovery_action=job-retry; sha=b87e9ebbcec9; '
+                    'log_excerpt=pip install mcp>=1.27.0 timed out'
+                )
+            },
+        }
+    ]
+
+
+def test_skill_opportunity_report_routes_remote_ci_mcp_smoke_timeout_to_existing_skill(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        (
+            '{"event": "remote_ci_job_observation", "provider": "gitlab", '
+            '"pipeline_id": 2010, "job_id": 16150, "job_name": "policy", '
+            '"stage": "policy", "ref": "dev", '
+            '"sha": "b87e9ebbcec915c91625051598429fc3fd753be1", '
+            '"status": "failed", "failure_category": "mcp_smoke_timeout", '
+            '"failure_pattern": "openspec call_tool timed out after 60s", '
+            '"log_excerpt": "MCP smoke openspec detail: unhandled errors in a TaskGroup"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': ('di-effect-ci-runtime-parity-diagnosis:ci_runtime_residual_evidence'),
+            'skill': 'di-effect-ci-runtime-parity-diagnosis',
+            'issue': 'ci_runtime_residual_evidence',
+            'severity': 40,
+            'evidence': (
+                '1 evidence source(s) mention ci-runtime-parity residual: '
+                'var/evidence/ci/remote-pipelines.events.jsonl; source details: '
+                'var/evidence/ci/remote-pipelines.events.jsonl => '
+                'remote_ci_runtime_residual: provider=gitlab; pipeline_id=2010; '
+                'job_id=16150; job_name=policy; stage=policy; ref=dev; status=failed; '
+                'failure_category=mcp_smoke_timeout; '
+                'failure_pattern=openspec call_tool timed out after 60s; '
+                'sha=b87e9ebbcec9; '
+                'log_excerpt=MCP smoke openspec detail: unhandled errors in a TaskGroup'
+            ),
+            'category': 'evidence_existing_skill',
+            'source_count': 1,
+            'sources': ['var/evidence/ci/remote-pipelines.events.jsonl'],
+            'source_details': {
+                'var/evidence/ci/remote-pipelines.events.jsonl': (
+                    'remote_ci_runtime_residual: provider=gitlab; pipeline_id=2010; '
+                    'job_id=16150; job_name=policy; stage=policy; ref=dev; status=failed; '
+                    'failure_category=mcp_smoke_timeout; '
+                    'failure_pattern=openspec call_tool timed out after 60s; '
+                    'sha=b87e9ebbcec9; '
+                    'log_excerpt=MCP smoke openspec detail: unhandled errors in a TaskGroup'
+                )
+            },
+        }
+    ]
+
+
+def test_skill_opportunity_report_ignores_closed_remote_ci_runtime_residual(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        (
+            '{"event": "remote_ci_job_observation", "provider": "gitlab", '
+            '"pipeline_id": 2010, "job_id": 16136, "job_name": "policy", '
+            '"status": "failed", "failure_category": "dependency_fetch"}\n'
+            '{"event": "remote_ci_job_observation", "provider": "gitlab", '
+            '"pipeline_id": 2010, "job_id": 16152, "job_name": "policy", '
+            '"status": "success", "recovered_status": "success"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
+
+
 def test_skill_opportunity_report_ignores_remote_ci_created_without_stuck_age(
     tmp_path: Path,
 ) -> None:

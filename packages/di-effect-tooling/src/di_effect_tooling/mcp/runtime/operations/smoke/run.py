@@ -434,12 +434,17 @@ async def _check_server(
     )
     errlog_path = smoke_root / (f'mcp_smoke_{name}.log')
     payload: dict[str, object] | None = None
+    phase = 'startup'
     try:
         with open_text(errlog_path, mode='w', encoding='utf-8', newline='\n') as errlog:
+            phase = 'stdio_client'
             async with runtime_deps.stdio_client(server, errlog=errlog) as (read, write):
+                phase = 'client_session'
                 async with runtime_deps.client_session(read, write) as session:
+                    phase = f'initialize after {timeout}s'
                     with runtime_deps.anyio.fail_after(timeout):
                         await session.initialize()
+                    phase = f'list_tools after {timeout}s'
                     with runtime_deps.anyio.fail_after(timeout):
                         tools = await session.list_tools()
                     tool_names = [tool.name for tool in tools.tools]
@@ -449,7 +454,9 @@ async def _check_server(
                     tool_error = False
                     if call:
                         tool_name, tool_args = call
-                        with runtime_deps.anyio.fail_after(_tool_call_timeout(tool_args, timeout)):
+                        call_timeout = _tool_call_timeout(tool_args, timeout)
+                        phase = f'call_tool {tool_name} after {call_timeout}s'
+                        with runtime_deps.anyio.fail_after(call_timeout):
                             result = await session.call_tool(tool_name, tool_args)
                         if result is not None:
                             result_payload = result.model_dump()
@@ -466,7 +473,8 @@ async def _check_server(
     except BaseException as exc:
         if payload is not None and _is_ignorable_stdio_shutdown_error(exc, runtime=runtime_deps):
             return payload
-        diagnostic = smoke_diagnostics.diagnose_smoke_failure(
+        diagnostic = _timeout_failure_detail(name, phase, exc, errlog_path)
+        diagnostic = diagnostic or smoke_diagnostics.diagnose_smoke_failure(
             name=name,
             exc=exc,
             errlog_path=errlog_path,
@@ -670,3 +678,16 @@ def _positive_int(value: object) -> int | None:
     else:
         return None
     return parsed if parsed > 0 else None
+
+
+def _timeout_failure_detail(
+    name: str,
+    phase: str,
+    exc: BaseException,
+    errlog_path: Path,
+) -> str:
+    leaves = _flatten_exception_group(exc)
+    if not any(isinstance(item, TimeoutError) for item in leaves):
+        return ''
+    phase_detail = phase.strip() or 'unknown phase'
+    return f'{name} MCP smoke timed out during {phase_detail}. Inspect {errlog_path}.'

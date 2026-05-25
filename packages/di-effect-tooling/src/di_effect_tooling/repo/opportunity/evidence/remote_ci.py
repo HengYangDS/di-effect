@@ -1,6 +1,6 @@
 """Remote CI skill evidence parsing.
 
-Responsibility: parse bounded remote CI scheduler observations for skill evidence.
+Responsibility: parse bounded remote CI runtime observations for skill evidence.
 Usage: called by skill opportunity evidence mining.
 Boundary: structured JSONL parsing only; no provider API calls or filesystem access.
 """
@@ -24,8 +24,11 @@ _REMOTE_CI_PIPELINE_EVENTS = frozenset(
     (
         'remote_ci_pipeline',
         'remote_ci_pipeline_observation',
+        'remote_ci_job',
+        'remote_ci_job_observation',
         'remote_pipeline_observation',
         'gitlab_pipeline',
+        'gitlab_job',
         'github_workflow_run',
     )
 )
@@ -33,6 +36,28 @@ _REMOTE_CI_PROVIDERS = frozenset(('gitlab', 'github'))
 _REMOTE_CI_STUCK_STATUSES = frozenset(('created', 'waiting_for_resource'))
 _REMOTE_CI_STUCK_STATUS_MIN_SECONDS = 300.0
 _REMOTE_CI_OBSERVED_AT_KEYS = ('observed_at', 'checked_at', 'detected_at')
+_REMOTE_CI_RUNTIME_RESIDUAL_BOOL_KEYS = frozenset(
+    (
+        'runtime_residual',
+        'dependency_residual',
+        'dependency_fetch_residual',
+        'external_dependency_residual',
+        'network_residual',
+    )
+)
+_REMOTE_CI_RUNTIME_RESIDUAL_CATEGORIES = frozenset(
+    (
+        'apt_fetch',
+        'dependency_fetch',
+        'external_dependency',
+        'mcp_smoke_timeout',
+        'network_timeout',
+        'package_fetch',
+        'package_install',
+        'pypi_timeout',
+        'runner_resource_pressure',
+    )
+)
 
 # ============================================================================
 # Public API
@@ -44,11 +69,11 @@ def is_remote_ci_pipeline_evidence_file(rel_source: str) -> bool:
     return rel_source in REMOTE_CI_PIPELINE_EVIDENCE_PATHS
 
 
-def remote_ci_unresolved_scheduler_residual_detail(text: str) -> str | None:
+def remote_ci_unresolved_runtime_residual_detail(text: str) -> str | None:
     """Return source detail when no later parseable remote CI row clears the residual."""
     if not text:
         return None
-    unresolved_scheduler_residual_detail = None
+    unresolved_runtime_residual_detail = None
     for line in text.splitlines():
         if not line.strip():
             continue
@@ -58,11 +83,19 @@ def remote_ci_unresolved_scheduler_residual_detail(text: str) -> str | None:
             continue
         if not isinstance(payload, Mapping) or not _is_remote_ci_pipeline_payload(payload):
             continue
-        if _has_remote_ci_scheduler_residual(payload):
-            unresolved_scheduler_residual_detail = _remote_ci_scheduler_residual_detail(payload)
+        if _has_remote_ci_runtime_residual(payload):
+            unresolved_runtime_residual_detail = _remote_ci_residual_detail(
+                payload,
+                kind='runtime',
+            )
+        elif _has_remote_ci_scheduler_residual(payload):
+            unresolved_runtime_residual_detail = _remote_ci_residual_detail(
+                payload,
+                kind='scheduler',
+            )
         else:
-            unresolved_scheduler_residual_detail = None
-    return unresolved_scheduler_residual_detail
+            unresolved_runtime_residual_detail = None
+    return unresolved_runtime_residual_detail
 
 
 # ============================================================================
@@ -76,7 +109,7 @@ def _is_remote_ci_pipeline_payload(payload: Mapping[object, object]) -> bool:
     if event in _REMOTE_CI_PIPELINE_EVENTS:
         return True
     return provider in _REMOTE_CI_PROVIDERS and any(
-        key in payload for key in ('pipeline_id', 'run_id', 'workflow_run_id')
+        key in payload for key in ('pipeline_id', 'run_id', 'workflow_run_id', 'job_id')
     )
 
 
@@ -99,15 +132,33 @@ def _has_remote_ci_scheduler_residual(payload: Mapping[object, object]) -> bool:
     return _remote_ci_stuck_age_seconds(payload) >= _REMOTE_CI_STUCK_STATUS_MIN_SECONDS
 
 
-def _remote_ci_scheduler_residual_detail(payload: Mapping[object, object]) -> str:
+def _has_remote_ci_runtime_residual(payload: Mapping[object, object]) -> bool:
+    if _remote_ci_status(payload) not in {'failed', 'failure'}:
+        return False
+    if any(_payload_bool(payload, key) for key in _REMOTE_CI_RUNTIME_RESIDUAL_BOOL_KEYS):
+        return True
+    category = _lowered_payload_text(payload, 'failure_category')
+    if category in _REMOTE_CI_RUNTIME_RESIDUAL_CATEGORIES:
+        return True
+    issue = _lowered_payload_text(payload, 'issue')
+    return issue in _REMOTE_CI_RUNTIME_RESIDUAL_CATEGORIES
+
+
+def _remote_ci_residual_detail(payload: Mapping[object, object], *, kind: str) -> str:
     detail_parts = []
     for label, key in (
         ('provider', 'provider'),
         ('pipeline_id', 'pipeline_id'),
+        ('job_id', 'job_id'),
+        ('job_name', 'job_name'),
+        ('stage', 'stage'),
         ('run_id', 'run_id'),
         ('ref', 'ref'),
         ('status', 'status'),
         ('pipeline_status', 'pipeline_status'),
+        ('failure_category', 'failure_category'),
+        ('dependency_source', 'dependency_source'),
+        ('failure_pattern', 'failure_pattern'),
         ('manual_retry_required', 'manual_retry_required'),
         ('retry_required', 'retry_required'),
         ('retry_attempted', 'retry_attempted'),
@@ -127,9 +178,12 @@ def _remote_ci_scheduler_residual_detail(payload: Mapping[object, object]) -> st
     sha = str(payload.get('sha') or '').strip()
     if sha:
         detail_parts.append(f'sha={sha[:12]}')
+    log_excerpt = str(payload.get('log_excerpt') or '').strip()
+    if log_excerpt:
+        detail_parts.append(f'log_excerpt={_compact_detail(log_excerpt)}')
     if not detail_parts:
-        return 'remote_ci_scheduler_residual'
-    return 'remote_ci_scheduler_residual: {}'.format('; '.join(detail_parts))
+        return f'remote_ci_{kind}_residual'
+    return 'remote_ci_{}_residual: {}'.format(kind, '; '.join(detail_parts))
 
 
 def _remote_ci_status(payload: Mapping[object, object]) -> str:
@@ -207,3 +261,10 @@ def _format_seconds(value: float) -> str:
     if value.is_integer():
         return str(int(value))
     return f'{value:.3f}'.rstrip('0').rstrip('.')
+
+
+def _compact_detail(value: str, *, limit: int = 120) -> str:
+    text = ' '.join(str(value).split())
+    if len(text) <= limit:
+        return text
+    return f'{text[: limit - 3]}...'

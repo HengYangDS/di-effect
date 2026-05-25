@@ -642,6 +642,17 @@ compatibility aliases for retired skill names.
 - THEN `di-effect-skill-portfolio-governance` MUST activate as the semantic owner
 - AND `di-effect-code-change-implementation` MAY activate only as package-editing support
 
+#### Scenario: remote CI runtime residual evidence routes to parity owner
+
+- GIVEN retained remote CI evidence records a hosted job failure with a dependency-fetch,
+  package-install, network-timeout, OpenSpec MCP smoke timeout, or runner-resource-pressure category
+- WHEN skill opportunity evidence mining reads the structured remote CI JSONL evidence
+- THEN it MUST route the unresolved residual to `di-effect-ci-runtime-parity-diagnosis`
+- AND it MUST preserve provider, pipeline id, job id/name, ref, SHA, dependency source, failure
+  pattern, smoke phase or timeout posture, retry posture, and recovery action when those fields are
+  present
+- AND the next clean parseable remote CI observation in file order MUST close that live opportunity
+
 ### Requirement: Skill Proof Covers Composition And Conflict Cases
 
 `skill-proof` MUST compare activation-contract skill relations with proof cases that exercise those

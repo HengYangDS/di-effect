@@ -461,7 +461,7 @@ policy:
     fi
     if [ "${run_mcp_smoke}" = "1" ]; then
       di-effect workspace mcp sync-local-clients --ensure-venv
-      di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv
+      di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv --servers openspec
     fi
     if [ "${policy_mode}" = "fast" ]; then
       if [ -n "${base}" ]; then
@@ -477,15 +477,17 @@ policy:
       fi
     fi
   after_script:
-  - mkdir -p var/artifacts/likec4 var/reports/compliance
+  - mkdir -p var/artifacts/likec4 var/reports/compliance var/tools/mcp/smoke
   - test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
   - test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt
+  - test -s var/tools/mcp/smoke/placeholder.txt || printf 'placeholder\n' > var/tools/mcp/smoke/placeholder.txt
   - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=policy-after-script sh .config/ci/ensure_policy_cache_surfaces.sh
   artifacts:
     when: always
     paths:
     - var/artifacts/likec4/
     - var/reports/compliance/
+    - var/tools/mcp/smoke/
 
 precommit:
   stage: policy

@@ -326,6 +326,15 @@ def test_hosted_github_finalizes_policy_cache_surfaces_before_save(surface: Path
     assert content.count('sh .config/ci/ensure_policy_cache_surfaces.sh') >= 2
 
 
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_uploads_mcp_smoke_logs(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'var/tools/mcp/smoke/placeholder.txt' in content
+    assert 'name: Upload MCP smoke logs' in content
+    assert 'path: var/tools/mcp/smoke' in content
+
+
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
 def test_hosted_gitlab_finalizes_policy_cache_surfaces_before_save(surface: Path) -> None:
     content = _read_surface(surface)
@@ -496,6 +505,17 @@ def test_hosted_gitlab_finalizes_cache_dirs_after_cleanup_capable_jobs(surface: 
     assert policy_after_script.index(
         'var/reports/compliance/placeholder.txt'
     ) < policy_after_script.index('ensure_policy_cache_surfaces.sh')
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_uploads_mcp_smoke_logs(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+
+    policy_after_script = _joined_script_lines(payload['policy']['after_script'])
+    policy_artifact_paths = payload['policy']['artifacts']['paths']
+
+    assert 'var/tools/mcp/smoke/placeholder.txt' in policy_after_script
+    assert 'var/tools/mcp/smoke/' in policy_artifact_paths
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -717,3 +737,13 @@ def test_hosted_ci_mcp_smoke_scope_excludes_plain_openspec_docs(surface: Path) -
         'packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native\\.py' in content
     )
     assert 'packages/di-effect-tooling/src/di_effect_tooling/mcp/' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_CI_SURFACES)
+def test_hosted_ci_mcp_smoke_runs_openspec_service_only(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert (
+        'di-effect workspace mcp smoke --mcp-config .ai/mcp/mcp.json --ensure-venv '
+        '--servers openspec'
+    ) in content
