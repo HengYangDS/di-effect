@@ -243,7 +243,7 @@ def _collect_evidence_sources(
     for evidence_file in evidence_files:
         rel_source = _repo_rel(root, evidence_file)
         if _is_hook_timing_evidence_file(rel_source):
-            if _hook_timing_has_budget_overrun(evidence_file):
+            if _hook_timing_latest_has_budget_overrun(evidence_file):
                 meta_skill_sources['evaluate'].add(rel_source)
             continue
         text = _read_limited_text(evidence_file)
@@ -414,10 +414,11 @@ def _is_hook_timing_evidence_file(rel_source: str) -> bool:
     return rel_source in _HOOK_TIMING_EVIDENCE_PATHS
 
 
-def _hook_timing_has_budget_overrun(path: Path) -> bool:
+def _hook_timing_latest_has_budget_overrun(path: Path) -> bool:
     text = _read_limited_text(path)
     if not text:
         return False
+    latest_budget_exceeded = False
     for line in text.splitlines():
         if not line.strip():
             continue
@@ -426,8 +427,10 @@ def _hook_timing_has_budget_overrun(path: Path) -> bool:
         except ValueError:
             continue
         if isinstance(payload, Mapping) and payload.get('budget_exceeded') is True:
-            return True
-    return False
+            latest_budget_exceeded = True
+        elif isinstance(payload, Mapping):
+            latest_budget_exceeded = False
+    return latest_budget_exceeded
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:

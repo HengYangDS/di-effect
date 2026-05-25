@@ -1179,12 +1179,13 @@ inputs.
 
 #### Scenario: hook timing budget overruns become evaluate evidence
 
-- GIVEN retained hook timing telemetry records a pre-commit or pre-push event with
-  `budget_exceeded=true`
+- GIVEN retained hook timing telemetry records approved pre-commit or pre-push JSONL events
 - WHEN `di-effect repo opportunity skill-scan` builds its report
-- THEN the report MUST include a `meta_skill_evidence` row with category `evidence_meta_skill`
+- THEN the report MUST include a `meta_skill_evidence` row with category `evidence_meta_skill` only
+  when the latest parseable hook timing event in that file has top-level `budget_exceeded=true`
 - AND the row MUST classify the signal as the bounded `evaluate` meta-skill family
-- AND hook timing events without budget overruns MUST NOT emit skill opportunity rows
+- AND earlier budget overruns followed by a later in-budget hook timing event MUST NOT emit a
+  current skill opportunity row
 
 #### Scenario: skill-sync projects evidence owner and source context
 
@@ -1202,7 +1203,7 @@ inputs.
 
 - GIVEN retained hook timing telemetry records JSONL rows under approved hook timing evidence files
 - WHEN `di-effect repo opportunity skill-scan` builds its report
-- THEN it MUST classify hook timing budget evidence from the parsed row's top-level
+- THEN it MUST classify hook timing budget evidence from the latest parseable row's top-level
   `budget_exceeded` boolean field
 - AND rows without top-level `budget_exceeded=true` MUST NOT emit hook timing skill opportunity rows
 - AND nested diagnostic fields or textual tokens inside hook timing files MUST NOT trigger hook
