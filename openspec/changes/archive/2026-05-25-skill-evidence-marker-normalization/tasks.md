@@ -12,7 +12,7 @@
 
 ## Change Preparation
 
-- [x] 0.1 Confirm subject-first explicit skill-gap evidence is currently ignored.
+- [x] 0.1 Confirm subject-first explicit skill-gap evidence was ignored before this change.
 - [x] 0.2 Confirm the change does not infer candidates from generic discovery-gap prose.
 
 ---
