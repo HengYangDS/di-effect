@@ -625,6 +625,16 @@ suites:
       - The agent updates scanner/runtime evidence handling instead of adding chat-only instructions.
       - The agent validates the evidence mining behavior with targeted skill-opportunity tests.
       - The agent treats skill portfolio governance as primary for taxonomy and scanner semantics, with code-change implementation supporting package and test edits.
+    - id: skill-evidence-parser-code-composition
+      kind: composition_activation
+      prompt: Update a structured skill opportunity evidence parser under packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/evidence with focused tests while preserving skill portfolio taxonomy and scanner ownership.
+      expected_primary_skill: di-effect-skill-portfolio-governance
+      expected_supporting_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent treats skill portfolio governance as the primary owner for skill evidence parser semantics, taxonomy, source detail preservation, and opportunity scanner behavior.
+      - The agent uses code-change implementation only as the supporting workflow for package edits and targeted tests.
+      - The proof locks the new evidence parser activation path to the existing skill portfolio owner instead of creating another skill or routing registry.
     - id: ordinary-feature-work-does-not-trigger
       kind: negative_activation
       prompt: Refactor a Python helper in packages and add focused unit tests without changing skills.

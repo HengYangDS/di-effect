@@ -729,6 +729,7 @@ path_globs = [
   ".config/tooling/repo/skill_activation_contracts.toml",
   ".config/tooling/repo/skill_proofs.yaml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/**",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/evidence/**",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_*.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_proof/**",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/artifacts/skill_opportunities.py",
