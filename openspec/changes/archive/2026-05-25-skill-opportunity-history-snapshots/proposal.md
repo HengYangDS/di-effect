@@ -14,8 +14,8 @@
 
 Make `di-effect repo opportunity skill-scan` publish a timestamped JSON history snapshot whenever it
 writes the current skill-opportunity report. The scanner already treats
-`var/artifacts/skills/history/**` as governed retained evidence, but the command currently has no
-producer for that history lane.
+`var/artifacts/skills/history/**` as governed retained evidence, but the command had no producer for
+that history lane.
 
 ---
 
