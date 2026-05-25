@@ -43,7 +43,7 @@ Each JSONL row should be a compact observation, for example:
 ```
 
 The scanner treats the last parseable remote CI observation in file order as the unresolved residual
-posture. A later observation with no residual closes the live opportunity.
+posture. The next clean observation in file order closes the live opportunity.
 
 ---
 

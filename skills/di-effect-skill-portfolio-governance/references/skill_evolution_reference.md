@@ -263,8 +263,8 @@ Remote CI scheduler rows are also evaluated narrowly. The scanner parses
 CI observation in file order as unresolved residual evidence. A row maps to
 `evidence_existing_skill` for `di-effect-ci-runtime-parity-diagnosis` only when it reports
 `scheduler_residual`, `manual_retry_required`, `retry_required`, `retry_attempted`, or a stuck
-`created` / `waiting_for_resource` state. Clean later observations close older residual rows in the
-same file.
+`created` / `waiting_for_resource` state. Clean observations that appear after residual rows in file
+order close those residuals in the same file.
 
 ---
 

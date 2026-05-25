@@ -101,7 +101,8 @@ Use one observation per line. Include only concrete provider facts:
 `di-effect repo opportunity skill-scan` treats the last parseable remote CI observation in file
 order as the unresolved residual posture. Rows with `scheduler_residual`, `manual_retry_required`,
 `retry_required`, or a stuck `created`/`waiting_for_resource` status route to
-`di-effect-ci-runtime-parity-diagnosis`; a later clean observation closes the live opportunity.
+`di-effect-ci-runtime-parity-diagnosis`; the next clean observation in file order closes the live
+opportunity.
 
 ## Root-Cause Patterns
 
