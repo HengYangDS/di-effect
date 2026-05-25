@@ -97,6 +97,10 @@ _META_SKILL_SIGNAL_GROUPS = {
         'skill self-discovery',
         'self-discovery',
         'self discovery',
+        '"budget_exceeded": true',
+        '"budget_exceeded":true',
+        'timing budget exceeded',
+        'feedback loop latency',
         '技能触发错误',
         '技能触发误判',
         '技能路由错误',
@@ -181,6 +185,10 @@ _EVIDENCE_ROOTS = (
     Path(SKILLS_HISTORY_DIR),
 )
 _EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'),)
+_HOOK_TIMING_EVIDENCE_FILES = (
+    Path('var/reports/hooks/pre-commit.events.jsonl'),
+    Path('var/reports/hooks/pre-push.events.jsonl'),
+)
 _GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
 _GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
 _MAX_EVIDENCE_FILE_BYTES = 200_000
@@ -349,6 +357,10 @@ def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
                 continue
             files.append(path)
     for relative_file in _EVIDENCE_FILES:
+        path = root / relative_file
+        if path.is_file():
+            files.append(path)
+    for relative_file in _HOOK_TIMING_EVIDENCE_FILES:
         path = root / relative_file
         if path.is_file():
             files.append(path)

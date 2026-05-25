@@ -185,6 +185,8 @@ registry. It also mines bounded evidence inputs:
 
 - `var/evidence/**` text, Markdown, JSON, JSONL, and log files.
 - `var/tools/control_plane/events.log` when present.
+- `var/reports/hooks/pre-commit.events.jsonl` and `var/reports/hooks/pre-push.events.jsonl` when
+  present.
 - `var/artifacts/skills/history/**` historical skill-opportunity JSON snapshots.
 
 When `di-effect repo opportunity skill-scan` writes the current JSON and Markdown reports, it also
@@ -239,6 +241,10 @@ creating an open-ended meta-skill category for every phrasing variation.
 Generic discovery-loop gaps such as "new skill discovery" or "skill self-discovery" also map to the
 `evaluate` family. Do not infer an ordinary new-skill candidate unless the evidence names an
 explicit missing skill.
+
+Hook timing rows are evaluated narrowly. A persisted hook event with `"budget_exceeded": true` maps
+to the `evaluate` family because feedback-loop latency weakens proof and self-correction quality.
+Hook timing rows without a budget overrun stay silent.
 
 ---
 

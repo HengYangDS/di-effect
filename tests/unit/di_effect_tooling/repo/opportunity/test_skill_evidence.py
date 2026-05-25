@@ -356,6 +356,62 @@ def test_skill_opportunity_report_classifies_skill_discovery_gap_as_evaluate(
     ]
 
 
+def test_skill_opportunity_report_mines_hook_timing_budget_as_evaluate(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    events_root = tmp_path / 'var' / 'reports' / 'hooks'
+    events_root.mkdir(parents=True)
+    (events_root / 'pre-push.events.jsonl').write_text(
+        (
+            '{"event": "pre_push_hook", "budget_exceeded": true, '
+            '"budget_violations": ["serial_steps=182.32s > budget=120.00s"]}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:meta:evaluate:meta_skill_evidence',
+            'skill': 'candidate:meta:evaluate',
+            'issue': 'meta_skill_evidence',
+            'severity': 50,
+            'evidence': (
+                '1 evidence source(s) mention meta-skill signal evaluate: '
+                'var/reports/hooks/pre-push.events.jsonl'
+            ),
+            'category': 'evidence_meta_skill',
+            'source_count': 1,
+            'sources': ['var/reports/hooks/pre-push.events.jsonl'],
+            'meta_skill_kind': 'evaluate',
+        }
+    ]
+
+
+def test_skill_opportunity_report_ignores_hook_timing_without_budget_overrun(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path)
+    _write_skill_contract(tmp_path)
+    events_root = tmp_path / 'var' / 'reports' / 'hooks'
+    events_root.mkdir(parents=True)
+    (events_root / 'pre-push.events.jsonl').write_text(
+        '{"event": "pre_push_hook", "budget_exceeded": false, "budget_violations": []}\n',
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
+
+
 def test_skill_opportunity_report_ignores_generated_policy_evidence(
     tmp_path: Path,
 ) -> None:

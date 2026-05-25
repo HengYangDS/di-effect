@@ -1177,6 +1177,15 @@ inputs.
 - AND generic discovery-gap prose without a named skill candidate MUST remain bounded meta-skill
   evidence rather than ordinary new-skill evidence
 
+#### Scenario: hook timing budget overruns become evaluate evidence
+
+- GIVEN retained hook timing telemetry records a pre-commit or pre-push event with
+  `budget_exceeded=true`
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the report MUST include a `meta_skill_evidence` row with category `evidence_meta_skill`
+- AND the row MUST classify the signal as the bounded `evaluate` meta-skill family
+- AND hook timing events without budget overruns MUST NOT emit skill opportunity rows
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement
