@@ -7,6 +7,7 @@
 import time
 from collections.abc import Mapping
 from collections.abc import Sequence
+from io import StringIO
 from pathlib import Path
 
 import pytest
@@ -94,6 +95,45 @@ def test_run_labeled_steps_partitioned_returns_secondary_failure() -> None:
     assert exit_code == 5
     assert calls[0] == ('primary-ok',)
     assert sorted(calls[1:]) == [('secondary-fail',), ('secondary-ok',)]
+
+
+def test_run_labeled_steps_partitioned_flushes_default_secondary_labels(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls: list[tuple[str, ...]] = []
+
+    class FlushCountingStdout(StringIO):
+        def __init__(self) -> None:
+            super().__init__()
+            self.flush_count = 0
+
+        def flush(self) -> None:
+            self.flush_count += 1
+            super().flush()
+
+    stdout = FlushCountingStdout()
+
+    def execute(command: Sequence[str], env: Mapping[str, str] | None, cwd: Path) -> int:
+        del env, cwd
+        calls.append(tuple(command))
+        return 0
+
+    monkeypatch.setattr('sys.stdout', stdout)
+    exit_code = run_labeled_steps_partitioned(
+        [
+            {'label': 'primary', 'command': ['primary-ok']},
+            {'label': 'secondary', 'command': ['secondary-ok']},
+        ],
+        cwd=Path(),
+        execute=execute,
+        primary_count=1,
+        max_workers=1,
+    )
+
+    assert exit_code == 0
+    assert calls == [('primary-ok',), ('secondary-ok',)]
+    assert stdout.getvalue() == 'primary...\nsecondary...\n'
+    assert stdout.flush_count == 2
 
 
 def test_run_labeled_steps_partitioned_prefers_input_order_failure() -> None:

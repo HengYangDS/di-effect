@@ -2820,6 +2820,20 @@ leaving operators to distinguish repeated raw lychee compact output.
 - AND the lane MUST preserve lychee diagnostic details when a probe fails
 - AND it MUST NOT emit repeated unlabeled lychee compact summaries as the primary success signal
 
+### Requirement: Parallel Proof Steps Emit Flushed Labels
+
+Partitioned proof-lane execution MUST emit labels for secondary parallel steps through the same
+flushed default output path used by serial steps.
+
+#### Scenario: secondary labels precede subprocess output
+
+- GIVEN a partitioned proof lane runs primary serial steps and secondary parallel steps
+- AND the caller does not provide a custom step emitter
+- WHEN a secondary step starts
+- THEN the secondary step label MUST be written through the shared default step emitter
+- AND the label MUST be flushed before the secondary command can stream subprocess output
+- AND serial and parallel phases MUST NOT use different default label emitters
+
 [ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
 [ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
 [ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py

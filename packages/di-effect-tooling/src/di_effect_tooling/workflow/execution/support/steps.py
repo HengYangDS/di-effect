@@ -173,7 +173,7 @@ def run_labeled_steps_partitioned(
     if not secondary:
         return 0
 
-    emit_fn = emit or print
+    emit_fn = emit or _default_emit
     execute_fn = execute or _default_execute
     workers = resolve_parallel_workers(len(secondary), max_workers)
     with ThreadPoolExecutor(max_workers=workers) as pool:
