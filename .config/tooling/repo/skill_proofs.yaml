@@ -246,6 +246,36 @@ suites:
       - The agent treats control-plane task coordination as the primary owner for task-state, lease, sync-state, and commit-guardrail mechanisms.
       - The agent uses repo infrastructure governance only as the supporting boundary for tracked config, repo baseline, and projection validation obligations.
       - The case proves the declared coactivation edge without moving control-plane coordination truth into generic repo infrastructure governance.
+    - id: control-plane-code-change-composition
+      kind: composition_activation
+      prompt: Patch the control-plane lease, task-state, or sync-state implementation under packages with focused unit tests while preserving task coordination authority.
+      expected_primary_skill: di-effect-control-plane-task-coordination
+      expected_supporting_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent treats control-plane task coordination as the primary owner for lease, task-state, and sync-state semantics even when the patch lands under packages or tests.
+      - The agent uses code-change implementation only as the supporting workflow for canonical package editing and focused test discipline.
+      - The case proves the declared coactivation edge created by overlapping activation paths without moving coordination meaning into generic code-change work.
+    - id: control-plane-rules-knowledge-composition
+      kind: composition_activation
+      prompt: Update tracked rules under rules/agents for control-plane lease or coordination behavior while preserving governed documentation and metadata checks.
+      expected_primary_skill: di-effect-control-plane-task-coordination
+      expected_supporting_skills:
+      - di-effect-knowledge-surface-governance
+      acceptance:
+      - The agent treats control-plane task coordination as the primary owner for coordination rules under rules/agents.
+      - The agent uses knowledge-surface governance as the supporting boundary for governed rules text, references, and documentation checks.
+      - The case proves the declared coactivation edge created by overlapping activation paths without turning rules documentation into task coordination truth.
+    - id: control-plane-mcp-work-tracking-composition
+      kind: composition_activation
+      prompt: Adjust work-tracking runtime or sync code used by MCP profile projection while preserving control-plane task truth and profile projection checks.
+      expected_primary_skill: di-effect-control-plane-task-coordination
+      expected_supporting_skills:
+      - di-effect-mcp-profile-projection
+      acceptance:
+      - The agent treats control-plane task coordination as the primary owner for work-tracking task truth and sync semantics.
+      - The agent uses MCP profile projection as the supporting boundary for rendered profile and bridge projection evidence.
+      - The case proves the declared coactivation edge created by overlapping activation paths without moving task truth into MCP profile projection.
   di-effect-knowledge-surface-governance:
     purpose: Prove that SSOT doc governance activates for governed documentation, rules, registry, and metadata work.
     cases:
@@ -337,6 +367,16 @@ suites:
       acceptance:
       - The agent treats MCP profile projection as the primary owner and repo infrastructure governance as the supporting baseline boundary.
       - The case proves the declared coactivation edge without moving MCP profile authority into generic repo infrastructure work.
+    - id: mcp-profile-code-change-composition
+      kind: composition_activation
+      prompt: Patch the MCP profile renderer, catalog projection, or runtime smoke operation under packages with focused tests.
+      expected_primary_skill: di-effect-mcp-profile-projection
+      expected_supporting_skills:
+      - di-effect-code-change-implementation
+      acceptance:
+      - The agent treats MCP profile projection as the primary owner for profile render, catalog projection, and runtime smoke semantics.
+      - The agent uses code-change implementation only as the supporting workflow for package edits and focused tests.
+      - The case proves the declared coactivation edge created by overlapping activation paths without moving MCP profile authority into generic code-change work.
   di-effect-openspec-governance:
     purpose: Prove that OpenSpec workflow activates for proposal, delta, validation, and archive work.
     cases:
@@ -476,6 +516,16 @@ suites:
       acceptance:
       - The agent treats quality gate triage as the primary owner and repo infrastructure governance as the supporting baseline boundary.
       - The case proves the declared coactivation edge without turning gate triage into the owner of repo baseline config.
+    - id: quality-gate-rules-knowledge-composition
+      kind: composition_activation
+      prompt: Update a lint or module-layout rule surface under rules while preserving gate failure classification and governed rule documentation.
+      expected_primary_skill: di-effect-quality-gate-triage
+      expected_supporting_skills:
+      - di-effect-knowledge-surface-governance
+      acceptance:
+      - The agent treats quality gate triage as the primary owner for lint, module-layout, and gate-classification semantics.
+      - The agent uses knowledge-surface governance as the supporting boundary for governed rules text and documentation checks.
+      - The case proves the declared coactivation edge created by overlapping activation paths without moving gate semantics into generic documentation governance.
   di-effect-repo-infrastructure-governance:
     purpose: Prove that repo baseline governance activates for root, config, CI, hook, and bootstrap surfaces.
     cases:

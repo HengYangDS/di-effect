@@ -394,10 +394,16 @@ Use these proof priorities:
 | `optional`    | Other declared `may_coactivate` pairs    | Listed for visibility without creating proof backlog noise |
 
 High-risk `may_coactivate` classification is derived from the activation-contract rows, not a side
-registry. A pair becomes recommended only when both endpoints share all current risk factors:
-coordination or guard broadcast, broad validation blast radius, and governance path scope. This
-keeps the mechanism selective: it surfaces brittle coactivation edges while avoiding a task row for
-every allowed overlap.
+registry. A pair becomes recommended when either condition is true:
+
+- Both endpoints share all broad risk factors: coordination or guard broadcast, broad validation
+  blast radius, and governance path scope.
+- The endpoints have overlapping activation `path_globs`, such as a broad subtree path and a child
+  subtree path that can match the same changed file.
+
+Path-overlap priority is intentionally conservative. It does not replace routing judgment or the
+activation contract; it marks same-file coactivation as a proof-worthy relation because primary and
+supporting ownership must be demonstrated before closeout.
 
 Composition cases prove `may_coactivate` from the primary/supporting pair and prove `supports` from
 the supporting skill to the primary skill. Conflict cases prove `excludes` for the selected primary

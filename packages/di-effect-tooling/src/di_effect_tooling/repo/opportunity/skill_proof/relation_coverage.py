@@ -43,6 +43,7 @@ _RELATION_EXCLUDES = 'excludes'
 _COMPOSITION_KIND = 'composition_activation'
 _CONFLICT_KIND = 'conflict_resolution'
 _REQUIRED_RELATION_PROOF_TYPES = frozenset((_RELATION_SUPPORTS, _RELATION_EXCLUDES))
+_PATH_OVERLAP_REASON = 'overlapping_activation_paths'
 _RECOMMENDED_MAY_COACTIVATE_REASON_THRESHOLD = 3
 
 # ============================================================================
@@ -287,7 +288,10 @@ def _relation_priority(
     if source_contract is None or target_contract is None:
         return RELATION_PRIORITY_OPTIONAL, []
     reasons = _may_coactivate_recommendation_reasons(source_contract, target_contract)
-    if len(reasons) >= _RECOMMENDED_MAY_COACTIVATE_REASON_THRESHOLD:
+    if (
+        _PATH_OVERLAP_REASON in reasons
+        or len(reasons) >= _RECOMMENDED_MAY_COACTIVATE_REASON_THRESHOLD
+    ):
         return RELATION_PRIORITY_RECOMMENDED, reasons
     return RELATION_PRIORITY_OPTIONAL, []
 
@@ -305,7 +309,51 @@ def _may_coactivate_recommendation_reasons(
         reasons.append('both_high_validation_blast_radius')
     if 'governed_path_scope' in source_reasons & target_reasons:
         reasons.append('both_governance_path_scope')
+    if _contracts_have_activation_path_overlap(source_contract, target_contract):
+        reasons.append(_PATH_OVERLAP_REASON)
     return reasons
+
+
+def _contracts_have_activation_path_overlap(
+    source_contract: Mapping[str, object],
+    target_contract: Mapping[str, object],
+) -> bool:
+    source_globs = tuple(
+        _normalized_activation_path_glob(glob)
+        for glob in string_sequence(source_contract.get('path_globs'))
+    )
+    target_globs = tuple(
+        _normalized_activation_path_glob(glob)
+        for glob in string_sequence(target_contract.get('path_globs'))
+    )
+    return any(
+        _activation_path_globs_overlap(source_glob, target_glob)
+        for source_glob in source_globs
+        for target_glob in target_globs
+        if source_glob and target_glob
+    )
+
+
+def _normalized_activation_path_glob(path_glob: str) -> str:
+    return path_glob.strip().strip('/')
+
+
+def _activation_path_globs_overlap(left: str, right: str) -> bool:
+    if left == right:
+        return True
+    left_prefix = _subtree_prefix(left)
+    right_prefix = _subtree_prefix(right)
+    if left_prefix and _path_glob_contains(left_prefix, right):
+        return True
+    return bool(right_prefix and _path_glob_contains(right_prefix, left))
+
+
+def _subtree_prefix(path_glob: str) -> str:
+    return path_glob[:-3] if path_glob.endswith('/**') else ''
+
+
+def _path_glob_contains(prefix: str, path_glob: str) -> bool:
+    return path_glob == prefix or path_glob.startswith(f'{prefix}/')
 
 
 def _relation_finding(row: Mapping[str, object]) -> dict[str, object] | None:

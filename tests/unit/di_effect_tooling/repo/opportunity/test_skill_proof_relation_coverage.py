@@ -370,3 +370,63 @@ def test_skill_proof_report_recommends_high_risk_may_coactivate_relation(
     ]
     assert payload['findings'][0]['check'] == 'proof_relation_recommended'
     assert payload['findings'][0]['status'] == 'warn'
+
+
+def test_skill_proof_report_recommends_path_overlap_may_coactivate_relation(
+    tmp_path: Path,
+) -> None:
+    _write_fixture(tmp_path, include_relation_case=False)
+    contract_path = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_activation_contracts.toml'
+    write_toml_text_file(
+        contract_path,
+        read_text(contract_path, encoding='utf-8')
+        .replace('supports = ["di-effect-parent"]', 'supports = []')
+        .replace(
+            'path_globs = ["skills/di-effect-action/**"]',
+            'path_globs = ["skills/di-effect-parent/actions/**"]',
+        ),
+    )
+
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary']['recommended_relation_count'] == 1
+    assert payload['summary']['recommended_relation_uncovered_count'] == 1
+    relation_row = payload['relation_coverage'][0]
+    assert relation_row['relation'] == 'may_coactivate'
+    assert relation_row['proof_priority'] == 'recommended'
+    assert relation_row['recommendation_reasons'] == [
+        'both_governance_path_scope',
+        'overlapping_activation_paths',
+    ]
+    assert payload['findings'][0]['check'] == 'proof_relation_recommended'
+    assert payload['findings'][0]['status'] == 'warn'
+
+
+def test_skill_proof_report_covers_path_overlap_relation_from_composition_case(
+    tmp_path: Path,
+) -> None:
+    _write_fixture(tmp_path, include_relation_case=True)
+    contract_path = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_activation_contracts.toml'
+    write_toml_text_file(
+        contract_path,
+        read_text(contract_path, encoding='utf-8')
+        .replace('supports = ["di-effect-parent"]', 'supports = []')
+        .replace(
+            'path_globs = ["skills/di-effect-action/**"]',
+            'path_globs = ["skills/di-effect-parent/actions/**"]',
+        ),
+    )
+
+    payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['summary']['recommended_relation_count'] == 1
+    assert payload['summary']['recommended_relation_uncovered_count'] == 0
+    relation_row = payload['relation_coverage'][0]
+    assert relation_row['status'] == 'covered'
+    assert relation_row['proof_priority'] == 'recommended'
+    assert relation_row['recommendation_reasons'] == [
+        'both_governance_path_scope',
+        'overlapping_activation_paths',
+    ]
+    assert relation_row['proof_cases'] == ['di-effect-parent:action-supports-parent']
+    assert payload['summary']['warning_finding_count'] == 0
