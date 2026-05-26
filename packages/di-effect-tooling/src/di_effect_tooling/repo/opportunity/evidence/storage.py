@@ -45,8 +45,6 @@ _MAX_OPPORTUNITY_PATHS = 5
 _SIZE_CLASSES = (
     (10_000_000, '>=10MB'),
     (1_000_000, '>=1MB'),
-    (100_000, '>=100KB'),
-    (10_000, '>=10KB'),
 )
 
 _KNOWN_STREAM_STRATEGIES = {
@@ -297,7 +295,7 @@ def _size_class(size: int) -> str:
     for threshold, label in _SIZE_CLASSES:
         if size >= threshold:
             return label
-    return '<10KB'
+    return '<1MB'
 
 
 def _is_ignored_path(rel_path: str) -> bool:

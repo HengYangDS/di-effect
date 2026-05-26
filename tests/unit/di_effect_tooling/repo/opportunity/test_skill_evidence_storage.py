@@ -105,7 +105,7 @@ def test_skill_report_keeps_bounded_stream_append_posture_stable(tmp_path: Path)
     ]
     write_jsonl_documents_file(
         timing_path,
-        ({'step': 'policy', 'duration': index} for index in range(3)),
+        ({'step': 'policy', 'duration': index, 'detail': 'x' * 64} for index in range(900)),
         ensure_parent=True,
     )
     after = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))[

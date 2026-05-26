@@ -784,8 +784,8 @@ def test_build_skill_opportunity_report_classifies_meta_skill_evidence(tmp_path:
     assert isinstance(rows, list)
     assert rows == [
         {
-            'id': 'candidate:meta:compose:meta_skill_evidence',
-            'skill': 'candidate:meta:compose',
+            'id': 'di-effect-skill-portfolio-governance:meta_skill_evidence:compose',
+            'skill': 'di-effect-skill-portfolio-governance',
             'issue': 'meta_skill_evidence',
             'severity': 50,
             'evidence': (
@@ -798,8 +798,8 @@ def test_build_skill_opportunity_report_classifies_meta_skill_evidence(tmp_path:
             'meta_skill_kind': 'compose',
         },
         {
-            'id': 'candidate:meta:evaluate:meta_skill_evidence',
-            'skill': 'candidate:meta:evaluate',
+            'id': 'di-effect-skill-portfolio-governance:meta_skill_evidence:evaluate',
+            'skill': 'di-effect-skill-portfolio-governance',
             'issue': 'meta_skill_evidence',
             'severity': 50,
             'evidence': (
@@ -812,8 +812,8 @@ def test_build_skill_opportunity_report_classifies_meta_skill_evidence(tmp_path:
             'meta_skill_kind': 'evaluate',
         },
         {
-            'id': 'candidate:meta:skill-proof-harness:meta_skill_evidence',
-            'skill': 'candidate:meta:skill-proof-harness',
+            'id': 'di-effect-skill-portfolio-governance:meta_skill_evidence:skill-proof-harness',
+            'skill': 'di-effect-skill-portfolio-governance',
             'issue': 'meta_skill_evidence',
             'severity': 50,
             'evidence': (

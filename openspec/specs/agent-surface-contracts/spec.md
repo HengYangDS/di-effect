@@ -1116,6 +1116,8 @@ generated policy governance-fact artifacts from evidence inputs.
 - WHEN `di-effect repo opportunity skill-scan` mines evidence
 - THEN routing near-miss signals MUST map to the `evaluate` meta-skill family
 - AND skill decay or drift signals MUST map to the `lifecycle` meta-skill family
+- AND emitted meta-skill evidence rows MUST name `di-effect-skill-portfolio-governance` as their
+  owning skill rather than presenting the meta family as a candidate skill name
 - AND the scanner MUST NOT create open-ended meta-skill families for those phrasing variants
 
 #### Scenario: operating-language skill evidence maps to stable taxonomy
@@ -1167,6 +1169,7 @@ generated policy governance-fact artifacts from evidence inputs.
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN the report MUST include a `meta_skill_evidence` row with category `evidence_meta_skill`
 - AND the row MUST classify the signal as the bounded `evaluate` meta-skill family
+- AND the row MUST name `di-effect-skill-portfolio-governance` as `skill`
 - AND the scanner MUST NOT infer an ordinary `evidence_new_skill` candidate from the generic
   discovery-gap phrasing
 
@@ -1224,6 +1227,7 @@ generated policy governance-fact artifacts from evidence inputs.
 - THEN the report MUST include a `meta_skill_evidence` row with category `evidence_meta_skill` only
   when the latest parseable hook timing event in that file has top-level `budget_exceeded=true`
 - AND the row MUST classify the signal as the bounded `evaluate` meta-skill family
+- AND the row MUST name `di-effect-skill-portfolio-governance` as `skill`
 - AND earlier budget overruns followed by a later in-budget hook timing event MUST NOT emit a
   current skill opportunity row
 
@@ -1422,6 +1426,8 @@ not as unbounded query documents.
 - GIVEN a known append-only stream such as policy timing history has a declared bounded reader
 - WHEN new rows are appended without changing the stream's storage class or projection posture
 - THEN the skill opportunity report MUST keep the same bounded storage posture
+- AND bounded stream size classes SHOULD use decision thresholds such as the large-stream threshold
+  rather than small prompt-size buckets
 - AND `skill-scan --check` MUST NOT fail solely because exact byte counts, tail row counts, or tail
   sample byte counts changed
 
@@ -1432,6 +1438,13 @@ not as unbounded query documents.
 - THEN the resulting projection candidate row MUST preserve exact file size and bounded tail-sample
   size for owner follow-up
 - AND known bounded stream rows MUST use stable size classes instead of exact volatile counters
+
+#### Scenario: bounded size classes use decision thresholds
+
+- GIVEN a known bounded append-only evidence stream receives routine small appends
+- WHEN the append does not change the stream's large/projection posture
+- THEN the skill opportunity storage audit MUST keep the same decision size class
+- AND the audit MUST NOT use small prompt-size buckets as tracked posture for known bounded streams
 
 ### Requirement: Skill Opportunity Evidence Mining Is Bounded And Taxonomic
 
@@ -1464,6 +1477,16 @@ without creating new skill subjects from generic discovery-loop prose.
 - WHEN `di-effect repo opportunity skill-scan` mines retained execution evidence
 - THEN the scanner MUST normalize the candidate with the repo skill namespace when appropriate
 - AND the report MUST include an `unmapped_skill_invocation` row with category `evidence_new_skill`
+
+#### Scenario: meta-skill evidence rows use the portfolio owner
+
+- GIVEN retained evidence maps to a bounded meta-skill family such as `evaluate`, `compose`,
+  `lifecycle`, `represent`, or `safety`
+- WHEN `di-effect repo opportunity skill-scan` emits the opportunity row
+- THEN the row MUST name `di-effect-skill-portfolio-governance` as `skill`
+- AND the row MUST preserve the family name in `meta_skill_kind`
+- AND the row id MUST remain unique per meta-skill kind
+- AND the scanner MUST NOT present the meta family as an ordinary candidate skill name
 
 ### Requirement: Remote CI Evidence Routes Runtime Residuals To Existing Skill Owners
 

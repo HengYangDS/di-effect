@@ -169,10 +169,11 @@ Review `var/artifacts/skills/opportunities.md`, `opportunities.json`, and `oppor
 before patching skills.
 
 `skill-sync` task rows preserve the source opportunity and route evidence-backed meta/new-skill or
-contract-gap rows back to `di-effect-skill-portfolio-governance` as `owner_skill`. Treat candidate
-labels such as `candidate:meta:evaluate` as evidence subjects, not as automatic skill names to
-create. Review retained `sources`, `meta_skill_kind`, and `recommended_action` before choosing
-`update`, `create`, `retire`, `split`, or no-op.
+contract-gap rows back to `di-effect-skill-portfolio-governance` as `owner_skill`. Meta-skill
+evidence rows should already name `di-effect-skill-portfolio-governance` in their `skill` field and
+carry the bounded family in `meta_skill_kind`; do not treat meta families such as `evaluate` as
+automatic skill names to create. Review retained `sources`, `meta_skill_kind`, and
+`recommended_action` before choosing `update`, `create`, `retire`, `split`, or no-op.
 
 ---
 
@@ -230,13 +231,13 @@ JSON parsing API.
 
 It classifies evidence rows separately from structural portfolio drift:
 
-| Category                  | Issue                       | Signal                                                                                                       | Action bias                                      |
-| ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
-| `portfolio_contract`      | structural drift            | Missing frontmatter, stale command text, missing reference link, or interface mismatch                       | Patch the existing skill or contract             |
-| `evidence_new_skill`      | `unmapped_skill_invocation` | Evidence mentions an unknown `$di-effect-*` / `$openspec-*` token or explicit `missing skill: <name>` marker | Evaluate create/update candidate with examples   |
-| `evidence_contract_gap`   | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match                    | Update coverage or split/create a narrower skill |
-| `evidence_meta_skill`     | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills                                  | Evaluate as second-order portfolio mechanism     |
-| `evidence_existing_skill` | existing skill residual     | Structured evidence names a concrete residual whose primary owner already exists                             | Patch the existing skill, proof, or mechanism    |
+| Category                  | Issue                       | Signal                                                                                                                                          | Action bias                                      |
+| ------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `portfolio_contract`      | structural drift            | Missing frontmatter, stale command text, missing reference link, or interface mismatch                                                          | Patch the existing skill or contract             |
+| `evidence_new_skill`      | `unmapped_skill_invocation` | Evidence mentions an unknown `$di-effect-*` / `$openspec-*` token or explicit `missing skill: <name>` marker                                    | Evaluate create/update candidate with examples   |
+| `evidence_contract_gap`   | `uncovered_path_evidence`   | Two or more evidence sources mention the same repo path with no activation-contract match                                                       | Update coverage or split/create a narrower skill |
+| `evidence_meta_skill`     | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills; `skill` is the portfolio owner and `meta_skill_kind` is the family | Evaluate as second-order portfolio mechanism     |
+| `evidence_existing_skill` | existing skill residual     | Structured evidence names a concrete residual whose primary owner already exists                                                                | Patch the existing skill, proof, or mechanism    |
 
 Evidence mining is language-tolerant for the repository's operating language. It recognizes English
 and Chinese markers for unknown skills, meta-skill candidates, routing misses, trigger errors,

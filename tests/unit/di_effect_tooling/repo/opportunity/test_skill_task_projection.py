@@ -16,8 +16,8 @@ def test_build_skill_task_projection_routes_meta_evidence_to_portfolio_owner() -
         {
             'opportunities': [
                 {
-                    'id': 'candidate:meta:evaluate:meta_skill_evidence',
-                    'skill': 'candidate:meta:evaluate',
+                    'id': 'di-effect-skill-portfolio-governance:meta_skill_evidence:evaluate',
+                    'skill': 'di-effect-skill-portfolio-governance',
                     'issue': 'meta_skill_evidence',
                     'severity': 50,
                     'evidence': (
@@ -45,13 +45,13 @@ def test_build_skill_task_projection_routes_meta_evidence_to_portfolio_owner() -
         'task_count': 1,
         'tasks': [
             {
-                'id': 'skill-opportunity:candidate:meta:evaluate:meta_skill_evidence',
+                'id': 'skill-opportunity:di-effect-skill-portfolio-governance:meta_skill_evidence:evaluate',
                 'title': (
                     'di-effect-skill-portfolio-governance: evaluate meta-skill evidence (evaluate)'
                 ),
                 'provider': 'control_plane',
                 'state': 'planned',
-                'source_opportunity': 'candidate:meta:evaluate:meta_skill_evidence',
+                'source_opportunity': 'di-effect-skill-portfolio-governance:meta_skill_evidence:evaluate',
                 'severity': 50,
                 'evidence': (
                     '1 evidence source(s) mention meta-skill signal evaluate: '

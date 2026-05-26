@@ -38,8 +38,8 @@ def test_skill_opportunity_report_mines_chronicle_discovery_gap_as_evaluate(
     assert isinstance(rows, list)
     assert rows == [
         {
-            'id': 'candidate:meta:evaluate:meta_skill_evidence',
-            'skill': 'candidate:meta:evaluate',
+            'id': 'di-effect-skill-portfolio-governance:meta_skill_evidence:evaluate',
+            'skill': 'di-effect-skill-portfolio-governance',
             'issue': 'meta_skill_evidence',
             'severity': 50,
             'evidence': (

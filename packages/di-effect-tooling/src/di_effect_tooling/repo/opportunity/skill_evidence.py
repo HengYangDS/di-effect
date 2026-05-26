@@ -95,6 +95,7 @@ _MAX_EVIDENCE_JSONL_TAIL_LINES = 2000
 _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
 _IGNORED_EVIDENCE_PATH_PREFIXES = ('var/',)
+_SKILL_PORTFOLIO_OWNER = 'di-effect-skill-portfolio-governance'
 
 # ============================================================================
 # Public API
@@ -333,7 +334,7 @@ def _meta_skill_rows(
             extra['source_details'] = source_details
         rows.append(
             _row(
-                f'candidate:meta:{meta_skill_key}',
+                _SKILL_PORTFOLIO_OWNER,
                 'meta_skill_evidence',
                 50,
                 _evidence_summary(
@@ -345,6 +346,7 @@ def _meta_skill_rows(
                 source_count=len(sources),
                 sources=tuple(sorted(sources)),
                 extra=extra,
+                row_id=f'{_SKILL_PORTFOLIO_OWNER}:meta_skill_evidence:{meta_skill_key}',
             )
         )
     return rows
@@ -393,9 +395,10 @@ def _row(
     source_count: int,
     sources: Sequence[str],
     extra: Mapping[str, object] | None = None,
+    row_id: str | None = None,
 ) -> dict[str, object]:
     row: dict[str, object] = {
-        'id': re.sub(r'[^A-Za-z0-9_.:-]+', '-', f'{skill}:{issue}').strip('-'),
+        'id': re.sub(r'[^A-Za-z0-9_.:-]+', '-', row_id or f'{skill}:{issue}').strip('-'),
         'skill': skill,
         'issue': issue,
         'severity': severity,
