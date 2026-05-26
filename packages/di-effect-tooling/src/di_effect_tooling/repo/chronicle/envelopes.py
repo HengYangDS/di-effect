@@ -27,6 +27,8 @@ from di_effect_contracts.repo.transitions.contract.queries import transition_con
 from di_effect_stdlib.runtime.time import utc_now
 from di_effect_tooling.repo.chronicle.normalization import extract_transition_inscription_refs
 from di_effect_tooling.repo.chronicle.normalization import transition_event_field
+from di_effect_tooling.repo.chronicle.reference_compaction import CHRONICLE_REF_PREVIEW_LIMIT
+from di_effect_tooling.repo.chronicle.reference_compaction import compact_transition_payload_refs
 from di_effect_tooling.runtime.shape import float_value
 from di_effect_tooling.runtime.shape import int_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
@@ -40,7 +42,6 @@ CHRONICLE_TAO_REF = 'system/tao.md'
 CHRONICLE_SUCCESS_ESCAPE_DISTANCE = 0
 CHRONICLE_FAILURE_ESCAPE_DISTANCE = 3
 CHRONICLE_SUCCESS_JUDGMENT = 'success'
-CHRONICLE_REF_PREVIEW_LIMIT = 100
 TRANSITION_CHRONICLE_INDEX_FIELDS = (
     'agent',
     'task_id',
@@ -74,6 +75,8 @@ def project_transition_chronicle_event(
     )
     if event_type_token:
         payload_dict['type'] = event_type_token
+    inscription_refs = extract_transition_inscription_refs(event, payload_dict)
+    payload_dict = compact_transition_payload_refs(payload_dict)
     status = str(event.get('status') or payload_dict.get('status') or '').strip()
     if not status and event_type_token == LEASE_ACQUIRE_EVENT_TYPE:
         status = 'now'
@@ -118,7 +121,7 @@ def project_transition_chronicle_event(
 
     _attach_bounded_inscription_refs(
         chronicle,
-        extract_transition_inscription_refs(event, payload_dict),
+        inscription_refs,
     )
 
     return chronicle

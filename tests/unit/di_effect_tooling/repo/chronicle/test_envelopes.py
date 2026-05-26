@@ -107,6 +107,38 @@ def test_project_transition_chronicle_event_bounds_inscription_refs() -> None:
     assert chronicle_row['inscription_ref_preview_limit'] == module.CHRONICLE_REF_PREVIEW_LIMIT
 
 
+def test_project_transition_chronicle_event_bounds_payload_reference_fields() -> None:
+    refs = [f'packages/demo/{index}.py' for index in range(module.CHRONICLE_REF_PREVIEW_LIMIT + 5)]
+
+    chronicle_row = module.project_transition_chronicle_event(
+        {
+            'type': 'task.update',
+            'ts': '2099-01-02T03:04:05Z',
+            'task_id': 'task-1',
+            'payload': {
+                'type': 'task.update',
+                'task_id': 'task-1',
+                'files': refs,
+                'changed_files': refs,
+                'final_changed_files': refs,
+            },
+        }
+    )
+
+    payload = chronicle_row['payload']
+    assert isinstance(payload, dict)
+    assert payload['files'] == refs[: module.CHRONICLE_REF_PREVIEW_LIMIT]
+    assert payload['changed_files'] == refs[: module.CHRONICLE_REF_PREVIEW_LIMIT]
+    assert payload['final_changed_files'] == refs[: module.CHRONICLE_REF_PREVIEW_LIMIT]
+    assert payload['file_ref_count'] == len(refs)
+    assert payload['changed_file_ref_count'] == len(refs)
+    assert payload['final_changed_file_ref_count'] == len(refs)
+    assert payload['files_truncated'] is True
+    assert payload['changed_files_truncated'] is True
+    assert payload['final_changed_files_truncated'] is True
+    assert chronicle_row['inscription_ref_count'] == len(refs)
+
+
 def test_project_transition_chronicle_event_normalizes_retired_claim_to_lease_acquire() -> None:
     chronicle_row = module.project_transition_chronicle_event(
         {

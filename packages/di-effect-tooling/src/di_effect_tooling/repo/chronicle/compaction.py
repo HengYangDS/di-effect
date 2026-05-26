@@ -16,7 +16,8 @@ from di_effect_stdlib.config.loaders.formats.jsonl.lines import jsonl_mapping_li
 from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappings
 from di_effect_stdlib.io.text import open_text
 from di_effect_stdlib.runtime.time import utc_now_token
-from di_effect_tooling.repo.chronicle.loading import compact_chronicle_row
+from di_effect_tooling.repo.chronicle.reference_compaction import compact_chronicle_row
+from di_effect_tooling.repo.chronicle.reference_compaction import truncated_reference_field_count
 
 # ============================================================================
 # Public API
@@ -128,13 +129,7 @@ def _changed_row_count(
 
 
 def _truncated_field_count(rows: list[dict[str, object]]) -> int:
-    count = 0
-    for row in rows:
-        if bool(row.get('inscription_refs_truncated')):
-            count += 1
-        if bool(row.get('paths_truncated')):
-            count += 1
-    return count
+    return sum(truncated_reference_field_count(row) for row in rows)
 
 
 def _archive_path(archive_dir: Path, chronicle_path: Path) -> Path:

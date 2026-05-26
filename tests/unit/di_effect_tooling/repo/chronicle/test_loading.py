@@ -81,6 +81,46 @@ def test_load_chronicle_rows_compacts_legacy_large_ref_fields(tmp_path: Path) ->
     assert row['paths_truncated'] is True
 
 
+def test_load_chronicle_rows_compacts_legacy_large_payload_ref_fields(
+    tmp_path: Path,
+) -> None:
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    refs = [
+        f'packages/demo/{index}.py' for index in range(module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT + 5)
+    ]
+    write_jsonl_documents_file(
+        chronicle_path,
+        [
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'payload': {
+                    'type': 'task.update',
+                    'task_id': 'task-1',
+                    'files': refs,
+                    'paths': refs,
+                    'inscription_refs': refs,
+                },
+            },
+        ],
+    )
+
+    row = module.load_chronicle_rows(chronicle_path)[0]
+    payload = row['payload']
+
+    assert isinstance(payload, dict)
+    assert payload['files'] == refs[: module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT]
+    assert payload['paths'] == refs[: module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT]
+    assert payload['inscription_refs'] == refs[: module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT]
+    assert payload['file_ref_count'] == len(refs)
+    assert payload['path_ref_count'] == len(refs)
+    assert payload['inscription_ref_count'] == len(refs)
+    assert payload['files_truncated'] is True
+    assert payload['paths_truncated'] is True
+    assert payload['inscription_refs_truncated'] is True
+
+
 def test_iter_chronicle_rows_yields_compacted_rows(tmp_path: Path) -> None:
     chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
     chronicle_path.parent.mkdir(parents=True, exist_ok=True)
