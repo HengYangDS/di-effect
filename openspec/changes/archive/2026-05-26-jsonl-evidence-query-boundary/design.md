@@ -3,9 +3,9 @@
 ## First-Principles Boundary
 
 JSONL is acceptable as the write-optimized fact stream because it is append-only, merge-tolerant,
-and easy to inspect. It is not acceptable as the only query model once files grow. Query surfaces
-must consume bounded projections, recent tails, or compact summaries rather than treating the
-journal as a small document.
+and inspectable as plain text. It is not acceptable as the only query model once files grow. Query
+surfaces must consume bounded projections, recent tails, or compact summaries rather than treating
+the journal as a small document.
 
 ## Chosen Shape
 
@@ -21,11 +21,11 @@ journal as a small document.
 
 ## Why Not A New Datastore Now
 
-Chronicle is currently local runtime evidence, not high-cardinality analytics. A database would add
-operational ownership, migration semantics, corruption handling, and another authority surface. The
-smaller correction is to separate write carrier from query consumption. If future evidence shows
-multi-key historical queries remain slow after bounded reads and compaction, a derived index can be
-added as disposable projection rather than replacing the fact stream.
+As of 2026-05-26, Chronicle is local runtime evidence, not high-cardinality analytics. A database
+would add operational ownership, migration semantics, corruption handling, and another authority
+surface. The smaller correction is to separate write carrier from query consumption. If future
+evidence shows multi-key historical queries remain slow after bounded reads and compaction, a
+derived index can be added as disposable projection rather than replacing the fact stream.
 
 ## Query Rules
 
