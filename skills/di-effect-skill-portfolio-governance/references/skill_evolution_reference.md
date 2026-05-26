@@ -190,6 +190,7 @@ subject owners and required scope coverage can be inspected without creating a p
 registry. It also mines bounded evidence inputs:
 
 - `var/evidence/**` text, Markdown, JSON, JSONL, and log files.
+- `var/system/chronicle.jsonl` through a bounded recent row projection of text-bearing fields.
 - `var/evidence/ci/remote-pipelines.events.jsonl` structured remote CI scheduler observations.
 - `var/tools/control_plane/events.log` when present.
 - `var/reports/hooks/pre-commit.events.jsonl` and `var/reports/hooks/pre-push.events.jsonl` when

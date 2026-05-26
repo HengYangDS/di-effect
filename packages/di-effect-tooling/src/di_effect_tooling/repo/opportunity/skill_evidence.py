@@ -20,6 +20,12 @@ from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_lines
 from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_mappings
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
+from di_effect_tooling.repo.opportunity.evidence.chronicle import CHRONICLE_SKILL_EVIDENCE_FILE
+from di_effect_tooling.repo.opportunity.evidence.chronicle import CHRONICLE_SKILL_EVIDENCE_TAIL_ROWS
+from di_effect_tooling.repo.opportunity.evidence.chronicle import (
+    chronicle_skill_evidence_text_from_rows,
+)
+from di_effect_tooling.repo.opportunity.evidence.chronicle import is_chronicle_skill_evidence_file
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import HOOK_TIMING_EVIDENCE_FILES
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import (
     hook_timing_unresolved_budget_overrun_detail,
@@ -81,7 +87,7 @@ _EVIDENCE_ROOTS = (
     Path('var/evidence'),
     Path(SKILLS_HISTORY_DIR),
 )
-_EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'),)
+_EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'), CHRONICLE_SKILL_EVIDENCE_FILE)
 _GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
 _GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
 _MAX_EVIDENCE_FILE_BYTES = 200_000
@@ -154,6 +160,18 @@ def _collect_evidence_sources(
     existing_skill_source_details: dict[str, dict[str, str]] = defaultdict(dict)
     for evidence_file in evidence_files:
         rel_source = _repo_rel(root, evidence_file)
+        if is_chronicle_skill_evidence_file(rel_source):
+            _collect_chronicle_evidence_source(
+                evidence_file=evidence_file,
+                rel_source=rel_source,
+                contract_rows=contract_rows,
+                known_skill_names=known_skill_names,
+                unknown_skill_sources=unknown_skill_sources,
+                uncovered_path_sources=uncovered_path_sources,
+                meta_skill_sources=meta_skill_sources,
+                meta_skill_source_details=meta_skill_source_details,
+            )
+            continue
         if is_hook_timing_evidence_file(rel_source):
             hook_timing_detail = hook_timing_unresolved_budget_overrun_detail(
                 _read_limited_text(evidence_file)
@@ -195,6 +213,38 @@ def _collect_evidence_sources(
         meta_skill_source_details,
         existing_skill_sources,
         existing_skill_source_details,
+    )
+
+
+def _collect_chronicle_evidence_source(
+    *,
+    evidence_file: Path,
+    rel_source: str,
+    contract_rows: Sequence[Mapping[str, object]],
+    known_skill_names: frozenset[str],
+    unknown_skill_sources: dict[str, set[str]],
+    uncovered_path_sources: dict[str, set[str]],
+    meta_skill_sources: dict[str, set[str]],
+    meta_skill_source_details: dict[str, dict[str, str]],
+) -> None:
+    text = chronicle_skill_evidence_text_from_rows(
+        tail_jsonl_mappings(
+            evidence_file,
+            max_rows=CHRONICLE_SKILL_EVIDENCE_TAIL_ROWS,
+            skip_invalid=True,
+        )
+    )
+    if not text:
+        return
+    _collect_text_evidence_source(
+        text=text,
+        rel_source=rel_source,
+        contract_rows=contract_rows,
+        known_skill_names=known_skill_names,
+        unknown_skill_sources=unknown_skill_sources,
+        uncovered_path_sources=uncovered_path_sources,
+        meta_skill_sources=meta_skill_sources,
+        meta_skill_source_details=meta_skill_source_details,
     )
 
 
