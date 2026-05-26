@@ -653,6 +653,15 @@ pre-3.12 syntax exclusions.
 - THEN the strict Ruff lane MUST require the Python 3.12-safe modernization when Ruff can apply it
 - AND runtime-floor readiness MUST be proven by `di-effect repo epoch python312-readiness`
 
+#### Scenario: redundant UTF-8 encode defaults stay rejected
+
+- GIVEN a governed Python source file calls `str.encode("utf-8")` or `str.encode(encoding="utf-8")`
+  where Python's default encoding already applies
+- WHEN the strict Ruff lane runs in the repository proof baseline
+- THEN the lane MUST report the `UP012` modernization requirement
+- AND the source MUST be quality-complete only after the redundant default encoding argument is
+  removed without changing behavior
+
 ### Requirement: Transition Profile Flow Proof Tests Stay Type-Checkable
 
 Transition profile-flow proof tests that are explicitly targeted by repository quality tooling MUST

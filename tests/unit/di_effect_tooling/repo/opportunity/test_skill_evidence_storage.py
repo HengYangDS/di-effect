@@ -40,6 +40,9 @@ def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -
     assert storage['largest_jsonl'][0]['path'] == 'var/system/chronicle.jsonl'
     assert storage['largest_jsonl'][0]['status'] == 'bounded'
     assert storage['largest_jsonl'][0]['storage_role'] == 'chronicle_fact_stream'
+    assert storage['largest_jsonl'][0]['size_class'] == '>=1MB'
+    assert 'bytes' not in storage['largest_jsonl'][0]
+    assert 'tail_sample_bytes' not in storage['largest_jsonl'][0]
 
 
 def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owner(
@@ -83,3 +86,30 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
     assert isinstance(storage, dict)
     assert storage['projection_candidate_count'] == 1
     assert storage['largest_jsonl'][0]['status'] == 'projection_candidate'
+    assert isinstance(storage['largest_jsonl'][0]['bytes'], int)
+    assert isinstance(storage['largest_jsonl'][0]['tail_sample_bytes'], int)
+
+
+def test_skill_report_keeps_bounded_stream_append_posture_stable(tmp_path: Path) -> None:
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    timing_path = tmp_path / 'var' / 'reports' / 'quality' / 'policy-step-timings.jsonl'
+    write_jsonl_documents_file(
+        timing_path,
+        ({'step': 'policy', 'duration': index} for index in range(2)),
+        ensure_parent=True,
+    )
+
+    before = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))[
+        'evidence_storage'
+    ]
+    write_jsonl_documents_file(
+        timing_path,
+        ({'step': 'policy', 'duration': index} for index in range(3)),
+        ensure_parent=True,
+    )
+    after = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))[
+        'evidence_storage'
+    ]
+
+    assert before == after

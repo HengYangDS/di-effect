@@ -1382,8 +1382,10 @@ not as unbounded query documents.
 - GIVEN `di-effect repo opportunity skill-scan` builds its report
 - WHEN JSONL files exist under approved runtime evidence roots
 - THEN the report MUST include a read-only evidence storage audit
-- AND the audit MUST record file size, bounded tail-sample size, stream role, query strategy,
-  status, and recommended action
+- AND the audit MUST record stable size class, stream role, query strategy, status, and recommended
+  action
+- AND exact file size and bounded tail-sample size MUST be preserved for actionable projection
+  candidate rows rather than for every routine append-only stream
 - AND the audit MUST skip cache, temp, test, and virtualenv residue
 
 #### Scenario: known append-only evidence streams remain bounded
@@ -1393,6 +1395,8 @@ not as unbounded query documents.
 - WHEN the skill opportunity report audits JSONL storage posture
 - THEN the stream MUST be classified by its known bounded reader strategy
 - AND the report MUST NOT create a live skill opportunity solely because that known stream is large
+- AND routine appends that keep the same storage class MUST NOT make the skill opportunity artifact
+  drift solely because exact byte counts or tail sample lengths changed
 
 #### Scenario: unclassified large evidence JSONL routes to existing owner
 
@@ -1412,6 +1416,22 @@ not as unbounded query documents.
 - THEN it MUST preserve the policy that optional `orjson` can only enter through canonical JSON
   helpers after profiling evidence
 - AND it MUST distinguish parser speed from storage/query shape, bounded reads, and projections
+
+#### Scenario: bounded storage posture stays stable across routine appends
+
+- GIVEN a known append-only stream such as policy timing history has a declared bounded reader
+- WHEN new rows are appended without changing the stream's storage class or projection posture
+- THEN the skill opportunity report MUST keep the same bounded storage posture
+- AND `skill-scan --check` MUST NOT fail solely because exact byte counts, tail row counts, or tail
+  sample byte counts changed
+
+#### Scenario: exact storage metrics stay scoped to projection candidates
+
+- GIVEN a large unclassified evidence JSONL stream has no declared bounded reader or projection
+- WHEN the skill opportunity report audits JSONL storage posture
+- THEN the resulting projection candidate row MUST preserve exact file size and bounded tail-sample
+  size for owner follow-up
+- AND known bounded stream rows MUST use stable size classes instead of exact volatile counters
 
 ### Requirement: Skill Opportunity Evidence Mining Is Bounded And Taxonomic
 

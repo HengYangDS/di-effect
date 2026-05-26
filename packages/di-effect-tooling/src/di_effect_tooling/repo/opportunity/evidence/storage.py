@@ -42,6 +42,12 @@ _LARGE_JSONL_BYTES = 1_000_000
 _TAIL_SAMPLE_ROWS = 200
 _MAX_ROWS = 10
 _MAX_OPPORTUNITY_PATHS = 5
+_SIZE_CLASSES = (
+    (10_000_000, '>=10MB'),
+    (1_000_000, '>=1MB'),
+    (100_000, '>=100KB'),
+    (10_000, '>=10KB'),
+)
 
 _KNOWN_STREAM_STRATEGIES = {
     'var/system/chronicle.jsonl': (
@@ -89,18 +95,18 @@ _KNOWN_STREAM_STRATEGIES = {
 
 def build_skill_evidence_storage_audit(root: Path) -> dict[str, object]:
     """Return a compact read-only storage/query audit for evidence JSONL streams."""
-    rows: list[dict[str, object]] = [
-        _jsonl_storage_row(root=root, path=path) for path in _iter_jsonl_files(root)
-    ]
-    rows.sort(key=lambda row: (-_row_int(row, 'bytes'), str(row['path'])))
+    rows_with_sizes = [_jsonl_storage_row(root=root, path=path) for path in _iter_jsonl_files(root)]
+    rows_with_sizes.sort(key=lambda item: (-item[0], str(item[1]['path'])))
+    rows = [row for _size, row in rows_with_sizes]
     projection_candidates = [row for row in rows if row.get('status') == 'projection_candidate']
+    total_bytes = sum(size for size, _row in rows_with_sizes)
     return {
         'version': 1,
         'audited_roots': [root_path.as_posix() for root_path in _AUDIT_ROOTS],
         'jsonl_file_count': len(rows),
-        'large_jsonl_count': sum(1 for row in rows if _row_int(row, 'bytes') >= _LARGE_JSONL_BYTES),
+        'large_jsonl_count': sum(1 for size, _row in rows_with_sizes if size >= _LARGE_JSONL_BYTES),
         'projection_candidate_count': len(projection_candidates),
-        'total_jsonl_bytes': sum(_row_int(row, 'bytes') for row in rows),
+        'total_jsonl_size_class': _size_class(total_bytes),
         'tail_sample_rows': _TAIL_SAMPLE_ROWS,
         'parser_policy': (
             'Use canonical JSON/JSONL helpers; optional orjson may only enter through the existing '
@@ -172,24 +178,24 @@ def render_skill_evidence_storage_markdown_lines(value: object) -> list[str]:
         f'- JSONL files: {audit.get("jsonl_file_count", 0)}',
         f'- Large JSONL files: {audit.get("large_jsonl_count", 0)}',
         f'- Projection candidates: {audit.get("projection_candidate_count", 0)}',
-        f'- Total JSONL bytes: {audit.get("total_jsonl_bytes", 0)}',
+        f'- Total JSONL size class: {audit.get("total_jsonl_size_class", "<10KB")}',
         f'- Parser policy: {escape_markdown_table_cell(audit.get("parser_policy"))}',
         f'- Storage policy: {escape_markdown_table_cell(audit.get("storage_policy"))}',
         '',
-        '| Path | Bytes | Status | Query Strategy | Tail Sample Bytes |',
+        '| Path | Size | Status | Query Strategy | Tail Sample |',
         '| --- | --- | --- | --- | --- |',
     ]
     if not storage_rows:
-        lines.append('| _none_ | 0 | _none_ | _no JSONL streams found_ | 0 |')
+        lines.append('| _none_ | _none_ | _none_ | _no JSONL streams found_ | _none_ |')
         return lines
     for row in storage_rows:
         lines.append(
             '| `{}` | {} | {} | {} | {} |'.format(
                 escape_markdown_table_cell(row.get('path')),
-                escape_markdown_table_cell(row.get('bytes')),
+                escape_markdown_table_cell(_row_size_label(row)),
                 escape_markdown_table_cell(row.get('status')),
                 escape_markdown_table_cell(row.get('query_strategy')),
-                escape_markdown_table_cell(row.get('tail_sample_bytes')),
+                escape_markdown_table_cell(_row_tail_sample_label(row)),
             )
         )
     return lines
@@ -216,22 +222,29 @@ def _iter_jsonl_files(root: Path) -> tuple[Path, ...]:
     return tuple(sorted(set(files)))
 
 
-def _jsonl_storage_row(*, root: Path, path: Path) -> dict[str, object]:
+def _jsonl_storage_row(*, root: Path, path: Path) -> tuple[int, dict[str, object]]:
     rel_path = _repo_rel(root, path)
     size = path.stat().st_size
     tail_lines = tail_jsonl_lines(path, max_lines=_TAIL_SAMPLE_ROWS)
-    tail_sample_bytes = sum(len(f'{line}\n'.encode('utf-8')) for line in tail_lines)
+    tail_sample_bytes = sum(len(f'{line}\n'.encode()) for line in tail_lines)
     storage_role, query_strategy, recommended_action = _stream_strategy(rel_path, size)
-    return {
+    status = _status(rel_path, size)
+    row: dict[str, object] = {
         'path': rel_path,
-        'bytes': size,
-        'tail_sample_rows': len(tail_lines),
-        'tail_sample_bytes': tail_sample_bytes,
-        'status': _status(rel_path, size),
+        'size_class': _size_class(size),
+        'large': size >= _LARGE_JSONL_BYTES,
+        'status': status,
         'storage_role': storage_role,
         'query_strategy': query_strategy,
         'recommended_action': recommended_action,
     }
+    if status == 'projection_candidate':
+        row['bytes'] = size
+        row['tail_sample_rows'] = len(tail_lines)
+        row['tail_sample_bytes'] = tail_sample_bytes
+    else:
+        row['tail_sample_size_class'] = _size_class(tail_sample_bytes)
+    return size, row
 
 
 def _stream_strategy(rel_path: str, size: int) -> tuple[str, str, str]:
@@ -268,20 +281,23 @@ def _row_detail(row: Mapping[str, object]) -> str:
     )
 
 
-def _row_int(row: Mapping[str, object], key: str) -> int:
-    value = row.get(key)
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value.strip())
-        except ValueError:
-            return 0
-    return 0
+def _row_size_label(row: Mapping[str, object]) -> str:
+    if row.get('status') == 'projection_candidate':
+        return f'{row.get("bytes", 0)} bytes'
+    return str(row.get('size_class') or '<10KB')
+
+
+def _row_tail_sample_label(row: Mapping[str, object]) -> str:
+    if row.get('status') == 'projection_candidate':
+        return f'{row.get("tail_sample_bytes", 0)} bytes'
+    return str(row.get('tail_sample_size_class') or '<10KB')
+
+
+def _size_class(size: int) -> str:
+    for threshold, label in _SIZE_CLASSES:
+        if size >= threshold:
+            return label
+    return '<10KB'
 
 
 def _is_ignored_path(rel_path: str) -> bool:
