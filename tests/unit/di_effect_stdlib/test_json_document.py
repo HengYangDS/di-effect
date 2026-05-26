@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_stdlib.config.loaders.formats.json.parse as json_parse
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
@@ -20,6 +21,21 @@ from tests._json import write_json_text_file
 
 def test_parse_json_document_reads_list_payload() -> None:
     assert parse_json_document('[1, 2, 3]') == [1, 2, 3]
+
+
+def test_parse_json_document_uses_canonical_json_loads(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = []
+
+    def _loads(payload: object) -> object:
+        calls.append(payload)
+        return {'ok': True}
+
+    monkeypatch.setattr(json_parse, 'json_loads', _loads)
+
+    assert json_parse.parse_json_document('{"ok": true}') == {'ok': True}
+    assert calls == ['{"ok": true}']
 
 
 def test_load_json_document_reads_mapping_payload(tmp_path: Path) -> None:

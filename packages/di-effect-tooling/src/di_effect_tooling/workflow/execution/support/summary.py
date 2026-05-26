@@ -17,7 +17,7 @@ from pathlib import Path
 from di_effect_contracts.repo.events.lease import LEASE_RELEASE_EVENT_TYPE
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_document
-from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappings
+from di_effect_stdlib.config.loaders.formats.jsonl.load import iter_jsonl_mappings
 from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
     load_agent_guide_contract_policy,
 )
@@ -44,7 +44,7 @@ def write_weekly_metrics(
     """Write weekly agentic workflow metrics and return the artifact path."""
     evidence_dir = _require_evidence_dir(evidence)
     output = evidence_dir / 'weekly-metrics.json'
-    chronicle_rows = _load_jsonl(root / 'var' / 'system' / 'chronicle.jsonl')
+    throughput = _chronicle_throughput(root / 'var' / 'system' / 'chronicle.jsonl')
     payload = {
         'trace_id': trace_id,
         'workflow_id': workflow_id,
@@ -52,10 +52,7 @@ def write_weekly_metrics(
         'runtime_provider': runtime_provider,
         'started_at': started_at,
         'finished_at': finished_at,
-        'throughput': {
-            'tasks_added': sum(1 for row in chronicle_rows if row.get('event_type') == 'task.add'),
-            'tasks_done': sum(1 for row in chronicle_rows if _is_done_event(row)),
-        },
+        'throughput': throughput,
         'gates': {
             'required_steps': sum(1 for step in step_results if bool(step.get('required'))),
             'required_failures': sum(
@@ -180,10 +177,21 @@ def _require_evidence_dir(evidence: object) -> Path:
     return path
 
 
-def _load_jsonl(path: Path) -> list[dict[str, object]]:
+def _iter_jsonl(path: Path) -> Iterable[dict[str, object]]:
     if not path.is_file():
-        return []
-    return load_jsonl_mappings(path, encoding='utf-8', skip_invalid=True)
+        return ()
+    return iter_jsonl_mappings(path, encoding='utf-8', skip_invalid=True)
+
+
+def _chronicle_throughput(path: Path) -> dict[str, int]:
+    tasks_added = 0
+    tasks_done = 0
+    for row in _iter_jsonl(path):
+        if row.get('event_type') == 'task.add':
+            tasks_added += 1
+        if _is_done_event(row):
+            tasks_done += 1
+    return {'tasks_added': tasks_added, 'tasks_done': tasks_done}
 
 
 def _load_json(path: Path) -> object:

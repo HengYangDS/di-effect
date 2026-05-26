@@ -7,6 +7,7 @@
 from pathlib import Path
 
 import di_effect_tooling.mcp.runtime.operations.service_evidence as service_evidence_mod
+from tests._json import write_jsonl_documents_file
 
 # ============================================================================
 # Tests
@@ -51,6 +52,22 @@ def test_refresh_service_evidence_invokes_supported_services(tmp_path: Path) -> 
 
     assert refreshed == ('di-effect-ssot', 'openspec')
     assert calls == ['di-effect-ssot', 'openspec']
+
+
+def test_load_mcp_event_log_reads_recent_tail_rows(tmp_path: Path) -> None:
+    event_log = tmp_path / 'var' / 'tools' / 'mcp' / 'events.jsonl'
+    write_jsonl_documents_file(
+        event_log,
+        [
+            {'event': 'mcp_tool_invocation', 'ok': True, 'server': f'service-{index}'}
+            for index in range(5)
+        ],
+        ensure_parent=True,
+    )
+
+    rows = service_evidence_mod.load_mcp_event_log(event_log, max_rows=2)
+
+    assert [row['server'] for row in rows] == ['service-3', 'service-4']
 
 
 def test_parse_service_evidence_args_accepts_refresh() -> None:

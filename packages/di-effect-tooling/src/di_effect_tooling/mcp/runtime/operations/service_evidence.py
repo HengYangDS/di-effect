@@ -18,7 +18,7 @@ from datetime import datetime
 from datetime import timedelta
 from pathlib import Path
 
-from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappings
+from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_mappings
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.runtime.time import utc_datetime
 from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_parsed_check_cli
@@ -50,6 +50,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 CHECK_TITLE = 'MCP service evidence'
 _DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.mcp.service-evidence')
 _DEFAULT_EVENT_LOG = Path('var/tools/mcp/events.jsonl')
+_DEFAULT_EVENT_LOG_TAIL_ROWS = 5000
 _DEFAULT_MAX_AGE_HOURS = 24.0
 _HELP_TOKENS = ('-h', '--help', 'help')
 _PROOF_EVENTS = ('mcp_tool_invocation', 'mcp_smoke', 'mcp_gate')
@@ -68,11 +69,22 @@ _RefreshFn = Callable[[], object]
 # ============================================================================
 
 
-def load_mcp_event_log(path: Path) -> tuple[dict[str, object], ...]:
-    """Load valid JSON-object MCP events from a JSONL log path."""
+def load_mcp_event_log(
+    path: Path,
+    *,
+    max_rows: int = _DEFAULT_EVENT_LOG_TAIL_ROWS,
+) -> tuple[dict[str, object], ...]:
+    """Load recent valid JSON-object MCP events from a JSONL log path."""
     if not path.is_file():
         return ()
-    return tuple(load_jsonl_mappings(path, encoding='utf-8', skip_invalid=True))
+    return tuple(
+        tail_jsonl_mappings(
+            path,
+            max_rows=max_rows,
+            encoding='utf-8',
+            skip_invalid=True,
+        )
+    )
 
 
 def collect_service_evidence(

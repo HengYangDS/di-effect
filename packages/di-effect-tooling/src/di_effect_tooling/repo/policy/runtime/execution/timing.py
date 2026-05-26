@@ -13,8 +13,8 @@ import os
 from pathlib import Path
 
 from di_effect_core.result.base import Result
-from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_mappings
 from di_effect_stdlib.runtime.time import utc_now as stdlib_utc_now
 from di_effect_tooling.evidence.session import EvidenceSession
 from di_effect_tooling.repo.runtime.artifacts.writing.jsonl import append_jsonl_mapping_path
@@ -35,7 +35,6 @@ _POLICY_TIMING_TREND_WINDOW_ENV = 'DI_EFFECT_POLICY_TIMING_TREND_WINDOW'
 _POLICY_TIMING_TREND_WINDOW_DEFAULT = 20
 _POLICY_TIMING_TREND_READ_MULTIPLIER = 8
 _POLICY_TIMING_TREND_READ_MINIMUM = 50
-_POLICY_TIMING_TREND_READ_BLOCK_BYTES = 8192
 _POLICY_TIMING_TREND_STATUS_RATIO_THRESHOLD = 0.05
 _POLICY_PERF_ENFORCE_ENV = 'DI_EFFECT_POLICY_PERF_ENFORCE'
 _POLICY_TOTAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_TOTAL_BUDGET_SECONDS'
@@ -253,59 +252,6 @@ def _trend_status(delta_ratio: float | None) -> str:
     return 'stable'
 
 
-def _read_tail_lines(path: Path, *, max_lines: int) -> list[str]:
-    if max_lines <= 0 or not path.is_file():
-        return []
-    chunks = []
-    position = 0
-    buffered = b''
-    try:
-        with path.open('rb') as handle:
-            handle.seek(0, os.SEEK_END)
-            position = handle.tell()
-            newline_count = 0
-            while position > 0 and newline_count <= max_lines:
-                read_size = min(_POLICY_TIMING_TREND_READ_BLOCK_BYTES, position)
-                position -= read_size
-                handle.seek(position)
-                chunk = handle.read(read_size)
-                chunks.insert(0, chunk)
-                newline_count += chunk.count(b'\n')
-    except OSError:
-        return []
-    if not chunks:
-        return []
-    buffered = b''.join(chunks)
-    lines = buffered.splitlines()
-    if position > 0 and lines:
-        lines = lines[1:]
-    if len(lines) > max_lines:
-        lines = lines[-max_lines:]
-    decoded = []
-    for line in lines:
-        try:
-            decoded.append(line.decode('utf-8'))
-        except UnicodeDecodeError:
-            continue
-    return decoded
-
-
-def _tail_jsonl_mappings(path: Path, *, max_rows: int) -> list[dict[str, object]]:
-    rows: list[dict[str, object]] = []
-    for line in _read_tail_lines(path, max_lines=max_rows):
-        stripped = line.strip()
-        if not stripped:
-            continue
-        try:
-            parsed = parse_json_document(stripped)
-        except (TypeError, ValueError):
-            continue
-        if not isinstance(parsed, dict):
-            continue
-        rows.append({str(key): value for key, value in parsed.items()})
-    return rows
-
-
 def _comparable_timing_records(
     rows: list[dict[str, object]],
     current: dict[str, object],
@@ -341,7 +287,7 @@ def _timing_trend_record(
         _POLICY_TIMING_TREND_READ_MINIMUM,
         int(window_size) * _POLICY_TIMING_TREND_READ_MULTIPLIER,
     )
-    history = _tail_jsonl_mappings(events_path, max_rows=read_limit)
+    history = tail_jsonl_mappings(events_path, max_rows=read_limit)
     comparable = _comparable_timing_records(history, current, window_size=window_size)
     current_wall = _numeric_field(current, 'wall_seconds')
     current_cache_ratio = _numeric_field(current, 'cache_hit_ratio')

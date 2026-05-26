@@ -81,6 +81,23 @@ def test_load_chronicle_rows_compacts_legacy_large_ref_fields(tmp_path: Path) ->
     assert row['paths_truncated'] is True
 
 
+def test_iter_chronicle_rows_yields_compacted_rows(tmp_path: Path) -> None:
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    refs = [
+        f'packages/demo/{index}.py' for index in range(module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT + 1)
+    ]
+    write_jsonl_documents_file(
+        chronicle_path,
+        [{'type': 'kernel.chronicle', 'entry_kind': 'transition', 'paths': refs}],
+    )
+
+    row = next(module.iter_chronicle_rows(chronicle_path))
+
+    assert row['paths'] == refs[: module.CHRONICLE_LOAD_REF_PREVIEW_LIMIT]
+    assert row['path_ref_count'] == len(refs)
+
+
 def test_load_runtime_chronicle_rows_filters_temporal_runtime_rows(tmp_path: Path) -> None:
     chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
     chronicle_path.parent.mkdir(parents=True, exist_ok=True)

@@ -219,6 +219,40 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path: Path) -> None:
     assert payload['feedback']['revisit_assumptions'] == 1
 
 
+def test_write_weekly_metrics_streams_chronicle_counts(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True, exist_ok=True)
+    chronicle_path.write_text('placeholder\n', encoding='utf-8')
+    calls = []
+
+    def _iter_jsonl(path: Path, **_kwargs: object) -> object:
+        calls.append(path)
+        yield {'event_type': 'task.add'}
+        yield {'event_type': LEASE_RELEASE_EVENT_TYPE, 'status': 'done'}
+
+    monkeypatch.setattr(summary_kernel, 'iter_jsonl_mappings', _iter_jsonl)
+    evidence = TestNamespace(evidence_dir=tmp_path / 'var' / 'evidence' / 'wf-stream')
+
+    output = summary_kernel.write_weekly_metrics(
+        evidence=evidence,
+        root=tmp_path,
+        started_at='2026-05-26T00:00:00Z',
+        finished_at='2026-05-26T00:01:00Z',
+        step_results=(),
+        trace_id='trace-stream',
+        workflow_id='wf-stream',
+        policy_profile='supervised',
+        runtime_provider='control_plane',
+    )
+
+    payload = load_json_mapping_file(Path(output))
+    assert calls == [chronicle_path]
+    assert payload['throughput'] == {'tasks_added': 1, 'tasks_done': 1}
+
+
 def test_write_summary_includes_control_plane_payload(tmp_path: Path) -> None:
     evidence = TestNamespace(evidence_dir=tmp_path / 'var' / 'evidence' / 'wf-2')
     evidence.evidence_dir.mkdir(parents=True, exist_ok=True)

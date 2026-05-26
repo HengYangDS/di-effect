@@ -9,9 +9,11 @@ Boundary: structured JSONL parsing only; no hook execution or filesystem access.
 # Imports
 # ============================================================================
 
-import json
 from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
+
+from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
 
 # ============================================================================
 # Types and Constants
@@ -42,12 +44,15 @@ def hook_timing_unresolved_budget_overrun_detail(text: str) -> str | None:
         if not line.strip():
             continue
         try:
-            payload = json.loads(line)
+            payload = parse_json_document(line)
         except ValueError:
             continue
-        if isinstance(payload, Mapping) and payload.get('budget_exceeded') is True:
-            unresolved_budget_overrun_detail = _hook_timing_budget_detail(payload)
-        elif isinstance(payload, Mapping):
+        if not isinstance(payload, Mapping):
+            continue
+        payload_mapping = cast(Mapping[object, object], payload)
+        if payload_mapping.get('budget_exceeded') is True:
+            unresolved_budget_overrun_detail = _hook_timing_budget_detail(payload_mapping)
+        else:
             unresolved_budget_overrun_detail = None
     return unresolved_budget_overrun_detail
 

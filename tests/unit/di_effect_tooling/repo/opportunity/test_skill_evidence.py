@@ -606,6 +606,38 @@ def test_skill_opportunity_report_routes_remote_ci_runtime_residual_to_existing_
     ]
 
 
+def test_skill_opportunity_report_reads_large_remote_ci_jsonl_tail(
+    tmp_path: Path,
+) -> None:
+    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    filler = ''.join(
+        '{"event": "remote_ci_job_observation", "provider": "gitlab", '
+        f'"job_id": {index}, "status": "success", "padding": "' + ('x' * 160) + '"}\n'
+        for index in range(1300)
+    )
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        filler
+        + (
+            '{"event": "remote_ci_job_observation", "provider": "gitlab", '
+            '"pipeline_id": 2012, "job_id": 16161, "job_name": "policy", '
+            '"status": "failed", "failure_category": "pypi_timeout", '
+            '"dependency_source": "pypi", "failure_pattern": "ReadTimeoutError"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert len(rows) == 1
+    assert rows[0]['skill'] == 'di-effect-ci-runtime-parity-diagnosis'
+    assert 'failure_category=pypi_timeout' in str(rows[0]['evidence'])
+
+
 def test_skill_opportunity_report_routes_remote_ci_mcp_smoke_timeout_to_existing_skill(
     tmp_path: Path,
 ) -> None:

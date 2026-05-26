@@ -15,6 +15,7 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import HOOK_TIMING_EVIDENCE_FILES
@@ -198,6 +199,7 @@ _EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'),)
 _GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
 _GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
 _MAX_EVIDENCE_FILE_BYTES = 200_000
+_MAX_EVIDENCE_JSONL_TAIL_LINES = 2000
 _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
 _IGNORED_EVIDENCE_PATH_PREFIXES = ('var/',)
@@ -500,9 +502,18 @@ def _is_generated_policy_evidence_file(root: Path, path: Path) -> bool:
 
 
 def _read_limited_text(path: Path) -> str:
-    if path.stat().st_size > _MAX_EVIDENCE_FILE_BYTES:
-        return ''
-    return read_text(path, encoding='utf-8', errors=EXTERNAL_TEXT_ERRORS)
+    if path.stat().st_size <= _MAX_EVIDENCE_FILE_BYTES:
+        return read_text(path, encoding='utf-8', errors=EXTERNAL_TEXT_ERRORS)
+    if path.suffix.lower() == '.jsonl':
+        lines = tail_jsonl_lines(
+            path,
+            max_lines=_MAX_EVIDENCE_JSONL_TAIL_LINES,
+            errors=EXTERNAL_TEXT_ERRORS,
+        )
+        if not lines:
+            return ''
+        return '{}\n'.format('\n'.join(lines))
+    return ''
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:

@@ -9,10 +9,12 @@ Boundary: structured JSONL parsing only; no provider API calls or filesystem acc
 # Imports
 # ============================================================================
 
-import json
 from collections.abc import Mapping
 from datetime import UTC
 from datetime import datetime
+from typing import cast
+
+from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
 
 # ============================================================================
 # Types and Constants
@@ -78,19 +80,22 @@ def remote_ci_unresolved_runtime_residual_detail(text: str) -> str | None:
         if not line.strip():
             continue
         try:
-            payload = json.loads(line)
+            payload = parse_json_document(line)
         except ValueError:
             continue
-        if not isinstance(payload, Mapping) or not _is_remote_ci_pipeline_payload(payload):
+        if not isinstance(payload, Mapping):
             continue
-        if _has_remote_ci_runtime_residual(payload):
+        payload_mapping = cast(Mapping[object, object], payload)
+        if not _is_remote_ci_pipeline_payload(payload_mapping):
+            continue
+        if _has_remote_ci_runtime_residual(payload_mapping):
             unresolved_runtime_residual_detail = _remote_ci_residual_detail(
-                payload,
+                payload_mapping,
                 kind='runtime',
             )
-        elif _has_remote_ci_scheduler_residual(payload):
+        elif _has_remote_ci_scheduler_residual(payload_mapping):
             unresolved_runtime_residual_detail = _remote_ci_residual_detail(
-                payload,
+                payload_mapping,
                 kind='scheduler',
             )
         else:

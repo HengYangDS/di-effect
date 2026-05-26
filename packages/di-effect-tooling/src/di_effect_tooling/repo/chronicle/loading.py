@@ -9,12 +9,14 @@ Boundary: filesystem reads only; no normalization or projection behavior.
 # Imports
 # ============================================================================
 
+from collections import deque
+from collections.abc import Iterator
 from pathlib import Path
 from typing import cast
 
 from di_effect_contracts.repo.chronicle.rows import chronicle_entry_kind
 from di_effect_contracts.repo.chronicle.rows import chronicle_is_event
-from di_effect_stdlib.config.loaders.formats.jsonl.load import load_optional_jsonl_mappings
+from di_effect_stdlib.config.loaders.formats.jsonl.load import iter_jsonl_mappings
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
@@ -30,9 +32,15 @@ CHRONICLE_LOAD_REF_PREVIEW_LIMIT = 100
 
 def load_chronicle_rows(path: Path) -> list[dict[str, object]]:
     """Load raw Chronicle-compatible JSONL rows from disk."""
-    return [
-        compact_chronicle_row(row) for row in load_optional_jsonl_mappings(path, skip_invalid=True)
-    ]
+    return list(iter_chronicle_rows(path))
+
+
+def iter_chronicle_rows(path: Path) -> Iterator[dict[str, object]]:
+    """Yield raw Chronicle-compatible JSONL rows without materializing the full stream."""
+    if not path.is_file():
+        return
+    for row in iter_jsonl_mappings(path, skip_invalid=True):
+        yield compact_chronicle_row(row)
 
 
 def compact_chronicle_row(row: dict[str, object]) -> dict[str, object]:
@@ -55,13 +63,15 @@ def compact_chronicle_row(row: dict[str, object]) -> dict[str, object]:
 
 def load_kernel_chronicle_rows(path: Path) -> list[dict[str, object]]:
     """Load Chronicle rows filtered to the canonical kernel event envelope."""
-    return [row for row in load_chronicle_rows(path) if chronicle_is_event(row)]
+    return [row for row in iter_chronicle_rows(path) if chronicle_is_event(row)]
 
 
 def load_transition_chronicle_rows(path: Path) -> list[dict[str, object]]:
     """Load Chronicle rows filtered to transition entries."""
     return [
-        row for row in load_kernel_chronicle_rows(path) if chronicle_entry_kind(row) == 'transition'
+        row
+        for row in iter_chronicle_rows(path)
+        if chronicle_is_event(row) and chronicle_entry_kind(row) == 'transition'
     ]
 
 
@@ -75,15 +85,18 @@ def load_runtime_chronicle_rows(
     """Load chronicle rows filtered to one runtime execution stream."""
     runtime_token = str(runtime or '').strip()
     entry_kind_token = str(entry_kind or '').strip()
-    rows = [
-        row
-        for row in load_kernel_chronicle_rows(path)
-        if chronicle_entry_kind(row) == entry_kind_token
-        and _chronicle_row_matches_runtime(row, runtime_token)
-    ]
-    if max_rows is None or int(max_rows) <= 0 or len(rows) <= int(max_rows):
-        return rows
-    return rows[-int(max_rows) :]
+    row_limit = int(max_rows) if max_rows is not None and int(max_rows) > 0 else None
+    matched: list[dict[str, object]] | deque[dict[str, object]]
+    matched = deque(maxlen=row_limit) if row_limit is not None else []
+    for row in iter_chronicle_rows(path):
+        if not chronicle_is_event(row):
+            continue
+        if chronicle_entry_kind(row) != entry_kind_token:
+            continue
+        if not _chronicle_row_matches_runtime(row, runtime_token):
+            continue
+        matched.append(row)
+    return list(matched)
 
 
 # ============================================================================
