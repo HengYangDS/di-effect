@@ -1339,6 +1339,16 @@ not as unbounded query documents.
 - THEN it MAY use `orjson` for parsing
 - AND it MUST preserve the standard-library fallback without introducing a second JSON API surface
 
+#### Scenario: remote CI evidence consumes bounded JSONL rows directly
+
+- GIVEN retained remote CI pipeline evidence records JSONL rows under
+  `var/evidence/ci/remote-pipelines.events.jsonl`
+- AND the file grows beyond the generic small-file scan threshold
+- WHEN `di-effect repo opportunity skill-scan` evaluates that approved stream
+- THEN it MUST parse a bounded recent row window through canonical JSONL mapping helpers
+- AND it MUST NOT reconstruct the full JSONL stream as a prompt-sized text document before
+  classifying the remote CI posture
+
 ### Requirement: Skill Opportunity Evidence Mining Is Bounded And Taxonomic
 
 Skill opportunity discovery MUST mine bounded runtime evidence into stable opportunity categories
@@ -1373,3 +1383,17 @@ runtime parity skill instead of creating new skills or generic backlog rows.
   skill
 - AND the row MUST preserve the assignment facts, tag/resource-group posture, runner posture,
   emulator proof status, retry action, and recovered status as source detail when present
+- AND unresolved stale-created evidence with successful local emulator proof and ready runner
+  posture MUST preserve a derived scheduler-assignment classification and recommended recovery
+  action as source detail
+
+#### Scenario: successfully recovered stale GitLab scheduler observation stays silent
+
+- GIVEN retained remote CI pipeline evidence records JSONL rows under
+  `var/evidence/ci/remote-pipelines.events.jsonl`
+- AND the latest parseable remote CI observation records an original stale `created` pipeline
+- AND the same observation records a concrete recovery action and `recovered_status=success`
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN it MUST NOT emit a live opportunity row for that closed scheduler incident
+- AND future recovery analysis MUST rely on the retained fact row or Chronicle evidence rather than
+  creating a new skill or backlog row

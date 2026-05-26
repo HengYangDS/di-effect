@@ -113,6 +113,14 @@ scheduler state from repository code or runner execution failures:
 {"event":"remote_ci_pipeline_observation","provider":"gitlab","pipeline_id":2013,"ref":"dev","sha":"e6efd8a593bb","status":"created","age_seconds":930,"job_assignment_stalled":true,"job_assignment_residual":true,"runner_assignment_missing":true,"job_count":9,"created_job_count":9,"null_runner_job_count":9,"null_queued_duration_job_count":9,"tag_count":0,"tags_missing":true,"resource_group_missing":true,"runner_online":true,"runner_idle":true,"emulator_proof":"gitlab-local-policy","emulator_status":"success","recovery_action":"cancel-and-retry","recovered_status":"success"}
 ```
 
+If the same stale-created observation records a concrete recovery action plus
+`recovered_status=success`, treat it as closed incident evidence rather than a live opportunity. The
+retained fact still supports root-cause reporting: local emulator success rules out repository and
+job-script invalidity for the tested lane, runner readiness rules out an unavailable registered
+runner, and retried remote runner assignment plus success proves scheduler recovery. If recovery is
+not yet recorded, the smallest recovery path is cancel-and-retry for the stale pipeline after local
+emulator proof and runner readiness are captured.
+
 When a hosted job fails in provider runtime setup because external dependency sources time out, emit
 a job-level row with the smallest concrete pattern:
 

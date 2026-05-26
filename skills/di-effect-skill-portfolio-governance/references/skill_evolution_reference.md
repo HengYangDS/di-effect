@@ -203,10 +203,18 @@ future scans a retained input that is not the live regenerated `opportunities.*`
 
 Treat append-only JSONL as a fact stream, not as a prompt-sized document or a general query store.
 Scanner consumers should use canonical JSON helpers and streaming or tail-bounded reads, preserving
-only compact source detail in opportunity rows. If a faster JSON backend such as `orjson` is
-available, it must enter through the existing stdlib optional dependency path; do not add a second
-JSON parsing API or a parallel evidence datastore unless a repeated query pattern proves that the
-fact stream boundary is insufficient.
+only compact source detail in opportunity rows. Approved large JSONL evidence streams should be
+parsed as bounded row windows, not reconstructed as whole-file text before classification.
+
+Chronicle remains the judged execution record. JSONL is still the right write-side primitive for
+append-only local facts when the operation is append, stream, tail, compact, or audit. Add a query
+projection such as SQLite or DuckDB only after repeated evidence shows a stable need for random
+access, joins, or long-window analytics that streaming/tail helpers cannot satisfy.
+
+If a faster JSON backend such as `orjson` is available, it must enter through the existing stdlib
+optional dependency path and canonical JSON helper APIs. Do not import it directly in scanner or
+Chronicle consumers, do not make it required without profiling evidence, and do not add a second
+JSON parsing API.
 
 It classifies evidence rows separately from structural portfolio drift:
 
@@ -258,6 +266,11 @@ Generic discovery-loop gaps such as "new skill discovery" or "skill self-discove
 explicit missing skill. The opportunity row should preserve the matched discovery phrase as compact
 source detail so follow-up tasks can distinguish a concrete discovery-loop residual from broad
 skill-system commentary.
+
+Successfully recovered remote scheduler incidents are evidence, not open skill-growth work. When a
+retained remote CI row records the original stale `created` posture plus a concrete recovery action
+and `recovered_status=success`, keep the fact for Chronicle-backed analysis but do not project a
+live skill opportunity. Reopen only when later evidence again shows an unresolved residual.
 
 Hook timing rows are evaluated narrowly. The scanner parses the approved hook timing files as JSONL
 and treats only the latest parseable top-level budget posture in each file as current residual

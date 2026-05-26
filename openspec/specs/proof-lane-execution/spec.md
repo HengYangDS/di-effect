@@ -2882,6 +2882,17 @@ runner-assignment proof.
 - THEN the incident MAY be classified as a stale provider scheduler state for the original pipeline
 - AND the retained evidence MUST include the original stuck status, retry action, runner assignment
   posture after retry, and recovered status
+- AND a successfully recovered same-row incident MUST close live opportunity projection while
+  preserving the retained evidence for Chronicle-backed analysis
+
+#### Scenario: local emulator proof stays scoped during recovery
+
+- GIVEN local GitLab emulator proof succeeds for a hosted GitLab job script
+- WHEN the remote provider pipeline is still in `created` with no runner assignment
+- THEN the local proof MUST be used to rule out repository and job-script invalidity for the tested
+  lane
+- AND remote runner assignment MUST still require remote provider evidence such as runner id, queued
+  duration, started timestamp, or a successful retried same-SHA pipeline
 
 ### Requirement: Local Prose Gate Duplicates Stay In Quality Gate Triage
 

@@ -10,6 +10,7 @@ Boundary: structured JSONL parsing only; no provider API calls or filesystem acc
 # ============================================================================
 
 from collections.abc import Mapping
+from collections.abc import Sequence
 from datetime import UTC
 from datetime import datetime
 from typing import cast
@@ -86,6 +87,7 @@ def remote_ci_unresolved_runtime_residual_detail(text: str) -> str | None:
     """Return source detail when no later parseable remote CI row clears the residual."""
     if not text:
         return None
+    rows: list[Mapping[object, object]] = []
     unresolved_runtime_residual_detail = None
     for line in text.splitlines():
         if not line.strip():
@@ -96,27 +98,54 @@ def remote_ci_unresolved_runtime_residual_detail(text: str) -> str | None:
             continue
         if not isinstance(payload, Mapping):
             continue
-        payload_mapping = cast(Mapping[object, object], payload)
-        if not _is_remote_ci_pipeline_payload(payload_mapping):
-            continue
-        if _has_remote_ci_runtime_residual(payload_mapping):
-            unresolved_runtime_residual_detail = _remote_ci_residual_detail(
-                payload_mapping,
-                kind='runtime',
-            )
-        elif _has_remote_ci_scheduler_residual(payload_mapping):
-            unresolved_runtime_residual_detail = _remote_ci_residual_detail(
-                payload_mapping,
-                kind='scheduler',
-            )
-        else:
-            unresolved_runtime_residual_detail = None
+        rows.append(cast(Mapping[object, object], payload))
+    for row in rows:
+        unresolved_runtime_residual_detail = _remote_ci_row_residual_detail(
+            row,
+            prior_detail=unresolved_runtime_residual_detail,
+        )
+    return unresolved_runtime_residual_detail
+
+
+def remote_ci_unresolved_runtime_residual_detail_from_rows(
+    rows: Sequence[Mapping[str, object]],
+) -> str | None:
+    """Return source detail from pre-parsed remote CI JSONL rows."""
+    unresolved_runtime_residual_detail = None
+    for row in rows:
+        unresolved_runtime_residual_detail = _remote_ci_row_residual_detail(
+            cast(Mapping[object, object], row),
+            prior_detail=unresolved_runtime_residual_detail,
+        )
     return unresolved_runtime_residual_detail
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _remote_ci_row_residual_detail(
+    payload: Mapping[object, object],
+    *,
+    prior_detail: str | None,
+) -> str | None:
+    """Return the updated unresolved residual detail after one row."""
+    if not _is_remote_ci_pipeline_payload(payload):
+        return prior_detail
+    if _remote_ci_recovery_closes_residual(payload):
+        return None
+    if _has_remote_ci_runtime_residual(payload):
+        return _remote_ci_residual_detail(
+            payload,
+            kind='runtime',
+        )
+    if _has_remote_ci_scheduler_residual(payload):
+        return _remote_ci_residual_detail(
+            payload,
+            kind='scheduler',
+        )
+    return None
 
 
 def _is_remote_ci_pipeline_payload(payload: Mapping[object, object]) -> bool:
@@ -197,6 +226,7 @@ def _remote_ci_residual_detail(payload: Mapping[object, object], *, kind: str) -
         if value is None or str(value).strip() == '':
             continue
         detail_parts.append(f'{label}={value}')
+    detail_parts.extend(_remote_ci_derived_residual_details(payload))
     if not any(key in payload for key in ('age_seconds', 'stuck_seconds')):
         derived_age_seconds = _remote_ci_derived_age_seconds(payload)
         if derived_age_seconds > 0:
@@ -210,6 +240,73 @@ def _remote_ci_residual_detail(payload: Mapping[object, object], *, kind: str) -
     if not detail_parts:
         return f'remote_ci_{kind}_residual'
     return 'remote_ci_{}_residual: {}'.format(kind, '; '.join(detail_parts))
+
+
+def _remote_ci_recovery_closes_residual(payload: Mapping[object, object]) -> bool:
+    """Return whether one row records successful recovery for its own residual."""
+    if not _has_recovery_action(payload):
+        return False
+    return _remote_ci_recovered_status(payload) in {'passed', 'success', 'succeeded'}
+
+
+def _has_recovery_action(payload: Mapping[object, object]) -> bool:
+    return bool(str(payload.get('recovery_action') or '').strip())
+
+
+def _remote_ci_recovered_status(payload: Mapping[object, object]) -> str:
+    return _lowered_payload_text(payload, 'recovered_status')
+
+
+def _remote_ci_derived_residual_details(payload: Mapping[object, object]) -> list[str]:
+    details: list[str] = []
+    if not _looks_like_unassigned_gitlab_created_residual(payload):
+        return details
+    details.append('classification=gitlab_scheduler_assignment_residual')
+    if _remote_ci_emulator_proved_repo_script(payload):
+        details.append('repo_script_status=emulator_proven')
+    if _remote_ci_runner_ready(payload):
+        details.append('runner_status=runner_ready')
+    if not _has_recovery_action(payload):
+        details.append('recommended_action=cancel-and-retry')
+    return details
+
+
+def _looks_like_unassigned_gitlab_created_residual(payload: Mapping[object, object]) -> bool:
+    if _lowered_payload_text(payload, 'provider') != 'gitlab':
+        return False
+    if _remote_ci_status(payload) != 'created':
+        return False
+    if not (
+        _payload_bool(payload, 'job_assignment_stalled')
+        or _payload_bool(payload, 'job_assignment_residual')
+        or _remote_ci_stuck_age_seconds(payload) >= _REMOTE_CI_STUCK_STATUS_MIN_SECONDS
+    ):
+        return False
+    return (
+        _payload_bool(payload, 'runner_assignment_missing')
+        or _payload_float(
+            payload,
+            'null_runner_job_count',
+        )
+        > 0
+    )
+
+
+def _remote_ci_emulator_proved_repo_script(payload: Mapping[object, object]) -> bool:
+    emulator_status = _lowered_payload_text(payload, 'emulator_status')
+    return emulator_status in {'passed', 'success', 'succeeded'} and bool(
+        str(payload.get('emulator_proof') or '').strip()
+    )
+
+
+def _remote_ci_runner_ready(payload: Mapping[object, object]) -> bool:
+    runner_status = _lowered_payload_text(payload, 'runner_status')
+    return _payload_bool(payload, 'runner_online') or runner_status in {
+        'active',
+        'online',
+        'ready',
+        'running',
+    }
 
 
 def _remote_ci_status(payload: Mapping[object, object]) -> str:

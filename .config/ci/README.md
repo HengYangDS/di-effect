@@ -287,6 +287,13 @@ before changing repository code. Retain the concrete observation in
 `var/evidence/ci/remote-pipelines.events.jsonl` with stuck age, assignment counts, emulator proof,
 retry action, and recovered status.
 
+When the retained observation already includes `recovery_action=cancel-and-retry` and
+`recovered_status=success`, treat the remote incident as closed for live opportunity projection. The
+evidence conclusion is: local emulator success proves repository/job-script validity for the tested
+lane, runner readiness proves the registered runner was available to accept work, and the retried
+remote pipeline success proves provider scheduler recovery. Do not patch repository code merely to
+unstick the original `created` pipeline after those facts are present.
+
 Remote verification requires a publishable branch. Keep `task/*` and `integration/*` local-only;
 when remote review is allowed, export through `di-effect repo task-branch export-submit ... --push`
 instead of pushing a task branch.

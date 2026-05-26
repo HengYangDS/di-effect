@@ -499,8 +499,7 @@ def test_skill_opportunity_report_preserves_remote_ci_job_assignment_stall(
             '"null_queued_duration_job_count": 9, "tag_count": 0, '
             '"tags_missing": true, "resource_group_missing": true, "runner_online": true, '
             '"runner_idle": true, "emulator_proof": "gitlab-local-policy", '
-            '"emulator_status": "success", "recovery_action": "cancel-and-retry", '
-            '"recovered_status": "success"}\n'
+            '"emulator_status": "success"}\n'
         ),
         encoding='utf-8',
     )
@@ -527,8 +526,41 @@ def test_skill_opportunity_report_preserves_remote_ci_job_assignment_stall(
     assert 'runner_idle=True' in detail
     assert 'emulator_proof=gitlab-local-policy' in detail
     assert 'emulator_status=success' in detail
-    assert 'recovery_action=cancel-and-retry' in detail
-    assert 'recovered_status=success' in detail
+    assert 'classification=gitlab_scheduler_assignment_residual' in detail
+    assert 'repo_script_status=emulator_proven' in detail
+    assert 'runner_status=runner_ready' in detail
+    assert 'recommended_action=cancel-and-retry' in detail
+
+
+def test_skill_opportunity_report_closes_recovered_remote_ci_assignment_stall(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        (
+            '{"event": "remote_ci_pipeline_observation", "provider": "gitlab", '
+            '"pipeline_id": 2016, "ref": "dev", '
+            '"sha": "4e1c890b91ccf959abea8bc97a5d6ca6d3ea9ad7", '
+            '"status": "created", "age_seconds": 134, '
+            '"job_assignment_stalled": true, "job_assignment_residual": true, '
+            '"runner_assignment_missing": true, "job_count": 8, '
+            '"created_job_count": 8, "null_runner_job_count": 8, '
+            '"null_queued_duration_job_count": 8, "tag_count": 0, '
+            '"tags_missing": true, "resource_group_missing": true, "runner_online": true, '
+            '"emulator_proof": "gitlab-local-policy", "emulator_status": "success", '
+            '"recovery_action": "cancel-and-retry", "recovered_status": "success"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
 
 
 def test_skill_opportunity_report_routes_remote_ci_runtime_residual_to_existing_skill(
@@ -620,6 +652,35 @@ def test_skill_opportunity_report_reads_large_remote_ci_jsonl_tail(
     assert len(rows) == 1
     assert rows[0]['skill'] == 'di-effect-ci-runtime-parity-diagnosis'
     assert 'failure_category=pypi_timeout' in str(rows[0]['evidence'])
+
+
+def test_skill_opportunity_report_does_not_scan_old_large_remote_ci_jsonl_rows(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    stale_prefix = (
+        '{"event": "remote_ci_pipeline_observation", "provider": "gitlab", '
+        '"pipeline_id": 1997, "status": "created", "retry_required": true, '
+        '"age_seconds": 901}\n'
+    )
+    filler = ''.join(
+        '{"event": "remote_ci_job_observation", "provider": "gitlab", '
+        f'"job_id": {index}, "status": "success", "padding": "' + ('x' * 160) + '"}\n'
+        for index in range(2105)
+    )
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        stale_prefix + filler,
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []
 
 
 def test_skill_opportunity_report_routes_remote_ci_mcp_smoke_timeout_to_existing_skill(

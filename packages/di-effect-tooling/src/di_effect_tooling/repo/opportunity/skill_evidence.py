@@ -15,7 +15,9 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappings
 from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_lines
+from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_mappings
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import HOOK_TIMING_EVIDENCE_FILES
@@ -35,7 +37,7 @@ from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     is_remote_ci_pipeline_evidence_file,
 )
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
-    remote_ci_unresolved_runtime_residual_detail,
+    remote_ci_unresolved_runtime_residual_detail_from_rows,
 )
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
@@ -162,8 +164,9 @@ def _collect_evidence_sources(
                     meta_skill_source_details['evaluate'][rel_source] = hook_timing_detail
             continue
         if is_remote_ci_pipeline_evidence_file(rel_source):
-            remote_ci_detail = remote_ci_unresolved_runtime_residual_detail(
-                _read_limited_text(evidence_file)
+            remote_ci_rows = _read_limited_jsonl_mappings(evidence_file)
+            remote_ci_detail = remote_ci_unresolved_runtime_residual_detail_from_rows(
+                remote_ci_rows
             )
             if remote_ci_detail is not None:
                 existing_skill_sources[CI_RUNTIME_PARITY_SKILL].add(rel_source)
@@ -404,6 +407,19 @@ def _read_limited_text(path: Path) -> str:
             return ''
         return '{}\n'.format('\n'.join(lines))
     return ''
+
+
+def _read_limited_jsonl_mappings(path: Path) -> list[dict[str, object]]:
+    if path.stat().st_size <= _MAX_EVIDENCE_FILE_BYTES:
+        try:
+            return load_jsonl_mappings(path, skip_invalid=True)
+        except OSError:
+            return []
+    return tail_jsonl_mappings(
+        path,
+        max_rows=_MAX_EVIDENCE_JSONL_TAIL_LINES,
+        skip_invalid=True,
+    )
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:

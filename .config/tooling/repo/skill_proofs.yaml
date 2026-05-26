@@ -98,6 +98,19 @@ suites:
       - The agent separates local emulator proof of repository and job-script validity from remote scheduler assignment proof.
       - The agent records created job count, null runner count, null queued-duration count, runner readiness posture, emulator proof status, retry action, and recovered status before changing repository code.
       - The agent classifies the original stale pipeline as provider scheduler state only after a retry or same-SHA diagnostic pipeline receives runner assignment and succeeds.
+    - id: remote-gitlab-stale-created-recovery-closure
+      kind: boundary_activation
+      prompt: A retained GitLab evidence row records an original created pipeline with null runner and null queued_duration facts, successful local GitLab emulator proof, cancel-and-retry recovery, and recovered_status=success.
+      expected_skills:
+      - di-effect-ci-runtime-parity-diagnosis
+      expected_pre_reads:
+      - .config/ci/README.md
+      - skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md
+      - skills/di-effect-ci-runtime-parity-diagnosis/references/ci_runtime_parity_reference.md
+      acceptance:
+      - The agent treats the row as closed remote scheduler incident evidence rather than an unresolved repository-code failure.
+      - The agent keeps emulator proof scoped to repository and job-script validity while using remote retry success as the scheduler recovery proof.
+      - The agent does not create a new CI scheduler skill or reopen live skill-growth work for an already recovered same-row incident.
     - id: remote-ci-dependency-fetch-residual
       kind: positive_activation
       prompt: A remote GitLab job fails during pip or apt dependency fetch after local gates pass; capture job id, pipeline id, SHA/ref, dependency source, failure pattern, retry action, and recovered status.
@@ -696,6 +709,20 @@ suites:
       - The agent treats skill portfolio governance as the primary owner for skill evidence parser semantics, taxonomy, source detail preservation, and opportunity scanner behavior.
       - The agent uses code-change implementation only as the supporting workflow for package edits and targeted tests.
       - The proof locks the new evidence parser activation path to the existing skill portfolio owner instead of creating another skill or routing registry.
+    - id: jsonl-chronicle-fact-stream-evaluation
+      kind: composition_activation
+      prompt: Optimize skill opportunity evidence mining for large JSONL and Chronicle fact streams so new-skill discovery and remote CI evidence stay query-bounded without replacing JSONL or adding orjson as a second API.
+      expected_primary_skill: di-effect-skill-portfolio-governance
+      expected_supporting_skills:
+      - di-effect-code-change-implementation
+      expected_pre_reads:
+      - skills/di-effect-skill-portfolio-governance/SKILL.md
+      - skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md
+      acceptance:
+      - The agent treats JSONL as an append-only fact stream and Chronicle as judged execution truth, not as prompt-sized documents.
+      - The agent uses streaming or tail-bounded canonical JSONL helpers for evidence queries before considering a new query projection.
+      - The agent requires profiling evidence before adding orjson and keeps any faster parser behind existing stdlib JSON helper APIs.
+      - The agent improves the existing scanner/proof loop instead of creating a new storage registry, datastore, or meta skill.
     - id: ordinary-feature-work-does-not-trigger
       kind: negative_activation
       prompt: Refactor a Python helper in packages and add focused unit tests without changing skills.
