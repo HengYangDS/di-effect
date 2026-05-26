@@ -20,7 +20,7 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. Read [`skills/README.md`](../README.md), touched `SKILL.md` files, their canonical interface
    surfaces under `skills/<skill>/agents/interface.yaml`, and
    [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1] plus
-   [`.config/tooling/repo/skill_proofs.yaml`][ref-2].
+   [`.config/tooling/repo/skill_proofs.toml`][ref-2].
 1. Collect concrete evidence.
 1. Use repeated misses, stale commands, gate failures, coordination friction, and
    `var/evidence/**/assumptions.json` as signals.
@@ -39,7 +39,7 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. `retire`: remove only after a second evidence pass confirms the skill is redundant or misleading.
 1. Validate the changed portfolio.
 1. Run `di-effect repo opportunity skill-proof --check --fail-on-findings` after editing
-   `skill_proofs.yaml` or skill proof semantics.
+   `skill_proofs.toml` or skill proof semantics.
 1. Run `di-effect control-plane check skill-activation --working-tree-scope`.
 1. Run `di-effect control-plane check backend` when `agents/interface.yaml` surfaces change.
 1. Run stale-command scans for touched skill text and verify command examples with `--help` when the
@@ -85,7 +85,7 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Treat `may_coactivate`, `supports`, and `excludes` as the only active composition contract. Do not
   encode composition in prose, interface prompts, or proof cases without updating the activation
   contract in the same slice.
-- Treat `.config/tooling/repo/skill_proofs.yaml` as the single skill-proof ledger for retained
+- Treat `.config/tooling/repo/skill_proofs.toml` as the single skill-proof ledger for retained
   skills. It validates activation fit, negative controls, boundary routing, allowed composition,
   conflict resolution, and closure commands; it does not replace `SKILL.md`,
   `agents/interface.yaml`, or activation coverage contracts.
@@ -141,4 +141,4 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
   [references/skill_evolution_reference.md](references/skill_evolution_reference.md)
 
 [ref-1]: ../../.config/tooling/repo/skill_activation_contracts.toml
-[ref-2]: ../../.config/tooling/repo/skill_proofs.yaml
+[ref-2]: ../../.config/tooling/repo/skill_proofs.toml

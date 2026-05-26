@@ -727,7 +727,7 @@ intent_tokens = [
 ]
 path_globs = [
   ".config/tooling/repo/skill_activation_contracts.toml",
-  ".config/tooling/repo/skill_proofs.yaml",
+  ".config/tooling/repo/skill_proofs.toml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle/**",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/evidence/**",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/skill_*.py",
@@ -739,7 +739,7 @@ path_globs = [
 pre_reads = [
   "skills/README.md",
   "skills/di-effect-skill-portfolio-governance/SKILL.md",
-  ".config/tooling/repo/skill_proofs.yaml",
+  ".config/tooling/repo/skill_proofs.toml",
 ]
 during_rules = [
   "treat skills as reusable workflow contracts and keep activation coverage machine-readable",

@@ -16,6 +16,7 @@ from typing import NoReturn
 # ============================================================================
 
 _OPEN_MAP_PATHS = {
+    ('files', 'disallowed'),
     ('recipes', 'service_map'),
     ('json', 'disallowed'),
     ('extension_allowlist',),

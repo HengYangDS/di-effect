@@ -69,7 +69,7 @@ Everything else is an audit question, not a second ontology:
 | ------------------------------ | ---------------------------------------------------------- |
 | Is there one primary owner?    | `skill_activation_contracts.toml`                          |
 | Is loading lean and portable?  | `SKILL.md`, `references/`, interface metadata              |
-| Is routing empirically tested? | `skill_proofs.yaml`, `skill-proof`, `skill-proof-sync`     |
+| Is routing empirically tested? | `skill_proofs.toml`, `skill-proof`, `skill-proof-sync`     |
 | Are new signals concrete?      | `skill-scan`, retained evidence, opportunity artifacts     |
 | Is adoption bounded?           | provenance, trust-boundary scans, backend-neutral metadata |
 
@@ -351,7 +351,7 @@ interface change.
 
 ## Skill Proof Semantics
 
-`.config/tooling/repo/skill_proofs.yaml` is the single skill-proof ledger for retained skills. It is
+`.config/tooling/repo/skill_proofs.toml` is the single skill-proof ledger for retained skills. It is
 not a routing registry and must not duplicate the activation coverage SSOT in
 [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]. Use it when a skill has
 second-order impact, repeated routing ambiguity, high-risk boundaries, or evidence that trigger

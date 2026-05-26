@@ -662,7 +662,7 @@ interaction, including overlapping activation path globs.
 
 #### Scenario: composition cases name primary and supporting skills
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a proof suite with a
+- GIVEN `.config/tooling/repo/skill_proofs.toml` includes a proof suite with a
   `composition_activation` case
 - WHEN skill-scan or skill-proof validates the proof suite
 - THEN the case MUST declare `expected_primary_skill`
@@ -671,7 +671,7 @@ interaction, including overlapping activation path globs.
 
 #### Scenario: conflict cases name the selected primary skill
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a proof suite with a `conflict_resolution`
+- GIVEN `.config/tooling/repo/skill_proofs.toml` includes a proof suite with a `conflict_resolution`
   case
 - WHEN skill-scan or skill-proof validates the proof suite
 - THEN the case MUST declare `expected_primary_skill`
@@ -679,7 +679,7 @@ interaction, including overlapping activation path globs.
 
 #### Scenario: relation proof cases stay primary-owned
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a `composition_activation` or
+- GIVEN `.config/tooling/repo/skill_proofs.toml` includes a `composition_activation` or
   `conflict_resolution` case
 - WHEN skill-scan or skill-proof validates the proof suite
 - THEN the case SHOULD live in the suite named by `expected_primary_skill`
@@ -688,7 +688,7 @@ interaction, including overlapping activation path globs.
 
 #### Scenario: relation proof acceptance names the boundary
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a `composition_activation` or
+- GIVEN `.config/tooling/repo/skill_proofs.toml` includes a `composition_activation` or
   `conflict_resolution` case with acceptance statements
 - WHEN skill-scan or skill-proof validates the proof suite
 - THEN composition acceptance SHOULD identify the primary owner and supporting/helper boundary
@@ -700,7 +700,7 @@ interaction, including overlapping activation path globs.
 - GIVEN `di-effect-ci-runtime-parity-diagnosis` declares coactivation with
   `di-effect-code-change-implementation` for hosted, remote, or emulator bootstrap drift that
   requires package or test edits
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a CI runtime parity update that diagnoses
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves a CI runtime parity update that diagnoses
   runner divergence and repairs shared bootstrap or transport code
 - THEN the composition case MUST be owned by the `di-effect-ci-runtime-parity-diagnosis` suite
 - AND `expected_primary_skill` MUST remain `di-effect-ci-runtime-parity-diagnosis`
@@ -711,7 +711,7 @@ interaction, including overlapping activation path globs.
 
 - GIVEN `di-effect-agent-workspace-bootstrap` declares coactivation with
   `di-effect-knowledge-surface-governance` for tracked agentic workspace guide updates
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves an agent workspace bootstrap update that also
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves an agent workspace bootstrap update that also
   refreshes `docs/operations/agentic-workspace.md`
 - THEN the composition case MUST be owned by the `di-effect-agent-workspace-bootstrap` suite
 - AND `expected_primary_skill` MUST remain `di-effect-agent-workspace-bootstrap`
@@ -722,7 +722,7 @@ interaction, including overlapping activation path globs.
 
 - GIVEN `di-effect-openspec-governance` declares coactivation with
   `di-effect-knowledge-surface-governance` for accepted OpenSpec governance DEC updates
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves an OpenSpec governance proposal that also
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves an OpenSpec governance proposal that also
   refreshes `docs/dec/accepted/dec-001-open-spec-governance.md`
 - THEN the composition case MUST be owned by the `di-effect-openspec-governance` suite
 - AND `expected_primary_skill` MUST remain `di-effect-openspec-governance`
@@ -733,7 +733,7 @@ interaction, including overlapping activation path globs.
 
 - GIVEN `di-effect-quality-gate-triage` declares coactivation with
   `di-effect-ci-runtime-parity-diagnosis`
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a conflict where a hosted CI failure
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves a conflict where a hosted CI failure
   reproduces locally with the same gate error and no runner, cache, artifact, interpreter, or
   checkout drift
 - THEN the conflict-resolution case MUST be owned by the `di-effect-quality-gate-triage` suite
@@ -746,7 +746,7 @@ interaction, including overlapping activation path globs.
 - GIVEN `di-effect-repo-infrastructure-governance` declares coactivation with
   `di-effect-code-change-implementation` for repo baseline enforcement implementation under package
   or test paths
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a repo baseline rule update implemented
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves a repo baseline rule update implemented
   through module-layout, governed-Python, policy-front-door, or focused test code
 - THEN the composition case MUST be owned by the `di-effect-repo-infrastructure-governance` suite
 - AND `expected_primary_skill` MUST remain `di-effect-repo-infrastructure-governance`
@@ -758,7 +758,7 @@ interaction, including overlapping activation path globs.
 - GIVEN `di-effect-agent-workspace-bootstrap` declares coactivation with
   `di-effect-control-plane-task-coordination` for workspace readiness that must verify or consume
   control-plane sync-state
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a workspace bootstrap update that also checks
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves a workspace bootstrap update that also checks
   control-plane readiness, peer-state routing, or sync-state evidence
 - THEN the composition case MUST be owned by the `di-effect-agent-workspace-bootstrap` suite
 - AND `expected_primary_skill` MUST remain `di-effect-agent-workspace-bootstrap`
@@ -770,7 +770,7 @@ interaction, including overlapping activation path globs.
 - GIVEN `di-effect-control-plane-task-coordination` declares coactivation with
   `di-effect-repo-infrastructure-governance` for control-plane task-state, lease, sync-state, or
   commit-guardrail mechanism work that also touches tracked repo configuration
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a control-plane mechanism update that also
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves a control-plane mechanism update that also
   requires repo baseline or `.config/` governance evidence
 - THEN the composition case MUST be owned by the `di-effect-control-plane-task-coordination` suite
 - AND `expected_primary_skill` MUST remain `di-effect-control-plane-task-coordination`
@@ -779,7 +779,7 @@ interaction, including overlapping activation path globs.
 
 #### Scenario: relation coverage accepts only passing proof cases
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes a `composition_activation` or
+- GIVEN `.config/tooling/repo/skill_proofs.toml` includes a `composition_activation` or
   `conflict_resolution` case that names relation participants
 - WHEN skill-proof builds activation-contract-derived relation coverage
 - THEN the relation MUST be marked covered only if the proof case passes static proof validation
@@ -900,7 +900,7 @@ generated policy governance-fact artifacts from evidence inputs.
 
 #### Scenario: present skill proof suites are validated
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` publishes a suite keyed by a tracked skill
+- GIVEN `.config/tooling/repo/skill_proofs.toml` publishes a suite keyed by a tracked skill
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN the scanner MUST validate the ledger version, owning suite key, and cases
 - AND invalid proof suites MUST emit deterministic opportunity rows
@@ -917,7 +917,7 @@ generated policy governance-fact artifacts from evidence inputs.
 
 #### Scenario: skill proof suites require lifecycle case coverage
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` publishes a suite keyed by a tracked skill
+- GIVEN `.config/tooling/repo/skill_proofs.toml` publishes a suite keyed by a tracked skill
 - WHEN `di-effect repo opportunity skill-scan` or `di-effect repo opportunity skill-proof` validates
   the suite
 - THEN the suite MUST include `positive_activation`, `negative_activation`, `boundary_activation`,
@@ -931,21 +931,21 @@ generated policy governance-fact artifacts from evidence inputs.
 - GIVEN a tracked skill contains `skills/<skill>/eval.yaml`
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN the scanner MUST emit a `legacy_skill_eval_yaml` row naming the legacy file
-- AND `di-effect repo opportunity skill-proof` MUST treat `.config/tooling/repo/skill_proofs.yaml`
+- AND `di-effect repo opportunity skill-proof` MUST treat `.config/tooling/repo/skill_proofs.toml`
   as the only skill proof source
 
 #### Scenario: meta-skill guidance requires skill proof
 
 - GIVEN active `SKILL.md` guidance discusses meta skills, skill evaluation, trigger accuracy,
   negative controls, or forward tests
-- WHEN the skill lacks a suite in `.config/tooling/repo/skill_proofs.yaml`
+- WHEN the skill lacks a suite in `.config/tooling/repo/skill_proofs.toml`
 - THEN `di-effect repo opportunity skill-scan` MUST emit a `missing_skill_proof_suite` row
 - AND the row MUST stay in the structural skill portfolio category rather than evidence-backed
   new-skill or contract-gap categories
 
 #### Scenario: skill proof runner emits deterministic artifacts
 
-- GIVEN `.config/tooling/repo/skill_proofs.yaml` includes one or more proof suites
+- GIVEN `.config/tooling/repo/skill_proofs.toml` includes one or more proof suites
 - WHEN `di-effect repo opportunity skill-proof` builds its report
 - THEN it MUST emit JSON and Markdown artifacts under the canonical skill artifact root
 - AND the report MUST summarize suite count, case count, pass count, warning count, failure count,
@@ -979,7 +979,7 @@ generated policy governance-fact artifacts from evidence inputs.
 
 #### Scenario: skill proof runner classifies portfolio coverage
 
-- GIVEN tracked skills exist with or without suites in `.config/tooling/repo/skill_proofs.yaml`
+- GIVEN tracked skills exist with or without suites in `.config/tooling/repo/skill_proofs.toml`
 - WHEN `di-effect repo opportunity skill-proof` builds its report
 - THEN it MUST emit a coverage row for each tracked skill
 - AND each row MUST classify the skill as covered, required, recommended, or optional
@@ -1024,7 +1024,7 @@ generated policy governance-fact artifacts from evidence inputs.
 #### Scenario: shared OpenSpec action skills prove lifecycle boundaries
 
 - GIVEN the tracked shared `openspec-*` action skills define adjacent lifecycle actions
-- WHEN they publish suites in `.config/tooling/repo/skill_proofs.yaml`
+- WHEN they publish suites in `.config/tooling/repo/skill_proofs.toml`
 - THEN `di-effect repo opportunity skill-proof` MUST validate their positive, negative, boundary,
   and closure cases
 - AND the proof suites MUST preserve the shared skill bodies as the agent-facing workflow source
@@ -1095,7 +1095,7 @@ generated policy governance-fact artifacts from evidence inputs.
 
 - GIVEN `.config/tooling/repo/skill_activation_contracts.toml` derives high-risk recommended
   `may_coactivate` relation proof gaps
-- WHEN `.config/tooling/repo/skill_proofs.yaml` adds composition cases owned by the expected primary
+- WHEN `.config/tooling/repo/skill_proofs.toml` adds composition cases owned by the expected primary
   skill suites
 - THEN `di-effect repo opportunity skill-proof` MUST count those relation rows as covered
 - AND recommended relation gaps SHOULD be zero when every high-risk pair has such a case
@@ -1140,7 +1140,7 @@ generated policy governance-fact artifacts from evidence inputs.
 
 - GIVEN `di-effect-skill-portfolio-governance` declares coactivation with
   `di-effect-openspec-governance` and shared `openspec-change-*` action skills
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a skill portfolio change that uses OpenSpec
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves a skill portfolio change that uses OpenSpec
   explore, propose, apply, or archive lifecycle helpers
 - THEN the composition case MUST be owned by the `di-effect-skill-portfolio-governance` suite
 - AND `expected_primary_skill` MUST remain `di-effect-skill-portfolio-governance`
@@ -1152,7 +1152,7 @@ generated policy governance-fact artifacts from evidence inputs.
 - GIVEN `di-effect-skill-portfolio-governance` declares coactivation with
   `di-effect-code-change-implementation` for skill scanner, proof runtime, or skill opportunity
   tests
-- WHEN `.config/tooling/repo/skill_proofs.yaml` proves a skill portfolio update that changes
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves a skill portfolio update that changes
   scanner/runtime evidence handling or targeted skill opportunity tests
 - THEN the composition case MUST be owned by the `di-effect-skill-portfolio-governance` suite
 - AND `expected_primary_skill` MUST remain `di-effect-skill-portfolio-governance`
@@ -1286,6 +1286,24 @@ generated policy governance-fact artifacts from evidence inputs.
 - WHEN `di-effect repo opportunity skill-scan` builds its report
 - THEN it MUST NOT emit a live opportunity row for older remote CI scheduler residual rows in the
   same evidence file
+
+#### Scenario: skill proof ledger uses repository policy format
+
+- GIVEN `.config/tooling/repo/skill_proofs.toml` is the single skill-proof ledger
+- WHEN `di-effect repo opportunity skill-scan` or `di-effect repo opportunity skill-proof` loads
+  proof suites
+- THEN the loader MUST use the canonical TOML helper
+- AND the proof runner MUST preserve the same suite, case, relation, coverage, and report semantics
+  previously attached to the centralized proof ledger
+- AND proof validation MUST NOT replace activation contracts, skill interfaces, or proof report
+  semantics
+
+#### Scenario: retired skill proof YAML is rejected
+
+- GIVEN `.config/tooling/repo/skill_proofs.yaml` exists in tracked or changed scope
+- WHEN `di-effect repo check quality format-selection` evaluates that scope
+- THEN the format-selection gate MUST fail with guidance to use
+  `.config/tooling/repo/skill_proofs.toml`
 
 ### Requirement: Skill References Share External Adoption Trust Boundary
 

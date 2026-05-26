@@ -888,6 +888,19 @@ line-sensitive commit fingerprints when the false positive is tied to a generate
 - AND `key: str` helper signatures in the schema-normalization owner MUST be treated as approved
   false positives
 
+### Requirement: Format Selection Gates Block Retired Format Surfaces
+
+Format selection MUST fail repository-owned files that use retired or noncanonical formats, even
+when the same extension remains valid for other tool-bound paths.
+
+#### Scenario: exact retired format path fails
+
+- GIVEN format-selection policy declares an exact disallowed file path with migration guidance
+- AND that file exists in the selected full or changed scope
+- WHEN `di-effect repo check quality format-selection` evaluates the scope
+- THEN the gate MUST fail
+- AND the report MUST include the rejected path and migration guidance
+
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
 [ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py

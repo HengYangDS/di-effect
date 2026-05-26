@@ -2,7 +2,7 @@
 
 Responsibility: load the single tracked skill proof ledger.
 Usage: shared by skill-scan, skill-proof coverage, and skill-proof reports.
-Boundary: YAML loading and suite lookup only; case validation stays in shape-check modules.
+Boundary: TOML loading and suite lookup only; case validation stays in shape-check modules.
 """
 
 # ============================================================================
@@ -12,19 +12,15 @@ Boundary: YAML loading and suite lookup only; case validation stays in shape-che
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
-from typing import Any
-from typing import cast
 
-import yaml
-
-from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-SKILL_PROOFS_PATH = Path('.config/tooling/repo/skill_proofs.yaml')
+SKILL_PROOFS_PATH = Path('.config/tooling/repo/skill_proofs.toml')
 
 # ============================================================================
 # Public API
@@ -36,7 +32,7 @@ def skill_proof_payload(root: Path) -> Mapping[str, object]:
     path = root / SKILL_PROOFS_PATH
     if not path.is_file():
         return {}
-    return _parse_yaml_mapping(path)
+    return _parse_toml_mapping(path)
 
 
 def skill_proof_suites(root: Path) -> Mapping[str, object]:
@@ -61,10 +57,6 @@ def skill_proof_suite(
 # ============================================================================
 
 
-def _parse_yaml_mapping(path: Path) -> Mapping[str, object]:
-    payload = _yaml_safe_load(read_text(path, encoding='utf-8')) or {}
+def _parse_toml_mapping(path: Path) -> Mapping[str, object]:
+    payload = load_toml_mapping(path, encoding='utf-8') or {}
     return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
-
-
-def _yaml_safe_load(text: str) -> object:
-    return cast(Any, yaml.safe_load(text))

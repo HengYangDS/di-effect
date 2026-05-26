@@ -2,7 +2,7 @@
 
 Responsibility: validate tracked skill proof shape for opportunity scans.
 Usage: called by skill opportunity scanning and the skill proof report builder.
-Boundary: local YAML shape checks only; case execution and command execution stay out of scope.
+Boundary: local TOML shape checks only; case execution and command execution stay out of scope.
 """
 
 # ============================================================================
@@ -14,12 +14,8 @@ from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
 from typing import cast
 
-import yaml
-
-from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import SKILL_PROOFS_PATH
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_payload
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
@@ -43,7 +39,6 @@ from di_effect_tooling.repo.opportunity.skill_proof.validation.strength import (
 )
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import POLICY_PATH
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
-from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 
 # ============================================================================
@@ -180,17 +175,11 @@ def proof_is_sequence(value: object) -> bool:
 
 
 def proof_string_sequence(value: object) -> tuple[str, ...]:
-    """Normalize a YAML sequence into non-empty strings."""
+    """Normalize a proof sequence into non-empty strings."""
     if not proof_is_sequence(value):
         return ()
     sequence = cast(Sequence[object], value)
     return tuple(item.strip() for item in sequence if isinstance(item, str) and item.strip())
-
-
-def parse_yaml_mapping(path: Path) -> Mapping[str, object]:
-    """Load a YAML file as a mapping, returning an empty mapping for non-mapping payloads."""
-    payload = _yaml_safe_load(read_text(path, encoding='utf-8')) or {}
-    return mapping_or_empty(payload) if isinstance(payload, MappingABC) else {}
 
 
 def missing_proof_required_case_kinds(cases: Sequence[object]) -> tuple[str, ...]:
@@ -432,10 +421,6 @@ def _row(
     if path is not None:
         row['path'] = path
     return row
-
-
-def _yaml_safe_load(text: str) -> object:
-    return cast(Any, yaml.safe_load(text))
 
 
 def _proof_case_relation_strength_rows(

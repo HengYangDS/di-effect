@@ -65,6 +65,14 @@ These tool-bound files are allowed at repo root (generated files are optional):
 - For narrative/project documentation, use Markdown (`.md`) instead of generic `.txt`.
 - For human-authored configuration, use TOML (`.toml`) instead of `.txt`.
 
+## Retired Exact Paths
+
+Some extensions remain valid under broad tool-bound prefixes, but a specific repository-owned file
+can still be retired. Use `[files.disallowed]` in
+[`.config/tooling/repo/format_selection.toml`][ref-1] for exact path rejects with migration
+guidance. This keeps tool-mandated YAML valid where needed while blocking retired human-authored
+policy surfaces from returning under a broad prefix such as `.config/`.
+
 ---
 
 ## Decision Filters

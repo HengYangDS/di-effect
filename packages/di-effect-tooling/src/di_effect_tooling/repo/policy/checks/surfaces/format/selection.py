@@ -15,6 +15,7 @@ from pathlib import Path
 from attrs import field
 from attrs import frozen
 
+from di_effect_tooling.format.policy.checks import collect_disallowed_file_violations
 from di_effect_tooling.format.policy.checks import collect_extension_violations
 from di_effect_tooling.format.policy.checks import collect_json_allowlist_violations
 from di_effect_tooling.format.policy.checks import collect_json_violations
@@ -33,6 +34,7 @@ class FormatSelectionCheckResult:
 
     scope_paths: tuple[str, ...] | None
     scope_error: str | None
+    file_violations: tuple[tuple[str, str], ...] = field(factory=tuple, converter=tuple)
     violations: tuple[tuple[str, str], ...] = field(factory=tuple, converter=tuple)
     json_violations: tuple[tuple[str, str], ...] = field(factory=tuple, converter=tuple)
     json_allowlist_violations: tuple[str, ...] = field(factory=tuple, converter=tuple)
@@ -78,6 +80,7 @@ def collect_format_selection_check_result(
         return FormatSelectionCheckResult(
             scope_paths=scope_paths,
             scope_error=scope_error,
+            file_violations=(),
             violations=(),
             json_violations=(),
             json_allowlist_violations=(),
@@ -87,6 +90,7 @@ def collect_format_selection_check_result(
     return FormatSelectionCheckResult(
         scope_paths=scope_paths,
         scope_error=None,
+        file_violations=tuple(collect_disallowed_file_violations(root, scope_paths)),
         violations=tuple(collect_extension_violations(root, scope_paths)),
         json_violations=tuple(collect_json_violations(root, scope_paths)),
         json_allowlist_violations=tuple(collect_json_allowlist_violations(root, scope_paths)),
@@ -99,6 +103,7 @@ def has_format_selection_issues(result: FormatSelectionCheckResult) -> bool:
     return any(
         (
             result.violations,
+            result.file_violations,
             result.json_violations,
             result.json_allowlist_violations,
             result.exception_issues,

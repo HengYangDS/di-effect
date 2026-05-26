@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     _JSONL_PREFIXES: set[str]
     TXT_PREFIXES: set[str]
     TXT_ALLOWED_FILES: set[str]
+    DISALLOWED_FILES: dict[str, str]
     DISALLOWED_EXTENSIONS: set[str]
     DISALLOWED_JSON: dict[str, str]
     JSON_ALLOWED_FILES: set[str]
@@ -52,6 +53,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     '_JSONL_PREFIXES',
     'TXT_PREFIXES',
     'TXT_ALLOWED_FILES',
+    'DISALLOWED_FILES',
     'DISALLOWED_EXTENSIONS',
     'DISALLOWED_JSON',
     'JSON_ALLOWED_FILES',
@@ -81,17 +83,17 @@ def _as_string_set(raw: object, *, normalize_paths: bool = False) -> set[str]:
     return values
 
 
-def _parse_disallowed_json(table: object) -> dict[str, str]:
+def _parse_path_reason_table(table: object, *, label: str) -> dict[str, str]:
     if not isinstance(table, dict):
         raise TypeError(f'Expected dict, got {type(table).__name__}')
     parsed: dict[str, str] = {}
     for raw_path, raw_reason in table.items():
         if not isinstance(raw_path, str) or not isinstance(raw_reason, str):
-            raise TypeError('json.disallowed keys and values must be strings')
+            raise TypeError(f'{label} keys and values must be strings')
         path = normalize_rel_path(raw_path)
         reason = raw_reason.strip()
         if not path or not reason:
-            raise ValueError('json.disallowed entries must have non-empty path and reason')
+            raise ValueError(f'{label} entries must have non-empty path and reason')
         parsed[path] = reason
     return parsed
 
@@ -145,13 +147,22 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     extensions_table = payload['extensions']
     namespace['DISALLOWED_EXTENSIONS'] = _as_string_set(extensions_table['disallowed'])
 
+    files_table = payload['files']
+    namespace['DISALLOWED_FILES'] = _parse_path_reason_table(
+        files_table['disallowed'],
+        label='files.disallowed',
+    )
+
     json_table = payload['json']
     namespace['JSON_ALLOWED_FILES'] = _as_string_set(
         json_table['allowed_files'],
         normalize_paths=True,
     )
     namespace['JSON_ALLOWED_PREFIXES'] = _as_string_set(json_table['allowed_prefixes'])
-    namespace['DISALLOWED_JSON'] = _parse_disallowed_json(json_table['disallowed'])
+    namespace['DISALLOWED_JSON'] = _parse_path_reason_table(
+        json_table['disallowed'],
+        label='json.disallowed',
+    )
 
     ext_allowlist = _parse_extension_allowlist(payload['extension_allowlist'])
     namespace['EXT_ALLOWLIST'] = {ext: set(prefixes) for ext, prefixes in ext_allowlist.items()}

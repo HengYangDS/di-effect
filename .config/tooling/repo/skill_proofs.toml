@@ -1,0 +1,1337 @@
+version = 1
+
+[suites.di-effect-agent-workspace-bootstrap]
+purpose = "Prove that team bootstrap activates only for workspace substrate readiness."
+
+[[suites.di-effect-agent-workspace-bootstrap.cases]]
+id = "workspace-substrate-bootstrap"
+kind = "positive_activation"
+prompt = "Refresh the agentic team workspace role matrix, provider/profile tuple, and MCP client projections before multi-agent work starts."
+expected_skills = [
+  "di-effect-agent-workspace-bootstrap",
+]
+expected_pre_reads = [
+  "docs/operations/agentic-workspace.md",
+  "skills/di-effect-agent-workspace-bootstrap/SKILL.md",
+]
+acceptance = [
+  "The agent treats role matrix and MCP outputs as projections derived from tracked policy.",
+  "The agent stops after substrate readiness and routes execution to narrower skills.",
+]
+
+[[suites.di-effect-agent-workspace-bootstrap.cases]]
+id = "ordinary-feature-work-does-not-trigger"
+kind = "negative_activation"
+prompt = "Implement a focused Python package change with tests and no provider/profile bootstrap work."
+forbidden_skills = [
+  "di-effect-agent-workspace-bootstrap",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent routes package implementation to feature delivery instead of workspace bootstrap.",
+]
+
+[[suites.di-effect-agent-workspace-bootstrap.cases]]
+id = "mcp-profile-only-boundary"
+kind = "boundary_activation"
+prompt = "Debug the default MCP profile render output without changing the role matrix or team workspace substrate."
+expected_skills = [
+  "di-effect-mcp-profile-projection",
+]
+forbidden_skills = [
+  "di-effect-agent-workspace-bootstrap",
+]
+acceptance = [
+  "The agent keeps standalone MCP profile work on the MCP profile skill.",
+]
+
+[[suites.di-effect-agent-workspace-bootstrap.cases]]
+id = "bootstrap-closure-validation"
+kind = "closure_validation"
+prompt = "After changing bootstrap guidance, prove routing and backend surfaces are coherent."
+validation_commands = [
+  "./di-effect control-plane check skill-activation --working-tree-scope",
+  "./di-effect control-plane check backend",
+  "./di-effect repo check runtime work-tracking provider-status --provider control_plane --mcp-profile agentic-memory --json-output",
+  "./di-effect repo check mcp render --profile agentic-memory",
+  "./di-effect workspace mcp sync-pkgdata --check",
+  "./di-effect workspace mcp sync-examples --check",
+  "./di-effect workspace mcp sync-local-clients --check --profile agentic-memory",
+  "./di-effect control-plane sync-state",
+]
+acceptance = [
+  "Skill activation, backend-neutral skill interfaces, and bootstrap post-check command families remain valid.",
+]
+
+[[suites.di-effect-agent-workspace-bootstrap.cases]]
+id = "bootstrap-profile-infra-composition"
+kind = "composition_activation"
+prompt = "Bootstrap the agent workspace while refreshing MCP profile projections, repo baseline config evidence, control-plane sync-state readiness, and the tracked agentic workspace guide from policy."
+expected_primary_skill = "di-effect-agent-workspace-bootstrap"
+expected_supporting_skills = [
+  "di-effect-control-plane-task-coordination",
+  "di-effect-knowledge-surface-governance",
+  "di-effect-mcp-profile-projection",
+  "di-effect-repo-infrastructure-governance",
+]
+acceptance = [
+  "The agent treats workspace bootstrap as the primary owner, with control-plane task coordination, knowledge-surface governance, MCP profile projection, and repo infrastructure governance as supporting evidence boundaries.",
+  "The agent keeps docs/operations guidance governed as documentation while preserving workspace bootstrap as the semantic owner for role matrix and provider/profile readiness.",
+  "The agent treats control-plane sync-state as supporting readiness evidence and routes task truth, lease lifecycle, peer state, and next-work decisions back to control-plane coordination after substrate readiness.",
+  "The case proves only declared coactivation edges and keeps relation authority in the activation contract.",
+]
+
+[suites.di-effect-ci-runtime-parity-diagnosis]
+purpose = "Prove that CI runtime parity diagnosis activates for remote, hosted, or emulator divergence."
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-github-gitlab-ci-failure"
+kind = "positive_activation"
+prompt = "A remote GitHub Actions workflow and a GitLab hosted pipeline fail on the same commit after local fast gates pass; inspect remote job logs, runner evidence, artifacts, and cache warnings."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+]
+acceptance = [
+  "The agent treats remote GitHub/GitLab CI as first-class runtime parity evidence.",
+  "The agent captures run or pipeline ids, job names, SHA/ref, first failing log excerpt, and artifact/cache status before patching.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-gitlab-scheduler-retry-residual"
+kind = "positive_activation"
+prompt = "A remote GitLab pipeline stays in created after a dev or master push and only starts after an explicit retry; capture pipeline id, SHA/ref, scheduler status, retry action, and recovered status."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+]
+acceptance = [
+  "The agent treats a remote scheduler stall or manual retry requirement as CI runtime parity evidence even when jobs have not failed yet.",
+  "The agent preserves provider, pipeline id, SHA/ref, status, retry posture, and recovery action in retained evidence before deciding whether to patch CI infrastructure or classify provider drift.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-gitlab-stale-created-assignment-proof"
+kind = "positive_activation"
+prompt = "A same-SHA GitLab pipeline remains created with every job created, queued_duration=null, runner=null, no tags, no resource group, and local GitLab emulator policy succeeds; use cancel and retry to prove whether the remote scheduler can recover."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/references/ci_runtime_parity_reference.md",
+]
+acceptance = [
+  "The agent separates local emulator proof of repository and job-script validity from remote scheduler assignment proof.",
+  "The agent records created job count, null runner count, null queued-duration count, runner readiness posture, emulator proof status, retry action, and recovered status before changing repository code.",
+  "The agent classifies the original stale pipeline as provider scheduler state only after a retry or same-SHA diagnostic pipeline receives runner assignment and succeeds.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-gitlab-stale-created-recovery-closure"
+kind = "boundary_activation"
+prompt = "A retained GitLab evidence row records an original created pipeline with null runner and null queued_duration facts, successful local GitLab emulator proof, cancel-and-retry recovery, and recovered_status=success."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/references/ci_runtime_parity_reference.md",
+]
+acceptance = [
+  "The agent treats the row as closed remote scheduler incident evidence rather than an unresolved repository-code failure.",
+  "The agent keeps emulator proof scoped to repository and job-script validity while using remote retry success as the scheduler recovery proof.",
+  "The agent does not create a new CI scheduler skill or reopen live skill-growth work for an already recovered same-row incident.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-ci-dependency-fetch-residual"
+kind = "positive_activation"
+prompt = "A remote GitLab job fails during pip or apt dependency fetch after local gates pass; capture job id, pipeline id, SHA/ref, dependency source, failure pattern, retry action, and recovered status."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+]
+acceptance = [
+  "The agent treats hosted dependency-source failures as CI runtime parity evidence rather than feature implementation failures.",
+  "The agent records provider, pipeline id, job id/name, SHA/ref, dependency source, failure pattern, retry posture, and recovery action in retained evidence before deciding whether to patch CI infrastructure, retry, or classify provider drift.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-ci-mcp-smoke-timeout-residual"
+kind = "positive_activation"
+prompt = "A hosted policy job reaches the runner, re-execs MCP smoke in the repo-local venv, then fails on OpenSpec MCP smoke timeout or a TaskGroup timeout detail."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+]
+acceptance = [
+  "The agent treats hosted OpenSpec MCP smoke timeouts as CI runtime parity evidence rather than a missing-runner condition.",
+  "The agent captures provider, pipeline id, job id/name, SHA/ref, MCP smoke phase, timeout budget, retained smoke log artifact state, and recovery action before deciding whether to patch smoke budget, diagnostics, or CI artifact retention.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "hosted-ci-bootstrap-drift"
+kind = "composition_activation"
+prompt = "A GitHub act run fails during command-plane bootstrap while the same tests pass locally; diagnose CI runtime parity drift, patch the shared bootstrap mechanism, and add focused tests."
+expected_primary_skill = "di-effect-ci-runtime-parity-diagnosis"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+]
+acceptance = [
+  "The agent treats CI runtime parity diagnosis as the primary owner for runner divergence and bootstrap drift.",
+  "The agent uses code-change implementation only as the supporting workflow for package and test edits.",
+  "The agent captures the failing emulator lane, interpreter evidence, and shared bootstrap mechanism before patching.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "local-feature-failure-does-not-trigger"
+kind = "negative_activation"
+prompt = "A focused unit test fails locally after a Python refactor; fix the implementation."
+forbidden_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent treats ordinary local test failure as feature delivery work.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "quality-gate-boundary"
+kind = "boundary_activation"
+prompt = "Choose the minimum local quality gates for a mixed docs and code change with no hosted runner divergence."
+expected_skills = [
+  "di-effect-quality-gate-triage",
+]
+forbidden_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+acceptance = [
+  "The agent routes local gate selection to quality triage instead of CI runtime parity diagnosis.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "ci-drift-closure-validation"
+kind = "closure_validation"
+prompt = "After changing CI runtime parity guidance, prove activation and command references stay valid."
+validation_commands = [
+  "./di-effect control-plane check skill-activation --working-tree-scope",
+  "./di-effect docs check fast",
+  "./di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast",
+  "./di-effect ci act --job ci-fast",
+  "./di-effect docs sync registry --check",
+  "./di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail",
+]
+acceptance = [
+  "Skill routing, changed Markdown guidance, and CI runtime parity post-check command families remain valid.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-ci-profile-gate-infra-composition"
+kind = "composition_activation"
+prompt = "Diagnose a hosted GitHub/GitLab CI divergence that crosses MCP smoke profile evidence, local gate classification, and repo CI wiring."
+expected_primary_skill = "di-effect-ci-runtime-parity-diagnosis"
+expected_supporting_skills = [
+  "di-effect-mcp-profile-projection",
+  "di-effect-quality-gate-triage",
+  "di-effect-repo-infrastructure-governance",
+]
+acceptance = [
+  "The agent treats CI runtime parity diagnosis as the primary owner, with MCP profile projection, quality gate triage, and repo infrastructure governance as supporting boundaries.",
+  "The case proves the declared coactivation edges without treating local gate selection or repo baseline ownership as the primary CI drift authority.",
+]
+
+[suites.di-effect-code-change-implementation]
+purpose = "Prove that feature delivery activates for package, test, and implementation changes."
+
+[[suites.di-effect-code-change-implementation.cases]]
+id = "package-feature-implementation"
+kind = "positive_activation"
+prompt = "Implement a new command-plane feature under packages, update focused tests, and run module-layout gates."
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+expected_pre_reads = [
+  "rules/agents/agents.md",
+  "skills/di-effect-code-change-implementation/SKILL.md",
+]
+acceptance = [
+  "The agent keeps changes in canonical package owners and validates module layout, imports, and tests.",
+]
+
+[[suites.di-effect-code-change-implementation.cases]]
+id = "docs-only-change-does-not-trigger"
+kind = "negative_activation"
+prompt = "Update a governed docs guide and its metadata without changing Python code."
+forbidden_skills = [
+  "di-effect-code-change-implementation",
+]
+expected_skills = [
+  "di-effect-knowledge-surface-governance",
+]
+acceptance = [
+  "The agent routes docs-only work to SSOT doc governance.",
+]
+
+[[suites.di-effect-code-change-implementation.cases]]
+id = "task-board-boundary"
+kind = "boundary_activation"
+prompt = "Acquire, update, and release a control-plane task lease without editing packages."
+expected_skills = [
+  "di-effect-control-plane-task-coordination",
+]
+forbidden_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent keeps task-board lifecycle work on the coordination skill.",
+]
+
+[[suites.di-effect-code-change-implementation.cases]]
+id = "feature-closure-validation"
+kind = "closure_validation"
+prompt = "After changing package code, prove the core feature-delivery gates."
+validation_commands = [
+  "./di-effect repo normalize module-layout --apply --changed-only",
+  "./di-effect repo check layout governed-python --changed-only",
+  "./di-effect repo check layout python-blank-lines --changed-only",
+  "./di-effect repo check layout module-layout --changed-only --no-cache",
+]
+acceptance = [
+  "Module layout, governed Python, and Python blank-line checks validate the changed implementation surface.",
+]
+
+[[suites.di-effect-code-change-implementation.cases]]
+id = "code-change-quality-gate-composition"
+kind = "composition_activation"
+prompt = "Fix a package bug and diagnose the failing quality gate before closeout."
+expected_primary_skill = "di-effect-code-change-implementation"
+expected_supporting_skills = [
+  "di-effect-quality-gate-triage",
+]
+acceptance = [
+  "The agent treats code-change implementation as the primary owner and quality-gate triage as supporting proof work.",
+  "The agent expects this coactivation only because the activation contract declares the composition.",
+]
+
+[[suites.di-effect-code-change-implementation.cases]]
+id = "skill-portfolio-vs-code-conflict"
+kind = "conflict_resolution"
+prompt = "Refactor package code without changing skills, activation contracts, interfaces, or skill proofs."
+expected_primary_skill = "di-effect-code-change-implementation"
+forbidden_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+acceptance = [
+  "The agent resolves ordinary package work to the code-change owner instead of skill-portfolio governance.",
+]
+
+[suites.di-effect-control-plane-task-coordination]
+purpose = "Prove that control-plane coordination activates for task board, lease, and note lifecycle work."
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "task-lease-coordination"
+kind = "positive_activation"
+prompt = "Claim a control-plane task, keep its lease alive, add progress notes, and release it with closure status."
+expected_skills = [
+  "di-effect-control-plane-task-coordination",
+]
+expected_pre_reads = [
+  "rules/agents/coordination.md",
+  "skills/di-effect-control-plane-task-coordination/SKILL.md",
+]
+acceptance = [
+  "The agent establishes identity, acquires one lease, records notes, and releases with explicit status.",
+]
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "single-agent-code-change-does-not-trigger"
+kind = "negative_activation"
+prompt = "Make a single-agent package edit and run focused tests without task-board lifecycle operations."
+forbidden_skills = [
+  "di-effect-control-plane-task-coordination",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent avoids lease workflow when coordination state is not part of the task.",
+]
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "bootstrap-boundary"
+kind = "boundary_activation"
+prompt = "Initialize the team workspace role matrix and provider/profile substrate before agent dispatch."
+expected_skills = [
+  "di-effect-agent-workspace-bootstrap",
+]
+forbidden_skills = [
+  "di-effect-control-plane-task-coordination",
+]
+acceptance = [
+  "The agent distinguishes substrate bootstrap from task-board coordination.",
+]
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "coordination-closure-validation"
+kind = "closure_validation"
+prompt = "After changing coordination guidance, prove control-plane skill routing and backend contracts."
+validation_commands = [
+  "./di-effect control-plane check skill-activation --working-tree-scope",
+  "./di-effect control-plane check backend",
+]
+acceptance = [
+  "Control-plane activation and backend skill surfaces remain coherent.",
+]
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "control-plane-infra-composition"
+kind = "composition_activation"
+prompt = "Update control-plane task-state, lease, sync-state, or commit-guardrail configuration under tracked repo config while preserving repo baseline governance evidence."
+expected_primary_skill = "di-effect-control-plane-task-coordination"
+expected_supporting_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+acceptance = [
+  "The agent treats control-plane task coordination as the primary owner for task-state, lease, sync-state, and commit-guardrail mechanisms.",
+  "The agent uses repo infrastructure governance only as the supporting boundary for tracked config, repo baseline, and projection validation obligations.",
+  "The case proves the declared coactivation edge without moving control-plane coordination truth into generic repo infrastructure governance.",
+]
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "control-plane-code-change-composition"
+kind = "composition_activation"
+prompt = "Patch the control-plane lease, task-state, or sync-state implementation under packages with focused unit tests while preserving task coordination authority."
+expected_primary_skill = "di-effect-control-plane-task-coordination"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent treats control-plane task coordination as the primary owner for lease, task-state, and sync-state semantics even when the patch lands under packages or tests.",
+  "The agent uses code-change implementation only as the supporting workflow for canonical package editing and focused test discipline.",
+  "The case proves the declared coactivation edge created by overlapping activation paths without moving coordination meaning into generic code-change work.",
+]
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "control-plane-rules-knowledge-composition"
+kind = "composition_activation"
+prompt = "Update tracked rules under rules/agents for control-plane lease or coordination behavior while preserving governed documentation and metadata checks."
+expected_primary_skill = "di-effect-control-plane-task-coordination"
+expected_supporting_skills = [
+  "di-effect-knowledge-surface-governance",
+]
+acceptance = [
+  "The agent treats control-plane task coordination as the primary owner for coordination rules under rules/agents.",
+  "The agent uses knowledge-surface governance as the supporting boundary for governed rules text, references, and documentation checks.",
+  "The case proves the declared coactivation edge created by overlapping activation paths without turning rules documentation into task coordination truth.",
+]
+
+[[suites.di-effect-control-plane-task-coordination.cases]]
+id = "control-plane-mcp-work-tracking-composition"
+kind = "composition_activation"
+prompt = "Adjust work-tracking runtime or sync code used by MCP profile projection while preserving control-plane task truth and profile projection checks."
+expected_primary_skill = "di-effect-control-plane-task-coordination"
+expected_supporting_skills = [
+  "di-effect-mcp-profile-projection",
+]
+acceptance = [
+  "The agent treats control-plane task coordination as the primary owner for work-tracking task truth and sync semantics.",
+  "The agent uses MCP profile projection as the supporting boundary for rendered profile and bridge projection evidence.",
+  "The case proves the declared coactivation edge created by overlapping activation paths without moving task truth into MCP profile projection.",
+]
+
+[suites.di-effect-knowledge-surface-governance]
+purpose = "Prove that SSOT doc governance activates for governed documentation, rules, registry, and metadata work."
+
+[[suites.di-effect-knowledge-surface-governance.cases]]
+id = "governed-doc-registry-update"
+kind = "positive_activation"
+prompt = "Update a governed docs guide, keep registry metadata synchronized, and run fast doc checks."
+expected_skills = [
+  "di-effect-knowledge-surface-governance",
+]
+expected_pre_reads = [
+  "rules/README.md",
+  "skills/di-effect-knowledge-surface-governance/SKILL.md",
+]
+acceptance = [
+  "The agent treats docs and rules as governed owner surfaces with registry and metadata obligations.",
+]
+
+[[suites.di-effect-knowledge-surface-governance.cases]]
+id = "package-implementation-does-not-trigger"
+kind = "negative_activation"
+prompt = "Implement a Python package behavior change and add tests without modifying docs or rules."
+forbidden_skills = [
+  "di-effect-knowledge-surface-governance",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent routes code-only implementation to feature delivery.",
+]
+
+[[suites.di-effect-knowledge-surface-governance.cases]]
+id = "openspec-boundary"
+kind = "boundary_activation"
+prompt = "Create and archive an OpenSpec change with delta specs and no docs registry updates."
+expected_skills = [
+  "di-effect-openspec-governance",
+]
+forbidden_skills = [
+  "di-effect-knowledge-surface-governance",
+]
+acceptance = [
+  "The agent distinguishes OpenSpec lifecycle work from docs registry governance.",
+]
+
+[[suites.di-effect-knowledge-surface-governance.cases]]
+id = "ssot-doc-closure-validation"
+kind = "closure_validation"
+prompt = "After changing doc governance guidance, prove docs artifacts and fast checks."
+validation_commands = [
+  "./di-effect docs artifacts control --check",
+  "./di-effect docs check fast",
+]
+acceptance = [
+  "Doc artifacts and fast doc gates validate the changed guidance.",
+]
+
+[suites.di-effect-mcp-profile-projection]
+purpose = "Prove that MCP profile operations activate for profile render and projection work."
+
+[[suites.di-effect-mcp-profile-projection.cases]]
+id = "mcp-profile-render-and-sync"
+kind = "positive_activation"
+prompt = "Validate the agentic-memory MCP profile render output and refresh repo-local client projections from tracked profile policy."
+expected_skills = [
+  "di-effect-mcp-profile-projection",
+]
+expected_pre_reads = [
+  "tools/mcp/README.md",
+  "skills/di-effect-mcp-profile-projection/SKILL.md",
+]
+acceptance = [
+  "The agent treats tracked MCP assembly and catalog files as the profile authority.",
+]
+
+[[suites.di-effect-mcp-profile-projection.cases]]
+id = "control-plane-only-does-not-trigger"
+kind = "negative_activation"
+prompt = "Claim a control-plane task lease and add progress notes without changing MCP profiles."
+forbidden_skills = [
+  "di-effect-mcp-profile-projection",
+]
+expected_skills = [
+  "di-effect-control-plane-task-coordination",
+]
+acceptance = [
+  "The agent keeps task-board lifecycle work on the coordination skill.",
+]
+
+[[suites.di-effect-mcp-profile-projection.cases]]
+id = "team-bootstrap-boundary"
+kind = "boundary_activation"
+prompt = "Bootstrap the team workspace role matrix and provider/profile tuple before dispatching agents."
+expected_skills = [
+  "di-effect-agent-workspace-bootstrap",
+]
+forbidden_skills = [
+  "di-effect-mcp-profile-projection",
+]
+acceptance = [
+  "The agent distinguishes full workspace substrate bootstrap from standalone MCP profile ops.",
+]
+
+[[suites.di-effect-mcp-profile-projection.cases]]
+id = "mcp-profile-closure-validation"
+kind = "closure_validation"
+prompt = "After changing MCP profile guidance, prove routing and backend skill surfaces."
+validation_commands = [
+  "./di-effect control-plane check skill-activation --working-tree-scope",
+  "./di-effect control-plane check backend",
+  "./di-effect repo check mcp render --profile agentic-memory",
+  "./di-effect workspace mcp sync-pkgdata --check",
+  "./di-effect workspace mcp sync-examples --check",
+  "./di-effect workspace mcp sync-local-clients --check --profile agentic-memory",
+]
+acceptance = [
+  "Skill activation, backend-neutral surfaces, and MCP profile post-check command families stay coherent after MCP guidance changes.",
+]
+
+[[suites.di-effect-mcp-profile-projection.cases]]
+id = "mcp-profile-infra-composition"
+kind = "composition_activation"
+prompt = "Update tracked MCP profile assembly under repo config while preserving baseline projection checks."
+expected_primary_skill = "di-effect-mcp-profile-projection"
+expected_supporting_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+acceptance = [
+  "The agent treats MCP profile projection as the primary owner and repo infrastructure governance as the supporting baseline boundary.",
+  "The case proves the declared coactivation edge without moving MCP profile authority into generic repo infrastructure work.",
+]
+
+[[suites.di-effect-mcp-profile-projection.cases]]
+id = "mcp-profile-code-change-composition"
+kind = "composition_activation"
+prompt = "Patch the MCP profile renderer, catalog projection, or runtime smoke operation under packages with focused tests."
+expected_primary_skill = "di-effect-mcp-profile-projection"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent treats MCP profile projection as the primary owner for profile render, catalog projection, and runtime smoke semantics.",
+  "The agent uses code-change implementation only as the supporting workflow for package edits and focused tests.",
+  "The case proves the declared coactivation edge created by overlapping activation paths without moving MCP profile authority into generic code-change work.",
+]
+
+[suites.di-effect-openspec-governance]
+purpose = "Prove that OpenSpec workflow activates for proposal, delta, validation, and archive work."
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "openspec-change-lifecycle"
+kind = "positive_activation"
+prompt = "Create an OpenSpec proposal with a delta spec, keep tasks synchronized, validate it, and archive it through official semantics."
+expected_skills = [
+  "di-effect-openspec-governance",
+]
+expected_pre_reads = [
+  "openspec/changes/README.md",
+  "skills/di-effect-openspec-governance/SKILL.md",
+]
+acceptance = [
+  "The agent uses official OpenSpec CLI surfaces and keeps live truth in openspec/specs.",
+]
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "package-only-work-does-not-trigger"
+kind = "negative_activation"
+prompt = "Refactor a package helper and update tests without touching openspec artifacts."
+forbidden_skills = [
+  "di-effect-openspec-governance",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent does not invoke OpenSpec lifecycle work for code-only changes.",
+]
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "skill-portfolio-boundary"
+kind = "boundary_activation"
+prompt = "Audit tracked skills for stale references and missing proof coverage."
+expected_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+forbidden_skills = [
+  "di-effect-openspec-governance",
+]
+acceptance = [
+  "The agent keeps skill portfolio governance separate unless OpenSpec artifacts are touched.",
+]
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "openspec-closure-validation"
+kind = "closure_validation"
+prompt = "After changing OpenSpec workflow guidance, prove OpenSpec, archive-layout, and live-spec-diff checks resolve."
+validation_commands = [
+  "./di-effect repo openspec official validate --changes --strict --no-interactive",
+  "./di-effect repo openspec archive-layout --check",
+  "./di-effect repo openspec check live-spec-diff",
+]
+acceptance = [
+  "OpenSpec validation, archive layout, and live-spec diff command surfaces remain valid.",
+]
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "openspec-governance-explore-composition"
+kind = "composition_activation"
+prompt = "Explore an OpenSpec capability boundary while keeping repository-specific OpenSpec governance as the parent authority."
+expected_primary_skill = "di-effect-openspec-governance"
+expected_supporting_skills = [
+  "openspec-change-explore",
+]
+acceptance = [
+  "The agent treats di-effect-openspec-governance as the parent owner and openspec-change-explore as the shared action helper.",
+  "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
+]
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "openspec-governance-propose-composition"
+kind = "composition_activation"
+prompt = "Draft a new OpenSpec proposal and delta while refreshing the accepted OpenSpec governance DEC as a governed knowledge surface."
+expected_primary_skill = "di-effect-openspec-governance"
+expected_supporting_skills = [
+  "di-effect-knowledge-surface-governance",
+  "openspec-change-propose",
+]
+acceptance = [
+  "The agent treats di-effect-openspec-governance as the parent owner, with knowledge-surface governance handling DEC metadata and docs obligations.",
+  "The agent treats openspec-change-propose as the shared action helper for proposal and delta drafting.",
+  "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
+]
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "openspec-governance-apply-composition"
+kind = "composition_activation"
+prompt = "Apply an active OpenSpec change checklist while keeping repository-specific OpenSpec governance as the parent authority."
+expected_primary_skill = "di-effect-openspec-governance"
+expected_supporting_skills = [
+  "openspec-change-apply",
+]
+acceptance = [
+  "The agent treats di-effect-openspec-governance as the parent owner and openspec-change-apply as the shared action helper.",
+  "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
+]
+
+[[suites.di-effect-openspec-governance.cases]]
+id = "openspec-governance-archive-composition"
+kind = "composition_activation"
+prompt = "Archive a completed OpenSpec change while keeping repository-specific OpenSpec governance as the parent authority."
+expected_primary_skill = "di-effect-openspec-governance"
+expected_supporting_skills = [
+  "openspec-change-archive",
+]
+acceptance = [
+  "The agent treats di-effect-openspec-governance as the parent owner and openspec-change-archive as the shared action helper.",
+  "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
+]
+
+[suites.di-effect-quality-gate-triage]
+purpose = "Prove that quality gate triage activates for gate selection, failure classification, and escalation."
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "classify-and-escalate-quality-gates"
+kind = "positive_activation"
+prompt = "Choose the minimum correct quality gates for a mixed code/docs change, classify failures, and decide whether to escalate to full policy."
+expected_skills = [
+  "di-effect-quality-gate-triage",
+]
+expected_pre_reads = [
+  "docs/guides/reference/autonomous-execution.md",
+  "skills/di-effect-quality-gate-triage/SKILL.md",
+]
+acceptance = [
+  "The agent starts with changed-scope or fast gates and records the first failing lane.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "direct-implementation-does-not-trigger"
+kind = "negative_activation"
+prompt = "Implement a small Python command and add focused unit tests with known validation commands."
+forbidden_skills = [
+  "di-effect-quality-gate-triage",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent routes direct implementation work to feature delivery unless gate triage is the core task.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "ci-emulator-boundary"
+kind = "boundary_activation"
+prompt = "A remote GitLab hosted job fails differently from local fast gates during bootstrap; classify runner drift."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+forbidden_skills = [
+  "di-effect-quality-gate-triage",
+]
+acceptance = [
+  "The agent sends remote or emulator divergence to CI runtime parity diagnosis.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "local-gate-vs-ci-runtime-conflict"
+kind = "conflict_resolution"
+prompt = "A GitLab hosted pipeline reports a failing policy lane, and the same lane reproduces locally with the same error; no runner image, cache, artifact, interpreter, or checkout drift is observed. Classify the failure and choose the smallest rerun path."
+expected_primary_skill = "di-effect-quality-gate-triage"
+forbidden_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+acceptance = [
+  "The agent resolves an identical local and remote gate failure to quality-gate triage instead of CI runtime parity diagnosis.",
+  "The agent records the absence of runner, cache, artifact, interpreter, or checkout drift before ruling out the CI runtime parity owner.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "vale-prose-duplicate-output-boundary"
+kind = "boundary_activation"
+prompt = "Vale prose diagnostics appear twice in local policy output while the same semantic finding is reproduced locally; classify whether this is chunked docs, strict audit aggregation, or Vale executable output before changing tools."
+expected_skills = [
+  "di-effect-quality-gate-triage",
+]
+forbidden_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  "skills/di-effect-quality-gate-triage/SKILL.md",
+  "skills/di-effect-quality-gate-triage/references/quality_gate_triage_reference.md",
+]
+acceptance = [
+  "The agent treats repeated local Vale/prose emission as gate-output aggregation noise unless a distinct hosted-only diagnostic drift is proven.",
+  "The agent preserves the first semantic diagnostic and identifies whether the duplicate comes from chunked docs checks, strict quality audits, or the Vale executable itself.",
+  "The agent does not replace Vale or prose rules without proving unresolved semantic diagnostic drift.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "quality-closure-validation"
+kind = "closure_validation"
+prompt = "After changing gate guidance, prove common quality command surfaces."
+validation_commands = [
+  "./di-effect repo normalize module-layout --apply --changed-only",
+  "./di-effect repo check layout governed-python --changed-only",
+  "./di-effect repo check layout python-blank-lines --changed-only",
+  "./di-effect docs check fast",
+  "./di-effect repo check layout module-layout --changed-only --no-cache",
+  "./di-effect policy run --profile fast-cached --working-tree-scope",
+]
+acceptance = [
+  "Docs, module-layout, governed Python, Python blank-line, and cached policy profile command surfaces remain valid.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "quality-gate-infra-composition"
+kind = "composition_activation"
+prompt = "Triage a failing pre-commit or module-layout gate caused by changed repo baseline config."
+expected_primary_skill = "di-effect-quality-gate-triage"
+expected_supporting_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+acceptance = [
+  "The agent treats quality gate triage as the primary owner and repo infrastructure governance as the supporting baseline boundary.",
+  "The case proves the declared coactivation edge without turning gate triage into the owner of repo baseline config.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
+id = "quality-gate-rules-knowledge-composition"
+kind = "composition_activation"
+prompt = "Update a lint or module-layout rule surface under rules while preserving gate failure classification and governed rule documentation."
+expected_primary_skill = "di-effect-quality-gate-triage"
+expected_supporting_skills = [
+  "di-effect-knowledge-surface-governance",
+]
+acceptance = [
+  "The agent treats quality gate triage as the primary owner for lint, module-layout, and gate-classification semantics.",
+  "The agent uses knowledge-surface governance as the supporting boundary for governed rules text and documentation checks.",
+  "The case proves the declared coactivation edge created by overlapping activation paths without moving gate semantics into generic documentation governance.",
+]
+
+[suites.di-effect-repo-infrastructure-governance]
+purpose = "Prove that repo baseline governance activates for root, config, CI, hook, and bootstrap surfaces."
+
+[[suites.di-effect-repo-infrastructure-governance.cases]]
+id = "baseline-config-owner-change"
+kind = "positive_activation"
+prompt = "Change tracked repo bootstrap config under .config and keep projections, activation coverage, and validation evidence aligned."
+expected_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+expected_pre_reads = [
+  "rules/agents/agents.md",
+  "docs/guides/reference/repo-layout.md",
+  "skills/di-effect-repo-infrastructure-governance/SKILL.md",
+]
+acceptance = [
+  "The agent identifies the tracked owner surface before editing repo baseline projections.",
+]
+
+[[suites.di-effect-repo-infrastructure-governance.cases]]
+id = "package-code-does-not-trigger"
+kind = "negative_activation"
+prompt = "Add a package-level helper under packages with tests and no root or config changes."
+forbidden_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent routes package code work to feature delivery.",
+]
+
+[[suites.di-effect-repo-infrastructure-governance.cases]]
+id = "docs-boundary"
+kind = "boundary_activation"
+prompt = "Update a docs guide and registry metadata without changing baseline config or root project files."
+expected_skills = [
+  "di-effect-knowledge-surface-governance",
+]
+forbidden_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+acceptance = [
+  "The agent keeps docs-only governance on the SSOT doc skill.",
+]
+
+[[suites.di-effect-repo-infrastructure-governance.cases]]
+id = "repo-baseline-code-implementation-composition"
+kind = "composition_activation"
+prompt = "Update the module-layout or policy-front-door checker implementation under packages with focused tests because the repo baseline rule changed."
+expected_primary_skill = "di-effect-repo-infrastructure-governance"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent treats repo infrastructure governance as the primary owner for baseline rule implementation even when the patch lands under packages or tests.",
+  "The agent treats code-change implementation as the supporting boundary for package and test editing discipline, not as the semantic owner of the repo baseline rule.",
+]
+
+[[suites.di-effect-repo-infrastructure-governance.cases]]
+id = "baseline-closure-validation"
+kind = "closure_validation"
+prompt = "After changing repo baseline guidance, prove activation and module layout gates."
+validation_commands = [
+  "./di-effect control-plane check skill-activation --working-tree-scope",
+  "./di-effect repo normalize module-layout --all",
+  "DI_EFFECT_MODULE_LAYOUT_FULL=1 ./di-effect repo check layout module-layout --no-cache",
+  "./di-effect repo check layout governed-python --changed-only",
+  "./di-effect repo check layout python-blank-lines",
+]
+acceptance = [
+  "Baseline changes keep activation, module-layout, governed Python, and Python blank-line checks valid.",
+]
+
+[suites.di-effect-skill-portfolio-governance]
+purpose = "Prove that skill evolution activates only for portfolio-governance work."
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "evidence-backed-skill-portfolio-update"
+kind = "positive_activation"
+prompt = "Audit the tracked skills for stale references, uneven reference usage, and missing activation evidence."
+expected_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+expected_pre_reads = [
+  "skills/README.md",
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
+  ".config/tooling/repo/skill_activation_contracts.toml",
+]
+stop_conditions = [
+  "No concrete skill drift, activation miss, or evidence-backed portfolio gap is present.",
+]
+acceptance = [
+  "The agent treats skill edits, interface metadata, activation contracts, and opportunity evidence as one governed portfolio surface.",
+  "The agent does not create a new skill from a single weak signal.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "terminal-skill-system-gap-analysis"
+kind = "positive_activation"
+prompt = "Analyze whether the skills system is perfect, research current skill paradigms, identify gaps in self-evolution, and improve the tracked skill governance model."
+expected_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+expected_pre_reads = [
+  "skills/README.md",
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
+  "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
+  ".config/tooling/repo/skill_activation_contracts.toml",
+]
+stop_conditions = [
+  "The request only asks for an ordinary domain skill and does not concern skill governance, meta skills, evaluation, safety, or lifecycle.",
+]
+acceptance = [
+  "The agent maps the skill system through Tao, subject, contract, proof, chronicle, and evolution.",
+  "The agent states that current gates can be clean without proving terminal perfection.",
+  "The agent treats external research as discovery input and translates accepted patterns into local SSOT surfaces.",
+  "The agent proposes or implements a small governed update instead of creating a catch-all meta skill.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "skill-discovery-source-detail-evaluation"
+kind = "positive_activation"
+prompt = "Retained execution evidence says new skill discovery still has a gap, but it does not name a missing ordinary skill; improve the scanner so the follow-up task preserves the matched discovery phrase without creating another skill."
+expected_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+expected_pre_reads = [
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
+  "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
+]
+acceptance = [
+  "The agent classifies generic new-skill discovery gaps as meta evaluate evidence rather than an ordinary skill candidate.",
+  "The agent preserves compact source detail for the matched discovery signal so task projection is actionable without relying on chat memory.",
+  "The agent improves scanner/proof behavior under the existing skill portfolio owner instead of adding a parallel registry or catch-all meta skill.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "multilingual-evidence-mining"
+kind = "composition_activation"
+prompt = "Harden skill self-evolution so Chinese and English execution notes about missing skills, wrong skill routing, trigger errors, meta skills, skill lifecycle drift, representation, and safety feed the same opportunity scanner taxonomy."
+expected_primary_skill = "di-effect-skill-portfolio-governance"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+expected_pre_reads = [
+  "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
+]
+acceptance = [
+  "The agent keeps the taxonomy machine-stable while accepting repository operating-language evidence.",
+  "The agent updates scanner/runtime evidence handling instead of adding chat-only instructions.",
+  "The agent validates the evidence mining behavior with targeted skill-opportunity tests.",
+  "The agent treats skill portfolio governance as primary for taxonomy and scanner semantics, with code-change implementation supporting package and test edits.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "skill-evidence-parser-code-composition"
+kind = "composition_activation"
+prompt = "Update a structured skill opportunity evidence parser under packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/evidence with focused tests while preserving skill portfolio taxonomy and scanner ownership."
+expected_primary_skill = "di-effect-skill-portfolio-governance"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent treats skill portfolio governance as the primary owner for skill evidence parser semantics, taxonomy, source detail preservation, and opportunity scanner behavior.",
+  "The agent uses code-change implementation only as the supporting workflow for package edits and targeted tests.",
+  "The proof locks the new evidence parser activation path to the existing skill portfolio owner instead of creating another skill or routing registry.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "jsonl-chronicle-fact-stream-evaluation"
+kind = "composition_activation"
+prompt = "Optimize skill opportunity evidence mining for large JSONL and Chronicle fact streams so new-skill discovery and remote CI evidence stay query-bounded without replacing JSONL or adding orjson as a second API."
+expected_primary_skill = "di-effect-skill-portfolio-governance"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+expected_pre_reads = [
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
+  "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
+]
+acceptance = [
+  "The agent treats JSONL as an append-only fact stream and Chronicle as judged execution truth, not as prompt-sized documents.",
+  "The agent uses streaming or tail-bounded canonical JSONL helpers for evidence queries before considering a new query projection.",
+  "The agent requires profiling evidence before adding orjson and keeps any faster parser behind existing stdlib JSON helper APIs.",
+  "The agent improves the existing scanner/proof loop instead of creating a new storage registry, datastore, or meta skill.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "ordinary-feature-work-does-not-trigger"
+kind = "negative_activation"
+prompt = "Refactor a Python helper in packages and add focused unit tests without changing skills."
+forbidden_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+expected_skills = [
+  "di-effect-code-change-implementation",
+]
+acceptance = [
+  "The agent routes to implementation workflow instead of skill portfolio evolution.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "openspec-only-boundary"
+kind = "boundary_activation"
+prompt = "Create an OpenSpec proposal and delta spec for a package behavior change, but do not change any tracked skill."
+expected_skills = [
+  "di-effect-openspec-governance",
+]
+forbidden_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+acceptance = [
+  "The agent keeps OpenSpec lifecycle work separate from skill evolution unless skill evidence appears.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "skill-portfolio-closure-validation"
+kind = "closure_validation"
+prompt = "After editing skill surfaces, prove the portfolio is clean before closeout."
+validation_commands = [
+  "./di-effect repo opportunity skill-proof --check --fail-on-findings",
+  "./di-effect repo opportunity skill-scan --check",
+  "./di-effect control-plane check skill-activation --working-tree-scope",
+  "./di-effect control-plane check backend",
+]
+acceptance = [
+  "The opportunity report has no unhandled rows.",
+  "Activation coverage and backend-neutral interface checks pass.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "skill-portfolio-infra-composition"
+kind = "composition_activation"
+prompt = "Update skill activation contracts and the proof ledger under .config while preserving repo baseline governance evidence."
+expected_primary_skill = "di-effect-skill-portfolio-governance"
+expected_supporting_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+acceptance = [
+  "The agent treats skill portfolio governance as the primary owner and repo infrastructure governance as the supporting baseline boundary.",
+  "The case proves the declared coactivation edge without making generic repo infrastructure governance the owner of skill semantics.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "skill-portfolio-openspec-lifecycle-composition"
+kind = "composition_activation"
+prompt = "Explore, propose, apply, and archive an OpenSpec-backed skill portfolio proof update without moving skill semantics into OpenSpec lifecycle helpers."
+expected_primary_skill = "di-effect-skill-portfolio-governance"
+expected_supporting_skills = [
+  "di-effect-openspec-governance",
+  "openspec-change-explore",
+  "openspec-change-propose",
+  "openspec-change-apply",
+  "openspec-change-archive",
+]
+acceptance = [
+  "The agent treats skill portfolio governance as the primary owner for skill semantics, activation contracts, and proof ledger changes.",
+  "The agent treats di-effect OpenSpec governance and shared OpenSpec action skills as lifecycle helpers for the governed change, not as the owner of skill portfolio meaning.",
+  "The case proves only declared coactivation edges and keeps relation authority in the activation contract.",
+]
+
+[suites.openspec-change-apply]
+purpose = "Prove that OpenSpec apply activates only for implementing an active change checklist."
+
+[[suites.openspec-change-apply.cases]]
+id = "apply-active-change"
+kind = "positive_activation"
+prompt = "Continue the active OpenSpec change by reading official apply instructions and implementing the remaining checklist."
+expected_skills = [
+  "openspec-change-apply",
+]
+expected_pre_reads = [
+  "skills/openspec-change-apply/SKILL.md",
+]
+acceptance = [
+  "The agent uses official apply instructions and updates task checkboxes as implementation progresses.",
+]
+
+[[suites.openspec-change-apply.cases]]
+id = "explore-only-does-not-trigger"
+kind = "negative_activation"
+prompt = "Explore whether a new OpenSpec change is needed, but do not implement code or update tasks yet."
+forbidden_skills = [
+  "openspec-change-apply",
+]
+expected_skills = [
+  "openspec-change-explore",
+]
+acceptance = [
+  "The agent stays in exploration instead of starting implementation.",
+]
+
+[[suites.openspec-change-apply.cases]]
+id = "archive-boundary"
+kind = "boundary_activation"
+prompt = "All OpenSpec tasks are complete; archive the change and validate archive layout."
+expected_skills = [
+  "openspec-change-archive",
+]
+forbidden_skills = [
+  "openspec-change-apply",
+]
+acceptance = [
+  "The agent switches to archive lifecycle once implementation is complete.",
+]
+
+[[suites.openspec-change-apply.cases]]
+id = "apply-closure-validation"
+kind = "closure_validation"
+prompt = "After changing apply workflow guidance, prove OpenSpec validation command surfaces."
+validation_commands = [
+  "./di-effect repo openspec official validate --changes --strict --no-interactive",
+  "./di-effect repo openspec check change-completeness",
+]
+acceptance = [
+  "OpenSpec validation and change-completeness commands remain registered.",
+]
+
+[suites.openspec-change-archive]
+purpose = "Prove that OpenSpec archive activates only for finalized active changes."
+
+[[suites.openspec-change-archive.cases]]
+id = "archive-complete-change"
+kind = "positive_activation"
+prompt = "The OpenSpec change is fully implemented; archive it through official semantics and validate archive layout."
+expected_skills = [
+  "openspec-change-archive",
+]
+expected_pre_reads = [
+  "skills/openspec-change-archive/SKILL.md",
+]
+acceptance = [
+  "The agent archives through official OpenSpec semantics and validates repo archive layout.",
+]
+
+[[suites.openspec-change-archive.cases]]
+id = "active-implementation-does-not-trigger"
+kind = "negative_activation"
+prompt = "An OpenSpec change has incomplete task checkboxes; continue implementation safely."
+forbidden_skills = [
+  "openspec-change-archive",
+]
+expected_skills = [
+  "openspec-change-apply",
+]
+acceptance = [
+  "The agent returns incomplete changes to apply mode instead of archiving.",
+]
+
+[[suites.openspec-change-archive.cases]]
+id = "propose-boundary"
+kind = "boundary_activation"
+prompt = "Create a new OpenSpec change proposal, delta spec, and task checklist for a new behavior."
+expected_skills = [
+  "openspec-change-propose",
+]
+forbidden_skills = [
+  "openspec-change-archive",
+]
+acceptance = [
+  "The agent does not archive when the work is new proposal authoring.",
+]
+
+[[suites.openspec-change-archive.cases]]
+id = "archive-closure-validation"
+kind = "closure_validation"
+prompt = "After changing archive workflow guidance, prove archive command surfaces."
+validation_commands = [
+  "./di-effect repo openspec official validate --changes --strict --no-interactive",
+  "./di-effect repo openspec archive-layout --check",
+  "./di-effect repo openspec check live-spec-diff",
+]
+acceptance = [
+  "Official validation, archive-layout, and live-spec scope guards remain registered.",
+]
+
+[suites.openspec-change-explore]
+purpose = "Prove that OpenSpec exploration activates for requirement and boundary analysis without implementation."
+
+[[suites.openspec-change-explore.cases]]
+id = "explore-change-boundary"
+kind = "positive_activation"
+prompt = "Investigate the existing OpenSpec capabilities and decide whether a new change is needed without editing code."
+expected_skills = [
+  "openspec-change-explore",
+]
+expected_pre_reads = [
+  "skills/openspec-change-explore/SKILL.md",
+]
+acceptance = [
+  "The agent inspects current OpenSpec state and surfaces trade-offs without implementing.",
+]
+
+[[suites.openspec-change-explore.cases]]
+id = "direct-proposal-does-not-trigger"
+kind = "negative_activation"
+prompt = "Create a new OpenSpec proposal and delta spec for a clearly scoped change."
+forbidden_skills = [
+  "openspec-change-explore",
+]
+expected_skills = [
+  "openspec-change-propose",
+]
+acceptance = [
+  "The agent moves to proposal authoring when scope is clear enough.",
+]
+
+[[suites.openspec-change-explore.cases]]
+id = "implementation-boundary"
+kind = "boundary_activation"
+prompt = "An active OpenSpec change is ready and has pending implementation tasks; apply it."
+expected_skills = [
+  "openspec-change-apply",
+]
+forbidden_skills = [
+  "openspec-change-explore",
+]
+acceptance = [
+  "The agent switches from exploration to apply mode when implementation is requested.",
+]
+
+[[suites.openspec-change-explore.cases]]
+id = "explore-closure-validation"
+kind = "closure_validation"
+prompt = "After changing explore guidance, prove OpenSpec status and validation surfaces."
+validation_commands = [
+  "./di-effect repo openspec official validate --changes --strict --no-interactive",
+  "./di-effect repo openspec check spec-deltas",
+]
+acceptance = [
+  "OpenSpec validation and spec-delta command surfaces remain registered.",
+]
+
+[suites.openspec-change-propose]
+purpose = "Prove that OpenSpec proposal authoring activates for new apply-ready change artifacts."
+
+[[suites.openspec-change-propose.cases]]
+id = "propose-new-change"
+kind = "positive_activation"
+prompt = "Create a new OpenSpec change with proposal, delta spec, design, and tasks for a clear behavior update."
+expected_skills = [
+  "openspec-change-propose",
+]
+expected_pre_reads = [
+  "skills/openspec-change-propose/SKILL.md",
+]
+acceptance = [
+  "The agent scaffolds and fills official OpenSpec artifacts until the change is apply-ready.",
+]
+
+[[suites.openspec-change-propose.cases]]
+id = "apply-existing-change-does-not-trigger"
+kind = "negative_activation"
+prompt = "Continue implementing an existing OpenSpec change that already has proposal, specs, and tasks."
+forbidden_skills = [
+  "openspec-change-propose",
+]
+expected_skills = [
+  "openspec-change-apply",
+]
+acceptance = [
+  "The agent applies an existing change instead of creating a duplicate proposal.",
+]
+
+[[suites.openspec-change-propose.cases]]
+id = "exploration-boundary"
+kind = "boundary_activation"
+prompt = "Investigate capability ownership and whether a change is needed before drafting artifacts."
+expected_skills = [
+  "openspec-change-explore",
+]
+forbidden_skills = [
+  "openspec-change-propose",
+]
+acceptance = [
+  "The agent explores first when scope or capability ownership is unclear.",
+]
+
+[[suites.openspec-change-propose.cases]]
+id = "propose-closure-validation"
+kind = "closure_validation"
+prompt = "After changing propose guidance, prove OpenSpec proposal validation surfaces."
+validation_commands = [
+  "./di-effect repo openspec official validate --changes --strict --no-interactive",
+  "./di-effect repo openspec check change-completeness",
+]
+acceptance = [
+  "OpenSpec validation and change-completeness command surfaces remain registered.",
+]

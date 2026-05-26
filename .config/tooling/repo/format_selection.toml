@@ -91,6 +91,11 @@ disallowed = [
   ".star",
 ]
 
+[files.disallowed]
+# Exact path-level format rejects. Use this for retired files whose extension remains valid
+# elsewhere under a broad tool-bound prefix.
+".config/tooling/repo/skill_proofs.yaml" = "Use .config/tooling/repo/skill_proofs.toml; the skill proof ledger is human-authored repo policy."
+
 [json]
 # Explicit JSON file allowlist for stable machine-readable contracts/artifacts.
 allowed_files = [

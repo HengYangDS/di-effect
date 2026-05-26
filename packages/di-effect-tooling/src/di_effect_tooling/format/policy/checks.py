@@ -43,6 +43,20 @@ def collect_extension_violations(
     return violations
 
 
+def collect_disallowed_file_violations(
+    root: Path, scope_paths: Sequence[str] | None = None
+) -> list[tuple[str, str]]:
+    """Collect exact path format violations (optionally scoped)."""
+    scope = set(_normalize_scope_paths(scope_paths))
+    pairs: list[tuple[str, str]] = []
+    for rel, reason in state.DISALLOWED_FILES.items():
+        if scope and rel not in scope:
+            continue
+        if (root / rel).exists():
+            pairs.append((rel, reason))
+    return pairs
+
+
 def collect_json_allowlist_violations(
     root: Path, scope_paths: Sequence[str] | None = None
 ) -> list[str]:

@@ -11,6 +11,7 @@ import yaml
 
 import di_effect_tooling.repo.opportunity.cli.command as opportunity_command
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from tests._toml import write_toml_mapping_file
 from tests._toml import write_toml_text_file
 
 # ============================================================================
@@ -64,19 +65,17 @@ def _write_demo_behavior_proofs(
     proof_payload = payload.get('proof') or {}
     proof_root = tmp_path / '.config' / 'tooling' / 'repo'
     proof_root.mkdir(parents=True, exist_ok=True)
-    (proof_root / 'skill_proofs.yaml').write_text(
-        yaml.safe_dump(
-            {
-                'version': proof_payload.get('version', 1),
-                'suites': {
-                    'demo': {
-                        'purpose': proof_payload.get('purpose', 'Test demo skill behavior.'),
-                        'cases': proof_payload.get('cases', []),
-                    }
-                },
+    write_toml_mapping_file(
+        proof_root / 'skill_proofs.toml',
+        {
+            'version': proof_payload.get('version', 1),
+            'suites': {
+                'demo': {
+                    'purpose': proof_payload.get('purpose', 'Test demo skill behavior.'),
+                    'cases': proof_payload.get('cases', []),
+                }
             },
-            sort_keys=False,
-        ),
+        },
         encoding=encoding,
     )
 

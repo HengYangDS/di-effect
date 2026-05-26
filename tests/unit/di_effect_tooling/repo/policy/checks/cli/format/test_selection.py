@@ -45,6 +45,7 @@ def test_main_emits_failure_report_on_violations(
     result = inspection_module.FormatSelectionCheckResult(
         scope_paths=None,
         scope_error=None,
+        file_violations=(('old.yaml', 'use TOML'),),
         violations=(('docs/notes.txt', '.txt'),),
         json_violations=(('config/app.json', 'migrate to TOML'),),
         json_allowlist_violations=('docs/payload.json',),
@@ -60,6 +61,7 @@ def test_main_emits_failure_report_on_violations(
     exit_code = module.main([])
 
     assert exit_code == 1
+    assert 'old.yaml: use TOML' in reports[0][0]
     assert reports == [
         (
             module.render_failure_report(result, changed_only=False),  # noqa: SLF001

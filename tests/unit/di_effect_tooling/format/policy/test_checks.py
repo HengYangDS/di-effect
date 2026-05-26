@@ -26,6 +26,25 @@ def test_collect_extension_violations_uses_scope_paths(tmp_path: Path) -> None:
     assert violations == [('docs/tool.yaml', '.yaml')]
 
 
+def test_collect_disallowed_file_violations_uses_scope_paths(tmp_path: Path) -> None:
+    retired_yaml = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_proofs.yaml'
+    retired_yaml.parent.mkdir(parents=True, exist_ok=True)
+    retired_yaml.write_text('version: 1\n', encoding='utf-8')
+
+    violations = format_checks.collect_disallowed_file_violations(
+        tmp_path,
+        scope_paths=['.config/tooling/repo/skill_proofs.yaml'],
+    )
+
+    assert violations == [
+        (
+            '.config/tooling/repo/skill_proofs.yaml',
+            'Use .config/tooling/repo/skill_proofs.toml; the skill proof ledger is '
+            'human-authored repo policy.',
+        )
+    ]
+
+
 def test_collect_json_allowlist_violations_uses_scope_paths(tmp_path: Path) -> None:
     config_json = tmp_path / '.config' / 'tooling' / 'automation' / 'learning_sources.json'
     config_json.parent.mkdir(parents=True, exist_ok=True)

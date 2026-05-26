@@ -23,6 +23,7 @@ from di_effect_tooling.repo.opportunity.skill_proof.sync import build_skill_proo
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
+from tests._toml import write_toml_mapping_file
 from tests._toml import write_toml_text_file
 
 # ============================================================================
@@ -84,19 +85,17 @@ def _write_demo_behavior_proofs(
     proof_payload = payload.get('proof') or {}
     proof_root = tmp_path / '.config' / 'tooling' / 'repo'
     proof_root.mkdir(parents=True, exist_ok=True)
-    (proof_root / 'skill_proofs.yaml').write_text(
-        yaml.safe_dump(
-            {
-                'version': proof_payload.get('version', 1),
-                'suites': {
-                    'demo': {
-                        'purpose': proof_payload.get('purpose', 'Test demo skill behavior.'),
-                        'cases': proof_payload.get('cases', []),
-                    }
-                },
+    write_toml_mapping_file(
+        proof_root / 'skill_proofs.toml',
+        {
+            'version': proof_payload.get('version', 1),
+            'suites': {
+                'demo': {
+                    'purpose': proof_payload.get('purpose', 'Test demo skill behavior.'),
+                    'cases': proof_payload.get('cases', []),
+                }
             },
-            sort_keys=False,
-        ),
+        },
         encoding=encoding,
     )
 
@@ -258,7 +257,7 @@ def test_build_skill_opportunity_report_requires_eval_for_meta_skill_guidance(
     rows = payload['opportunities']
     assert isinstance(rows, list)
     assert [row['issue'] for row in rows] == ['missing_skill_proof_suite']
-    assert rows[0]['evidence'] == (".config/tooling/repo/skill_proofs.yaml suite 'demo'")
+    assert rows[0]['evidence'] == (".config/tooling/repo/skill_proofs.toml suite 'demo'")
 
 
 def test_build_skill_opportunity_report_requires_trust_boundary_for_external_skills(
@@ -338,9 +337,9 @@ def test_build_skill_opportunity_report_validates_skill_proof_suite(
         'proof_case_missing_forbidden_skill',
         'proof_case_missing_validation',
     ]
-    assert {row['path'] for row in rows} == {'.config/tooling/repo/skill_proofs.yaml'}
+    assert {row['path'] for row in rows} == {'.config/tooling/repo/skill_proofs.toml'}
     assert rows[1]['evidence'].endswith(
-        '.config/tooling/repo/skill_proofs.yaml proof suite missing required kind(s): '
+        '.config/tooling/repo/skill_proofs.toml proof suite missing required kind(s): '
         'boundary_activation'
     )
 
@@ -532,7 +531,7 @@ def test_build_skill_proof_report_reports_static_failures(tmp_path: Path) -> Non
                 'proof suite cases must include required kind(s): '
                 'negative_activation, boundary_activation'
             ),
-            'evidence': '.config/tooling/repo/skill_proofs.yaml',
+            'evidence': '.config/tooling/repo/skill_proofs.toml',
         }
     ]
 
@@ -648,7 +647,7 @@ def test_build_skill_proof_task_projection_projects_coverage_findings() -> None:
                     'status': 'warn',
                     'check': 'proof_case_missing_acceptance',
                     'message': 'case should include acceptance criteria',
-                    'evidence': '.config/tooling/repo/skill_proofs.yaml',
+                    'evidence': '.config/tooling/repo/skill_proofs.toml',
                 },
             ],
         },

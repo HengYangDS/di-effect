@@ -126,6 +126,9 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 '[extensions]',
                 'disallowed = [".ndjson"]',
                 '',
+                '[files.disallowed]',
+                '"old.yaml" = "use toml"',
+                '',
                 '[json]',
                 'allowed_files = ["resources/custom.json"]',
                 'allowed_prefixes = ["schemas/"]',
@@ -147,6 +150,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert {'docs/'} == module.TXT_PREFIXES
         assert {'docs/special.txt'} == module.TXT_ALLOWED_FILES
         assert {'.ndjson'} == module.DISALLOWED_EXTENSIONS
+        assert module.DISALLOWED_FILES == {'old.yaml': 'use toml'}
         assert {'resources/custom.json'} == module.JSON_ALLOWED_FILES
         assert {'schemas/'} == module.JSON_ALLOWED_PREFIXES
         assert module.DISALLOWED_JSON == {'old.json': 'use toml'}

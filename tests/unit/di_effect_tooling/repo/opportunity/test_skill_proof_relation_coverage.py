@@ -105,70 +105,77 @@ def _write_proof_suites(tmp_path: Path, *, include_relation_case: bool) -> None:
     proof_root.mkdir(parents=True, exist_ok=True)
     relation_case = (
         '\n'
-        '    - id: action-supports-parent\n'
-        '      kind: composition_activation\n'
-        '      prompt: "Use the parent workflow with the action helper."\n'
-        '      expected_primary_skill: di-effect-parent\n'
-        '      expected_supporting_skills: ["di-effect-action"]\n'
-        '      acceptance: ["parent primary skill uses action as the supporting relation"]\n'
+        '[[suites.di-effect-parent.cases]]\n'
+        'id = "action-supports-parent"\n'
+        'kind = "composition_activation"\n'
+        'prompt = "Use the parent workflow with the action helper."\n'
+        'expected_primary_skill = "di-effect-parent"\n'
+        'expected_supporting_skills = ["di-effect-action"]\n'
+        'acceptance = ["parent primary skill uses action as the supporting relation"]\n'
         if include_relation_case
         else ''
     )
-    (proof_root / 'skill_proofs.yaml').write_text(
+    write_toml_text_file(
+        proof_root / 'skill_proofs.toml',
         (
-            'version: 1\n'
-            'suites:\n'
-            '  di-effect-parent:\n'
-            '    purpose: Test parent proof suite.\n'
-            '    cases:\n'
-            '    - id: parent-positive\n'
-            '      kind: positive_activation\n'
-            '      prompt: "Use the parent workflow."\n'
-            '      expected_skills: ["di-effect-parent"]\n'
-            '      acceptance: ["parent activates"]\n'
-            '    - id: parent-negative\n'
-            '      kind: negative_activation\n'
-            '      prompt: "Use only the action workflow."\n'
-            '      forbidden_skills: ["di-effect-parent"]\n'
-            '      expected_skills: ["di-effect-action"]\n'
-            '      acceptance: ["parent stays inactive"]\n'
-            '    - id: parent-boundary\n'
-            '      kind: boundary_activation\n'
-            '      prompt: "Use the action boundary."\n'
-            '      expected_skills: ["di-effect-action"]\n'
-            '      forbidden_skills: ["di-effect-parent"]\n'
-            '      acceptance: ["boundary routes to action"]\n'
-            '    - id: parent-close\n'
-            '      kind: closure_validation\n'
-            '      prompt: "Validate relation coverage."\n'
-            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
-            '      acceptance: ["command resolves"]\n'
+            'version = 1\n\n'
+            '[suites.di-effect-parent]\n'
+            'purpose = "Test parent proof suite."\n\n'
+            '[[suites.di-effect-parent.cases]]\n'
+            'id = "parent-positive"\n'
+            'kind = "positive_activation"\n'
+            'prompt = "Use the parent workflow."\n'
+            'expected_skills = ["di-effect-parent"]\n'
+            'acceptance = ["parent activates"]\n\n'
+            '[[suites.di-effect-parent.cases]]\n'
+            'id = "parent-negative"\n'
+            'kind = "negative_activation"\n'
+            'prompt = "Use only the action workflow."\n'
+            'forbidden_skills = ["di-effect-parent"]\n'
+            'expected_skills = ["di-effect-action"]\n'
+            'acceptance = ["parent stays inactive"]\n\n'
+            '[[suites.di-effect-parent.cases]]\n'
+            'id = "parent-boundary"\n'
+            'kind = "boundary_activation"\n'
+            'prompt = "Use the action boundary."\n'
+            'expected_skills = ["di-effect-action"]\n'
+            'forbidden_skills = ["di-effect-parent"]\n'
+            'acceptance = ["boundary routes to action"]\n\n'
+            '[[suites.di-effect-parent.cases]]\n'
+            'id = "parent-close"\n'
+            'kind = "closure_validation"\n'
+            'prompt = "Validate relation coverage."\n'
+            'validation_commands = ["di-effect repo opportunity skill-scan --check"]\n'
+            'acceptance = ["command resolves"]\n'
             f'{relation_case}'
-            '  di-effect-action:\n'
-            '    purpose: Test action proof suite.\n'
-            '    cases:\n'
-            '    - id: action-positive\n'
-            '      kind: positive_activation\n'
-            '      prompt: "Use the action workflow."\n'
-            '      expected_skills: ["di-effect-action"]\n'
-            '      acceptance: ["action activates"]\n'
-            '    - id: action-negative\n'
-            '      kind: negative_activation\n'
-            '      prompt: "Use only the parent workflow."\n'
-            '      forbidden_skills: ["di-effect-action"]\n'
-            '      expected_skills: ["di-effect-parent"]\n'
-            '      acceptance: ["action stays inactive"]\n'
-            '    - id: action-boundary\n'
-            '      kind: boundary_activation\n'
-            '      prompt: "Use the parent boundary."\n'
-            '      expected_skills: ["di-effect-parent"]\n'
-            '      forbidden_skills: ["di-effect-action"]\n'
-            '      acceptance: ["boundary routes to parent"]\n'
-            '    - id: action-close\n'
-            '      kind: closure_validation\n'
-            '      prompt: "Validate relation coverage."\n'
-            '      validation_commands: ["di-effect repo opportunity skill-scan --check"]\n'
-            '      acceptance: ["command resolves"]\n'
+            '\n[suites.di-effect-action]\n'
+            'purpose = "Test action proof suite."\n\n'
+            '[[suites.di-effect-action.cases]]\n'
+            'id = "action-positive"\n'
+            'kind = "positive_activation"\n'
+            'prompt = "Use the action workflow."\n'
+            'expected_skills = ["di-effect-action"]\n'
+            'acceptance = ["action activates"]\n\n'
+            '[[suites.di-effect-action.cases]]\n'
+            'id = "action-negative"\n'
+            'kind = "negative_activation"\n'
+            'prompt = "Use only the parent workflow."\n'
+            'forbidden_skills = ["di-effect-action"]\n'
+            'expected_skills = ["di-effect-parent"]\n'
+            'acceptance = ["action stays inactive"]\n\n'
+            '[[suites.di-effect-action.cases]]\n'
+            'id = "action-boundary"\n'
+            'kind = "boundary_activation"\n'
+            'prompt = "Use the parent boundary."\n'
+            'expected_skills = ["di-effect-parent"]\n'
+            'forbidden_skills = ["di-effect-action"]\n'
+            'acceptance = ["boundary routes to parent"]\n\n'
+            '[[suites.di-effect-action.cases]]\n'
+            'id = "action-close"\n'
+            'kind = "closure_validation"\n'
+            'prompt = "Validate relation coverage."\n'
+            'validation_commands = ["di-effect repo opportunity skill-scan --check"]\n'
+            'acceptance = ["command resolves"]\n'
         ),
         encoding='utf-8',
     )
@@ -260,11 +267,12 @@ def test_skill_proof_report_covers_support_relation_from_composition_case(
 
 def test_skill_proof_report_ignores_nonpassing_relation_cases(tmp_path: Path) -> None:
     _write_fixture(tmp_path, include_relation_case=True)
-    proof_path = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_proofs.yaml'
-    proof_path.write_text(
+    proof_path = tmp_path / '.config' / 'tooling' / 'repo' / 'skill_proofs.toml'
+    write_toml_text_file(
+        proof_path,
         read_text(proof_path, encoding='utf-8').replace(
-            'acceptance: ["parent primary skill uses action as the supporting relation"]',
-            'acceptance: ["parent handles the workflow"]',
+            'acceptance = ["parent primary skill uses action as the supporting relation"]',
+            'acceptance = ["parent handles the workflow"]',
         ),
         encoding='utf-8',
     )
@@ -326,7 +334,7 @@ def test_skill_proof_task_projection_projects_relation_findings(tmp_path: Path) 
                 'skill': 'di-effect-action',
                 'check': 'proof_relation_uncovered',
                 'severity': 35,
-                'evidence': '.config/tooling/repo/skill_proofs.yaml',
+                'evidence': '.config/tooling/repo/skill_proofs.toml',
                 'category': 'skill_relation_proof_coverage',
                 'relation': 'supports',
                 'target_skill': 'di-effect-parent',

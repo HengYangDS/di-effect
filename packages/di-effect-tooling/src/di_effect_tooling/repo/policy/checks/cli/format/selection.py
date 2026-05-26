@@ -101,7 +101,8 @@ def _failure_report_sections(
     changed_only: bool,
 ) -> list[dict]:
     issue_total = (
-        len(result.violations)
+        len(result.file_violations)
+        + len(result.violations)
         + len(result.json_violations)
         + len(result.json_allowlist_violations)
         + len(result.exception_issues)
@@ -119,6 +120,7 @@ def _failure_report_sections(
                     ),
                 ),
                 ('Issues', issue_total),
+                ('File violations', len(result.file_violations)),
                 ('Extension violations', len(result.violations)),
                 ('JSON violations', len(result.json_violations)),
                 ('JSON allowlist violations', len(result.json_allowlist_violations)),
@@ -126,6 +128,13 @@ def _failure_report_sections(
             ],
         )
     ]
+    if result.file_violations:
+        sections.append(
+            section_payload(
+                'File violations',
+                bullets=[f'{rel}: {reason}' for rel, reason in sorted(result.file_violations)],
+            )
+        )
     if result.violations:
         sections.append(
             section_payload(
