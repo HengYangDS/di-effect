@@ -34,8 +34,8 @@ existing compaction rule apply to the nested carriers that transition payloads u
   exposure, not JSON decode CPU. Faster parsing remains optional through canonical JSON helpers when
   separately justified.
 - SQLite or DuckDB Chronicle store: rejected for this batch because random access and joins have not
-  been proven as stable requirements. Derived indexes can be added later without moving Chronicle
-  truth out of JSONL.
+  been proven as stable requirements. Derived indexes can be added by a separate approved change
+  without moving Chronicle truth out of JSONL.
 - Rewriting ignored local evidence in the tracked patch: rejected because ignored runtime files are
   local evidence, not repository source. The mechanism should make future rows bounded and let
   operators run explicit compaction when they want to reclaim local storage.
