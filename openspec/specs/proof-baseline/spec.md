@@ -819,6 +819,19 @@ the selected audit modes instead of broad repository-wide file globs.
 - THEN the repo-state cache validity for the affected mode MUST include that path
 - AND the strict-audit cache MUST be invalidated unless a more specific cache proof matches
 
+#### Scenario: scoped Vale reuse checks only changed prose files after a clean full audit
+
+- GIVEN a clean `strict-audits:vale` cache entry exists for an earlier head
+- AND the current strict-audit runtime fingerprint matches that cached entry
+- AND the current worktree is clean
+- AND Git reports changed Markdown files inside the configured Vale scope between the cached head
+  and the current head
+- WHEN `di-effect repo check quality strict-audits --cache --mode vale` runs
+- THEN it MAY run Vale only on those changed Markdown files
+- AND it MUST update the normal Vale cache entry only after that scoped Vale run succeeds
+- AND it MUST fall back to the full Vale audit when the runtime fingerprint changes, the worktree is
+  dirty, or no scoped changed Markdown files can be proven
+
 ### Requirement: Hosted Secret Scan Scope Separates Commit And Historical Proofs
 
 Hosted secret-scan proof lanes MUST block ordinary push and merge-request pipelines on changed

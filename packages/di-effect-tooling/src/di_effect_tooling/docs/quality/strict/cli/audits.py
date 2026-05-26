@@ -9,6 +9,7 @@ Boundary: command orchestration only; individual tools own diagnostics and fixes
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 from time import perf_counter
@@ -37,6 +38,7 @@ from di_effect_tooling.lint.gate_policy import QUALITY_STRICT_VALE_SCOPE
 from di_effect_tooling.process.commands.discovery import resolve_npx_command
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.policy.checks.quality.markdown_lint import MARKDOWN_LINT_NPX_PACKAGE
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
@@ -134,6 +136,7 @@ def run_strict_audits(args: object, *, root: Path | None = None) -> int:
     if refresh_baselines:
         emit_line('Strict audit baseline refresh is explicit; running audits before refresh.')
     pending_modes = []
+    scoped_reuse_rows = []
     for mode in modes:
         if (
             cache_enabled
@@ -147,6 +150,17 @@ def run_strict_audits(args: object, *, root: Path | None = None) -> int:
         ):
             rows.append({'mode': mode, 'exit_code': 0, 'reason': 'cache hit'})
             continue
+        scoped_reuse_row = _mode_scoped_cache_reuse_row(
+            cache_entries,
+            root=root_path,
+            args=args,
+            mode=mode,
+            cache_enabled=cache_enabled,
+            refresh_baselines=refresh_baselines,
+        )
+        if scoped_reuse_row is not None:
+            scoped_reuse_rows.append(scoped_reuse_row)
+            continue
         pending_modes.append(mode)
 
     executed_rows = map_ordered_tasks(
@@ -154,6 +168,7 @@ def run_strict_audits(args: object, *, root: Path | None = None) -> int:
         runner=lambda mode: _run_mode_row(mode, args=args, root=root_path),
         workers=_strict_audit_workers(len(pending_modes)),
     )
+    executed_rows = [*scoped_reuse_rows, *executed_rows]
     rows.extend(executed_rows)
     exit_code = _strict_audit_exit_code(rows)
     if cache_enabled:
@@ -286,6 +301,22 @@ def _run_mode(mode: str, *, args: object, root: Path) -> tuple[int, list[str]] |
     return command_exit_code(result), command_line
 
 
+def _run_mode_for_files(
+    mode: str,
+    *,
+    args: object,
+    root: Path,
+    files: Sequence[str],
+) -> tuple[int, list[str]] | None:
+    if mode != 'vale' or not files:
+        return None
+    command_line = _build_vale_command(args=args, root=root, files=files)
+    if not command_line:
+        return None
+    result = run_command(command_line, cwd=root, check=False)
+    return command_exit_code(result), command_line
+
+
 def _build_mode_command(mode: str, *, args: object, root: Path) -> list[str]:
     if mode == 'ruff':
         scope = _existing_scope_paths(root, QUALITY_STRICT_RUFF_SCOPE)
@@ -313,14 +344,158 @@ def _build_mode_command(mode: str, *, args: object, root: Path) -> list[str]:
             *_markdownlint_scope_args(root, scope),
         ]
     if mode == 'vale':
-        scope = _existing_scope_paths(root, QUALITY_STRICT_VALE_SCOPE)
-        return [
-            'vale',
-            '--config',
-            str(getattr(args, 'vale_config', QUALITY_STRICT_VALE_CONFIG)),
-            *scope,
-        ]
+        return _build_vale_command(args=args, root=root, files=None)
     return []
+
+
+def _build_vale_command(
+    *,
+    args: object,
+    root: Path,
+    files: Sequence[str] | None,
+) -> list[str]:
+    scope = list(files or _existing_scope_paths(root, QUALITY_STRICT_VALE_SCOPE))
+    return [
+        'vale',
+        '--config',
+        str(getattr(args, 'vale_config', QUALITY_STRICT_VALE_CONFIG)),
+        *scope,
+    ]
+
+
+def _mode_scoped_cache_reuse_row(
+    cache_entries: dict | None,
+    *,
+    root: Path,
+    args: object,
+    mode: str,
+    cache_enabled: bool,
+    refresh_baselines: bool,
+) -> dict | None:
+    if not cache_enabled or refresh_baselines or mode != 'vale':
+        return None
+    changed_files = _changed_files_for_mode_cache_reuse(
+        cache_entries,
+        root=root,
+        args=args,
+        mode=mode,
+    )
+    if not changed_files:
+        return None
+    started = perf_counter()
+    mode_result = _run_mode_for_files(mode, args=args, root=root, files=changed_files)
+    elapsed = perf_counter() - started
+    if mode_result is None:
+        return None
+    code, command_line = mode_result
+    return {
+        'mode': mode,
+        'exit_code': code,
+        'command': command_line,
+        'elapsed': elapsed,
+        'reason': f'scoped cache reuse: {len(changed_files)} file(s)',
+    }
+
+
+def _changed_files_for_mode_cache_reuse(
+    cache_entries: dict | None,
+    *,
+    root: Path,
+    args: object,
+    mode: str,
+) -> tuple[str, ...] | None:
+    cached_repo_state = _cached_mode_repo_state(cache_entries, mode)
+    current_repo_state = _cache_repo_state(root, args=args, modes=[mode])
+    if cached_repo_state is None or current_repo_state is None:
+        return None
+    cached_head = cached_repo_state.get('head', '')
+    current_head = current_repo_state.get('head', '')
+    if not cached_head or not current_head or cached_head == current_head:
+        return None
+    if cached_repo_state.get('runtime') != current_repo_state.get('runtime'):
+        return None
+    if cached_repo_state.get('dirty') != current_repo_state.get('dirty') and not (
+        _git_worktree_clean(root)
+    ):
+        return None
+    if mode != 'vale':
+        return None
+    return _changed_markdown_files_between_heads(
+        root,
+        cached_head=cached_head,
+        current_head=current_head,
+        scope=QUALITY_STRICT_VALE_SCOPE,
+    )
+
+
+def _cached_mode_repo_state(cache_entries: dict | None, mode: str) -> dict[str, str] | None:
+    entry = (cache_entries or {}).get(strict_audit_cache.cache_key([mode]))
+    if not isinstance(entry, Mapping):
+        return None
+    repo_state = entry.get('repo_state')
+    if not isinstance(repo_state, Mapping):
+        return None
+    normalized = {str(key): str(value) for key, value in repo_state.items()}
+    return normalized if {'head', 'dirty', 'runtime'} <= set(normalized) else None
+
+
+def _changed_markdown_files_between_heads(
+    root: Path,
+    *,
+    cached_head: str,
+    current_head: str,
+    scope: Sequence[str],
+) -> tuple[str, ...] | None:
+    pathspecs = _existing_scope_paths(root, scope)
+    if not pathspecs:
+        return None
+    result = run_command(
+        [
+            'git',
+            'diff',
+            '--name-only',
+            '--diff-filter=ACMRT',
+            cached_head,
+            current_head,
+            '--',
+            *pathspecs,
+        ],
+        cwd=root,
+        check=False,
+        capture_output=True,
+        encoding='utf-8',
+    )
+    if command_exit_code(result) != 0:
+        return None
+    selected = []
+    seen = set()
+    for line in command_stdout(result).splitlines():
+        rel_path = line.strip().replace('\\', '/')
+        if not rel_path or rel_path in seen:
+            continue
+        if Path(rel_path).suffix.lower() != '.md':
+            continue
+        if not matches_any_path_glob(
+            rel_path,
+            strict_audit_cache.repo_state_scope(['vale']).path_globs,
+        ):
+            continue
+        if not (root / rel_path).is_file():
+            continue
+        selected.append(rel_path)
+        seen.add(rel_path)
+    return tuple(selected) if selected else None
+
+
+def _git_worktree_clean(root: Path) -> bool:
+    result = run_command(
+        ['git', 'status', '--porcelain', '--untracked-files=all'],
+        cwd=root,
+        check=False,
+        capture_output=True,
+        encoding='utf-8',
+    )
+    return command_exit_code(result) == 0 and command_stdout(result).strip() == ''
 
 
 def _run_mode_row(mode: str, *, args: object, root: Path) -> dict:
