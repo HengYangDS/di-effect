@@ -9,9 +9,9 @@ The incident had three separate truths:
 - the original remote pipelines were stale in `created` before runner assignment.
 
 Those truths should stay separate. A green emulator proves repository/job-script validity. A retried
-remote pipeline proves the provider scheduler and runner can currently work. A stale `created`
-observation with null runner and null queued-duration facts proves the original pipeline did not
-reach runner assignment.
+remote pipeline proves the provider scheduler and runner accepted jobs during the diagnostic retry.
+A stale `created` observation with null runner and null queued-duration facts proves the original
+pipeline did not reach runner assignment.
 
 ## Chosen Shape
 

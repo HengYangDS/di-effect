@@ -13,8 +13,8 @@ actionable meta-skill discovery details.
 The current remote CI evidence parser already routes broad scheduler residuals to
 `di-effect-ci-runtime-parity-diagnosis`, but it does not preserve the most decisive facts from the
 latest incident: every job stayed `created`, every job had `queued_duration=null`, no runner was
-assigned, the runner later accepted retried jobs, and local GitLab emulator proof showed the hosted
-job scripts were valid.
+assigned, the runner accepted jobs during the diagnostic retry, and local GitLab emulator proof
+showed the hosted job scripts were valid.
 
 The skill discovery loop also classifies generic new-skill discovery gaps as `evaluate` meta-skill
 evidence, but text evidence rows do not preserve the matched discovery signal as source detail. That
