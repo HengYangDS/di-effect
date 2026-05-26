@@ -1,0 +1,85 @@
+"""Tests for skill evidence storage audit posture."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+from tests._json import write_jsonl_documents_file
+from tests.unit.di_effect_tooling.repo.opportunity.skill_evidence_fixtures import write_demo_skill
+from tests.unit.di_effect_tooling.repo.opportunity.skill_evidence_fixtures import (
+    write_skill_contract,
+)
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -> None:
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    write_jsonl_documents_file(
+        tmp_path / 'var' / 'system' / 'chronicle.jsonl',
+        (
+            {'type': 'kernel.chronicle', 'payload': {'message': 'routine', 'blob': 'x' * 1200}}
+            for _index in range(900)
+        ),
+        ensure_parent=True,
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['opportunity_count'] == 0
+    storage = payload['evidence_storage']
+    assert isinstance(storage, dict)
+    assert storage['large_jsonl_count'] == 1
+    assert storage['projection_candidate_count'] == 0
+    assert storage['largest_jsonl'][0]['path'] == 'var/system/chronicle.jsonl'
+    assert storage['largest_jsonl'][0]['status'] == 'bounded'
+    assert storage['largest_jsonl'][0]['storage_role'] == 'chronicle_fact_stream'
+
+
+def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owner(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    write_jsonl_documents_file(
+        tmp_path / 'var' / 'evidence' / 'run-1' / 'raw.events.jsonl',
+        ({'event': 'runtime_fact', 'payload': 'x' * 1200} for _index in range(900)),
+        ensure_parent=True,
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert len(rows) == 1
+    row = rows[0]
+    assert row['id'] == (
+        'di-effect-skill-portfolio-governance:evidence_storage_projection_candidate'
+    )
+    assert row['skill'] == 'di-effect-skill-portfolio-governance'
+    assert row['issue'] == 'evidence_storage_projection_candidate'
+    assert row['category'] == 'evidence_existing_skill'
+    assert row['source_count'] == 1
+    assert row['sources'] == ['var/evidence/run-1/raw.events.jsonl']
+    assert 'bounded reader, compaction, or query projection' in str(row['evidence'])
+    assert 'var/evidence/run-1/raw.events.jsonl bytes=' in str(row['evidence'])
+    assert 'tail_sample_bytes=' in str(row['evidence'])
+    assert 'no approved bounded reader or projection is declared' in str(row['evidence'])
+    source_details = row['source_details']
+    assert isinstance(source_details, dict)
+    detail = source_details['var/evidence/run-1/raw.events.jsonl']
+    assert str(detail).startswith('bytes=')
+    assert 'tail_sample_bytes=' in str(detail)
+    assert 'query_strategy=unknown; no approved bounded reader or projection is declared' in str(
+        detail
+    )
+    storage = payload['evidence_storage']
+    assert isinstance(storage, dict)
+    assert storage['projection_candidate_count'] == 1
+    assert storage['largest_jsonl'][0]['status'] == 'projection_candidate'

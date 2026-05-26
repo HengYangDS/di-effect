@@ -207,6 +207,15 @@ Scanner consumers should use canonical JSON helpers and streaming or tail-bounde
 only compact source detail in opportunity rows. Approved large JSONL evidence streams should be
 parsed as bounded row windows, not reconstructed as whole-file text before classification.
 
+`skill-scan` includes a read-only evidence storage audit for JSONL streams under `var/system`,
+`var/evidence`, `var/reports`, and `var/tools`, excluding cache, temp, and test residue. The audit
+is not a second backlog: it records file size, bounded tail-sample size, known stream role, query
+strategy, and recommended action in the same opportunity report. Known append-only streams such as
+Chronicle, remote CI pipeline observations, hook timing events, policy timings, and MCP events stay
+`bounded` when they have declared tail/stream readers. Large unclassified `var/evidence/*.jsonl`
+streams become an `evidence_existing_skill` row for `di-effect-skill-portfolio-governance` so the
+next task classifies the stream owner or adds a bounded reader/projection before mining it further.
+
 Chronicle remains the judged execution record. JSONL is still the right write-side primitive for
 append-only local facts when the operation is append, stream, tail, compact, or audit. Add a query
 projection such as SQLite or DuckDB only after repeated evidence shows a stable need for random

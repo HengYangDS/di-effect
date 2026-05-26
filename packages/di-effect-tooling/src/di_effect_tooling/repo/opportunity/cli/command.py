@@ -26,6 +26,13 @@ from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.repo.opportunity.collaboration_hardening import run_collaboration_hardening
+from di_effect_tooling.repo.opportunity.evidence.storage import build_skill_evidence_storage_audit
+from di_effect_tooling.repo.opportunity.evidence.storage import (
+    collect_skill_evidence_storage_opportunities,
+)
+from di_effect_tooling.repo.opportunity.evidence.storage import (
+    render_skill_evidence_storage_markdown_lines,
+)
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructive_lane
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_graph_index
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
@@ -485,6 +492,7 @@ def _style_autopilot(
 def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str, object]:
     """Build a deterministic skill opportunity report."""
     resolved_root = _resolve_repo_relative(root, skills_root)
+    evidence_storage = build_skill_evidence_storage_audit(root)
     rows = []
     for skill_dir in sorted(path for path in resolved_root.iterdir() if path.is_dir()):
         skill_md = skill_dir / 'SKILL.md'
@@ -493,10 +501,12 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
         rows.extend(collect_skill_opportunities(root=root, skill_dir=skill_dir, skill_md=skill_md))
     rows.extend(_activation_contract_opportunities(root))
     rows.extend(collect_skill_evidence_opportunities(root=root, skills_root=skills_root))
+    rows.extend(collect_skill_evidence_storage_opportunities(evidence_storage))
     return {
         'version': 1,
         'skills_root': _repo_rel(root, resolved_root),
         'coverage_matrix': build_skill_coverage_matrix(root=root, skills_root=skills_root),
+        'evidence_storage': evidence_storage,
         'opportunity_count': len(rows),
         'opportunities': rows,
     }
@@ -556,6 +566,7 @@ def render_skill_opportunity_markdown(payload: Mapping[str, object]) -> str:
                 _escape_table_cell(row_mapping.get('evidence')),
             )
         )
+    lines.extend(render_skill_evidence_storage_markdown_lines(payload.get('evidence_storage')))
     lines.extend(render_skill_coverage_matrix_markdown_lines(coverage_matrix))
     return '\n'.join(lines) + '\n'
 

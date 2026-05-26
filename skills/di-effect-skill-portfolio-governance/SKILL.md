@@ -103,6 +103,9 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Treat Chinese and English execution notes as equal evidence inputs. Normalize them into the same
   stable opportunity taxonomy rather than creating language-specific skill categories or prose-only
   backlogs.
+- Treat large JSONL evidence files as append-only fact streams first. Use `skill-scan` storage audit
+  output to decide whether a bounded reader, compaction rule, or query projection is warranted
+  before adding a new storage engine, parser dependency, or skill.
 - Treat terminal skill-system analysis as bounded governance, not a license to create a monolithic
   meta skill. Map the question through Tao, subject, contract, proof, chronicle, and evolution; then
   name the smallest SSOT or gate that should change.

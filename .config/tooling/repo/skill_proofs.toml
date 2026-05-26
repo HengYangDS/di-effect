@@ -1027,10 +1027,32 @@ expected_pre_reads = [
   "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
 ]
 acceptance = [
+  "The agent treats skill portfolio governance as the primary owner for JSONL/Chronicle evidence-query semantics, with code-change implementation as supporting package-edit composition.",
   "The agent treats JSONL as an append-only fact stream and Chronicle as judged execution truth, not as prompt-sized documents.",
   "The agent uses streaming or tail-bounded canonical JSONL helpers for evidence queries before considering a new query projection.",
   "The agent requires profiling evidence before adding orjson and keeps any faster parser behind existing stdlib JSON helper APIs.",
   "The agent improves the existing scanner/proof loop instead of creating a new storage registry, datastore, or meta skill.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "evidence-storage-audit-projection-boundary"
+kind = "composition_activation"
+prompt = "Add a skill-scan storage audit for large JSONL evidence streams so Chronicle and remote CI remain bounded, unclassified evidence JSONL routes to the skill portfolio owner, and no new database or parser API is introduced."
+expected_primary_skill = "di-effect-skill-portfolio-governance"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+  "di-effect-repo-infrastructure-governance",
+]
+expected_pre_reads = [
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
+  "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
+  ".config/tooling/repo/skill_activation_contracts.toml",
+]
+acceptance = [
+  "The agent keeps evidence storage audit semantics under the skill portfolio primary owner and treats code edits as supporting implementation composition.",
+  "The agent classifies known append-only streams by bounded reader strategy instead of treating every large JSONL file as a storage failure.",
+  "The agent routes large unclassified evidence JSONL streams to an existing-skill improvement opportunity before proposing any new skill, datastore, or parser dependency.",
+  "The agent uses repo infrastructure governance only for repository storage and generated-artifact boundaries, not as the owner of skill discovery semantics.",
 ]
 
 [[suites.di-effect-skill-portfolio-governance.cases]]
