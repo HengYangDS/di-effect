@@ -100,6 +100,18 @@ retry is required to move a remote pipeline forward, retain a compact JSONL obse
 var/evidence/ci/remote-pipelines.events.jsonl
 ```
 
+Prefer the repo-owned capture command for GitLab pipeline status observations:
+
+```bash
+di-effect ci evidence gitlab-pipelines --project <project-id> --ref dev --ref master
+```
+
+Use `--pipeline-id <id>` for an exact pipeline. The command reads provider status through `glab api`
+and appends canonical `remote_ci_pipeline_observation` rows to the retained evidence stream. This is
+the default way to close stale retained residuals after a newer hosted pipeline succeeds; manual
+JSONL rows are reserved for facts that the provider pipeline endpoint does not expose, such as
+assignment counts, emulator proof, runner readiness, and retry classification.
+
 Use one observation per line. Include only concrete provider facts:
 
 ```json

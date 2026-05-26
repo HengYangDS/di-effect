@@ -287,6 +287,18 @@ before changing repository code. Retain the concrete observation in
 `var/evidence/ci/remote-pipelines.events.jsonl` with stuck age, assignment counts, emulator proof,
 retry action, and recovered status.
 
+After a newer hosted GitLab pipeline succeeds, record the provider status through the repo command
+plane so stale retained residuals close as structured evidence:
+
+```bash
+di-effect ci evidence gitlab-pipelines --project <project-id> --ref dev --ref master
+```
+
+Use `--pipeline-id <id>` when the closeout depends on a specific diagnostic pipeline. The command
+appends canonical `remote_ci_pipeline_observation` rows; manual JSONL rows should be reserved for
+assignment-count, emulator-proof, runner-readiness, and retry-classification facts that the pipeline
+endpoint does not expose.
+
 When the retained observation already includes `recovery_action=cancel-and-retry` and
 `recovered_status=success`, treat the remote incident as closed for live opportunity projection. The
 evidence conclusion is: local emulator success proves repository/job-script validity for the tested

@@ -27,6 +27,9 @@ or rerun.
    SHA/ref, job name when present, runner image when present, first failing or stuck state excerpt,
    artifact/cache warning, manual retry posture, and whether the branch is an allowed `submit/*`,
    `dev`, or `master` publication surface.
+1. For GitLab hosted pipelines, record the latest provider status through
+   `di-effect ci evidence gitlab-pipelines` so stale retained residuals close through structured
+   evidence rather than chat memory.
 1. Read the closeout order in [`.config/ci/README.md`](../../.config/ci/README.md).
 1. Apply the pre-flight, in-flight, and post-closeout hardening loop in
    [references/ci_runtime_parity_reference.md][ref-1].

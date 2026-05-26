@@ -25,6 +25,13 @@
     {
       "path": [
         "ci",
+        "evidence"
+      ],
+      "help": "Hosted CI evidence capture workflows."
+    },
+    {
+      "path": [
+        "ci",
         "templates"
       ],
       "help": "Hosted CI template workflows."
@@ -668,6 +675,16 @@
       "module": "di_effect_tooling.repo.ci.emulation.control",
       "help": "Run local CI emulators with readiness checks.",
       "example": "di-effect ci emulation --mode both"
+    },
+    {
+      "path": [
+        "ci",
+        "evidence",
+        "gitlab-pipelines"
+      ],
+      "module": "di_effect_tooling.repo.ci.evidence.gitlab_pipelines",
+      "help": "Record hosted GitLab pipeline status observations as CI evidence.",
+      "example": "di-effect ci evidence gitlab-pipelines --project 389 --ref dev --ref master"
     },
     {
       "path": [
