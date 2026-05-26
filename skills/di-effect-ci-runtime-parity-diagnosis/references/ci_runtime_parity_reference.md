@@ -76,7 +76,10 @@ Capture these fields before changing strategy:
 - For remote GitLab CI: pipeline URL/id, job name, commit SHA/ref, first failing log section, and
   artifact or cache warning.
 - For remote scheduler residuals: provider, run or pipeline id, ref, SHA, status, stuck age when
-  known, whether manual retry or retry was required, recovery action, and recovered status.
+  known, job assignment posture (`created_job_count`, `null_runner_job_count`, and
+  `null_queued_duration_job_count` when available), runner readiness posture, whether local emulator
+  proof passed for the same job script, whether manual retry or retry was required, recovery action,
+  and recovered status.
 - For remote dependency residuals: provider, pipeline id, job id/name, ref, SHA, dependency source,
   failure category, compact failure pattern, retry action, and recovered status.
 - For hosted MCP smoke residuals: provider, pipeline id, job id/name, ref, SHA, failed server, smoke
@@ -101,6 +104,13 @@ Use one observation per line. Include only concrete provider facts:
 
 ```json
 {"event":"remote_ci_pipeline_observation","provider":"gitlab","pipeline_id":1997,"ref":"master","sha":"a764c4ec","status":"success","manual_retry_required":true,"recovery_action":"retry","recovered_status":"success"}
+```
+
+For stale GitLab `created` incidents, include the assignment facts that distinguish provider
+scheduler state from repository code or runner execution failures:
+
+```json
+{"event":"remote_ci_pipeline_observation","provider":"gitlab","pipeline_id":2013,"ref":"dev","sha":"e6efd8a593bb","status":"created","age_seconds":930,"job_assignment_stalled":true,"job_assignment_residual":true,"runner_assignment_missing":true,"job_count":9,"created_job_count":9,"null_runner_job_count":9,"null_queued_duration_job_count":9,"tag_count":0,"tags_missing":true,"resource_group_missing":true,"runner_online":true,"runner_idle":true,"emulator_proof":"gitlab-local-policy","emulator_status":"success","recovery_action":"cancel-and-retry","recovered_status":"success"}
 ```
 
 When a hosted job fails in provider runtime setup because external dependency sources time out, emit
@@ -130,7 +140,9 @@ opportunity.
 For stuck `created` or `waiting_for_resource` statuses, prefer concrete timing facts over prose:
 include `age_seconds`/`stuck_seconds`, or include the provider `created_at` timestamp plus an
 `observed_at`, `checked_at`, or `detected_at` timestamp at least 300 seconds after creation so the
-scanner can derive the stuck age.
+scanner can derive the stuck age. `created` plus null runner facts is not enough by itself in the
+first seconds after pipeline creation; pair those facts with age or explicit residual booleans such
+as `job_assignment_stalled=true`.
 
 ## Root-Cause Patterns
 
@@ -158,6 +170,7 @@ Prefer mechanism fixes for these patterns:
 | Hosted policy fails on a completed active OpenSpec change                    | Archive the change through official OpenSpec semantics before remote verification                                  |
 | Hosted policy warns that OpenSpec archive paths are pending                  | Pending lifecycle means real worktree/index state, not a bound CI changed-scope manifest                           |
 | Hosted GitLab extracts cache but policy stays at `cache=0/N` after warm runs | Compare before-policy cache summary with preflight diagnostics; empty entries indicate Runner cache topology drift |
+| GitLab pipeline remains `created` with `queued_duration=null` and no runner  | Prove job scripts with local GitLab emulator, then cancel and retry the stale remote pipeline before changing code |
 | GitLab local docs sees the whole repo as changed                             | Consume frontloaded governance-facts scope before synthetic baseline git fallback                                  |
 | pip/uv emits cache, deprecation, or hardlink warnings                        | Initialize and re-own caches before pip, avoid deprecated flags, set `UV_LINK_MODE`                                |
 | Optional lychee checks emit a required-tool error                            | Use quiet optional executable probes and an explicit skipped-check fallback                                        |

@@ -38,6 +38,17 @@ _REMOTE_CI_PROVIDERS = frozenset(('gitlab', 'github'))
 _REMOTE_CI_STUCK_STATUSES = frozenset(('created', 'waiting_for_resource'))
 _REMOTE_CI_STUCK_STATUS_MIN_SECONDS = 300.0
 _REMOTE_CI_OBSERVED_AT_KEYS = ('observed_at', 'checked_at', 'detected_at')
+_REMOTE_CI_SCHEDULER_RESIDUAL_BOOL_KEYS = frozenset(
+    (
+        'scheduler_residual',
+        'manual_retry_required',
+        'retry_required',
+        'retry_attempted',
+        'job_assignment_stalled',
+        'job_assignment_residual',
+        'runner_assignment_missing',
+    )
+)
 _REMOTE_CI_RUNTIME_RESIDUAL_BOOL_KEYS = frozenset(
     (
         'runtime_residual',
@@ -119,15 +130,7 @@ def _is_remote_ci_pipeline_payload(payload: Mapping[object, object]) -> bool:
 
 
 def _has_remote_ci_scheduler_residual(payload: Mapping[object, object]) -> bool:
-    if any(
-        _payload_bool(payload, key)
-        for key in (
-            'scheduler_residual',
-            'manual_retry_required',
-            'retry_required',
-            'retry_attempted',
-        )
-    ):
+    if any(_payload_bool(payload, key) for key in _REMOTE_CI_SCHEDULER_RESIDUAL_BOOL_KEYS):
         return True
     status = _remote_ci_status(payload)
     if status not in _REMOTE_CI_STUCK_STATUSES:
@@ -167,6 +170,24 @@ def _remote_ci_residual_detail(payload: Mapping[object, object], *, kind: str) -
         ('manual_retry_required', 'manual_retry_required'),
         ('retry_required', 'retry_required'),
         ('retry_attempted', 'retry_attempted'),
+        ('job_assignment_stalled', 'job_assignment_stalled'),
+        ('job_assignment_residual', 'job_assignment_residual'),
+        ('runner_assignment_missing', 'runner_assignment_missing'),
+        ('job_count', 'job_count'),
+        ('created_job_count', 'created_job_count'),
+        ('null_runner_job_count', 'null_runner_job_count'),
+        ('null_queued_duration_job_count', 'null_queued_duration_job_count'),
+        ('tag_count', 'tag_count'),
+        ('tag_list', 'tag_list'),
+        ('tags_missing', 'tags_missing'),
+        ('resource_group', 'resource_group'),
+        ('resource_group_missing', 'resource_group_missing'),
+        ('runner_id', 'runner_id'),
+        ('runner_status', 'runner_status'),
+        ('runner_online', 'runner_online'),
+        ('runner_idle', 'runner_idle'),
+        ('emulator_proof', 'emulator_proof'),
+        ('emulator_status', 'emulator_status'),
         ('stuck_seconds', 'stuck_seconds'),
         ('age_seconds', 'age_seconds'),
         ('recovery_action', 'recovery_action'),

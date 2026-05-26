@@ -85,6 +85,19 @@ suites:
       acceptance:
       - The agent treats a remote scheduler stall or manual retry requirement as CI runtime parity evidence even when jobs have not failed yet.
       - The agent preserves provider, pipeline id, SHA/ref, status, retry posture, and recovery action in retained evidence before deciding whether to patch CI infrastructure or classify provider drift.
+    - id: remote-gitlab-stale-created-assignment-proof
+      kind: positive_activation
+      prompt: A same-SHA GitLab pipeline remains created with every job created, queued_duration=null, runner=null, no tags, no resource group, and local GitLab emulator policy succeeds; use cancel and retry to prove whether the remote scheduler can recover.
+      expected_skills:
+      - di-effect-ci-runtime-parity-diagnosis
+      expected_pre_reads:
+      - .config/ci/README.md
+      - skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md
+      - skills/di-effect-ci-runtime-parity-diagnosis/references/ci_runtime_parity_reference.md
+      acceptance:
+      - The agent separates local emulator proof of repository and job-script validity from remote scheduler assignment proof.
+      - The agent records created job count, null runner count, null queued-duration count, runner readiness posture, emulator proof status, retry action, and recovered status before changing repository code.
+      - The agent classifies the original stale pipeline as provider scheduler state only after a retry or same-SHA diagnostic pipeline receives runner assignment and succeeds.
     - id: remote-ci-dependency-fetch-residual
       kind: positive_activation
       prompt: A remote GitLab job fails during pip or apt dependency fetch after local gates pass; capture job id, pipeline id, SHA/ref, dependency source, failure pattern, retry action, and recovered status.
@@ -517,6 +530,20 @@ suites:
       acceptance:
       - The agent resolves an identical local and remote gate failure to quality-gate triage instead of CI runtime parity diagnosis.
       - The agent records the absence of runner, cache, artifact, interpreter, or checkout drift before ruling out the CI runtime parity owner.
+    - id: vale-prose-duplicate-output-boundary
+      kind: boundary_activation
+      prompt: Vale prose diagnostics appear twice in local policy output while the same semantic finding is reproduced locally; classify whether this is chunked docs, strict audit aggregation, or Vale executable output before changing tools.
+      expected_skills:
+      - di-effect-quality-gate-triage
+      forbidden_skills:
+      - di-effect-ci-runtime-parity-diagnosis
+      expected_pre_reads:
+      - skills/di-effect-quality-gate-triage/SKILL.md
+      - skills/di-effect-quality-gate-triage/references/quality_gate_triage_reference.md
+      acceptance:
+      - The agent treats repeated local Vale/prose emission as gate-output aggregation noise unless a distinct hosted-only diagnostic drift is proven.
+      - The agent preserves the first semantic diagnostic and identifies whether the duplicate comes from chunked docs checks, strict quality audits, or the Vale executable itself.
+      - The agent does not replace Vale or prose rules without proving unresolved semantic diagnostic drift.
     - id: quality-closure-validation
       kind: closure_validation
       prompt: After changing gate guidance, prove common quality command surfaces.
@@ -634,6 +661,18 @@ suites:
       - The agent states that current gates can be clean without proving terminal perfection.
       - The agent treats external research as discovery input and translates accepted patterns into local SSOT surfaces.
       - The agent proposes or implements a small governed update instead of creating a catch-all meta skill.
+    - id: skill-discovery-source-detail-evaluation
+      kind: positive_activation
+      prompt: Retained execution evidence says new skill discovery still has a gap, but it does not name a missing ordinary skill; improve the scanner so the follow-up task preserves the matched discovery phrase without creating another skill.
+      expected_skills:
+      - di-effect-skill-portfolio-governance
+      expected_pre_reads:
+      - skills/di-effect-skill-portfolio-governance/SKILL.md
+      - skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md
+      acceptance:
+      - The agent classifies generic new-skill discovery gaps as meta evaluate evidence rather than an ordinary skill candidate.
+      - The agent preserves compact source detail for the matched discovery signal so task projection is actionable without relying on chat memory.
+      - The agent improves scanner/proof behavior under the existing skill portfolio owner instead of adding a parallel registry or catch-all meta skill.
     - id: multilingual-evidence-mining
       kind: composition_activation
       prompt: Harden skill self-evolution so Chinese and English execution notes about missing skills, wrong skill routing, trigger errors, meta skills, skill lifecycle drift, representation, and safety feed the same opportunity scanner taxonomy.

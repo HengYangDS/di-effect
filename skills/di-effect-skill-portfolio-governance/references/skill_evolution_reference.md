@@ -201,6 +201,13 @@ writes one timestamped JSON snapshot under `var/artifacts/skills/history/`. `--c
 read-only and does not create history. This keeps the chronicle loop local and ignored while giving
 future scans a retained input that is not the live regenerated `opportunities.*` output.
 
+Treat append-only JSONL as a fact stream, not as a prompt-sized document or a general query store.
+Scanner consumers should use canonical JSON helpers and streaming or tail-bounded reads, preserving
+only compact source detail in opportunity rows. If a faster JSON backend such as `orjson` is
+available, it must enter through the existing stdlib optional dependency path; do not add a second
+JSON parsing API or a parallel evidence datastore unless a repeated query pattern proves that the
+fact stream boundary is insufficient.
+
 It classifies evidence rows separately from structural portfolio drift:
 
 | Category                  | Issue                       | Signal                                                                                                       | Action bias                                      |
@@ -248,7 +255,9 @@ creating an open-ended meta-skill category for every phrasing variation.
 
 Generic discovery-loop gaps such as "new skill discovery" or "skill self-discovery" also map to the
 `evaluate` family. Do not infer an ordinary new-skill candidate unless the evidence names an
-explicit missing skill.
+explicit missing skill. The opportunity row should preserve the matched discovery phrase as compact
+source detail so follow-up tasks can distinguish a concrete discovery-loop residual from broad
+skill-system commentary.
 
 Hook timing rows are evaluated narrowly. The scanner parses the approved hook timing files as JSONL
 and treats only the latest parseable top-level budget posture in each file as current residual
@@ -264,7 +273,11 @@ CI observation in file order as unresolved residual evidence. A row maps to
 `evidence_existing_skill` for `di-effect-ci-runtime-parity-diagnosis` only when it reports
 `scheduler_residual`, `manual_retry_required`, `retry_required`, `retry_attempted`, or a stuck
 `created` / `waiting_for_resource` state. Clean observations that appear after residual rows in file
-order close those residuals in the same file.
+order close those residuals in the same file. Stale GitLab `created` observations should include
+assignment facts such as `created_job_count`, `null_runner_job_count`, and
+`null_queued_duration_job_count` plus stuck age or an explicit residual boolean; those facts remain
+source detail for the existing CI runtime parity skill instead of creating a separate scheduler
+skill.
 
 ---
 

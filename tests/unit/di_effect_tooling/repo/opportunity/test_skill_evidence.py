@@ -13,79 +13,10 @@ import di_effect_tooling.repo.opportunity.cli.command as opportunity_command
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from tests._json import load_json_mapping_file
-from tests._toml import write_toml_text_file
-
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _write_demo_skill(tmp_path: Path, *, skill_name: str = 'demo') -> None:
-    skill_root = tmp_path / 'skills' / skill_name
-    (skill_root / 'agents').mkdir(parents=True)
-    (skill_root / 'SKILL.md').write_text(
-        (
-            '---\n'
-            f'name: {skill_name}\n'
-            'description: Demo skill. Use when validating skill evidence.\n'
-            '---\n\n'
-            '# Demo\n\n'
-            '## References\n\n'
-            'No bundled references.\n'
-        ),
-        encoding='utf-8',
-    )
-    (skill_root / 'agents' / 'interface.yaml').write_text(
-        (
-            'interface:\n'
-            '  display_name: "Demo"\n'
-            '  short_description: "Demo"\n'
-            f'  default_prompt: "Use ${skill_name} to validate skill evidence."\n'
-        ),
-        encoding='utf-8',
-    )
-    write_toml_text_file(
-        skill_root / 'agents' / 'interface.yaml.meta.toml',
-        (
-            'description = "Backend-neutral skill interface for demo skill."\n'
-            'doc_type = "machine-config"\n'
-            'last_validated = "2026-05-21"\n'
-            'schema_ref = "resources/schema/docos/skill-interface.schema.json"\n'
-        ),
-    )
-
-
-def _write_skill_contract(tmp_path: Path, *, skill_name: str = 'demo') -> None:
-    policy_root = tmp_path / '.config' / 'tooling' / 'repo'
-    policy_root.mkdir(parents=True, exist_ok=True)
-    write_toml_text_file(
-        policy_root / 'skill_activation_contracts.toml',
-        (
-            '[meta]\n'
-            'version = 2\n'
-            'updated = "2026-05-21"\n\n'
-            '[coverage]\n'
-            'required_roots = ["skills"]\n\n'
-            '[[skill]]\n'
-            f'name = "{skill_name}"\n'
-            'priority = 10\n'
-            'subject = "demo"\n'
-            'operation = "govern"\n'
-            'authority = "primary"\n'
-            'lifecycle = "active"\n'
-            'may_coactivate = []\n'
-            'supports = []\n'
-            'excludes = []\n'
-            'intent_tokens = ["demo"]\n'
-            'path_globs = ["skills/**"]\n'
-            f'pre_reads = ["skills/{skill_name}/SKILL.md"]\n'
-            'during_rules = ["test"]\n'
-            'post_checks = ["test"]\n'
-            'broadcast_targets = ["knowledge"]\n'
-            'closure_artifacts = ["test"]\n'
-        ),
-    )
-
+from tests.unit.di_effect_tooling.repo.opportunity.skill_evidence_fixtures import write_demo_skill
+from tests.unit.di_effect_tooling.repo.opportunity.skill_evidence_fixtures import (
+    write_skill_contract,
+)
 
 # ============================================================================
 # Tests
@@ -95,8 +26,8 @@ def _write_skill_contract(tmp_path: Path, *, skill_name: str = 'demo') -> None:
 def test_skill_opportunity_report_classifies_routing_and_decay_meta_signals(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -112,8 +43,8 @@ def test_skill_opportunity_report_classifies_routing_and_decay_meta_signals(
 
 
 def test_skill_opportunity_report_mines_chinese_skill_gap_markers(tmp_path: Path) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     fullwidth_colon = '\uff1a'
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
@@ -144,8 +75,8 @@ def test_skill_opportunity_report_mines_chinese_skill_gap_markers(tmp_path: Path
 
 
 def test_skill_opportunity_report_mines_namespaced_skill_tokens(tmp_path: Path) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -163,8 +94,8 @@ def test_skill_opportunity_report_mines_namespaced_skill_tokens(tmp_path: Path) 
 def test_skill_opportunity_report_normalizes_known_skill_shorthand(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-quality-gate-triage')
-    _write_skill_contract(tmp_path, skill_name='di-effect-quality-gate-triage')
+    write_demo_skill(tmp_path, skill_name='di-effect-quality-gate-triage')
+    write_skill_contract(tmp_path, skill_name='di-effect-quality-gate-triage')
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -182,8 +113,8 @@ def test_skill_opportunity_report_normalizes_known_skill_shorthand(
 def test_skill_opportunity_report_namespaces_bare_repo_skill_candidates(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-demo')
-    _write_skill_contract(tmp_path, skill_name='di-effect-demo')
+    write_demo_skill(tmp_path, skill_name='di-effect-demo')
+    write_skill_contract(tmp_path, skill_name='di-effect-demo')
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -201,8 +132,8 @@ def test_skill_opportunity_report_namespaces_bare_repo_skill_candidates(
 def test_skill_opportunity_report_normalizes_subject_first_known_skill_gap(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-quality-gate-triage')
-    _write_skill_contract(tmp_path, skill_name='di-effect-quality-gate-triage')
+    write_demo_skill(tmp_path, skill_name='di-effect-quality-gate-triage')
+    write_skill_contract(tmp_path, skill_name='di-effect-quality-gate-triage')
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -220,8 +151,8 @@ def test_skill_opportunity_report_normalizes_subject_first_known_skill_gap(
 def test_skill_opportunity_report_mines_english_subject_first_skill_gap(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-demo')
-    _write_skill_contract(tmp_path, skill_name='di-effect-demo')
+    write_demo_skill(tmp_path, skill_name='di-effect-demo')
+    write_skill_contract(tmp_path, skill_name='di-effect-demo')
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -239,8 +170,8 @@ def test_skill_opportunity_report_mines_english_subject_first_skill_gap(
 def test_skill_opportunity_report_mines_chinese_subject_first_skill_gap(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-demo')
-    _write_skill_contract(tmp_path, skill_name='di-effect-demo')
+    write_demo_skill(tmp_path, skill_name='di-effect-demo')
+    write_skill_contract(tmp_path, skill_name='di-effect-demo')
     fullwidth_colon = '\uff1a'
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
@@ -257,8 +188,8 @@ def test_skill_opportunity_report_mines_chinese_subject_first_skill_gap(
 
 
 def test_skill_opportunity_report_ignores_generic_shell_tokens(tmp_path: Path) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -291,8 +222,8 @@ def test_skill_opportunity_report_ignores_generic_shell_tokens(tmp_path: Path) -
 def test_skill_opportunity_report_classifies_chinese_meta_skill_signals(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     fullwidth_colon = '\uff1a'
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
@@ -322,8 +253,8 @@ def test_skill_opportunity_report_classifies_chinese_meta_skill_signals(
 def test_skill_opportunity_report_classifies_skill_discovery_gap_as_evaluate(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     evidence_root = tmp_path / 'var' / 'evidence' / 'run-1'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'notes.md').write_text(
@@ -346,12 +277,14 @@ def test_skill_opportunity_report_classifies_skill_discovery_gap_as_evaluate(
             'severity': 50,
             'evidence': (
                 '1 evidence source(s) mention meta-skill signal evaluate: '
-                'var/evidence/run-1/notes.md'
+                'var/evidence/run-1/notes.md; source details: '
+                'var/evidence/run-1/notes.md => matched=new skill discovery'
             ),
             'category': 'evidence_meta_skill',
             'source_count': 1,
             'sources': ['var/evidence/run-1/notes.md'],
             'meta_skill_kind': 'evaluate',
+            'source_details': {'var/evidence/run-1/notes.md': 'matched=new skill discovery'},
         }
     ]
 
@@ -359,8 +292,8 @@ def test_skill_opportunity_report_classifies_skill_discovery_gap_as_evaluate(
 def test_skill_opportunity_report_mines_hook_timing_budget_as_evaluate(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     events_root = tmp_path / 'var' / 'reports' / 'hooks'
     events_root.mkdir(parents=True)
     (events_root / 'pre-push.events.jsonl').write_text(
@@ -405,8 +338,8 @@ def test_skill_opportunity_report_mines_hook_timing_budget_as_evaluate(
 def test_skill_opportunity_report_ignores_hook_timing_without_budget_overrun(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     events_root = tmp_path / 'var' / 'reports' / 'hooks'
     events_root.mkdir(parents=True)
     (events_root / 'pre-push.events.jsonl').write_text(
@@ -424,8 +357,8 @@ def test_skill_opportunity_report_ignores_hook_timing_without_budget_overrun(
 def test_skill_opportunity_report_ignores_closed_hook_timing_budget_overrun(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     events_root = tmp_path / 'var' / 'reports' / 'hooks'
     events_root.mkdir(parents=True)
     (events_root / 'pre-push.events.jsonl').write_text(
@@ -448,8 +381,8 @@ def test_skill_opportunity_report_ignores_closed_hook_timing_budget_overrun(
 def test_skill_opportunity_report_routes_remote_ci_scheduler_residual_to_existing_skill(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     (events_root / 'remote-pipelines.events.jsonl').write_text(
@@ -498,8 +431,8 @@ def test_skill_opportunity_report_routes_remote_ci_scheduler_residual_to_existin
 def test_skill_opportunity_report_routes_remote_ci_created_residual_from_timestamps(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     (events_root / 'remote-pipelines.events.jsonl').write_text(
@@ -547,11 +480,62 @@ def test_skill_opportunity_report_routes_remote_ci_created_residual_from_timesta
     ]
 
 
+def test_skill_opportunity_report_preserves_remote_ci_job_assignment_stall(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    events_root = tmp_path / 'var' / 'evidence' / 'ci'
+    events_root.mkdir(parents=True)
+    (events_root / 'remote-pipelines.events.jsonl').write_text(
+        (
+            '{"event": "remote_ci_pipeline_observation", "provider": "gitlab", '
+            '"pipeline_id": 2013, "ref": "dev", '
+            '"sha": "e6efd8a593bb38ae5b9e96736ee4eb03208750f5", '
+            '"status": "created", "age_seconds": 930, '
+            '"job_assignment_stalled": true, "job_assignment_residual": true, '
+            '"runner_assignment_missing": true, "job_count": 9, '
+            '"created_job_count": 9, "null_runner_job_count": 9, '
+            '"null_queued_duration_job_count": 9, "tag_count": 0, '
+            '"tags_missing": true, "resource_group_missing": true, "runner_online": true, '
+            '"runner_idle": true, "emulator_proof": "gitlab-local-policy", '
+            '"emulator_status": "success", "recovery_action": "cancel-and-retry", '
+            '"recovered_status": "success"}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert len(rows) == 1
+    assert rows[0]['skill'] == 'di-effect-ci-runtime-parity-diagnosis'
+    detail = rows[0]['source_details']['var/evidence/ci/remote-pipelines.events.jsonl']
+    assert 'remote_ci_scheduler_residual: provider=gitlab; pipeline_id=2013' in detail
+    assert 'status=created' in detail
+    assert 'job_assignment_stalled=True' in detail
+    assert 'job_assignment_residual=True' in detail
+    assert 'runner_assignment_missing=True' in detail
+    assert 'created_job_count=9' in detail
+    assert 'null_runner_job_count=9' in detail
+    assert 'null_queued_duration_job_count=9' in detail
+    assert 'tag_count=0' in detail
+    assert 'tags_missing=True' in detail
+    assert 'resource_group_missing=True' in detail
+    assert 'runner_online=True' in detail
+    assert 'runner_idle=True' in detail
+    assert 'emulator_proof=gitlab-local-policy' in detail
+    assert 'emulator_status=success' in detail
+    assert 'recovery_action=cancel-and-retry' in detail
+    assert 'recovered_status=success' in detail
+
+
 def test_skill_opportunity_report_routes_remote_ci_runtime_residual_to_existing_skill(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     (events_root / 'remote-pipelines.events.jsonl').write_text(
@@ -609,8 +593,8 @@ def test_skill_opportunity_report_routes_remote_ci_runtime_residual_to_existing_
 def test_skill_opportunity_report_reads_large_remote_ci_jsonl_tail(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     filler = ''.join(
@@ -641,8 +625,8 @@ def test_skill_opportunity_report_reads_large_remote_ci_jsonl_tail(
 def test_skill_opportunity_report_routes_remote_ci_mcp_smoke_timeout_to_existing_skill(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     (events_root / 'remote-pipelines.events.jsonl').write_text(
@@ -699,8 +683,8 @@ def test_skill_opportunity_report_routes_remote_ci_mcp_smoke_timeout_to_existing
 def test_skill_opportunity_report_ignores_closed_remote_ci_runtime_residual(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     (events_root / 'remote-pipelines.events.jsonl').write_text(
@@ -725,8 +709,8 @@ def test_skill_opportunity_report_ignores_closed_remote_ci_runtime_residual(
 def test_skill_opportunity_report_ignores_remote_ci_created_without_stuck_age(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     (events_root / 'remote-pipelines.events.jsonl').write_text(
@@ -747,8 +731,8 @@ def test_skill_opportunity_report_ignores_remote_ci_created_without_stuck_age(
 def test_skill_opportunity_report_ignores_closed_remote_ci_scheduler_residual(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
-    _write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_demo_skill(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
+    write_skill_contract(tmp_path, skill_name='di-effect-ci-runtime-parity-diagnosis')
     events_root = tmp_path / 'var' / 'evidence' / 'ci'
     events_root.mkdir(parents=True)
     (events_root / 'remote-pipelines.events.jsonl').write_text(
@@ -773,8 +757,8 @@ def test_skill_opportunity_report_ignores_closed_remote_ci_scheduler_residual(
 def test_skill_opportunity_report_ignores_nested_hook_timing_token(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     events_root = tmp_path / 'var' / 'reports' / 'hooks'
     events_root.mkdir(parents=True)
     (events_root / 'pre-push.events.jsonl').write_text(
@@ -795,8 +779,8 @@ def test_skill_opportunity_report_ignores_nested_hook_timing_token(
 def test_skill_opportunity_report_ignores_generated_policy_evidence(
     tmp_path: Path,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     evidence_root = tmp_path / 'var' / 'evidence' / 'fast_cached'
     evidence_root.mkdir(parents=True)
     (evidence_root / 'governance-facts-1.json').write_text(
@@ -826,8 +810,8 @@ def test_skill_scan_runner_writes_history_snapshot(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
 
     exit_code = opportunity_command._run_skill_scan(
@@ -850,8 +834,8 @@ def test_skill_scan_check_does_not_write_history_snapshot(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _write_demo_skill(tmp_path)
-    _write_skill_contract(tmp_path)
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
     monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
     args = RuntimeNamespace(
         skills_root=Path('skills'),

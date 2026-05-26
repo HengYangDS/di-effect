@@ -23,6 +23,13 @@ from di_effect_tooling.repo.opportunity.evidence.hook_timing import (
     hook_timing_unresolved_budget_overrun_detail,
 )
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import is_hook_timing_evidence_file
+from di_effect_tooling.repo.opportunity.evidence.meta_skill import (
+    evidence_explicit_meta_skill_names,
+)
+from di_effect_tooling.repo.opportunity.evidence.meta_skill import evidence_meta_skill_keys
+from di_effect_tooling.repo.opportunity.evidence.meta_skill import (
+    evidence_meta_skill_source_details,
+)
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import CI_RUNTIME_PARITY_SKILL
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     is_remote_ci_pipeline_evidence_file,
@@ -61,129 +68,6 @@ _CJK_SKILL_SUBJECT_FIRST_GAP_MARKER_RE = re.compile(
     r'([a-z0-9][a-z0-9-]*)',
     re.IGNORECASE,
 )
-_META_SKILL_MARKER_RE = re.compile(
-    r'\b(?:missing|needed|candidate|new)?\s*meta[-\s]?skill(?:\s+opportunity)?\s*[:=]\s*'
-    r'([a-z0-9][a-z0-9-]*)',
-    re.IGNORECASE,
-)
-_CJK_META_SKILL_MARKER_RE = re.compile(
-    r'(?:缺少|需要|候选|新增|新的?)?\s*(?:meta[-\s]?skill|元技能|元\s*skill)'
-    r'(?:机会|缺口)?\s*[\uFF1A:=]\s*([a-z0-9][a-z0-9-]*)',
-    re.IGNORECASE,
-)
-_META_SKILL_SIGNAL_GROUPS = {
-    'compose': (
-        'compose skills',
-        'skill composition',
-        'skill orchestration',
-        'chain skills',
-        'skill conflict',
-        'multi-skill',
-        'skill handoff',
-        'skill ordering',
-        '技能组合',
-        '技能编排',
-        '多技能',
-        '技能冲突',
-        '技能交接',
-        '技能排序',
-    ),
-    'evaluate': (
-        'activation miss',
-        'false negative skill',
-        'false positive skill',
-        'skill proof',
-        'skill evaluation',
-        'skill near miss',
-        'skill routing miss',
-        'wrong skill triggered',
-        'routing correction',
-        'forward-test',
-        'negative control',
-        'trigger accuracy',
-        'fresh-agent',
-        'overfit audit',
-        'new skill discovery',
-        'new-skill discovery',
-        'skill discovery gap',
-        'skill opportunity discovery',
-        'skill self-discovery',
-        'self-discovery',
-        'self discovery',
-        'timing budget exceeded',
-        'feedback loop latency',
-        '技能触发错误',
-        '技能触发误判',
-        '技能路由错误',
-        '路由错了',
-        '触发错误',
-        '漏触发',
-        '误触发',
-        '负控',
-        '负面控制',
-        '前向测试',
-        '新技能发现',
-        '新 skill 发现',
-        '新skills发现',
-        '技能发现缺口',
-        '技能机会发现',
-        '发现新技能',
-        '发现新 skill',
-        '发现新skill',
-        '自我发现',
-    ),
-    'lifecycle': (
-        'split skill',
-        'retire skill',
-        'merge skill',
-        'skill migration',
-        'skill version',
-        'skill lifecycle',
-        'stale skill',
-        'skill decay',
-        'reference drift',
-        'command drift',
-        '拆分技能',
-        '退休技能',
-        '合并技能',
-        '技能迁移',
-        '技能版本',
-        '技能生命周期',
-        '技能过时',
-        '技能衰减',
-        '引用漂移',
-        '命令漂移',
-        '陈旧技能',
-    ),
-    'represent': (
-        'skill schema',
-        'structured skill',
-        'machine-readable skill',
-        'skill representation',
-        'skill inventory',
-        '技能schema',
-        '技能 schema',
-        '结构化技能',
-        '机器可读技能',
-        '技能表示',
-        '技能清单',
-        '技能元数据',
-    ),
-    'safety': (
-        'skill security',
-        'skill supply-chain',
-        'malicious skill',
-        'skill trust',
-        'skill injection',
-        '技能安全',
-        '技能供应链',
-        '恶意技能',
-        '技能信任',
-        '技能注入',
-        '提示注入',
-        '外部技能',
-    ),
-}
 _REPO_PATH_RE = re.compile(
     r'(?<![\w./$-])'
     r'(?:AGENTS\.md|README\.md|di-effect|\.config|\.github|\.gitlab|\.githooks|docs|examples|'
@@ -299,6 +183,7 @@ def _collect_evidence_sources(
             unknown_skill_sources=unknown_skill_sources,
             uncovered_path_sources=uncovered_path_sources,
             meta_skill_sources=meta_skill_sources,
+            meta_skill_source_details=meta_skill_source_details,
         )
     return (
         unknown_skill_sources,
@@ -319,9 +204,14 @@ def _collect_text_evidence_source(
     unknown_skill_sources: dict[str, set[str]],
     uncovered_path_sources: dict[str, set[str]],
     meta_skill_sources: dict[str, set[str]],
+    meta_skill_source_details: dict[str, dict[str, str]],
 ) -> None:
-    for meta_skill_key in _evidence_meta_skill_keys(text):
+    meta_skill_details = evidence_meta_skill_source_details(text)
+    for meta_skill_key in evidence_meta_skill_keys(text):
         meta_skill_sources[meta_skill_key].add(rel_source)
+        detail = meta_skill_details.get(meta_skill_key)
+        if detail:
+            meta_skill_source_details[meta_skill_key][rel_source] = detail
     for skill_name in _evidence_skill_names(text):
         normalized_skill_name = _normalize_evidence_skill_name(skill_name, known_skill_names)
         if normalized_skill_name not in known_skill_names:
@@ -549,12 +439,7 @@ def _evidence_skill_names(text: str) -> tuple[str, ...]:
     names.update(
         match.group(1).lower() for match in _CJK_SKILL_SUBJECT_FIRST_GAP_MARKER_RE.finditer(text)
     )
-    names.difference_update(
-        match.group(1).lower() for match in _META_SKILL_MARKER_RE.finditer(text)
-    )
-    names.difference_update(
-        match.group(1).lower() for match in _CJK_META_SKILL_MARKER_RE.finditer(text)
-    )
+    names.difference_update(evidence_explicit_meta_skill_names(text))
     normalized_names = {
         name for name in names if name.startswith('di-effect-') or f'di-effect-{name}' not in names
     }
@@ -589,16 +474,6 @@ def _default_candidate_namespace(known_skill_names: frozenset[str]) -> str:
     if any(name.startswith('di-effect-') for name in known_skill_names):
         return 'di-effect-'
     return ''
-
-
-def _evidence_meta_skill_keys(text: str) -> tuple[str, ...]:
-    lowered_text = text.lower()
-    keys = {match.group(1).lower() for match in _META_SKILL_MARKER_RE.finditer(text)}
-    keys.update(match.group(1).lower() for match in _CJK_META_SKILL_MARKER_RE.finditer(text))
-    for key, tokens in _META_SKILL_SIGNAL_GROUPS.items():
-        if any(token in lowered_text for token in tokens):
-            keys.add(key)
-    return tuple(sorted(keys))
 
 
 def _evidence_repo_paths(text: str) -> tuple[str, ...]:

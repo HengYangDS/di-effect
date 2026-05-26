@@ -93,6 +93,7 @@ di-effect repo check quality ruff format --check packages tests examples tools d
 | `di-effect policy run` failure             | Contract/policy mismatch                | Inspect failing check output, apply smallest compliant fix, rerun impacted gate             |
 | Public command import failure              | Command-plane/runtime mapping blocker   | Record traceback head, verify `--help`, and use reachable narrower commands                 |
 | Doc checks failing                         | Link/metadata/format issue              | Fix docs directly, then rerun `docs check fast` if import-clean or narrow governance checks |
+| Repeated Vale/prose output                 | Gate-output aggregation noise           | Identify whether the duplicate comes from chunked docs, strict audits, or Vale itself       |
 | Mypy or Ruff failure                       | Static quality violation                | Fix type/lint issue, rerun tool-specific command before policy                              |
 
 ### Failure Record
@@ -108,6 +109,12 @@ Before changing strategy, capture:
 
 If the command plane fails before the target gate starts, classify it as an import/runtime blocker
 for that command surface, not as a failure of the underlying policy.
+
+If Vale/prose lines appear more than once, preserve the first semantic diagnostic and classify the
+extra emission path before changing tooling. Chunked docs checks, strict quality audit aggregation,
+and Vale's own output are separate causes. Only route to `$di-effect-ci-runtime-parity-diagnosis`
+when the repeated semantic finding appears only in hosted CI and local or emulator evidence cannot
+reproduce it.
 
 ### Coverage-Only Blocker Playbook
 

@@ -278,6 +278,15 @@ failure. GitLab local failures should be triaged from `.gitlab-ci-local/output/<
 `act` failures should be triaged from the step output before rerunning. Fix shared bootstrap or
 changed-scope mechanisms instead of patching only the last visible failing test.
 
+If a hosted GitLab pipeline remains `created` while its jobs also remain `created` with
+`queued_duration=null`, `runner=null`, no tags, and no resource group, treat that as a scheduler
+assignment incident until proven otherwise. First prove repository/job-script validity with the
+matching local GitLab emulator job. Then verify runner readiness separately. If a retried diagnostic
+or same-SHA pipeline receives runner assignments and succeeds, cancel and retry the stale pipeline
+before changing repository code. Retain the concrete observation in
+`var/evidence/ci/remote-pipelines.events.jsonl` with stuck age, assignment counts, emulator proof,
+retry action, and recovered status.
+
 Remote verification requires a publishable branch. Keep `task/*` and `integration/*` local-only;
 when remote review is allowed, export through `di-effect repo task-branch export-submit ... --push`
 instead of pushing a task branch.
@@ -455,6 +464,10 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
   lane has intentionally made link checking mandatory.
 - Treat emulator warnings as drift signals. Missing artifact/cache paths, copied-worktree git
   failures, and skipped changed-path gates must be fixed or made explicit before closeout.
+- Treat duplicate Vale/prose output as local gate-output noise unless the same semantic finding
+  appears only in hosted CI. First classify whether the duplicate comes from chunked docs checks,
+  strict quality audit aggregation, or the Vale executable itself; do not replace Vale or change
+  prose rules until a distinct semantic diagnostic drift is proven.
 - Missing hosted artifact-path warnings should be fixed at the job finalization or template layer,
   not by relying on early placeholders that policy cleanup or changed-only skips can remove before
   artifact upload.
