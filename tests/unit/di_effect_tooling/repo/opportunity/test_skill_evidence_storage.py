@@ -147,3 +147,41 @@ def test_skill_report_classifies_nested_mcp_smoke_events_as_bounded_stream(
     assert first_row['query_strategy'] == 'row+byte-bounded MCP service-evidence readers'
     assert 'bytes' not in first_row
     assert 'tail_sample_bytes' not in first_row
+
+
+def test_skill_report_does_not_whitelist_control_plane_server_runtime_events(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    write_jsonl_documents_file(
+        tmp_path / 'var' / 'tools' / 'control_plane' / 'mcp_servers' / 'events.jsonl',
+        (
+            {
+                'event': 'server_started',
+                'kind': 'di-effect.mcp-server-runtime',
+                'payload': 'x' * 1200,
+            }
+            for _index in range(900)
+        ),
+        ensure_parent=True,
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = cast(list[dict[str, object]], payload['opportunities'])
+    assert len(rows) == 1
+    assert rows[0]['id'] == (
+        'di-effect-skill-portfolio-governance:evidence_storage_projection_candidate'
+    )
+    assert rows[0]['sources'] == ['var/tools/control_plane/mcp_servers/events.jsonl']
+    assert 'no approved bounded reader or projection is declared' in str(rows[0]['evidence'])
+    storage = cast(dict[str, object], payload['evidence_storage'])
+    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    first_row = largest_jsonl[0]
+    assert first_row['path'] == 'var/tools/control_plane/mcp_servers/events.jsonl'
+    assert first_row['status'] == 'projection_candidate'
+    assert first_row['storage_role'] == 'unclassified_evidence_stream'
+    assert first_row['query_strategy'] == (
+        'unknown; no approved bounded reader or projection is declared'
+    )

@@ -222,7 +222,10 @@ streams become an `evidence_existing_skill` row for `di-effect-skill-portfolio-g
 exact file and tail-sample sizes so the next task classifies the stream owner or adds a bounded
 reader/projection before mining it further. MCP smoke event streams under
 `var/tools/mcp/**/mcp_servers/events.jsonl` are part of the bounded MCP service-evidence family; do
-not let routine growth of those local runtime facts create a storage projection task.
+not let routine growth of those local runtime facts create a storage projection task. Control-plane
+server runtime events under `var/tools/control_plane/mcp_servers/events.jsonl` are not service
+evidence by path shape alone; if that stream grows large before it has a bounded reader, compaction
+rule, or projection, keep it as a portfolio-owned storage classification opportunity.
 
 Chronicle remains the judged execution record. JSONL is still the right write-side primitive for
 append-only local facts when the operation is append, stream, tail, compact, or audit. Add a query

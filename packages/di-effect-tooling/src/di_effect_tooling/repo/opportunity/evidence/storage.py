@@ -81,11 +81,6 @@ _KNOWN_STREAM_STRATEGIES = {
         'row+byte-bounded MCP service-evidence readers',
         'Keep JSONL while consumers read bounded service evidence.',
     ),
-    'var/tools/control_plane/mcp_servers/events.jsonl': (
-        'mcp_event_fact_stream',
-        'row+byte-bounded MCP service-evidence readers',
-        'Keep JSONL while consumers read bounded service evidence.',
-    ),
 }
 _MCP_EVENTS_STREAM_STRATEGY = (
     'mcp_event_fact_stream',
