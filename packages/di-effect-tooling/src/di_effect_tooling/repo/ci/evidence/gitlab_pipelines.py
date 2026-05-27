@@ -232,11 +232,16 @@ def gitlab_pipeline_api_endpoints(
     return tuple(endpoints)
 
 
-def gitlab_pipeline_jobs_api_endpoint(*, project: str, pipeline_id: object) -> str:
+def gitlab_pipeline_jobs_api_endpoint(
+    *, project: str, pipeline_id: object, include_retried: bool = False
+) -> str:
     """Return the GitLab jobs endpoint for one pipeline."""
     encoded_project = quote(project.strip(), safe='')
     encoded_pipeline_id = quote(str(pipeline_id).strip(), safe='')
-    return f'projects/{encoded_project}/pipelines/{encoded_pipeline_id}/jobs?per_page=100'
+    query = {'per_page': '100'}
+    if include_retried:
+        query['include_retried'] = 'true'
+    return f'projects/{encoded_project}/pipelines/{encoded_pipeline_id}/jobs?{urlencode(query)}'
 
 
 def gitlab_job_trace_api_endpoint(*, project: str, job_id: object) -> str:
@@ -311,14 +316,24 @@ def _gitlab_job_observation_rows_for_pipelines(
         if not pipeline_id:
             continue
         payload = _glab_api_json(
-            endpoint=gitlab_pipeline_jobs_api_endpoint(project=project, pipeline_id=pipeline_id),
+            endpoint=gitlab_pipeline_jobs_api_endpoint(
+                project=project,
+                pipeline_id=pipeline_id,
+                include_retried=include_failed_job_traces,
+            ),
             root=root,
         )
-        job_rows = gitlab_job_observation_rows(
-            payload,
-            pipeline_context=pipeline_row,
-            observed_at=observed_at,
-        )
+        job_rows = [
+            dict(row)
+            for row in sorted(
+                gitlab_job_observation_rows(
+                    payload,
+                    pipeline_context=pipeline_row,
+                    observed_at=observed_at,
+                ),
+                key=_job_observation_sort_key,
+            )
+        ]
         if include_failed_job_traces:
             _add_failed_job_trace_details(project=project, root=root, rows=job_rows)
         rows.extend(job_rows)
@@ -442,6 +457,28 @@ def _job_observation_row(
     return row
 
 
+def _job_observation_sort_key(row: Mapping[str, object]) -> tuple[str, str, str, int]:
+    return (
+        str(row.get('created_at') or ''),
+        str(row.get('started_at') or ''),
+        str(row.get('finished_at') or ''),
+        _int_sort_token(row.get('job_id')),
+    )
+
+
+def _int_sort_token(value: object) -> int:
+    if value is None or isinstance(value, bool):
+        return 0
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float):
+        return int(value)
+    try:
+        return int(str(value).strip())
+    except ValueError:
+        return 0
+
+
 def _payload_scalar(payload: Mapping[object, object], key: str) -> object:
     value = payload.get(key)
     if value is None:
@@ -464,7 +501,16 @@ def _trace_mentions_dependency_fetch(trace_text: str) -> bool:
     lowered = trace_text.lower()
     return any(
         token in lowered
-        for token in ('pip', 'pypi', 'collecting ', 'metadata', 'dependency', 'download')
+        for token in (
+            'pip',
+            'pypi',
+            'collecting ',
+            'metadata',
+            'dependency',
+            'download',
+            'could not install packages',
+            'install packages',
+        )
     )
 
 

@@ -11,6 +11,9 @@ from typing import Protocol
 import pytest
 
 import di_effect_tooling.repo.ci.evidence.gitlab_pipelines as gitlab_pipelines
+from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
+    remote_ci_unresolved_runtime_residual_detail_from_rows,
+)
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -66,6 +69,17 @@ def test_gitlab_job_api_endpoints_encode_project_and_ids() -> None:
     assert (
         gitlab_pipelines.gitlab_job_trace_api_endpoint(project='group/project', job_id=16818)
         == 'projects/group%2Fproject/jobs/16818/trace'
+    )
+
+
+def test_gitlab_job_api_endpoint_can_include_retried_jobs() -> None:
+    assert (
+        gitlab_pipelines.gitlab_pipeline_jobs_api_endpoint(
+            project='group/project',
+            pipeline_id=2059,
+            include_retried=True,
+        )
+        == 'projects/group%2Fproject/pipelines/2059/jobs?per_page=100&include_retried=true'
     )
 
 
@@ -255,7 +269,7 @@ def test_gitlab_pipeline_evidence_command_appends_failed_job_trace_rows(
                 '[{"id":2059,"ref":"master","sha":"5fb70bd4565b7ef93ec34c967bc8745e220abde0",'
                 '"status":"failed","source":"push"}]'
             )
-        elif endpoint == 'projects/389/pipelines/2059/jobs?per_page=100':
+        elif endpoint == 'projects/389/pipelines/2059/jobs?per_page=100&include_retried=true':
             stdout = (
                 '[{"id":16818,"name":"precommit","stage":"policy","status":"failed",'
                 '"failure_reason":"script_failure"}]'
@@ -297,7 +311,7 @@ def test_gitlab_pipeline_evidence_command_appends_failed_job_trace_rows(
     assert exit_code == 0
     assert observed_commands == [
         ['glab', 'api', 'projects/389/pipelines?per_page=1&ref=master'],
-        ['glab', 'api', 'projects/389/pipelines/2059/jobs?per_page=100'],
+        ['glab', 'api', 'projects/389/pipelines/2059/jobs?per_page=100&include_retried=true'],
         ['glab', 'api', 'projects/389/jobs/16818/trace'],
     ]
     assert appended == [
@@ -334,3 +348,91 @@ def test_gitlab_pipeline_evidence_command_appends_failed_job_trace_rows(
             'dependency_source': 'pypi',
         },
     ]
+
+
+def test_gitlab_pipeline_evidence_orders_retried_failure_before_success(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed_commands: list[list[str]] = []
+    appended: list[dict[str, object]] = []
+
+    def fake_repo_root() -> Path:
+        return tmp_path
+
+    def fake_run_command(command: list[str], *, config: _CommandConfig) -> SimpleNamespace:
+        assert config.cwd == tmp_path
+        observed_commands.append(command)
+        endpoint = command[-1]
+        if endpoint == 'projects/389/pipelines/2075':
+            stdout = (
+                '{"id":2075,"ref":"master","sha":"aaa6bf55d0ceb104f53d5c3f50e4233474063c2f",'
+                '"status":"success","source":"push"}'
+            )
+        elif endpoint == 'projects/389/pipelines/2075/jobs?per_page=100&include_retried=true':
+            stdout = (
+                '['
+                '{"id":16957,"name":"precommit","stage":"policy","status":"success",'
+                '"created_at":"2026-05-27T22:02:50.729Z",'
+                '"started_at":"2026-05-27T22:02:53.796Z",'
+                '"finished_at":"2026-05-27T22:04:37.795Z"},'
+                '{"id":16950,"name":"precommit","stage":"policy","status":"failed",'
+                '"created_at":"2026-05-27T21:45:30.973Z",'
+                '"started_at":"2026-05-27T21:53:29.810Z",'
+                '"finished_at":"2026-05-27T21:58:57.950Z",'
+                '"failure_reason":"script_failure"}'
+                ']'
+            )
+        elif endpoint == 'projects/389/jobs/16950/trace':
+            stdout = (
+                "ERROR: Could not install packages due to an OSError: ('Connection broken: "
+                "IncompleteRead(0 bytes read, 757421 more expected)', IncompleteRead(...))"
+            )
+        else:  # pragma: no cover - defensive test guard
+            raise AssertionError(endpoint)
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr='')
+
+    def fake_append(root: Path, output_path: str, payload: dict[str, object]) -> Path:
+        assert root == tmp_path
+        assert output_path == 'var/evidence/ci/remote-pipelines.events.jsonl'
+        appended.append(payload)
+        return root / output_path
+
+    monkeypatch.setattr(gitlab_pipelines, 'repo_root', fake_repo_root)
+    monkeypatch.setattr(gitlab_pipelines, 'run_command', fake_run_command)
+    monkeypatch.setattr(gitlab_pipelines, 'append_jsonl_mapping_output', fake_append)
+    monkeypatch.setattr(gitlab_pipelines, '_utc_timestamp', lambda: '2026-05-27T22:05:00Z')
+
+    exit_code = gitlab_pipelines.run(
+        RuntimeNamespace(
+            project='389',
+            pipeline_id=['2075'],
+            ref=[],
+            per_page=1,
+            output='var/evidence/ci/remote-pipelines.events.jsonl',
+            include_jobs=False,
+            include_failed_job_traces=True,
+            dry_run=False,
+        )
+    )
+
+    assert exit_code == 0
+    assert observed_commands == [
+        ['glab', 'api', 'projects/389/pipelines/2075'],
+        ['glab', 'api', 'projects/389/pipelines/2075/jobs?per_page=100&include_retried=true'],
+        ['glab', 'api', 'projects/389/jobs/16950/trace'],
+    ]
+    assert [
+        row.get('job_id') for row in appended if row.get('event') == 'remote_ci_job_observation'
+    ] == [
+        16950,
+        16957,
+    ]
+    failed_row = appended[1]
+    assert failed_row['job_id'] == 16950
+    assert failed_row['failure_pattern'] == 'IncompleteRead'
+    assert failed_row['retry_required'] is True
+    assert failed_row['failure_category'] == 'dependency_fetch'
+    assert appended[2]['job_id'] == 16957
+    assert appended[2]['recovered_status'] == 'success'
+    assert remote_ci_unresolved_runtime_residual_detail_from_rows(appended) is None
