@@ -158,14 +158,17 @@ def _policy_timing_detail(row: Mapping[str, object]) -> str:
     executed_steps = _int_value(row.get('executed_steps'))
     if executed_steps is not None:
         detail_parts.append(f'executed={executed_steps}')
-    slowest_steps = _policy_slowest_step_detail(row)
+    slowest_steps = _policy_slowest_step_detail(row, key='slowest_executed')
     if slowest_steps:
         detail_parts.append(f'slowest={slowest_steps}')
+    slowest_cached_steps = _policy_slowest_step_detail(row, key='slowest_cached')
+    if slowest_cached_steps:
+        detail_parts.append(f'slowest_cached={slowest_cached_steps}')
     return '; '.join(detail_parts)
 
 
-def _policy_slowest_step_detail(row: Mapping[str, object]) -> str:
-    value = row.get('slowest_executed')
+def _policy_slowest_step_detail(row: Mapping[str, object], *, key: str) -> str:
+    value = row.get(key)
     if not isinstance(value, list):
         return ''
     parts: list[str] = []

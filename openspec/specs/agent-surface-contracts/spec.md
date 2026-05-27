@@ -1334,6 +1334,17 @@ generated policy governance-fact artifacts from evidence inputs.
 - AND stale or unmatched policy timing rows MUST NOT be attached as if they explained the hook
   timing residual
 
+#### Scenario: hook timing policy context preserves cache-hit overhead
+
+- GIVEN the latest parseable hook timing row has a top-level budget overrun for full policy
+- AND retained bounded policy timing rows include a matching full-policy timing observation with
+  slow cache-hit steps
+- WHEN `di-effect repo opportunity skill-scan` builds source detail for the hook timing residual
+- THEN the emitted meta-skill evidence row MUST preserve bounded slow cache-hit step labels and
+  durations
+- AND those cache-hit details MUST remain diagnostic timing evidence rather than a new skill, budget
+  exception, or parallel backlog
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement

@@ -303,6 +303,10 @@ steps so follow-up work can distinguish cache posture, broad step cost, and conc
 without loading full JSONL history or policy logs. If no timing row matches the hook stage duration,
 keep only the hook budget detail rather than attaching stale policy timing evidence.
 
+If the matched policy timing row also contains slow cache-hit steps, preserve them as bounded
+`slowest_cached` detail. A cache hit that spends seconds in fingerprint or preflight probes is
+diagnostic overhead evidence, not proof that the feedback loop is already optimized.
+
 Remote CI scheduler rows are also evaluated narrowly. The scanner parses
 `var/evidence/ci/remote-pipelines.events.jsonl` as JSONL and treats only the last parseable remote
 CI observation in file order as unresolved residual evidence. A row maps to

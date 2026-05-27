@@ -44,6 +44,11 @@ def test_skill_opportunity_report_enriches_hook_timing_with_policy_detail(
             '{"label": "Check text boundary usage", "seconds": 13.228}, '
             '{"label": "Check module dependency contracts", "seconds": 13.195}, '
             '{"label": "Audit strict quality profiles", "seconds": 12.987}'
+            '], "slowest_cached": ['
+            '{"label": "Check portability imports", "seconds": 8.833}, '
+            '{"label": "Check python portability authority", "seconds": 8.831}, '
+            '{"label": "Check package import contracts", "seconds": 8.119}, '
+            '{"label": "Check module dependency contracts", "seconds": 8.075}'
             ']}\n'
         ),
         encoding='utf-8',
@@ -66,7 +71,9 @@ def test_skill_opportunity_report_enriches_hook_timing_with_policy_detail(
                 'policy_full=172.49s > budget=150.00s; policy_timing: '
                 'wall=171.46s; cache=8/169 (4.7%); executed=161; slowest='
                 'Check command literals 14.72s, Check text boundary usage 13.23s, '
-                'Check module dependency contracts 13.20s'
+                'Check module dependency contracts 13.20s; slowest_cached='
+                'Check portability imports 8.83s, Check python portability authority 8.83s, '
+                'Check package import contracts 8.12s'
             ),
             'category': 'evidence_meta_skill',
             'source_count': 1,
@@ -77,7 +84,10 @@ def test_skill_opportunity_report_enriches_hook_timing_with_policy_detail(
                     'budget_violations: policy_full=172.49s > budget=150.00s; '
                     'policy_timing: wall=171.46s; cache=8/169 (4.7%); executed=161; '
                     'slowest=Check command literals 14.72s, Check text boundary usage '
-                    '13.23s, Check module dependency contracts 13.20s'
+                    '13.23s, Check module dependency contracts 13.20s; '
+                    'slowest_cached=Check portability imports 8.83s, '
+                    'Check python portability authority 8.83s, Check package import contracts '
+                    '8.12s'
                 )
             },
         }
