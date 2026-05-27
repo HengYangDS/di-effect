@@ -4,15 +4,15 @@
 
 ## Why
 
-Remote CI evidence is a first-class input to skill self-discovery. The current parser can clear an
-unresolved CI runtime residual when any later remote CI row is clean, even when that row belongs to
-a different pipeline, ref, SHA, or job. That creates a false negative: `skill-scan` can miss a live
-`di-effect-ci-runtime-parity-diagnosis` opportunity because unrelated success evidence appears later
-in the same append-only JSONL stream.
+Remote CI evidence is a first-class input to skill self-discovery. The parser before this change
+could clear an unresolved CI runtime residual when any clean remote CI row is unrelated, even when
+that row belongs to a different pipeline, ref, SHA, or job. That creates a false negative:
+`skill-scan` can miss a live `di-effect-ci-runtime-parity-diagnosis` opportunity because unrelated
+success evidence appears in the same append-only JSONL stream.
 
 This batch fixes the evidence semantics, not the storage primitive. JSONL remains the append-only
-fact stream; the parser must preserve residual identity before deciding that later evidence closes
-the live opportunity.
+fact stream; the parser must preserve residual identity before deciding that recovery evidence
+closes the live opportunity.
 
 ---
 
@@ -46,8 +46,8 @@ No new capabilities.
 
 - `agent-surface-contracts`: subject=remote-ci-residual-identity; reuse=extend; change=remote CI
   evidence mining must close runtime residual opportunities only with matching recovery or matching
-  clean observations rather than unrelated later rows; facet:lifecycle=runtime;
-  facet:surface=skills; facet:consumer=agent; facet:authority=repo-local
+  clean observations rather than unrelated rows; facet:lifecycle=runtime; facet:surface=skills;
+  facet:consumer=agent; facet:authority=repo-local
 
 ---
 

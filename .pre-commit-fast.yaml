@@ -187,3 +187,8 @@ repos:
     language: system
     pass_filenames: false
     files: ^(packages/|examples/|tools/|tests/)
+  - id: strict-vale-changed
+    name: Strict prose lint (changed files)
+    entry: di-effect repo check quality strict-audits --mode vale --no-cache
+    language: system
+    files: ^((docs|rules|examples|openspec/changes)/.*\.md|README\.md)$

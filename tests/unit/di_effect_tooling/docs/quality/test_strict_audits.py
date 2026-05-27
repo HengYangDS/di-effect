@@ -527,6 +527,88 @@ def test_run_strict_audits_reuses_vale_cache_for_changed_scope(
     assert cache_entry_matches_fingerprint(cache_entries, key=vale_key, fingerprint='new')
 
 
+def test_run_strict_audits_runs_explicit_paths_with_strict_vale_scope(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    docs = tmp_path / 'docs'
+    changes = tmp_path / 'openspec' / 'changes' / 'archive'
+    skills = tmp_path / 'skills'
+    docs.mkdir()
+    changes.mkdir(parents=True)
+    skills.mkdir()
+    (docs / 'guide.md').write_text('# Guide\n', encoding='utf-8')
+    (changes / 'proposal.md').write_text('# Proposal\n', encoding='utf-8')
+    (skills / 'SKILL.md').write_text('# Skill\n', encoding='utf-8')
+    (tmp_path / 'notes.txt').write_text('skip\n', encoding='utf-8')
+    monkeypatch.setattr(
+        strict_audit_cache,
+        'QUALITY_STRICT_VALE_SCOPE',
+        ('docs', 'openspec/changes', 'README.md'),
+    )
+    commands = []
+
+    def _run_command(*args: object, **_kwargs: object) -> TestNamespace:
+        commands.append(args[0])
+        return TestNamespace(returncode=0, stdout='')
+
+    monkeypatch.setattr(strict_audits, 'run_command', _run_command)
+
+    result = strict_audits.run_strict_audits(
+        TestNamespace(
+            paths=[
+                docs / 'guide.md',
+                changes / 'proposal.md',
+                skills / 'SKILL.md',
+                tmp_path / 'notes.txt',
+            ],
+            mode=['vale'],
+            refresh_baselines=False,
+            continue_on_failure=False,
+            ruff_config='ruff.toml',
+            markdownlint_config='markdownlint.yaml',
+            mdformat_config='mdformat.toml',
+            vale_config='vale.ini',
+            cache=True,
+            cache_path=None,
+        ),
+        root=tmp_path,
+    )
+
+    assert result == 0
+    assert commands == [
+        [
+            'vale',
+            '--config',
+            'vale.ini',
+            'docs/guide.md',
+            'openspec/changes/archive/proposal.md',
+        ]
+    ]
+
+
+def test_run_strict_audits_rejects_explicit_paths_for_non_vale_modes(
+    tmp_path: Path,
+) -> None:
+    result = strict_audits.run_strict_audits(
+        TestNamespace(
+            paths=[tmp_path / 'docs' / 'guide.md'],
+            mode=['ruff'],
+            refresh_baselines=False,
+            continue_on_failure=False,
+            ruff_config='ruff.toml',
+            markdownlint_config='markdownlint.yaml',
+            mdformat_config='mdformat.toml',
+            vale_config='vale.ini',
+            cache=False,
+            cache_path=None,
+        ),
+        root=tmp_path,
+    )
+
+    assert result == 2
+
+
 def test_vale_scoped_cache_reuse_requires_clean_worktree(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

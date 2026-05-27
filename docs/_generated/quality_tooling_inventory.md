@@ -2,8 +2,8 @@
 
 - Policy steps: 199
 - Policy tools: 147
-- Pre-commit hooks: 65
-- Pre-commit tools: 61
+- Pre-commit hooks: 66
+- Pre-commit tools: 62
 - just recipes (quality): 88
 - just commands (quality): 194
 - lint config files: 24
@@ -439,6 +439,7 @@ Launcher
 | local                                                               | `run-package-metadata-policy`         | `repo.package.metadata.policy`                        | \`\`     | `di-effect repo package metadata policy --check --changed-only`                         |
 | local                                                               | `shfmt`                               | `shfmt`                                               | \`\`     | `shfmt`                                                                                 |
 | local                                                               | `spectral`                            | `npx`                                                 | `manual` | `npx --yes @stoplight/spectral-cli@6.15.0 lint`                                         |
+| local                                                               | `strict-vale-changed`                 | `repo.check.quality.strict-audits`                    | \`\`     | `di-effect repo check quality strict-audits --mode vale --no-cache`                     |
 | local                                                               | `taplo-format`                        | `repo.check.quality.taplo`                            | \`\`     | `di-effect repo check quality taplo format --taplo-config .config/lint/toml/taplo.toml` |
 | local                                                               | `taplo-lint`                          | `repo.check.quality.taplo`                            | \`\`     | `di-effect repo check quality taplo lint --taplo-config .config/lint/toml/taplo.toml`   |
 | local                                                               | `ty`                                  | `repo.check.quality.ty`                               | \`\`     | `di-effect repo check quality ty`                                                       |

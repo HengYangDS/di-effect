@@ -19,6 +19,6 @@ compatibility aliases for retired skill names.
 - AND it MUST preserve provider, pipeline id, job id/name, ref, SHA, dependency source, failure
   pattern, smoke phase or timeout posture, retry posture, and recovery action when those fields are
   present
-- AND a later clean parseable remote CI observation MUST close that live opportunity only when it
-  matches the residual by provider plus job, pipeline, run, workflow run, or SHA/ref identity
-- AND an unrelated later clean remote CI observation MUST NOT close the live opportunity
+- AND a clean parseable remote CI observation MUST close that live opportunity only when it matches
+  the residual by provider plus job, pipeline, run, workflow run, or SHA/ref identity
+- AND an unrelated clean remote CI observation MUST NOT close the live opportunity

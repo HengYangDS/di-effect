@@ -11,7 +11,7 @@ primary-owned behavior proof for root project-presentation work that crosses gov
 and repository infrastructure boundaries.
 
 This is a small but real mechanism gap. Root README, CHANGELOG, CONTRIBUTING, license, and GitLab
-project-facing surfaces can easily blur document authority with repository baseline mechanics. The
+project-facing surfaces can blur document authority with repository baseline mechanics. The
 activation system should prove that boundary explicitly rather than rely on prose memory.
 
 ---

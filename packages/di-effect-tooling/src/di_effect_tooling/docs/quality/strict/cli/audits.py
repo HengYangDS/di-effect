@@ -70,6 +70,10 @@ MODE_OPTION = typer.Option(
     '--mode',
     help='Strict audit mode to run. Repeat for multiple modes.',
 )
+PATHS_ARGUMENT = typer.Argument(
+    None,
+    help='Optional Markdown files or directories for file-scoped strict Vale.',
+)
 
 # ============================================================================
 # Public API
@@ -78,6 +82,7 @@ MODE_OPTION = typer.Option(
 
 def command(
     ctx: typer.Context,
+    paths: list[Path] | None = PATHS_ARGUMENT,
     mode: list[str] | None = MODE_OPTION,
     refresh_baselines: bool = typer.Option(
         DEFAULTS.refresh_baselines,
@@ -118,7 +123,11 @@ def run_strict_audits(args: object, *, root: Path | None = None) -> int:
     modes = _selected_modes(getattr(args, 'mode', None))
     cache_enabled = strict_audit_cache.resolve_strict_audit_cache_enabled(
         getattr(args, 'cache', None)
-    )
+    ) and not _has_explicit_paths(args)
+    explicit_path_mode_error = _explicit_path_mode_error(args, modes)
+    if explicit_path_mode_error:
+        emit_line(explicit_path_mode_error)
+        return 2
     cache_path = (
         strict_audit_cache.resolve_strict_audit_cache_path(
             root_path,
@@ -500,7 +509,18 @@ def _git_worktree_clean(root: Path) -> bool:
 
 def _run_mode_row(mode: str, *, args: object, root: Path) -> dict:
     started = perf_counter()
-    mode_result = _run_mode(mode, args=args, root=root)
+    explicit_vale_files = _explicit_vale_files(root, args=args)
+    if explicit_vale_files is not None:
+        if not explicit_vale_files:
+            return {
+                'mode': mode,
+                'exit_code': 0,
+                'reason': 'no scoped files',
+                'elapsed': perf_counter() - started,
+            }
+        mode_result = _run_mode_for_files(mode, args=args, root=root, files=explicit_vale_files)
+    else:
+        mode_result = _run_mode(mode, args=args, root=root)
     elapsed = perf_counter() - started
     if mode_result is None:
         return {
@@ -520,6 +540,53 @@ def _run_mode_row(mode: str, *, args: object, root: Path) -> dict:
 
 def _strict_audit_workers(mode_count: int) -> int:
     return max(1, min(int(mode_count or 1), len(QUALITY_STRICT_AUDIT_MODES)))
+
+
+def _has_explicit_paths(args: object) -> bool:
+    return bool(getattr(args, 'paths', None))
+
+
+def _explicit_path_mode_error(args: object, modes: Sequence[str]) -> str:
+    if not _has_explicit_paths(args):
+        return ''
+    unsupported = [mode for mode in modes if mode != 'vale']
+    if not unsupported:
+        return ''
+    return 'strict-audit file scope supports --mode vale only'
+
+
+def _explicit_vale_files(root: Path, *, args: object) -> tuple[str, ...] | None:
+    raw_paths = getattr(args, 'paths', None)
+    if not raw_paths:
+        return None
+    selected: list[str] = []
+    seen = set()
+    for raw_path in raw_paths:
+        for rel_path in _iter_explicit_markdown_paths(root, Path(raw_path)):
+            if rel_path in seen:
+                continue
+            if not matches_any_path_glob(
+                rel_path,
+                strict_audit_cache.repo_state_scope(['vale']).path_globs,
+            ):
+                continue
+            selected.append(rel_path)
+            seen.add(rel_path)
+    return tuple(selected)
+
+
+def _iter_explicit_markdown_paths(root: Path, path: Path) -> list[str]:
+    resolved = path if path.is_absolute() else root / path
+    if not resolved.exists():
+        return []
+    if resolved.is_dir():
+        return _iter_markdown_scope_files(root, resolved)
+    if resolved.suffix.lower() != '.md':
+        return []
+    try:
+        return [resolved.resolve().relative_to(root).as_posix()]
+    except ValueError:
+        return []
 
 
 def _strict_audit_exit_code(rows: Sequence[dict]) -> int:

@@ -363,6 +363,11 @@ repos:
     entry: di-effect docs check prose --include-ssot
     language: system
     files: ^(docs/|rules/).*\.md$
+  - id: strict-vale-changed
+    name: Strict prose lint (changed files)
+    entry: di-effect repo check quality strict-audits --mode vale --no-cache
+    language: system
+    files: ^((docs|rules|examples|openspec/changes)/.*\.md|README\.md)$
   - id: check-doc-registry-sync
     name: Check doc registry sync
     entry: di-effect docs sync registry --check

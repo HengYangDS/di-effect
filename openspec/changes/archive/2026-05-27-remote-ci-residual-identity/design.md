@@ -53,8 +53,8 @@ judged.
 
 - Store the active residual as a private in-memory object containing kind, detail, and source
   payload while scanning bounded rows.
-- Close an active residual only when the later observation matches by provider plus job, pipeline,
-  run, workflow run, or SHA/ref identity.
+- Close an active residual only when the recovery observation matches by provider plus job,
+  pipeline, run, workflow run, or SHA/ref identity.
 - Allow scheduler residuals to close on provider/ref matches so retained same-ref scheduler recovery
   evidence still silences stale provider incidents.
 - Keep the public parser return type unchanged: one compact detail string or `None`.
@@ -67,7 +67,7 @@ judged.
   capture already preserves pipeline/job/ref/SHA fields when available; a remaining row is safer
   than a false negative.
 - Risk: Multiple simultaneous residuals are still compacted to one current detail. Mitigation: This
-  keeps the current report shape stable; multi-residual projection can be a later evidence-backed
+  keeps the current report shape stable; multi-residual projection can be a separate evidence-backed
   change if repeated incidents require it.
 
 ---

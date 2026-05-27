@@ -10,9 +10,9 @@ and singular Chronicle note fields can appear as ordinary retained text and stil
 existing owners. If those signals stay invisible, agents fall back to chat memory or create new
 skills for problems the portfolio already owns.
 
-The storage audit also shows an MCP smoke event JSONL path that is currently small but semantically
-the same bounded MCP event stream family. If it grows, the scanner would misclassify a known stream
-as an unclassified projection candidate.
+The storage audit also shows an MCP smoke event JSONL path that is small in the 2026-05-27 evidence
+set but semantically the same bounded MCP event stream family. If it grows, the scanner would
+misclassify a known stream as an unclassified projection candidate.
 
 ---
 
