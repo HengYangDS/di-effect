@@ -7,7 +7,7 @@
 Route unresolved hook timing budget overruns to the existing quality-gate skill owner instead of the
 skill-portfolio meta-skill owner.
 
-`skill-scan` currently reports live pre-commit/pre-push timing budget overruns as
+On 2026-05-27, `skill-scan` reported live pre-commit/pre-push timing budget overruns as
 `meta_skill_evidence:evaluate` owned by `di-effect-skill-portfolio-governance`. That overstates the
 semantic subject. A hook timing overrun is first a quality-gate feedback-loop residual; it is not a
 new-skill discovery gap unless the evidence also names a skill routing, proof, or discovery failure.

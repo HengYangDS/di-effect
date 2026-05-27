@@ -34,7 +34,7 @@ generated policy governance-fact artifacts from evidence inputs.
   only when the latest parseable hook timing event in that file has top-level `budget_exceeded=true`
 - AND the row MUST use an issue that identifies a hook timing residual
 - AND the row MUST preserve source paths and compact source details when present
-- AND earlier budget overruns followed by a later in-budget hook timing event MUST NOT emit a
+- AND earlier budget overruns followed by a subsequent in-budget hook timing event MUST NOT emit a
   current skill opportunity row
 
 #### Scenario: hook timing source detail stays timing evidence
