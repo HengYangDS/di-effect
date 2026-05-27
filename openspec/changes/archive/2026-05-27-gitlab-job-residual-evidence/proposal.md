@@ -50,9 +50,9 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `agent-surface-contracts`: subject=remote-ci-evidence-capture; reuse=extend; change=record
-  failed GitLab job residual facts from bounded traces; invariant=remote CI runtime residuals route
-  to the existing CI runtime parity owner; reason=pipeline-level evidence cannot preserve concrete
+- `agent-surface-contracts`: subject=remote-ci-evidence-capture; reuse=extend; change=record failed
+  GitLab job residual facts from bounded traces; invariant=remote CI runtime residuals route to the
+  existing CI runtime parity owner; reason=pipeline-level evidence cannot preserve concrete
   dependency-fetch causes; facet:surface=skills; facet:lifecycle=validation
 
 ---
