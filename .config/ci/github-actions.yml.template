@@ -120,8 +120,7 @@ jobs:
         esac
         ci_bin_dir="var/tools/ci/bin"
         mkdir -p "${ci_bin_dir}"
-        curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" \
-          > "${ci_bin_dir}/shfmt"
+        sh .config/ci/download_file.sh "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" "${ci_bin_dir}/shfmt"
         chmod +x "${ci_bin_dir}/shfmt"
         echo "${PWD}/${ci_bin_dir}" >> "${GITHUB_PATH}"
         "${ci_bin_dir}/shfmt" --version
@@ -248,8 +247,9 @@ jobs:
             ;;
         esac
         mkdir -p .bin
-        curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" \
-          | tar -xz -C .bin gitleaks
+        archive_path="var/tmp/ci/gitleaks.tar.gz"
+        sh .config/ci/download_file.sh "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" "${archive_path}"
+        tar -xzf "${archive_path}" -C .bin gitleaks
         echo "$(pwd)/.bin" >> "$GITHUB_PATH"
     - name: Run gitleaks
       run: |

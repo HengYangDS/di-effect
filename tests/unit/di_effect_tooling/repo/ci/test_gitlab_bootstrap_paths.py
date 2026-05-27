@@ -39,6 +39,14 @@ _HOSTED_GITHUB_CI_SURFACES = (
     Path('.config/ci/github-actions.yml.template'),
     Path('.github/workflows/ci.yml'),
 )
+_CI_EXTERNAL_DOWNLOAD_SURFACES = (
+    *_HOSTED_GITLAB_CI_SURFACES,
+    *_HOSTED_GITHUB_CI_SURFACES,
+    Path('.config/ci/gitlab-ci.local.yml'),
+    Path('.config/ci/act.local.yml'),
+)
+_CI_DOWNLOAD_HELPER = Path('.config/ci/download_file.sh')
+_CI_NODESOURCE_INSTALLER = Path('.config/ci/install_node_from_nodesource.sh')
 _HOSTED_CI_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
@@ -229,6 +237,46 @@ def test_hosted_github_full_repo_gitleaks_scan_is_scheduled(surface: Path) -> No
     assert 'commit-range scan follows' in content
     assert '.bin/gitleaks detect --source . --config .gitleaks.toml' in content
     assert 'pre-commit run gitleaks' not in content
+
+
+def test_ci_external_download_helper_has_bounded_retry_contract() -> None:
+    content = _read_surface(_CI_DOWNLOAD_HELPER)
+
+    assert 'DI_EFFECT_CI_DOWNLOAD_ATTEMPTS' in content
+    assert 'DI_EFFECT_CI_DOWNLOAD_CONNECT_TIMEOUT_SECONDS' in content
+    assert 'DI_EFFECT_CI_DOWNLOAD_MAX_TIME_SECONDS' in content
+    assert 'curl -fsSL \\' in content
+    assert '-o "${tmp}"' in content
+    assert '[ -s "${tmp}" ]' in content
+    assert 'mv "${tmp}" "${dest}"' in content
+    assert 'retrying ${attempt}/${attempts}' in content
+    assert 'Download failed after ${attempts} attempt(s)' in content
+
+
+def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> None:
+    content = _read_surface(_CI_NODESOURCE_INSTALLER)
+
+    assert 'sh .config/ci/download_file.sh \\' in content
+    assert 'nodesource-repo.gpg.key' in content
+    assert 'gpg --batch --yes --dearmor' in content
+    assert 'di_effect_ci_apt_retry apt-get update' in content
+    assert 'di_effect_ci_apt_retry apt-get install' in content
+    assert 'curl -fsSL' not in content
+    assert '| gpg --dearmor' not in content
+
+
+@pytest.mark.parametrize('surface', _CI_EXTERNAL_DOWNLOAD_SURFACES)
+def test_ci_external_downloads_use_repo_retry_helper(surface: Path) -> None:
+    content = _read_surface(surface)
+
+    assert 'curl -fsSL' not in content
+    assert '| gpg --dearmor' not in content
+    assert '| tar -xz' not in content
+    assert '| gzip -dc' not in content
+    assert (
+        'sh .config/ci/download_file.sh' in content
+        or 'sh .config/ci/install_node_from_nodesource.sh' in content
+    )
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)

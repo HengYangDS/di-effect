@@ -199,20 +199,7 @@ after_script:
 - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-script sh .config/ci/ensure_policy_cache_surfaces.sh
 
 .install_node_24: &install_node_24 |
-  set -e
-  NODE_MAJOR="$(cat .node-version)"
-  export DEBIAN_FRONTEND=noninteractive
-  apt-get update
-  apt-get install -y --no-install-recommends ca-certificates curl gnupg
-  install -d -m 0755 /etc/apt/keyrings
-  curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key \
-    | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg
-  echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_${NODE_MAJOR}.x nodistro main" \
-    > /etc/apt/sources.list.d/nodesource.list
-  apt-get update
-  apt-get install -y --no-install-recommends nodejs
-  node --version
-  npm --version
+  sh .config/ci/install_node_from_nodesource.sh
 
 .install_mermaid_browser: &install_mermaid_browser |
   set -euo pipefail
@@ -339,8 +326,9 @@ after_script:
     esac
     ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
-    curl -fsSL "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" \
-      | tar -xz -C "${ci_bin_dir}" actionlint
+    archive_path="var/tmp/ci/actionlint.tar.gz"
+    sh .config/ci/download_file.sh "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" "${archive_path}"
+    tar -xzf "${archive_path}" -C "${ci_bin_dir}" actionlint
     chmod +x "${ci_bin_dir}/actionlint"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
     actionlint -version
@@ -359,8 +347,9 @@ after_script:
   esac
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
-  curl -fsSL "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" \
-    | gzip -dc > "${ci_bin_dir}/taplo"
+  archive_path="var/tmp/ci/taplo.gz"
+  sh .config/ci/download_file.sh "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" "${archive_path}"
+  gzip -dc "${archive_path}" > "${ci_bin_dir}/taplo"
   chmod +x "${ci_bin_dir}/taplo"
   export DI_EFFECT_TAPLO_BIN="$(pwd)/${ci_bin_dir}/taplo"
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
@@ -384,8 +373,7 @@ after_script:
   esac
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
-  curl -fsSL "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" \
-    > "${ci_bin_dir}/shfmt"
+  sh .config/ci/download_file.sh "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" "${ci_bin_dir}/shfmt"
   chmod +x "${ci_bin_dir}/shfmt"
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   shfmt --version
@@ -537,8 +525,9 @@ gitleaks:
     esac
     ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
-    curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" \
-      | tar -xz -C "${ci_bin_dir}" gitleaks
+    archive_path="var/tmp/ci/gitleaks.tar.gz"
+    sh .config/ci/download_file.sh "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" "${archive_path}"
+    tar -xzf "${archive_path}" -C "${ci_bin_dir}" gitleaks
     chmod +x "${ci_bin_dir}/gitleaks"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   - mkdir -p var/reports/gitleaks

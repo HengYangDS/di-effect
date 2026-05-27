@@ -405,6 +405,11 @@ instead of pushing a task branch.
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates install Node
   from [`.node-version`](../../.node-version) (NodeSource) to avoid distro-package drift.
+- Hosted and emulator bootstrap downloads use [`.config/ci/download_file.sh`](download_file.sh) for
+  bounded retries, timeout controls, temp-file staging, and non-empty output checks before archive
+  extraction or GPG dearmor. NodeSource apt setup is centralized in
+  [`.config/ci/install_node_from_nodesource.sh`](install_node_from_nodesource.sh) so CI YAML does
+  not stream partial HTTPS responses directly into `gpg`, `tar`, or `gzip`.
 - Docs jobs run `di-effect docs check run` via
   [`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py`][ref-7] (linkcheck only
   on schedules) and
