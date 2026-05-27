@@ -199,6 +199,24 @@ acceptance = [
 ]
 
 [[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "remote-ci-runtime-residual-identity"
+kind = "positive_activation"
+prompt = "Remote CI evidence records a dependency-fetch job failure followed by a clean pipeline observation for a different pipeline, ref, or SHA; keep the original runtime residual live until matching recovery evidence appears."
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/references/ci_runtime_parity_reference.md",
+]
+acceptance = [
+  "The agent treats unrelated clean hosted CI observations as insufficient closure evidence for a runtime residual.",
+  "The agent keeps CI runtime parity diagnosis as the primary owner until provider plus job, pipeline, run, workflow run, or SHA/ref identity proves recovery.",
+  "The agent does not create a new skill, datastore, or parser dependency for residual identity matching.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
 id = "remote-ci-mcp-smoke-timeout-residual"
 kind = "positive_activation"
 prompt = "A hosted policy job reaches the runner, re-execs MCP smoke in the repo-local venv, then fails on OpenSpec MCP smoke timeout or a TaskGroup timeout detail."

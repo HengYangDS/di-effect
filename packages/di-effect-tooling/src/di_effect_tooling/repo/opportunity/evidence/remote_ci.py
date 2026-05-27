@@ -72,6 +72,8 @@ _REMOTE_CI_RUNTIME_RESIDUAL_CATEGORIES = frozenset(
         'runner_resource_pressure',
     )
 )
+_REMOTE_CI_SUCCESS_STATUSES = frozenset(('passed', 'success', 'succeeded'))
+_RemoteCiResidual = tuple[str, str, Mapping[object, object]]
 
 # ============================================================================
 # Public API
@@ -88,7 +90,6 @@ def remote_ci_unresolved_runtime_residual_detail(text: str) -> str | None:
     if not text:
         return None
     rows: list[Mapping[object, object]] = []
-    unresolved_runtime_residual_detail = None
     for line in text.splitlines():
         if not line.strip():
             continue
@@ -99,25 +100,24 @@ def remote_ci_unresolved_runtime_residual_detail(text: str) -> str | None:
         if not isinstance(payload, Mapping):
             continue
         rows.append(cast(Mapping[object, object], payload))
-    for row in rows:
-        unresolved_runtime_residual_detail = _remote_ci_row_residual_detail(
-            row,
-            prior_detail=unresolved_runtime_residual_detail,
-        )
-    return unresolved_runtime_residual_detail
+    return remote_ci_unresolved_runtime_residual_detail_from_rows(
+        cast(Sequence[Mapping[str, object]], rows)
+    )
 
 
 def remote_ci_unresolved_runtime_residual_detail_from_rows(
     rows: Sequence[Mapping[str, object]],
 ) -> str | None:
     """Return source detail from pre-parsed remote CI JSONL rows."""
-    unresolved_runtime_residual_detail = None
+    unresolved_runtime_residual: _RemoteCiResidual | None = None
     for row in rows:
-        unresolved_runtime_residual_detail = _remote_ci_row_residual_detail(
+        unresolved_runtime_residual = _remote_ci_row_residual(
             cast(Mapping[object, object], row),
-            prior_detail=unresolved_runtime_residual_detail,
+            prior_residual=unresolved_runtime_residual,
         )
-    return unresolved_runtime_residual_detail
+    if unresolved_runtime_residual is None:
+        return None
+    return _remote_ci_residual_detail_text(unresolved_runtime_residual)
 
 
 # ============================================================================
@@ -125,27 +125,115 @@ def remote_ci_unresolved_runtime_residual_detail_from_rows(
 # ============================================================================
 
 
-def _remote_ci_row_residual_detail(
+def _remote_ci_row_residual(
     payload: Mapping[object, object],
     *,
-    prior_detail: str | None,
-) -> str | None:
-    """Return the updated unresolved residual detail after one row."""
+    prior_residual: _RemoteCiResidual | None,
+) -> _RemoteCiResidual | None:
+    """Return the updated unresolved residual after one row."""
     if not _is_remote_ci_pipeline_payload(payload):
-        return prior_detail
-    if _remote_ci_recovery_closes_residual(payload):
-        return None
+        return prior_residual
     if _has_remote_ci_runtime_residual(payload):
-        return _remote_ci_residual_detail(
-            payload,
-            kind='runtime',
-        )
+        if _remote_ci_recovery_closes_residual(payload):
+            return _prior_after_self_closed_residual(payload, prior_residual=prior_residual)
+        return 'runtime', _remote_ci_residual_detail(payload, kind='runtime'), payload
     if _has_remote_ci_scheduler_residual(payload):
-        return _remote_ci_residual_detail(
-            payload,
-            kind='scheduler',
-        )
-    return None
+        if _remote_ci_recovery_closes_residual(payload):
+            return _prior_after_self_closed_residual(payload, prior_residual=prior_residual)
+        return 'scheduler', _remote_ci_residual_detail(payload, kind='scheduler'), payload
+    if _remote_ci_clean_observation_closes_residual(payload, prior_residual=prior_residual):
+        return None
+    return prior_residual
+
+
+def _prior_after_self_closed_residual(
+    payload: Mapping[object, object],
+    *,
+    prior_residual: _RemoteCiResidual | None,
+) -> _RemoteCiResidual | None:
+    if prior_residual is None:
+        return None
+    if _remote_ci_observation_matches_residual(payload, prior_residual):
+        return None
+    return prior_residual
+
+
+def _remote_ci_clean_observation_closes_residual(
+    payload: Mapping[object, object],
+    *,
+    prior_residual: _RemoteCiResidual | None,
+) -> bool:
+    if prior_residual is None:
+        return False
+    if not _remote_ci_observation_matches_residual(payload, prior_residual):
+        return False
+    return (
+        _remote_ci_status(payload) in _REMOTE_CI_SUCCESS_STATUSES
+        or _remote_ci_recovered_status(payload) in _REMOTE_CI_SUCCESS_STATUSES
+    )
+
+
+def _remote_ci_observation_matches_residual(
+    payload: Mapping[object, object],
+    residual: _RemoteCiResidual,
+) -> bool:
+    residual_payload = _remote_ci_residual_payload(residual)
+    if not _remote_ci_providers_compatible(payload, residual_payload):
+        return False
+    for key in ('job_id', 'pipeline_id', 'run_id', 'workflow_run_id'):
+        if _payload_tokens_match(payload, residual_payload, key):
+            return True
+    if _remote_ci_sha_ref_matches(payload, residual_payload):
+        return True
+    return _remote_ci_residual_kind(residual) == 'scheduler' and _payload_tokens_match(
+        payload,
+        residual_payload,
+        'ref',
+    )
+
+
+def _remote_ci_residual_kind(residual: _RemoteCiResidual) -> str:
+    return residual[0]
+
+
+def _remote_ci_residual_detail_text(residual: _RemoteCiResidual) -> str:
+    return residual[1]
+
+
+def _remote_ci_residual_payload(residual: _RemoteCiResidual) -> Mapping[object, object]:
+    return residual[2]
+
+
+def _remote_ci_providers_compatible(
+    payload: Mapping[object, object],
+    residual_payload: Mapping[object, object],
+) -> bool:
+    provider = _payload_token(payload, 'provider')
+    residual_provider = _payload_token(residual_payload, 'provider')
+    return not (provider and residual_provider and provider != residual_provider)
+
+
+def _payload_tokens_match(
+    payload: Mapping[object, object],
+    residual_payload: Mapping[object, object],
+    key: str,
+) -> bool:
+    token = _payload_token(payload, key)
+    residual_token = _payload_token(residual_payload, key)
+    return bool(token and residual_token and token == residual_token)
+
+
+def _remote_ci_sha_ref_matches(
+    payload: Mapping[object, object],
+    residual_payload: Mapping[object, object],
+) -> bool:
+    sha = _payload_token(payload, 'sha')
+    residual_sha = _payload_token(residual_payload, 'sha')
+    if not sha or not residual_sha or sha != residual_sha:
+        return False
+    ref = _payload_token(payload, 'ref')
+    residual_ref = _payload_token(residual_payload, 'ref')
+    return not (ref and residual_ref and ref != residual_ref)
 
 
 def _is_remote_ci_pipeline_payload(payload: Mapping[object, object]) -> bool:
@@ -317,6 +405,10 @@ def _remote_ci_status(payload: Mapping[object, object]) -> str:
 
 
 def _lowered_payload_text(payload: Mapping[object, object], key: str) -> str:
+    return str(payload.get(key) or '').strip().lower()
+
+
+def _payload_token(payload: Mapping[object, object], key: str) -> str:
     return str(payload.get(key) or '').strip().lower()
 
 
