@@ -30,6 +30,7 @@ from di_effect_tooling.repo.opportunity.evidence.chronicle import (
 )
 from di_effect_tooling.repo.opportunity.evidence.chronicle import is_chronicle_skill_evidence_file
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import HOOK_TIMING_EVIDENCE_FILES
+from di_effect_tooling.repo.opportunity.evidence.hook_timing import POLICY_TIMING_EVIDENCE_FILE
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import (
     hook_timing_unresolved_budget_overrun_detail,
 )
@@ -165,6 +166,7 @@ def _collect_evidence_sources(
     meta_skill_source_details: dict[str, dict[str, str]] = defaultdict(dict)
     existing_skill_sources: dict[str, set[str]] = defaultdict(set)
     existing_skill_source_details: dict[str, dict[str, str]] = defaultdict(dict)
+    policy_timing_rows: list[dict[str, object]] | None = None
     for evidence_file in evidence_files:
         rel_source = _repo_rel(root, evidence_file)
         if is_chronicle_skill_evidence_file(rel_source):
@@ -180,13 +182,14 @@ def _collect_evidence_sources(
             )
             continue
         if is_hook_timing_evidence_file(rel_source):
-            hook_timing_detail = hook_timing_unresolved_budget_overrun_detail(
-                _read_limited_text(evidence_file)
+            policy_timing_rows = _collect_hook_timing_evidence_source(
+                root=root,
+                evidence_file=evidence_file,
+                rel_source=rel_source,
+                policy_timing_rows=policy_timing_rows,
+                meta_skill_sources=meta_skill_sources,
+                meta_skill_source_details=meta_skill_source_details,
             )
-            if hook_timing_detail is not None:
-                meta_skill_sources['evaluate'].add(rel_source)
-                if hook_timing_detail:
-                    meta_skill_source_details['evaluate'][rel_source] = hook_timing_detail
             continue
         if is_remote_ci_pipeline_evidence_file(rel_source):
             remote_ci_rows = _read_limited_jsonl_mappings(evidence_file)
@@ -254,6 +257,30 @@ def _collect_chronicle_evidence_source(
         meta_skill_sources=meta_skill_sources,
         meta_skill_source_details=meta_skill_source_details,
     )
+
+
+def _collect_hook_timing_evidence_source(
+    *,
+    root: Path,
+    evidence_file: Path,
+    rel_source: str,
+    policy_timing_rows: list[dict[str, object]] | None,
+    meta_skill_sources: dict[str, set[str]],
+    meta_skill_source_details: dict[str, dict[str, str]],
+) -> list[dict[str, object]]:
+    """Collect one hook timing source and return the loaded policy timing row cache."""
+    resolved_policy_timing_rows = (
+        _read_policy_timing_rows(root) if policy_timing_rows is None else policy_timing_rows
+    )
+    hook_timing_detail = hook_timing_unresolved_budget_overrun_detail(
+        _read_limited_text(evidence_file),
+        policy_timing_rows=resolved_policy_timing_rows,
+    )
+    if hook_timing_detail is not None:
+        meta_skill_sources['evaluate'].add(rel_source)
+        if hook_timing_detail:
+            meta_skill_source_details['evaluate'][rel_source] = hook_timing_detail
+    return resolved_policy_timing_rows
 
 
 def _collect_text_evidence_source(
@@ -492,6 +519,13 @@ def _read_limited_jsonl_mappings(path: Path) -> list[dict[str, object]]:
         max_bytes=_MAX_EVIDENCE_JSONL_TAIL_BYTES,
         skip_invalid=True,
     )
+
+
+def _read_policy_timing_rows(root: Path) -> list[dict[str, object]]:
+    path = root / POLICY_TIMING_EVIDENCE_FILE
+    if not path.is_file():
+        return []
+    return _read_limited_jsonl_mappings(path)
 
 
 def _load_contract_rows(root: Path) -> tuple[Mapping[str, object], ...]:

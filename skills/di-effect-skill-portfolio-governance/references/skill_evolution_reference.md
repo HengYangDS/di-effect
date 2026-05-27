@@ -296,6 +296,13 @@ self-correction quality. Earlier budget overruns remain Chronicle facts but do n
 skill opportunities after a later in-budget hook event. Hook timing rows without a top-level budget
 overrun stay silent, including nested diagnostics or textual tokens.
 
+When a live hook timing overrun includes a full-policy stage duration and retained bounded policy
+timing rows contain a matching full-policy observation, preserve compact policy timing context in
+the source detail. Include wall time, cache mix, executed count, and the slowest executed policy
+steps so follow-up work can distinguish cache posture, broad step cost, and concentrated slow checks
+without loading full JSONL history or policy logs. If no timing row matches the hook stage duration,
+keep only the hook budget detail rather than attaching stale policy timing evidence.
+
 Remote CI scheduler rows are also evaluated narrowly. The scanner parses
 `var/evidence/ci/remote-pipelines.events.jsonl` as JSONL and treats only the last parseable remote
 CI observation in file order as unresolved residual evidence. A row maps to

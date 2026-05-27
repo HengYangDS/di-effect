@@ -1323,6 +1323,17 @@ generated policy governance-fact artifacts from evidence inputs.
 - THEN the format-selection gate MUST fail with guidance to use
   `.config/tooling/repo/skill_proofs.toml`
 
+#### Scenario: hook timing overrun preserves matching policy timing context
+
+- GIVEN the latest parseable hook timing row has a top-level budget overrun for full policy
+- AND retained bounded policy timing rows include a matching full-policy timing observation
+- WHEN `di-effect repo opportunity skill-scan` builds source detail for the hook timing residual
+- THEN the emitted meta-skill evidence row MUST preserve the hook budget violation
+- AND it SHOULD append compact policy timing context including wall time, cache mix, executed count,
+  and the slowest executed policy steps
+- AND stale or unmatched policy timing rows MUST NOT be attached as if they explained the hook
+  timing residual
+
 ### Requirement: Skill References Share External Adoption Trust Boundary
 
 Skill opportunity discovery MUST apply the same external skill adoption trust-boundary requirement
