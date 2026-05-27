@@ -220,7 +220,9 @@ events stay `bounded` when they have declared row+byte-bounded tail/stream reade
 appends should not make tracked skill artifacts drift. Large unclassified `var/evidence/*.jsonl`
 streams become an `evidence_existing_skill` row for `di-effect-skill-portfolio-governance` with
 exact file and tail-sample sizes so the next task classifies the stream owner or adds a bounded
-reader/projection before mining it further.
+reader/projection before mining it further. MCP smoke event streams under
+`var/tools/mcp/**/mcp_servers/events.jsonl` are part of the bounded MCP service-evidence family; do
+not let routine growth of those local runtime facts create a storage projection task.
 
 Chronicle remains the judged execution record. JSONL is still the right write-side primitive for
 append-only local facts when the operation is append, stream, tail, compact, or audit. Add a query
@@ -242,6 +244,12 @@ It classifies evidence rows separately from structural portfolio drift:
 | `evidence_meta_skill`     | `meta_skill_evidence`       | Evidence concerns managing, evaluating, composing, or securing other skills; `skill` is the portfolio owner and `meta_skill_kind` is the family | Evaluate as second-order portfolio mechanism     |
 | `evidence_existing_skill` | existing skill residual     | Structured evidence names a concrete residual whose primary owner already exists                                                                | Patch the existing skill, proof, or mechanism    |
 
+Concrete text residuals can also route to existing skills when the owner is already clear. Repeated
+local Vale/prose output is a `di-effect-quality-gate-triage` residual, not a reason to create a Vale
+skill. GitLab project-facing gaps such as missing Wiki visibility, Unverified status, or missing
+README, LICENSE, CI/CD, CHANGELOG, or CONTRIBUTING visibility route to
+`di-effect-repo-infrastructure-governance`, not to a new project-surface skill.
+
 Evidence mining is language-tolerant for the repository's operating language. It recognizes English
 and Chinese markers for unknown skills, meta-skill candidates, routing misses, trigger errors,
 negative controls, skill lifecycle drift, skill representation gaps, and skill safety/supply-chain
@@ -262,7 +270,9 @@ wins and no new-skill row is emitted. If the active portfolio is fully namespace
 repo-skill candidate appears, the scanner reports it under the repository `di-effect-*` namespace.
 Subject-first explicit markers such as `skill gap: <name>`, `skill needed: <name>`, and
 `技能缺口：<name>` follow the same extraction and normalization path. Keep this bounded to machine-shaped
-candidate names; generic discovery-gap prose remains meta-skill evidence.
+candidate names; generic discovery-gap prose remains meta-skill evidence. Chronicle `note` and
+`notes` fields are both valid bounded evidence carriers; treat singular `note` as another compact
+text field rather than a reason to read the full Chronicle stream.
 
 Do not feed the live `var/artifacts/skills/opportunities.*` output back into the same scan. Use
 history snapshots or concrete execution evidence so the loop discovers new signals rather than

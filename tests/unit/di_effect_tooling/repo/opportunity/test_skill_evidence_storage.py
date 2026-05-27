@@ -119,3 +119,31 @@ def test_skill_report_keeps_bounded_stream_append_posture_stable(tmp_path: Path)
     ]
 
     assert before == after
+
+
+def test_skill_report_classifies_nested_mcp_smoke_events_as_bounded_stream(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    write_jsonl_documents_file(
+        tmp_path / 'var' / 'tools' / 'mcp' / 'control_plane_smoke' / 'mcp_servers' / 'events.jsonl',
+        ({'event': 'mcp_server_observation', 'payload': 'x' * 1200} for _index in range(900)),
+        ensure_parent=True,
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    assert payload['opportunity_count'] == 0
+    storage = cast(dict[str, object], payload['evidence_storage'])
+    assert isinstance(storage, dict)
+    assert storage['large_jsonl_count'] == 1
+    assert storage['projection_candidate_count'] == 0
+    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    first_row = largest_jsonl[0]
+    assert first_row['path'] == 'var/tools/mcp/control_plane_smoke/mcp_servers/events.jsonl'
+    assert first_row['status'] == 'bounded'
+    assert first_row['storage_role'] == 'mcp_event_fact_stream'
+    assert first_row['query_strategy'] == 'row+byte-bounded MCP service-evidence readers'
+    assert 'bytes' not in first_row
+    assert 'tail_sample_bytes' not in first_row

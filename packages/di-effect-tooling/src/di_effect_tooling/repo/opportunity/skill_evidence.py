@@ -29,25 +29,32 @@ from di_effect_tooling.repo.opportunity.evidence.chronicle import (
     chronicle_skill_evidence_text_from_rows,
 )
 from di_effect_tooling.repo.opportunity.evidence.chronicle import is_chronicle_skill_evidence_file
+from di_effect_tooling.repo.opportunity.evidence.existing_skill import CI_RUNTIME_RESIDUAL_ISSUE
+from di_effect_tooling.repo.opportunity.evidence.existing_skill import (
+    QUALITY_GATE_TIMING_RESIDUAL_ISSUE,
+)
+from di_effect_tooling.repo.opportunity.evidence.existing_skill import existing_skill_evidence_shape
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import HOOK_TIMING_EVIDENCE_FILES
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import POLICY_TIMING_EVIDENCE_FILE
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import (
     hook_timing_unresolved_budget_overrun_detail,
 )
 from di_effect_tooling.repo.opportunity.evidence.hook_timing import is_hook_timing_evidence_file
-from di_effect_tooling.repo.opportunity.evidence.meta_skill import (
-    evidence_explicit_meta_skill_names,
-)
 from di_effect_tooling.repo.opportunity.evidence.meta_skill import evidence_meta_skill_keys
 from di_effect_tooling.repo.opportunity.evidence.meta_skill import (
     evidence_meta_skill_source_details,
 )
-from di_effect_tooling.repo.opportunity.evidence.remote_ci import CI_RUNTIME_PARITY_SKILL
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     is_remote_ci_pipeline_evidence_file,
 )
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     remote_ci_unresolved_runtime_residual_detail_from_rows,
+)
+from di_effect_tooling.repo.opportunity.evidence.textual.residuals import (
+    text_existing_skill_residual_details,
+)
+from di_effect_tooling.repo.opportunity.evidence.textual.skill_candidates import (
+    evidence_skill_names,
 )
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
     SKILLS_HISTORY_MAX_SNAPSHOTS,
@@ -63,28 +70,6 @@ from di_effect_tooling.runtime.shape import mapping_sequence
 # Types and Constants
 # ============================================================================
 
-_SKILL_INVOCATION_TOKEN_RE = re.compile(r'\$[a-z0-9][a-z0-9-]*')
-_SKILL_INVOCATION_NAMESPACES = ('di-effect-', 'openspec-')
-_SKILL_GAP_MARKER_RE = re.compile(
-    r'\b(?:missing|needed|candidate|new)\s+skill(?:\s+opportunity)?\s*[:=]\s*'
-    r'([a-z0-9][a-z0-9-]*)',
-    re.IGNORECASE,
-)
-_SKILL_SUBJECT_FIRST_GAP_MARKER_RE = re.compile(
-    r'\bskill\s+(?:gap|needed|missing|candidate|opportunity)\s*[:=]\s*'
-    r'([a-z0-9][a-z0-9-]*)',
-    re.IGNORECASE,
-)
-_CJK_SKILL_GAP_MARKER_RE = re.compile(
-    r'(?:缺少|需要|候选|新增|新的?)\s*(?:skill|技能)(?:机会|缺口)?\s*[\uFF1A:=]\s*'
-    r'([a-z0-9][a-z0-9-]*)',
-    re.IGNORECASE,
-)
-_CJK_SKILL_SUBJECT_FIRST_GAP_MARKER_RE = re.compile(
-    r'(?:skill|技能)\s*(?:机会|缺口|需要|缺少|候选)\s*[\uFF1A:=]\s*'
-    r'([a-z0-9][a-z0-9-]*)',
-    re.IGNORECASE,
-)
 _REPO_PATH_RE = re.compile(
     r'(?<![\w./$-])'
     r'(?:AGENTS\.md|README\.md|di-effect|\.config|\.github|\.gitlab|\.githooks|docs|examples|'
@@ -103,14 +88,6 @@ _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
 _IGNORED_EVIDENCE_PATH_PREFIXES = ('var/',)
 _SKILL_PORTFOLIO_OWNER = 'di-effect-skill-portfolio-governance'
-_EXISTING_SKILL_EVIDENCE_SHAPES = {
-    CI_RUNTIME_PARITY_SKILL: ('ci_runtime_residual_evidence', 40, 'ci-runtime-parity residual'),
-    'di-effect-quality-gate-triage': (
-        'quality_gate_timing_residual_evidence',
-        40,
-        'quality-gate timing residual',
-    ),
-}
 
 # ============================================================================
 # Public API
@@ -187,6 +164,8 @@ def _collect_evidence_sources(
                 uncovered_path_sources=uncovered_path_sources,
                 meta_skill_sources=meta_skill_sources,
                 meta_skill_source_details=meta_skill_source_details,
+                existing_skill_sources=existing_skill_sources,
+                existing_skill_source_details=existing_skill_source_details,
             )
             continue
         if is_hook_timing_evidence_file(rel_source):
@@ -205,9 +184,9 @@ def _collect_evidence_sources(
                 remote_ci_rows
             )
             if remote_ci_detail is not None:
-                existing_skill_sources[CI_RUNTIME_PARITY_SKILL].add(rel_source)
+                existing_skill_sources[CI_RUNTIME_RESIDUAL_ISSUE].add(rel_source)
                 if remote_ci_detail:
-                    existing_skill_source_details[CI_RUNTIME_PARITY_SKILL][rel_source] = (
+                    existing_skill_source_details[CI_RUNTIME_RESIDUAL_ISSUE][rel_source] = (
                         remote_ci_detail
                     )
             continue
@@ -223,6 +202,8 @@ def _collect_evidence_sources(
             uncovered_path_sources=uncovered_path_sources,
             meta_skill_sources=meta_skill_sources,
             meta_skill_source_details=meta_skill_source_details,
+            existing_skill_sources=existing_skill_sources,
+            existing_skill_source_details=existing_skill_source_details,
         )
     return (
         unknown_skill_sources,
@@ -244,6 +225,8 @@ def _collect_chronicle_evidence_source(
     uncovered_path_sources: dict[str, set[str]],
     meta_skill_sources: dict[str, set[str]],
     meta_skill_source_details: dict[str, dict[str, str]],
+    existing_skill_sources: dict[str, set[str]],
+    existing_skill_source_details: dict[str, dict[str, str]],
 ) -> None:
     text = chronicle_skill_evidence_text_from_rows(
         tail_jsonl_mappings(
@@ -264,6 +247,8 @@ def _collect_chronicle_evidence_source(
         uncovered_path_sources=uncovered_path_sources,
         meta_skill_sources=meta_skill_sources,
         meta_skill_source_details=meta_skill_source_details,
+        existing_skill_sources=existing_skill_sources,
+        existing_skill_source_details=existing_skill_source_details,
     )
 
 
@@ -285,9 +270,9 @@ def _collect_hook_timing_evidence_source(
         policy_timing_rows=resolved_policy_timing_rows,
     )
     if hook_timing_detail is not None:
-        existing_skill_sources['di-effect-quality-gate-triage'].add(rel_source)
+        existing_skill_sources[QUALITY_GATE_TIMING_RESIDUAL_ISSUE].add(rel_source)
         if hook_timing_detail:
-            existing_skill_source_details['di-effect-quality-gate-triage'][rel_source] = (
+            existing_skill_source_details[QUALITY_GATE_TIMING_RESIDUAL_ISSUE][rel_source] = (
                 hook_timing_detail
             )
     return resolved_policy_timing_rows
@@ -303,17 +288,21 @@ def _collect_text_evidence_source(
     uncovered_path_sources: dict[str, set[str]],
     meta_skill_sources: dict[str, set[str]],
     meta_skill_source_details: dict[str, dict[str, str]],
+    existing_skill_sources: dict[str, set[str]],
+    existing_skill_source_details: dict[str, dict[str, str]],
 ) -> None:
+    for issue, detail in text_existing_skill_residual_details(text).items():
+        existing_skill_sources[issue].add(rel_source)
+        existing_skill_source_details[issue][rel_source] = detail
     meta_skill_details = evidence_meta_skill_source_details(text)
     for meta_skill_key in evidence_meta_skill_keys(text):
         meta_skill_sources[meta_skill_key].add(rel_source)
         detail = meta_skill_details.get(meta_skill_key)
         if detail:
             meta_skill_source_details[meta_skill_key][rel_source] = detail
-    for skill_name in _evidence_skill_names(text):
-        normalized_skill_name = _normalize_evidence_skill_name(skill_name, known_skill_names)
-        if normalized_skill_name not in known_skill_names:
-            unknown_skill_sources[normalized_skill_name].add(rel_source)
+    for skill_name in evidence_skill_names(text, known_skill_names):
+        if skill_name not in known_skill_names:
+            unknown_skill_sources[skill_name].add(rel_source)
     for rel_path in _evidence_repo_paths(text):
         if _is_ignored_evidence_path(rel_path):
             continue
@@ -401,14 +390,11 @@ def _existing_skill_rows(
     existing_skill_source_details: Mapping[str, Mapping[str, str]],
 ) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
-    for skill_name, sources in sorted(existing_skill_sources.items()):
-        issue, severity, evidence_subject = _EXISTING_SKILL_EVIDENCE_SHAPES.get(
-            skill_name,
-            ('existing_skill_residual_evidence', 40, 'existing-skill residual'),
-        )
+    for issue_key, sources in sorted(existing_skill_sources.items()):
+        skill_name, issue, severity, evidence_subject = existing_skill_evidence_shape(issue_key)
         source_details = {
             source: detail
-            for source, detail in sorted(existing_skill_source_details.get(skill_name, {}).items())
+            for source, detail in sorted(existing_skill_source_details.get(issue_key, {}).items())
             if source in sources and detail
         }
         extra: dict[str, object] = {}
@@ -563,53 +549,6 @@ def _known_skill_names(
             if skill_dir.is_dir() and (skill_dir / 'SKILL.md').is_file():
                 names.add(skill_dir.name)
     return frozenset(names)
-
-
-def _evidence_skill_names(text: str) -> tuple[str, ...]:
-    names = _namespaced_skill_invocation_names(text)
-    names.update(match.group(1).lower() for match in _SKILL_GAP_MARKER_RE.finditer(text))
-    names.update(
-        match.group(1).lower() for match in _SKILL_SUBJECT_FIRST_GAP_MARKER_RE.finditer(text)
-    )
-    names.update(match.group(1).lower() for match in _CJK_SKILL_GAP_MARKER_RE.finditer(text))
-    names.update(
-        match.group(1).lower() for match in _CJK_SKILL_SUBJECT_FIRST_GAP_MARKER_RE.finditer(text)
-    )
-    names.difference_update(evidence_explicit_meta_skill_names(text))
-    normalized_names = {
-        name for name in names if name.startswith('di-effect-') or f'di-effect-{name}' not in names
-    }
-    return tuple(sorted(normalized_names))
-
-
-def _namespaced_skill_invocation_names(text: str) -> set[str]:
-    names = set()
-    for token in _SKILL_INVOCATION_TOKEN_RE.findall(text):
-        name = token[1:]
-        if name.startswith(_SKILL_INVOCATION_NAMESPACES):
-            names.add(name)
-    return names
-
-
-def _normalize_evidence_skill_name(name: str, known_skill_names: frozenset[str]) -> str:
-    if name in known_skill_names or name.startswith(_SKILL_INVOCATION_NAMESPACES):
-        return name
-    for namespace in _SKILL_INVOCATION_NAMESPACES:
-        namespaced_name = f'{namespace}{name}'
-        if namespaced_name in known_skill_names:
-            return namespaced_name
-    default_namespace = _default_candidate_namespace(known_skill_names)
-    if default_namespace:
-        return f'{default_namespace}{name}'
-    return name
-
-
-def _default_candidate_namespace(known_skill_names: frozenset[str]) -> str:
-    if any(not name.startswith(_SKILL_INVOCATION_NAMESPACES) for name in known_skill_names):
-        return ''
-    if any(name.startswith('di-effect-') for name in known_skill_names):
-        return 'di-effect-'
-    return ''
 
 
 def _evidence_repo_paths(text: str) -> tuple[str, ...]:

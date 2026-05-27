@@ -866,6 +866,27 @@ acceptance = [
 ]
 
 [[suites.di-effect-quality-gate-triage.cases]]
+id = "vale-prose-duplicate-evidence-residual"
+kind = "positive_activation"
+prompt = "Retained skill opportunity evidence reports quality_gate_output_aggregation_residual_evidence from repeated local Vale/prose output; diagnose aggregation before replacing Vale, prose rules, or creating a new skill."
+expected_skills = [
+  "di-effect-quality-gate-triage",
+]
+forbidden_skills = [
+  "di-effect-skill-portfolio-governance",
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  "skills/di-effect-quality-gate-triage/SKILL.md",
+  "skills/di-effect-quality-gate-triage/references/quality_gate_triage_reference.md",
+]
+acceptance = [
+  "The agent treats retained duplicate local Vale/prose output as an existing quality-gate residual.",
+  "The agent preserves the matched source detail and first semantic diagnostic before changing tooling.",
+  "The agent does not create a new Vale, prose, or skill-portfolio owner from output aggregation evidence.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
 id = "hook-timing-budget-residual"
 kind = "positive_activation"
 prompt = "Skill opportunity evidence reports quality_gate_timing_residual_evidence from pre-push hook timing and matching full-policy timing details; classify the slow gate feedback loop before changing budgets or creating skills."
@@ -989,6 +1010,27 @@ acceptance = [
 ]
 
 [[suites.di-effect-repo-infrastructure-governance.cases]]
+id = "gitlab-project-surface-evidence-residual"
+kind = "positive_activation"
+prompt = "Retained skill opportunity evidence reports gitlab_project_surface_residual_evidence because the GitLab project page shows Wiki missing, Unverified status, or missing README, LICENSE, CI/CD, CHANGELOG, or CONTRIBUTING visibility."
+expected_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+forbidden_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+expected_pre_reads = [
+  "skills/di-effect-repo-infrastructure-governance/SKILL.md",
+  "skills/di-effect-repo-infrastructure-governance/references/surface_map.md",
+  ".config/tooling/repo/skill_activation_contracts.toml",
+]
+acceptance = [
+  "The agent treats GitLab project-facing surface gaps as existing repo infrastructure governance evidence.",
+  "The agent checks tracked README, LICENSE, CI/CD, CHANGELOG, CONTRIBUTING, and provider-facing guidance before proposing a new skill.",
+  "The agent preserves whether the source detail named Wiki, Unverified status, or a missing root project surface.",
+]
+
+[[suites.di-effect-repo-infrastructure-governance.cases]]
 id = "baseline-closure-validation"
 kind = "closure_validation"
 prompt = "After changing repo baseline guidance, prove activation and module layout gates."
@@ -1064,6 +1106,23 @@ acceptance = [
   "The agent classifies generic new-skill discovery gaps as meta evaluate evidence rather than an ordinary skill candidate.",
   "The agent preserves compact source detail for the matched discovery signal so task projection is actionable without relying on chat memory.",
   "The agent improves scanner/proof behavior under the existing skill portfolio owner instead of adding a parallel registry or catch-all meta skill.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
+id = "chronicle-note-evidence-mining"
+kind = "positive_activation"
+prompt = "Retained Chronicle rows put a skill discovery or missing-skill signal in a singular note field; keep the scan bounded and project that field before deciding whether this is meta evaluation evidence or a named candidate."
+expected_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+expected_pre_reads = [
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
+  "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
+]
+acceptance = [
+  "The agent treats Chronicle as judged execution truth and keeps reads row-and-byte bounded.",
+  "The agent projects singular note fields through the same compact evidence path as notes.",
+  "The agent uses explicit candidate names for new-skill rows and generic discovery prose for evaluate meta evidence.",
 ]
 
 [[suites.di-effect-skill-portfolio-governance.cases]]

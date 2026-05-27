@@ -92,6 +92,42 @@ def test_skill_opportunity_report_mines_chronicle_missing_skill_candidate(
     ]
 
 
+def test_skill_opportunity_report_mines_chronicle_singular_note_field(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path, skill_name='di-effect-demo')
+    write_skill_contract(tmp_path, skill_name='di-effect-demo')
+    chronicle_path = tmp_path / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle_path.parent.mkdir(parents=True)
+    chronicle_path.write_text(
+        (
+            '{"type": "kernel.chronicle", "entry_kind": "transition", '
+            '"payload": {"note": "User correction: missing skill: release-orchestration."}}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == [
+        {
+            'id': 'candidate:di-effect-release-orchestration:unmapped_skill_invocation',
+            'skill': 'candidate:di-effect-release-orchestration',
+            'issue': 'unmapped_skill_invocation',
+            'severity': 45,
+            'evidence': (
+                '1 evidence source(s) mention unknown skill '
+                '$di-effect-release-orchestration: var/system/chronicle.jsonl'
+            ),
+            'category': 'evidence_new_skill',
+            'source_count': 1,
+            'sources': ['var/system/chronicle.jsonl'],
+        }
+    ]
+
+
 def test_skill_opportunity_report_uses_bounded_chronicle_tail(
     tmp_path: Path,
 ) -> None:

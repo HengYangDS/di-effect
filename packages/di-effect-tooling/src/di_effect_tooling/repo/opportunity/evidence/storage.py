@@ -86,6 +86,11 @@ _KNOWN_STREAM_STRATEGIES = {
         'Keep JSONL while consumers read bounded service evidence.',
     ),
 }
+_MCP_EVENTS_STREAM_STRATEGY = (
+    'mcp_event_fact_stream',
+    'row+byte-bounded MCP service-evidence readers',
+    'Keep JSONL while consumers read bounded service evidence.',
+)
 
 # ============================================================================
 # Public API
@@ -249,7 +254,7 @@ def _jsonl_storage_row(*, root: Path, path: Path) -> tuple[int, dict[str, object
 
 
 def _stream_strategy(rel_path: str, size: int) -> tuple[str, str, str]:
-    known = _KNOWN_STREAM_STRATEGIES.get(rel_path)
+    known = _known_stream_strategy(rel_path)
     if known is not None:
         return known
     if size >= _LARGE_JSONL_BYTES:
@@ -267,11 +272,20 @@ def _stream_strategy(rel_path: str, size: int) -> tuple[str, str, str]:
 
 
 def _status(rel_path: str, size: int) -> str:
-    if rel_path in _KNOWN_STREAM_STRATEGIES:
+    if _known_stream_strategy(rel_path) is not None:
         return 'bounded'
     if size >= _LARGE_JSONL_BYTES:
         return 'projection_candidate'
     return 'small'
+
+
+def _known_stream_strategy(rel_path: str) -> tuple[str, str, str] | None:
+    known = _KNOWN_STREAM_STRATEGIES.get(rel_path)
+    if known is not None:
+        return known
+    if rel_path.startswith('var/tools/mcp/') and rel_path.endswith('/mcp_servers/events.jsonl'):
+        return _MCP_EVENTS_STREAM_STRATEGY
+    return None
 
 
 def _row_detail(row: Mapping[str, object]) -> str:
