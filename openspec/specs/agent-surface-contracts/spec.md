@@ -1309,6 +1309,18 @@ candidates, and excluding generated policy governance-fact artifacts from eviden
 - AND `di-effect repo opportunity skill-sync` MUST preserve that source detail and
   `di-effect-quality-gate-triage` ownership in the projected task row
 
+#### Scenario: hook timing skipped stages do not close stage residuals
+
+- GIVEN retained hook timing telemetry records a top-level budget overrun for a specific stage such
+  as `policy_full`
+- AND a subsequent parseable hook timing row has top-level `budget_exceeded=false`
+- AND that subsequent row reports `stage_seconds.policy_full=0.0` because the stage did not run
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN the earlier `policy_full` timing residual MUST remain live
+- AND the emitted opportunity row MUST remain owned by `di-effect-quality-gate-triage`
+- AND a subsequent non-overrun row MAY close that residual only when it carries positive timing
+  evidence for the violated stage
+
 #### Scenario: remote CI scheduler residual routes to existing skill owner
 
 - GIVEN retained remote CI pipeline evidence records JSONL rows under

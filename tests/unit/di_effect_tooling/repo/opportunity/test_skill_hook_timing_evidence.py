@@ -130,3 +130,66 @@ def test_skill_opportunity_report_ignores_unmatched_policy_timing_detail(
             'budget_violations: policy_full=172.49s > budget=150.00s'
         )
     }
+
+
+def test_skill_opportunity_report_keeps_policy_residual_after_fast_path_clean_row(
+    tmp_path: Path,
+) -> None:
+    """A skipped policy_full stage does not prove a policy_full residual closed."""
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    events_root = tmp_path / 'var' / 'reports' / 'hooks'
+    events_root.mkdir(parents=True)
+    (events_root / 'pre-push.events.jsonl').write_text(
+        (
+            '{"event": "pre_push_hook", "budget_exceeded": true, '
+            '"budget_violations": ["policy_full=172.49s > budget=150.00s"], '
+            '"stage_seconds": {"policy_full": 172.49, "total": 176.11}}\n'
+            '{"event": "pre_push_hook", "budget_exceeded": false, '
+            '"budget_violations": [], '
+            '"stage_seconds": {"policy_full": 0.0, "serial_steps": 1.4, "total": 3.0}}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert len(rows) == 1
+    row = rows[0]
+    assert row['id'] == 'di-effect-quality-gate-triage:quality_gate_timing_residual_evidence'
+    assert row['skill'] == 'di-effect-quality-gate-triage'
+    assert row['issue'] == 'quality_gate_timing_residual_evidence'
+    assert row['source_details'] == {
+        'var/reports/hooks/pre-push.events.jsonl': (
+            'budget_violations: policy_full=172.49s > budget=150.00s'
+        )
+    }
+
+
+def test_skill_opportunity_report_closes_policy_residual_after_matching_stage_clean_row(
+    tmp_path: Path,
+) -> None:
+    """A clean policy_full row closes an earlier policy_full residual."""
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    events_root = tmp_path / 'var' / 'reports' / 'hooks'
+    events_root.mkdir(parents=True)
+    (events_root / 'pre-push.events.jsonl').write_text(
+        (
+            '{"event": "pre_push_hook", "budget_exceeded": true, '
+            '"budget_violations": ["policy_full=172.49s > budget=150.00s"], '
+            '"stage_seconds": {"policy_full": 172.49, "total": 176.11}}\n'
+            '{"event": "pre_push_hook", "budget_exceeded": false, '
+            '"budget_violations": [], '
+            '"stage_seconds": {"policy_full": 120.0, "serial_steps": 1.3, "total": 123.0}}\n'
+        ),
+        encoding='utf-8',
+    )
+
+    payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
+
+    rows = payload['opportunities']
+    assert isinstance(rows, list)
+    assert rows == []

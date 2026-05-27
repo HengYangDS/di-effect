@@ -363,9 +363,10 @@ def test_skill_opportunity_report_ignores_closed_hook_timing_budget_overrun(
     (events_root / 'pre-push.events.jsonl').write_text(
         (
             '{"event": "pre_push_hook", "budget_exceeded": true, '
-            '"budget_violations": ["serial_steps=182.32s > budget=120.00s"]}\n'
+            '"budget_violations": ["serial_steps=182.32s > budget=120.00s"], '
+            '"stage_seconds": {"serial_steps": 182.32}}\n'
             '{"event": "pre_push_hook", "budget_exceeded": false, '
-            '"budget_violations": []}\n'
+            '"budget_violations": [], "stage_seconds": {"serial_steps": 80.0}}\n'
         ),
         encoding='utf-8',
     )

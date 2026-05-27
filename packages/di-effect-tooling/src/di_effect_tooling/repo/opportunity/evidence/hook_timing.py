@@ -9,6 +9,7 @@ Boundary: structured JSONL parsing only; no hook execution or filesystem access.
 # Imports
 # ============================================================================
 
+import re
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -30,6 +31,7 @@ _POLICY_FULL_STAGE = 'policy_full'
 _POLICY_TIMING_MATCH_FLOOR_SECONDS = 3.0
 _POLICY_TIMING_MATCH_RATIO = 0.05
 _POLICY_TIMING_SLOWEST_STEP_LIMIT = 3
+_BUDGET_VIOLATION_STAGE_RE = re.compile(r'^\s*([A-Za-z0-9_.:-]+)\s*=')
 
 # ============================================================================
 # Public API
@@ -62,8 +64,13 @@ def hook_timing_unresolved_budget_overrun_detail(
         payload_mapping = cast(Mapping[object, object], payload)
         if payload_mapping.get('budget_exceeded') is True:
             unresolved_budget_overrun_payload = payload_mapping
-        else:
+        elif unresolved_budget_overrun_payload is not None and _clean_row_closes_budget_overrun(
+            previous_payload=unresolved_budget_overrun_payload,
+            clean_payload=payload_mapping,
+        ):
             unresolved_budget_overrun_payload = None
+        else:
+            continue
     if unresolved_budget_overrun_payload is None:
         return None
     return _hook_timing_budget_detail(
@@ -108,6 +115,42 @@ def _matching_policy_timing_detail(
     if row is None:
         return ''
     return _policy_timing_detail(row)
+
+
+def _clean_row_closes_budget_overrun(
+    *,
+    previous_payload: Mapping[object, object],
+    clean_payload: Mapping[object, object],
+) -> bool:
+    if clean_payload.get('budget_exceeded') is True:
+        return False
+    violated_stages = _violated_stage_names(previous_payload)
+    if not violated_stages:
+        return True
+    stage_seconds = clean_payload.get('stage_seconds')
+    if not isinstance(stage_seconds, Mapping):
+        return False
+    stage_mapping = cast(Mapping[object, object], stage_seconds)
+    for stage in violated_stages:
+        elapsed = _float_value(stage_mapping.get(stage))
+        if elapsed is None or elapsed <= 0:
+            return False
+    return True
+
+
+def _violated_stage_names(payload: Mapping[object, object]) -> tuple[str, ...]:
+    violations = payload.get('budget_violations')
+    if not isinstance(violations, list):
+        return ()
+    stages: list[str] = []
+    for item in violations:
+        match = _BUDGET_VIOLATION_STAGE_RE.match(str(item))
+        if not match:
+            continue
+        stage = match.group(1).strip()
+        if stage and stage not in stages:
+            stages.append(stage)
+    return tuple(stages)
 
 
 def _hook_policy_full_seconds(payload: Mapping[object, object]) -> float | None:
