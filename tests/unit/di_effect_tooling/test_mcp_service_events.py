@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import cast
 
 import di_effect_tooling.mcp.runtime.operations.service_evidence as service_evidence_mod
 from tests._json import write_jsonl_documents_file
@@ -67,13 +68,30 @@ def test_load_mcp_event_log_reads_recent_tail_rows(tmp_path: Path) -> None:
 
     rows = service_evidence_mod.load_mcp_event_log(event_log, max_rows=2)
 
-    assert [row['server'] for row in rows] == ['service-3', 'service-4']
+    assert [row.get('server') for row in rows] == ['service-3', 'service-4']
+
+
+def test_load_mcp_event_log_honors_tail_byte_budget(tmp_path: Path) -> None:
+    event_log = tmp_path / 'var' / 'tools' / 'mcp' / 'events.jsonl'
+    write_jsonl_documents_file(
+        event_log,
+        [
+            {'event': 'mcp_tool_invocation', 'ok': True, 'server': 'old'},
+            {'event': 'mcp_tool_invocation', 'ok': True, 'server': 'new', 'padding': 'x' * 200},
+        ],
+        ensure_parent=True,
+    )
+
+    rows = service_evidence_mod.load_mcp_event_log(event_log, max_rows=2, max_bytes=120)
+
+    assert rows == ()
 
 
 def test_parse_service_evidence_args_accepts_refresh() -> None:
     parsed = service_evidence_mod._parse_service_evidence_args(  # noqa: SLF001
         ['--refresh', '--service', 'openspec']
     )
+    payload = cast(dict[str, object], parsed)
 
-    assert parsed['refresh'] is True
-    assert parsed['services'] == ('openspec',)
+    assert payload.get('refresh') is True
+    assert payload.get('services') == ('openspec',)

@@ -35,6 +35,7 @@ _POLICY_TIMING_TREND_WINDOW_ENV = 'DI_EFFECT_POLICY_TIMING_TREND_WINDOW'
 _POLICY_TIMING_TREND_WINDOW_DEFAULT = 20
 _POLICY_TIMING_TREND_READ_MULTIPLIER = 8
 _POLICY_TIMING_TREND_READ_MINIMUM = 50
+_POLICY_TIMING_TREND_READ_BYTES = 200_000
 _POLICY_TIMING_TREND_STATUS_RATIO_THRESHOLD = 0.05
 _POLICY_PERF_ENFORCE_ENV = 'DI_EFFECT_POLICY_PERF_ENFORCE'
 _POLICY_TOTAL_BUDGET_SECONDS_ENV = 'DI_EFFECT_POLICY_TOTAL_BUDGET_SECONDS'
@@ -287,7 +288,11 @@ def _timing_trend_record(
         _POLICY_TIMING_TREND_READ_MINIMUM,
         int(window_size) * _POLICY_TIMING_TREND_READ_MULTIPLIER,
     )
-    history = tail_jsonl_mappings(events_path, max_rows=read_limit)
+    history = tail_jsonl_mappings(
+        events_path,
+        max_rows=read_limit,
+        max_bytes=_POLICY_TIMING_TREND_READ_BYTES,
+    )
     comparable = _comparable_timing_records(history, current, window_size=window_size)
     current_wall = _numeric_field(current, 'wall_seconds')
     current_cache_ratio = _numeric_field(current, 'cache_hit_ratio')

@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from typing import cast
 
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
 from tests._json import write_jsonl_documents_file
@@ -33,16 +34,20 @@ def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 
     assert payload['opportunity_count'] == 0
-    storage = payload['evidence_storage']
+    storage = cast(dict[str, object], payload['evidence_storage'])
     assert isinstance(storage, dict)
     assert storage['large_jsonl_count'] == 1
     assert storage['projection_candidate_count'] == 0
-    assert storage['largest_jsonl'][0]['path'] == 'var/system/chronicle.jsonl'
-    assert storage['largest_jsonl'][0]['status'] == 'bounded'
-    assert storage['largest_jsonl'][0]['storage_role'] == 'chronicle_fact_stream'
-    assert storage['largest_jsonl'][0]['size_class'] == '>=1MB'
-    assert 'bytes' not in storage['largest_jsonl'][0]
-    assert 'tail_sample_bytes' not in storage['largest_jsonl'][0]
+    assert storage['tail_sample_byte_limit'] == 200_000
+    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    first_row = largest_jsonl[0]
+    assert first_row['path'] == 'var/system/chronicle.jsonl'
+    assert first_row['status'] == 'bounded'
+    assert first_row['storage_role'] == 'chronicle_fact_stream'
+    assert str(first_row['query_strategy']).startswith('row+byte-bounded')
+    assert first_row['size_class'] == '>=1MB'
+    assert 'bytes' not in first_row
+    assert 'tail_sample_bytes' not in first_row
 
 
 def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owner(
@@ -58,7 +63,7 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
 
     payload = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))
 
-    rows = payload['opportunities']
+    rows = cast(list[dict[str, object]], payload['opportunities'])
     assert isinstance(rows, list)
     assert len(rows) == 1
     row = rows[0]
@@ -74,7 +79,7 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
     assert 'var/evidence/run-1/raw.events.jsonl bytes=' in str(row['evidence'])
     assert 'tail_sample_bytes=' in str(row['evidence'])
     assert 'no approved bounded reader or projection is declared' in str(row['evidence'])
-    source_details = row['source_details']
+    source_details = cast(dict[str, object], row['source_details'])
     assert isinstance(source_details, dict)
     detail = source_details['var/evidence/run-1/raw.events.jsonl']
     assert str(detail).startswith('bytes=')
@@ -82,12 +87,13 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
     assert 'query_strategy=unknown; no approved bounded reader or projection is declared' in str(
         detail
     )
-    storage = payload['evidence_storage']
+    storage = cast(dict[str, object], payload['evidence_storage'])
     assert isinstance(storage, dict)
     assert storage['projection_candidate_count'] == 1
-    assert storage['largest_jsonl'][0]['status'] == 'projection_candidate'
-    assert isinstance(storage['largest_jsonl'][0]['bytes'], int)
-    assert isinstance(storage['largest_jsonl'][0]['tail_sample_bytes'], int)
+    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    assert largest_jsonl[0]['status'] == 'projection_candidate'
+    assert isinstance(largest_jsonl[0]['bytes'], int)
+    assert isinstance(largest_jsonl[0]['tail_sample_bytes'], int)
 
 
 def test_skill_report_keeps_bounded_stream_append_posture_stable(tmp_path: Path) -> None:

@@ -107,3 +107,25 @@ def test_tail_jsonl_lines_drops_partial_prefix_line(tmp_path: Path) -> None:
     lines = tail_jsonl_lines(path, max_lines=2, read_block_bytes=40)
 
     assert lines == ['{"index": 18, "padding": "xxxxxxxx"}', '{"index": 19, "padding": "xxxxxxxx"}']
+
+
+def test_tail_jsonl_lines_honors_byte_budget_without_partial_line(tmp_path: Path) -> None:
+    path = tmp_path / 'events.jsonl'
+    path.write_text(
+        ''.join(f'{{"index": {index}, "padding": "xxxxxxxx"}}\n' for index in range(20)),
+        encoding='utf-8',
+    )
+
+    lines = tail_jsonl_lines(path, max_lines=10, max_bytes=80, read_block_bytes=40)
+
+    assert lines == ['{"index": 18, "padding": "xxxxxxxx"}', '{"index": 19, "padding": "xxxxxxxx"}']
+
+
+def test_tail_jsonl_mappings_returns_no_partial_oversized_last_row(tmp_path: Path) -> None:
+    path = tmp_path / 'events.jsonl'
+    path.write_text(
+        '{"index": 1}\n' + '{"index": 2, "padding": "' + ('x' * 200) + '"}\n',
+        encoding='utf-8',
+    )
+
+    assert tail_jsonl_mappings(path, max_rows=2, max_bytes=80) == []

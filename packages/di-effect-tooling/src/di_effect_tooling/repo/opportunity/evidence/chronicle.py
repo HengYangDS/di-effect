@@ -20,6 +20,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 
 CHRONICLE_SKILL_EVIDENCE_FILE = Path('var/system/chronicle.jsonl')
 CHRONICLE_SKILL_EVIDENCE_TAIL_ROWS = 200
+CHRONICLE_SKILL_EVIDENCE_TAIL_BYTES = 200_000
 _CHRONICLE_TEXT_FIELDS = (
     'title',
     'goal',

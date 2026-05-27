@@ -1058,6 +1058,26 @@ acceptance = [
 ]
 
 [[suites.di-effect-skill-portfolio-governance.cases]]
+id = "jsonl-tail-byte-budget-evaluation"
+kind = "composition_activation"
+prompt = "Large Chronicle and MCP JSONL files have few rows but very large row payloads; make skill opportunity and agent-facing evidence reads bound both row count and byte budget without replacing JSONL."
+expected_primary_skill = "di-effect-skill-portfolio-governance"
+expected_supporting_skills = [
+  "di-effect-code-change-implementation",
+]
+expected_pre_reads = [
+  "skills/di-effect-skill-portfolio-governance/SKILL.md",
+  "skills/di-effect-skill-portfolio-governance/references/skill_evolution_reference.md",
+]
+acceptance = [
+  "The agent identifies row-size and tail-window byte cost as a distinct risk from total JSONL file size under the skill-portfolio-governance primary owner.",
+  "The agent keeps code-change implementation as the supporting skill for stdlib, tooling, and test edits while skill-portfolio-governance owns evidence-query semantics.",
+  "The agent extends canonical JSONL helpers or existing consumers instead of adding a second parser API, datastore, or skill.",
+  "The agent preserves complete-line JSONL parsing by discarding partial prefix rows created by a byte boundary.",
+  "The agent updates skill evidence storage audit or proof surfaces so bounded JSONL posture is machine-visible.",
+]
+
+[[suites.di-effect-skill-portfolio-governance.cases]]
 id = "evidence-storage-audit-projection-boundary"
 kind = "composition_activation"
 prompt = "Add a skill-scan storage audit for large JSONL evidence streams so Chronicle and remote CI remain bounded, unclassified evidence JSONL routes to the skill portfolio owner, and no new database or parser API is introduced."

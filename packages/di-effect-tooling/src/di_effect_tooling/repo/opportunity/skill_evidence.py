@@ -21,6 +21,9 @@ from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_mappin
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.repo.opportunity.evidence.chronicle import CHRONICLE_SKILL_EVIDENCE_FILE
+from di_effect_tooling.repo.opportunity.evidence.chronicle import (
+    CHRONICLE_SKILL_EVIDENCE_TAIL_BYTES,
+)
 from di_effect_tooling.repo.opportunity.evidence.chronicle import CHRONICLE_SKILL_EVIDENCE_TAIL_ROWS
 from di_effect_tooling.repo.opportunity.evidence.chronicle import (
     chronicle_skill_evidence_text_from_rows,
@@ -91,6 +94,7 @@ _EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'), CHRONICLE_SKILL_E
 _GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
 _GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
 _MAX_EVIDENCE_FILE_BYTES = 200_000
+_MAX_EVIDENCE_JSONL_TAIL_BYTES = 200_000
 _MAX_EVIDENCE_JSONL_TAIL_LINES = 2000
 _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
@@ -232,6 +236,7 @@ def _collect_chronicle_evidence_source(
         tail_jsonl_mappings(
             evidence_file,
             max_rows=CHRONICLE_SKILL_EVIDENCE_TAIL_ROWS,
+            max_bytes=CHRONICLE_SKILL_EVIDENCE_TAIL_BYTES,
             skip_invalid=True,
         )
     )
@@ -454,6 +459,7 @@ def _read_limited_text(path: Path) -> str:
         lines = tail_jsonl_lines(
             path,
             max_lines=_MAX_EVIDENCE_JSONL_TAIL_LINES,
+            max_bytes=_MAX_EVIDENCE_JSONL_TAIL_BYTES,
             errors=EXTERNAL_TEXT_ERRORS,
         )
         if not lines:
@@ -471,6 +477,7 @@ def _read_limited_jsonl_mappings(path: Path) -> list[dict[str, object]]:
     return tail_jsonl_mappings(
         path,
         max_rows=_MAX_EVIDENCE_JSONL_TAIL_LINES,
+        max_bytes=_MAX_EVIDENCE_JSONL_TAIL_BYTES,
         skip_invalid=True,
     )
 

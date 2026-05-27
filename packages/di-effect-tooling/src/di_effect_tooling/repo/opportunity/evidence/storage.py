@@ -40,6 +40,7 @@ _IGNORED_PREFIXES = (
 _APPEND_ONLY_SUFFIX = '.jsonl'
 _LARGE_JSONL_BYTES = 1_000_000
 _TAIL_SAMPLE_ROWS = 200
+_TAIL_SAMPLE_BYTES = 200_000
 _MAX_ROWS = 10
 _MAX_OPPORTUNITY_PATHS = 5
 _SIZE_CLASSES = (
@@ -50,38 +51,38 @@ _SIZE_CLASSES = (
 _KNOWN_STREAM_STRATEGIES = {
     'var/system/chronicle.jsonl': (
         'chronicle_fact_stream',
-        'tail-bounded row projection plus Chronicle reference compaction',
+        'row+byte-bounded tail projection plus Chronicle reference compaction',
         'Keep JSONL for append-only judged facts; compact rows or add a projection only after '
         'repeated long-window query evidence.',
     ),
     'var/evidence/ci/remote-pipelines.events.jsonl': (
         'remote_ci_fact_stream',
-        'tail-bounded structured residual parser',
+        'row+byte-bounded structured residual parser',
         'Keep JSONL for remote CI observations; latest unresolved residual drives live work.',
     ),
     'var/reports/hooks/pre-commit.events.jsonl': (
         'hook_timing_fact_stream',
-        'latest parseable top-level budget posture',
+        'row+byte-bounded latest parseable top-level budget posture',
         'Keep JSONL for hook timing facts; only the latest budget residual is live.',
     ),
     'var/reports/hooks/pre-push.events.jsonl': (
         'hook_timing_fact_stream',
-        'latest parseable top-level budget posture',
+        'row+byte-bounded latest parseable top-level budget posture',
         'Keep JSONL for hook timing facts; only the latest budget residual is live.',
     ),
     'var/reports/quality/policy-step-timings.jsonl': (
         'policy_timing_fact_stream',
-        'tail-bounded timing history readers',
+        'row+byte-bounded timing history readers',
         'Keep JSONL while consumers use bounded timing windows.',
     ),
     'var/tools/mcp/events.jsonl': (
         'mcp_event_fact_stream',
-        'tail-bounded MCP service-evidence readers',
+        'row+byte-bounded MCP service-evidence readers',
         'Keep JSONL while consumers read bounded service evidence.',
     ),
     'var/tools/control_plane/mcp_servers/events.jsonl': (
         'mcp_event_fact_stream',
-        'tail-bounded MCP service-evidence readers',
+        'row+byte-bounded MCP service-evidence readers',
         'Keep JSONL while consumers read bounded service evidence.',
     ),
 }
@@ -106,6 +107,7 @@ def build_skill_evidence_storage_audit(root: Path) -> dict[str, object]:
         'projection_candidate_count': len(projection_candidates),
         'total_jsonl_size_class': _size_class(total_bytes),
         'tail_sample_rows': _TAIL_SAMPLE_ROWS,
+        'tail_sample_byte_limit': _TAIL_SAMPLE_BYTES,
         'parser_policy': (
             'Use canonical JSON/JSONL helpers; optional orjson may only enter through the existing '
             'stdlib helper fast path after profiling shows JSON parsing is the bottleneck.'
@@ -177,6 +179,7 @@ def render_skill_evidence_storage_markdown_lines(value: object) -> list[str]:
         f'- Large JSONL files: {audit.get("large_jsonl_count", 0)}',
         f'- Projection candidates: {audit.get("projection_candidate_count", 0)}',
         f'- Total JSONL size class: {audit.get("total_jsonl_size_class", "<10KB")}',
+        f'- Tail sample byte limit: {audit.get("tail_sample_byte_limit", _TAIL_SAMPLE_BYTES)}',
         f'- Parser policy: {escape_markdown_table_cell(audit.get("parser_policy"))}',
         f'- Storage policy: {escape_markdown_table_cell(audit.get("storage_policy"))}',
         '',
@@ -223,7 +226,7 @@ def _iter_jsonl_files(root: Path) -> tuple[Path, ...]:
 def _jsonl_storage_row(*, root: Path, path: Path) -> tuple[int, dict[str, object]]:
     rel_path = _repo_rel(root, path)
     size = path.stat().st_size
-    tail_lines = tail_jsonl_lines(path, max_lines=_TAIL_SAMPLE_ROWS)
+    tail_lines = tail_jsonl_lines(path, max_lines=_TAIL_SAMPLE_ROWS, max_bytes=_TAIL_SAMPLE_BYTES)
     tail_sample_bytes = sum(len(f'{line}\n'.encode()) for line in tail_lines)
     storage_role, query_strategy, recommended_action = _stream_strategy(rel_path, size)
     status = _status(rel_path, size)

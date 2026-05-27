@@ -51,6 +51,7 @@ CHECK_TITLE = 'MCP service evidence'
 _DEFAULT_COMMAND = build_command_plane_tool_text('repo.check.mcp.service-evidence')
 _DEFAULT_EVENT_LOG = Path('var/tools/mcp/events.jsonl')
 _DEFAULT_EVENT_LOG_TAIL_ROWS = 5000
+_DEFAULT_EVENT_LOG_TAIL_BYTES = 200_000
 _DEFAULT_MAX_AGE_HOURS = 24.0
 _HELP_TOKENS = ('-h', '--help', 'help')
 _PROOF_EVENTS = ('mcp_tool_invocation', 'mcp_smoke', 'mcp_gate')
@@ -73,6 +74,7 @@ def load_mcp_event_log(
     path: Path,
     *,
     max_rows: int = _DEFAULT_EVENT_LOG_TAIL_ROWS,
+    max_bytes: int = _DEFAULT_EVENT_LOG_TAIL_BYTES,
 ) -> tuple[dict[str, object], ...]:
     """Load recent valid JSON-object MCP events from a JSONL log path."""
     if not path.is_file():
@@ -81,6 +83,7 @@ def load_mcp_event_log(
         tail_jsonl_mappings(
             path,
             max_rows=max_rows,
+            max_bytes=max_bytes,
             encoding='utf-8',
             skip_invalid=True,
         )

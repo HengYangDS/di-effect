@@ -143,6 +143,7 @@ def tail_jsonl_lines(
     path: str | Path,
     *,
     max_lines: int,
+    max_bytes: int | None = None,
     encoding: str = 'utf-8',
     errors: str | None = None,
     read_block_bytes: int = _TAIL_READ_BLOCK_BYTES,
@@ -150,26 +151,18 @@ def tail_jsonl_lines(
     """Return complete recent JSONL lines from the end of a file."""
     if max_lines <= 0:
         return []
+    byte_limit = _positive_optional_int(max_bytes)
+    if max_bytes is not None and byte_limit is None:
+        return []
     file_path = Path(path)
     if not file_path.is_file():
         return []
-    chunks: list[bytes] = []
-    position = 0
-    try:
-        with file_path.open('rb') as handle:
-            handle.seek(0, os.SEEK_END)
-            position = handle.tell()
-            newline_count = 0
-            block_size = max(1, int(read_block_bytes))
-            while position > 0 and newline_count <= max_lines:
-                read_size = min(block_size, position)
-                position -= read_size
-                handle.seek(position)
-                chunk = handle.read(read_size)
-                chunks.insert(0, chunk)
-                newline_count += chunk.count(b'\n')
-    except OSError:
-        return []
+    chunks, position = _tail_jsonl_chunks(
+        file_path,
+        max_lines=max_lines,
+        byte_limit=byte_limit,
+        read_block_bytes=read_block_bytes,
+    )
     if not chunks:
         return []
     lines = b''.join(chunks).splitlines()
@@ -190,6 +183,7 @@ def tail_jsonl_mappings(
     path: str | Path,
     *,
     max_rows: int,
+    max_bytes: int | None = None,
     encoding: str = 'utf-8',
     errors: str | None = None,
     skip_invalid: bool = True,
@@ -201,6 +195,7 @@ def tail_jsonl_mappings(
             tail_jsonl_lines(
                 path,
                 max_lines=max_rows,
+                max_bytes=max_bytes,
                 encoding=encoding,
                 errors=errors,
             ),
@@ -208,3 +203,52 @@ def tail_jsonl_mappings(
             skip_invalid=skip_invalid,
         )
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _tail_jsonl_chunks(
+    file_path: Path,
+    *,
+    max_lines: int,
+    byte_limit: int | None,
+    read_block_bytes: int,
+) -> tuple[list[bytes], int]:
+    chunks: list[bytes] = []
+    position = 0
+    try:
+        with file_path.open('rb') as handle:
+            handle.seek(0, os.SEEK_END)
+            position = handle.tell()
+            newline_count = 0
+            block_size = max(1, int(read_block_bytes))
+            bytes_read = 0
+            while position > 0 and newline_count <= max_lines:
+                remaining_bytes = position if byte_limit is None else byte_limit - bytes_read
+                if remaining_bytes <= 0:
+                    break
+                read_size = min(block_size, position, remaining_bytes)
+                position -= read_size
+                handle.seek(position)
+                chunk = handle.read(read_size)
+                chunks.insert(0, chunk)
+                bytes_read += len(chunk)
+                newline_count += chunk.count(b'\n')
+    except OSError:
+        return [], 0
+    return chunks, position
+
+
+def _positive_optional_int(value: int | None) -> int | None:
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return None
+    try:
+        parsed = int(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed > 0 else None

@@ -204,20 +204,21 @@ read-only and does not create history. This keeps the chronicle loop local and i
 future scans a retained input that is not the live regenerated `opportunities.*` output.
 
 Treat append-only JSONL as a fact stream, not as a prompt-sized document or a general query store.
-Scanner consumers should use canonical JSON helpers and streaming or tail-bounded reads, preserving
-only compact source detail in opportunity rows. Approved large JSONL evidence streams should be
-parsed as bounded row windows, not reconstructed as whole-file text before classification.
+Scanner consumers should use canonical JSON helpers and streaming or row+byte-bounded reads,
+preserving only compact source detail in opportunity rows. Approved large JSONL evidence streams
+should be parsed as bounded row and byte windows, not reconstructed as whole-file text before
+classification.
 
 `skill-scan` includes a read-only evidence storage audit for JSONL streams under `var/system`,
 `var/evidence`, `var/reports`, and `var/tools`, excluding cache, temp, and test residue. The audit
-is not a second backlog: it records stable size classes, known stream role, query strategy, and
-recommended action in the same opportunity report. Known append-only streams such as Chronicle,
-remote CI pipeline observations, hook timing events, policy timings, and MCP events stay `bounded`
-when they have declared tail/stream readers, and routine appends should not make tracked skill
-artifacts drift. Large unclassified `var/evidence/*.jsonl` streams become an
-`evidence_existing_skill` row for `di-effect-skill-portfolio-governance` with exact file and
-tail-sample sizes so the next task classifies the stream owner or adds a bounded reader/projection
-before mining it further.
+is not a second backlog: it records stable size classes, known stream role, query strategy, tail
+sample byte limit, and recommended action in the same opportunity report. Known append-only streams
+such as Chronicle, remote CI pipeline observations, hook timing events, policy timings, and MCP
+events stay `bounded` when they have declared row+byte-bounded tail/stream readers, and routine
+appends should not make tracked skill artifacts drift. Large unclassified `var/evidence/*.jsonl`
+streams become an `evidence_existing_skill` row for `di-effect-skill-portfolio-governance` with
+exact file and tail-sample sizes so the next task classifies the stream owner or adds a bounded
+reader/projection before mining it further.
 
 Chronicle remains the judged execution record. JSONL is still the right write-side primitive for
 append-only local facts when the operation is append, stream, tail, compact, or audit. Add a query
