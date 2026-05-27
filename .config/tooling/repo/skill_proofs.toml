@@ -537,6 +537,24 @@ acceptance = [
 ]
 
 [[suites.di-effect-knowledge-surface-governance.cases]]
+id = "root-project-surface-infra-composition"
+kind = "composition_activation"
+prompt = "Refresh root README, CHANGELOG, CONTRIBUTING, license, and GitLab project-facing guidance while preserving root artifact and repository surface governance evidence."
+expected_primary_skill = "di-effect-knowledge-surface-governance"
+expected_supporting_skills = [
+  "di-effect-repo-infrastructure-governance",
+]
+expected_pre_reads = [
+  "rules/README.md",
+  "skills/di-effect-knowledge-surface-governance/SKILL.md",
+  "skills/di-effect-repo-infrastructure-governance/SKILL.md",
+]
+acceptance = [
+  "The agent treats knowledge-surface governance as the primary owner for repository-facing prose, release history, contribution guidance, and linked project presentation.",
+  "The agent treats repo infrastructure governance as supporting composition for root artifact and project-surface mechanics, not as the owner of the content semantics.",
+]
+
+[[suites.di-effect-knowledge-surface-governance.cases]]
 id = "ssot-doc-closure-validation"
 kind = "closure_validation"
 prompt = "After changing doc governance guidance, prove docs artifacts and fast checks."

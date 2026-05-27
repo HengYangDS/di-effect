@@ -838,6 +838,19 @@ interaction, including overlapping activation path globs.
 - THEN the relation MUST be reported as covered
 - AND it MUST NOT emit a relation finding for that overlap
 
+#### Scenario: knowledge project-surface relation proofs stay knowledge-owned
+
+- GIVEN `di-effect-knowledge-surface-governance` declares coactivation with
+  `di-effect-repo-infrastructure-governance` for root project-presentation work that mixes governed
+  repository-facing prose with root or project-surface mechanics
+- WHEN `.config/tooling/repo/skill_proofs.toml` proves updates to README, CHANGELOG, CONTRIBUTING,
+  license, or GitLab project-facing guidance that also require repository baseline or root-surface
+  validation evidence
+- THEN the composition case MUST be owned by the `di-effect-knowledge-surface-governance` suite
+- AND `expected_primary_skill` MUST remain `di-effect-knowledge-surface-governance`
+- AND `di-effect-repo-infrastructure-governance` MUST appear only as a supporting skill for
+  repository surface mechanics rather than replacing the knowledge-surface owner
+
 ### Requirement: Skill Opportunity Discovery Mines Concrete Evidence
 
 Skill-opportunity discovery MUST mine bounded retained execution evidence for explicit unknown skill
