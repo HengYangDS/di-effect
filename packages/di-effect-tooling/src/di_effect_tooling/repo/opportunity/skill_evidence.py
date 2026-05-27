@@ -48,7 +48,12 @@ from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     remote_ci_unresolved_runtime_residual_detail_from_rows,
 )
-from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
+from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
+    SKILLS_HISTORY_MAX_SNAPSHOTS,
+)
+from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
+    SKILLS_HISTORY_OPPORTUNITIES_GLOB,
+)
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.repo.runtime.skill_activation.model.scope import match_skill_names
 from di_effect_tooling.runtime.shape import mapping_sequence
@@ -86,10 +91,7 @@ _REPO_PATH_RE = re.compile(
     r'(?:/[A-Za-z0-9][A-Za-z0-9_./@{}+=,:~-]*)?'
 )
 _EVIDENCE_FILE_SUFFIXES = frozenset(('.json', '.jsonl', '.log', '.md', '.txt'))
-_EVIDENCE_ROOTS = (
-    Path('var/evidence'),
-    Path(SKILLS_HISTORY_DIR),
-)
+_EVIDENCE_ROOTS = (Path('var/evidence'),)
 _EVIDENCE_FILES = (Path('var/tools/control_plane/events.log'), CHRONICLE_SKILL_EVIDENCE_FILE)
 _GENERATED_POLICY_EVIDENCE_NAMES = frozenset(('manifest.json', 'policy-gates.log'))
 _GENERATED_POLICY_GOVERNANCE_FACT_PREFIX = 'governance-facts-'
@@ -429,6 +431,7 @@ def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
             if _is_generated_policy_evidence_file(root, path):
                 continue
             files.append(path)
+    files.extend(_iter_recent_skill_history_files(root))
     for relative_file in _EVIDENCE_FILES:
         path = root / relative_file
         if path.is_file():
@@ -438,6 +441,15 @@ def _iter_evidence_files(root: Path) -> tuple[Path, ...]:
         if path.is_file():
             files.append(path)
     return tuple(sorted(set(files)))
+
+
+def _iter_recent_skill_history_files(root: Path) -> tuple[Path, ...]:
+    history_files = [
+        path
+        for path in root.glob(SKILLS_HISTORY_OPPORTUNITIES_GLOB)
+        if path.is_file() and path.suffix.lower() in _EVIDENCE_FILE_SUFFIXES
+    ]
+    return tuple(sorted(history_files, key=lambda path: path.name)[-SKILLS_HISTORY_MAX_SNAPSHOTS:])
 
 
 def _is_generated_policy_evidence_file(root: Path, path: Path) -> bool:

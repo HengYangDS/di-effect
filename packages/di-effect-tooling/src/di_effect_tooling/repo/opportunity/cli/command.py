@@ -595,7 +595,10 @@ def _run_skill_scan(args: RuntimeNamespace) -> int:
         check=namespace_bool(args, 'check'),
         write_message=f'Wrote skill opportunities: {output.as_posix()}',
         after_write=lambda: write_history_snapshot(
-            output_path, dict(payload), stem='opportunities'
+            output_path,
+            dict(payload),
+            stem='opportunities',
+            max_snapshots=skill_paths.SKILLS_HISTORY_MAX_SNAPSHOTS,
         ),
     )
 

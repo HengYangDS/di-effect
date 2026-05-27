@@ -117,6 +117,29 @@ def test_write_history_snapshot_writes_timestamped_json(tmp_path: Path) -> None:
     assert load_json_mapping_file(history_path) == payload
 
 
+def test_write_history_snapshot_prunes_old_same_stem(tmp_path: Path) -> None:
+    report_path = tmp_path / 'opportunities.json'
+    history_root = report_path.parent / 'history'
+    history_root.mkdir()
+    for index in range(3):
+        write_json_document_file(
+            history_root / f'opportunities_20200101_00000{index}.json',
+            {'index': index},
+        )
+    write_json_document_file(history_root / 'other_20200101_000000.json', {'keep': True})
+
+    history_path = write_history_snapshot(
+        report_path,
+        {'ok': True},
+        stem='opportunities',
+        max_snapshots=2,
+    )
+
+    opportunity_names = sorted(path.name for path in history_root.glob('opportunities_*.json'))
+    assert opportunity_names == ['opportunities_20200101_000002.json', history_path.name]
+    assert (history_root / 'other_20200101_000000.json').is_file()
+
+
 def test_write_json_mapping_artifact_writes_under_artifact_dir(tmp_path: Path) -> None:
     artifact_dir = tmp_path / 'var' / 'evidence' / 'wf-1'
 

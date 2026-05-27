@@ -653,6 +653,20 @@ compatibility aliases for retired skill names.
   present
 - AND the next clean parseable remote CI observation in file order MUST close that live opportunity
 
+#### Scenario: skill opportunity history remains bounded
+
+- GIVEN `di-effect repo opportunity skill-scan` writes a timestamped opportunity history snapshot
+- WHEN it writes a new `opportunities_*.json` snapshot
+- THEN it MUST retain only the bounded recent same-stem opportunity snapshot window
+- AND it MUST NOT delete other history stems or unrelated runtime evidence
+
+#### Scenario: historical skill evidence reads bounded snapshots
+
+- GIVEN retained skill opportunity history snapshots exist under `var/artifacts/skills/history/`
+- WHEN `di-effect repo opportunity skill-scan` mines historical skill evidence
+- THEN it MUST read only the bounded recent opportunity snapshot window
+- AND older snapshots outside that window MUST NOT create current live opportunities
+
 ### Requirement: Skill Proof Covers Composition And Conflict Cases
 
 `skill-proof` MUST compare activation-contract skill relations with proof cases that exercise those

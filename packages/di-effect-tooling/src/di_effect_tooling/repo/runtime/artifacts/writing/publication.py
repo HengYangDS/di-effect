@@ -78,6 +78,7 @@ def write_history_snapshot(
     payload: dict[str, object],
     *,
     stem: str,
+    max_snapshots: int | None = None,
     newline: str | None = None,
 ) -> Path:
     """Write one timestamped JSON history snapshot beside the latest report."""
@@ -87,7 +88,9 @@ def write_history_snapshot(
     write_json_document_artifact(
         history_dir, history_name, payload, sort_keys=True, newline=newline
     )
-    return history_dir / history_name
+    history_path = history_dir / history_name
+    _prune_history_snapshots(history_dir, stem=stem, max_snapshots=max_snapshots)
+    return history_path
 
 
 def write_markdown_mapping_report(
@@ -129,3 +132,25 @@ def write_json_mapping_report(
         newline=newline,
     )
     return output_json_path, history_path
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _prune_history_snapshots(
+    history_dir: Path,
+    *,
+    stem: str,
+    max_snapshots: int | None,
+) -> None:
+    if max_snapshots is None or max_snapshots < 1:
+        return
+    safe_stem = str(stem).strip() or 'snapshot'
+    snapshots = sorted(history_dir.glob(f'{safe_stem}_*.json'), key=lambda path: path.name)
+    for snapshot in snapshots[:-max_snapshots]:
+        try:
+            snapshot.unlink()
+        except FileNotFoundError:
+            continue

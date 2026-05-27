@@ -200,8 +200,10 @@ registry. It also mines bounded evidence inputs:
 
 When `di-effect repo opportunity skill-scan` writes the current JSON and Markdown reports, it also
 writes one timestamped JSON snapshot under `var/artifacts/skills/history/`. `--check` remains
-read-only and does not create history. This keeps the chronicle loop local and ignored while giving
-future scans a retained input that is not the live regenerated `opportunities.*` output.
+read-only and does not create history. Opportunity history is bounded to the most recent retained
+snapshots, and evidence mining reads only that recent opportunity snapshot window. This keeps the
+chronicle loop local and ignored while giving future scans a retained input that is not the live
+regenerated `opportunities.*` output.
 
 Treat append-only JSONL as a fact stream, not as a prompt-sized document or a general query store.
 Scanner consumers should use canonical JSON helpers and streaming or row+byte-bounded reads,
