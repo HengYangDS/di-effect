@@ -58,6 +58,7 @@ def test_main_emits_failure_report_for_unexpected_root_entries(
 
     _patch_repo_root(monkeypatch, tmp_path)
     monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES', ())
+    monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES', ())
     monkeypatch.setattr(
         surface_module,
         'git_visible_repo_paths',
@@ -82,6 +83,7 @@ def test_main_emits_failure_report_when_git_listing_is_unavailable(
 
     _patch_repo_root(monkeypatch, tmp_path)
     monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES', ())
+    monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES', ())
     monkeypatch.setattr(surface_module, 'git_visible_repo_paths', lambda _root: None)
 
     exit_code = module.repo_root_main([])
@@ -101,17 +103,25 @@ def test_main_emits_success_when_root_layout_is_clean(
     messages = capture_lines(monkeypatch)
     docs_file = tmp_path / 'docs' / 'guide.md'
     readme_file = tmp_path / 'README.md'
+    license_file = tmp_path / 'LICENSE'
     aiassistant_rule = tmp_path / '.aiassistant' / 'rules' / 'README.md'
     docs_readme = tmp_path / 'docs' / 'README.md'
 
     docs_readme.parent.mkdir(parents=True, exist_ok=True)
     docs_readme.write_text('# Docs\n', encoding='utf-8')
+    readme_file.write_text('# Repo\n', encoding='utf-8')
+    license_file.write_text('License\n', encoding='utf-8')
 
     _patch_repo_root(monkeypatch, tmp_path)
     monkeypatch.setattr(
         surface_module,
         'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES',
         ('docs/README.md',),
+    )
+    monkeypatch.setattr(
+        surface_module,
+        'REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES',
+        ('README.md', 'LICENSE'),
     )
     monkeypatch.setattr(
         surface_module,
@@ -138,6 +148,7 @@ def test_main_emits_failure_report_for_missing_entrypoint_readmes(
         'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES',
         ('docs/README.md', 'system/README.md'),
     )
+    monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES', ())
     monkeypatch.setattr(
         surface_module,
         'git_visible_repo_paths',
@@ -154,5 +165,36 @@ def test_main_emits_failure_report_for_missing_entrypoint_readmes(
             'entrypoint-readme: docs/README.md',
             'entrypoint-readme: system/README.md',
         ],
+        issue_title='Unexpected entries',
+    )
+
+
+def test_main_emits_failure_report_for_missing_project_surfaces(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    reports = capture_reports(monkeypatch)
+    readme_file = tmp_path / 'README.md'
+    readme_file.write_text('# Repo\n', encoding='utf-8')
+
+    _patch_repo_root(monkeypatch, tmp_path)
+    monkeypatch.setattr(surface_module, 'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES', ())
+    monkeypatch.setattr(
+        surface_module,
+        'REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES',
+        ('README.md', 'CHANGELOG.md'),
+    )
+    monkeypatch.setattr(
+        surface_module,
+        'git_visible_repo_paths',
+        lambda _root: [readme_file],
+    )
+
+    exit_code = module.repo_root_main([])
+
+    assert exit_code == 1
+    assert_failure_report(
+        reports,
+        _report_module(),
+        ['project-surface: CHANGELOG.md'],
         issue_title='Unexpected entries',
     )

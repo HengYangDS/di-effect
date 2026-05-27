@@ -29,12 +29,14 @@ def test_validate_naming_allows_readme_exception(tmp_path: Path) -> None:
     assert _validate_naming(path, tmp_path) == []
 
 
-def test_validate_naming_allows_changelog_exception(tmp_path: Path) -> None:
+def test_validate_naming_rejects_docs_changelog_after_root_promotion(tmp_path: Path) -> None:
     path = tmp_path / 'operations' / 'release' / 'CHANGELOG.md'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('# Changelog\n', encoding='utf-8')
 
-    assert _validate_naming(path, tmp_path) == []
+    assert _validate_naming(path, tmp_path) == [
+        'Invalid file name (expected lowercase-kebab): operations/release/CHANGELOG.md'
+    ]
 
 
 def test_validate_naming_allows_versioned_release_notes_in_release_hub(tmp_path: Path) -> None:

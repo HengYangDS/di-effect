@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-05-22"
+updated = "2026-05-27"
 source = "docos"
 
 [[domains]]
@@ -2262,22 +2262,6 @@ portal = true
 notes = ""
 
 [[documents]]
-doc_id = "DOC-ONBOARD-001"
-path = "onboarding/contributing.md"
-title = "Contributing"
-type = "spec"
-domain = "ONBOARD"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
 doc_id = "DOC-ONBOARD-002"
 path = "onboarding/doc-structure.md"
 title = "SSOT Documentation Structure"
@@ -2969,22 +2953,6 @@ notes = ""
 doc_id = "DOC-OPS-037"
 path = "operations/registry-guide.md"
 title = "REGISTRY - Document Registry (SSOT)"
-type = "spec"
-domain = "OPS"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-OPS-038"
-path = "operations/release/CHANGELOG.md"
-title = "Changelog"
 type = "spec"
 domain = "OPS"
 status = "active"

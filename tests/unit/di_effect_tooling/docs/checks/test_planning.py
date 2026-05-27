@@ -271,7 +271,7 @@ def test_build_doc_check_steps_includes_filename_casing_for_repo_markdown_scope(
 
 
 def test_build_doc_check_steps_includes_doc_naming_for_docs_scope() -> None:
-    path = 'docs/operations/release/CHANGELOG.md'
+    path = 'docs/operations/release/release-notes-v0.4.0.md'
     by_label = _steps_by_label(
         rel_all=[path],
         rel_docs=[path],
@@ -286,6 +286,19 @@ def test_build_doc_check_steps_includes_doc_naming_for_docs_scope() -> None:
     assert by_label['Check agent backend contract']['command'] == build_control_plane_check_command(
         'backend'
     )
+
+
+def test_build_doc_check_steps_treats_root_changelog_as_repo_markdown_scope() -> None:
+    path = 'CHANGELOG.md'
+    by_label = _steps_by_label(
+        rel_all=[path],
+    )
+
+    assert by_label['Check doc filename casing']['command'] == build_docs_governance_check_command(
+        'filename-casing',
+        path,
+    )
+    assert 'Check doc naming' not in by_label
 
 
 def test_build_doc_check_steps_includes_agent_backend_contract_for_rules_scope() -> None:

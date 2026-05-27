@@ -23,8 +23,8 @@
 - Package roots do not own release history; do not add `packages/*/CHANGELOG.md` or forwarding
   stubs. Every `packages/*/README.md` must link to
   [`docs/operations/release/README.md`](../../operations/release/README.md) and
-  [`docs/operations/release/CHANGELOG.md`](../../operations/release/CHANGELOG.md). The changelog is
-  the single release-history surface; the release hub is the canonical navigation entrypoint.
+  [`CHANGELOG.md`](../../../CHANGELOG.md). The changelog is the single release-history surface; the
+  release hub is the canonical navigation entrypoint.
 - Package names are the distribution names; module names live under `src/`.
 
 ---

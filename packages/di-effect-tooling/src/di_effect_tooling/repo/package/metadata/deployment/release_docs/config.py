@@ -40,6 +40,8 @@ PACKAGE_IMPACT_HEADING_RE = re.compile(
     rf'^#{{2,6}}\s+{re.escape(PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING)}\s*$',
     re.IGNORECASE,
 )
-PACKAGE_README_LINK_RE = re.compile(r'\[[^\]]+\]\((\.\./\.\./\.\./packages/[^)\s]+/README\.md)\)')
+PACKAGE_README_LINK_RE = re.compile(
+    r'\[[^\]]+\]\(((?:\.\./\.\./\.\./)?packages/[^)\s]+/README\.md)\)'
+)
 RELEASE_TAG_LINE_RE = re.compile(r'^-\s+\*\*Git Tag\*\*:\s+v?(\d+\.\d+\.\d+)\s*$')
 CHANGELOG_RELEASE_HEADING_RE = re.compile(r'^##\s+\[(\d+\.\d+\.\d+)\](?:\s+-.*)?\s*$')

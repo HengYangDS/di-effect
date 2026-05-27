@@ -24,6 +24,9 @@ from di_effect_tooling.repo.package.metadata.deployment.release_docs.discovery i
 from di_effect_tooling.repo.package.metadata.deployment.release_docs.discovery import (
     _tracked_package_readme_targets,
 )
+from di_effect_tooling.repo.package.metadata.deployment.release_docs.discovery import (
+    _tracked_package_readme_targets_relative_to,
+)
 from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
 from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING
 
@@ -84,7 +87,7 @@ def collect_package_impact_summary_link_issues(root: Path, rel_path: str, text: 
     if not blocks:
         return [f'{rel_path}: package impact summary section missing heading']
 
-    tracked_targets = set(_tracked_package_readme_targets(root))
+    tracked_targets = set(_tracked_targets_for_rel_path(root, rel_path))
     for index, block in enumerate(blocks, start=1):
         links = PACKAGE_README_LINK_RE.findall(block)
         if not links:
@@ -110,3 +113,9 @@ def _has_package_impact_summary_contract(rel_path: str) -> bool:
     return rel_path == PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH or _is_versioned_release_notes_path(
         rel_path
     )
+
+
+def _tracked_targets_for_rel_path(root: Path, rel_path: str) -> tuple[str, ...]:
+    if rel_path == PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH:
+        return _tracked_package_readme_targets_relative_to(root, base=root)
+    return _tracked_package_readme_targets(root)

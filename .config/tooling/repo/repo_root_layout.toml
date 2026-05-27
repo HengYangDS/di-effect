@@ -3,9 +3,9 @@
 # ============================================================================
 
 [meta]
-version = 3
+version = 4
 owner = "architecture-committee"
-updated = "2026-04-29"
+updated = "2026-05-27"
 
 [repo_root]
 allowed_dirs = [
@@ -40,6 +40,8 @@ allowed_files = [
   ".pre-commit-fast.yaml",
   ".readthedocs.yml",
   "AGENTS.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
   "di-effect",
   "LICENSE",
   "NOTICE",
@@ -67,6 +69,13 @@ required_entrypoint_readmes = [
   "system/README.md",
   "tests/README.md",
   "tools/README.md",
+]
+required_project_surface_files = [
+  "README.md",
+  "LICENSE",
+  ".gitlab-ci.yml",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
 ]
 
 [root_groups]
@@ -109,6 +118,8 @@ entries = [
   ".aiassistant",
   ".aiignore",
   "AGENTS.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
   "di-effect",
   "LICENSE",
   "NOTICE",

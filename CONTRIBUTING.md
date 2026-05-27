@@ -1,12 +1,12 @@
 # Contributing
 
 - **Status**: Active
-- **Last Updated**: 2026-05-14
-- **Reference map**: [Docs Index](../README.md)
+- **Last Updated**: 2026-05-27
+- **Reference map**: [Docs Index](docs/README.md)
 
-Contributions preserve one repository shape: primary checkout on `dev`, tracked work in a linked
-`task/*` worktree, proof through the canonical `di-effect` command plane, and optional remote review
-through `submit/*`.
+This root file is the canonical GitLab contribution guide for the project. It preserves one
+repository shape: primary checkout on `dev`, tracked work in a linked `task/*` worktree, proof
+through the canonical `di-effect` command plane, and optional remote review through `submit/*`.
 
 ## Branch Roles
 
@@ -136,7 +136,7 @@ di-effect docs check fast docs/onboarding
 
 When adding, moving, or removing documents:
 
-1. Update [registry.toml](../_meta/registry.toml).
+1. Update [registry.toml](docs/_meta/registry.toml).
 1. Update affected taxonomy, ownership, collection, redirect, Sphinx, or portal surfaces.
 1. Regenerate/check generated DocOS artifacts:
 
@@ -180,7 +180,7 @@ Metadata rules:
 - Cross-boundary behavior: OpenSpec validation, policy, tests, and docs/runbook updates.
 - CI or hosted templates: `di-effect ci templates sync --check` and the relevant CI pipeline mode.
 
-Use the [Runbook Registry](../guides/reference/runbook-registry.md) for exact command forms.
+Use the [Runbook Registry](docs/guides/reference/runbook-registry.md) for exact command forms.
 
 ---
 

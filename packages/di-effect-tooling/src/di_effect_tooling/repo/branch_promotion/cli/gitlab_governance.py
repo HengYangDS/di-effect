@@ -27,7 +27,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'GitLab branch governance contract'
-CONTRIBUTING_DOC_REL = Path('docs/onboarding/contributing.md')
+CONTRIBUTING_DOC_REL = Path('CONTRIBUTING.md')
 EXPECTED_MERGE_AUTHORITY = 'maintainer'
 EXPECTED_SQUASH_POLICY = 'required_or_strongly_preferred'
 EXPECTED_DELETE_SOURCE_BRANCH_POLICY = 'preferred'
@@ -243,7 +243,7 @@ def _validate_doc_contract(root: Path, issues: list[str]) -> None:
 
     actual_block = _extract_marked_block(content)
     if actual_block is None:
-        issues.append('GitLab governance markers are missing or misordered in contributing.md')
+        issues.append('GitLab governance markers are missing or misordered in CONTRIBUTING.md')
         return
 
     expected_block = _normalize_markdown_block(
@@ -251,8 +251,7 @@ def _validate_doc_contract(root: Path, issues: list[str]) -> None:
     )
     if _normalize_markdown_block(actual_block) != expected_block:
         issues.append(
-            'docs/onboarding/contributing.md GitLab admin baseline block must match the rendered '
-            'policy contract'
+            'CONTRIBUTING.md GitLab admin baseline block must match the rendered policy contract'
         )
 
 

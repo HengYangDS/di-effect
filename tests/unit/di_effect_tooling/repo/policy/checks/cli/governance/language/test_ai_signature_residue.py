@@ -30,13 +30,12 @@ def test_collect_issues_flags_generated_with_marker(tmp_path: Path) -> None:
 
 
 def test_collect_issues_flags_co_authored_by_footer(tmp_path: Path) -> None:
-    changelog = tmp_path / 'docs' / 'operations' / 'release' / 'CHANGELOG.md'
-    changelog.parent.mkdir(parents=True, exist_ok=True)
+    changelog = tmp_path / 'CHANGELOG.md'
     changelog.write_text('Co-Authored-By: Example Bot <bot@example.invalid>\n', encoding='utf-8')
 
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
-        ['docs/operations/release/CHANGELOG.md'],
+        ['CHANGELOG.md'],
     )
 
     assert len(issues) == 1

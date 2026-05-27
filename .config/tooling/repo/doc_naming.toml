@@ -20,9 +20,9 @@
 #   UPPER_SNAKE.md     (except tracked convention files)
 
 [meta]
-version = 5
+version = 6
 owner = "architecture-committee"
-updated = "2026-04-21"
+updated = "2026-05-27"
 
 [scope]
 governed_root = "docs"
@@ -51,12 +51,6 @@ ordered_dirs = []
 name = "README.md"
 owner = "architecture-committee"
 reason = "Directory index convention file for governed docs sections."
-expires_on = "2027-03-27"
-
-[[allow.docs_convention_files]]
-name = "CHANGELOG.md"
-owner = "architecture-committee"
-reason = "Release-history convention file for governed docs sections."
 expires_on = "2027-03-27"
 
 [[allow.repo_convention_files]]

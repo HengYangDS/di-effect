@@ -9,7 +9,7 @@ Boundary: semantic constants and lightweight string renderers only; scanning, fi
 # Types and Constants
 # ============================================================================
 
-PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH = 'docs/operations/release/CHANGELOG.md'
+PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH = 'CHANGELOG.md'
 PACKAGE_RELEASE_HISTORY_HUB_PATH = 'docs/operations/release/README.md'
 PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING = 'Package impact summary'
 PACKAGE_RELEASE_HISTORY_HUB_ONLY_SURFACE_TOKEN = 'only release-history surface'  # noqa: S105

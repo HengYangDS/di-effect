@@ -24,6 +24,10 @@ from .config import VERSIONED_RELEASE_NOTES_PATH_RE
 
 
 def _tracked_package_readme_targets(root: Path) -> tuple[str, ...]:
+    return _tracked_package_readme_targets_relative_to(root, base=root / RELEASE_DOCS_ROOT)
+
+
+def _tracked_package_readme_targets_relative_to(root: Path, *, base: Path) -> tuple[str, ...]:
     release_docs_root = root / RELEASE_DOCS_ROOT
     if not release_docs_root.is_dir():
         return ()
@@ -34,7 +38,7 @@ def _tracked_package_readme_targets(root: Path) -> tuple[str, ...]:
         return ()
 
     for readme in sorted(packages_root.glob('*/README.md')):
-        rel_target = os.path.relpath(readme, release_docs_root).replace('\\', '/')
+        rel_target = os.path.relpath(readme, base).replace('\\', '/')
         targets.append(rel_target)
     return tuple(targets)
 

@@ -1,6 +1,6 @@
 # REGISTRY - Document Registry (SSOT)
 
-- **Last Updated**: 2026-05-22
+- **Last Updated**: 2026-05-27
 - **Status**: Active
 - **Role**: SSOT registry view
 - **Owner**: Architecture Committee
@@ -61,7 +61,7 @@ Rules:
 | DATA     | guides/data-platform/ | [`guides/data-platform/README.md`](../guides/data-platform/README.md)   |
 | PLAN     | planning/             | [`planning/README.md`](../planning/README.md)                           |
 | OPS      | operations/           | [`operations/agentic-workspace.md`](../operations/agentic-workspace.md) |
-| ONBOARD  | onboarding/           | [`onboarding/contributing.md`](../onboarding/contributing.md)           |
+| ONBOARD  | onboarding/           | [`onboarding/doc-structure.md`](../onboarding/doc-structure.md)         |
 | RESEARCH | studies/              | [`studies/README.md`](../studies/README.md)                             |
 | PORTAL   | portal/               | [`portal/README.md`](../portal/README.md)                               |
 | API      | api/                  |                                                                         |
@@ -362,7 +362,6 @@ Rules:
 | DOC-OPS-035 | [`operations/deployment-checklist.md`](../operations/deployment-checklist.md)                                                                                                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-036 | [`operations/notice.md`](../operations/notice.md)                                                                                                                                     | Spec      | Active   |                                                                                      |
 | DOC-OPS-037 | [`operations/registry-guide.md`](../operations/registry-guide.md)                                                                                                                     | Spec      | Active   |                                                                                      |
-| DOC-OPS-038 | [`operations/release/CHANGELOG.md`](../operations/release/CHANGELOG.md)                                                                                                               | Spec      | Active   |                                                                                      |
 | DOC-OPS-039 | [`operations/release/README.md`](../operations/release/README.md)                                                                                                                     | Index     | Active   |                                                                                      |
 | DOC-OPS-040 | [`operations/release/gitlab-release-guide.md`](../operations/release/gitlab-release-guide.md)                                                                                         | Spec      | Active   |                                                                                      |
 | DOC-OPS-041 | [`operations/release/release-notes-v0.3.0.md`](../operations/release/release-notes-v0.3.0.md)                                                                                         | Spec      | Active   |                                                                                      |
@@ -373,7 +372,6 @@ Rules:
 
 | Doc ID          | Path                                                                        | Role | Status | Notes |
 | --------------- | --------------------------------------------------------------------------- | ---- | ------ | ----- |
-| DOC-ONBOARD-001 | [`onboarding/contributing.md`](../onboarding/contributing.md)               | Spec | Active |       |
 | DOC-ONBOARD-002 | [`onboarding/doc-structure.md`](../onboarding/doc-structure.md)             | Spec | Active |       |
 | DOC-ONBOARD-003 | [`onboarding/getting-started.md`](../onboarding/getting-started.md)         | Spec | Active |       |
 | DOC-ONBOARD-004 | [`onboarding/guidelines-overview.md`](../onboarding/guidelines-overview.md) | Spec | Active |       |
@@ -404,4 +402,4 @@ Rules:
 
 | Version | Date       | Summary                                                                                                                         |
 | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 1.0     | 2026-05-22 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |
+| 1.0     | 2026-05-27 | Regenerated from [`docs/_meta/registry.toml`](../_meta/registry.toml) and [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml). |

@@ -168,7 +168,7 @@ pytest --doctest-modules docs/
 
 **Setup**:
 
-1. onboarding/contributing.md (✅ already exists)
+1. CONTRIBUTING.md (root GitLab project surface)
 1. Documentation templates
 1. PR review checklist
 1. Automated quality checks

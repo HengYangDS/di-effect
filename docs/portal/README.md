@@ -17,7 +17,7 @@ Date: 2026-05-14
 
 | I am a …                    | Start with                                                                                                                                  |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **New user / integrator**   | [Getting Started](../onboarding/getting-started.md) · [Contributing](../onboarding/contributing.md)                                         |
+| **New user / integrator**   | [Getting Started](../onboarding/getting-started.md) · [Contributing](../../CONTRIBUTING.md)                                                 |
 | **Developer / contributor** | [Architecture](../architecture/README.md) · [Repo Layout](../guides/reference/repo-layout.md)                                               |
 | **Operator / CI admin**     | [CI Contract](../operations/ci-contract.md) · [CI Checklist](../operations/ci-checklist.md)                                                 |
 | **AI Agent**                | [Agent Guide](../../rules/agents/agents.md) · [Coordination](../../rules/agents/coordination.md) · [Manifest](../_meta/agent_manifest.json) |

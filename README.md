@@ -2,23 +2,30 @@
 
 Monorepo for the di-effect ecosystem packages.
 
-- **Last Updated**: 2026-04-21
+- **Last Updated**: 2026-05-27
 - **Reference map**: [Docs Index](docs/README.md)
 
 ---
 
 ## Docs and Entry Points
 
+- [README.md](README.md) - GitLab project overview and repository entrypoint
+- [LICENSE](LICENSE) - Apache 2.0 license text
+- [CHANGELOG.md](CHANGELOG.md) - Project-level release history recognized by GitLab
+- [CONTRIBUTING.md](CONTRIBUTING.md) - Project-level contribution guide recognized by GitLab
+- [.gitlab-ci.yml](.gitlab-ci.yml) - GitLab CI/CD pipeline configuration generated from the tracked
+  CI template
 - [docs/README.md](docs/README.md) - Documentation hub and role-based navigation
 - [docs/onboarding/getting-started.md](docs/onboarding/getting-started.md) - One-page onboarding for
   new contributors
-- [docs/onboarding/contributing.md](docs/onboarding/contributing.md) - Contribution workflow and
-  local guardrails
+- [docs/operations/release/README.md](docs/operations/release/README.md) - Release workflow and
+  GitLab release publishing guide
 - [docs/operations/ci-contract.md](docs/operations/ci-contract.md) - Local/hosted CI behavior
   contract
 - [docs/operations/ci-checklist.md](docs/operations/ci-checklist.md) - CI execution steps and pass
   checklist
-- [docs/README.md](docs/README.md) - Design SSOT index
+- [docs/guides/README.md](docs/guides/README.md) - Guide index for usage, reference, design, and
+  operations-facing conventions
 - [docs/studies/README.md](docs/studies/README.md) - Research and exploratory documentation
 
 ---
@@ -167,6 +174,22 @@ residue.
 
 See [docs/guides/reference/repo-layout.md](docs/guides/reference/repo-layout.md) for the full layout
 and artifact policy.
+
+---
+
+## GitLab Project Surface
+
+GitLab should see a complete repository surface from root files:
+
+- README: [README.md](README.md)
+- License: [LICENSE](LICENSE)
+- CI/CD configuration: [.gitlab-ci.yml](.gitlab-ci.yml)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Contributing guidelines: [CONTRIBUTING.md](CONTRIBUTING.md)
+
+The project Wiki is maintained as the GitLab Wiki home page and should point back to these root
+surfaces plus the [Docs Index](docs/README.md). Treat the Wiki as a navigational projection, not as
+a second documentation authority.
 
 ---
 

@@ -18,6 +18,9 @@ from di_effect_tooling.repo.policy.checks.artifacts.root.layout import REPO_ROOT
 from di_effect_tooling.repo.policy.checks.artifacts.root.layout import (
     REPO_ROOT_REQUIRED_ENTRYPOINT_READMES,
 )
+from di_effect_tooling.repo.policy.checks.artifacts.root.layout import (
+    REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES,
+)
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 
 # ============================================================================
@@ -77,6 +80,11 @@ def collect_repo_root_layout_issues(root: Path) -> list[str]:
         *[
             f'entrypoint-readme: {path}'
             for path in REPO_ROOT_REQUIRED_ENTRYPOINT_READMES
+            if not (root / path).is_file()
+        ],
+        *[
+            f'project-surface: {path}'
+            for path in REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES
             if not (root / path).is_file()
         ],
     ]

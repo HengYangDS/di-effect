@@ -30,7 +30,7 @@ Use these surfaces instead of architecture phase documents:
 | Tooling or process decision                    | [DEC Index](../dec/dec-index.md)                                                                          |
 | Execution plan or historical planning evidence | [Planning Index](../planning/README.md)                                                                   |
 | Implemented module truth                       | Package source and package README                                                                         |
-| Release status                                 | [Release Operations](../operations/release/README.md) and [CHANGELOG](../operations/release/CHANGELOG.md) |
+| Release status                                 | [Release Operations](../operations/release/README.md) and [CHANGELOG](../../CHANGELOG.md)                 |
 
 ## Not Architecture-Owned
 

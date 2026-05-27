@@ -39,6 +39,7 @@ from di_effect_tooling.repo.package.metadata.deployment.release_docs.changelog i
 from di_effect_tooling.repo.package.metadata.deployment.release_docs.config import (
     RELEASE_HUB_CURRENT_EXAMPLE_RE,
 )
+from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_module_command,
 )
@@ -53,7 +54,7 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps
 # ============================================================================
 
 RELEASE_DOCS_ROOT = Path('docs') / 'operations' / 'release'
-CHANGELOG_REL_PATH = RELEASE_DOCS_ROOT / 'CHANGELOG.md'
+CHANGELOG_REL_PATH = Path(PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH)
 RELEASE_HUB_README_REL_PATH = RELEASE_DOCS_ROOT / 'README.md'
 RELEASE_GUIDE_REL_PATH = RELEASE_DOCS_ROOT / 'gitlab-release-guide.md'
 RELEASE_NOTES_FILENAME = 'release-notes-v{version}.md'

@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_DIRS: tuple[str, ...]
     _REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_SUMMARY: str
     REPO_ROOT_REQUIRED_ENTRYPOINT_READMES: tuple[str, ...]
+    REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -56,6 +57,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_DIRS',
     '_REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_SUMMARY',
     'REPO_ROOT_REQUIRED_ENTRYPOINT_READMES',
+    'REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES',
 )
 
 # ============================================================================
@@ -106,6 +108,22 @@ def _parse_required_entrypoint_readmes(raw: object) -> tuple[str, ...]:
                 f'<dir>/README.md paths: {value!r}'
             )
             raise ValueError(message)
+    return values
+
+
+def _parse_required_project_surface_files(
+    raw: object,
+    *,
+    allowed_files: tuple[str, ...],
+) -> tuple[str, ...]:
+    values = _as_root_entry_tuple(raw)
+    allowed = frozenset(allowed_files)
+    missing = sorted(value for value in values if value not in allowed)
+    if missing:
+        message = 'repo_root.required_project_surface_files entries must be allowed root files: {}'.format(
+            ', '.join(missing)
+        )
+        raise ValueError(message)
     return values
 
 
@@ -228,6 +246,10 @@ def _apply_payload(namespace: dict[str, object], payload: object) -> None:
     required_readmes = _parse_required_entrypoint_readmes(
         repo_root.get('required_entrypoint_readmes', [])
     )
+    required_project_surfaces = _parse_required_project_surface_files(
+        repo_root.get('required_project_surface_files', []),
+        allowed_files=allowed_files,
+    )
     group_order, group_summaries, admission_rules, entry_groups = _parse_root_groups(
         payload_mapping.get('root_groups', {}),
         allowed_entries=allowed_entries,
@@ -274,6 +296,7 @@ def _apply_payload(namespace: dict[str, object], payload: object) -> None:
     module_globals['REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_DIRS'] = local_runtime_exception_dirs
     module_globals['_REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_SUMMARY'] = local_runtime_exception_summary
     module_globals['REPO_ROOT_REQUIRED_ENTRYPOINT_READMES'] = required_readmes
+    module_globals['REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES'] = required_project_surfaces
 
 
 # ============================================================================

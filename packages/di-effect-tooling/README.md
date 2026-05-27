@@ -8,7 +8,7 @@ Includes script utilities, MCP runtime + servers, and shared CLI helpers.
 
 ## Release history
 
-- [docs/operations/release/CHANGELOG.md](../../docs/operations/release/CHANGELOG.md)
+- [CHANGELOG.md](../../CHANGELOG.md)
 - [docs/operations/release/README.md](../../docs/operations/release/README.md)
 
 ---

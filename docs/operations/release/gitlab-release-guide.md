@@ -4,15 +4,16 @@
 - **Last Updated**: 2026-04-26
 
 **Purpose**: Create one official GitLab Release for `di-effect v<semver>`. Keep release-specific
-content in [CHANGELOG.md](CHANGELOG.md) and `docs/operations/release/release-notes-v<semver>.md`.
-Run `di-effect docs release prepare <semver>` locally first; this guide stays generic.
+content in [CHANGELOG.md](../../../CHANGELOG.md) and
+`docs/operations/release/release-notes-v<semver>.md`. Run `di-effect docs release prepare <semver>`
+locally first; this guide stays generic.
 
 ## Prerequisites
 
 - Tracked package versions, internal `di-effect-*` dependency floors, and package `requirements.txt`
   outputs are already aligned for `<semver>` (recommended:
   `di-effect docs release bump <version-or-part>` before release-doc editing).
-- [CHANGELOG.md](CHANGELOG.md) has a release section for `<semver>`.
+- [CHANGELOG.md](../../../CHANGELOG.md) has a release section for `<semver>`.
 - `di-effect docs release prepare <semver>` run.
 - `docs/operations/release/release-notes-v<semver>.md` exists and is ready to finalize.
 - `Package impact summary` blocks in changelog and release notes are aligned in package set and
@@ -36,10 +37,10 @@ affected `packages/*/requirements.txt` outputs before release-doc preparation.
 di-effect docs release prepare <semver>
 ```
 
-This scaffolds `release-notes-v<semver>.md` from [CHANGELOG.md](CHANGELOG.md), builds canonical
-package artifacts, reruns the deployment contract, and lints `CHANGELOG.md`, [README.md](README.md),
-and the versioned release notes draft. Under the hood it runs `di-effect repo package build` and
-rewrites `var/artifacts/packages/build_manifest.json`.
+This scaffolds `release-notes-v<semver>.md` from [CHANGELOG.md](../../../CHANGELOG.md), builds
+canonical package artifacts, reruns the deployment contract, and lints `CHANGELOG.md`,
+[README.md](README.md), and the versioned release notes draft. Under the hood it runs
+`di-effect repo package build` and rewrites `var/artifacts/packages/build_manifest.json`.
 
 If you only need to reseed the draft release-notes file after changing package order in the
 changelog, rerun the lower-level scaffold command instead:
@@ -54,14 +55,14 @@ di-effect docs release scaffold <semver>
 
 1. Fill placeholders in `docs/operations/release/release-notes-v<semver>.md`.
 1. Keep the `Package impact summary` table in the same package order as
-   [CHANGELOG.md](CHANGELOG.md).
+   [CHANGELOG.md](../../../CHANGELOG.md).
 1. Confirm [README.md](README.md) now points its current example to `release-notes-v<semver>.md`.
 1. If you materially edit the release docs after `prepare`, rerun the contract and scoped lint:
 
 ```bash
 di-effect repo package deployment-contract
 di-effect docs check quality markdown-lint --cache \
-  docs/operations/release/CHANGELOG.md \
+  CHANGELOG.md \
   docs/operations/release/README.md \
   docs/operations/release/release-notes-v<semver>.md
 ```
@@ -250,7 +251,8 @@ Before publishing:
 - [ ] `di-effect docs release prepare <semver>` run successfully.
 - [ ] `docs/operations/release/release-notes-v<semver>.md` content prepared.
 - [ ] [README.md](README.md) current example points to `release-notes-v<semver>.md`.
-- [ ] `Package impact summary` block matches [CHANGELOG.md](CHANGELOG.md) in package set and order.
+- [ ] `Package impact summary` block matches [CHANGELOG.md](../../../CHANGELOG.md) in package set
+  and order.
 - [ ] Wheel files accessible from `var/artifacts/packages/`.
 - [ ] Release title and description ready.
 - [ ] Team notification drafted.

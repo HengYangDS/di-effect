@@ -25,10 +25,7 @@ def test_defaults_are_loaded() -> None:
     assert defaults.general_pattern.startswith('^[a-z]')
     assert defaults.release_notes_pattern.startswith('^release-notes-v')
     assert defaults.governed_root == 'docs'
-    assert defaults.docs_convention_files == (
-        'README.md',
-        'CHANGELOG.md',
-    )
+    assert defaults.docs_convention_files == ('README.md',)
     assert 'LICENSE' in defaults.repo_convention_files
     assert 'README.md' in defaults.repo_convention_files
     assert 'SKILL.md' in defaults.repo_convention_files

@@ -463,7 +463,7 @@ path = "docs/_meta/health-report.md"
 decision = "rejected"
 reason = "Retained design-prep DocOS health report is a generated report over the current catalog and manifest; it should be rebuilt from dev state, not absorbed."
 evidence = [
-  "docs/onboarding/contributing.md",
+  "CONTRIBUTING.md",
   "docs/_meta/health-report.md",
 ]
 resolved_by = "agentic-design-prep-generated-artifact-resolution"

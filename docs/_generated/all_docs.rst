@@ -139,7 +139,6 @@ All Docs
    ../guides/usage/enterprise-positioning
    ../guides/usage/migration-guide
    ../guides/usage/migration-guide/best-practices-and-troubleshooting
-   ../onboarding/contributing
    ../onboarding/doc-structure
    ../onboarding/getting-started
    ../onboarding/guidelines-overview
@@ -184,7 +183,6 @@ All Docs
    ../operations/deployment-checklist
    ../operations/notice
    ../operations/registry-guide
-   ../operations/release/CHANGELOG
    ../operations/release/README
    ../operations/release/gitlab-release-guide
    ../operations/release/release-notes-v0.3.0

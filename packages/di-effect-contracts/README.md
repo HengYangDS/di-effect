@@ -49,7 +49,7 @@ Import explicit submodules; the package root exports no public API.
 
 ## Release history
 
-- [docs/operations/release/CHANGELOG.md](../../docs/operations/release/CHANGELOG.md)
+- [CHANGELOG.md](../../CHANGELOG.md)
 - [docs/operations/release/README.md](../../docs/operations/release/README.md)
 
 ---

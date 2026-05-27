@@ -20,7 +20,7 @@ authorities.
 
 Package READMEs link back to the central release hub, so this table is the fast path when you need
 package-scoped context without scattering release history back into package roots. Row order is
-seeded from [CHANGELOG.md](CHANGELOG.md); fill `Impact` and `Scan first` before publishing.
+seeded from [CHANGELOG.md](../../../CHANGELOG.md); fill `Impact` and `Scan first` before publishing.
 
 | Package                                                                          | Impact                                                                        | Scan first                                           |
 | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ---------------------------------------------------- |
@@ -92,5 +92,5 @@ deployment surface.
 
 ## Documentation
 
-- [CHANGELOG.md](CHANGELOG.md)
+- [CHANGELOG.md](../../../CHANGELOG.md)
 - [Release Hub](README.md)

@@ -46,6 +46,7 @@ from di_effect_tooling.repo.package.metadata.deployment.release_docs.package_imp
 from di_effect_tooling.repo.package.metadata.deployment.release_docs.package_impact.summary import (
     package_name_from_readme_target,
 )
+from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
 from di_effect_tooling.repo.package.release_history import PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -239,8 +240,16 @@ def _render_package_rows(package_links: tuple[str, ...]) -> str:
     rows = []
     for target in package_links:
         package_name = package_name_from_readme_target(target)
-        rows.append(f'| [`{package_name}`]({target}) | TBD | TBD |')
+        rows.append(f'| [`{package_name}`]({_release_notes_readme_target(target)}) | TBD | TBD |')
     return '\n'.join(rows)
+
+
+def _release_notes_readme_target(target: str) -> str:
+    if target.startswith('../../../packages/'):
+        return target
+    if target.startswith('packages/'):
+        return f'../../../{target}'
+    return target
 
 
 def _render_release_notes(
@@ -311,7 +320,7 @@ def _render_toctree(docnames: list[str]) -> str:
 # ============================================================================
 
 RELEASE_DOCS_ROOT = Path('docs') / 'operations' / 'release'
-CHANGELOG_REL_PATH = RELEASE_DOCS_ROOT / 'CHANGELOG.md'
+CHANGELOG_REL_PATH = Path(PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH)
 RELEASE_HUB_README_REL_PATH = RELEASE_DOCS_ROOT / 'README.md'
 RELEASE_NOTES_FILENAME = 'release-notes-v{version}.md'
 SEMVER_RE = re.compile(r'^v?(\d+\.\d+\.\d+)$')
@@ -338,7 +347,8 @@ TBD.
 
 Package READMEs link back to the central release hub, so this table is the fast path when you need
 package-scoped context without scattering release history back into package roots. Row order is
-seeded from [CHANGELOG.md](CHANGELOG.md); fill `Impact` and `Scan first` before publishing.
+seeded from [CHANGELOG.md](../../../CHANGELOG.md); fill `Impact` and `Scan first` before
+publishing.
 
 | Package | Impact | Scan first |
 | --- | --- | --- |
@@ -387,7 +397,7 @@ deployment surface.
 
 ## Documentation
 
-- [CHANGELOG.md](CHANGELOG.md)
+- [CHANGELOG.md](../../../CHANGELOG.md)
 - [Release Hub](README.md)
 """
 

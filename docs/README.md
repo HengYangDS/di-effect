@@ -181,7 +181,7 @@ Contribution workflow:
 1. Register new docs in [Registry Guide](operations/registry-guide.md)
 1. Update relevant indexes
 
-See main [onboarding/contributing.md](onboarding/contributing.md) for full guidelines.
+See main [CONTRIBUTING.md](../CONTRIBUTING.md) for full guidelines.
 
 [ref-1]: operations/blueprint/bp-023-subject-transition-kernel-blueprint.md
 [ref-2]: adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

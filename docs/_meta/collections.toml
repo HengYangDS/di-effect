@@ -11,7 +11,7 @@ description = "New user onboarding path"
 entry_point = "docs/onboarding/getting-started.md"
 entries = [
   "docs/onboarding/getting-started.md",
-  "docs/onboarding/contributing.md",
+  "CONTRIBUTING.md",
   "docs/architecture/README.md",
 ]
 

@@ -150,7 +150,7 @@ compile into the contract layer; they do not add new runtime layers.
 ### Documentation
 
 - ✅ **157 SSOT markdown files** with complete alignment
-- ✅ Code quality report: [`docs/guides/reference/code-quality-report.md`][ref-1]
+- ✅ Quality tooling inventory: [`docs/_generated/quality_tooling_inventory.md`][ref-1]
 - ✅ Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - ✅ Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
 
@@ -292,7 +292,7 @@ Root artifact check prevents `.benchmarks/` in project root.
   [`docs/architecture/framework-overview.md`](../../architecture/framework-overview.md)
 - **Architecture**: [`docs/architecture/README.md`](../../architecture/README.md)
 - **Migration**: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
-- **Code Quality**: [`docs/guides/reference/code-quality-report.md`][ref-4]
+- **Code Quality**: [`docs/_generated/quality_tooling_inventory.md`][ref-4]
 - **Data Platform**: [`docs/guides/data-platform/README.md`](../../guides/data-platform/README.md)
   (15+ guides)
 
@@ -407,9 +407,9 @@ enterprise-grade dependency injection and effect systems in Python.
 
 ## 📝 Changelog
 
-Full changelog: [CHANGELOG.md](CHANGELOG.md)
+Full changelog: [CHANGELOG.md](../../../CHANGELOG.md)
 
-[ref-1]: ../../guides/reference/code-quality-report.md
+[ref-1]: ../../_generated/quality_tooling_inventory.md
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
 [ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
-[ref-4]: ../../guides/reference/code-quality-report.md
+[ref-4]: ../../_generated/quality_tooling_inventory.md

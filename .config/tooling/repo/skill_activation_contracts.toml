@@ -5,7 +5,7 @@
 [meta]
 version = 2
 owner = "architecture-committee"
-updated = "2026-05-22"
+updated = "2026-05-27"
 
 [retired]
 skill_names = [
@@ -47,6 +47,8 @@ required_paths = [
   "di-effect",
   ".gitignore",
   ".gitlab-ci.yml",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
   "conftest.py",
   "justfile",
   "pixi.lock",
@@ -411,6 +413,8 @@ intent_tokens = [
 path_globs = [
   "AGENTS.md",
   "README.md",
+  "CHANGELOG.md",
+  "CONTRIBUTING.md",
   "docs/**",
   "rules/**",
 ]

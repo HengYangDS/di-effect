@@ -24,19 +24,21 @@ from tests._tooling_reporting_support import capture_emit_lines
 
 def _write_repo(tmp_path: Path) -> None:
     """Materialize the minimum repo surfaces needed for release notes scaffolding."""
-    changelog = tmp_path / 'docs' / 'operations' / 'release' / 'CHANGELOG.md'
+    release_root = tmp_path / 'docs' / 'operations' / 'release'
+    release_root.mkdir(parents=True, exist_ok=True)
+    changelog = tmp_path / release_history_module.PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
     changelog.parent.mkdir(parents=True, exist_ok=True)
     changelog.write_text(
         '\n'.join(
             [
                 '## [Unreleased]',
                 f'### {release_history_module.PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING}',
-                '- [di-effect-core](../../../packages/di-effect-core/README.md)',
+                '- [di-effect-core](packages/di-effect-core/README.md)',
                 '',
                 '## [0.3.1] - 2026-04-18',
                 f'### {release_history_module.PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING}',
-                '- [di-effect-core](../../../packages/di-effect-core/README.md): runtime reset',
-                '- [di-effect-data](../../../packages/di-effect-data/README.md): data runtime tightening',
+                '- [di-effect-core](packages/di-effect-core/README.md): runtime reset',
+                '- [di-effect-data](packages/di-effect-data/README.md): data runtime tightening',
             ]
         )
         + '\n',
@@ -46,7 +48,7 @@ def _write_repo(tmp_path: Path) -> None:
         readme = tmp_path / 'packages' / package_name / 'README.md'
         readme.parent.mkdir(parents=True, exist_ok=True)
         readme.write_text(f'# {package_name}\n', encoding='utf-8')
-    hub_readme = tmp_path / 'docs' / 'operations' / 'release' / 'README.md'
+    hub_readme = release_root / 'README.md'
     hub_readme.write_text(
         '\n'.join(
             [
@@ -155,7 +157,7 @@ def test_run_fails_when_release_section_is_missing(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     _write_repo(tmp_path)
-    changelog = tmp_path / 'docs' / 'operations' / 'release' / 'CHANGELOG.md'
+    changelog = tmp_path / release_history_module.PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
     changelog.write_text('## [Unreleased]\n', encoding='utf-8')
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
@@ -257,7 +259,7 @@ def test_refresh_docos_outputs_updates_registry_catalog_and_toctree(
         'catalog_root': tmp_path,
     }
     assert '../guides/guide' in toctree
-    assert '../operations/release/CHANGELOG' in toctree
+    assert '../operations/release/CHANGELOG' not in toctree
     assert '../operations/release/release-notes-v0.3.1' in toctree
 
 

@@ -21,7 +21,16 @@ def test_defaults_are_loaded() -> None:
     assert 'docs' in repo_root_layout_policy.REPO_ROOT_ALLOWED_DIRS
     assert 'di-effect' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
     assert 'README.md' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
+    assert 'CHANGELOG.md' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
+    assert 'CONTRIBUTING.md' in repo_root_layout_policy.REPO_ROOT_ALLOWED_FILES
     assert 'packages/README.md' in repo_root_layout_policy.REPO_ROOT_REQUIRED_ENTRYPOINT_READMES
+    assert repo_root_layout_policy.REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES == (
+        'README.md',
+        'LICENSE',
+        '.gitlab-ci.yml',
+        'CHANGELOG.md',
+        'CONTRIBUTING.md',
+    )
     assert repo_root_layout_policy.REPO_ROOT_ENTRY_GROUPS['var'] == 'runtime_and_proof_surfaces'
     assert (
         repo_root_layout_policy.REPO_ROOT_ENTRY_GROUPS['di-effect'] == 'repo_identity_and_bootstrap'
@@ -51,6 +60,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 'allowed_dirs = ["workspace", "./state"]',
                 'allowed_files = ["README.md", "./NOTICE", "./di-effect"]',
                 'required_entrypoint_readmes = ["workspace/README.md", "./state/README.md"]',
+                'required_project_surface_files = ["README.md", "./NOTICE"]',
                 '',
                 '[root_groups]',
                 'order = ["governed_source_surfaces", "repo_identity_and_bootstrap"]',
@@ -88,6 +98,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
             'workspace/README.md',
             'state/README.md',
         )
+        assert module.REPO_ROOT_REQUIRED_PROJECT_SURFACE_FILES == ('README.md', 'NOTICE')
         assert module.REPO_ROOT_LOCAL_RUNTIME_EXCEPTION_DIRS == ('.pixi',)
         assert module.REPO_ROOT_LOCAL_HOST_STATE_DIRS == ('.idea', '.vscode')
         assert module.REPO_ROOT_ENTRY_GROUPS == {

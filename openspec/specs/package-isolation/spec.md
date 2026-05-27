@@ -144,7 +144,7 @@ by the public import contract when the package root is declaration-only.
 
 Tracked package release metadata MUST advance as one release train. A release version bump MUST keep
 the repo-root tooling version, all package versions, internal package dependency floors, generated
-package requirements, central Changelog, release notes, release hub, and generated DocOS release
+package requirements, root changelog, release notes, release hub, and generated DocOS release
 indexes aligned to the same semantic version.
 
 #### Scenario: package versions and dependency floors align
@@ -160,7 +160,7 @@ indexes aligned to the same semantic version.
 
 - GIVEN maintainers cut release `X.Y.Z`
 - WHEN release documentation is prepared
-- THEN `docs/operations/release/CHANGELOG.md` MUST include the `X.Y.Z` release section
+- THEN `CHANGELOG.md` MUST include the `X.Y.Z` release section
 - AND `docs/operations/release/release-notes-vX.Y.Z.md` MUST exist
 - AND the release hub and generated DocOS catalog surfaces MUST include the release notes
 

@@ -12,7 +12,7 @@ root.
 - `packages/<package>/src/<module>/pkgdata/`: static package payload shipped with the wheel.
 - `packages/<package>/README.md`: package-local overview, public entrypoints, and the canonical
   release-doc links to [`docs/operations/release/README.md`](../docs/operations/release/README.md)
-  and [`docs/operations/release/CHANGELOG.md`](../docs/operations/release/CHANGELOG.md).
+  and [`CHANGELOG.md`](../CHANGELOG.md).
 
 Do not place these here:
 
@@ -21,11 +21,11 @@ Do not place these here:
 - test suites or snapshots: use [`tests/`](../tests/).
 - generated artifacts, reports, caches, or local data: use `var/`.
 - shared non-package resource packs: use [`resources/`](../resources/).
-- package roots never own release history; keep it only in
-  [`docs/operations/release/CHANGELOG.md`](../docs/operations/release/CHANGELOG.md), and link both
-  it and [`docs/operations/release/README.md`](../docs/operations/release/README.md) from each
-  package README. Do not add release-history-like files (`CHANGELOG.md`, `HISTORY.md`, `NEWS.md`,
-  `RELEASE_HISTORY.md`, and similar), forwarding stubs, or any secondary release-history surface.
+- package roots never own release history; keep it only in [`CHANGELOG.md`](../CHANGELOG.md), and
+  link both it and [`docs/operations/release/README.md`](../docs/operations/release/README.md) from
+  each package README. Do not add release-history-like files (`CHANGELOG.md`, `HISTORY.md`,
+  `NEWS.md`, `RELEASE_HISTORY.md`, and similar), forwarding stubs, or any secondary release-history
+  surface.
 
 ---
 

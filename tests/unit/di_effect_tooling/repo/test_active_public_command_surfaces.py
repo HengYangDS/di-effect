@@ -28,7 +28,7 @@ _EXCLUDED_PREFIXES = (
     'docs/guides/reference/archive/',
 )
 _EXCLUDED_EXACT = {
-    'docs/operations/release/CHANGELOG.md',
+    'CHANGELOG.md',
 }
 _REPO_OWNED_MODULE_PATTERN = re.compile(
     r'python -m ((?:di_effect_tooling|di_effect_cli|scripts)\.[A-Za-z0-9_\.]+)'

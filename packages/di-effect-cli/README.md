@@ -16,7 +16,7 @@ contracts now live under `di_effect_surface.context.invocation`.
 
 ## Release history
 
-- [docs/operations/release/CHANGELOG.md](../../docs/operations/release/CHANGELOG.md)
+- [CHANGELOG.md](../../CHANGELOG.md)
 - [docs/operations/release/README.md](../../docs/operations/release/README.md)
 
 ---

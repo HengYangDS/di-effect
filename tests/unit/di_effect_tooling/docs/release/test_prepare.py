@@ -77,7 +77,7 @@ def _write_release_repo(
         '',
         f'### {release_history_module.PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING}',
         '',
-        '- [di-effect-core](../../../packages/di-effect-core/README.md)',
+        '- [di-effect-core](packages/di-effect-core/README.md)',
         '',
     ]
     if include_release_section:
@@ -87,11 +87,15 @@ def _write_release_repo(
                 '',
                 f'### {release_history_module.PACKAGE_RELEASE_HISTORY_SUMMARY_HEADING}',
                 '',
-                '- [di-effect-core](../../../packages/di-effect-core/README.md): runtime reset',
+                '- [di-effect-core](packages/di-effect-core/README.md): runtime reset',
                 '',
             ]
         )
-    write_text(release_root / 'CHANGELOG.md', '\n'.join(changelog_lines), encoding='utf-8')
+    write_text(
+        tmp_path / release_history_module.PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH,
+        '\n'.join(changelog_lines),
+        encoding='utf-8',
+    )
 
     readme_lines = ['# Release Hub', '']
     if include_readme_example:

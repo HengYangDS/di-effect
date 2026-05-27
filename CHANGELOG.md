@@ -1,11 +1,11 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-05-14
+- **Last Updated**: 2026-05-27
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
-- **Reference map**: [Release Index](README.md)
+- **Reference map**: [Release Hub](docs/operations/release/README.md)
 
 ## How to read this file
 
@@ -28,25 +28,25 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ### Package impact summary
 
-- [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md) and
-  [`di-effect-cli`](../../../packages/di-effect-cli/README.md): major governance and operator
-  runtime convergence across task worktree lifecycle, control-plane readiness, MCP bootstrap scope,
-  closeout auditing, hosted CI repair, and decision-record automation.
-- [`di-effect-core`](../../../packages/di-effect-core/README.md),
-  [`di-effect-data`](../../../packages/di-effect-data/README.md), and
-  [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): no new runtime
-  API break is introduced by the release cut; the release train version and internal dependency
-  floors advance together to `0.4.0`.
-- [`di-effect-surface`](../../../packages/di-effect-surface/README.md),
-  [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md),
-  [`di-effect-ai`](../../../packages/di-effect-ai/README.md),
-  [`di-effect-governance`](../../../packages/di-effect-governance/README.md),
-  [`di-effect-observability`](../../../packages/di-effect-observability/README.md),
-  [`di-effect-security`](../../../packages/di-effect-security/README.md),
-  [`di-effect-test`](../../../packages/di-effect-test/README.md),
-  [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md), `di-effect-foundation`, and
-  [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md): release metadata and
-  internal dependency floors are aligned to the same `0.4.0` train.
+- [`di-effect-tooling`](packages/di-effect-tooling/README.md) and
+  [`di-effect-cli`](packages/di-effect-cli/README.md): major governance and operator runtime
+  convergence across task worktree lifecycle, control-plane readiness, MCP bootstrap scope, closeout
+  auditing, hosted CI repair, and decision-record automation.
+- [`di-effect-core`](packages/di-effect-core/README.md),
+  [`di-effect-data`](packages/di-effect-data/README.md), and
+  [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): no new runtime API break
+  is introduced by the release cut; the release train version and internal dependency floors advance
+  together to `0.4.0`.
+- [`di-effect-surface`](packages/di-effect-surface/README.md),
+  [`di-effect-adapters`](packages/di-effect-adapters/README.md),
+  [`di-effect-ai`](packages/di-effect-ai/README.md),
+  [`di-effect-governance`](packages/di-effect-governance/README.md),
+  [`di-effect-observability`](packages/di-effect-observability/README.md),
+  [`di-effect-security`](packages/di-effect-security/README.md),
+  [`di-effect-test`](packages/di-effect-test/README.md),
+  [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), `di-effect-foundation`, and
+  [`di-effect-contracts`](packages/di-effect-contracts/README.md): release metadata and internal
+  dependency floors are aligned to the same `0.4.0` train.
 
 ### Changed
 
@@ -89,18 +89,17 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ### Package impact summary
 
-- [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md) and
-  [`di-effect-cli`](../../../packages/di-effect-cli/README.md): major operator-facing convergence
-  around work-tracking env parsing, host-env bootstrap, command surfaces, and policy surfaces.
-- [`di-effect-data`](../../../packages/di-effect-data/README.md): major runtime contract tightening;
-  IR emission is now always on for pipeline compile/export flows.
-- [`di-effect-core`](../../../packages/di-effect-core/README.md): breaking DSL/runtime alias
-  cleanup; callers must move to canonical `di.pure`, `di.use`, and `flat_map` surfaces.
-- [`di-effect-surface`](../../../packages/di-effect-surface/README.md),
-  [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md), and
-  [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): transport,
-  session, and source naming is tightened around canonical `api_source`, session scope, and `module`
-  semantics.
+- [`di-effect-tooling`](packages/di-effect-tooling/README.md) and
+  [`di-effect-cli`](packages/di-effect-cli/README.md): major operator-facing convergence around
+  work-tracking env parsing, host-env bootstrap, command surfaces, and policy surfaces.
+- [`di-effect-data`](packages/di-effect-data/README.md): major runtime contract tightening; IR
+  emission is now always on for pipeline compile/export flows.
+- [`di-effect-core`](packages/di-effect-core/README.md): breaking DSL/runtime alias cleanup; callers
+  must move to canonical `di.pure`, `di.use`, and `flat_map` surfaces.
+- [`di-effect-surface`](packages/di-effect-surface/README.md),
+  [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
+  [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): transport, session, and
+  source naming is tightened around canonical `api_source`, session scope, and `module` semantics.
 - Repo operator surface: bootstrap-safe local environment setup now converges on
   `di-effect env apply`, `di-effect env install`, and `di-effect env python --ensure`; repo-local
   `uv` / Poetry style setup is no longer a primary documented path.
@@ -166,29 +165,28 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ### Package impact summary
 
-- [`di-effect-core`](../../../packages/di-effect-core/README.md): the runtime, DI, computation, and
-  graph foundation was reset around the new package structure and explicit binding model.
-- `di-effect-foundation` and [`di-effect-stdlib`](../../../packages/di-effect-stdlib/README.md):
+- [`di-effect-core`](packages/di-effect-core/README.md): the runtime, DI, computation, and graph
+  foundation was reset around the new package structure and explicit binding model.
+- `di-effect-foundation` and [`di-effect-stdlib`](packages/di-effect-stdlib/README.md):
   compatibility/backport and optional utility surfaces were narrowed into explicit capability
   modules.
-- [`di-effect-data`](../../../packages/di-effect-data/README.md): pipeline DSL, runtime IO, data
-  quality catalog, graph projection, and runtime helper surfaces became first-class release
-  subjects.
-- [`di-effect-surface`](../../../packages/di-effect-surface/README.md),
-  [`di-effect-adapters`](../../../packages/di-effect-adapters/README.md), and
-  [`di-effect-orchestration`](../../../packages/di-effect-orchestration/README.md): these became the
+- [`di-effect-data`](packages/di-effect-data/README.md): pipeline DSL, runtime IO, data quality
+  catalog, graph projection, and runtime helper surfaces became first-class release subjects.
+- [`di-effect-surface`](packages/di-effect-surface/README.md),
+  [`di-effect-adapters`](packages/di-effect-adapters/README.md), and
+  [`di-effect-orchestration`](packages/di-effect-orchestration/README.md): these became the
   canonical integration hosts for transport, data access, and workflow/stream execution.
-- [`di-effect-observability`](../../../packages/di-effect-observability/README.md),
-  [`di-effect-governance`](../../../packages/di-effect-governance/README.md), and
-  [`di-effect-ai`](../../../packages/di-effect-ai/README.md): higher-tier observability, governance,
-  and AI adapters joined the same release train.
-- [`di-effect-cli`](../../../packages/di-effect-cli/README.md),
-  [`di-effect-tooling`](../../../packages/di-effect-tooling/README.md),
-  [`di-effect-test`](../../../packages/di-effect-test/README.md),
-  [`di-effect-security`](../../../packages/di-effect-security/README.md), and
-  [`di-effect-contracts`](../../../packages/di-effect-contracts/README.md): supporting CLI,
-  automation, proof, security, and provider-neutral contract surfaces were aligned to the same
-  architectural reset.
+- [`di-effect-observability`](packages/di-effect-observability/README.md),
+  [`di-effect-governance`](packages/di-effect-governance/README.md), and
+  [`di-effect-ai`](packages/di-effect-ai/README.md): higher-tier observability, governance, and AI
+  adapters joined the same release train.
+- [`di-effect-cli`](packages/di-effect-cli/README.md),
+  [`di-effect-tooling`](packages/di-effect-tooling/README.md),
+  [`di-effect-test`](packages/di-effect-test/README.md),
+  [`di-effect-security`](packages/di-effect-security/README.md), and
+  [`di-effect-contracts`](packages/di-effect-contracts/README.md): supporting CLI, automation,
+  proof, security, and provider-neutral contract surfaces were aligned to the same architectural
+  reset.
 
 ### Architecture
 
@@ -230,8 +228,8 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 - **157 SSOT markdown files** with complete alignment
 - Code quality report: [`docs/guides/reference/code-quality-report.md`][ref-1]
-- Benchmark guide: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
-- Migration guide: [`docs/guides/usage/migration-guide.md`](../../guides/usage/migration-guide.md)
+- Benchmark guide: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
+- Migration guide: [`docs/guides/usage/migration-guide.md`](docs/guides/usage/migration-guide.md)
 
 ### Added (v0.3.0 specific)
 
@@ -239,7 +237,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Core parsing helpers for shared string/JSON parsing.
 - Core helper for shared map-backend conversion.
 - Root artifact guard for non-canonical cache/report outputs (SSOT-23).
-- Tools state guard to keep [`tools/`](../../../tools/README.md) config-only (SSOT-24).
+- Tools state guard to keep [`tools/`](tools/README.md) config-only (SSOT-24).
 - Tools state normalization helper for moving runtime data into `var/tools/` (RUN-52).
 - Orchestration adapters for Dagster, Prefect, and DolphinScheduler.
 - Shared orchestration export helpers for adapter implementations.
@@ -325,7 +323,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - ✅ Restored benchmark tests (9/9 passing)
 - Storage: `var/benchmarks/` (no root artifacts)
 - Separate execution from normal tests (resolves xdist conflict)
-- Comprehensive documentation: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
+- Comprehensive documentation: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
 - Baseline management scripts:
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
   ([source][ref-2]),
@@ -335,7 +333,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Python Compatibility
 
 - **Supported**: Python 3.6-3.13
-- **Tested**: Python 3.6-3.13 (full matrix in [`tox.ini`](../../../tox.ini))
+- **Tested**: Python 3.6-3.13 (full matrix in [`tox.ini`](tox.ini))
 - **Default dev**: Python 3.12
 
 ---
@@ -392,6 +390,6 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 - N/A (initial release).
 
-[ref-1]: ../../guides/reference/code-quality-report.md
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
+[ref-1]: docs/guides/reference/code-quality-report.md
+[ref-2]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[ref-3]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py

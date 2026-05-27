@@ -93,7 +93,7 @@ def _write_root_pyproject(root: Path, *, version: str) -> None:
 
 def _write_changelog(root: Path, *, versions: object = ()) -> None:
     """Write one minimal release changelog surface."""
-    changelog = root / 'docs' / 'operations' / 'release' / 'CHANGELOG.md'
+    changelog = root / release_history_module.PACKAGE_RELEASE_HISTORY_CHANGELOG_PATH
     changelog.parent.mkdir(parents=True, exist_ok=True)
     lines = ['# Changelog', '', '## [Unreleased]', '']
     for version in versions:
