@@ -1553,6 +1553,17 @@ not as unbounded query documents.
 - THEN the skill opportunity storage audit MUST keep the same decision size class
 - AND the audit MUST NOT use small prompt-size buckets as tracked posture for known bounded streams
 
+#### Scenario: agentic workflow metrics use a bounded Chronicle window
+
+- GIVEN `var/system/chronicle.jsonl` contains append-only task and lease facts
+- WHEN agentic workflow weekly metrics summarize task throughput
+- THEN the metrics reader MUST use a row+byte-bounded Chronicle tail window through the canonical
+  JSONL helper
+- AND the generated metrics artifact MUST retain the selected row limit, byte limit, sampled row
+  count, source stream, and repo-relative Chronicle path
+- AND the metrics path MUST NOT scan the full Chronicle stream just to produce routine agent-facing
+  evidence
+
 ### Requirement: Skill Opportunity Evidence Mining Is Bounded And Taxonomic
 
 Skill opportunity discovery MUST mine bounded runtime evidence into stable opportunity categories

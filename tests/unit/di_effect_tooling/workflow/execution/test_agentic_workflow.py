@@ -214,6 +214,14 @@ def test_write_weekly_metrics_uses_events_and_steps(tmp_path: Path) -> None:
     assert payload['workflow_id'] == 'wf-1'
     assert payload['throughput']['tasks_added'] == 1
     assert payload['throughput']['tasks_done'] == 1
+    assert payload['throughput_window'] == {
+        'available': True,
+        'max_bytes': 500_000,
+        'max_rows': 500,
+        'path': 'var/system/chronicle.jsonl',
+        'rows_sampled': 2,
+        'source': 'chronicle_tail',
+    }
     assert payload['gates']['required_steps'] == 2
     assert payload['gates']['required_failures'] == 1
     assert payload['feedback']['revisit_assumptions'] == 1
@@ -228,12 +236,14 @@ def test_write_weekly_metrics_streams_chronicle_counts(
     chronicle_path.write_text('placeholder\n', encoding='utf-8')
     calls = []
 
-    def _iter_jsonl(path: Path, **_kwargs: object) -> object:
-        calls.append(path)
-        yield {'event_type': 'task.add'}
-        yield {'event_type': LEASE_RELEASE_EVENT_TYPE, 'status': 'done'}
+    def _tail_jsonl(path: Path, **kwargs: object) -> list[dict[str, object]]:
+        calls.append((path, dict(kwargs)))
+        return [
+            {'event_type': 'task.add'},
+            {'event_type': LEASE_RELEASE_EVENT_TYPE, 'status': 'done'},
+        ]
 
-    monkeypatch.setattr(summary_kernel, 'iter_jsonl_mappings', _iter_jsonl)
+    monkeypatch.setattr(summary_kernel, 'tail_jsonl_mappings', _tail_jsonl)
     evidence = TestNamespace(evidence_dir=tmp_path / 'var' / 'evidence' / 'wf-stream')
 
     output = summary_kernel.write_weekly_metrics(
@@ -249,8 +259,19 @@ def test_write_weekly_metrics_streams_chronicle_counts(
     )
 
     payload = load_json_mapping_file(Path(output))
-    assert calls == [chronicle_path]
+    assert calls == [
+        (
+            chronicle_path,
+            {
+                'encoding': 'utf-8',
+                'max_bytes': 500_000,
+                'max_rows': 500,
+                'skip_invalid': True,
+            },
+        )
+    ]
     assert payload['throughput'] == {'tasks_added': 1, 'tasks_done': 1}
+    assert payload['throughput_window']['rows_sampled'] == 2
 
 
 def test_write_summary_includes_control_plane_payload(tmp_path: Path) -> None:

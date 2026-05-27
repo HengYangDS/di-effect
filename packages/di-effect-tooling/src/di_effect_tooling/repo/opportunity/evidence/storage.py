@@ -51,7 +51,8 @@ _SIZE_CLASSES = (
 _KNOWN_STREAM_STRATEGIES = {
     'var/system/chronicle.jsonl': (
         'chronicle_fact_stream',
-        'row+byte-bounded tail projection plus Chronicle reference compaction',
+        'row+byte-bounded skill evidence and workflow metrics windows plus Chronicle reference '
+        'compaction',
         'Keep JSONL for append-only judged facts; compact rows or add a projection only after '
         'repeated long-window query evidence.',
     ),
