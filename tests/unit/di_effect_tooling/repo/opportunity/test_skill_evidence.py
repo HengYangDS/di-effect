@@ -289,7 +289,7 @@ def test_skill_opportunity_report_classifies_skill_discovery_gap_as_evaluate(
     ]
 
 
-def test_skill_opportunity_report_mines_hook_timing_budget_as_evaluate(
+def test_skill_opportunity_report_mines_hook_timing_budget_as_quality_gate_residual(
     tmp_path: Path,
 ) -> None:
     write_demo_skill(tmp_path)
@@ -312,20 +312,19 @@ def test_skill_opportunity_report_mines_hook_timing_budget_as_evaluate(
     assert isinstance(rows, list)
     assert rows == [
         {
-            'id': 'di-effect-skill-portfolio-governance:meta_skill_evidence:evaluate',
-            'skill': 'di-effect-skill-portfolio-governance',
-            'issue': 'meta_skill_evidence',
-            'severity': 50,
+            'id': 'di-effect-quality-gate-triage:quality_gate_timing_residual_evidence',
+            'skill': 'di-effect-quality-gate-triage',
+            'issue': 'quality_gate_timing_residual_evidence',
+            'severity': 40,
             'evidence': (
-                '1 evidence source(s) mention meta-skill signal evaluate: '
+                '1 evidence source(s) mention quality-gate timing residual: '
                 'var/reports/hooks/pre-push.events.jsonl; source details: '
                 'var/reports/hooks/pre-push.events.jsonl => budget_violations: '
                 'serial_steps=182.32s > budget=120.00s'
             ),
-            'category': 'evidence_meta_skill',
+            'category': 'evidence_existing_skill',
             'source_count': 1,
             'sources': ['var/reports/hooks/pre-push.events.jsonl'],
-            'meta_skill_kind': 'evaluate',
             'source_details': {
                 'var/reports/hooks/pre-push.events.jsonl': (
                     'budget_violations: serial_steps=182.32s > budget=120.00s'

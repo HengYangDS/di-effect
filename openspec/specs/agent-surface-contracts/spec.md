@@ -1234,14 +1234,14 @@ generated policy governance-fact artifacts from evidence inputs.
 - AND generic discovery-gap prose without a named skill candidate MUST remain bounded meta-skill
   evidence rather than ordinary new-skill evidence
 
-#### Scenario: hook timing budget overruns become evaluate evidence
+#### Scenario: hook timing budget overruns route to quality gate owner
 
 - GIVEN retained hook timing telemetry records approved pre-commit or pre-push JSONL events
 - WHEN `di-effect repo opportunity skill-scan` builds its report
-- THEN the report MUST include a `meta_skill_evidence` row with category `evidence_meta_skill` only
-  when the latest parseable hook timing event in that file has top-level `budget_exceeded=true`
-- AND the row MUST classify the signal as the bounded `evaluate` meta-skill family
-- AND the row MUST name `di-effect-skill-portfolio-governance` as `skill`
+- THEN the report MUST include an `evidence_existing_skill` row for `di-effect-quality-gate-triage`
+  only when the latest parseable hook timing event in that file has top-level `budget_exceeded=true`
+- AND the row MUST use an issue that identifies a hook timing residual
+- AND the row MUST preserve source paths and compact source details when present
 - AND earlier budget overruns followed by a later in-budget hook timing event MUST NOT emit a
   current skill opportunity row
 
@@ -1273,10 +1273,10 @@ generated policy governance-fact artifacts from evidence inputs.
 - AND the latest parseable row has top-level `budget_exceeded=true`
 - AND that row carries string `budget_violations`
 - WHEN `di-effect repo opportunity skill-scan` builds its report
-- THEN the emitted `evaluate` meta-skill opportunity row MUST preserve those budget violation
-  strings as source detail for the hook timing evidence file
-- AND `di-effect repo opportunity skill-sync` MUST preserve that source detail in the projected task
-  row
+- THEN the emitted quality-gate opportunity row MUST preserve those budget violation strings as
+  source detail for the hook timing evidence file
+- AND `di-effect repo opportunity skill-sync` MUST preserve that source detail and
+  `di-effect-quality-gate-triage` ownership in the projected task row
 
 #### Scenario: remote CI scheduler residual routes to existing skill owner
 
@@ -1328,7 +1328,7 @@ generated policy governance-fact artifacts from evidence inputs.
 - GIVEN the latest parseable hook timing row has a top-level budget overrun for full policy
 - AND retained bounded policy timing rows include a matching full-policy timing observation
 - WHEN `di-effect repo opportunity skill-scan` builds source detail for the hook timing residual
-- THEN the emitted meta-skill evidence row MUST preserve the hook budget violation
+- THEN the emitted quality-gate opportunity row MUST preserve the hook budget violation
 - AND it SHOULD append compact policy timing context including wall time, cache mix, executed count,
   and the slowest executed policy steps
 - AND stale or unmatched policy timing rows MUST NOT be attached as if they explained the hook
@@ -1340,7 +1340,7 @@ generated policy governance-fact artifacts from evidence inputs.
 - AND retained bounded policy timing rows include a matching full-policy timing observation with
   slow cache-hit steps
 - WHEN `di-effect repo opportunity skill-scan` builds source detail for the hook timing residual
-- THEN the emitted meta-skill evidence row MUST preserve bounded slow cache-hit step labels and
+- THEN the emitted quality-gate opportunity row MUST preserve bounded slow cache-hit step labels and
   durations
 - AND those cache-hit details MUST remain diagnostic timing evidence rather than a new skill, budget
   exception, or parallel backlog

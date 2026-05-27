@@ -290,11 +290,12 @@ live skill opportunity. Reopen only when later evidence again shows an unresolve
 
 Hook timing rows are evaluated narrowly. The scanner parses the approved hook timing files as JSONL
 and treats only the latest parseable top-level budget posture in each file as current residual
-evidence. A hook timing file maps to the `evaluate` family only when that latest row has top-level
-`budget_exceeded` equal to boolean `true`, because active feedback-loop latency weakens proof and
-self-correction quality. Earlier budget overruns remain Chronicle facts but do not stay live as
-skill opportunities after a later in-budget hook event. Hook timing rows without a top-level budget
-overrun stay silent, including nested diagnostics or textual tokens.
+evidence. A hook timing file maps to `evidence_existing_skill` for `di-effect-quality-gate-triage`
+when that latest row has top-level `budget_exceeded` equal to boolean `true`, because active
+feedback-loop latency is first a quality-gate selection and execution-cost residual. Earlier budget
+overruns remain Chronicle facts but do not stay live as skill opportunities after a later in-budget
+hook event. Hook timing rows without a top-level budget overrun stay silent, including nested
+diagnostics or textual tokens.
 
 When a live hook timing overrun includes a full-policy stage duration and retained bounded policy
 timing rows contain a matching full-policy observation, preserve compact policy timing context in
@@ -306,6 +307,11 @@ keep only the hook budget detail rather than attaching stale policy timing evide
 If the matched policy timing row also contains slow cache-hit steps, preserve them as bounded
 `slowest_cached` detail. A cache hit that spends seconds in fingerprint or preflight probes is
 diagnostic overhead evidence, not proof that the feedback loop is already optimized.
+
+Do not route hook timing residuals to the skill-portfolio meta-skill owner unless the same retained
+source independently names a skill routing, proof, lifecycle, representation, safety, or explicit
+meta-skill issue. Timing budget evidence alone should harden the existing quality-gate workflow
+before creating, splitting, or renaming skills.
 
 Remote CI scheduler rows are also evaluated narrowly. The scanner parses
 `var/evidence/ci/remote-pipelines.events.jsonl` as JSONL and treats only the last parseable remote

@@ -22,16 +22,14 @@ def test_build_skill_task_projection_routes_meta_evidence_to_portfolio_owner() -
                     'severity': 50,
                     'evidence': (
                         '1 evidence source(s) mention meta-skill signal evaluate: '
-                        'var/reports/hooks/pre-push.events.jsonl'
+                        'var/evidence/run-1/notes.md'
                     ),
                     'category': 'evidence_meta_skill',
                     'source_count': 1,
-                    'sources': ['var/reports/hooks/pre-push.events.jsonl'],
+                    'sources': ['var/evidence/run-1/notes.md'],
                     'meta_skill_kind': 'evaluate',
                     'source_details': {
-                        'var/reports/hooks/pre-push.events.jsonl': (
-                            'budget_violations: policy_full=195.19s > budget=150.00s'
-                        )
+                        'var/evidence/run-1/notes.md': 'matched=new skill discovery'
                     },
                 }
             ]
@@ -55,7 +53,7 @@ def test_build_skill_task_projection_routes_meta_evidence_to_portfolio_owner() -
                 'severity': 50,
                 'evidence': (
                     '1 evidence source(s) mention meta-skill signal evaluate: '
-                    'var/reports/hooks/pre-push.events.jsonl'
+                    'var/evidence/run-1/notes.md'
                 ),
                 'category': 'evidence_meta_skill',
                 'source_count': 1,
@@ -64,13 +62,9 @@ def test_build_skill_task_projection_routes_meta_evidence_to_portfolio_owner() -
                     'Evaluate the existing skill portfolio proof, scanner, and evolution loop '
                     'before creating, splitting, or renaming skills.'
                 ),
-                'sources': ['var/reports/hooks/pre-push.events.jsonl'],
+                'sources': ['var/evidence/run-1/notes.md'],
                 'meta_skill_kind': 'evaluate',
-                'source_details': {
-                    'var/reports/hooks/pre-push.events.jsonl': (
-                        'budget_violations: policy_full=195.19s > budget=150.00s'
-                    )
-                },
+                'source_details': {'var/evidence/run-1/notes.md': 'matched=new skill discovery'},
             }
         ],
     }

@@ -825,6 +825,26 @@ acceptance = [
 ]
 
 [[suites.di-effect-quality-gate-triage.cases]]
+id = "hook-timing-budget-residual"
+kind = "positive_activation"
+prompt = "Skill opportunity evidence reports quality_gate_timing_residual_evidence from pre-push hook timing and matching full-policy timing details; classify the slow gate feedback loop before changing budgets or creating skills."
+expected_skills = [
+  "di-effect-quality-gate-triage",
+]
+forbidden_skills = [
+  "di-effect-skill-portfolio-governance",
+]
+expected_pre_reads = [
+  "skills/di-effect-quality-gate-triage/SKILL.md",
+  "skills/di-effect-quality-gate-triage/references/quality_gate_triage_reference.md",
+]
+acceptance = [
+  "The agent treats hook timing budget overrun evidence as a quality-gate feedback-loop residual.",
+  "The agent preserves hook budget detail, matching policy timing context, cache mix, and slowest step labels before changing gate orchestration.",
+  "The agent does not create, split, or rename skills from hook timing evidence alone.",
+]
+
+[[suites.di-effect-quality-gate-triage.cases]]
 id = "quality-closure-validation"
 kind = "closure_validation"
 prompt = "After changing gate guidance, prove common quality command surfaces."

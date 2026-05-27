@@ -60,12 +60,12 @@ def test_skill_opportunity_report_enriches_hook_timing_with_policy_detail(
     assert isinstance(rows, list)
     assert rows == [
         {
-            'id': 'di-effect-skill-portfolio-governance:meta_skill_evidence:evaluate',
-            'skill': 'di-effect-skill-portfolio-governance',
-            'issue': 'meta_skill_evidence',
-            'severity': 50,
+            'id': ('di-effect-quality-gate-triage:quality_gate_timing_residual_evidence'),
+            'skill': 'di-effect-quality-gate-triage',
+            'issue': 'quality_gate_timing_residual_evidence',
+            'severity': 40,
             'evidence': (
-                '1 evidence source(s) mention meta-skill signal evaluate: '
+                '1 evidence source(s) mention quality-gate timing residual: '
                 'var/reports/hooks/pre-push.events.jsonl; source details: '
                 'var/reports/hooks/pre-push.events.jsonl => budget_violations: '
                 'policy_full=172.49s > budget=150.00s; policy_timing: '
@@ -75,10 +75,9 @@ def test_skill_opportunity_report_enriches_hook_timing_with_policy_detail(
                 'Check portability imports 8.83s, Check python portability authority 8.83s, '
                 'Check package import contracts 8.12s'
             ),
-            'category': 'evidence_meta_skill',
+            'category': 'evidence_existing_skill',
             'source_count': 1,
             'sources': ['var/reports/hooks/pre-push.events.jsonl'],
-            'meta_skill_kind': 'evaluate',
             'source_details': {
                 'var/reports/hooks/pre-push.events.jsonl': (
                     'budget_violations: policy_full=172.49s > budget=150.00s; '

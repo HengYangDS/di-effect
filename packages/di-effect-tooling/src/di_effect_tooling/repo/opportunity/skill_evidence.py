@@ -103,6 +103,14 @@ _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
 _IGNORED_EVIDENCE_PATH_PREFIXES = ('var/',)
 _SKILL_PORTFOLIO_OWNER = 'di-effect-skill-portfolio-governance'
+_EXISTING_SKILL_EVIDENCE_SHAPES = {
+    CI_RUNTIME_PARITY_SKILL: ('ci_runtime_residual_evidence', 40, 'ci-runtime-parity residual'),
+    'di-effect-quality-gate-triage': (
+        'quality_gate_timing_residual_evidence',
+        40,
+        'quality-gate timing residual',
+    ),
+}
 
 # ============================================================================
 # Public API
@@ -187,8 +195,8 @@ def _collect_evidence_sources(
                 evidence_file=evidence_file,
                 rel_source=rel_source,
                 policy_timing_rows=policy_timing_rows,
-                meta_skill_sources=meta_skill_sources,
-                meta_skill_source_details=meta_skill_source_details,
+                existing_skill_sources=existing_skill_sources,
+                existing_skill_source_details=existing_skill_source_details,
             )
             continue
         if is_remote_ci_pipeline_evidence_file(rel_source):
@@ -265,8 +273,8 @@ def _collect_hook_timing_evidence_source(
     evidence_file: Path,
     rel_source: str,
     policy_timing_rows: list[dict[str, object]] | None,
-    meta_skill_sources: dict[str, set[str]],
-    meta_skill_source_details: dict[str, dict[str, str]],
+    existing_skill_sources: dict[str, set[str]],
+    existing_skill_source_details: dict[str, dict[str, str]],
 ) -> list[dict[str, object]]:
     """Collect one hook timing source and return the loaded policy timing row cache."""
     resolved_policy_timing_rows = (
@@ -277,9 +285,11 @@ def _collect_hook_timing_evidence_source(
         policy_timing_rows=resolved_policy_timing_rows,
     )
     if hook_timing_detail is not None:
-        meta_skill_sources['evaluate'].add(rel_source)
+        existing_skill_sources['di-effect-quality-gate-triage'].add(rel_source)
         if hook_timing_detail:
-            meta_skill_source_details['evaluate'][rel_source] = hook_timing_detail
+            existing_skill_source_details['di-effect-quality-gate-triage'][rel_source] = (
+                hook_timing_detail
+            )
     return resolved_policy_timing_rows
 
 
@@ -392,6 +402,10 @@ def _existing_skill_rows(
 ) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for skill_name, sources in sorted(existing_skill_sources.items()):
+        issue, severity, evidence_subject = _EXISTING_SKILL_EVIDENCE_SHAPES.get(
+            skill_name,
+            ('existing_skill_residual_evidence', 40, 'existing-skill residual'),
+        )
         source_details = {
             source: detail
             for source, detail in sorted(existing_skill_source_details.get(skill_name, {}).items())
@@ -403,10 +417,10 @@ def _existing_skill_rows(
         rows.append(
             _row(
                 skill_name,
-                'ci_runtime_residual_evidence',
-                40,
+                issue,
+                severity,
                 _evidence_summary(
-                    'ci-runtime-parity residual',
+                    evidence_subject,
                     sources,
                     source_details=source_details,
                 ),
@@ -640,9 +654,7 @@ def _evidence_source_detail_summary(
         for source in ordered_sources[:_MAX_EVIDENCE_SOURCES_PER_ROW]
         if source_details.get(source)
     ]
-    if not detail_parts:
-        return ''
-    if len(source_details) > _MAX_EVIDENCE_SOURCES_PER_ROW:
+    if detail_parts and len(source_details) > _MAX_EVIDENCE_SOURCES_PER_ROW:
         detail_parts.append('...')
     return '; '.join(detail_parts)
 

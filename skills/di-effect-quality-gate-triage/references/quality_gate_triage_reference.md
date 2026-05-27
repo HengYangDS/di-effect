@@ -94,6 +94,7 @@ di-effect repo check quality ruff format --check packages tests examples tools d
 | Public command import failure              | Command-plane/runtime mapping blocker   | Record traceback head, verify `--help`, and use reachable narrower commands                 |
 | Doc checks failing                         | Link/metadata/format issue              | Fix docs directly, then rerun `docs check fast` if import-clean or narrow governance checks |
 | Repeated Vale/prose output                 | Gate-output aggregation noise           | Identify whether the duplicate comes from chunked docs, strict audits, or Vale itself       |
+| Hook timing budget overrun                 | Gate feedback loop cost residual        | Use hook timing and matching policy timing detail to classify slow stages before rerunning  |
 | Mypy or Ruff failure                       | Static quality violation                | Fix type/lint issue, rerun tool-specific command before policy                              |
 
 ### Failure Record
@@ -115,6 +116,11 @@ extra emission path before changing tooling. Chunked docs checks, strict quality
 and Vale's own output are separate causes. Only route to `$di-effect-ci-runtime-parity-diagnosis`
 when the repeated semantic finding appears only in hosted CI and local or emulator evidence cannot
 reproduce it.
+
+If `skill-scan` reports `quality_gate_timing_residual_evidence`, treat it as an existing
+quality-gate triage residual. Preserve the hook budget row, matching policy timing context, cache
+mix, and slowest step labels before changing policy profiles, hook budgets, cache behavior, or
+parallelization.
 
 ### Coverage-Only Blocker Playbook
 
