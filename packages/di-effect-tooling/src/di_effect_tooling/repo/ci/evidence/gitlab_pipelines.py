@@ -53,6 +53,27 @@ _PIPELINE_FIELD_MAP = (
     ('updated_at', 'updated_at'),
     ('web_url', 'web_url'),
 )
+_JOB_FIELD_MAP = (
+    ('id', 'job_id'),
+    ('name', 'job_name'),
+    ('stage', 'stage'),
+    ('status', 'status'),
+    ('created_at', 'created_at'),
+    ('started_at', 'started_at'),
+    ('finished_at', 'finished_at'),
+    ('duration', 'duration'),
+    ('queued_duration', 'queued_duration'),
+    ('failure_reason', 'failure_reason'),
+    ('web_url', 'web_url'),
+)
+_TRACE_FAILURE_PATTERNS = (
+    'IncompleteRead',
+    'ReadTimeoutError',
+    'Connection broken',
+    'Temporary failure resolving',
+    'Could not fetch URL',
+)
+_TRACE_EXCERPT_LIMIT = 240
 
 # ============================================================================
 # CLI
@@ -90,6 +111,18 @@ OUTPUT_OPTION = typer.Option(
     help='Repo-relative JSONL evidence output path.',
 )
 
+INCLUDE_JOBS_OPTION = typer.Option(
+    False,
+    '--include-jobs',
+    help='Also record GitLab job observations for captured pipelines.',
+)
+
+INCLUDE_FAILED_JOB_TRACES_OPTION = typer.Option(
+    False,
+    '--include-failed-job-traces',
+    help='Fetch failed GitLab job traces and record bounded runtime residual classification.',
+)
+
 app = typer.Typer(
     help='Record hosted GitLab pipeline status observations as CI evidence.',
     add_completion=False,
@@ -97,13 +130,15 @@ app = typer.Typer(
 
 
 @app.command('run')
-def command(
+def command(  # noqa: PLR0913 - public Typer surface keeps explicit evidence options
     ctx: typer.Context,
     project: str = PROJECT_OPTION,
     pipeline_id: list[str] | None = PIPELINE_ID_OPTION,
     ref: list[str] | None = REF_OPTION,
     per_page: int = PER_PAGE_OPTION,
     output: str = OUTPUT_OPTION,
+    include_jobs: bool = INCLUDE_JOBS_OPTION,
+    include_failed_job_traces: bool = INCLUDE_FAILED_JOB_TRACES_OPTION,
     dry_run: bool = dry_run_option(default=False),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -131,6 +166,8 @@ def run(args: RuntimeNamespace) -> int:
     refs = _normalized_values(getattr(args, 'ref', None))
     per_page = _positive_int(getattr(args, 'per_page', DEFAULT_PER_PAGE), default=DEFAULT_PER_PAGE)
     output = str(getattr(args, 'output', DEFAULT_OUTPUT) or DEFAULT_OUTPUT)
+    include_failed_job_traces = bool(getattr(args, 'include_failed_job_traces', False))
+    include_jobs = bool(getattr(args, 'include_jobs', False)) or include_failed_job_traces
     dry_run = bool(getattr(args, 'dry_run', False))
 
     root = repo_root()
@@ -143,20 +180,31 @@ def run(args: RuntimeNamespace) -> int:
         per_page=per_page,
     ):
         payload = _glab_api_json(endpoint=endpoint, root=root)
-        rows.extend(gitlab_pipeline_observation_rows(payload, observed_at=observed_at))
+        pipeline_rows = gitlab_pipeline_observation_rows(payload, observed_at=observed_at)
+        rows.extend(pipeline_rows)
+        if include_jobs:
+            rows.extend(
+                _gitlab_job_observation_rows_for_pipelines(
+                    project=project,
+                    pipeline_rows=pipeline_rows,
+                    observed_at=observed_at,
+                    root=root,
+                    include_failed_job_traces=include_failed_job_traces,
+                )
+            )
 
     if not rows:
-        emit_line('No GitLab pipeline observations captured.')
+        emit_line('No GitLab evidence observations captured.')
         return 1
 
     if dry_run:
-        emit_line(f'Would record {len(rows)} GitLab pipeline observation(s).')
+        emit_line(f'Would record {len(rows)} GitLab evidence observation(s).')
         return 0
 
     for row in rows:
         append_jsonl_mapping_output(root, output, row)
 
-    emit_line(f'Recorded {len(rows)} GitLab pipeline observation(s): {output}')
+    emit_line(f'Recorded {len(rows)} GitLab evidence observation(s): {output}')
     return 0
 
 
@@ -184,6 +232,20 @@ def gitlab_pipeline_api_endpoints(
     return tuple(endpoints)
 
 
+def gitlab_pipeline_jobs_api_endpoint(*, project: str, pipeline_id: object) -> str:
+    """Return the GitLab jobs endpoint for one pipeline."""
+    encoded_project = quote(project.strip(), safe='')
+    encoded_pipeline_id = quote(str(pipeline_id).strip(), safe='')
+    return f'projects/{encoded_project}/pipelines/{encoded_pipeline_id}/jobs?per_page=100'
+
+
+def gitlab_job_trace_api_endpoint(*, project: str, job_id: object) -> str:
+    """Return the GitLab trace endpoint for one job."""
+    encoded_project = quote(project.strip(), safe='')
+    encoded_job_id = quote(str(job_id).strip(), safe='')
+    return f'projects/{encoded_project}/jobs/{encoded_job_id}/trace'
+
+
 def gitlab_pipeline_observation_rows(
     payload: object,
     *,
@@ -198,9 +260,88 @@ def gitlab_pipeline_observation_rows(
     return rows
 
 
+def gitlab_job_observation_rows(
+    payload: object,
+    *,
+    pipeline_context: Mapping[str, object],
+    observed_at: str,
+) -> list[dict[str, object]]:
+    """Normalize one GitLab jobs API payload into remote CI evidence rows."""
+    rows = []
+    for job in _pipeline_mappings(payload):
+        row = _job_observation_row(job, pipeline_context=pipeline_context, observed_at=observed_at)
+        if row is not None:
+            rows.append(row)
+    return rows
+
+
+def gitlab_failed_job_trace_residual_fields(trace_text: str) -> dict[str, object]:
+    """Return compact residual fields derived from one failed GitLab job trace."""
+    failure_pattern = _trace_failure_pattern(trace_text)
+    if not failure_pattern:
+        return {}
+    fields: dict[str, object] = {
+        'failure_pattern': failure_pattern,
+        'retry_required': True,
+        'recovery_action': 'job-retry',
+        'log_excerpt': _trace_excerpt(trace_text, failure_pattern=failure_pattern),
+    }
+    if _trace_mentions_dependency_fetch(trace_text):
+        fields['failure_category'] = 'dependency_fetch'
+        fields['dependency_source'] = _trace_dependency_source(trace_text)
+    return fields
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _gitlab_job_observation_rows_for_pipelines(
+    *,
+    project: str,
+    pipeline_rows: Sequence[Mapping[str, object]],
+    observed_at: str,
+    root: Path,
+    include_failed_job_traces: bool,
+) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for pipeline_row in pipeline_rows:
+        pipeline_id = pipeline_row.get('pipeline_id')
+        if not pipeline_id:
+            continue
+        payload = _glab_api_json(
+            endpoint=gitlab_pipeline_jobs_api_endpoint(project=project, pipeline_id=pipeline_id),
+            root=root,
+        )
+        job_rows = gitlab_job_observation_rows(
+            payload,
+            pipeline_context=pipeline_row,
+            observed_at=observed_at,
+        )
+        if include_failed_job_traces:
+            _add_failed_job_trace_details(project=project, root=root, rows=job_rows)
+        rows.extend(job_rows)
+    return rows
+
+
+def _add_failed_job_trace_details(
+    *,
+    project: str,
+    root: Path,
+    rows: Sequence[dict[str, object]],
+) -> None:
+    for row in rows:
+        if str(row.get('status') or '').strip().lower() not in {'failed', 'failure'}:
+            continue
+        job_id = row.get('job_id')
+        if not job_id:
+            continue
+        trace_text = _glab_api_text(
+            endpoint=gitlab_job_trace_api_endpoint(project=project, job_id=job_id),
+            root=root,
+        )
+        row.update(gitlab_failed_job_trace_residual_fields(trace_text))
 
 
 def _glab_api_json(*, endpoint: str, root: Path) -> object:
@@ -220,6 +361,22 @@ def _glab_api_json(*, endpoint: str, root: Path) -> object:
         return parse_json_document(command_stdout(result))
     except ValueError as exc:
         raise RuntimeError(f'glab api returned non-JSON output for endpoint: {endpoint}') from exc
+
+
+def _glab_api_text(*, endpoint: str, root: Path) -> str:
+    result = run_command(
+        ['glab', 'api', endpoint],
+        config=CommandRunConfig(
+            cwd=root,
+            capture_output=True,
+            text=True,
+            encoding='utf-8',
+        ),
+    )
+    if not command_ok(result):
+        detail = command_detail(result) or f'glab api failed for endpoint: {endpoint}'
+        raise RuntimeError(detail)
+    return command_stdout(result)
 
 
 def _pipeline_mappings(payload: object) -> tuple[Mapping[object, object], ...]:
@@ -256,6 +413,35 @@ def _pipeline_observation_row(
     return row
 
 
+def _job_observation_row(
+    payload: Mapping[object, object],
+    *,
+    pipeline_context: Mapping[str, object],
+    observed_at: str,
+) -> dict[str, object] | None:
+    job_id = _payload_scalar(payload, 'id')
+    status = _payload_scalar(payload, 'status')
+    if not job_id or not status:
+        return None
+
+    row: dict[str, object] = {
+        'event': 'remote_ci_job_observation',
+        'provider': 'gitlab',
+        'observed_at': observed_at,
+    }
+    for key in ('pipeline_id', 'ref', 'sha'):
+        value = pipeline_context.get(key)
+        if value:
+            row[key] = value
+    for source_key, target_key in _JOB_FIELD_MAP:
+        value = _payload_scalar(payload, source_key)
+        if value:
+            row[target_key] = value
+    if str(status).strip().lower() in _SUCCESS_STATUSES:
+        row['recovered_status'] = status
+    return row
+
+
 def _payload_scalar(payload: Mapping[object, object], key: str) -> object:
     value = payload.get(key)
     if value is None:
@@ -265,6 +451,38 @@ def _payload_scalar(payload: Mapping[object, object], key: str) -> object:
     if isinstance(value, (int, float)):
         return value
     return str(value).strip()
+
+
+def _trace_failure_pattern(trace_text: str) -> str:
+    for pattern in _TRACE_FAILURE_PATTERNS:
+        if pattern.lower() in trace_text.lower():
+            return pattern
+    return ''
+
+
+def _trace_mentions_dependency_fetch(trace_text: str) -> bool:
+    lowered = trace_text.lower()
+    return any(
+        token in lowered
+        for token in ('pip', 'pypi', 'collecting ', 'metadata', 'dependency', 'download')
+    )
+
+
+def _trace_dependency_source(trace_text: str) -> str:
+    lowered = trace_text.lower()
+    if any(token in lowered for token in ('pip', 'pypi', 'collecting ', 'metadata')):
+        return 'pypi'
+    return 'external_dependency'
+
+
+def _trace_excerpt(trace_text: str, *, failure_pattern: str) -> str:
+    lines = [line.strip() for line in trace_text.splitlines() if line.strip()]
+    lowered_pattern = failure_pattern.lower()
+    matching_lines = [line for line in lines if lowered_pattern in line.lower()]
+    excerpt = ' | '.join(matching_lines[:2] or lines[:2])
+    if len(excerpt) > _TRACE_EXCERPT_LIMIT:
+        return f'{excerpt[: _TRACE_EXCERPT_LIMIT - 3]}...'
+    return excerpt
 
 
 def _normalized_values(value: object) -> tuple[str, ...]:

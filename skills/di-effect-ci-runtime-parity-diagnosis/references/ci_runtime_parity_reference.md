@@ -112,6 +112,17 @@ the default way to close stale retained residuals after a newer hosted pipeline 
 JSONL rows are reserved for facts that the provider pipeline endpoint does not expose, such as
 assignment counts, emulator proof, runner readiness, and retry classification.
 
+When the root cause sits inside a failed hosted job, add job capture:
+
+```bash
+di-effect ci evidence gitlab-pipelines --project <project-id> --pipeline-id <id> --include-jobs --include-failed-job-traces
+```
+
+Use trace capture only for diagnosis and closeout evidence. It remains read-only and persists a
+compact `remote_ci_job_observation` row rather than the full trace. Dependency-fetch patterns such
+as pip `IncompleteRead` are recorded with `failure_category=dependency_fetch`,
+`dependency_source=pypi`, `failure_pattern`, `retry_required=true`, and `recovery_action=job-retry`.
+
 Use one observation per line. Include only concrete provider facts:
 
 ```json

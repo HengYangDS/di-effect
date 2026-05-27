@@ -55,6 +55,20 @@ def test_gitlab_pipeline_api_endpoints_prefer_explicit_pipeline_ids() -> None:
     )
 
 
+def test_gitlab_job_api_endpoints_encode_project_and_ids() -> None:
+    assert (
+        gitlab_pipelines.gitlab_pipeline_jobs_api_endpoint(
+            project='group/project',
+            pipeline_id=2059,
+        )
+        == 'projects/group%2Fproject/pipelines/2059/jobs?per_page=100'
+    )
+    assert (
+        gitlab_pipelines.gitlab_job_trace_api_endpoint(project='group/project', job_id=16818)
+        == 'projects/group%2Fproject/jobs/16818/trace'
+    )
+
+
 def test_gitlab_pipeline_observation_rows_normalize_success_payload() -> None:
     rows = gitlab_pipelines.gitlab_pipeline_observation_rows(
         [
@@ -88,6 +102,72 @@ def test_gitlab_pipeline_observation_rows_normalize_success_payload() -> None:
             'recovered_status': 'success',
         }
     ]
+
+
+def test_gitlab_job_observation_rows_preserve_pipeline_context() -> None:
+    rows = gitlab_pipelines.gitlab_job_observation_rows(
+        [
+            {
+                'id': 16818,
+                'name': 'precommit',
+                'stage': 'policy',
+                'status': 'failed',
+                'duration': 134.38444,
+                'queued_duration': 125.035865,
+                'failure_reason': 'script_failure',
+                'web_url': 'http://gitlab.example/jobs/16818',
+            }
+        ],
+        pipeline_context={
+            'pipeline_id': 2059,
+            'ref': 'master',
+            'sha': '5fb70bd4565b7ef93ec34c967bc8745e220abde0',
+        },
+        observed_at='2026-05-27T06:45:00Z',
+    )
+
+    assert rows == [
+        {
+            'event': 'remote_ci_job_observation',
+            'provider': 'gitlab',
+            'observed_at': '2026-05-27T06:45:00Z',
+            'pipeline_id': 2059,
+            'ref': 'master',
+            'sha': '5fb70bd4565b7ef93ec34c967bc8745e220abde0',
+            'job_id': 16818,
+            'job_name': 'precommit',
+            'stage': 'policy',
+            'status': 'failed',
+            'duration': 134.38444,
+            'queued_duration': 125.035865,
+            'failure_reason': 'script_failure',
+            'web_url': 'http://gitlab.example/jobs/16818',
+        }
+    ]
+
+
+def test_gitlab_failed_job_trace_classifies_pip_incomplete_read() -> None:
+    fields = gitlab_pipelines.gitlab_failed_job_trace_residual_fields(
+        '\n'.join(
+            (
+                'Collecting ruamel.yaml>=0.15',
+                "pip._vendor.urllib3.exceptions.ProtocolError: ('Connection broken: "
+                "IncompleteRead(5512 bytes read, 11443 more expected)', IncompleteRead(...))",
+            )
+        )
+    )
+
+    assert fields == {
+        'failure_pattern': 'IncompleteRead',
+        'retry_required': True,
+        'recovery_action': 'job-retry',
+        'log_excerpt': (
+            "pip._vendor.urllib3.exceptions.ProtocolError: ('Connection broken: "
+            "IncompleteRead(5512 bytes read, 11443 more expected)', IncompleteRead(...))"
+        ),
+        'failure_category': 'dependency_fetch',
+        'dependency_source': 'pypi',
+    }
 
 
 def test_gitlab_pipeline_evidence_command_appends_rows(
@@ -153,4 +233,104 @@ def test_gitlab_pipeline_evidence_command_appends_rows(
                 'recovered_status': 'success',
             },
         )
+    ]
+
+
+def test_gitlab_pipeline_evidence_command_appends_failed_job_trace_rows(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed_commands: list[list[str]] = []
+    appended: list[dict[str, object]] = []
+
+    def fake_repo_root() -> Path:
+        return tmp_path
+
+    def fake_run_command(command: list[str], *, config: _CommandConfig) -> SimpleNamespace:
+        assert config.cwd == tmp_path
+        observed_commands.append(command)
+        endpoint = command[-1]
+        if endpoint == 'projects/389/pipelines?per_page=1&ref=master':
+            stdout = (
+                '[{"id":2059,"ref":"master","sha":"5fb70bd4565b7ef93ec34c967bc8745e220abde0",'
+                '"status":"failed","source":"push"}]'
+            )
+        elif endpoint == 'projects/389/pipelines/2059/jobs?per_page=100':
+            stdout = (
+                '[{"id":16818,"name":"precommit","stage":"policy","status":"failed",'
+                '"failure_reason":"script_failure"}]'
+            )
+        elif endpoint == 'projects/389/jobs/16818/trace':
+            stdout = (
+                'Collecting ruamel.yaml>=0.15\n'
+                "pip._vendor.urllib3.exceptions.ProtocolError: ('Connection broken: "
+                "IncompleteRead(5512 bytes read, 11443 more expected)', IncompleteRead(...))"
+            )
+        else:  # pragma: no cover - defensive test guard
+            raise AssertionError(endpoint)
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr='')
+
+    def fake_append(root: Path, output_path: str, payload: dict[str, object]) -> Path:
+        assert root == tmp_path
+        assert output_path == 'var/evidence/ci/remote-pipelines.events.jsonl'
+        appended.append(payload)
+        return root / output_path
+
+    monkeypatch.setattr(gitlab_pipelines, 'repo_root', fake_repo_root)
+    monkeypatch.setattr(gitlab_pipelines, 'run_command', fake_run_command)
+    monkeypatch.setattr(gitlab_pipelines, 'append_jsonl_mapping_output', fake_append)
+    monkeypatch.setattr(gitlab_pipelines, '_utc_timestamp', lambda: '2026-05-27T06:45:00Z')
+
+    exit_code = gitlab_pipelines.run(
+        RuntimeNamespace(
+            project='389',
+            pipeline_id=[],
+            ref=['master'],
+            per_page=1,
+            output='var/evidence/ci/remote-pipelines.events.jsonl',
+            include_jobs=False,
+            include_failed_job_traces=True,
+            dry_run=False,
+        )
+    )
+
+    assert exit_code == 0
+    assert observed_commands == [
+        ['glab', 'api', 'projects/389/pipelines?per_page=1&ref=master'],
+        ['glab', 'api', 'projects/389/pipelines/2059/jobs?per_page=100'],
+        ['glab', 'api', 'projects/389/jobs/16818/trace'],
+    ]
+    assert appended == [
+        {
+            'event': 'remote_ci_pipeline_observation',
+            'provider': 'gitlab',
+            'observed_at': '2026-05-27T06:45:00Z',
+            'pipeline_id': 2059,
+            'ref': 'master',
+            'sha': '5fb70bd4565b7ef93ec34c967bc8745e220abde0',
+            'status': 'failed',
+            'source': 'push',
+        },
+        {
+            'event': 'remote_ci_job_observation',
+            'provider': 'gitlab',
+            'observed_at': '2026-05-27T06:45:00Z',
+            'pipeline_id': 2059,
+            'ref': 'master',
+            'sha': '5fb70bd4565b7ef93ec34c967bc8745e220abde0',
+            'job_id': 16818,
+            'job_name': 'precommit',
+            'stage': 'policy',
+            'status': 'failed',
+            'failure_reason': 'script_failure',
+            'failure_pattern': 'IncompleteRead',
+            'retry_required': True,
+            'recovery_action': 'job-retry',
+            'log_excerpt': (
+                "pip._vendor.urllib3.exceptions.ProtocolError: ('Connection broken: "
+                "IncompleteRead(5512 bytes read, 11443 more expected)', IncompleteRead(...))"
+            ),
+            'failure_category': 'dependency_fetch',
+            'dependency_source': 'pypi',
+        },
     ]

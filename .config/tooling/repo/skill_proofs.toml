@@ -181,15 +181,20 @@ acceptance = [
 id = "remote-ci-dependency-fetch-residual"
 kind = "positive_activation"
 prompt = "A remote GitLab job fails during pip or apt dependency fetch after local gates pass; capture job id, pipeline id, SHA/ref, dependency source, failure pattern, retry action, and recovered status."
+validation_commands = [
+  "./di-effect ci evidence gitlab-pipelines --project 389 --pipeline-id 2059 --include-jobs --include-failed-job-traces --dry-run",
+]
 expected_skills = [
   "di-effect-ci-runtime-parity-diagnosis",
 ]
 expected_pre_reads = [
   ".config/ci/README.md",
   "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/references/ci_runtime_parity_reference.md",
 ]
 acceptance = [
   "The agent treats hosted dependency-source failures as CI runtime parity evidence rather than feature implementation failures.",
+  "The agent uses the repo-owned GitLab evidence capture command with job and failed-trace capture when provider traces are needed.",
   "The agent records provider, pipeline id, job id/name, SHA/ref, dependency source, failure pattern, retry posture, and recovery action in retained evidence before deciding whether to patch CI infrastructure, retry, or classify provider drift.",
 ]
 

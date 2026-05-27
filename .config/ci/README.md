@@ -299,6 +299,17 @@ appends canonical `remote_ci_pipeline_observation` rows; manual JSONL rows shoul
 assignment-count, emulator-proof, runner-readiness, and retry-classification facts that the pipeline
 endpoint does not expose.
 
+When the root cause is visible only in a failed job trace, capture job-level evidence explicitly:
+
+```bash
+di-effect ci evidence gitlab-pipelines --project <project-id> --pipeline-id <id> --include-jobs --include-failed-job-traces
+```
+
+This remains read-only against GitLab. The retained row is a compact `remote_ci_job_observation`;
+full traces are not stored. Dependency-fetch failures such as pip `IncompleteRead` should be
+retained as CI runtime parity evidence with retry posture before deciding whether to patch
+repository code or retry the hosted job.
+
 When the retained observation already includes `recovery_action=cancel-and-retry` and
 `recovered_status=success`, treat the remote incident as closed for live opportunity projection. The
 evidence conclusion is: local emulator success proves repository/job-script validity for the tested
