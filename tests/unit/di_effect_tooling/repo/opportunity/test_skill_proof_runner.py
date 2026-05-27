@@ -80,6 +80,42 @@ def _write_demo_behavior_proofs(
     )
 
 
+def _clean_demo_proofs_text(
+    *,
+    positive_case_id: str = 'should-trigger',
+    purpose: str = 'Test demo skill behavior.',
+) -> str:
+    return (
+        'proof:\n'
+        '  version: 1\n'
+        '  purpose: "' + purpose + '"\n'
+        '  skill: demo\n'
+        '  cases:\n'
+        '    - id: ' + positive_case_id + '\n'
+        '      kind: positive_activation\n'
+        '      prompt: "Validate skill discovery."\n'
+        '      expected_skills: ["demo"]\n'
+        '      acceptance: ["demo skill activates"]\n'
+        '    - id: should-not-trigger\n'
+        '      kind: negative_activation\n'
+        '      prompt: "Update unrelated package code."\n'
+        '      forbidden_skills: ["demo"]\n'
+        '      acceptance: ["demo skill stays silent"]\n'
+        '    - id: boundary\n'
+        '      kind: boundary_activation\n'
+        '      prompt: "Mention demo as background context only."\n'
+        '      expected_skills: ["demo"]\n'
+        '      acceptance: ["boundary is explicit"]\n'
+        '    - id: closure\n'
+        '      kind: closure_validation\n'
+        '      prompt: "Close out demo skill work."\n'
+        '      expected_skills: ["demo"]\n'
+        '      validation_commands:\n'
+        '        - di-effect repo opportunity skill-proof --check --fail-on-findings\n'
+        '      acceptance: ["proof report is checked"]\n'
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -153,3 +189,58 @@ def test_skill_proof_runner_can_fail_on_findings(
 
     assert exit_code == 1
     assert (tmp_path / 'var' / 'artifacts' / 'skills' / 'proof_report.json').is_file()
+
+
+def test_skill_scan_flags_existing_stale_skill_proof_projection(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_demo_behavior_proofs(tmp_path, _clean_demo_proofs_text())
+    monkeypatch.setattr(opportunity_command, 'repo_root', lambda: tmp_path)
+    args = RuntimeNamespace(
+        skills_root=Path('skills'),
+        output=Path('var/artifacts/skills/proof_report.json'),
+        markdown_output=Path('var/artifacts/skills/proof_report.md'),
+        check=False,
+        fail_on_findings=False,
+    )
+    assert opportunity_command._run_skill_proof(args) == 0
+    _write_demo_behavior_proofs(
+        tmp_path,
+        _clean_demo_proofs_text(positive_case_id='should-trigger-updated'),
+    )
+
+    payload = opportunity_command.build_skill_opportunity_report(
+        root=tmp_path,
+        skills_root=Path('skills'),
+    )
+
+    rows = payload['opportunities']
+    row = next(row for row in rows if row.get('issue') == 'stale_skill_proof_projection')
+    assert row['id'] == 'di-effect-skill-portfolio-governance:stale_projection:skill-proof-report'
+    assert row['skill'] == 'di-effect-skill-portfolio-governance'
+    assert row['severity'] == 35
+    assert row['category'] == 'evidence_existing_skill'
+    assert row['path'] == (
+        'var/artifacts/skills/proof_report.json, var/artifacts/skills/proof_report.md'
+    )
+    assert 'Existing local skill-proof projection is stale' in str(row['evidence'])
+    assert '`di-effect repo opportunity skill-proof`' in str(row['evidence'])
+
+
+def test_skill_scan_ignores_missing_skill_proof_projection(
+    tmp_path: Path,
+) -> None:
+    _write_clean_demo_skill(tmp_path)
+    _write_demo_behavior_proofs(tmp_path, _clean_demo_proofs_text())
+
+    payload = opportunity_command.build_skill_opportunity_report(
+        root=tmp_path,
+        skills_root=Path('skills'),
+    )
+
+    rows = payload['opportunities']
+    assert not any(
+        row.get('issue') == 'stale_skill_proof_projection' for row in rows if isinstance(row, dict)
+    )

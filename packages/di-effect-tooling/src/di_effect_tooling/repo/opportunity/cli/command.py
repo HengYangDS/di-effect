@@ -46,6 +46,12 @@ from di_effect_tooling.repo.opportunity.skill_coverage_matrix import (
     render_skill_coverage_matrix_markdown_lines,
 )
 from di_effect_tooling.repo.opportunity.skill_evidence import collect_skill_evidence_opportunities
+from di_effect_tooling.repo.opportunity.skill_projection_freshness import (
+    STALE_SKILL_PROOF_PROJECTION_ISSUE,
+)
+from di_effect_tooling.repo.opportunity.skill_projection_freshness import (
+    collect_skill_projection_freshness_opportunities,
+)
 from di_effect_tooling.repo.opportunity.skill_proof.report import build_skill_proof_report
 from di_effect_tooling.repo.opportunity.skill_proof.report import render_skill_proof_markdown
 from di_effect_tooling.repo.opportunity.skill_proof.sync import build_skill_proof_task_projection
@@ -109,6 +115,7 @@ _DEFAULT_WEIGHTS = {
     'subject_contract': 40,
     'overlap_contract': 35,
     'retired_skill_name_residue': 45,
+    STALE_SKILL_PROOF_PROJECTION_ISSUE: 35,
     'stale_token': 40,
     'oversized_skill': 15,
     'missing_reference': 10,
@@ -500,6 +507,13 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
             continue
         rows.extend(collect_skill_opportunities(root=root, skill_dir=skill_dir, skill_md=skill_md))
     rows.extend(_activation_contract_opportunities(root))
+    rows.extend(
+        collect_skill_projection_freshness_opportunities(
+            root=root,
+            skills_root=skills_root,
+            severity=_DEFAULT_WEIGHTS[STALE_SKILL_PROOF_PROJECTION_ISSUE],
+        )
+    )
     rows.extend(collect_skill_evidence_opportunities(root=root, skills_root=skills_root))
     rows.extend(collect_skill_evidence_storage_opportunities(evidence_storage))
     return {
