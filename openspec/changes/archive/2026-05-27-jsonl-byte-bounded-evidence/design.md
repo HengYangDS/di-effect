@@ -22,8 +22,8 @@ This change separates write-side durability from read-side query cost:
 - JSONL remains the append-only fact stream for Chronicle and local evidence.
 - Recent-row consumers use row+byte-bounded tails when they do not need full history.
 - Full-stream streaming remains valid for aggregate or matching queries that intentionally scan.
-- Indexed projections remain a later step, justified only by repeated random-access, join, or
-  long-window analytics evidence.
+- Indexed projections remain a separate governed step, justified only by repeated random-access,
+  join, or long-window analytics evidence.
 
 ## Why Not Replace JSONL
 
@@ -35,5 +35,5 @@ reader by bytes and keep projection pressure visible through the existing storag
 ## Parser Choice
 
 Parser speed is separate from storage shape. This change does not add a new parser dependency.
-Optional faster parsing may still enter later through the existing canonical stdlib JSON helpers if
+Optional faster parsing may enter through the existing canonical stdlib JSON helpers only after
 profiling proves JSON parsing, not IO shape or prompt exposure, is the bottleneck.
