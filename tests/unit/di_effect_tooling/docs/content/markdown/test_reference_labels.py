@@ -4,8 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
@@ -167,13 +169,15 @@ def test_run_includes_reference_label_policy_in_cache_fingerprint(
     )
     captured: dict[str, object] = {}
 
-    def fake_fingerprint(*_args, **kwargs) -> str:
+    def fake_fingerprint(*_args: object, **kwargs: object) -> str:
         captured['extra_input_paths'] = kwargs['extra_input_paths']
         return 'fingerprint'
 
-    def fake_issue_check(**kwargs) -> int:
-        kwargs['fingerprint_provider']()
-        assert kwargs['collect_issues']() == []
+    def fake_issue_check(**kwargs: object) -> int:
+        fingerprint_provider = cast(Callable[[], str], kwargs['fingerprint_provider'])
+        collect_issues = cast(Callable[[], list[str]], kwargs['collect_issues'])
+        fingerprint_provider()
+        assert collect_issues() == []
         captured['hint'] = kwargs['hint']
         return 0
 

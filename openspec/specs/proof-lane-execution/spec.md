@@ -1712,6 +1712,15 @@ repeated runtime work.
 - AND the step MUST keep the same diagnostics and command behavior as
   `di-effect docs check content reference-labels`
 
+#### Scenario: strict quality profiles apply to governance proof doubles
+
+- GIVEN a focused unit test uses fake callables to prove a governance cache, scanner, or policy
+  runtime path
+- WHEN full publication policy runs strict quality profiles over that changed proof asset
+- THEN fake `*args` and `**kwargs` signatures MUST remain typed
+- AND callable values recovered from generic keyword payloads MUST use explicit typed recovery
+- AND the proof lane MUST NOT add a strict-audit exception for the test double
+
 ### Requirement: Lazy Policy State Remains Import-Light And Analyzer-Visible
 
 TOML-backed policy modules used by proof lanes MUST keep import-time policy loading lazy while still
