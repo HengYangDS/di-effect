@@ -178,9 +178,40 @@ def test_normalize_text_expands_long_link_labels_before_reference_definition() -
     assert all(len(line) <= module.LINE_LENGTH_LIMIT for line in normalized.splitlines()[:-1])
 
 
+def test_normalize_text_uses_concrete_label_for_unclassified_targets() -> None:
+    original = (
+        '# Guide\n\n'
+        '- [A very long supporting document label that must move to a semantic reference line]'
+        '(../../misc/supporting-note.md)\n'
+    )
+
+    normalized, changed = module._normalize_text(  # noqa: SLF001
+        original,
+        header_lines=module.HEADER_LINE_LIMIT,
+        footer_lines=module.FOOTER_LINE_LIMIT,
+    )
+
+    assert changed is True
+    assert '  ([supporting-note.md][ref-1])\n' in normalized
+    assert '([reference][ref-1])' not in normalized
+
+
 def test_reference_role_label_classifies_common_repo_targets() -> None:
     assert module._reference_role_label('../../../packages/pkg/src/module.py') == 'implementation'  # noqa: SLF001
     assert module._reference_role_label('../../../tests/unit/test_module.py') == 'proof'  # noqa: SLF001
     assert module._reference_role_label('../../../docs/adr/adr-index.md') == 'authority'  # noqa: SLF001
     assert module._reference_role_label('../../../.config/tooling/repo/policy.toml') == 'registry'  # noqa: SLF001
     assert module._reference_role_label('../../../var/evidence/run.json') == 'evidence'  # noqa: SLF001
+    assert (
+        module._reference_role_label('../../../docs/guides/reference/runbook-registry.md')
+        == 'runbook'
+    )  # noqa: SLF001
+    assert module._reference_role_label('../../../rules/agents/agents.md') == 'authority'  # noqa: SLF001
+    assert (
+        module._reference_role_label('../../../skills/di-effect-quality-gate-triage/SKILL.md')
+        == 'workflow'
+    )  # noqa: SLF001
+    assert module._reference_role_label('../../../resources/catalog.toml') == 'resource'  # noqa: SLF001
+    assert module._reference_role_label('https://example.com/docs') == 'external'  # noqa: SLF001
+    assert module._reference_role_label('../../../misc/supporting-note.md') == 'supporting-note.md'  # noqa: SLF001
+    assert module._reference_role_label('#linking-rules') == 'section'  # noqa: SLF001

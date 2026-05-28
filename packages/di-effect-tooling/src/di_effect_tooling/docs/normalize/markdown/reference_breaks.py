@@ -61,6 +61,26 @@ STANDALONE_IMAGE_LINK_RE = re.compile(
     r'\[!\[(?P<alt>[^\]\n]+)\]\((?P<image>[^)\n]+)\)\]\((?P<target>[^)\n]+)\)'
     r'(?P<suffix>\**[\\\]\),.;:]*\**)$'
 )
+REFERENCE_ROLE_PREFIXES = (
+    (('packages/', '.githooks/', 'tools/', 'examples/'), 'implementation'),
+    (('tests/', '.github/', '.gitlab/'), 'proof'),
+    (('resources/schema/', 'schemas/'), 'schema'),
+    (('var/',), 'evidence'),
+    (('docs/guides/reference/', 'docs/operations/'), 'runbook'),
+    (('docs/_meta/', '.config/'), 'registry'),
+    (('resources/',), 'resource'),
+    (('skills/',), 'workflow'),
+    (('docs/adr/', 'docs/dec/', 'openspec/', 'system/', 'rules/'), 'authority'),
+)
+REFERENCE_ROLE_EXACTS = {
+    '.gitlab-ci.yml': 'proof',
+    'AGENTS.md': 'authority',
+    'CHANGELOG.md': 'authority',
+    'CONTRIBUTING.md': 'authority',
+    'LICENSE': 'authority',
+    'README.md': 'authority',
+}
+REFERENCE_ROLE_SUFFIXES = ((('.json', '.lock', '.toml', '.yaml', '.yml'), 'registry'),)
 
 # ============================================================================
 # CLI
@@ -381,37 +401,53 @@ def _expanded_reference_link_lines(
     lines = [visible_prefix + rendered_chunks[0]]
     lines.extend(continuation + chunk for chunk in rendered_chunks[1:])
     role_label = _reference_role_label(target)
-    source_line = f'{continuation}([{role_label}][{reference_id}]){visible_suffix}'
-    if len(source_line) > LINE_LENGTH_LIMIT:
+    reference_line = f'{continuation}([{role_label}][{reference_id}]){visible_suffix}'
+    if len(reference_line) > LINE_LENGTH_LIMIT:
         return []
-    lines.append(source_line)
+    lines.append(reference_line)
     return lines
 
 
 def _reference_role_label(target: str) -> str:
     normalized = _normalize_reference_target(target)
-    if normalized.startswith(('packages/', '.githooks/')):
-        return 'implementation'
-    if normalized.startswith('tests/'):
-        return 'proof'
-    if normalized.startswith(('docs/adr/', 'docs/dec/', 'openspec/', 'system/')):
-        return 'authority'
-    if normalized.startswith(('docs/_meta/', '.config/')):
-        return 'registry'
-    if normalized.startswith(('resources/schema/', 'schemas/')):
-        return 'schema'
-    if normalized.startswith('var/'):
-        return 'evidence'
-    return 'reference'
+    if _is_external_reference_target(normalized):
+        return 'external'
+    if role := REFERENCE_ROLE_EXACTS.get(normalized):
+        return role
+    for prefixes, role in REFERENCE_ROLE_PREFIXES:
+        if normalized.startswith(prefixes):
+            return role
+    for suffixes, role in REFERENCE_ROLE_SUFFIXES:
+        if normalized.endswith(suffixes):
+            return role
+    return _concrete_reference_label(normalized)
 
 
 def _normalize_reference_target(target: str) -> str:
-    token = target.split('#', 1)[0].split('?', 1)[0].strip()
+    token = target.strip()
+    if token.startswith('#'):
+        return token
+    token = token.split('#', 1)[0].split('?', 1)[0].strip()
     while token.startswith('../'):
         token = token[3:]
     while token.startswith('./'):
         token = token[2:]
     return token.lstrip('/')
+
+
+def _is_external_reference_target(normalized: str) -> bool:
+    return bool(re.match(r'^[a-z][a-z0-9+.-]*:', normalized, flags=re.IGNORECASE))
+
+
+def _concrete_reference_label(normalized: str) -> str:
+    if normalized.startswith('#'):
+        return 'section'
+    label = normalized.rstrip('/').rsplit('/', 1)[-1].strip()
+    if not label:
+        return 'target'
+    if label.casefold() in {'reference', 'source'}:
+        return 'target'
+    return label
 
 
 def _normalize_standalone_inline_links(lines: list[str]) -> tuple[list[str], bool]:

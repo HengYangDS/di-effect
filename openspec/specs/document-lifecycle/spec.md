@@ -93,11 +93,15 @@ or runtime paths while preserving semantic visible link labels across live recor
 #### Scenario: semantic link labels identify reference roles
 
 - GIVEN a tracked Markdown document uses a reference-style or inline Markdown link to point at a
-  code module, proof, decision, registry, schema, runbook, evidence artifact, or supporting document
+  code module, proof, decision, registry, schema, runbook, evidence artifact, workflow surface,
+  external target, resource, or supporting document
 - WHEN documentation content checks scan that document
 - THEN the visible link label MUST identify the target role or concrete target identity
 - AND generic labels such as `source` or `reference` MUST NOT be accepted as the visible link label
-- AND documentation normalizers MUST NOT generate new `source` link labels when rewriting long links
+- AND documentation normalizers MUST NOT generate new `source` or `reference` link labels when
+  rewriting long links
+- AND when no semantic role applies, documentation normalizers MUST use concrete target identity
+  rather than a generic fallback label
 
 #### Scenario: semantic reference label checks skip archived records
 

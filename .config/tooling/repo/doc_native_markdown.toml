@@ -23,10 +23,13 @@ generic_labels = [
 suggested_role_labels = [
   "authority",
   "evidence",
+  "external",
   "implementation",
   "proof",
   "registry",
+  "resource",
   "runbook",
   "schema",
+  "workflow",
 ]
 archive_path_segments = ["archive"]

@@ -215,7 +215,8 @@ print("ok")
 - Prefer relative links within the repo.
 - In docs under [`docs/`](../../README.md), link to `docs/...` or local files to keep Sphinx happy.
 - Link text is a semantic contract. It must name the concrete target or its role in the sentence,
-  such as `implementation`, `proof`, `authority`, `registry`, `schema`, `runbook`, or `evidence`.
+  such as `authority`, `evidence`, `external`, `implementation`, `proof`, `registry`, `resource`,
+  `runbook`, `schema`, or `workflow`.
 - Do not use `source` or `reference` as bare visible link text. Those labels hide whether the target
   is code, proof, policy, evidence, a decision, or a named supporting document.
 - The machine-owned generic-label and suggested-role inputs live in the
@@ -226,6 +227,8 @@ print("ok")
 - For readable file targets, prefer the concrete target label, for example
   `` [`sync_metadata.py`][ref-1] ``. Use a role label only when the visible file path would be too
   long or the sentence is about the target's role.
+- Markdown normalizers that split long links use the same role vocabulary and fall back to the
+  target leaf name, not to generic `source` or `reference` labels.
 - In navigation or entry documents, render concrete repo files as Markdown links instead of bare
   code-formatted paths.
 - For tracked repo entrypoints with human-navigation value, link stable non-Markdown files too (for

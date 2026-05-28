@@ -1372,7 +1372,7 @@
       "path": "guides/reference/documentation-style-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 14892,
+      "size_bytes": 15092,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",
