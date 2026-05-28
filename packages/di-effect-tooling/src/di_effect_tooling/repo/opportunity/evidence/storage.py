@@ -180,6 +180,7 @@ def render_skill_evidence_storage_markdown_lines(value: object) -> list[str]:
         f'- Large JSONL files: {audit.get("large_jsonl_count", 0)}',
         f'- Projection candidates: {audit.get("projection_candidate_count", 0)}',
         f'- Total JSONL size class: {audit.get("total_jsonl_size_class", "<10KB")}',
+        f'- Tail sample row limit: {audit.get("tail_sample_rows", _TAIL_SAMPLE_ROWS)}',
         f'- Tail sample byte limit: {audit.get("tail_sample_byte_limit", _TAIL_SAMPLE_BYTES)}',
         f'- Parser policy: {escape_markdown_table_cell(audit.get("parser_policy"))}',
         f'- Storage policy: {escape_markdown_table_cell(audit.get("storage_policy"))}',

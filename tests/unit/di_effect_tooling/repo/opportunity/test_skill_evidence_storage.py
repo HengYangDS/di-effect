@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_tooling.repo.opportunity.cli.command import build_skill_opportunity_report
+from di_effect_tooling.repo.opportunity.evidence.storage import (
+    render_skill_evidence_storage_markdown_lines,
+)
 from tests._json import write_jsonl_documents_file
 from tests.unit.di_effect_tooling.repo.opportunity.skill_evidence_fixtures import write_demo_skill
 from tests.unit.di_effect_tooling.repo.opportunity.skill_evidence_fixtures import (
@@ -38,7 +41,11 @@ def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -
     assert isinstance(storage, dict)
     assert storage['large_jsonl_count'] == 1
     assert storage['projection_candidate_count'] == 0
+    assert storage['tail_sample_rows'] == 200
     assert storage['tail_sample_byte_limit'] == 200_000
+    rendered_storage = '\n'.join(render_skill_evidence_storage_markdown_lines(storage))
+    assert '- Tail sample row limit: 200' in rendered_storage
+    assert '- Tail sample byte limit: 200000' in rendered_storage
     largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
     first_row = largest_jsonl[0]
     assert first_row['path'] == 'var/system/chronicle.jsonl'
