@@ -99,6 +99,15 @@ paths.
 - AND the generic label `source` MUST NOT be accepted as the visible link label
 - AND documentation normalizers MUST NOT generate new `source` link labels when rewriting long links
 
+#### Scenario: semantic reference label checks skip archived records
+
+- GIVEN a tracked Markdown document lives under an `archive` path segment
+- WHEN documentation content checks scan semantic reference labels
+- THEN the checker MUST skip that archived document
+- AND historical `source` link labels in archived records MUST NOT require rewrite
+- AND live documentation surfaces outside archive paths MUST remain governed by semantic link-label
+  validation
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

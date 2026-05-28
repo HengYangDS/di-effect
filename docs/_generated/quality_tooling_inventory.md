@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Policy steps: 199
+- Policy steps: 200
 - Policy tools: 147
 - Pre-commit hooks: 66
 - Pre-commit tools: 62
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          177 |            164 |
-| full      |          177 |            169 |
-| scheduled |          178 |            177 |
+| local     |          178 |            165 |
+| full      |          178 |            170 |
+| scheduled |          179 |            178 |
 
 ## Policy Steps
 
@@ -166,6 +166,7 @@
 | Check markdown line breaks                   | `docs.check.content`                                     | `full,local,scheduled` | `lint_config,markdown`                 | `di-effect docs check content markdown-line-breaks`                                                                                                                                                                                      |
 | Check markdown lint                          | `docs.check.quality`                                     | `full,local,scheduled` | `lint_config,markdown`                 | `di-effect docs check quality markdown-lint`                                                                                                                                                                                             |
 | Check markdown math formulas                 | `docs.check.content`                                     | `full,local,scheduled` | `lint_config,markdown`                 | `di-effect docs check content markdown-math-formulas`                                                                                                                                                                                    |
+| Check markdown reference labels              | `docs.check.content`                                     | `full,local,scheduled` | `lint_config,markdown`                 | `di-effect docs check content reference-labels`                                                                                                                                                                                          |
 | Check markdown structure                     | `docs.check.content`                                     | `full,local,scheduled` | `lint_config,markdown`                 | `di-effect docs check content markdown-structure`                                                                                                                                                                                        |
 | Check module dependency contracts            | `repo.check.dependencies.module-contracts`               | `full,local,scheduled` | `config,packages`                      | `di-effect repo check dependencies module-contracts`                                                                                                                                                                                     |
 | Check module layout                          | `repo.check.layout.module-layout`                        | `full,scheduled`       | `python`                               | `di-effect repo check layout module-layout`                                                                                                                                                                                              |

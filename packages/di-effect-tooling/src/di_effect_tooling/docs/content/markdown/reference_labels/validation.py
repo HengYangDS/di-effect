@@ -90,6 +90,8 @@ def run(args: object) -> int:
 def _collect_reference_label_findings(paths: Sequence[Path]) -> list[str]:
     findings: list[str] = []
     for path in paths:
+        if _is_archived_path(path):
+            continue
         try:
             lines = read_lines(path, encoding='utf-8')
         except OSError:
@@ -119,6 +121,10 @@ def _collect_line_findings(path: Path, lines: Sequence[str]) -> list[str]:
 def _normalize_label(label: str) -> str:
     normalized = label.strip().strip('`*_').strip()
     return re.sub(r'\s+', ' ', normalized).casefold()
+
+
+def _is_archived_path(path: Path) -> bool:
+    return 'archive' in path.parts
 
 
 def _inline_code_spans(line: str) -> tuple[tuple[int, int], ...]:

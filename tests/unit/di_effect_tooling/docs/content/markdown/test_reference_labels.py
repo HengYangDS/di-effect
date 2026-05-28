@@ -9,6 +9,9 @@ from pathlib import Path
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
     _collect_line_findings,
 )
+from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
+    _collect_reference_label_findings,
+)
 
 # ============================================================================
 # Tests
@@ -49,5 +52,15 @@ def test_collect_line_findings_ignores_domain_source_words_and_fences(tmp_path: 
     ]
 
     findings = _collect_line_findings(path, lines)
+
+    assert findings == []
+
+
+def test_collect_reference_label_findings_skips_archive_paths(tmp_path: Path) -> None:
+    path = tmp_path / 'docs' / 'dec' / 'archive' / 'record.md'
+    path.parent.mkdir(parents=True)
+    path.write_text('Historical ([source][ref-1]) link.\n', encoding='utf-8')
+
+    findings = _collect_reference_label_findings([path])
 
     assert findings == []
