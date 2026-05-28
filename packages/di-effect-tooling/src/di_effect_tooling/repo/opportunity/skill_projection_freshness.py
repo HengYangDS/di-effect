@@ -9,6 +9,7 @@ Boundary: compares derived local artifacts only; canonical proof truth stays in 
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
 
 import di_effect_tooling.repo.runtime.artifacts.skill_opportunities as skill_paths
@@ -34,11 +35,16 @@ def collect_skill_projection_freshness_opportunities(
     root: Path,
     skills_root: Path,
     severity: int,
+    proof_report: Mapping[str, object] | None = None,
 ) -> list[dict[str, object]]:
     """Return existing-skill opportunities for stale local skill projections."""
     if not _any_existing_outputs(root):
         return []
-    payload = build_skill_proof_report(root=root, skills_root=skills_root)
+    payload = (
+        dict(proof_report)
+        if proof_report is not None
+        else build_skill_proof_report(root=root, skills_root=skills_root)
+    )
     projections = _skill_proof_report_projections(root, payload=payload)
     stale_labels = _stale_projection_labels(projections)
     if not stale_labels:

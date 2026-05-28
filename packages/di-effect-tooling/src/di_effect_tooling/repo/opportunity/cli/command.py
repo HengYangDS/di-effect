@@ -14,6 +14,10 @@ from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from pathlib import Path
 
+import di_effect_tooling.repo.opportunity._skill_convergence as _skill_convergence
+import di_effect_tooling.repo.opportunity.evidence.storage as skill_storage
+import di_effect_tooling.repo.opportunity.skill_coverage_matrix as skill_cov
+import di_effect_tooling.repo.opportunity.skill_projection_freshness as skill_projection
 import di_effect_tooling.repo.runtime.artifacts.refactor_opportunities as refactor_paths
 import di_effect_tooling.repo.runtime.artifacts.skill_opportunities as skill_paths
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -26,13 +30,6 @@ from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.repo.opportunity.collaboration_hardening import run_collaboration_hardening
-from di_effect_tooling.repo.opportunity.evidence.storage import build_skill_evidence_storage_audit
-from di_effect_tooling.repo.opportunity.evidence.storage import (
-    collect_skill_evidence_storage_opportunities,
-)
-from di_effect_tooling.repo.opportunity.evidence.storage import (
-    render_skill_evidence_storage_markdown_lines,
-)
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_destructive_lane
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_graph_index
 from di_effect_tooling.repo.opportunity.refactor import build_refactor_opportunity_report
@@ -41,17 +38,7 @@ from di_effect_tooling.repo.opportunity.refactor import build_refactor_task_proj
 from di_effect_tooling.repo.opportunity.refactor import refactor_opportunity_weights
 from di_effect_tooling.repo.opportunity.refactor import refactor_sync_policy
 from di_effect_tooling.repo.opportunity.refactor import render_refactor_opportunity_markdown
-from di_effect_tooling.repo.opportunity.skill_coverage_matrix import build_skill_coverage_matrix
-from di_effect_tooling.repo.opportunity.skill_coverage_matrix import (
-    render_skill_coverage_matrix_markdown_lines,
-)
 from di_effect_tooling.repo.opportunity.skill_evidence import collect_skill_evidence_opportunities
-from di_effect_tooling.repo.opportunity.skill_projection_freshness import (
-    STALE_SKILL_PROOF_PROJECTION_ISSUE,
-)
-from di_effect_tooling.repo.opportunity.skill_projection_freshness import (
-    collect_skill_projection_freshness_opportunities,
-)
 from di_effect_tooling.repo.opportunity.skill_proof.report import build_skill_proof_report
 from di_effect_tooling.repo.opportunity.skill_proof.report import render_skill_proof_markdown
 from di_effect_tooling.repo.opportunity.skill_proof.sync import build_skill_proof_task_projection
@@ -115,7 +102,7 @@ _DEFAULT_WEIGHTS = {
     'subject_contract': 40,
     'overlap_contract': 35,
     'retired_skill_name_residue': 45,
-    STALE_SKILL_PROOF_PROJECTION_ISSUE: 35,
+    skill_projection.STALE_SKILL_PROOF_PROJECTION_ISSUE: 35,
     'stale_token': 40,
     'oversized_skill': 15,
     'missing_reference': 10,
@@ -499,7 +486,9 @@ def _style_autopilot(
 def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str, object]:
     """Build a deterministic skill opportunity report."""
     resolved_root = _resolve_repo_relative(root, skills_root)
-    evidence_storage = build_skill_evidence_storage_audit(root)
+    evidence_storage = skill_storage.build_skill_evidence_storage_audit(root)
+    coverage_matrix = skill_cov.build_skill_coverage_matrix(root=root, skills_root=skills_root)
+    proof_report = build_skill_proof_report(root=root, skills_root=skills_root)
     rows = []
     for skill_dir in sorted(path for path in resolved_root.iterdir() if path.is_dir()):
         skill_md = skill_dir / 'SKILL.md'
@@ -508,19 +497,26 @@ def build_skill_opportunity_report(*, root: Path, skills_root: Path) -> dict[str
         rows.extend(collect_skill_opportunities(root=root, skill_dir=skill_dir, skill_md=skill_md))
     rows.extend(_activation_contract_opportunities(root))
     rows.extend(
-        collect_skill_projection_freshness_opportunities(
+        skill_projection.collect_skill_projection_freshness_opportunities(
             root=root,
             skills_root=skills_root,
-            severity=_DEFAULT_WEIGHTS[STALE_SKILL_PROOF_PROJECTION_ISSUE],
+            severity=_DEFAULT_WEIGHTS[skill_projection.STALE_SKILL_PROOF_PROJECTION_ISSUE],
+            proof_report=proof_report,
         )
     )
     rows.extend(collect_skill_evidence_opportunities(root=root, skills_root=skills_root))
-    rows.extend(collect_skill_evidence_storage_opportunities(evidence_storage))
+    rows.extend(skill_storage.collect_skill_evidence_storage_opportunities(evidence_storage))
     return {
         'version': 1,
         'skills_root': _repo_rel(root, resolved_root),
-        'coverage_matrix': build_skill_coverage_matrix(root=root, skills_root=skills_root),
+        'coverage_matrix': coverage_matrix,
         'evidence_storage': evidence_storage,
+        'skill_system_convergence': _skill_convergence.build_skill_system_convergence(
+            opportunities=rows,
+            coverage_matrix=coverage_matrix,
+            evidence_storage=evidence_storage,
+            proof_report=proof_report,
+        ),
         'opportunity_count': len(rows),
         'opportunities': rows,
     }
@@ -580,8 +576,15 @@ def render_skill_opportunity_markdown(payload: Mapping[str, object]) -> str:
                 _escape_table_cell(row_mapping.get('evidence')),
             )
         )
-    lines.extend(render_skill_evidence_storage_markdown_lines(payload.get('evidence_storage')))
-    lines.extend(render_skill_coverage_matrix_markdown_lines(coverage_matrix))
+    lines.extend(
+        _skill_convergence.render_skill_system_convergence_markdown_lines(
+            payload.get('skill_system_convergence')
+        )
+    )
+    lines.extend(
+        skill_storage.render_skill_evidence_storage_markdown_lines(payload.get('evidence_storage'))
+    )
+    lines.extend(skill_cov.render_skill_coverage_matrix_markdown_lines(coverage_matrix))
     return '\n'.join(lines) + '\n'
 
 
