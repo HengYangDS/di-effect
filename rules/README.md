@@ -21,7 +21,9 @@ Rules are an execution interface over higher-authority facts; they are not a sec
   instead of restating their contents.
 - Link text is part of the rule interface. Use labels that identify the target role, such as
   `Authority`, `Evidence`, `Stop`, `schema`, `registry`, `runbook`, `implementation`, or `proof`;
-  never hide a rule dependency behind generic `source` or `reference` link text.
+  never hide a rule dependency behind generic `source` or `reference` link text. The generic-label
+  and suggested-role inputs are governed by the
+  [native Markdown policy](../.config/tooling/repo/doc_native_markdown.toml).
 - Missing or deleted baseline artifacts mean zero accepted debt. Do not recreate baseline,
   allowlist, exemption, or compatibility-shim surfaces from rules.
 

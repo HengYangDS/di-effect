@@ -218,6 +218,8 @@ print("ok")
   such as `implementation`, `proof`, `authority`, `registry`, `schema`, `runbook`, or `evidence`.
 - Do not use `source` or `reference` as bare visible link text. Those labels hide whether the target
   is code, proof, policy, evidence, a decision, or a named supporting document.
+- The machine-owned generic-label and suggested-role inputs live in the
+  [native Markdown policy][ref-12]; update that policy before changing checker semantics.
 - `di-effect docs check content reference-labels` scans live governed Markdown by default, including
   docs, rules, skills, OpenSpec specs and active changes, and root entrypoints. Archived records are
   historical evidence and remain skipped by that check.
@@ -318,6 +320,7 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 [ref-1]: ../data-platform/README.md#data-platform---overview
 [ref-10]: ../../../.config/tooling/docs/governance.toml
 [ref-11]: ../../../.config/lint/markdown/.markdownlint-cli2.yaml
+[ref-12]: ../../../.config/tooling/repo/doc_native_markdown.toml
 [ref-2]: ../../../.config/tooling/repo/doc_naming.toml
 [ref-3]: ../../../.config/tooling/repo/doc_naming.toml
 [ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/content.py

@@ -118,6 +118,15 @@ or runtime paths while preserving semantic visible link labels across live recor
 - AND the default scan MUST use the existing repo Markdown path scanner and fingerprint cache rather
   than adding a second OpenSpec-specific checker
 
+#### Scenario: semantic reference label policy is machine-owned
+
+- GIVEN the repository validates semantic Markdown reference labels
+- WHEN `di-effect docs check content reference-labels` evaluates live governed Markdown
+- THEN the checker MUST load disallowed generic labels from the tracked native Markdown policy
+- AND diagnostics SHOULD derive suggested semantic role labels from that same policy
+- AND cache fingerprints MUST include the policy file so policy-only changes rerun the check
+- AND the checker MUST NOT introduce a separate reference-label policy file or second rules engine
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-05-28"
 
 [patterns]
 fence = "^\\s*([`~]{3,})(.*)$"
@@ -14,3 +14,19 @@ rst_directive = "^\\s*\\.\\.\\s+[A-Za-z0-9_-]+::"
 myst_directive = "^\\s*:::{"
 role = ":(ref|doc|class|func|mod|attr|term|option|command|envvar):`"
 myst_role = "\\{(ref|doc|download|numref|cite)\\}"
+
+[reference_labels]
+generic_labels = [
+  "reference",
+  "source",
+]
+suggested_role_labels = [
+  "authority",
+  "evidence",
+  "implementation",
+  "proof",
+  "registry",
+  "runbook",
+  "schema",
+]
+archive_path_segments = ["archive"]

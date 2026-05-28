@@ -2,5 +2,5 @@
 owner = "architecture-committee"
 description = "Native markdown compliance policy."
 doc_type = "machine-policy"
-last_validated = "2026-03-25"
+last_validated = "2026-05-28"
 schema_ref = "resources/schema/docos/policy-toml.schema.json"

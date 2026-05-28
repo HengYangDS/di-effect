@@ -27,6 +27,17 @@ def test_defaults_are_loaded() -> None:
         doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_MYST_ROLE_RE.pattern
         == r'\{(ref|doc|download|numref|cite)\}'
     )
+    assert doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_LABELS == (
+        'reference',
+        'source',
+    )
+    assert 'implementation' in (
+        doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_SUGGESTED_ROLE_LABELS
+    )
+    assert (
+        doc_native_markdown_policy.load_reference_label_policy().archive_path_segments
+        == frozenset({'archive'})
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -55,6 +66,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert module.DOC_NATIVE_MARKDOWN_MYST_DIRECTIVE_RE.pattern == r'^:::\{note\}'
         assert module.DOC_NATIVE_MARKDOWN_ROLE_RE.pattern == r':(ref|doc):`'
         assert module.DOC_NATIVE_MARKDOWN_MYST_ROLE_RE.pattern == r'\{(ref|doc)\}'
+        assert module.DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_LABELS == ('reference', 'source')
     finally:
         monkeypatch.delenv('DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH', raising=False)
         importlib.reload(module)

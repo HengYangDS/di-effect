@@ -5,16 +5,28 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
+
+import di_effect_tooling.docs.content.markdown.reference_labels.validation as validation
+from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
+    REFERENCE_LABEL_POLICY_PATH,
+)
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
     _collect_line_findings,
 )
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
     _collect_reference_label_findings,
 )
+from di_effect_tooling.docs.content.markdown.reference_labels.validation import _fix_hint
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
     _selected_reference_label_paths,
 )
+from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
+    load_reference_label_policy,
+)
+from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
 # Tests
@@ -80,6 +92,85 @@ def test_collect_reference_label_findings_skips_archive_paths(tmp_path: Path) ->
     findings = _collect_reference_label_findings([path])
 
     assert findings == []
+
+
+def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> None:
+    policy_path = tmp_path / '.config' / 'tooling' / 'repo' / 'doc_native_markdown.toml'
+    policy_path.parent.mkdir(parents=True)
+    write_toml_mapping_text_file(
+        policy_path,
+        '\n'.join(
+            [
+                '[reference_labels]',
+                'generic_labels = ["placeholder"]',
+                'suggested_role_labels = ["authority", "proof"]',
+                'archive_path_segments = ["records"]',
+                '',
+            ]
+        )
+        + '\n',
+    )
+    policy = load_reference_label_policy(tmp_path)
+    findings = _collect_line_findings(
+        tmp_path / 'guide.md',
+        ['Use ([placeholder][ref-1]) for the target.'],
+        policy=policy,
+    )
+    archived_path = tmp_path / 'docs' / 'records' / 'old.md'
+    archived_path.parent.mkdir(parents=True)
+    archived_path.write_text('Historical ([placeholder][ref-1]) link.\n', encoding='utf-8')
+
+    assert policy.generic_labels == frozenset({'placeholder'})
+    assert 'authority, proof' in _fix_hint(policy)
+    assert findings == [f'{tmp_path / "guide.md"}:1: replace generic link label "placeholder"']
+    assert _collect_reference_label_findings([archived_path], policy=policy) == []
+
+
+def test_run_includes_reference_label_policy_in_cache_fingerprint(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    policy_path = tmp_path / REFERENCE_LABEL_POLICY_PATH
+    policy_path.parent.mkdir(parents=True)
+    write_toml_mapping_text_file(
+        policy_path,
+        '\n'.join(
+            [
+                '[reference_labels]',
+                'generic_labels = ["source"]',
+                'suggested_role_labels = ["authority"]',
+                'archive_path_segments = ["archive"]',
+                '',
+            ]
+        )
+        + '\n',
+    )
+    captured: dict[str, object] = {}
+
+    def fake_fingerprint(*_args, **kwargs) -> str:
+        captured['extra_input_paths'] = kwargs['extra_input_paths']
+        return 'fingerprint'
+
+    def fake_issue_check(**kwargs) -> int:
+        kwargs['fingerprint_provider']()
+        assert kwargs['collect_issues']() == []
+        captured['hint'] = kwargs['hint']
+        return 0
+
+    monkeypatch.setattr(validation, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        validation.markdown_check_cache,
+        'compute_markdown_check_fingerprint',
+        fake_fingerprint,
+    )
+    monkeypatch.setattr(validation, 'run_fingerprint_issue_check', fake_issue_check)
+    result = validation.run(SimpleNamespace(paths=None, cache=True, cache_path=None))
+
+    assert result == 0
+    extra_input_paths = captured['extra_input_paths']
+    assert isinstance(extra_input_paths, tuple)
+    assert REFERENCE_LABEL_POLICY_PATH in extra_input_paths
+    assert 'authority' in str(captured['hint'])
 
 
 def test_default_selection_scans_live_governed_markdown_outside_docs(
