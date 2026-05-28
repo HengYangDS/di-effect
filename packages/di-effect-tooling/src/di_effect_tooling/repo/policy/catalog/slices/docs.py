@@ -297,6 +297,7 @@ def build_docs_and_reporting_steps(
                 markdown_targets_file,
             ),
             requires=['markdown', 'lint_config'],
+            step_id=policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_REFERENCE_LABELS,
         ),
         build_policy_step(
             'Check markdown format',

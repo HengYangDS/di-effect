@@ -14,9 +14,6 @@ from di_effect_tooling.docs.content.markdown.reference_labels.validation import 
     REFERENCE_LABEL_POLICY_PATH,
 )
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
-    _collect_line_findings,
-)
-from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
     _collect_reference_label_findings,
 )
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import _fix_hint
@@ -26,6 +23,10 @@ from di_effect_tooling.docs.content.markdown.reference_labels.validation import 
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
     load_reference_label_policy,
 )
+from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
+from di_effect_tooling.repo.runtime.markdown.reference_labels import (
+    collect_reference_label_line_findings,
+)
 from tests._toml import write_toml_mapping_text_file
 
 # ============================================================================
@@ -33,11 +34,30 @@ from tests._toml import write_toml_mapping_text_file
 # ============================================================================
 
 
+def _collect_test_line_findings(
+    path: Path,
+    lines: list[str],
+    *,
+    policy: ReferenceLabelPolicy | None = None,
+) -> list[str]:
+    active_policy = load_reference_label_policy() if policy is None else policy
+    return collect_reference_label_line_findings(path, lines, policy=active_policy)
+
+
 def test_collect_line_findings_rejects_generic_source_link_label(tmp_path: Path) -> None:
     path = tmp_path / 'guide.md'
     lines = ['Use ([source][ref-1]) for the implementation.']
 
-    findings = _collect_line_findings(path, lines)
+    findings = _collect_test_line_findings(path, lines)
+
+    assert findings == [f'{path}:1: replace generic link label "source"']
+
+
+def test_collect_reference_label_line_findings_reuses_line_validator(tmp_path: Path) -> None:
+    path = tmp_path / 'guide.md'
+    lines = ['Use ([source][ref-1]) for the implementation.']
+
+    findings = _collect_test_line_findings(path, lines)
 
     assert findings == [f'{path}:1: replace generic link label "source"']
 
@@ -46,7 +66,7 @@ def test_collect_line_findings_rejects_generic_reference_link_label(tmp_path: Pa
     path = tmp_path / 'guide.md'
     lines = ['Use ([reference][ref-1]) for the target.']
 
-    findings = _collect_line_findings(path, lines)
+    findings = _collect_test_line_findings(path, lines)
 
     assert findings == [f'{path}:1: replace generic link label "reference"']
 
@@ -60,7 +80,7 @@ def test_collect_line_findings_accepts_semantic_role_labels(tmp_path: Path) -> N
         'Use [SSOT Reference Map][ref-4] for the owner map.',
     ]
 
-    findings = _collect_line_findings(path, lines)
+    findings = _collect_test_line_findings(path, lines)
 
     assert findings == []
 
@@ -79,7 +99,7 @@ def test_collect_line_findings_ignores_domain_source_words_and_fences(tmp_path: 
         'Configure `--source-provider` when needed.',
     ]
 
-    findings = _collect_line_findings(path, lines)
+    findings = _collect_test_line_findings(path, lines)
 
     assert findings == []
 
@@ -111,7 +131,7 @@ def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> 
         + '\n',
     )
     policy = load_reference_label_policy(tmp_path)
-    findings = _collect_line_findings(
+    findings = _collect_test_line_findings(
         tmp_path / 'guide.md',
         ['Use ([placeholder][ref-1]) for the target.'],
         policy=policy,

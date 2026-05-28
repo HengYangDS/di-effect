@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import di_effect_tooling.docs.content.markdown.line_breaks.validation as line_break_validation
+import di_effect_tooling.docs.content.markdown.reference_labels.validation as reference_label_validation
 import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
@@ -150,6 +151,11 @@ def _option_value(command: Sequence[str], option: str) -> str | None:
 def _extra_input_paths_for_key(key: str) -> tuple[Path, ...]:
     if key == markdown_check_cache.KEY_MARKDOWN_LINE_BREAKS:
         return (Path(line_break_validation.__file__).resolve(),)
+    if key == markdown_check_cache.KEY_MARKDOWN_REFERENCE_LABELS:
+        return (
+            Path(reference_label_validation.__file__).resolve(),
+            reference_label_validation.REFERENCE_LABEL_POLICY_PATH,
+        )
     return ()
 
 
@@ -201,6 +207,9 @@ markdown_format_preflight_cache_hit = _bind_markdown_check_preflight_cache_hit(
 )
 markdown_math_formulas_preflight_cache_hit = _bind_markdown_check_preflight_cache_hit(
     markdown_check_cache.KEY_MARKDOWN_MATH_FORMULAS
+)
+markdown_reference_labels_preflight_cache_hit = _bind_markdown_check_preflight_cache_hit(
+    markdown_check_cache.KEY_MARKDOWN_REFERENCE_LABELS
 )
 markdown_structure_preflight_cache_hit = _bind_markdown_check_preflight_cache_hit(
     markdown_check_cache.KEY_MARKDOWN_STRUCTURE

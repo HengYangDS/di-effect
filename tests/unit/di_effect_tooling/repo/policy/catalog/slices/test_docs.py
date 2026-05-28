@@ -156,6 +156,9 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         'Check markdown math formulas': build_docs_content_check_command(
             'markdown-math-formulas', target
         ),
+        'Check markdown reference labels': build_docs_content_check_command(
+            'reference-labels', target
+        ),
         'Check markdown format': build_docs_quality_check_command('markdown-format', target),
         'Check markdown structure': build_docs_content_check_command('markdown-structure', target),
         'Check version history': build_docs_quality_check_command('version-history', target),
@@ -175,6 +178,10 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         'markdown-lint',
         '--cache',
         target,
+    )
+    assert (
+        by_label['Check markdown reference labels']['step_id']
+        == module.policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_REFERENCE_LABELS
     )
     assert by_label['Check Mermaid render']['command'] == mermaid_command
 
@@ -218,6 +225,11 @@ def test_build_docs_and_reporting_steps_pass_target_files() -> None:
     ]
     assert by_label['Check markdown lint']['command'] == [
         *build_docs_quality_check_command('markdown-lint'),
+        '--targets-file',
+        'var/cache/policy/scoped_targets/markdown.txt',
+    ]
+    assert by_label['Check markdown reference labels']['command'] == [
+        *build_docs_content_check_command('reference-labels'),
         '--targets-file',
         'var/cache/policy/scoped_targets/markdown.txt',
     ]

@@ -9,7 +9,6 @@ Boundary: check-specific validation only; shared scan and cache helpers live in 
 # Imports
 # ============================================================================
 
-import re
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -18,12 +17,14 @@ import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
-from di_effect_tooling.repo.docs.content.native_markdown import (
+from di_effect_tooling.repo.runtime.markdown.reference_labels import (
     DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH,
 )
-from di_effect_tooling.repo.docs.content.native_markdown import ReferenceLabelPolicy
-from di_effect_tooling.repo.docs.content.native_markdown import load_reference_label_policy
-from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
+from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
+from di_effect_tooling.repo.runtime.markdown.reference_labels import (
+    collect_reference_label_line_findings,
+)
+from di_effect_tooling.repo.runtime.markdown.reference_labels import load_reference_label_policy
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -40,7 +41,6 @@ DEFAULT_BASELINE = content_runtime.DEFAULT_BASELINE
 DEFAULT_REGISTRY = content_runtime.DEFAULT_REGISTRY
 REFERENCE_LABEL_POLICY_PATH = DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH
 _CHECK_TITLE = 'Markdown reference-label validation'
-_LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\](?:\[[^\]\n]*\]|\([^\n)]*\))')
 
 # ============================================================================
 # Public API
@@ -103,7 +103,7 @@ def _collect_reference_label_findings(
             lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
-        findings.extend(_collect_line_findings(path, lines, policy=active_policy))
+        findings.extend(collect_reference_label_line_findings(path, lines, policy=active_policy))
     return findings
 
 
@@ -115,61 +115,9 @@ def _selected_reference_label_paths(
     return scan_runtime.selected_markdown_paths(paths, default_root=DEFAULT_ROOT, root=root)
 
 
-def _collect_line_findings(
-    path: Path,
-    lines: Sequence[str],
-    *,
-    policy: ReferenceLabelPolicy | None = None,
-) -> list[str]:
-    active_policy = _default_reference_label_policy() if policy is None else policy
-    findings: list[str] = []
-    fence = None
-    fence_len = 0
-    for line_no, line in enumerate(lines, start=1):
-        fence, fence_len, is_fence = update_fence_state(line, fence, fence_len)
-        if is_fence or fence is not None:
-            continue
-        code_spans = _inline_code_spans(line)
-        for match in _LINK_RE.finditer(line):
-            if _inside_spans(match.start(), code_spans):
-                continue
-            label = _normalize_label(match.group('label'))
-            if label in active_policy.generic_labels:
-                findings.append(f'{path}:{line_no}: replace generic link label "{label}"')
-    return findings
-
-
-def _normalize_label(label: str) -> str:
-    normalized = label.strip().strip('`*_').strip()
-    return re.sub(r'\s+', ' ', normalized).casefold()
-
-
 def _is_archived_path(path: Path, *, policy: ReferenceLabelPolicy | None = None) -> bool:
     active_policy = _default_reference_label_policy() if policy is None else policy
     return any(part in active_policy.archive_path_segments for part in path.parts)
-
-
-def _inline_code_spans(line: str) -> tuple[tuple[int, int], ...]:
-    spans: list[tuple[int, int]] = []
-    index = 0
-    while index < len(line):
-        if line[index] != '`':
-            index += 1
-            continue
-        marker_end = index
-        while marker_end < len(line) and line[marker_end] == '`':
-            marker_end += 1
-        marker = line[index:marker_end]
-        closing = line.find(marker, marker_end)
-        if closing == -1:
-            break
-        spans.append((index, closing + len(marker)))
-        index = closing + len(marker)
-    return tuple(spans)
-
-
-def _inside_spans(index: int, spans: Sequence[tuple[int, int]]) -> bool:
-    return any(start <= index < end for start, end in spans)
 
 
 def _default_reference_label_policy() -> ReferenceLabelPolicy:

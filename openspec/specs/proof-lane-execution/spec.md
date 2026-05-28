@@ -1700,6 +1700,18 @@ repeated runtime work.
 - WHEN the probe's cache key and fingerprint match
 - THEN the preflight probe MUST treat that default root-relative cache file as authoritative
 
+#### Scenario: Markdown reference-label policy step has cache identity
+
+- GIVEN changed-scope policy materializes the Markdown reference-label validation step
+- AND the previous successful cache entry matches the selected Markdown paths, validator module, and
+  native Markdown policy file
+- WHEN the policy runner evaluates preflight cache hits
+- THEN the reference-label step MAY be skipped as a reported cache hit
+- AND a change to `.config/tooling/repo/doc_native_markdown.toml` or the reference-label validator
+  MUST force the step to execute again
+- AND the step MUST keep the same diagnostics and command behavior as
+  `di-effect docs check content reference-labels`
+
 ### Requirement: Lazy Policy State Remains Import-Light And Analyzer-Visible
 
 TOML-backed policy modules used by proof lanes MUST keep import-time policy loading lazy while still

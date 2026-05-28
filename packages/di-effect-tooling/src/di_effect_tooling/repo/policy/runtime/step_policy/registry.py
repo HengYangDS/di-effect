@@ -65,6 +65,9 @@ from di_effect_tooling.repo.policy.runtime.preflight.docs import (
     markdown_mdformat_preflight_cache_hit,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.docs import (
+    markdown_reference_labels_preflight_cache_hit,
+)
+from di_effect_tooling.repo.policy.runtime.preflight.docs import (
     markdown_structure_preflight_cache_hit,
 )
 from di_effect_tooling.repo.policy.runtime.preflight.docs import mermaid_render_preflight_cache_hit
@@ -375,6 +378,12 @@ _POLICY_RUNTIME_STEP_POLICIES: tuple[PolicyRuntimeStepPolicy, ...] = (
         cache_env='DI_EFFECT_MARKDOWN_MATH_FORMULAS_CACHE',
         checker=markdown_math_formulas_preflight_cache_hit,
         message='Markdown math-formula validation skipped: cache hit.',
+    ),
+    _step_policy(
+        policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_REFERENCE_LABELS,
+        cache_env='DI_EFFECT_MARKDOWN_REFERENCE_LABELS_CACHE',
+        checker=markdown_reference_labels_preflight_cache_hit,
+        message='Markdown reference-label validation skipped: cache hit.',
     ),
     _step_policy(
         policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_STRUCTURE,

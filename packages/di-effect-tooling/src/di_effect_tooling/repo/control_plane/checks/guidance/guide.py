@@ -35,6 +35,11 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import DOCTOR_ROOT_MODULE
+from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
+from di_effect_tooling.repo.runtime.markdown.reference_labels import (
+    collect_reference_label_line_findings,
+)
+from di_effect_tooling.repo.runtime.markdown.reference_labels import load_reference_label_policy
 from di_effect_tooling.repo.runtime.markdown.structure import iter_visible_markdown_lines
 from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_lines
 from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_tables
@@ -451,6 +456,22 @@ def _collect_rule_tree_contract_issues(
     return issues
 
 
+def _collect_semantic_reference_label_issues(
+    documents: dict[str, str],
+    policy: ReferenceLabelPolicy,
+) -> list[str]:
+    issues: list[str] = []
+    for rel_path, text in sorted(documents.items()):
+        issues.extend(
+            collect_reference_label_line_findings(
+                Path(rel_path),
+                text.splitlines(keepends=True),
+                policy=policy,
+            )
+        )
+    return issues
+
+
 def _base_document_contracts(policy: RuntimeNamespace) -> tuple[_DocumentContract, ...]:
     return (
         _DocumentContract(
@@ -605,6 +626,12 @@ def _collect_issues(root: Path) -> list[str]:
         )
     }
     issues.extend(_collect_rule_tree_contract_issues(root, documents, visible_paths, policy))
+    issues.extend(
+        _collect_semantic_reference_label_issues(
+            documents,
+            load_reference_label_policy(root),
+        )
+    )
     document_contracts = (
         *_base_document_contracts(policy),
         *_rule_surface_contracts(policy),

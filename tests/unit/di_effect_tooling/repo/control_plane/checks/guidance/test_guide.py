@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import di_effect_tooling.repo.control_plane.checks.guidance.guide as module
+from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -272,6 +273,26 @@ def test_check_rules_root_coverage_matrix_reports_drift() -> None:
         "('rules', 'repo.policy', 'rules/README.md', 'rule edit -> guide check', "
         "'di-effect control-plane check guide', 'missing contract')"
     ]
+
+
+def test_collect_semantic_reference_label_issues_uses_markdown_policy() -> None:
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'placeholder'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+    )
+    documents = {
+        'rules/example.md': (
+            '# Example\n\n## Contract\n\nUse ([placeholder][ref-1]) for the owner.\n'
+        )
+    }
+
+    issues = module._collect_semantic_reference_label_issues(  # noqa: SLF001
+        documents,
+        policy,
+    )
+
+    assert issues == ['rules/example.md:5: replace generic link label "placeholder"']
 
 
 def test_render_rules_root_coverage_matrix_projects_repo_ontology() -> None:
