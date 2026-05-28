@@ -96,7 +96,7 @@ _MCP_EVENTS_STREAM_STRATEGY = (
 def build_skill_evidence_storage_audit(root: Path) -> dict[str, object]:
     """Return a compact read-only storage/query audit for evidence JSONL streams."""
     rows_with_sizes = [_jsonl_storage_row(root=root, path=path) for path in _iter_jsonl_files(root)]
-    rows_with_sizes.sort(key=lambda item: (-item[0], str(item[1]['path'])))
+    rows_with_sizes.sort(key=_storage_row_sort_key)
     rows = [row for _size, row in rows_with_sizes]
     projection_candidates = [row for row in rows if row.get('status') == 'projection_candidate']
     total_bytes = sum(size for size, _row in rows_with_sizes)
@@ -252,6 +252,20 @@ def _jsonl_storage_row(*, root: Path, path: Path) -> tuple[int, dict[str, object
     return size, row
 
 
+def _storage_row_sort_key(item: tuple[int, Mapping[str, object]]) -> tuple[int, int, str]:
+    size, row = item
+    return (-_size_class_rank(size), _status_sort_rank(row), str(row.get('path') or ''))
+
+
+def _status_sort_rank(row: Mapping[str, object]) -> int:
+    status = str(row.get('status') or '')
+    if status == 'projection_candidate':
+        return 0
+    if status == 'bounded':
+        return 1
+    return 2
+
+
 def _stream_strategy(rel_path: str, size: int) -> tuple[str, str, str]:
     known = _known_stream_strategy(rel_path)
     if known is not None:
@@ -323,6 +337,17 @@ def _size_class(size: int) -> str:
         if size >= threshold:
             return label
     return '<1MB'
+
+
+def _size_class_rank(size: int) -> int:
+    for rank, (threshold, _label) in zip(
+        range(len(_SIZE_CLASSES), 0, -1),
+        _SIZE_CLASSES,
+        strict=True,
+    ):
+        if size >= threshold:
+            return rank
+    return 0
 
 
 def _is_ignored_path(rel_path: str) -> bool:

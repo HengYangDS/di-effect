@@ -131,6 +131,45 @@ def test_skill_report_keeps_bounded_stream_append_posture_stable(tmp_path: Path)
     assert before == after
 
 
+def test_skill_report_keeps_bounded_stream_order_stable_across_small_appends(
+    tmp_path: Path,
+) -> None:
+    write_demo_skill(tmp_path)
+    write_skill_contract(tmp_path)
+    pre_commit_path = tmp_path / 'var' / 'reports' / 'hooks' / 'pre-commit.events.jsonl'
+    remote_ci_path = tmp_path / 'var' / 'evidence' / 'ci' / 'remote-pipelines.events.jsonl'
+    write_jsonl_documents_file(
+        pre_commit_path,
+        ({'hook': 'pre-commit', 'payload': 'x' * 400} for _index in range(20)),
+        ensure_parent=True,
+    )
+    write_jsonl_documents_file(
+        remote_ci_path,
+        ({'pipeline': 'dev', 'payload': 'x'} for _index in range(1)),
+        ensure_parent=True,
+    )
+
+    before = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))[
+        'evidence_storage'
+    ]
+    write_jsonl_documents_file(
+        remote_ci_path,
+        ({'pipeline': 'dev', 'payload': 'x' * 500} for _index in range(50)),
+        ensure_parent=True,
+    )
+    after = build_skill_opportunity_report(root=tmp_path, skills_root=Path('skills'))[
+        'evidence_storage'
+    ]
+
+    assert before == after
+    storage = cast(dict[str, object], before)
+    largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
+    assert [row['path'] for row in largest_jsonl] == [
+        'var/evidence/ci/remote-pipelines.events.jsonl',
+        'var/reports/hooks/pre-commit.events.jsonl',
+    ]
+
+
 def test_skill_report_classifies_nested_mcp_smoke_events_as_bounded_stream(
     tmp_path: Path,
 ) -> None:
