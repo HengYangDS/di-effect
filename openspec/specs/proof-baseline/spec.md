@@ -492,8 +492,9 @@ refresh surface and MUST keep the strict audit lane green after the refreshed ba
 
 ### Requirement: Kernel Convergence Slices Use Blocking Changed-Scope Proof
 
-Kernel convergence slices MUST run changed-scope blocking proof for encoding, markdown, package
-deployment, package metadata, and governed residue before broader structural folding continues.
+Kernel convergence slices MUST run changed-scope and closeout blocking proof for encoding, markdown,
+package deployment, package metadata, strict Python quality, and governed residue before broader
+structural folding continues.
 
 #### Scenario: changed-scope residue fails before the slice expands
 
@@ -509,6 +510,14 @@ deployment, package metadata, and governed residue before broader structural fol
 - WHEN those supporting proof surfaces are not yet green for the changed scope
 - THEN the structural fold MUST stop
 - AND the supporting proof surfaces MUST be repaired before the fold is treated as ready
+
+#### Scenario: strict Python modernization blocks convergence closeout
+
+- GIVEN a kernel-convergence slice touches governed Python code
+- AND the strict Ruff lane reports a Python 3.12-safe modernization residual such as `UP032`
+- WHEN `di-effect policy run --profile kernel-convergence-closure` runs
+- THEN the closure proof MUST fail before the batch is considered converged
+- AND maintainers MUST apply the canonical Python modernization before retrying closure
 
 ### Requirement: Module-Layout Governance Preserves Bootstrap Fidelity And Owner Boundaries
 

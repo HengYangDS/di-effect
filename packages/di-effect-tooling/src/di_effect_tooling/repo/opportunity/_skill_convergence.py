@@ -238,8 +238,10 @@ def _repo_governance_family(
         owner_skill=_REPO_INFRA,
         status=STATUS_KNOWN_RESIDUAL if residual_count else STATUS_CLOSED,
         evidence=(
-            'uncovered_required_scope={}; primary_owner_conflicts={}; retired_name_residue={}'
-        ).format(uncovered, primary_conflicts, retired_residue),
+            f'uncovered_required_scope={uncovered}; '
+            f'primary_owner_conflicts={primary_conflicts}; '
+            f'retired_name_residue={retired_residue}'
+        ),
         next_gate='./di-effect control-plane check skill-activation --working-tree-scope',
     )
 
