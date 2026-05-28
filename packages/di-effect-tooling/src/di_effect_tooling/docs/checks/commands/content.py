@@ -13,6 +13,7 @@ from pathlib import Path
 
 import di_effect_tooling.docs.content.lychee_links as lychee_links
 import di_effect_tooling.docs.content.markdown.line_breaks.validation as markdown_line_break_validation
+import di_effect_tooling.docs.content.markdown.reference_labels.validation as markdown_reference_labels
 import di_effect_tooling.docs.content.runtime as content_runtime
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
@@ -232,6 +233,26 @@ def _markdown_math_formulas(
         locals(),
         post_prepare=apply_scoped_target_paths,
         runner=markdown_math_formula_validation.run,
+    )
+
+
+@app.command(name='reference-labels')
+def _reference_labels(
+    ctx: typer.Context,
+    paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    cache: bool | None = cache_option(
+        'Use cache to skip markdown reference-label checks when inputs are unchanged.',
+    ),
+    cache_path: str | None = CACHE_PATH_OPTION,
+    targets_file: Path | None = TARGETS_FILE_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
+    log_json: bool = LOG_JSON_OPTION,
+) -> int:
+    return run_prepared_command(
+        locals(),
+        post_prepare=apply_scoped_target_paths,
+        runner=markdown_reference_labels.run,
     )
 
 

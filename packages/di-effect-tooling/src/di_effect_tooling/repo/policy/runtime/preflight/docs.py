@@ -182,6 +182,7 @@ _COMMAND_SUBCOMMANDS = frozenset(
         'markdown-lint',
         'markdown-line-breaks',
         'markdown-math-formulas',
+        'reference-labels',
         'markdown-structure',
         'mermaid-render',
         'ssot-metadata',

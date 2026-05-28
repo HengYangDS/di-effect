@@ -43,7 +43,7 @@ Scheduling note:
 
 - Unattended scheduling is owned by `di-effect repo temporal schedules`, implemented by
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([source][ref-2]).
+  ([implementation][ref-2]).
 - Host platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is
   forbidden for runtime ownership and treated as residue cleanup only.
 - Canonical namespace is `di-effect` (not `default`) with explicit metadata ownership.
@@ -115,15 +115,15 @@ Enforcement path:
   `DI_EFFECT_POLICY_PARALLEL_FULL_WORKERS`.
 - Shared command evidence surfaces emit heartbeats through `DI_EFFECT_COMMAND_HEARTBEAT_SECONDS` and
   support opt-in command timeouts through `DI_EFFECT_COMMAND_TIMEOUT_SECONDS`.
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-3])
-  rejects host-local execution unless in hosted CI or break-glass.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
+  ([implementation][ref-3]) rejects host-local execution unless in hosted CI or break-glass.
 - Public `di-effect` quality/test/automation entrypoints are routed to the gate containers by the
   execution boundary contract. `justfile` remains a checked local projection, not the repository
   truth surface.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
-  `execution/boundary.py` ([source][ref-4]) is a blocking gate in lint/pre-commit and validates hook
-  markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended git policy
-  settings.
+  `execution/boundary.py` ([implementation][ref-4]) is a blocking gate in lint/pre-commit and
+  validates hook markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended
+  git policy settings.
 - Execution-boundary policy source is [`.config/tooling/repo/execution_boundary.toml`][ref-5]
   (override via `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH`).
 
@@ -133,7 +133,7 @@ Manual human window lock:
   `var/tools/autonomy/locks/manual-window.lock`.
 - While the lock exists, unattended
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
-  `__main__.py` ([source][ref-6]) with `--commit` skips auto-commit.
+  `__main__.py` ([implementation][ref-6]) with `--commit` skips auto-commit.
 - Remove the lock after manual operations complete to re-enable unattended commit flow.
 
 Break-glass:
@@ -235,7 +235,8 @@ Docker runtime substrate:
 - Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
 - Operator-facing entrypoints should prefer `just` recipes; [`justfile`](../../../justfile) resolves
   Docker gate compose/project defaults from
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py` ([source][ref-8]).
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`
+  ([implementation][ref-8]).
 - Additional gate services for strict workload partitioning:
 
   - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.
@@ -269,23 +270,23 @@ Unified governance baseline (explicit service semantics):
 
 - Service metadata + canonical runtime paths are centralized in
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker` `services.py`
-  ([source][ref-11]) (SSOT registry).
+  ([implementation][ref-11]) (SSOT registry).
 - PID liveness checks are centralized in
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([source][ref-12]) to prevent Windows false-positive "alive" detection that can leave stale
-  lock/state.
+  ([implementation][ref-12]) to prevent Windows false-positive "alive" detection that can leave
+  stale lock/state.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py`
-  ([source][ref-13]) writes `var/artifacts/autonomy/autonomy_service_report.json` with scheduler
-  status, doctor summary, audit snapshot, and service registry projection.
+  ([implementation][ref-13]) writes `var/artifacts/autonomy/autonomy_service_report.json` with
+  scheduler status, doctor summary, audit snapshot, and service registry projection.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([source][ref-14]) writes:
+  ([implementation][ref-14]) writes:
 
   - `var/artifacts/autonomy/autonomy_runtime_report.json` (selected runtime, fallback reason,
     docker/local snapshots, issues).
   - `var/tools/autonomy/runtime/runtime_state.json` (last action/mode/exit code).
 
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([source][ref-15]) with `--strict` is the repository-wide gate for unmanaged high-severity
+  ([implementation][ref-15]) with `--strict` is the repository-wide gate for unmanaged high-severity
   detached-background process risks.
 - Recommended operator surfaces: `di-effect repo temporal runtime start|stop|status|doctor|recover`,
   `di-effect repo temporal schedules apply|doctor|remove`, and
@@ -317,14 +318,14 @@ Crash handling policy:
 
 - `di-effect repo temporal schedules apply`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([source][ref-16]) is idempotent and reconciles desired schedules.
+  ([implementation][ref-16]) is idempotent and reconciles desired schedules.
 - `di-effect repo temporal runtime recover --require-running --require-healthy` provides the
   deterministic runtime recovery evidence path.
 - `di-effect repo temporal schedules remove` followed by `di-effect repo temporal schedules apply`
   provides deterministic schedule reconciliation.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([source][ref-17]) with `--strict` is the governance gate for unmanaged detached-background
-  spawns.
+  ([implementation][ref-17]) with `--strict` is the governance gate for unmanaged
+  detached-background spawns.
 
 Role pipeline details:
 
@@ -333,16 +334,17 @@ Role pipeline details:
   `di-effect repo opportunity refactor-recommendations` + `di-effect repo opportunity skill-scan`.
 - `architect`: inside
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
-  `__main__.py` ([source][ref-18]), materialize decision specs (`decision_specs.json`; canonical
-  artifact name in
+  `__main__.py` ([implementation][ref-18]), materialize decision specs (`decision_specs.json`;
+  canonical artifact name in
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py`
-  ([source][ref-19])) from discovered opportunities.
+  ([implementation][ref-19])) from discovered opportunities.
 - `executor`: run the `full` stage through
   `di-effect repo autonomy single-agent --stage full --verify-mode fast`.
 - `verifier`: run
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/validation` `scope.py`
-  ([source][ref-20]) then
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-21]).
+  ([implementation][ref-20]) then
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
+  ([implementation][ref-21]).
 - `governor`: enforce changed-file/line/failure budgets and optional rollback patch apply.
 - `curator`: tune/sync skill evolution and run `maintain_autonomy_memory`.
 
@@ -522,7 +524,7 @@ Schema:
 
 - Single-agent autonomy cycle: `di-effect repo autonomy single-agent` via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
-  `__main__.py` ([source][ref-24]).
+  `__main__.py` ([implementation][ref-24]).
 - Handoff recovery evidence: `di-effect repo governance report handoff-recovery --check`.
 
 Default flags:

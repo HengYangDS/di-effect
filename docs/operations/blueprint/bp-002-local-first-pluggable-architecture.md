@@ -286,7 +286,7 @@ Repository fact sources:
 1. [`.config/tooling/repo/work_tracking.toml`][ref-3] (current defaults and single-master lock)
 1. [`.config/tooling/repo/execution_boundary.toml`][ref-4] (Docker-first execution boundary)
 1. `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution` `agentic_workflow.py`
-   ([source][ref-5]) (workflow still has centralized orchestration history)
+   ([implementation][ref-5]) (workflow still has centralized orchestration history)
 1. [`spec_deltas.py`][ref-6] (repo-local specification validation gap-filling script)
 
 [ref-1]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md

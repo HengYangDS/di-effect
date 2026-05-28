@@ -51,7 +51,7 @@ the parent file as the entry point.
 
 ### Metrics Aggregation
 
-**[Metrics Aggregation Guide](metrics-aggregation.md)**: Statistical metrics analysis
+**[Metrics Aggregation Guide](#metrics-aggregation)**: Statistical metrics analysis
 
 - **MetricsAggregator API**: Batch metrics collection
 - **Percentiles**: P50/P95/P99 calculations
@@ -63,7 +63,7 @@ the parent file as the entry point.
 
 ### CI Integration
 
-**[CI Integration for Benchmarks](ci-integration.md)**: CI/CD pipeline integration
+**[CI Integration for Benchmarks](#ci-integration)**: CI/CD pipeline integration
 
 - **GitHub Actions**: Automated benchmark runs
 - **GitLab CI**: Pipeline configuration
@@ -75,7 +75,7 @@ the parent file as the entry point.
 
 ### Monitoring Integration
 
-**[Monitoring Integration](monitoring-integration.md)**: Production monitoring
+**[Monitoring Integration](#monitoring-integration)**: Production monitoring
 
 - **Prometheus**: Metrics export and queries
 - **Datadog**: Custom metrics and dashboards
@@ -99,7 +99,7 @@ the parent file as the entry point.
 
 ### Dashboard Templates
 
-**[Observability Dashboard Templates](dashboard-templates.md)**: Standard observability dashboard
+**[Observability Dashboard Templates](#dashboard-templates)**: Standard observability dashboard
 starter pack
 
 - **Golden panels**: latency, throughput, errors, saturation
@@ -226,9 +226,9 @@ flowchart TB
 
 - Tests in [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 - Tools in `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([source][ref-3]) and
+  ([implementation][ref-3]) and
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([source][ref-4])
+  ([implementation][ref-4])
 - Data in `var/benchmarks/`
 - Docs in [`docs/guides/perf/README.md`](README.md)
 

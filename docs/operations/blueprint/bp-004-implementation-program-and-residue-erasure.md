@@ -94,7 +94,7 @@ Key actions:
 1. Add the `control_plane` port layer and provider service.
 1. Route task write operations in
    `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution` `agentic_workflow.py`
-   ([source][ref-1]) through that port.
+   ([implementation][ref-1]) through that port.
 1. Keep the temporary fallback path briefly but emit deprecation logs and forbid new direct calls.
 
 Completion criteria:
@@ -271,13 +271,14 @@ owner: <team_or_role>
 Core paths that must be handled include, but are not limited to:
 
 1. [`packages/di-effect-cli/src/di_effect_cli/control_plane/`][ref-4]
-1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py` ([source][ref-5])
+1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py`
+   ([implementation][ref-5])
 1. `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution` `agentic_workflow.py`
-   ([source][ref-6])
+   ([implementation][ref-6])
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`
-   ([source][ref-7])
+   ([implementation][ref-7])
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py`
-   ([source][ref-8])
+   ([implementation][ref-8])
 1. [`.config/tooling/control_plane/profiles/README.md`][ref-9]
 
 ### Tool Runtime Surface
@@ -285,7 +286,7 @@ Core paths that must be handled include, but are not limited to:
 1. [`tools/agentic/Dockerfile`](../../../tools/agentic/Dockerfile)
 1. [`tools/agentic/docker-compose.agentic-tools.yml`][ref-10]
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli` `agentic_toolchain.py`
-   ([source][ref-11])
+   ([implementation][ref-11])
 1. [`.config/env/tools/.env.tools.example`][ref-12]
 
 ### Documentation Surface

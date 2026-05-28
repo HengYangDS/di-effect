@@ -255,9 +255,9 @@ class Service: ...
 - **Tests**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md) plus
   [`tests/benchmarks/`](../../../tests/benchmarks/) benchmark cases (cache, compilation, resolution)
 - **Scripts**: `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([source][ref-2]),
+  ([implementation][ref-2]),
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([source][ref-3])
+  ([implementation][ref-3])
 - **Documentation**: [`tests/benchmarks/README.md`](../../../tests/benchmarks/README.md)
 
 ### Pre-commit Integration

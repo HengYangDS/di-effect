@@ -16,14 +16,14 @@
 ## Delivered in This Batch
 
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
-   `work_tracking/provider_contract.py` ([source][ref-1]):
+   `work_tracking/provider_contract.py` ([implementation][ref-1]):
 
    - `REQUIRED_CORE_PROVIDERS` now converges on `gitlab`.
    - The "non-primary-provider behavior" check now uses a generic `allowed` list instead of a
      hard-coded `control_plane` rule.
 
 1. Added `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance`
-   `language/retired_terms.py` ([source][ref-2]):
+   `language/retired_terms.py` ([implementation][ref-2]):
 
    - Scans only active control-plane files.
    - Blocks noncanonical runtime-brand task, proof-runner, and goal-synthesis token families.
@@ -31,18 +31,18 @@
      `migration`, and `compatibility` to avoid false positives in archival explanations.
 
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/assembly`
-   `cutover/projection.py` ([source][ref-3]):
+   `cutover/projection.py` ([implementation][ref-3]):
 
    - Adds an `active-scope retired term gate` to the `residue_erasure` stage.
 
 1. Test coverage added:
 
    - `tests/unit/di_effect_tooling/repo/policy/checks/cli/governance/language`
-     `test_retired_terms.py` ([source][ref-4])
+     `test_retired_terms.py` ([proof][ref-4])
    - `tests/unit/di_effect_tooling/repo/commands/checks/runtime/work_tracking`
-     `test_provider_contract.py` ([source][ref-5])
+     `test_provider_contract.py` ([proof][ref-5])
    - `tests/unit/di_effect_tooling/repo/autonomy/rollout/test_cutover_projection.py`
-     ([source][ref-6])
+     ([proof][ref-6])
 
 ---
 

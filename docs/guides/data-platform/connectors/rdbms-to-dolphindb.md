@@ -134,7 +134,7 @@ run_pipeline_with_io(spec, io_manager)
 
 - Example file: [`examples/data_ingestion/connectors/rdbms.py`][ref-2]
 - Smoke test: `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_rdbms_poc_example` ([source][ref-3])
+  `test_data_platform_examples.py::test_rdbms_poc_example` ([proof][ref-3])
 - Evidence artifacts: `plugin_inventory.json`, `connector_versions.json`
 
 [ref-1]: ../../../../examples/data_ingestion/connectors/rdbms.py

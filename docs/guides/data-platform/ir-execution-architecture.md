@@ -145,7 +145,8 @@ Emission occurs in two primary paths.
 - Orchestration export path: `build_export_payload` emits IR and attaches artifacts to
   `payload['ir']` for adapter exports, alongside canonical graph projection fields
   `payload['order']`, `payload['edges']`, and `payload['roots']`. Evidence:
-  packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py ([source][ref-11]).
+  packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py
+  ([implementation][ref-11]).
 
 ---
 

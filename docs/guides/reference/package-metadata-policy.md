@@ -147,7 +147,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
   defined across all packages.
 - If added, they must be identical for every package and synced via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
-  `sync_metadata.py` ([source][ref-5]).
+  `sync_metadata.py` ([implementation][ref-5]).
 - Keep package-specific positioning in the package README instead of per-package keywords.
 
 ---
@@ -230,7 +230,7 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 When a new extra becomes multi-package, add its note in
 `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
-`sync_policy.py` ([source][ref-6]) and rerun [RUN-65](runbook-registry.md).
+`sync_policy.py` ([implementation][ref-6]) and rerun [RUN-65](runbook-registry.md).
 
 ---
 

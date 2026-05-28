@@ -19,9 +19,9 @@ tie results to IR hashes for governance.
 References:
 
 - `docs/guides/data-platform/connectors` `sql-and-dolphindb.md#sql-first-extraction-and-loading`
-  ([source][ref-2])
+  ([reference][ref-2])
 - `docs/guides/data-platform/connectors` `sql-and-dolphindb.md#dolphindb-in-database-transform`
-  ([source][ref-3])
+  ([reference][ref-3])
 - [`docs/guides/data-platform/ir-execution-architecture.md`][ref-4]
 
 [ref-1]: ../../archive/ir-001-execution-plan.md

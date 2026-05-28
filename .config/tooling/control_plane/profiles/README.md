@@ -16,16 +16,12 @@ di-effect control-plane --agent "$AGENT_ID" autopilot --max-cycles 1 --max-lease
 di-effect control-plane commit --plan --git-config .config/tooling/control_plane/profiles/docs-governance-batch.toml
 ```
 
-Workflow entrypoints:
-`packages/di-effect-tooling/src/di_effect_tooling/workflow/execution`
-  `agentic_workflow.py`
-  ([source][ref-1])
-and
+Workflow entrypoints: `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution`
+`agentic_workflow.py` ([implementation][ref-1]) and
 [`packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py`][ref-2]
 
 Keep [`.config/tooling/control_plane/git.unattended.toml`](../git.unattended.toml) aligned with
 [`.config/tooling/control_plane/profiles/unattended.toml`](unattended.toml) if both are used.
 
-[ref-2]: ../../../../packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py
-
 [ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
+[ref-2]: ../../../../packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py

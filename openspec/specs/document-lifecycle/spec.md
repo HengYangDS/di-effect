@@ -90,6 +90,15 @@ paths.
 - THEN the path MUST be rendered as a literal code reference instead of a Markdown link
 - AND tracked repository targets MAY remain Markdown links
 
+#### Scenario: semantic link labels identify reference roles
+
+- GIVEN a tracked Markdown document uses a reference-style or inline Markdown link to point at a
+  code module, proof, decision, registry, schema, runbook, evidence artifact, or supporting document
+- WHEN documentation content checks scan that document
+- THEN the visible link label MUST identify the target role or concrete target identity
+- AND the generic label `source` MUST NOT be accepted as the visible link label
+- AND documentation normalizers MUST NOT generate new `source` link labels when rewriting long links
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

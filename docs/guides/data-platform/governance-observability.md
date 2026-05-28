@@ -927,11 +927,11 @@ Notes:
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 
 - Smoke test (stage2): `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_stage2_governance_example` ([source][ref-21])
+  `test_data_platform_examples.py::test_stage2_governance_example` ([proof][ref-21])
 - Smoke test (hot path health): `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_data_map_hot_path_health_example` ([source][ref-22])
+  `test_data_platform_examples.py::test_data_map_hot_path_health_example` ([proof][ref-22])
 - Smoke test (stage4): `tests/integration/data_platform`
-  `test_data_platform_examples.py::test_stage4_compliance_example` ([source][ref-23])
+  `test_data_platform_examples.py::test_stage4_compliance_example` ([proof][ref-23])
 
 [ref-1]: #data-quality-profiling-and-drift-monitoring---minimal
 [ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

@@ -365,6 +365,7 @@ def _expanded_reference_link_lines(
     *,
     prefix: str,
     label: str,
+    target: str,
     reference_id: str,
     suffix: str,
 ) -> list[str]:
@@ -379,11 +380,38 @@ def _expanded_reference_link_lines(
     rendered_chunks = [f'`{chunk}`' for chunk in chunks] if is_code else chunks
     lines = [visible_prefix + rendered_chunks[0]]
     lines.extend(continuation + chunk for chunk in rendered_chunks[1:])
-    source_line = f'{continuation}([source][{reference_id}]){visible_suffix}'
+    role_label = _reference_role_label(target)
+    source_line = f'{continuation}([{role_label}][{reference_id}]){visible_suffix}'
     if len(source_line) > LINE_LENGTH_LIMIT:
         return []
     lines.append(source_line)
     return lines
+
+
+def _reference_role_label(target: str) -> str:
+    normalized = _normalize_reference_target(target)
+    if normalized.startswith(('packages/', '.githooks/')):
+        return 'implementation'
+    if normalized.startswith('tests/'):
+        return 'proof'
+    if normalized.startswith(('docs/adr/', 'docs/dec/', 'openspec/', 'system/')):
+        return 'authority'
+    if normalized.startswith(('docs/_meta/', '.config/')):
+        return 'registry'
+    if normalized.startswith(('resources/schema/', 'schemas/')):
+        return 'schema'
+    if normalized.startswith('var/'):
+        return 'evidence'
+    return 'reference'
+
+
+def _normalize_reference_target(target: str) -> str:
+    token = target.split('#', 1)[0].split('?', 1)[0].strip()
+    while token.startswith('../'):
+        token = token[3:]
+    while token.startswith('./'):
+        token = token[2:]
+    return token.lstrip('/')
 
 
 def _normalize_standalone_inline_links(lines: list[str]) -> tuple[list[str], bool]:
@@ -442,6 +470,7 @@ def _normalize_standalone_inline_links(lines: list[str]) -> tuple[list[str], boo
             else _expanded_reference_link_lines(
                 prefix=match.group('prefix'),
                 label=match.group('label'),
+                target=match.group('target'),
                 reference_id=reference_id,
                 suffix=match.group('suffix'),
             )

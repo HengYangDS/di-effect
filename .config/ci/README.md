@@ -2,7 +2,8 @@
 
 CI templates for policy, tests, and portability gates. The repository keeps these as source
 artifacts and defaults to local CI execution through `di-effect ci pipeline --mode full` (source:
-`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-1])).
+`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
+([implementation][ref-1])).
 
 ---
 
@@ -49,8 +50,9 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
 - Public emulator surfaces: `di-effect ci emulation --mode check|github|gitlab|both`,
   `di-effect ci act`, and `di-effect ci gitlab-local`
 - Docker gate compose/project defaults are resolved from
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py` ([source][ref-3]).
-  Do not hand-copy ad hoc `docker compose --project-name ... -f tools/...` command strings.
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`
+  ([implementation][ref-3]). Do not hand-copy ad hoc
+  `docker compose --project-name ... -f tools/...` command strings.
 - Local full gate with automatic cross-platform safe fixes:
   `di-effect ci pipeline --mode full --auto-fix-cross-platform`
 - Local full gate with automatic cross-platform safe fixes + refactor opportunity scan:
@@ -67,7 +69,7 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
   `--auto-scan-skill-opportunities --auto-sync-skill-tasks`
 - Cross-platform check report via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability`
-  `cross_platform.py` ([source][ref-4]):
+  `cross_platform.py` ([implementation][ref-4]):
   `di-effect repo check portability cross-platform --report-path
   var/reports/compliance/cross-platform-portability.json`
 - Local full gate with proactive docs opportunity scan:
@@ -98,7 +100,7 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
 - Emulator source entrypoints:
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][ref-5] and
   `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
-  ([source][ref-6])
+  ([implementation][ref-6])
 - Unified emulator entrypoints (preferred):
 
   ```bash
@@ -414,12 +416,12 @@ instead of pushing a task branch.
   [`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py`][ref-7] (linkcheck only
   on schedules) and
   `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py`
-  ([source][ref-8]); they require Node/npm for Mermaid rendering.
+  ([implementation][ref-8]); they require Node/npm for Mermaid rendering.
 - Architecture jobs run `packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli`
-  `architecture_graphs.py` ([source][ref-9]) (changed-only by default, full on schedules) and emit
-  artifacts under `var/artifacts/diagrams` and `var/reports/architecture`. Changed-only runs can
-  legitimately produce no diagrams, so hosted GitLab finalizes both declared artifact roots in
-  `after_script` with visible placeholders before artifact/cache upload.
+  `architecture_graphs.py` ([implementation][ref-9]) (changed-only by default, full on schedules)
+  and emit artifacts under `var/artifacts/diagrams` and `var/reports/architecture`. Changed-only
+  runs can legitimately produce no diagrams, so hosted GitLab finalizes both declared artifact roots
+  in `after_script` with visible placeholders before artifact/cache upload.
 - Scheduled benchmark jobs (GitHub schedule/GitLab schedules) restore a cached baseline from
   `var/benchmarks/.baseline`, compare against new results, and refresh the baseline on success.
 

@@ -57,7 +57,8 @@ Primary evidence:
 
 - [`packages/di-effect-data/src/di_effect_data/ir/`][ref-2]
 - [`packages/di-effect-data/src/di_effect_data/pipeline/plan/`][ref-3]
-- `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py` ([source][ref-4])
+- `packages/di-effect-orchestration/src/di_effect_orchestration/runtime/export.py`
+  ([implementation][ref-4])
 
 Known gaps (post Month 1):
 

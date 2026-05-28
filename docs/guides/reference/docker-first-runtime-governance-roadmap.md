@@ -101,7 +101,7 @@ Policy SSOT:
 
 - [`.config/tooling/repo/execution_boundary.toml`][ref-2].
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
-  `execution/boundary.py` ([source][ref-3]).
+  `execution/boundary.py` ([implementation][ref-3]).
 
 ---
 

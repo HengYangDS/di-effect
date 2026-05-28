@@ -16,7 +16,7 @@ policy gates.
 
 - Scheduling ownership: `di-effect repo temporal schedules`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([source][ref-1]).
+  ([implementation][ref-1]).
 - Runtime ownership: Docker compose services indexed in
   [`tools/autonomy/README.md`](../../../tools/autonomy/README.md) (`runtime`, gate services,
   Temporal stack).
@@ -29,8 +29,9 @@ policy gates.
 - Namespace ownership: canonical namespace is `di-effect` with explicit retention/owner metadata.
 - Worker ownership: package rooted at
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker` `__main__.py`
-  ([source][ref-2]) with schedule, naming, contract, execution, and visibility semantics owned by
-  `packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal` ([source][ref-3]).
+  ([implementation][ref-2]) with schedule, naming, contract, execution, and visibility semantics
+  owned by `packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal`
+  ([implementation][ref-3]).
 - Host startup tasks, host schedulers, and local daemon loops are non-canonical and treated as
   residue only.
 
@@ -124,10 +125,10 @@ Canonical control surfaces:
 
 - `di-effect repo temporal runtime`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py`
-  ([source][ref-4])
+  ([implementation][ref-4])
 - `di-effect repo temporal schedules`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([source][ref-5])
+  ([implementation][ref-5])
 - `di-effect repo autonomy lifecycle-audit` ([`lifecycle_audit.py`][ref-6])
 
 Runtime lifecycle:

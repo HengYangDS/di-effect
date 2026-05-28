@@ -22,13 +22,13 @@
   (generated from SSOT).
 - The template also normalizes core project metadata such as module linkage and VCS root mapping.
 - `di-effect workspace ide apply` ([`apply.py`][ref-1]) and
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py` ([source][ref-2])
-  `--ide-dir .idea` treat the tracked template as the source for dedicated shared PyCharm files such
-  as Ruff, Mypy, code style, and inspection profiles, so local drift in those files is overwritten
-  on apply.
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
+  ([implementation][ref-2]) `--ide-dir .idea` treat the tracked template as the source for dedicated
+  shared PyCharm files such as Ruff, Mypy, code style, and inspection profiles, so local drift in
+  those files is overwritten on apply.
 - Runbooks: [Runbook Registry](runbook-registry.md) ([RUN-90](runbook-registry.md) via
-  `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py` ([source][ref-3]);
-  [RUN-91](runbook-registry.md) / [RUN-92](runbook-registry.md) via
+  `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py`
+  ([implementation][ref-3]); [RUN-91](runbook-registry.md) / [RUN-92](runbook-registry.md) via
   [`pyproject.toml`](../../../pyproject.toml) + Ruff).
 
 ---
@@ -37,8 +37,9 @@
 
 - Set the project interpreter to Python 3.12 (default dev version).
 - Ensure the project/module SDK resolves to a real local interpreter.
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py` ([source][ref-4])
-  only syncs the SDK name reference; it does not provision interpreters on the machine.
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
+  ([implementation][ref-4]) only syncs the SDK name reference; it does not provision interpreters on
+  the machine.
 - Keep the project interpreter on the canonical pixi host env (or the path printed by
   `di-effect env python --ensure`). Do not create repo-root `uv` project SDKs; they materialize
   `.venv/` and `uv.lock` beside the real root entry surfaces.
@@ -80,7 +81,7 @@ checking runtime floor readiness.
 - Use the project interpreter, or set `DI_EFFECT_MYPY_PYTHON` to a Python with mypy installed.
 - Run type checks from the IDE using the same interpreter as the CLI.
 - CLI equivalent: `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py`
-  ([source][ref-7]) (`di-effect repo check quality mypy`, [RUN-90](runbook-registry.md)).
+  ([implementation][ref-7]) (`di-effect repo check quality mypy`, [RUN-90](runbook-registry.md)).
 
 ---
 
@@ -93,8 +94,8 @@ create a dedicated inspection profile:
 
 - Disable all inspections except Ruff and Mypy.
 - This removes IDE-only warnings so the IDE matches CLI gates exactly.
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py` ([source][ref-8])
-  enforces this for the Project Default profile.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
+  ([implementation][ref-8]) enforces this for the Project Default profile.
 
 ### Optional local-only hardening
 
@@ -117,7 +118,8 @@ create a dedicated inspection profile:
 - Concrete entrypoints behind these shared configs include [`audit.py`][ref-9],
   [`apply.py`][ref-10],
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-11],
-  `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py` ([source][ref-12]),
+  `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py`
+  ([implementation][ref-12]),
   [`packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py`][ref-13],
   [`packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py`][ref-14],
   [`packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py`][ref-15], and MCP
@@ -156,7 +158,7 @@ Run the sync script to keep the tracked template aligned with SSOT:
 
 - Template sync script:
   `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
-  ([source][ref-19]) with `--ide-dir .config/ide/pycharm`
+  ([implementation][ref-19]) with `--ide-dir .config/ide/pycharm`
 - Canonical template sync command: `di-effect workspace ide sync --ide-dir .config/ide/pycharm`
 - Preferred apply path (cross-platform): [`apply.py`][ref-20] (`di-effect workspace ide apply`)
 - `di-effect workspace ide apply` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`,
@@ -359,7 +361,7 @@ To converge AI Assistant / Junie baseline plus the remaining manual UI-only sett
     `.config/tooling/mcp/**` rooted at [`.config/tooling/mcp/`](../../../.config/tooling/mcp/),
     `tools/mcp/**` rooted at [`tools/mcp/`](../../../tools/mcp/README.md), `.ai/mcp/**` rendered via
     `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration`
-    `projections/local_clients.py` ([source][ref-31]), and
+    `projections/local_clients.py` ([implementation][ref-31]), and
     `packages/di-effect-tooling/src/di_effect_tooling/mcp/**` rooted at
     [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`][ref-32]
 

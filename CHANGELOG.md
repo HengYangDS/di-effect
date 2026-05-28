@@ -326,9 +326,9 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Comprehensive documentation: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
 - Baseline management scripts:
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([source][ref-2]),
+  ([implementation][ref-2]),
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([source][ref-3])
+  ([implementation][ref-3])
 
 ### Python Compatibility
 

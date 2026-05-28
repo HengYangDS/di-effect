@@ -79,12 +79,12 @@ The governance system is implemented as five control planes.
 ### Docker-First Gate Contract
 
 - Local CI orchestration is container-first by design.
-- `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-3])
-  enforces this contract for developer-triggered local CI runs.
+- `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
+  ([implementation][ref-3]) enforces this contract for developer-triggered local CI runs.
 - [`.githooks/pre-commit`](../../../.githooks/pre-commit) and
   [`.githooks/pre-push`](../../../.githooks/pre-push) route gate execution through Docker services.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
-  `execution/boundary.py` ([source][ref-4]) asserts boundary markers in
+  `execution/boundary.py` ([implementation][ref-4]) asserts boundary markers in
   [`justfile`](../../../justfile), hooks, and CI runner code.
 - Explicit break-glass path: `DI_EFFECT_HOOKS='runtime=host'`.
 
@@ -219,17 +219,19 @@ drift, assumption revisit flags, or registry mismatch.
 
 ## Completeness Appendices
 
-Appendix inventories were extracted into a dedicated companion document to keep this operating model
-focused and easier to navigate.
+Appendix inventories no longer live in a companion Markdown document. Keep this operating model
+focused here and resolve current surface coverage through the checked rules surface matrix and its
+machine owner.
 
-- [Repository Governance Operating Model: Completeness Appendices][ref-6]
+- Surface matrix: [rules/README.md](../../../rules/README.md#coverage-contract)
+- Machine owner: [`.config/tooling/repo/meta/surface_roles.toml`][ref-6]
 
-Use that appendix document for filesystem-derived A-K inventories (policy files, lint config, CI
-templates, hooks, scripts, packages, tests, runtime policy modules, runbooks, and rules).
+Use those surfaces for filesystem-derived inventories and stop conditions across policy files, lint
+config, CI templates, hooks, scripts, packages, tests, runtime policy modules, runbooks, and rules.
 
 [ref-1]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-2]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
 [ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
 [ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
 [ref-5]: runbook-registry.md#runbook-governance-rollout-closure
-[ref-6]: repo-governance-operating-model-appendices.md
+[ref-6]: ../../../.config/tooling/repo/meta/surface_roles.toml

@@ -276,7 +276,7 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 - JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`][ref-8]
   and is consumed by
   `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format` `selection.py`
-  ([source][ref-9]).
+  ([implementation][ref-9]).
 
 ---
 

@@ -88,9 +88,9 @@ Approved language identifiers:
   `python`, `sql`, `text`, `toml`, `yaml`.
 - To add a new identifier, update this list plus
   `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/content.py`
-  ([source][ref-4]) and
+  ([implementation][ref-4]) and
   `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py`
-  ([source][ref-5]).
+  ([implementation][ref-5]).
 
 Command and output separation:
 
@@ -214,6 +214,13 @@ print("ok")
 
 - Prefer relative links within the repo.
 - In docs under [`docs/`](../../README.md), link to `docs/...` or local files to keep Sphinx happy.
+- Link text is a semantic contract. It must name the concrete target or its role in the sentence,
+  such as `implementation`, `proof`, `authority`, `registry`, `schema`, `runbook`, or `evidence`.
+- Do not use `source` as visible link text. It hides whether the target is code, proof, policy,
+  evidence, or a supporting reference.
+- For readable file targets, prefer the concrete target label, for example
+  `` [`sync_metadata.py`][ref-1] ``. Use a role label only when the visible file path would be too
+  long or the sentence is about the target's role.
 - In navigation or entry documents, render concrete repo files as Markdown links instead of bare
   code-formatted paths.
 - For tracked repo entrypoints with human-navigation value, link stable non-Markdown files too (for

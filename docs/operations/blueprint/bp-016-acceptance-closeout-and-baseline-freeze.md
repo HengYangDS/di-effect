@@ -87,10 +87,10 @@ The historical GitLab-primary compatibility profile has been retired:
    [`.config/tooling/mcp/assembly.toml`](../../../.config/tooling/mcp/assembly.toml).
 1. Removed hard-coded profile literals from
    `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance`
-   `policy/authority/ssot.py` ([source][ref-2]).
+   `policy/authority/ssot.py` ([implementation][ref-2]).
 1. Removed optional compatibility constraints from
    `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
-   `work_tracking/provider_contract.py` ([source][ref-3]).
+   `work_tracking/provider_contract.py` ([implementation][ref-3]).
 1. Replaced the related unit tests with the canonical policy-mapped primary path and passed
    regression; the current mapped value is `agentic-team`.
 

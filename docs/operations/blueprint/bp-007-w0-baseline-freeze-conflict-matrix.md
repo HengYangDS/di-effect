@@ -22,7 +22,7 @@ The following documents have the highest interpretation priority in this migrati
 1. [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`][ref-1]
 1. [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-2]
 1. `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md`
-   ([source][ref-3])
+   ([reference][ref-3])
 1. [`docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md`][ref-4]
 1. [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`][ref-5]
 1. [`docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`][ref-6] (this document)

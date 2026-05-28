@@ -19,6 +19,9 @@ Rules are an execution interface over higher-authority facts; they are not a sec
   names local subcases, and H4+ means the surface is carrying too much hierarchy.
 - Machine-readable authority beats prose. Link to JSON, TOML, schema, registry, or runbook payloads
   instead of restating their contents.
+- Link text is part of the rule interface. Use labels that identify the target role, such as
+  `Authority`, `Evidence`, `Stop`, `schema`, `registry`, `runbook`, `implementation`, or `proof`;
+  never hide a rule dependency behind generic `source` link text.
 - Missing or deleted baseline artifacts mean zero accepted debt. Do not recreate baseline,
   allowlist, exemption, or compatibility-shim surfaces from rules.
 
@@ -72,6 +75,9 @@ Every durable rule must answer this record:
 
 Delete or demote any rule that cannot fill this record. Convert repeated misses into a schema,
 policy check, directive payload, or runbook gate before adding more prose.
+
+Reference links inside rules follow the same record: the visible label must say which field or role
+the target satisfies. A link labeled only `source` is not an executable rule reference.
 
 ---
 

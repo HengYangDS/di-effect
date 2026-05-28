@@ -38,6 +38,7 @@ from ._catalog import _CONTENT_DOC_MODULES
 from ._catalog import _CONTENT_LYCHEE_LINK_PROBE
 from ._catalog import _CONTENT_MARKDOWN_LINE_BREAKS
 from ._catalog import _CONTENT_MARKDOWN_MATH_FORMULAS
+from ._catalog import _CONTENT_MARKDOWN_REFERENCE_LABELS
 from ._catalog import _CONTENT_MARKDOWN_STRUCTURE
 from ._catalog import _CONTENT_NATIVE_MARKDOWN
 from ._catalog import _DOC_AUTO_BLOCKS
@@ -205,6 +206,13 @@ def _markdown_scope_builders() -> Sequence[tuple[str, ScopeCommandBuilder]]:
         (
             'Check markdown math formulas',
             lambda chunk: build_docs_content_check_command(_CONTENT_MARKDOWN_MATH_FORMULAS, *chunk),
+        ),
+        (
+            'Check markdown reference labels',
+            lambda chunk: build_docs_content_check_command(
+                _CONTENT_MARKDOWN_REFERENCE_LABELS,
+                *chunk,
+            ),
         ),
         (
             'Check markdown format',

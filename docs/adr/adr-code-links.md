@@ -7,9 +7,10 @@
 
 Canonical registry used by
 `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/adr_code_links.py`
-([source][ref-1]) to validate ADR and code linkage consistency in both directions. The ADR-to-code
-table is authored; the code-to-ADR table is derived from it with `--update-derived`. Code-path cells
-may use clickable Markdown links as long as they still resolve to tracked repo targets.
+([implementation][ref-1]) to validate ADR and code linkage consistency in both directions. The
+ADR-to-code table is authored; the code-to-ADR table is derived from it with `--update-derived`.
+Code-path cells may use clickable Markdown links as long as they still resolve to tracked repo
+targets.
 
 ---
 

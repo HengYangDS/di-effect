@@ -286,6 +286,19 @@ def build_docs_and_reporting_steps(
             step_id=policy_step_identity_docs.STEP_ID_DOCS_MARKDOWN_MATH_FORMULAS,
         ),
         build_policy_step(
+            'Check markdown reference labels',
+            _with_targets_file(
+                build_docs_content_check_command(
+                    'reference-labels',
+                    *markdown_targets_for_checks,
+                )
+                if markdown_targets_for_checks
+                else build_docs_content_check_command('reference-labels'),
+                markdown_targets_file,
+            ),
+            requires=['markdown', 'lint_config'],
+        ),
+        build_policy_step(
             'Check markdown format',
             _with_targets_file(
                 build_docs_quality_check_command('markdown-format', *markdown_targets_for_checks)

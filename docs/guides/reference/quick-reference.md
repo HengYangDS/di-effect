@@ -591,12 +591,12 @@ async def run_async() -> Any:
 - Preview gate list: `di-effect policy run --list` (`--json` for machine output).
 - Build target gate: [RUN-08](runbook-registry.md) (Hatch wheel include/sources) via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py`
-  ([source][ref-7]).
+  ([implementation][ref-7]).
 - Metadata sync: [RUN-66](runbook-registry.md) (package metadata) via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
-  `sync_metadata.py` ([source][ref-8]) and [RUN-67](runbook-registry.md) (build targets) via
+  `sync_metadata.py` ([implementation][ref-8]) and [RUN-67](runbook-registry.md) (build targets) via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build` `sync_targets.py`
-  ([source][ref-9]).
+  ([implementation][ref-9]).
 - Command literal guard: `di-effect repo check policy command-literals`
   ([command_literals.py][ref-10]).
 - Format selection guard: `di-effect repo check quality format-selection` ([selection.py][ref-11]).

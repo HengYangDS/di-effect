@@ -28,6 +28,7 @@ KEY_MARKDOWN_LINE_BREAKS = 'markdown-line-breaks'
 KEY_MARKDOWN_MDFORMAT = 'markdown-mdformat'
 KEY_MARKDOWN_FORMAT = 'markdown-format'
 KEY_MARKDOWN_MATH_FORMULAS = 'markdown-math-formulas'
+KEY_MARKDOWN_REFERENCE_LABELS = 'markdown-reference-labels'
 KEY_MARKDOWN_STRUCTURE = 'markdown-structure'
 KEY_MARKDOWN_LINT = 'markdown-lint'
 KEY_MERMAID_RENDER = 'mermaid-render'
@@ -157,6 +158,12 @@ _CACHE_SPECS: Mapping[str, _MarkdownCheckCacheSpec] = {
         'DI_EFFECT_MARKDOWN_MATH_FORMULAS_CACHE_PATH',
         Path('var/cache/docs/markdown_math_formulas.json'),
     ),
+    KEY_MARKDOWN_REFERENCE_LABELS: _MarkdownCheckCacheSpec(
+        KEY_MARKDOWN_REFERENCE_LABELS,
+        'DI_EFFECT_MARKDOWN_REFERENCE_LABELS_CACHE',
+        'DI_EFFECT_MARKDOWN_REFERENCE_LABELS_CACHE_PATH',
+        Path('var/cache/docs/markdown_reference_labels.json'),
+    ),
     KEY_MARKDOWN_STRUCTURE: _MarkdownCheckCacheSpec(
         KEY_MARKDOWN_STRUCTURE,
         'DI_EFFECT_MARKDOWN_STRUCTURE_CACHE',
@@ -191,6 +198,7 @@ _CACHE_SPECS: Mapping[str, _MarkdownCheckCacheSpec] = {
 _TITLE_KEYS: Mapping[str, str] = {
     'Markdown lint': KEY_MARKDOWN_LINT,
     'Markdown math-formula validation': KEY_MARKDOWN_MATH_FORMULAS,
+    'Markdown reference-label validation': KEY_MARKDOWN_REFERENCE_LABELS,
     'Markdown structure validation': KEY_MARKDOWN_STRUCTURE,
     'Mermaid render': KEY_MERMAID_RENDER,
     'SSOT metadata': KEY_SSOT_METADATA,

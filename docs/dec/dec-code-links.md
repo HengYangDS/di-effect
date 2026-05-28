@@ -7,8 +7,8 @@
 
 Canonical registry used by
 `packages/di-effect-tooling/src/di_effect_tooling/docs/quality/decisions/dec_code_links.py`
-([source][ref-1]) to validate DEC and implementation linkage consistency in both directions. The
-DEC-to-implementation table is authored; the implementation-to-DEC table is derived from it with
+([implementation][ref-1]) to validate DEC and implementation linkage consistency in both directions.
+The DEC-to-implementation table is authored; the implementation-to-DEC table is derived from it with
 `--update-derived`.
 
 ---

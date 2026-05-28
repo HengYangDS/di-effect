@@ -147,9 +147,9 @@ di-effect docs optimize \
   root [`README.md`](../../../README.md).
 - Command sources:
   `packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic` `ci_gate.py`
-  ([source][ref-4]),
+  ([implementation][ref-4]),
   `packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic` `pipeline.py`
-  ([source][ref-5]), and [`optimize/main.py`][ref-6].
+  ([implementation][ref-5]), and [`optimize/main.py`][ref-6].
 - Performance threshold resolution in CI + `--compare-cache` mode: `--max-workflow-seconds` CLI >
   `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` > adaptive history > default `6.0`.
 - Workflow duration history file: `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.

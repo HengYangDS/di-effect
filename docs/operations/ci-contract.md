@@ -27,12 +27,14 @@ Execution steps and pass criteria are captured in [CI Execution Checklist](ci-ch
 - Local emulators: `di-effect ci emulation --mode both`, `di-effect ci act`,
   `di-effect ci gitlab-local`
 - Implementation entrypoints:
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py` ([source][ref-1]),
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
+  ([implementation][ref-1]),
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][ref-2], and
   `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
-  ([source][ref-3])
+  ([implementation][ref-3])
 - Docker gate compose/project defaults are resolved from
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py` ([source][ref-4]).
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`
+  ([implementation][ref-4]).
 
 Hosted template sync:
 

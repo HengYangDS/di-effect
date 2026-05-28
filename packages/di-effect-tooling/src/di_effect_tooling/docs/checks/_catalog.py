@@ -23,6 +23,7 @@ from di_effect_tooling.repo.policy.contracts.root_guidance import ROOT_GUIDANCE_
 _CONTENT_DOC_FORMAT = 'doc-format'
 _CONTENT_MARKDOWN_LINE_BREAKS = 'markdown-line-breaks'
 _CONTENT_MARKDOWN_MATH_FORMULAS = 'markdown-math-formulas'
+_CONTENT_MARKDOWN_REFERENCE_LABELS = 'reference-labels'
 _CONTENT_NATIVE_MARKDOWN = 'native-markdown'
 _CONTENT_DOC_ANCHORS = 'doc-anchors'
 _CONTENT_HEADING_NUMBERING = 'heading-numbering'

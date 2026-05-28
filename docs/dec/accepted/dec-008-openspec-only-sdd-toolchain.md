@@ -78,8 +78,9 @@ governance text, and avoidable operational overhead.
 
 1. [`docs/guides/reference/spec-workflow.md`](../../guides/reference/spec-workflow.md)
 1. `packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py`
-   ([source][ref-1])
-1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py` ([source][ref-2])
+   ([implementation][ref-1])
+1. `packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py`
+   ([implementation][ref-2])
 
 ---
 

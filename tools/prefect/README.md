@@ -9,10 +9,8 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 ## Files
 
 - Compose: [`docker-compose.prefect.yml`](docker-compose.prefect.yml)
-- Flow owner:
-  `../../packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows`
-    `quant_daily/flow.py`
-    ([source][ref-1])
+- Flow owner: `../../packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows`
+  `quant_daily/flow.py` ([implementation][ref-1])
 - Container runtime commands: `di-effect tools prefect server`, `di-effect tools prefect worker`
 
 ---
