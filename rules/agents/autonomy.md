@@ -44,15 +44,18 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 
 ## Session Output (Required)
 
-- End every response with:
+- For completed work, close with:
 
   - Completed: concrete actions and files touched.
   - Decisions: key choices made (with evidence references when applicable).
   - Assumptions/Evidence: assumptions logged and `var/evidence/<tag>/` references.
-  - Risks/Blockers: anything that needs confirmation or follow-up.
+  - Risks/Blockers: anything that still needs confirmation or follow-up; say when no residual
+    blocker remains.
 
-- Next Steps: comprehensive, multi-phase roadmap (near-term, mid-term, longer-term) with multiple
-  items; repo-wide scope requires more than one item.
+- Include Next Steps only when the user asks for planning guidance or when real residual work,
+  blocked state, release observation, or operations follow-up remains. Keep those steps bounded to
+  the remaining scope and proof path; do not manufacture a comprehensive roadmap after proven
+  closeout.
 - When blocked, replace Completed with Progress and include a minimal question set (1-3 items) plus
   a recommended default for each.
 

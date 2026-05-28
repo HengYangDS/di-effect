@@ -88,6 +88,11 @@ def test_defaults_are_loaded() -> None:
     assert 'system/tao.md' in policy.AGENT_GUIDE_AUTHORITY_ORDER
     assert 'system/tao.md' in policy.AGENT_GUIDE_REQUIRED_READING
     assert 'rules/README.md' in policy.AGENT_GUIDE_REQUIRED_READING
+    assert 'Make session output state-sensitive' in policy.AGENT_GUIDE_REPORTING_MARKERS
+    assert not any(
+        marker.startswith('Ensure each response includes')
+        for marker in policy.AGENT_GUIDE_REPORTING_MARKERS
+    )
     assert policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS == (
         'AGENTS.md',
         'docs/_meta/agent_manifest.json',

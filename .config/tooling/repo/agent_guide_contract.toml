@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-04-29"
+updated = "2026-05-28"
 
 [root_agents]
 sections = [
@@ -162,7 +162,7 @@ execution_markers = [
 ]
 reporting_markers = [
   "Store evidence under `var/evidence/<tag>/` when required.",
-  "Ensure each response includes a comprehensive Next Steps section",
+  "Make session output state-sensitive",
 ]
 
 [agent_protocol_surfaces]

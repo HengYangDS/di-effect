@@ -1306,7 +1306,7 @@
       "path": "guides/reference/autonomous-execution.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 29178,
+      "size_bytes": 29375,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

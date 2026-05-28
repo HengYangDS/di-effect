@@ -1,7 +1,7 @@
 # Autonomous Execution
 
 - **Status**: Active
-- **Last Updated**: 2026-05-07
+- **Last Updated**: 2026-05-28
 - **Owner**: Architecture Committee
 - **Reference map**: [Reference Guides Index](README.md)
 
@@ -540,14 +540,16 @@ Default flags:
 
 > **Section Goal**: Ensure autonomous runs conclude with a consistent, actionable summary.
 
-- Every autonomous run ends with a concise summary that includes:
+- Every autonomous run ends with a concise state-sensitive summary that includes:
 
   - Completed work (files touched, runbooks invoked).
   - Key decisions (with evidence references).
   - Assumptions/evidence tag and location (`var/evidence/<tag>/`).
   - Risks/blocks that require confirmation.
-  - Next steps (comprehensive, multi-phase roadmap with near-/mid-/long-term items).
 
+- Include next steps only when the run remains blocked, has deferred residual work, or needs
+  release/operations follow-up. Keep them tied to the remaining scope and proof path; do not add a
+  comprehensive roadmap after a proven closeout with no residual blocker.
 - If blocked, summarize progress and ask a minimal question set (1-3 items) with a recommended
   default per question.
 

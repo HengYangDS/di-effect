@@ -145,11 +145,13 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 - Follow defaults and output requirements in [rules/agents/autonomy.md](./autonomy.md).
 - Use [docs/guides/reference/autonomous-execution.md][ref-3] for SSOT protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
-- When providing planning guidance or Next Steps, present a complete multi-phase plan for the
-  remaining scope (short-, mid-, long-term) rather than a single incremental step. Keep it concrete
-  and actionable, but holistic (dependencies, sequencing, and validation).
-- Ensure each response includes a comprehensive Next Steps section, even if work is complete; cover
-  verification, follow-on improvements, and release/ops considerations where relevant.
+- When providing planning guidance or Next Steps for remaining work, present a complete multi-phase
+  plan for the remaining scope (short-, mid-, long-term) rather than a single incremental step. Keep
+  it concrete and actionable, but tied to real residual work, blockers, verification, or release/ops
+  follow-up.
+- Make session output state-sensitive: completed closeout summarizes completed work, decisions,
+  evidence, and residual risks or blockers without inventing a Next Steps roadmap; blocked or
+  planning responses include only the bounded next steps needed to continue safely.
 
 ---
 
