@@ -1,7 +1,7 @@
 # Documentation Style Guide
 
 - **Status**: Active
-- **Last Updated**: 2026-04-20
+- **Last Updated**: 2026-05-28
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -218,6 +218,9 @@ print("ok")
   such as `implementation`, `proof`, `authority`, `registry`, `schema`, `runbook`, or `evidence`.
 - Do not use `source` as visible link text. It hides whether the target is code, proof, policy,
   evidence, or a supporting reference.
+- `di-effect docs check content reference-labels` scans live governed Markdown by default, including
+  docs, rules, skills, OpenSpec specs and active changes, and root entrypoints. Archived records are
+  historical evidence and remain skipped by that check.
 - For readable file targets, prefer the concrete target label, for example
   `` [`sync_metadata.py`][ref-1] ``. Use a role label only when the visible file path would be too
   long or the sentence is about the target's role.

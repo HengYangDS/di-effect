@@ -78,8 +78,8 @@ configured for repository governance.
 ### Requirement: CLI Inventory Sync Preserves Authored Content
 
 Generated CLI inventory synchronization MUST update only the designated generated block in the
-runbook surface, and governed docs MUST avoid dead Markdown links for non-tracked local or runtime
-paths.
+runbook surface, and governed Markdown surfaces MUST avoid dead Markdown links for non-tracked local
+or runtime paths while preserving semantic visible link labels across live records.
 
 #### Scenario: governed docs render non-tracked local and runtime paths as literals
 
@@ -107,6 +107,16 @@ paths.
 - AND historical `source` link labels in archived records MUST NOT require rewrite
 - AND live documentation surfaces outside archive paths MUST remain governed by semantic link-label
   validation
+
+#### Scenario: default semantic reference label scan covers live governed Markdown
+
+- GIVEN a live governed Markdown document exists under docs, rules, skills, OpenSpec specs, an
+  active OpenSpec change, or a root agent entrypoint
+- AND that live document uses the generic visible link label `source`
+- WHEN `di-effect docs check content reference-labels` runs without explicit path arguments
+- THEN the checker MUST report the generic link label
+- AND the default scan MUST use the existing repo Markdown path scanner and fingerprint cache rather
+  than adding a second OpenSpec-specific checker
 
 ### Requirement: DocOS And RepoOS Stay Separate
 

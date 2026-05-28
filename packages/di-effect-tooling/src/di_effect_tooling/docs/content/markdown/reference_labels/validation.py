@@ -25,7 +25,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # Types and Constants
 # ============================================================================
 
-DEFAULT_ROOT = content_runtime.DEFAULT_ROOT
+DEFAULT_ROOT = Path('.')
 DEFAULT_INCLUDE_ARCHIVE = content_runtime.DEFAULT_INCLUDE_ARCHIVE
 DEFAULT_INCLUDE_TRANSLATION_BACKUP = content_runtime.DEFAULT_INCLUDE_TRANSLATION_BACKUP
 DEFAULT_EXCLUDE_DIRS = content_runtime.DEFAULT_EXCLUDE_DIRS
@@ -49,7 +49,7 @@ _GENERIC_LABELS = frozenset({'source'})
 def run(args: object) -> int:
     """Run this content validation scan."""
     root = repo_root()
-    paths = scan_runtime.selected_markdown_paths(getattr(args, 'paths', None))
+    paths = _selected_reference_label_paths(getattr(args, 'paths', None), root=root)
     cache_spec = markdown_check_cache.cache_spec_for_key(
         markdown_check_cache.KEY_MARKDOWN_REFERENCE_LABELS
     )
@@ -98,6 +98,14 @@ def _collect_reference_label_findings(paths: Sequence[Path]) -> list[str]:
             continue
         findings.extend(_collect_line_findings(path, lines))
     return findings
+
+
+def _selected_reference_label_paths(
+    paths: Sequence[Path | str] | None,
+    *,
+    root: Path | None = None,
+) -> list[Path]:
+    return scan_runtime.selected_markdown_paths(paths, default_root=DEFAULT_ROOT, root=root)
 
 
 def _collect_line_findings(path: Path, lines: Sequence[str]) -> list[str]:

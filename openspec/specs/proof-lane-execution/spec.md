@@ -449,7 +449,7 @@ optimizations that preserve repo-wide proof scope.
 #### Scenario: full mode reuses cached MCP render-contract composition without narrowing scope
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py`
-  ([source][ref-5]) runs inside `di-effect policy run --mode full`
+  ([implementation][ref-5]) runs inside `di-effect policy run --mode full`
 - WHEN the checker reuses one per-invocation render context with cached base-template,
   component-resource, profile-overlay, and merged-profile payloads plus preloaded target rules
 - THEN it MAY reuse those accelerators
@@ -468,7 +468,7 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 
 - GIVEN a changed-only proof lane materializes a concrete changed-file scope
 - AND `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py`
-  ([source][ref-6]) runs without explicit markdown paths and without `--all`
+  ([implementation][ref-6]) runs without explicit markdown paths and without `--all`
 - WHEN the checker resolves its targets
 - THEN it MUST scan only changed governed SSOT markdown files
 - AND it MUST ignore changed non-SSOT paths outside that governed markdown surface
@@ -499,7 +499,7 @@ files.
 
 - GIVEN \[`run.py`\][ref-7] changes
 - AND the selector can resolve
-  `tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py` ([source][ref-8])
+  `tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py` ([proof][ref-8])
 - WHEN impacted tests are collected
 - THEN the selector MUST include the exact mirrored test file
 - AND it MUST NOT include the generic \[`tests/unit/di_effect_tooling/`\][ref-9] fallback directory
@@ -508,9 +508,9 @@ files.
 #### Scenario: structural runtime dependents extend exact selection without reintroducing coarse scope
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py`
-  ([source][ref-10]) changes
+  ([implementation][ref-10]) changes
 - AND the selector can resolve `tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py`
-  ([source][ref-11])
+  ([proof][ref-11])
 - AND companion integration-runtime tests import that runtime surface directly
 - WHEN impacted tests are collected
 - THEN the selector MUST include both the exact mirrored test and the structural companion tests
@@ -519,14 +519,14 @@ files.
 #### Scenario: structural package-to-script dependency suppresses package-wide fallback
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity`
-  `collaboration_hardening.py` ([source][ref-12]) changes
-- AND `tests/unit/di_effect_tooling/repo/opportunity/test_command.py` ([source][ref-13]) imports
-  that package surface through the governed script consumer
+  `collaboration_hardening.py` ([implementation][ref-12]) changes
+- AND `tests/unit/di_effect_tooling/repo/opportunity/test_command.py` ([proof][ref-13]) imports that
+  package surface through the governed script consumer
 - WHEN impacted tests are collected
 - THEN the selector MUST include that structural dependent proof
 - AND it MUST NOT fall back to the whole
-  [`tests/unit/di_effect_tooling/`](../../../tests/unit/di_effect_tooling/) package directory for
-  that path
+  [`tests/unit/di_effect_tooling/`](../../../../../tests/unit/di_effect_tooling/) package directory
+  for that path
 
 ### Requirement: Universal Gate Handoff Proof Routing Stays Surface-Specific
 
@@ -546,7 +546,7 @@ with the agent-neutral handoff defaults.
 
 - GIVEN commit-stage universal-gate routing for
   `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
-  `work_tracking/control_plane_lock.py` ([source][ref-15])
+  `work_tracking/control_plane_lock.py` ([implementation][ref-15])
 - WHEN the plan is compiled
 - THEN the path MUST resolve to `proof-fabric`
 - AND the plan MUST NOT include `handoff-recovery-contract`
@@ -555,7 +555,7 @@ with the agent-neutral handoff defaults.
 
 - GIVEN commit-stage universal-gate routing for
   `packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime`
-  `handoff_recovery.py` ([source][ref-16])
+  `handoff_recovery.py` ([implementation][ref-16])
 - OR a path under `var/reports/agent_session_handoffs/`
 - OR a path under `var/artifacts/handoffs/`
 - WHEN the plan is compiled
@@ -794,7 +794,7 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 #### Scenario: config-layout literal checks reuse one Python-source inventory
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py`
-  ([source][ref-20]) runs in a proof lane
+  ([implementation][ref-20]) runs in a proof lane
 - WHEN it validates runtime-env path literals and governed artifact path literals
 - THEN it MUST scan each candidate Python file at most once per invocation for those literal
   families
@@ -804,7 +804,7 @@ existing candidate scope, allowed-file exemptions, and emitted finding set.
 #### Scenario: section-governance reuses normalized repo-relative candidates
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli` `sections.py`
-  ([source][ref-21]) runs in changed-only or full-scan mode
+  ([implementation][ref-21]) runs in changed-only or full-scan mode
 - WHEN it resolves tracked candidates before policy filtering
 - THEN it MUST reuse one normalized repo-relative candidate inventory instead of repeatedly
   realpath-normalizing the same files for unchanged decisions
@@ -2909,14 +2909,20 @@ hosted-only semantic diagnostic drift is proven.
 - AND the agent MUST identify whether the duplicate emission came from chunked docs checks, strict
   audit aggregation, or Vale executable output before changing tools or prose rules
 
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
-[ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[ref-1]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/import_boundary/contracts.py
+[ref-10]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
+[ref-11]: ../../../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
+[ref-12]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[ref-13]: ../../../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
+[ref-14]: ../../../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-15]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-16]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[ref-20]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[ref-21]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+[ref-3]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/portability.py
+[ref-4]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/portability.py
+[ref-5]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
+[ref-6]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[ref-7]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/entrypoints/run.py
+[ref-8]: ../../../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[ref-9]: ../../../../../tests/unit/di_effect_tooling/
