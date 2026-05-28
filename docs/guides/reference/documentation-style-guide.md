@@ -216,8 +216,8 @@ print("ok")
 - In docs under [`docs/`](../../README.md), link to `docs/...` or local files to keep Sphinx happy.
 - Link text is a semantic contract. It must name the concrete target or its role in the sentence,
   such as `implementation`, `proof`, `authority`, `registry`, `schema`, `runbook`, or `evidence`.
-- Do not use `source` as visible link text. It hides whether the target is code, proof, policy,
-  evidence, or a supporting reference.
+- Do not use `source` or `reference` as bare visible link text. Those labels hide whether the target
+  is code, proof, policy, evidence, a decision, or a named supporting document.
 - `di-effect docs check content reference-labels` scans live governed Markdown by default, including
   docs, rules, skills, OpenSpec specs and active changes, and root entrypoints. Archived records are
   historical evidence and remain skipped by that check.

@@ -3,7 +3,7 @@
 This repository now reads kernel-first. The shortest complete path starts from the Tao system and
 only then expands into architecture, package shells, operations, and studies.
 
-- **Last Updated**: 2026-04-11
+- **Last Updated**: 2026-05-28
 - **Reference map**: This document
 
 ---
@@ -14,8 +14,7 @@ Read these in order when reconstructing repository intent:
 
 1. [Tao Source Text](../system/tao.md)
 1. [BP-023: Subject-Transition Kernel Blueprint][ref-1]
-1. ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence
-   ([reference][ref-2])
+1. [ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence][ref-2]
 1. [ADR-041: MECE Package Ontology and Extension Modes][ref-3]
 1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection][ref-4]
 1. [BP-024: Full Mechanism Coverage and Convergence Map][ref-5]

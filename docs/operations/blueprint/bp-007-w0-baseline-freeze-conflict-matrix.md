@@ -6,7 +6,7 @@ Date: 2026-04-14
 # W0 Baseline Freeze and Conflict Matrix (Quick Landing Version)
 
 - **Status**: Archived
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-05-28
 
 ## Purpose
 
@@ -21,8 +21,7 @@ The following documents have the highest interpretation priority in this migrati
 
 1. [`docs/operations/blueprint/bp-001-repository-mechanism-landscape.md`][ref-1]
 1. [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-2]
-1. `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md`
-   ([reference][ref-3])
+1. [BP-004: Implementation Program and Residue Erasure][ref-3]
 1. [`docs/operations/blueprint/bp-005-ide-adapter-strategy-pycharm-vscode.md`][ref-4]
 1. [`docs/operations/blueprint/bp-006-tool-capability-contract-openspec.md`][ref-5]
 1. [`docs/operations/blueprint/bp-007-w0-baseline-freeze-conflict-matrix.md`][ref-6] (this document)

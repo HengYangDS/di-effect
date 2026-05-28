@@ -39,7 +39,7 @@ _FIX_HINT = (
     'registry, schema, runbook, evidence, or the concrete target name.'
 )
 _LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\](?:\[[^\]\n]*\]|\([^\n)]*\))')
-_GENERIC_LABELS = frozenset({'source'})
+_GENERIC_LABELS = frozenset({'reference', 'source'})
 
 # ============================================================================
 # Public API
@@ -122,7 +122,7 @@ def _collect_line_findings(path: Path, lines: Sequence[str]) -> list[str]:
                 continue
             label = _normalize_label(match.group('label'))
             if label in _GENERIC_LABELS:
-                findings.append(f'{path}:{line_no}: replace generic link label "source"')
+                findings.append(f'{path}:{line_no}: replace generic link label "{label}"')
     return findings
 
 

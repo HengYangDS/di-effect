@@ -6,7 +6,7 @@ Date: 2026-04-14
 # Data Platform Scenario Mapping
 
 - **Status**: Active
-- **Last Updated**: 2026-03-31
+- **Last Updated**: 2026-05-28
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 
 ## Data Platform Scenario Mapping (MySQL -> DolphinDB -> Service)
@@ -18,10 +18,8 @@ tie results to IR hashes for governance.
 
 References:
 
-- `docs/guides/data-platform/connectors` `sql-and-dolphindb.md#sql-first-extraction-and-loading`
-  ([reference][ref-2])
-- `docs/guides/data-platform/connectors` `sql-and-dolphindb.md#dolphindb-in-database-transform`
-  ([reference][ref-3])
+- [SQL-first extraction and loading][ref-2]
+- [DolphinDB in-database transform][ref-3]
 - [`docs/guides/data-platform/ir-execution-architecture.md`][ref-4]
 
 [ref-1]: ../../archive/ir-001-execution-plan.md

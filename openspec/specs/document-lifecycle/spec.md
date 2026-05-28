@@ -96,7 +96,7 @@ or runtime paths while preserving semantic visible link labels across live recor
   code module, proof, decision, registry, schema, runbook, evidence artifact, or supporting document
 - WHEN documentation content checks scan that document
 - THEN the visible link label MUST identify the target role or concrete target identity
-- AND the generic label `source` MUST NOT be accepted as the visible link label
+- AND generic labels such as `source` or `reference` MUST NOT be accepted as the visible link label
 - AND documentation normalizers MUST NOT generate new `source` link labels when rewriting long links
 
 #### Scenario: semantic reference label checks skip archived records
@@ -112,7 +112,7 @@ or runtime paths while preserving semantic visible link labels across live recor
 
 - GIVEN a live governed Markdown document exists under docs, rules, skills, OpenSpec specs, an
   active OpenSpec change, or a root agent entrypoint
-- AND that live document uses the generic visible link label `source`
+- AND that live document uses a generic visible link label such as `source` or `reference`
 - WHEN `di-effect docs check content reference-labels` runs without explicit path arguments
 - THEN the checker MUST report the generic link label
 - AND the default scan MUST use the existing repo Markdown path scanner and fingerprint cache rather
