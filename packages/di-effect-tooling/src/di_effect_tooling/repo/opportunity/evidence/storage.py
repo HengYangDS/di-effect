@@ -241,6 +241,8 @@ def _jsonl_storage_row(*, root: Path, path: Path) -> tuple[int, dict[str, object
         'query_strategy': query_strategy,
         'recommended_action': recommended_action,
     }
+    if size >= _LARGE_JSONL_BYTES or status == 'projection_candidate':
+        row['tail_sample_window'] = _tail_sample_window(size=size, row_count=len(tail_lines))
     if status == 'projection_candidate':
         row['bytes'] = size
         row['tail_sample_rows'] = len(tail_lines)
@@ -300,9 +302,20 @@ def _row_size_label(row: Mapping[str, object]) -> str:
 
 
 def _row_tail_sample_label(row: Mapping[str, object]) -> str:
+    window = str(row.get('tail_sample_window') or '').strip()
     if row.get('status') == 'projection_candidate':
-        return f'{row.get("tail_sample_bytes", 0)} bytes'
-    return str(row.get('tail_sample_size_class') or '<10KB')
+        label = f'{row.get("tail_sample_bytes", 0)} bytes'
+        return f'{window} ({label})' if window else label
+    label = str(row.get('tail_sample_size_class') or '<10KB')
+    return f'{window} ({label})' if window else label
+
+
+def _tail_sample_window(*, size: int, row_count: int) -> str:
+    if row_count >= _TAIL_SAMPLE_ROWS:
+        return 'row_limited'
+    if size > _TAIL_SAMPLE_BYTES:
+        return 'byte_limited'
+    return 'complete_file'
 
 
 def _size_class(size: int) -> str:

@@ -53,8 +53,10 @@ def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -
     assert first_row['storage_role'] == 'chronicle_fact_stream'
     assert str(first_row['query_strategy']).startswith('row+byte-bounded')
     assert first_row['size_class'] == '>=1MB'
+    assert first_row['tail_sample_window'] == 'byte_limited'
     assert 'bytes' not in first_row
     assert 'tail_sample_bytes' not in first_row
+    assert 'byte_limited (<1MB)' in rendered_storage
 
 
 def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owner(
@@ -100,6 +102,7 @@ def test_skill_report_routes_large_unclassified_evidence_stream_to_existing_owne
     largest_jsonl = cast(list[dict[str, object]], storage['largest_jsonl'])
     assert largest_jsonl[0]['status'] == 'projection_candidate'
     assert isinstance(largest_jsonl[0]['bytes'], int)
+    assert largest_jsonl[0]['tail_sample_window'] == 'byte_limited'
     assert isinstance(largest_jsonl[0]['tail_sample_bytes'], int)
 
 
@@ -152,6 +155,7 @@ def test_skill_report_classifies_nested_mcp_smoke_events_as_bounded_stream(
     assert first_row['status'] == 'bounded'
     assert first_row['storage_role'] == 'mcp_event_fact_stream'
     assert first_row['query_strategy'] == 'row+byte-bounded MCP service-evidence readers'
+    assert first_row['tail_sample_window'] == 'byte_limited'
     assert 'bytes' not in first_row
     assert 'tail_sample_bytes' not in first_row
 
@@ -189,6 +193,7 @@ def test_skill_report_does_not_whitelist_control_plane_server_runtime_events(
     assert first_row['path'] == 'var/tools/control_plane/mcp_servers/events.jsonl'
     assert first_row['status'] == 'projection_candidate'
     assert first_row['storage_role'] == 'unclassified_evidence_stream'
+    assert first_row['tail_sample_window'] == 'byte_limited'
     assert first_row['query_strategy'] == (
         'unknown; no approved bounded reader or projection is declared'
     )
