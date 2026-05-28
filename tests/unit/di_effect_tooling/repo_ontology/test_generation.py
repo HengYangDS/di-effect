@@ -372,6 +372,39 @@ def test_check_artifacts_ignores_missing_default_runtime_json(tmp_path: Path) ->
     )
 
 
+def test_write_artifacts_refreshes_rules_root_surface_coverage_block(tmp_path: Path) -> None:
+    _write_repo_meta_fixture(tmp_path)
+    rules_path = tmp_path / 'rules' / 'README.md'
+    rules_path.parent.mkdir(parents=True)
+    rules_path.write_text(
+        '# Rules System\n\n'
+        '## Coverage Contract\n\n'
+        '<!-- repoos:surface-coverage:start -->\n'
+        '| stale |\n'
+        '<!-- repoos:surface-coverage:end -->\n',
+        encoding='utf-8',
+    )
+    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    markdown = generation_module.build_repo_ontology_markdown(  # noqa: SLF001
+        payload,
+        root=tmp_path,
+        output_md=Path('docs/_generated/repo_ontology_summary.md'),
+    )
+
+    generation_module.write_repo_ontology_artifacts(  # noqa: SLF001
+        payload=payload,
+        markdown=markdown,
+        output_json=Path('var/artifacts/repo/repo_ontology.json'),
+        output_md=Path('docs/_generated/repo_ontology_summary.md'),
+        root=tmp_path,
+    )
+
+    rules_text = rules_path.read_text(encoding='utf-8')
+    assert '| stale |' not in rules_text
+    assert '.config/tooling/repo/meta' in rules_text
+    assert 'repo.policy' in rules_text
+
+
 def test_format_markdown_output_uses_repo_profile(monkeypatch: pytest.MonkeyPatch) -> None:
     root = Path('/repo')
     captured = {}

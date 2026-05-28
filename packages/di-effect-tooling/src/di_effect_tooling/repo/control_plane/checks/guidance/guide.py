@@ -23,6 +23,10 @@ from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
     load_agent_guide_contract_policy,
 )
 from di_effect_tooling.repo.repo_ontology.loading import load_repo_ontology_strict
+from di_effect_tooling.repo.repo_ontology.rules_projection import SURFACE_COVERAGE_MATRIX_END
+from di_effect_tooling.repo.repo_ontology.rules_projection import SURFACE_COVERAGE_MATRIX_START
+from di_effect_tooling.repo.repo_ontology.rules_projection import render_surface_coverage_matrix
+from di_effect_tooling.repo.repo_ontology.rules_projection import surface_coverage_rows
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
@@ -36,7 +40,6 @@ from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_l
 from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_tables
 from di_effect_tooling.repo.runtime.markdown.structure import markdown_section_titles
 from di_effect_tooling.repo.runtime.markdown.structure import normalize_markdown_literal
-from di_effect_tooling.repo.runtime.markdown.structure import render_markdown_table_row
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root  # noqa: F401
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
@@ -70,8 +73,6 @@ _STATIC_RETIRED_PUBLIC_GUIDANCE_RULES: tuple[tuple[Pattern[str], str], ...] = (
     ),
 )
 RETIRED_PUBLIC_GUIDANCE_RULES: tuple[tuple[Pattern[str], str], ...] = ()
-_COVERAGE_MATRIX_START = '<!-- repoos:surface-coverage:start -->'
-_COVERAGE_MATRIX_END = '<!-- repoos:surface-coverage:end -->'
 
 
 @frozen
@@ -229,46 +230,22 @@ def _check_section_markers(
 
 
 def _expected_rules_root_coverage_rows(root: Path) -> tuple[tuple[str, ...], ...]:
-    ontology = load_repo_ontology_strict(root)
-    coverage_by_path = {
-        entry.surface_path: entry for entry in getattr(ontology, 'surface_coverages', ())
-    }
-    return tuple(
-        (
-            surface.path,
-            coverage.subject,
-            '; '.join(str(value) for value in coverage.contracts),
-            coverage.transition,
-            '; '.join(str(value) for value in coverage.evidence),
-            coverage.stop,
-        )
-        for surface in ontology.surface_roles
-        for coverage in (coverage_by_path.get(surface.path),)
-        if coverage is not None
-    )
+    return surface_coverage_rows(load_repo_ontology_strict(root))
 
 
 def _render_rules_root_coverage_matrix(root: Path) -> str:
     policy = load_agent_guide_contract_policy()
-    header = tuple(policy.RULES_ROOT_COVERAGE_TABLE_HEADERS)
-    separator = tuple('---' for _ in header)
-    rendered = [
-        _COVERAGE_MATRIX_START,
-        render_markdown_table_row(header),
-        render_markdown_table_row(separator),
-    ]
-    rendered.extend(
-        render_markdown_table_row(row) for row in _expected_rules_root_coverage_rows(root)
+    return render_surface_coverage_matrix(
+        _expected_rules_root_coverage_rows(root),
+        header=tuple(policy.RULES_ROOT_COVERAGE_TABLE_HEADERS),
     )
-    rendered.append(_COVERAGE_MATRIX_END)
-    return '\n'.join(rendered)
 
 
 def _check_rules_root_coverage_matrix(*, root: Path, text: str) -> list[str]:
     policy = load_agent_guide_contract_policy()
     expected_header = tuple(policy.RULES_ROOT_COVERAGE_TABLE_HEADERS)
     issues: list[str] = []
-    if _COVERAGE_MATRIX_START not in text or _COVERAGE_MATRIX_END not in text:
+    if SURFACE_COVERAGE_MATRIX_START not in text or SURFACE_COVERAGE_MATRIX_END not in text:
         issues.append(
             f'{RULES_ROOT_PATH.as_posix()}#Coverage Contract missing RepoOS coverage projection markers'
         )

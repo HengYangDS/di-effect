@@ -1243,6 +1243,7 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/loading.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/model/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/rendering/",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/rules_projection.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/surfaces.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/validation/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/view.py",

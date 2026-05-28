@@ -17,6 +17,10 @@ from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.repo_ontology.loading import load_repo_ontology_strict
 from di_effect_tooling.repo.repo_ontology.model.constants import REPO_ONTOLOGY_OUTPUT_JSON_PATH
 from di_effect_tooling.repo.repo_ontology.model.constants import REPO_ONTOLOGY_SUMMARY_MD_PATH
+from di_effect_tooling.repo.repo_ontology.rules_projection import RULES_ROOT_PATH
+from di_effect_tooling.repo.repo_ontology.rules_projection import (
+    build_rules_root_surface_coverage_document,
+)
 from di_effect_tooling.repo.repo_ontology.view import compile_repo_ontology_view
 from di_effect_tooling.repo.repo_ontology.view import render_repo_ontology_summary
 from di_effect_tooling.repo.runtime.artifacts.normalization import normalize_nonblank_artifact_text
@@ -139,8 +143,8 @@ def _repo_ontology_artifact_projections(
     output_json: Path,
     output_md: Path,
     root: Path,
-) -> tuple[ArtifactProjection, ArtifactProjection]:
-    return (
+) -> tuple[ArtifactProjection, ...]:
+    projections: list[ArtifactProjection] = [
         json_document_artifact_projection(
             root,
             output_json,
@@ -155,7 +159,23 @@ def _repo_ontology_artifact_projections(
             markdown,
             normalize=normalize_nonblank_artifact_text,
         ),
-    )
+    ]
+    rules_root_markdown = build_rules_root_surface_coverage_document(root)
+    if rules_root_markdown is not None:
+        rules_root_markdown = _format_markdown_with_runtime_fallback(
+            root / RULES_ROOT_PATH,
+            rules_root_markdown,
+            root=root,
+        )
+        projections.append(
+            text_artifact_projection(
+                root,
+                RULES_ROOT_PATH,
+                rules_root_markdown,
+                normalize=normalize_nonblank_artifact_text,
+            )
+        )
+    return tuple(projections)
 
 
 def _format_markdown_with_runtime_fallback(path: Path, markdown: str, *, root: Path) -> str:

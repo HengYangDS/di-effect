@@ -26,6 +26,17 @@ without requiring a vendor-specific wrapper root as repository truth.
 - AND it MUST direct future runtime compatibility work through governed epoch changes instead of
   Python 3.12 epoch wrappers
 
+#### Scenario: rules coverage projection is generated from RepoOS ontology
+
+- GIVEN `rules/README.md` contains the bounded `repoos:surface-coverage` projection block
+- WHEN `di-effect repo ontology generate` runs in a checkout that has the rules root
+- THEN the generator MUST refresh that bounded block from the tracked RepoOS ontology coverage rows
+- AND it MUST preserve authored rules prose outside that bounded block
+- AND `di-effect repo ontology generate --check` MUST report drift when the block no longer matches
+  the ontology rows
+- AND `di-effect control-plane check guide` MUST validate the same rendered projection rather than a
+  separate copy of the coverage rendering logic
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any
