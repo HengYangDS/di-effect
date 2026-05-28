@@ -411,7 +411,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses repo-backed import-boundary discovery without narrowing scope
 
-- GIVEN \[`contracts.py`\][ref-1] runs inside `di-effect policy run --mode full`
+- GIVEN \[`scanning.py`\][ref-1] runs inside `di-effect policy run --mode full`
 - WHEN the checker resolves candidate files through repo-backed listing and derives both violation
   classes from one parse pass per file
 - THEN it MAY reuse those accelerators
@@ -428,7 +428,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode reuses hint-gated portability-import analysis without narrowing scope
 
-- GIVEN \[`portability.py`\][ref-3] runs inside `di-effect policy run --mode full`
+- GIVEN \[`inspection.py`\][ref-3] runs inside `di-effect policy run --mode full`
 - WHEN the checker skips files that lack compat-policy text hints, derives import and attribute
   violations from one main tree walk, and resolves inline `-c` payloads only when source text can
   contain them
@@ -438,7 +438,7 @@ optimizations that preserve repo-wide proof scope.
 
 #### Scenario: full mode keeps tracked repo-root startup hooks inside compat-import scope
 
-- GIVEN \[`portability.py`\][ref-4] runs inside `di-effect policy run --mode full`
+- GIVEN \[`inspection.py`\][ref-4] runs inside `di-effect policy run --mode full`
 - AND tracked repo-root startup hooks such as `repo_path_bootstrap.py`, `conftest.py`, or
   `sitecustomize.py` exist outside package source roots
 - WHEN the checker resolves the compat-import surface through its configured extra paths
@@ -525,8 +525,8 @@ files.
 - WHEN impacted tests are collected
 - THEN the selector MUST include that structural dependent proof
 - AND it MUST NOT fall back to the whole
-  [`tests/unit/di_effect_tooling/`](../../../../../tests/unit/di_effect_tooling/) package directory
-  for that path
+  [`tests/unit/di_effect_tooling/`](../../../tests/unit/di_effect_tooling/) package directory for
+  that path
 
 ### Requirement: Universal Gate Handoff Proof Routing Stays Surface-Specific
 
@@ -1762,9 +1762,12 @@ and MUST leave the remote unchanged when strict audit failures remain.
 #### Scenario: strict audit evidence is clean before retry
 
 - GIVEN a prior branch publication was blocked by strict quality audit failures
-- AND the operator fixes the local code, test, and generated-artifact surfaces
+- AND the operator fixes the local code, test, and generated-artifact surfaces named by those
+  diagnostics
 - WHEN `di-effect repo check quality strict-audits --no-cache --continue-on-failure` passes
 - THEN the next publication attempt MAY proceed to the remaining pre-push gates
+- AND the retry MUST NOT rely on a Ruff exception or skipped strict-audit lane for a fixable code
+  diagnostic
 
 ### Requirement: Pre-Push Portability Imports Block Branch Publication
 
@@ -2909,20 +2912,20 @@ hosted-only semantic diagnostic drift is proven.
 - AND the agent MUST identify whether the duplicate emission came from chunked docs checks, strict
   audit aggregation, or Vale executable output before changing tools or prose rules
 
-[ref-1]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/import_boundary/contracts.py
-[ref-10]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
-[ref-11]: ../../../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
-[ref-12]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
-[ref-13]: ../../../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
-[ref-14]: ../../../../../.config/tooling/control_plane/profiles/interactive.toml
-[ref-15]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
-[ref-16]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
-[ref-20]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[ref-21]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
-[ref-3]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/portability.py
-[ref-4]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/portability.py
-[ref-5]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
-[ref-6]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-7]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/entrypoints/run.py
-[ref-8]: ../../../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
-[ref-9]: ../../../../../tests/unit/di_effect_tooling/
+[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/imports/scanning.py
+[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/integration/runtime/suite.py
+[ref-11]: ../../../tests/unit/di_effect_tooling/repo/integration/runtime/test_suite.py
+[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
+[ref-13]: ../../../tests/unit/di_effect_tooling/repo/opportunity/test_command.py
+[ref-14]: ../../../.config/tooling/control_plane/profiles/interactive.toml
+[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py
+[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py
+[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py
+[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
+[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/python_portability/imports/inspection.py
+[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py
+[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
+[ref-8]: ../../../tests/unit/di_effect_tooling/tests/changed/entrypoints/test_command_kernel.py
+[ref-9]: ../../../tests/unit/di_effect_tooling/
