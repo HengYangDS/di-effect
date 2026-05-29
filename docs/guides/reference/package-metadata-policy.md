@@ -35,9 +35,9 @@
   [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
 - Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
   `target` when folded.
-- [`assembly_dependency_contracts.toml`][ref-1] is a derived enforcement surface. It must admit the
-  internal dependencies that topology requires and must not silently contradict package topology
-  truth.
+- [`assembly_dependency_contracts.toml`][policy-assembly-dependency-contracts] is a derived
+  enforcement surface. It must admit the internal dependencies that topology requires and must not
+  silently contradict package topology truth.
 - `track` expresses whether the package belongs to the shared substrate/boundary layer, the
   repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
   `capability`.
@@ -53,11 +53,12 @@
   architecture truth, only migration residue.
 - A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
   `fold` or `dissolve`; route through the canonical keep host instead.
-- Derived enforcement surfaces such as [`assembly_dependency_contracts.toml`][ref-2] and
-  [`import_boundary_contracts.toml`][ref-3] must reference only topology-declared packages and must
-  not reopen retired entities.
-- Use [ADR-040][ref-4] as the current-state package-boundary rationale and this policy file as the
-  machine-executable contract.
+- Derived enforcement surfaces such as
+  [`assembly_dependency_contracts.toml`][policy-assembly-dependency-contracts] and
+  [`import_boundary_contracts.toml`][policy-import-boundary-contracts] must reference only
+  topology-declared packages and must not reopen retired entities.
+- Use [ADR-040][decision-adr-040-package-topology-and-canonical-host-convergence] as the
+  current-state package-boundary rationale and this policy file as the machine-executable contract.
 - Use [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) for the
   target-state system/capability package ontology after destructive host narrowing and package
   retirement waves.
@@ -147,7 +148,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
   defined across all packages.
 - If added, they must be identical for every package and synced via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
-  `sync_metadata.py` ([implementation][ref-5]).
+  `sync_metadata.py` ([implementation][implementation-sync-metadata]).
 - Keep package-specific positioning in the package README instead of per-package keywords.
 
 ---
@@ -230,7 +231,8 @@ Auto-generated table. Run [RUN-65](runbook-registry.md) to refresh.
 
 When a new extra becomes multi-package, add its note in
 `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
-`sync_policy.py` ([implementation][ref-6]) and rerun [RUN-65](runbook-registry.md).
+`sync_policy.py` ([implementation][implementation-sync-policy]) and rerun
+[RUN-65](runbook-registry.md).
 
 ---
 
@@ -302,9 +304,8 @@ Checks passing:
 - [RUN-67](runbook-registry.md): sync package build targets (Hatch wheel include/sources).
 - [RUN-69](runbook-registry.md): generate canonical pyproject layouts.
 
-[ref-1]: ../../../.config/tooling/repo/assembly_dependency_contracts.toml
-[ref-2]: ../../../.config/tooling/repo/assembly_dependency_contracts.toml
-[ref-3]: ../../../.config/tooling/repo/import_boundary_contracts.toml
-[ref-4]: ../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_policy.py
+[decision-adr-040-package-topology-and-canonical-host-convergence]: ../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md
+[implementation-sync-metadata]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
+[implementation-sync-policy]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_policy.py
+[policy-assembly-dependency-contracts]: ../../../.config/tooling/repo/assembly_dependency_contracts.toml
+[policy-import-boundary-contracts]: ../../../.config/tooling/repo/import_boundary_contracts.toml

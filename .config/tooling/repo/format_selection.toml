@@ -59,6 +59,19 @@ jsonl_prefixes = [
   "var/",
 ]
 
+[evidence_storage]
+append_only_format = "jsonl"
+large_jsonl_bytes = 1000000
+tail_sample_rows = 200
+tail_sample_bytes = 200000
+parser_dependency_policy = "Use stdlib JSON/JSONL helpers by default; optional orjson may only enter through the existing stdlib helper fast path after profiling shows JSON parsing is the bottleneck."
+projection_rule = "Keep JSONL for append-only facts; add a compacted or indexed projection only for repeated random-access, join, or long-window analytics evidence."
+orjson_gate = [
+  "profile a representative large evidence stream",
+  "prove parser CPU dominates end-to-end query time",
+  "preserve canonical helper boundaries without caller-visible dependency checks",
+]
+
 [txt]
 # Plain-text is intentionally constrained; keep this list narrow.
 prefixes = [

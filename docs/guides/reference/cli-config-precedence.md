@@ -50,7 +50,8 @@ Back: [Guides - Reference](README.md)
 The prefix is resolved from the canonical command surface:
 
 - Surface: `policy.run`
-- Implemented by: [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-1]
+- Implemented by:
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run]
 - Prefix: `DI_EFFECT_RUN_POLICY_`
 
 Keys map to option names (uppercased). Example:
@@ -137,4 +138,4 @@ You can also scaffold via `di-effect init`:
 
 Use `--log-json` to switch log output to JSON. This is useful for CI and structured log collection.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+[implementation-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py

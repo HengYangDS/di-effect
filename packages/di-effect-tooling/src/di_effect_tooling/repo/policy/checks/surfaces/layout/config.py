@@ -13,6 +13,12 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from di_effect_stdlib.io.paths import format_path
+from di_effect_tooling.repo.config.layout_policy import CI_ALLOWED_DIRS
+from di_effect_tooling.repo.config.layout_policy import CI_ALLOWED_FILES
+from di_effect_tooling.repo.config.layout_policy import CI_ALLOWED_SUBDIR_DIRS
+from di_effect_tooling.repo.config.layout_policy import CI_ALLOWED_SUBDIR_FILES
+from di_effect_tooling.repo.config.layout_policy import CI_FORBIDDEN_PATHS
+from di_effect_tooling.repo.config.layout_policy import CI_REQUIRED_FILES
 from di_effect_tooling.repo.config.layout_policy import CONFIG_ALLOWED_DIRS
 from di_effect_tooling.repo.config.layout_policy import CONFIG_ALLOWED_FILES
 from di_effect_tooling.repo.config.layout_policy import LINT_ALLOWED_DIRS
@@ -53,6 +59,7 @@ def collect_config_layout_issues(root: Path) -> list[str]:
         allowed_files=_string_tuple(CONFIG_ALLOWED_FILES),
     )
     _check_lint_layout(issues, root, config_root / 'lint')
+    _check_ci_layout(issues, root, config_root / 'ci')
     _check_tooling_repo_required(issues, root)
     return issues
 
@@ -87,6 +94,36 @@ def _check_lint_layout(issues: list[str], root: Path, lint_root: Path) -> None:
                 allowed_dirs=(),
                 allowed_files=allowed_files,
             )
+
+
+def _check_ci_layout(issues: list[str], root: Path, ci_root: Path) -> None:
+    if not ci_root.is_dir():
+        issues.append('.config/ci directory is required')
+        return
+    _check_directory_entries(
+        issues,
+        ci_root,
+        label='.config/ci',
+        allowed_dirs=_string_tuple(CI_ALLOWED_DIRS),
+        allowed_files=_string_tuple(CI_ALLOWED_FILES),
+    )
+    _check_required_paths(issues, root, _string_tuple(CI_REQUIRED_FILES), label='ci required')
+    _check_forbidden_paths(issues, root, _string_tuple(CI_FORBIDDEN_PATHS))
+
+    allowed_files_by_subdir = _mapping_string_tuples(CI_ALLOWED_SUBDIR_FILES)
+    allowed_dirs_by_subdir = _mapping_string_tuples(CI_ALLOWED_SUBDIR_DIRS)
+    for name in sorted(set(allowed_files_by_subdir) | set(allowed_dirs_by_subdir)):
+        path = ci_root / name
+        if not path.is_dir():
+            issues.append(f'.config/ci/{name} directory is required')
+            continue
+        _check_directory_entries(
+            issues,
+            path,
+            label=f'.config/ci/{name}',
+            allowed_dirs=allowed_dirs_by_subdir.get(name, ()),
+            allowed_files=allowed_files_by_subdir.get(name, ()),
+        )
 
 
 def _check_tooling_repo_required(issues: list[str], root: Path) -> None:
@@ -163,6 +200,14 @@ def _subdir_allowed_files() -> dict[str, tuple[str, ...]]:
         return {}
     return {
         str(name): _string_tuple(files) for name, files in value.items() if isinstance(name, str)
+    }
+
+
+def _mapping_string_tuples(value: object) -> dict[str, tuple[str, ...]]:
+    if not isinstance(value, dict):
+        return {}
+    return {
+        str(name): _string_tuple(items) for name, items in value.items() if isinstance(name, str)
     }
 
 

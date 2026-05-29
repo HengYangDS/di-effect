@@ -33,3 +33,14 @@ excluded_dirs = [
   "build",
   "site-packages",
 ]
+
+[decision]
+active_framework = "typer"
+active_adapter = "di_effect_tooling.cli.runtime_support.entrypoint"
+candidate_framework = "cyclopts"
+candidate_status = "benchmark-required"
+migration_requires = [
+  "command registry inventory parity for every public di-effect command",
+  "help text, shell-completion, exit-code, and test-runner parity evidence",
+  "cold-start and command-dispatch benchmark evidence on Python 3.12, 3.13, and 3.14",
+]

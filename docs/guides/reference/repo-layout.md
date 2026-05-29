@@ -7,8 +7,8 @@
 ## Top-Level Layout
 
 This table highlights the primary top-level surfaces. The exact approved root-entry allowlist
-enforced by [`.config/tooling/repo/repo_root_layout.toml`][ref-1]; local Git metadata and ignored
-host-only state stay outside that machine policy.
+enforced by [`.config/tooling/repo/repo_root_layout.toml`][policy-repo-root-layout]; local Git
+metadata and ignored host-only state stay outside that machine policy.
 
 | Path                                                                                                | Purpose                     | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | --------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -80,8 +80,9 @@ intentionally tracked via the machine allowlist even when omitted from the summa
 
 ## Root Semantic Groups
 
-The machine-readable grouping lives in [`.config/tooling/repo/repo_root_layout.toml`][ref-2] and is
-enforced by `di-effect repo check layout repo-root`.
+The machine-readable grouping lives in
+[`.config/tooling/repo/repo_root_layout.toml`][policy-repo-root-layout] and is enforced by
+`di-effect repo check layout repo-root`.
 
 | Group                         | What belongs here                                                                                   | Admission rule                                                                                                                                                   |
 | ----------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,8 +111,9 @@ enforced by `di-effect repo check layout repo-root`.
   [`.config/ide/pycharm/`](../../../.config/ide/pycharm/).
 - If PyCharm or another host tool materializes a repo-root `.venv/` or `uv.lock`, treat that as
   host-local residue from either a conflicting user-level SDK binding or a root-scoped `uv`
-  project-mode command. Repair the binding with [`workspace/ide/sdk.py`][ref-3] and keep repo-root
-  interpreter/bootstrap flows on the canonical pixi path before cleaning the root artifacts.
+  project-mode command. Repair the binding with [`workspace/ide/sdk.py`][implementation-control] and
+  keep repo-root interpreter/bootstrap flows on the canonical pixi path before cleaning the root
+  artifacts.
 - Do not generalize from either `.pixi/` or host-only client roots to other runtime state. New
   project-owned outputs still belong under `var/`.
 
@@ -148,7 +150,8 @@ enforced by `di-effect repo check layout repo-root`.
 - Registered series prefixes are allowed only in their canonical folders: `adr-`, `dec-`, `aar-`,
   `bp-`, `co-`, `eco-`, `ir-`.
 - New series-prefix families require SSOT approval plus registration in
-  [`.config/tooling/repo/semantic_naming.toml`][ref-4]; do not invent ad hoc code families.
+  [`.config/tooling/repo/semantic_naming.toml`][policy-semantic-naming]; do not invent ad hoc code
+  families.
 - Paths encode stable identity. Status, freshness, compatibility windows, and ownership belong in
   metadata, the registry, redirects, and stable-path contracts rather than in improvised filename
   wording.
@@ -172,12 +175,12 @@ enforced by `di-effect repo check layout repo-root`.
   one slug.
 - When a historical or consumer-facing path must remain for compatibility, register it in
   [`docs/_meta/redirects.toml`](../../_meta/redirects.toml) or
-  [`.config/tooling/repo/semantic_naming.toml`][ref-5] instead of normalizing the debt into a new
-  default.
+  [`.config/tooling/repo/semantic_naming.toml`][policy-semantic-naming] instead of normalizing the
+  debt into a new default.
 - Registered semantic naming exceptions are path-bound debt records, not precedent. Remove them when
   the path disappears or when the current name no longer triggers the registered shell.
-- Validate naming through [`governance.py`][ref-6] subcommands `naming` and `filename-casing`, and
-  [`semantic.py`][ref-7].
+- Validate naming through [`governance.py`][implementation-governance] subcommands `naming` and
+  `filename-casing`, and [`semantic.py`][implementation-semantic].
 
 ---
 
@@ -190,8 +193,8 @@ enforced by `di-effect repo check layout repo-root`.
   [`.config/lint/`](../../../.config/lint/README.md), and
   [`.config/tooling/`](../../../.config/tooling/README.md).
 - Generated manifests live under [`.config/requirements/`](../../../.config/requirements/README.md)
-  and are refreshed by [`generate_dev_requirements.py`][ref-8],
-  [`generate_optional_requirement_groups.py`][ref-9], and the
+  and are refreshed by [`generate_dev_requirements.py`][implementation-dev],
+  [`generate_optional_requirement_groups.py`][implementation-optional-groups], and the
   [justfile lockfile shortcuts](runbook-registry-justfile-and-ci.md).
 - Runtime artifacts belong under `var/`, never under [`.config/`](../../../.config/).
 
@@ -284,8 +287,8 @@ Convergence note:
 The `var/` top level must contain only canonical directories, `var/artifacts/` and `var/reports/`
 must contain only registered second-level buckets, and `var/evidence/` root must contain only
 registered singleton index files. `di-effect repo check layout var` enforces these layers; use
-[`di-effect repo normalize layout-state-var`][ref-10] to normalize and move strays into the
-canonical tree.
+[`di-effect repo normalize layout-state-var`][implementation-var-state] to normalize and move strays
+into the canonical tree.
 
 Artifacts are generated outputs (for example Sphinx HTML, diagrams, exports) and are not committed;
 regenerate with [RUN-16](runbook-registry.md) or `just docs`.
@@ -302,8 +305,8 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 - Allure CLI can live in `var/tools/allure/` (preferred); set `ALLURE_BIN` to a full path or PATH
   command name to override.
 - dbt outputs are routed via `DI_EFFECT_DBT_VAR` (default: `var/tools/dbt`).
-- Use [`di-effect repo normalize layout-state-tools`][ref-11] to normalize tool state when it lands
-  under [`tools/`](../../../tools/).
+- Use [`di-effect repo normalize layout-state-tools`][implementation-var-state] to normalize tool
+  state when it lands under [`tools/`](../../../tools/).
 
 ---
 
@@ -324,9 +327,9 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
   `.hypothesis`, `.mypy_cache`, `.ruff_cache`, `.tox`, `.venv`, `venv`, `.coverage*`,
   `coverage.xml`, `coverage.json`, `junit.xml`, `htmlcov`, `test-reports`, `allure-*`).
 - Tool state must not live under [`tools/`](../../../tools/) (guarded by
-  [`check_tools_state.py`][ref-12]).
+  [`check_tools_state.py`][implementation-tools-state]).
 - Tool caches (for example, `tools/**/__pycache__`) must be removed; use
-  [`di-effect repo cleanup artifacts`][ref-13].
+  [`di-effect repo cleanup artifacts`][implementation-cleanup].
 - Rely on [`sitecustomize.py`](../../../sitecustomize.py) to route pycache/Hypothesis storage into
   `var/cache/`.
 - Propagate `PYTHONPYCACHEPREFIX=var/cache/pycache` to tool containers so caches stay out of
@@ -336,42 +339,36 @@ regenerate with [RUN-16](runbook-registry.md) or `just docs`.
 
 ## Maintenance
 
-- Normalize layout: [`di-effect repo normalize layout-state-var`][ref-14].
-- Clean root artifacts: [`di-effect repo cleanup artifacts`][ref-15].
-- Enforce no-residue closeout: [`di-effect repo check artifacts backup-residue`][ref-16].
+- Normalize layout: [`di-effect repo normalize layout-state-var`][implementation-var-state].
+- Clean root artifacts: [`di-effect repo cleanup artifacts`][implementation-cleanup].
+- Enforce no-residue closeout:
+  [`di-effect repo check artifacts backup-residue`][implementation-backup-residue].
 
 ---
 
 ## Retention and Quarantine Exceptions
 
-- [`di-effect repo normalize layout-state-var`][ref-17] moves known non-canonical roots (for example
-  airflow, e2e artifacts, test reports) into canonical subtrees (such as `var/tools/integration/`,
-  `var/artifacts/e2e/`, and `var/reports/tests/`) instead of deleting them.
+- [`di-effect repo normalize layout-state-var`][implementation-var-state] moves known non-canonical
+  roots (for example airflow, e2e artifacts, test reports) into canonical subtrees (such as
+  `var/tools/integration/`, `var/artifacts/e2e/`, and `var/reports/tests/`) instead of deleting
+  them.
 - Unknown `var/` entries are quarantined under `var/tmp/noncanonical/` for manual review.
-- [`di-effect repo cleanup artifacts`][ref-18] leaves `var/` untouched unless `--include-var` is
-  set; use that flag only when intentional cleanup is required. Even with `--include-var`, cleanup
-  preserves live runtime projections under `var/system/`, `var/tools/`, and the canonical completion
-  projection under `var/artifacts/completions/`.
-- [`di-effect repo check artifacts backup-residue`][ref-19] shares the cleanup target set for
-  disposable `var/cache/`, `var/reports/`, `var/tmp/`, and empty artifact-class roots, so closeout
-  gates do not leave test/report/cache residue behind.
+- [`di-effect repo cleanup artifacts`][implementation-cleanup] leaves `var/` untouched unless
+  `--include-var` is set; use that flag only when intentional cleanup is required. Even with
+  `--include-var`, cleanup preserves live runtime projections under `var/system/`, `var/tools/`, and
+  the canonical completion projection under `var/artifacts/completions/`.
+- [`di-effect repo check artifacts backup-residue`][implementation-backup-residue] shares the
+  cleanup target set for disposable `var/cache/`, `var/reports/`, `var/tmp/`, and empty
+  artifact-class roots, so closeout gates do not leave test/report/cache residue behind.
 
-[ref-1]: ../../../.config/tooling/repo/repo_root_layout.toml
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/var_state.py
-[ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/var_state.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py
-[ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifacts/cleanup.py
-[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/var_state.py
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifacts/cleanup.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/backup_residue.py
-[ref-17]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/var_state.py
-[ref-18]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifacts/cleanup.py
-[ref-19]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/backup_residue.py
-[ref-2]: ../../../.config/tooling/repo/repo_root_layout.toml
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-4]: ../../../.config/tooling/repo/semantic_naming.toml
-[ref-5]: ../../../.config/tooling/repo/semantic_naming.toml
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/governance.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py
-[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/dev.py
-[ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/optional_groups.py
+[implementation-backup-residue]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/backup_residue.py
+[implementation-cleanup]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifacts/cleanup.py
+[implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[implementation-dev]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/dev.py
+[implementation-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/governance.py
+[implementation-optional-groups]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/optional_groups.py
+[implementation-semantic]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py
+[implementation-tools-state]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py
+[implementation-var-state]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/var_state.py
+[policy-repo-root-layout]: ../../../.config/tooling/repo/repo_root_layout.toml
+[policy-semantic-naming]: ../../../.config/tooling/repo/semantic_naming.toml

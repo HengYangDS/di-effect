@@ -14,6 +14,11 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_lines
+from di_effect_tooling.format.policy.state import EVIDENCE_STORAGE_LARGE_JSONL_BYTES
+from di_effect_tooling.format.policy.state import EVIDENCE_STORAGE_PARSER_DEPENDENCY_POLICY
+from di_effect_tooling.format.policy.state import EVIDENCE_STORAGE_PROJECTION_RULE
+from di_effect_tooling.format.policy.state import EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES
+from di_effect_tooling.format.policy.state import EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS
 from di_effect_tooling.repo.opportunity.skill_proof.contract import escape_markdown_table_cell
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
@@ -38,9 +43,6 @@ _IGNORED_PREFIXES = (
     'var/venvs/',
 )
 _APPEND_ONLY_SUFFIX = '.jsonl'
-_LARGE_JSONL_BYTES = 1_000_000
-_TAIL_SAMPLE_ROWS = 200
-_TAIL_SAMPLE_BYTES = 200_000
 _MAX_ROWS = 10
 _MAX_OPPORTUNITY_PATHS = 5
 _SIZE_CLASSES = (
@@ -104,19 +106,15 @@ def build_skill_evidence_storage_audit(root: Path) -> dict[str, object]:
         'version': 1,
         'audited_roots': [root_path.as_posix() for root_path in _AUDIT_ROOTS],
         'jsonl_file_count': len(rows),
-        'large_jsonl_count': sum(1 for size, _row in rows_with_sizes if size >= _LARGE_JSONL_BYTES),
+        'large_jsonl_count': sum(
+            1 for size, _row in rows_with_sizes if size >= EVIDENCE_STORAGE_LARGE_JSONL_BYTES
+        ),
         'projection_candidate_count': len(projection_candidates),
         'total_jsonl_size_class': _size_class(total_bytes),
-        'tail_sample_rows': _TAIL_SAMPLE_ROWS,
-        'tail_sample_byte_limit': _TAIL_SAMPLE_BYTES,
-        'parser_policy': (
-            'Use canonical JSON/JSONL helpers; optional orjson may only enter through the existing '
-            'stdlib helper fast path after profiling shows JSON parsing is the bottleneck.'
-        ),
-        'storage_policy': (
-            'JSONL remains the write-side primitive for append-only facts; add a compacted/indexed '
-            'projection only for repeated random-access, join, or long-window analytics evidence.'
-        ),
+        'tail_sample_rows': EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS,
+        'tail_sample_byte_limit': EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES,
+        'parser_policy': EVIDENCE_STORAGE_PARSER_DEPENDENCY_POLICY,
+        'storage_policy': EVIDENCE_STORAGE_PROJECTION_RULE,
         'largest_jsonl': rows[:_MAX_ROWS],
     }
 
@@ -180,8 +178,14 @@ def render_skill_evidence_storage_markdown_lines(value: object) -> list[str]:
         f'- Large JSONL files: {audit.get("large_jsonl_count", 0)}',
         f'- Projection candidates: {audit.get("projection_candidate_count", 0)}',
         f'- Total JSONL size class: {audit.get("total_jsonl_size_class", "<10KB")}',
-        f'- Tail sample row limit: {audit.get("tail_sample_rows", _TAIL_SAMPLE_ROWS)}',
-        f'- Tail sample byte limit: {audit.get("tail_sample_byte_limit", _TAIL_SAMPLE_BYTES)}',
+        (
+            '- Tail sample row limit: '
+            f'{audit.get("tail_sample_rows", EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS)}'
+        ),
+        (
+            '- Tail sample byte limit: '
+            f'{audit.get("tail_sample_byte_limit", EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES)}'
+        ),
         f'- Parser policy: {escape_markdown_table_cell(audit.get("parser_policy"))}',
         f'- Storage policy: {escape_markdown_table_cell(audit.get("storage_policy"))}',
         '',
@@ -228,20 +232,24 @@ def _iter_jsonl_files(root: Path) -> tuple[Path, ...]:
 def _jsonl_storage_row(*, root: Path, path: Path) -> tuple[int, dict[str, object]]:
     rel_path = _repo_rel(root, path)
     size = path.stat().st_size
-    tail_lines = tail_jsonl_lines(path, max_lines=_TAIL_SAMPLE_ROWS, max_bytes=_TAIL_SAMPLE_BYTES)
+    tail_lines = tail_jsonl_lines(
+        path,
+        max_lines=EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS,
+        max_bytes=EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES,
+    )
     tail_sample_bytes = sum(len(f'{line}\n'.encode()) for line in tail_lines)
     storage_role, query_strategy, recommended_action = _stream_strategy(rel_path, size)
     status = _status(rel_path, size)
     row: dict[str, object] = {
         'path': rel_path,
         'size_class': _size_class(size),
-        'large': size >= _LARGE_JSONL_BYTES,
+        'large': size >= EVIDENCE_STORAGE_LARGE_JSONL_BYTES,
         'status': status,
         'storage_role': storage_role,
         'query_strategy': query_strategy,
         'recommended_action': recommended_action,
     }
-    if size >= _LARGE_JSONL_BYTES or status == 'projection_candidate':
+    if size >= EVIDENCE_STORAGE_LARGE_JSONL_BYTES or status == 'projection_candidate':
         row['tail_sample_window'] = _tail_sample_window(size=size, row_count=len(tail_lines))
     if status == 'projection_candidate':
         row['bytes'] = size
@@ -270,7 +278,7 @@ def _stream_strategy(rel_path: str, size: int) -> tuple[str, str, str]:
     known = _known_stream_strategy(rel_path)
     if known is not None:
         return known
-    if size >= _LARGE_JSONL_BYTES:
+    if size >= EVIDENCE_STORAGE_LARGE_JSONL_BYTES:
         return (
             'unclassified_evidence_stream',
             'unknown; no approved bounded reader or projection is declared',
@@ -287,7 +295,7 @@ def _stream_strategy(rel_path: str, size: int) -> tuple[str, str, str]:
 def _status(rel_path: str, size: int) -> str:
     if _known_stream_strategy(rel_path) is not None:
         return 'bounded'
-    if size >= _LARGE_JSONL_BYTES:
+    if size >= EVIDENCE_STORAGE_LARGE_JSONL_BYTES:
         return 'projection_candidate'
     return 'small'
 
@@ -325,9 +333,9 @@ def _row_tail_sample_label(row: Mapping[str, object]) -> str:
 
 
 def _tail_sample_window(*, size: int, row_count: int) -> str:
-    if row_count >= _TAIL_SAMPLE_ROWS:
+    if row_count >= EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS:
         return 'row_limited'
-    if size > _TAIL_SAMPLE_BYTES:
+    if size > EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES:
         return 'byte_limited'
     return 'complete_file'
 

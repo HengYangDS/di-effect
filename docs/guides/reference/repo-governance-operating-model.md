@@ -15,10 +15,11 @@ truth center.
 
 - [Tao](../../../system/tao.md) remains the source of judgment and constitution.
 - [BP-023](../../operations/blueprint/bp-023-subject-transition-kernel-blueprint.md),
-  [ADR-039][ref-1], and
-  [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define kernel
-  and ontology constraints.
-- [DEC-009][ref-2] defines the active collaboration and projection contract.
+  [ADR-039][decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence],
+  and [ADR-041](../../adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md) define
+  kernel and ontology constraints.
+- [DEC-009][decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection] defines the
+  active collaboration and projection contract.
 - This document explains how those constraints compile into policy files, hooks, runners, reports,
   and audit loops.
 
@@ -80,11 +81,12 @@ The governance system is implemented as five control planes.
 
 - Local CI orchestration is container-first by design.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
-  ([implementation][ref-3]) enforces this contract for developer-triggered local CI runs.
+  ([implementation][implementation-control]) enforces this contract for developer-triggered local CI
+  runs.
 - [`.githooks/pre-commit`](../../../.githooks/pre-commit) and
   [`.githooks/pre-push`](../../../.githooks/pre-push) route gate execution through Docker services.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
-  `execution/boundary.py` ([implementation][ref-4]) asserts boundary markers in
+  `execution/boundary.py` ([implementation][implementation-boundary]) asserts boundary markers in
   [`justfile`](../../../justfile), hooks, and CI runner code.
 - Explicit break-glass path: `DI_EFFECT_HOOKS='runtime=host'`.
 
@@ -195,7 +197,8 @@ When changing governance behavior, apply this sequence:
 
 ## Execution Rollout and Closure
 
-The governance program is operationalized through [Runbook: Governance Rollout + Closure][ref-5].
+The governance program is operationalized through
+[Runbook: Governance Rollout + Closure][runbook-runbook-registry].
 
 Use that runbook as the execution authority for stage-by-stage rollout, evidence requirements, and
 hard closure criteria.
@@ -224,14 +227,14 @@ focused here and resolve current surface coverage through the checked rules surf
 machine owner.
 
 - Surface matrix: [rules/README.md](../../../rules/README.md#coverage-contract)
-- Machine owner: [`.config/tooling/repo/meta/surface_roles.toml`][ref-6]
+- Machine owner: [`.config/tooling/repo/meta/surface_roles.toml`][policy-surface-roles]
 
 Use those surfaces for filesystem-derived inventories and stop conditions across policy files, lint
 config, CI templates, hooks, scripts, packages, tests, runtime policy modules, runbooks, and rules.
 
-[ref-1]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-2]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
-[ref-5]: runbook-registry.md#runbook-governance-rollout-closure
-[ref-6]: ../../../.config/tooling/repo/meta/surface_roles.toml
+[decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[decision-dec-009-worktree-first-local-collaboration-and-gitlab-projection]: ../../dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[implementation-boundary]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[policy-surface-roles]: ../../../.config/tooling/repo/meta/surface_roles.toml
+[runbook-runbook-registry]: runbook-registry.md#runbook-governance-rollout-closure

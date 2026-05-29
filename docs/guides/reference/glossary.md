@@ -25,7 +25,7 @@ This document is split into focused sections:
 - [Concurrency Model](#concurrency-model)
 - [Error Handling](#error-handling)
 - [ADR Terminology](#adr-terminology)
-- [ADR-007: Exceptions Implementation Strategy][ref-1]
+- [ADR-007: Exceptions Implementation Strategy][guide-adr-007-exceptions-implementation-strategy]
 - [Architecture Decision 030 # use ADR](#architecture-decision-030--use-adr)
 - [Performance Terminology](#performance-terminology)
 - [Type System](#type-system)
@@ -1185,4 +1185,4 @@ navigation.
 - **Document owner**: DI+Effect framework team
 - **Review cadence**: Required before every release
 
-[ref-1]: #adr-007-exceptions-implementation-strategy
+[guide-adr-007-exceptions-implementation-strategy]: #adr-007-exceptions-implementation-strategy

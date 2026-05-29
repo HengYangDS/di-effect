@@ -21,8 +21,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 - For integration stack,
   [`.config/env/integration/.env.integration.example`](integration/.env.integration.example) is the
   env SSOT for
-  [`tools/integration/docker-compose.integration.yml`][ref-1]
-  variable references.
+  [`tools/integration/docker-compose.integration.yml`][config-docker-compose-integration] variable
+  references.
 - For tools stack, [`.config/env/tools/.env.tools.example`](tools/.env.tools.example) is the env
   SSOT for the tool-stack compose surfaces indexed in [`tools/README.md`](../../tools/README.md)
   (`tools/**/docker-compose*.yml|yaml`) and direct env consumers such as
@@ -38,8 +38,8 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
   [`tools/lineage/marquez.yml`](../../tools/lineage/marquez.yml)) must receive those aliases from
   their companion compose service instead of embedding defaults.
 - Python source files must reference runtime env paths via
-  [`di_effect_tooling.repo.env`][ref-2]
-  constants (for example `TOOLS_ENV_LOCAL_REL`), not hard-coded path literals.
+  [`di_effect_tooling.repo.env`][implementation-env] constants (for example `TOOLS_ENV_LOCAL_REL`),
+  not hard-coded path literals.
 - Compose-published host ports must be env-governed. If a service keeps a fixed in-container port,
   track the published port separately (for example `*_HOST_PORT`) instead of hard-coding `1234:1234`
   in compose.
@@ -67,5 +67,5 @@ Runtime `.env` templates for applications and integration stacks. Tool environme
 
 Local files are ignored by git and should be created per developer machine only.
 
-[ref-1]: ../../tools/integration/docker-compose.integration.yml
-[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/
+[config-docker-compose-integration]: ../../tools/integration/docker-compose.integration.yml
+[implementation-env]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/

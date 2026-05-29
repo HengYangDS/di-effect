@@ -24,7 +24,8 @@
 - Reference map points to the domain map (index) for the document.
 - Split section files link to their parent document.
 - If the document is the domain map, use "This document".
-- Data-platform domain map: [`docs/guides/data-platform/README.md#data-platform---overview`][ref-1].
+- Data-platform domain map:
+  [`docs/guides/data-platform/README.md#data-platform---overview`][guide-readme].
 - ADR domain map: [`docs/adr/adr-index.md`](../../adr/adr-index.md).
 - Use a single-line Reference map entry (avoid wrapped link lines).
 
@@ -37,13 +38,13 @@
 ### File Naming
 
 - Governed docs root is [`docs/README.md`](../../README.md); naming policy is loaded from
-  [`.config/tooling/repo/doc_naming.toml`][ref-2].
+  [`.config/tooling/repo/doc_naming.toml`][policy-doc-naming].
 - Default rule for docs is lowercase kebab-case: `lowercase-kebab-case.md`.
 - Ordered filenames use `NN-lowercase-kebab.md` and are allowed only in policy-listed series
   directories.
 - ADR filenames use `adr-NNN-lowercase-kebab.md`.
 - Live convention filenames under [`docs/README.md`](../../README.md) are limited to the structured
-  `docs_convention_files` entries in [`.config/tooling/repo/doc_naming.toml`][ref-3].
+  `docs_convention_files` entries in [`.config/tooling/repo/doc_naming.toml`][policy-doc-naming].
 - Repo-wide uppercase Markdown convention files are limited to the structured
   `repo_convention_files` and `root_allow_files` entries in the same policy.
 - Any new exception must be added to the tracked policy first with `owner`, `reason`, and
@@ -88,9 +89,9 @@ Approved language identifiers:
   `python`, `sql`, `text`, `toml`, `yaml`.
 - To add a new identifier, update this list plus
   `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/content.py`
-  ([implementation][ref-4]) and
+  ([implementation][implementation-content]) and
   `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py`
-  ([implementation][ref-5]).
+  ([implementation][implementation-quality]).
 
 Command and output separation:
 
@@ -192,9 +193,10 @@ print("ok")
 ### Auto-Generated Blocks
 
 - Use `<!-- DOC-AUTO: block_id -->` and `<!-- /DOC-AUTO -->` for generated metrics.
-- Do not edit inside auto blocks; run `di-effect docs auto-blocks` ([auto_blocks/main.py][ref-6]).
+- Do not edit inside auto blocks; run `di-effect docs auto-blocks`
+  ([auto_blocks/main.py][implementation-main]).
 - Auto blocks are checked via `di-effect docs check quality doc-freshness`
-  ([check_doc_freshness.py][ref-7]).
+  ([check_doc_freshness.py][implementation-quality]).
 - Tracked generated Markdown must stay commit-stable: do not store render-time wall-clock stamps or
   checkout-specific Git state in committed docs; keep volatile provenance in runtime/state artifacts
   instead.
@@ -206,7 +208,8 @@ print("ok")
 - Bare placeholder marker words are not allowed in tracked Markdown, including templates and fenced
   code blocks. Use concrete sample IDs, sample titles, or bracketed field descriptions that are safe
   to commit after review.
-- Placeholder scans use `di-effect docs placeholders` ([scan_placeholders.py][ref-8]).
+- Placeholder scans use `di-effect docs placeholders`
+  ([scan_placeholders.py][implementation-placeholders]).
 
 ---
 
@@ -220,13 +223,14 @@ print("ok")
 - Do not use `source` or `reference` as bare visible link text. Those labels hide whether the target
   is code, proof, policy, evidence, a decision, or a named supporting document.
 - The machine-owned generic-label and suggested-role inputs live in the
-  [native Markdown policy][ref-12]; update that policy before changing checker semantics.
+  [native Markdown policy][policy-doc-native-markdown]; update that policy before changing checker
+  semantics.
 - `di-effect docs check content reference-labels` scans live governed Markdown by default, including
   docs, rules, skills, OpenSpec specs and active changes, and root entrypoints. Archived records are
   historical evidence and remain skipped by that check.
 - For readable file targets, prefer the concrete target label, for example
-  `` [`sync_metadata.py`][ref-1] ``. Use a role label only when the visible file path would be too
-  long or the sentence is about the target's role.
+  `` [`sync_metadata.py`][guide-readme] ``. Use a role label only when the visible file path would
+  be too long or the sentence is about the target's role.
 - Markdown normalizers that split long links use the same role vocabulary and fall back to the
   target leaf name, not to generic `source` or `reference` labels.
 - In navigation or entry documents, render concrete repo files as Markdown links instead of bare
@@ -254,7 +258,7 @@ These are already wired into the repo and are the default path:
 - Format: `di-effect docs format markdown` (mdformat).
 - Format lint (SSOT): `di-effect docs check content doc-format`.
 - Markdown lint: `di-effect docs check quality markdown-lint` (markdownlint-cli2, config
-  [`.config/lint/markdown/.markdownlint-cli2.yaml`][ref-9]).
+  [`.config/lint/markdown/.markdownlint-cli2.yaml`][config-markdownlint-cli2]).
 - Structure lint: `di-effect docs check content markdown-structure` (thematic breaks + table
   structure).
 - Mermaid render: `di-effect docs check quality mermaid-render --root docs` (config
@@ -274,7 +278,7 @@ These are already wired into the repo and are the default path:
 - Thematic breaks: `mdformat` (no custom fixer required).
 - Docs index: `di-effect docs toctree`.
 - Full gate: `di-effect docs check run`.
-- Governance policy: [`.config/tooling/docs/governance.toml`][ref-10].
+- Governance policy: [`.config/tooling/docs/governance.toml`][policy-governance].
 - Freshness gate: `di-effect docs check quality doc-freshness`.
 - Auto blocks: `di-effect docs auto-blocks`.
 - Table and markdown normalization (SSOT): `di-effect docs format markdown --include-ssot`.
@@ -285,8 +289,8 @@ Notes:
   docs.
 - Pre-commit hooks are configured in [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml).
 - markdownlint-cli2 requires config filenames to end with `.markdownlint-cli2.*`; we use
-  [`.config/lint/markdown/.markdownlint-cli2.yaml`][ref-11] as the canonical dotfile name (stable;
-  do not rename or relocate).
+  [`.config/lint/markdown/.markdownlint-cli2.yaml`][config-markdownlint-cli2] as the canonical
+  dotfile name (stable; do not rename or relocate).
 - Mermaid render supports cache + parallel jobs: `--jobs`, `--cache/--no-cache`.
 - Set `DI_EFFECT_MERMAID_JOBS=16` locally to maximize throughput; set `DI_EFFECT_MERMAID_CACHE=0` to
   force full re-renders. Use `DI_EFFECT_MERMAID_JOBS_MIN` and `DI_EFFECT_MERMAID_JOBS_MAX` to tune
@@ -320,15 +324,12 @@ Use these if you want stricter editorial enforcement beyond the repo baseline.
 1. Fix any SSOT-specific warnings from `check_doc_format`.
 1. Keep links relative and avoid directory links.
 
-[ref-1]: ../data-platform/README.md#data-platform---overview
-[ref-10]: ../../../.config/tooling/docs/governance.toml
-[ref-11]: ../../../.config/lint/markdown/.markdownlint-cli2.yaml
-[ref-12]: ../../../.config/tooling/repo/doc_native_markdown.toml
-[ref-2]: ../../../.config/tooling/repo/doc_naming.toml
-[ref-3]: ../../../.config/tooling/repo/doc_naming.toml
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/content.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/auto_blocks/__main__.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/placeholders.py
-[ref-9]: ../../../.config/lint/markdown/.markdownlint-cli2.yaml
+[config-markdownlint-cli2]: ../../../.config/lint/markdown/.markdownlint-cli2.yaml
+[guide-readme]: ../data-platform/README.md#data-platform---overview
+[implementation-content]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/content.py
+[implementation-main]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/auto_blocks/__main__.py
+[implementation-placeholders]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/quality/placeholders.py
+[implementation-quality]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[policy-doc-naming]: ../../../.config/tooling/repo/doc_naming.toml
+[policy-doc-native-markdown]: ../../../.config/tooling/repo/doc_native_markdown.toml
+[policy-governance]: ../../../.config/tooling/docs/governance.toml

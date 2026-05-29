@@ -14,6 +14,9 @@ from typing import TYPE_CHECKING
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
+from di_effect_tooling.repo.runtime.policy.require_scalar import require_int
+from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
+from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
 # ============================================================================
 # Type Checking
@@ -35,6 +38,13 @@ if TYPE_CHECKING:
     JSON_ALLOWED_FILES: set[str]
     JSON_ALLOWED_PREFIXES: set[str]
     EXT_ALLOWLIST: dict[str, set[str]]
+    EVIDENCE_STORAGE_APPEND_ONLY_FORMAT: str
+    EVIDENCE_STORAGE_LARGE_JSONL_BYTES: int
+    EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS: int
+    EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES: int
+    EVIDENCE_STORAGE_PARSER_DEPENDENCY_POLICY: str
+    EVIDENCE_STORAGE_PROJECTION_RULE: str
+    EVIDENCE_STORAGE_ORJSON_GATE: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -59,6 +69,13 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'JSON_ALLOWED_FILES',
     'JSON_ALLOWED_PREFIXES',
     'EXT_ALLOWLIST',
+    'EVIDENCE_STORAGE_APPEND_ONLY_FORMAT',
+    'EVIDENCE_STORAGE_LARGE_JSONL_BYTES',
+    'EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS',
+    'EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES',
+    'EVIDENCE_STORAGE_PARSER_DEPENDENCY_POLICY',
+    'EVIDENCE_STORAGE_PROJECTION_RULE',
+    'EVIDENCE_STORAGE_ORJSON_GATE',
 )
 
 # ============================================================================
@@ -136,6 +153,39 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     runtime_table = payload['runtime']
     namespace['_LOG_PREFIXES'] = _as_string_set(runtime_table['log_prefixes'])
     namespace['_JSONL_PREFIXES'] = _as_string_set(runtime_table['jsonl_prefixes'])
+
+    evidence_storage_table = payload['evidence_storage']
+    namespace['EVIDENCE_STORAGE_APPEND_ONLY_FORMAT'] = require_string(
+        evidence_storage_table.get('append_only_format'),
+        field='evidence_storage.append_only_format',
+    )
+    namespace['EVIDENCE_STORAGE_LARGE_JSONL_BYTES'] = require_int(
+        evidence_storage_table.get('large_jsonl_bytes'),
+        field='evidence_storage.large_jsonl_bytes',
+        minimum=1,
+    )
+    namespace['EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS'] = require_int(
+        evidence_storage_table.get('tail_sample_rows'),
+        field='evidence_storage.tail_sample_rows',
+        minimum=1,
+    )
+    namespace['EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES'] = require_int(
+        evidence_storage_table.get('tail_sample_bytes'),
+        field='evidence_storage.tail_sample_bytes',
+        minimum=1,
+    )
+    namespace['EVIDENCE_STORAGE_PARSER_DEPENDENCY_POLICY'] = require_string(
+        evidence_storage_table.get('parser_dependency_policy'),
+        field='evidence_storage.parser_dependency_policy',
+    )
+    namespace['EVIDENCE_STORAGE_PROJECTION_RULE'] = require_string(
+        evidence_storage_table.get('projection_rule'),
+        field='evidence_storage.projection_rule',
+    )
+    namespace['EVIDENCE_STORAGE_ORJSON_GATE'] = require_string_tuple(
+        evidence_storage_table.get('orjson_gate'),
+        field='evidence_storage.orjson_gate',
+    )
 
     txt_table = payload['txt']
     namespace['TXT_PREFIXES'] = _as_string_set(txt_table['prefixes'])

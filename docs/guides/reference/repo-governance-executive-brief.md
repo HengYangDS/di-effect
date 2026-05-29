@@ -35,7 +35,8 @@ gates.
 
 - Local CI gates are container-first by default.
 - Commit/push hooks route gate execution through Docker services.
-- Boundary conformance is itself checked by code ([`execution_boundary.py`][ref-1]).
+- Boundary conformance is itself checked by code
+  ([`execution_boundary.py`][implementation-boundary]).
 - Break-glass path is explicit and auditable: `DI_EFFECT_HOOKS='runtime=host'`.
 
 ### Why this matters
@@ -80,7 +81,7 @@ Approve a governance change only if all checks are satisfied:
 | `drift_automation`   | Weeks 6-8  | detect and surface regressions early     | schedule strict drift scans; enforce template/registry sync discipline; track trend deltas in compliance outputs        | scheduled lanes produce stable trend artifacts; drift alerts are actionable          |
 | `release_governance` | Weeks 9-12 | convert governance into release contract | formalize go/no-go checklist; bind release readiness to policy + test + evidence gates; define escalation ownership     | release checklist executed with auditable evidence and zero blocking governance gaps |
 
-Execution authority: [Runbook: Governance Rollout + Closure][ref-2]
+Execution authority: [Runbook: Governance Rollout + Closure][runbook-runbook-registry]
 
 ### Immediate convergence plan (operational now)
 
@@ -138,8 +139,7 @@ Use this before merge/release sign-off:
 - Command registry: [runbook-registry.md](runbook-registry.md)
 - CI contract: [../../operations/ci-contract.md](../../operations/ci-contract.md)
 - CI execution checklist: [../../operations/ci-checklist.md](../../operations/ci-checklist.md)
-- Execution runbook: [Runbook: Governance Rollout + Closure][ref-3]
+- Execution runbook: [Runbook: Governance Rollout + Closure][runbook-runbook-registry]
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
-[ref-2]: runbook-registry.md#runbook-governance-rollout-closure
-[ref-3]: runbook-registry.md#runbook-governance-rollout-closure
+[implementation-boundary]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[runbook-runbook-registry]: runbook-registry.md#runbook-governance-rollout-closure

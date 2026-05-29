@@ -24,25 +24,29 @@ development manifest.
 
 - [`requirements-dev.txt`](requirements-dev.txt): dev requirements
   ([RUN-61](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-dev.lock`](requirements-dev.lock): dev lockfile ([RUN-72][ref-1]).
+- [`requirements-dev.lock`](requirements-dev.lock): dev lockfile
+  ([RUN-72][runbook-runbook-registry-justfile-and-ci]).
 - [`requirements-optional-pydantic.txt`](requirements-optional-pydantic.txt): optional pydantic base
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-optional-pydantic.lock`](requirements-optional-pydantic.lock): optional pydantic
-  base lockfile ([RUN-72][ref-3]).
-- [`requirements-optional-pydantic-orchestration.txt`][ref-4]: airflow/dagster/prefect
+  base lockfile ([RUN-72][runbook-runbook-registry-justfile-and-ci]).
+- [`requirements-optional-pydantic-orchestration.txt`][guide-requirements-optional-pydantic-orchestration]:
+  airflow/dagster/prefect
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic-orchestration.lock`][ref-5]: orchestration lockfile
-  ([RUN-72][ref-6]).
-- [`requirements-optional-pydantic-governance.txt`][ref-7]: datahub
-  ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic-governance.lock`][ref-8]: governance lockfile ([RUN-72][ref-9]).
+- [`requirements-optional-pydantic-orchestration.lock`][guide-requirements-optional-pydantic-orchestration-3]:
+  orchestration lockfile ([RUN-72][runbook-runbook-registry-justfile-and-ci]).
+- [`requirements-optional-pydantic-governance.txt`][guide-requirements-optional-pydantic-governance]:
+  datahub ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
+- [`requirements-optional-pydantic-governance.lock`][guide-requirements-optional-pydantic-governance-3]:
+  governance lockfile ([RUN-72][runbook-runbook-registry-justfile-and-ci]).
 - [`requirements-optional-pydantic-db.txt`](requirements-optional-pydantic-db.txt): dolphindb
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-optional-pydantic-db.lock`](requirements-optional-pydantic-db.lock): db lockfile
-  ([RUN-72][ref-10]).
+  ([RUN-72][runbook-runbook-registry-justfile-and-ci]).
 - [`requirements-optional-pydantic-dataeng.txt`](requirements-optional-pydantic-dataeng.txt): soda
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- [`requirements-optional-pydantic-dataeng.lock`][ref-11]: dataeng lockfile ([RUN-72][ref-12]).
+- [`requirements-optional-pydantic-dataeng.lock`][guide-requirements-optional-pydantic-dataeng]:
+  dataeng lockfile ([RUN-72][runbook-runbook-registry-justfile-and-ci]).
 
 ---
 
@@ -51,7 +55,9 @@ development manifest.
 - `.txt` manifests are generated from [`pyproject.toml`](../../pyproject.toml)
   ([RUN-61](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
   [RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
-- `.lock` files are pinned with the repo lock tooling ([RUN-72][ref-13], [RUN-73][ref-14]).
+- `.lock` files are pinned with the repo lock tooling
+  ([RUN-72][runbook-runbook-registry-justfile-and-ci],
+  [RUN-73][runbook-runbook-registry-justfile-and-ci]).
 - Lock compilation uses `uv pip compile --universal --no-strip-markers` to keep a single lock
   portable across Windows/Linux/macOS while preserving platform markers.
 
@@ -68,16 +74,9 @@ development manifest.
 - The dataeng profile is generated for the active Python 3.12 epoch and includes the `soda` extra in
   the default manifest and lock.
 
-[ref-1]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-10]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-11]: requirements-optional-pydantic-dataeng.lock
-[ref-12]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-13]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-14]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-3]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-4]: requirements-optional-pydantic-orchestration.txt
-[ref-5]: requirements-optional-pydantic-orchestration.lock
-[ref-6]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-7]: requirements-optional-pydantic-governance.txt
-[ref-8]: requirements-optional-pydantic-governance.lock
-[ref-9]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[guide-requirements-optional-pydantic-dataeng]: requirements-optional-pydantic-dataeng.lock
+[guide-requirements-optional-pydantic-governance]: requirements-optional-pydantic-governance.txt
+[guide-requirements-optional-pydantic-governance-3]: requirements-optional-pydantic-governance.lock
+[guide-requirements-optional-pydantic-orchestration]: requirements-optional-pydantic-orchestration.txt
+[guide-requirements-optional-pydantic-orchestration-3]: requirements-optional-pydantic-orchestration.lock
+[runbook-runbook-registry-justfile-and-ci]: ../../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts

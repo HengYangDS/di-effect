@@ -212,7 +212,9 @@ def test_default_policy_rejects_generic_keys_on_active_repository_surfaces() -> 
     rel_paths = (
         'README.md',
         '.config/README.md',
+        '.config/ci/README.md',
         'docs/README.md',
+        'docs/guides/reference/documentation-style-guide.md',
         'openspec/changes/README.md',
         'openspec/specs/document-lifecycle/spec.md',
         'packages/README.md',

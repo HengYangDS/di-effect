@@ -509,6 +509,28 @@ def _guideline_line_limits(policy: RuntimeNamespace) -> dict[str, int]:
     }
 
 
+def _collect_guideline_route_issues(
+    *,
+    memberships: dict[str, tuple[str, ...]],
+    policy: RuntimeNamespace,
+) -> list[str]:
+    issues: list[str] = []
+    route_paths = _guideline_route_paths(policy)
+    declared_guidelines = set(memberships)
+    route_allowed = set(policy.GUIDELINE_DECISION_PATHS) | set(policy.GUIDELINE_REFERENCE_PATHS)
+    for rel_path in sorted(route_paths.difference(declared_guidelines)):
+        issues.append(
+            f'{rel_path}: guideline route step targets a path outside guideline_taxonomy; '
+            'add the path to the taxonomy or remove it from route_steps'
+        )
+    for rel_path in sorted(route_paths.difference(route_allowed)):
+        issues.append(
+            f'{rel_path}: guideline route step must point to decision or reference material; '
+            'entrypoint, index, and metadata files cannot own the decision route'
+        )
+    return issues
+
+
 def _collect_guideline_taxonomy_issues(
     *,
     visible_paths: Sequence[str],
@@ -547,6 +569,8 @@ def _collect_guideline_taxonomy_issues(
             f'metadata_paths: expected {list(expected_bundle)!r}, found {list(actual_bundle)!r}'
         )
 
+    issues.extend(_collect_guideline_route_issues(memberships=memberships, policy=policy))
+
     line_limits = _guideline_line_limits(policy)
     for rel_path, categories in sorted(memberships.items()):
         text = documents.get(rel_path)
@@ -563,6 +587,16 @@ def _collect_guideline_taxonomy_issues(
             'owning SSOT'
         )
     return issues
+
+
+def _guideline_route_paths(policy: RuntimeNamespace) -> set[str]:
+    paths: set[str] = set()
+    for row in policy.GUIDELINE_ROUTE_STEPS:
+        raw_paths = getattr(row, 'paths', ())
+        if not isinstance(raw_paths, tuple):
+            continue
+        paths.update(str(path) for path in raw_paths)
+    return paths
 
 
 def _collect_unclassified_rule_document_issues(

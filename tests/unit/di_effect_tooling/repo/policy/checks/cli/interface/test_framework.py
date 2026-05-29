@@ -10,6 +10,7 @@ import pytest
 
 import di_effect_tooling.cli.reporting.output as output_module
 import di_effect_tooling.repo.policy.checks.cli.interface.framework as module
+import di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy as framework_policy
 import di_effect_tooling.repo.policy.checks.surfaces.cli.framework as inspection_module
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
@@ -31,6 +32,19 @@ def test_path_matches_prefix_accepts_exact_and_nested() -> None:
     assert not inspection_module._path_matches_prefix(  # noqa: SLF001
         'packages/di-effect-cli-extra/doctor.py',
         prefix,
+    )
+
+
+def test_cli_framework_decision_keeps_cyclopts_as_benchmark_candidate() -> None:
+    assert framework_policy.CLI_FRAMEWORK_ACTIVE_FRAMEWORK == 'typer'
+    assert framework_policy.CLI_FRAMEWORK_ACTIVE_ADAPTER == (
+        'di_effect_tooling.cli.runtime_support.entrypoint'
+    )
+    assert framework_policy.CLI_FRAMEWORK_CANDIDATE_FRAMEWORK == 'cyclopts'
+    assert framework_policy.CLI_FRAMEWORK_CANDIDATE_STATUS == 'benchmark-required'
+    assert any(
+        'command registry inventory parity' in item
+        for item in framework_policy.CLI_FRAMEWORK_MIGRATION_REQUIRES
     )
 
 

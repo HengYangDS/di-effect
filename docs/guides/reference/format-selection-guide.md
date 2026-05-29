@@ -40,7 +40,7 @@ Back: [Guides - Reference](README.md)
 These tool-bound files are allowed at repo root (generated files are optional):
 
 - [`.gitlab-ci.yml`](../../../.gitlab-ci.yml) (from
-  [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-14] when GitLab CI is enabled)
+  [`.config/ci/templates/hosted/gitlab-ci.yml`][workflow-gitlab-ci] when GitLab CI is enabled)
 - [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)
 - [`.readthedocs.yml`](../../../.readthedocs.yml)
 - [`tox.ini`](../../../tox.ini)
@@ -55,7 +55,7 @@ These tool-bound files are allowed at repo root (generated files are optional):
   - allowed for snapshot fixtures under `tests/snapshots/**`;
   - allowed under `var/` for runtime evidence artifacts;
   - optional file-level exceptions are allowed only when explicitly listed in
-    [`.config/tooling/repo/format_selection.toml`][ref-1] and documented in
+    [`.config/tooling/repo/format_selection.toml`][policy-format-selection] and documented in
     `.config/tooling/repo/format_exceptions.toml`.
 
 - `.log` is runtime-only and must live under `var/`.
@@ -68,9 +68,9 @@ These tool-bound files are allowed at repo root (generated files are optional):
 
 Some extensions remain valid under broad tool-bound prefixes, but a specific repository-owned file
 can still be retired. Use `[files.disallowed]` in
-[`.config/tooling/repo/format_selection.toml`][ref-1] for exact path rejects with migration
-guidance. This keeps tool-mandated YAML valid where needed while blocking retired human-authored
-policy surfaces from returning under a broad prefix such as `.config/`.
+[`.config/tooling/repo/format_selection.toml`][policy-format-selection] for exact path rejects with
+migration guidance. This keeps tool-mandated YAML valid where needed while blocking retired
+human-authored policy surfaces from returning under a broad prefix such as `.config/`.
 
 ---
 
@@ -103,8 +103,8 @@ flowchart TB
 ## Repo Examples
 
 - TOML: [`pyproject.toml`](../../../pyproject.toml),
-  [`resources/packs/examples/manifest.toml`][ref-2],
-  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`][ref-3]
+  [`resources/packs/examples/manifest.toml`][policy-manifest],
+  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`][policy-registry]
 - JSON: [`resources/schema/`](../../../resources/schema/),
   [`resources/locks/release.lock.json`](../../../resources/locks/release.lock.json),
   [`tests/snapshots/`](../../../tests/snapshots/)
@@ -126,9 +126,10 @@ flowchart TB
 
 - When human-friendly TOML is the source of truth and JSON is required by tooling, keep TOML
   canonical and export JSON.
-- Example: [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`][ref-4] is
+- Example:
+  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml`][policy-registry] is
   authoritative; JSON export via writes
-  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`][ref-5].
+  [`packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json`][config-registry].
 
 ---
 
@@ -140,7 +141,7 @@ flowchart TB
 - Do not introduce ad-hoc `.txt` files for notes/config; use `.md`/`.toml` by intent.
 - Do not commit `.log`/`.jsonl` outside `var/`.
 - Do not add new JSON outside the allowlist below without updating this guide and
-  [`.config/tooling/repo/format_selection.toml`][ref-6].
+  [`.config/tooling/repo/format_selection.toml`][policy-format-selection].
 
 ---
 
@@ -265,24 +266,26 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 
 - Run `di-effect repo governance report compliance` to write
   `var/reports/compliance/format-compliance.json`.
-- Tracked reference snapshot: [`resources/locks/format-compliance.lock.json`][ref-7].
+- Tracked reference snapshot:
+  [`resources/locks/format-compliance.lock.json`][config-format-compliance-lock].
 - Add `--evidence-tag <tag>` to write `var/evidence/<tag>/compliance-report.log`.
 - Diff against a reference snapshot with
   `di-effect repo governance report compliance-diff --reference
   resources/locks/format-compliance.lock.json`
   to write `var/reports/compliance/format-compliance-diff.json`.
 - `di-effect policy run` generates the report during policy runs.
-- JSON allowlist enforcement policy lives in [`.config/tooling/repo/format_selection.toml`][ref-8]
-  and is consumed by
+- JSON allowlist enforcement policy lives in
+  [`.config/tooling/repo/format_selection.toml`][policy-format-selection] and is consumed by
   `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format` `selection.py`
-  ([implementation][ref-9]).
+  ([implementation][implementation-selection]).
 
 ---
 
 ## Optional Exception Registry
 
 - Path: `.config/tooling/repo/format_exceptions.toml` (create only when
-  [`.config/tooling/repo/format_selection.toml`][ref-10] defines non-empty `txt.allowed_files`).
+  [`.config/tooling/repo/format_selection.toml`][policy-format-selection] defines non-empty
+  `txt.allowed_files`).
 - Missing default registry means no active format exceptions.
 - Purpose: track non-default format exceptions with explicit ownership and expiry.
 - Required fields per `[[exceptions]]` entry:
@@ -338,8 +341,8 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 - YAML templates are tool-bound; keep outputs under [`.config/`](../../../.config/README.md),
   [`.github/`](../../../.github/), [`rules/`](../../../rules/README.md), or
   [`tools/`](../../../tools/README.md).
-- Tracked TOML example: [`docs/studies/format_templates/config.example.toml`][ref-11] (note: `var/`
-  is not versioned).
+- Tracked TOML example: [`docs/studies/format_templates/config.example.toml`][policy-config-example]
+  (note: `var/` is not versioned).
 - Validate templates with `di-effect repo check quality format-template-schema` (report:
   `var/reports/compliance/format-template-schema.json`).
 
@@ -359,21 +362,18 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 
 ## References
 
-- [ADR-021: Configuration Adapter and Syntax Sugar Specification][ref-12]
-- [ADR-026: Serde Serialization Strategy][ref-13]
+- [ADR-021: Configuration Adapter and Syntax Sugar
+  Specification][decision-adr-021-config-dsl-syntax-sugar]
+- [ADR-026: Serde Serialization Strategy][decision-adr-026-serialization-strategy]
 - [CLI Config Precedence](cli-config-precedence.md)
 
-[ref-1]: ../../../.config/tooling/repo/format_selection.toml
-[ref-10]: ../../../.config/tooling/repo/format_selection.toml
-[ref-11]: ../../studies/format_templates/config.example.toml
-[ref-12]: ../../adr/accepted/adr-021-config-dsl-syntax-sugar.md
-[ref-13]: ../../adr/accepted/adr-026-serialization-strategy.md
-[ref-14]: ../../../.config/ci/templates/hosted/gitlab-ci.yml
-[ref-2]: ../../../resources/packs/examples/manifest.toml
-[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-5]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json
-[ref-6]: ../../../.config/tooling/repo/format_selection.toml
-[ref-7]: ../../../resources/locks/format-compliance.lock.json
-[ref-8]: ../../../.config/tooling/repo/format_selection.toml
-[ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py
+[config-format-compliance-lock]: ../../../resources/locks/format-compliance.lock.json
+[config-registry]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json
+[decision-adr-021-config-dsl-syntax-sugar]: ../../adr/accepted/adr-021-config-dsl-syntax-sugar.md
+[decision-adr-026-serialization-strategy]: ../../adr/accepted/adr-026-serialization-strategy.md
+[implementation-selection]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py
+[policy-config-example]: ../../studies/format_templates/config.example.toml
+[policy-format-selection]: ../../../.config/tooling/repo/format_selection.toml
+[policy-manifest]: ../../../resources/packs/examples/manifest.toml
+[policy-registry]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
+[workflow-gitlab-ci]: ../../../.config/ci/templates/hosted/gitlab-ci.yml

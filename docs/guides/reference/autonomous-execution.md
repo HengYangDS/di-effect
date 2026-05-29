@@ -16,8 +16,8 @@ Autonomous execution is the default operating mode for agents in this repo. It m
 without repeated confirmations while recording assumptions and keeping SSOT, evidence, and safety
 gates consistent. For system-level governance and rollout sequencing, see
 [Repository Governance Operating Model](repo-governance-operating-model.md) and
-[Kernel Convergence and Residue Erasure][ref-1]. For Docker FIRST runtime boundary and modernization
-sequencing, see
+[Kernel Convergence and Residue Erasure][planning-bp-025-kernel-convergence-and-residue-erasure].
+For Docker FIRST runtime boundary and modernization sequencing, see
 [Docker FIRST Runtime Governance Roadmap](docker-first-runtime-governance-roadmap.md). For Temporal
 runtime operating model and recovery guidance, see
 [Temporal Migration Playbook](temporal-migration-playbook.md).
@@ -43,7 +43,7 @@ Scheduling note:
 
 - Unattended scheduling is owned by `di-effect repo temporal schedules`, implemented by
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([implementation][ref-2]).
+  ([implementation][implementation-main-3]).
 - Host platform startup registration (Windows Task Scheduler / Linux systemd / macOS launchd) is
   forbidden for runtime ownership and treated as residue cleanup only.
 - Canonical namespace is `di-effect` (not `default`) with explicit metadata ownership.
@@ -116,16 +116,18 @@ Enforcement path:
 - Shared command evidence surfaces emit heartbeats through `DI_EFFECT_COMMAND_HEARTBEAT_SECONDS` and
   support opt-in command timeouts through `DI_EFFECT_COMMAND_TIMEOUT_SECONDS`.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
-  ([implementation][ref-3]) rejects host-local execution unless in hosted CI or break-glass.
+  ([implementation][implementation-control]) rejects host-local execution unless in hosted CI or
+  break-glass.
 - Public `di-effect` quality/test/automation entrypoints are routed to the gate containers by the
   execution boundary contract. `justfile` remains a checked local projection, not the repository
   truth surface.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
-  `execution/boundary.py` ([implementation][ref-4]) is a blocking gate in lint/pre-commit and
-  validates hook markers, Docker-routed `just` recipes, CI pipeline boundary markers, and unattended
-  git policy settings.
-- Execution-boundary policy source is [`.config/tooling/repo/execution_boundary.toml`][ref-5]
-  (override via `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH`).
+  `execution/boundary.py` ([implementation][implementation-boundary]) is a blocking gate in
+  lint/pre-commit and validates hook markers, Docker-routed `just` recipes, CI pipeline boundary
+  markers, and unattended git policy settings.
+- Execution-boundary policy source is
+  [`.config/tooling/repo/execution_boundary.toml`][policy-execution-boundary] (override via
+  `DI_EFFECT_EXECUTION_BOUNDARY_POLICY_PATH`).
 
 Manual human window lock:
 
@@ -133,7 +135,7 @@ Manual human window lock:
   `var/tools/autonomy/locks/manual-window.lock`.
 - While the lock exists, unattended
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
-  `__main__.py` ([implementation][ref-6]) with `--commit` skips auto-commit.
+  `__main__.py` ([implementation][implementation-main-4]) with `--commit` skips auto-commit.
 - Remove the lock after manual operations complete to re-enable unattended commit flow.
 
 Break-glass:
@@ -230,21 +232,22 @@ di-effect repo temporal runtime doctor --require-running --require-healthy --pro
 
 Docker runtime substrate:
 
-- Compose: [`tools/autonomy/docker-compose.autonomy-dev.yml`][ref-7]
+- Compose: [`tools/autonomy/docker-compose.autonomy-dev.yml`][config-docker-compose-autonomy-dev]
 - Image: [`tools/autonomy/Dockerfile`](../../../tools/autonomy/Dockerfile)
 - Gate service: `gate-dev` (long-lived command runner for hooks, `just`, and agent gates).
 - Operator-facing entrypoints should prefer `just` recipes; [`justfile`](../../../justfile) resolves
   Docker gate compose/project defaults from
   `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`
-  ([implementation][ref-8]).
+  ([implementation][implementation-defaults]).
 - Additional gate services for strict workload partitioning:
 
   - `gate-ci`: CI lanes, test lanes, matrix/emulator execution.
   - `gate-docs`: docs build/lint lanes and example/doc-platform lanes.
   - `gate-security`: security scans (for example `gitleaks`).
 
-- [`.config/tooling/repo/execution_boundary.toml`][ref-9] defines recipe-to-service mapping;
-  boundary checks fail when a recipe runs on a non-canonical gate service.
+- [`.config/tooling/repo/execution_boundary.toml`][policy-execution-boundary] defines
+  recipe-to-service mapping; boundary checks fail when a recipe runs on a non-canonical gate
+  service.
 - OpenSpec is an on-demand CLI/toolchain capability inside gate/runtime images; it is not a
   dedicated always-on Docker service in the autonomy runtime topology.
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
@@ -257,7 +260,7 @@ Docker runtime substrate:
   [`.config/ci/emulators/gitlab.yml`](../../../.config/ci/emulators/gitlab.yml).
 - Local tox compatibility matrix lanes are pinned to:
   [`.config/ci/emulators/act.matrix.yml`](../../../.config/ci/emulators/act.matrix.yml) and
-  [`.config/ci/emulators/gitlab.matrix.yml`][ref-10].
+  [`.config/ci/emulators/gitlab.matrix.yml`][config-gitlab-matrix].
 - Optional container shell (after runtime start) via [`justfile`](../../../justfile):
   `autonomy-tmux`, which delegates to Docker Compose runtime exec.
 - CI emulator readiness check (after runtime start): `di-effect ci emulation --mode check`.
@@ -270,24 +273,25 @@ Unified governance baseline (explicit service semantics):
 
 - Service metadata + canonical runtime paths are centralized in
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker` `services.py`
-  ([implementation][ref-11]) (SSOT registry).
+  ([implementation][implementation-services]) (SSOT registry).
 - PID liveness checks are centralized in
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([implementation][ref-12]) to prevent Windows false-positive "alive" detection that can leave
-  stale lock/state.
+  ([implementation][implementation-lifecycle-audit]) to prevent Windows false-positive "alive"
+  detection that can leave stale lock/state.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py`
-  ([implementation][ref-13]) writes `var/artifacts/autonomy/autonomy_service_report.json` with
-  scheduler status, doctor summary, audit snapshot, and service registry projection.
+  ([implementation][implementation-main]) writes
+  `var/artifacts/autonomy/autonomy_service_report.json` with scheduler status, doctor summary, audit
+  snapshot, and service registry projection.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([implementation][ref-14]) writes:
+  ([implementation][implementation-lifecycle-audit]) writes:
 
   - `var/artifacts/autonomy/autonomy_runtime_report.json` (selected runtime, fallback reason,
     docker/local snapshots, issues).
   - `var/tools/autonomy/runtime/runtime_state.json` (last action/mode/exit code).
 
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([implementation][ref-15]) with `--strict` is the repository-wide gate for unmanaged high-severity
-  detached-background process risks.
+  ([implementation][implementation-lifecycle-audit]) with `--strict` is the repository-wide gate for
+  unmanaged high-severity detached-background process risks.
 - Recommended operator surfaces: `di-effect repo temporal runtime start|stop|status|doctor|recover`,
   `di-effect repo temporal schedules apply|doctor|remove`, and
   `di-effect repo autonomy lifecycle-audit --strict` (host startup ownership is blocked by Docker
@@ -318,14 +322,14 @@ Crash handling policy:
 
 - `di-effect repo temporal schedules apply`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([implementation][ref-16]) is idempotent and reconciles desired schedules.
+  ([implementation][implementation-main-3]) is idempotent and reconciles desired schedules.
 - `di-effect repo temporal runtime recover --require-running --require-healthy` provides the
   deterministic runtime recovery evidence path.
 - `di-effect repo temporal schedules remove` followed by `di-effect repo temporal schedules apply`
   provides deterministic schedule reconciliation.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime` `lifecycle_audit.py`
-  ([implementation][ref-17]) with `--strict` is the governance gate for unmanaged
-  detached-background spawns.
+  ([implementation][implementation-lifecycle-audit]) with `--strict` is the governance gate for
+  unmanaged detached-background spawns.
 
 Role pipeline details:
 
@@ -334,17 +338,17 @@ Role pipeline details:
   `di-effect repo opportunity refactor-recommendations` + `di-effect repo opportunity skill-scan`.
 - `architect`: inside
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
-  `__main__.py` ([implementation][ref-18]), materialize decision specs (`decision_specs.json`;
-  canonical artifact name in
+  `__main__.py` ([implementation][implementation-main-4]), materialize decision specs
+  (`decision_specs.json`; canonical artifact name in
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py`
-  ([implementation][ref-19])) from discovered opportunities.
+  ([implementation][implementation-cycle])) from discovered opportunities.
 - `executor`: run the `full` stage through
   `di-effect repo autonomy single-agent --stage full --verify-mode fast`.
 - `verifier`: run
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/validation` `scope.py`
-  ([implementation][ref-20]) then
+  ([implementation][implementation-scope]) then
   `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
-  ([implementation][ref-21]).
+  ([implementation][implementation-control]).
 - `governor`: enforce changed-file/line/failure budgets and optional rollback patch apply.
 - `curator`: tune/sync skill evolution and run `maintain_autonomy_memory`.
 
@@ -429,8 +433,9 @@ Proceed by default when all conditions are true:
   kept/included when they are in-scope and non-destructive; include untracked files only when
   configured; log the assumption.
 - Unattended multi-agent runs include unrelated and untracked changes by default when
-  [`.config/tooling/control_plane/git.toml`][ref-22] (or a long-lived override passed via
-  `--git-config`, such as [`.config/tooling/control_plane/git.unattended.toml`][ref-23]) enables
+  [`.config/tooling/control_plane/git.toml`][policy-git] (or a long-lived override passed via
+  `--git-config`, such as
+  [`.config/tooling/control_plane/git.unattended.toml`][policy-git-unattended]) enables
   `auto_include_unrelated` and `auto_include_untracked` (or `allow_untracked`) with safe
   `max_files`/`max_lines` limits; do not pause for confirmation.
 - Assumptions are logged when defaults are applied.
@@ -524,7 +529,7 @@ Schema:
 
 - Single-agent autonomy cycle: `di-effect repo autonomy single-agent` via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent`
-  `__main__.py` ([implementation][ref-24]).
+  `__main__.py` ([implementation][implementation-main-4]).
 - Handoff recovery evidence: `di-effect repo governance report handoff-recovery --check`.
 
 Default flags:
@@ -564,27 +569,19 @@ Default flags:
 - SSOT counts updated after SSOT changes ([SSOT-09](runbook-registry.md)).
 - `revisit=true` entries reviewed and resolved.
 
-[ref-1]: ../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
-[ref-10]: ../../../.config/ci/emulators/gitlab.matrix.yml
-[ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/services.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
-[ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py
-[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
-[ref-17]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
-[ref-18]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
-[ref-19]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
-[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/validation/scope.py
-[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
-[ref-22]: ../../../.config/tooling/control_plane/git.toml
-[ref-23]: ../../../.config/tooling/control_plane/git.unattended.toml
-[ref-24]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
-[ref-5]: ../../../.config/tooling/repo/execution_boundary.toml
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
-[ref-7]: ../../../tools/autonomy/docker-compose.autonomy-dev.yml
-[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-9]: ../../../.config/tooling/repo/execution_boundary.toml
+[config-docker-compose-autonomy-dev]: ../../../tools/autonomy/docker-compose.autonomy-dev.yml
+[config-gitlab-matrix]: ../../../.config/ci/emulators/gitlab.matrix.yml
+[implementation-boundary]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[implementation-cycle]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/artifacts/cycle.py
+[implementation-defaults]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[implementation-lifecycle-audit]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
+[implementation-main]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py
+[implementation-main-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
+[implementation-main-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
+[implementation-scope]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/rollout/validation/scope.py
+[implementation-services]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/services.py
+[planning-bp-025-kernel-convergence-and-residue-erasure]: ../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
+[policy-execution-boundary]: ../../../.config/tooling/repo/execution_boundary.toml
+[policy-git]: ../../../.config/tooling/control_plane/git.toml
+[policy-git-unattended]: ../../../.config/tooling/control_plane/git.unattended.toml

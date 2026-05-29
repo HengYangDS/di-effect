@@ -4,7 +4,7 @@ CI templates, emulator configs, and runtime helpers for policy, tests, and porta
 repository keeps hosted templates as source artifacts and defaults to local CI execution through
 `di-effect ci pipeline --mode full` (source:
 `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
-([implementation][ref-1])).
+([implementation][implementation-control])).
 
 ---
 
@@ -40,7 +40,7 @@ repository keeps hosted templates as source artifacts and defaults to local CI e
 - Enforce generated file presence while checking:
   `di-effect ci templates sync --target github,gitlab --check --require-present`
 - Hosted template sync source:
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py`][ref-2]
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py`][implementation-templates]
 - Local full gate (platform-agnostic): `di-effect ci pipeline --mode full`
 - Local fast gate: `di-effect ci pipeline --mode fast`
 - Local strict gate:
@@ -49,7 +49,7 @@ repository keeps hosted templates as source artifacts and defaults to local CI e
   `di-effect ci act`, and `di-effect ci gitlab-local`
 - Docker gate compose/project defaults are resolved from
   `packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py`
-  ([implementation][ref-3]). Do not hand-copy ad hoc
+  ([implementation][implementation-defaults]). Do not hand-copy ad hoc
   `docker compose --project-name ... -f tools/...` command strings.
 - Local full gate with automatic cross-platform safe fixes:
   `di-effect ci pipeline --mode full --auto-fix-cross-platform`
@@ -67,7 +67,7 @@ repository keeps hosted templates as source artifacts and defaults to local CI e
   `--auto-scan-skill-opportunities --auto-sync-skill-tasks`
 - Cross-platform check report via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability`
-  `cross_platform.py` ([implementation][ref-4]):
+  `cross_platform.py` ([implementation][implementation-cross-platform]):
   `di-effect repo check portability cross-platform --report-path
   var/reports/compliance/cross-platform-portability.json`
 - Local full gate with proactive docs opportunity scan:
@@ -96,9 +96,9 @@ repository keeps hosted templates as source artifacts and defaults to local CI e
   baseline, and changed-path filters must fail closed instead of turning git failures into skipped
   work.
 - Emulator source entrypoints:
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][ref-5] and
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
-  ([implementation][ref-6])
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py`][implementation-act]
+  and `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py`
+  ([implementation][implementation-gitlab-local])
 - Unified emulator entrypoints (preferred):
 
   ```bash
@@ -371,7 +371,7 @@ instead of pushing a task branch.
   (`var/artifacts/refactor/` + `var/artifacts/skills/` +
   `var/reports/compliance/cross-platform-portability.json`).
 - Cross-platform portability guardrails are configured in
-  [`.config/ci/policies/cross-platform-portability.toml`][ref-11].
+  [`.config/ci/policies/cross-platform-portability.toml`][policy-cross-platform-portability].
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - The default hosted test job keeps coverage XML/JUnit artifacts but runs
   `di-effect test run --no-cov-fail`; repository-wide coverage fail-under is not a hosted test-stage
@@ -414,15 +414,16 @@ instead of pushing a task branch.
   [`.config/ci/scripts/install_node_from_nodesource.sh`](scripts/install_node_from_nodesource.sh) so
   CI YAML does not stream partial HTTPS responses directly into `gpg`, `tar`, or `gzip`.
 - Docs jobs run `di-effect docs check run` via
-  [`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py`][ref-7] (linkcheck only
-  on schedules) and
+  [`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py`][implementation-run]
+  (linkcheck only on schedules) and
   `packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py`
-  ([implementation][ref-8]); they require Node/npm for Mermaid rendering.
+  ([implementation][implementation-quality]); they require Node/npm for Mermaid rendering.
 - Architecture jobs run `packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli`
-  `architecture_graphs.py` ([implementation][ref-9]) (changed-only by default, full on schedules)
-  and emit artifacts under `var/artifacts/diagrams` and `var/reports/architecture`. Changed-only
-  runs can legitimately produce no diagrams, so hosted GitLab finalizes both declared artifact roots
-  in `after_script` with visible placeholders before artifact/cache upload.
+  `architecture_graphs.py` ([implementation][implementation-architecture-graphs]) (changed-only by
+  default, full on schedules) and emit artifacts under `var/artifacts/diagrams` and
+  `var/reports/architecture`. Changed-only runs can legitimately produce no diagrams, so hosted
+  GitLab finalizes both declared artifact roots in `after_script` with visible placeholders before
+  artifact/cache upload.
 - Scheduled benchmark jobs (GitHub schedule/GitLab schedules) restore a cached baseline from
   `var/benchmarks/.baseline`, compare against new results, and refresh the baseline on success.
 
@@ -430,7 +431,8 @@ instead of pushing a task branch.
 
 ## Core Commands
 
-These templates rely on repo tooling (see [`docs/guides/reference/runbook-registry.md`][ref-10]):
+These templates rely on repo tooling (see
+[`docs/guides/reference/runbook-registry.md`][runbook-runbook-registry]):
 
 - [RUN-01](../../docs/guides/reference/runbook-registry.md#policy--quality-gates) (policy gates)
 - [RUN-10](../../docs/guides/reference/runbook-registry.md#tests) (tests)
@@ -516,14 +518,14 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
   ([SSOT-29](../../docs/guides/reference/runbook-registry.md#ssot-checks-direct)) against the
   [`.config/ide/pycharm` template](../ide/README.md#pycharm).
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
-[ref-10]: ../../docs/guides/reference/runbook-registry.md
-[ref-11]: policies/cross-platform-portability.toml
-[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
-[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py
-[ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
-[ref-6]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
-[ref-7]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py
-[ref-8]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-9]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/architecture_graphs.py
+[implementation-act]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
+[implementation-architecture-graphs]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/architecture_graphs.py
+[implementation-control]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[implementation-cross-platform]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py
+[implementation-defaults]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[implementation-gitlab-local]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
+[implementation-quality]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[implementation-run]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py
+[implementation-templates]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
+[policy-cross-platform-portability]: policies/cross-platform-portability.toml
+[runbook-runbook-registry]: ../../docs/guides/reference/runbook-registry.md

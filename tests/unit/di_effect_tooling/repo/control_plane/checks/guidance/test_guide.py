@@ -56,6 +56,10 @@ def _guideline_policy(**overrides: object) -> TestNamespace:
         'GUIDELINE_MAX_DECISION_LINES': 5,
         'GUIDELINE_MAX_METADATA_LINES': 10,
         'GUIDELINE_MAX_REFERENCE_LINES': 10,
+        'GUIDELINE_ROUTE_STEPS': (
+            TestNamespace(step='Decide', paths=('rules/guidelines/quick_reference.md',)),
+            TestNamespace(step='Lookup', paths=('rules/guidelines/appendices/glossary.md',)),
+        ),
     }
     values.update(overrides)
     return TestNamespace(**values)
@@ -433,6 +437,33 @@ def test_guideline_taxonomy_reports_overlap_and_bundle_order() -> None:
         "'rules/guidelines/appendices/glossary.md', 'rules/guidelines/quick_reference.md'], "
         "found ['rules/guidelines/metadata.md']"
     )
+
+
+def test_guideline_taxonomy_reports_route_steps_outside_decision_material() -> None:
+    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+        visible_paths=(
+            'rules/guidelines/README.md',
+            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/metadata.md',
+            'rules/guidelines/appendices/glossary.md',
+        ),
+        documents={},
+        policy=_guideline_policy(
+            GUIDELINE_ROUTE_STEPS=(
+                TestNamespace(step='Index', paths=('rules/guidelines/README.md',)),
+                TestNamespace(step='Missing', paths=('rules/guidelines/missing.md',)),
+            ),
+        ),
+    )
+
+    assert (
+        'rules/guidelines/missing.md: guideline route step targets a path outside '
+        'guideline_taxonomy; add the path to the taxonomy or remove it from route_steps'
+    ) in issues
+    assert (
+        'rules/guidelines/README.md: guideline route step must point to decision or reference '
+        'material; entrypoint, index, and metadata files cannot own the decision route'
+    ) in issues
 
 
 def test_guideline_taxonomy_reports_line_limit() -> None:

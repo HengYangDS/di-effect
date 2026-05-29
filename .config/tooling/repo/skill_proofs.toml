@@ -178,6 +178,28 @@ acceptance = [
 ]
 
 [[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
+id = "dev-master-hosted-ci-publication-closeout"
+kind = "closure_validation"
+prompt = "After local task closeout promotes the accepted commit to dev and master, prove the same SHA has successful hosted GitLab pipelines on both public branches before final closeout."
+validation_commands = [
+  "./di-effect ci evidence gitlab-pipelines --project 389 --ref dev --ref master --include-jobs --dry-run",
+  "./di-effect repo opportunity skill-proof --check --fail-on-findings",
+]
+expected_skills = [
+  "di-effect-ci-runtime-parity-diagnosis",
+]
+expected_pre_reads = [
+  ".config/ci/README.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/SKILL.md",
+  "skills/di-effect-ci-runtime-parity-diagnosis/references/ci_runtime_parity_reference.md",
+]
+acceptance = [
+  "The agent treats the local push hook as publication preflight and hosted dev/master pipelines as remote runtime proof.",
+  "The agent records pipeline id, ref, SHA, status, and job statuses for both dev and master.",
+  "The agent does not report closeout complete until both public branch pipelines for the accepted SHA are success or a remote-only residual is classified with retained evidence.",
+]
+
+[[suites.di-effect-ci-runtime-parity-diagnosis.cases]]
 id = "remote-ci-dependency-fetch-residual"
 kind = "positive_activation"
 prompt = "A remote GitLab job fails during pip or apt dependency fetch after local gates pass; capture job id, pipeline id, SHA/ref, dependency source, failure pattern, retry action, and recovered status."

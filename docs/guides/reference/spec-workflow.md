@@ -2,7 +2,8 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
-- **Decision**: [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][ref-1]
+- **Decision**:
+  [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][decision-dec-008-openspec-only-sdd-toolchain]
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -12,11 +13,11 @@
 
 - Official site: [openspec.dev](https://openspec.dev/)
 - Official repo: [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)
-- Official docs: [getting-started][ref-2] ·
+- Official docs: [getting-started][external-getting-started] ·
   [concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md) ·
   [commands](https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md) ·
-  [CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md) · [customization][ref-3] ·
-  [migration guide][ref-4]
+  [CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md) ·
+  [customization][external-customization] · [migration guide][external-migration-guide]
 
 A previously listed competing SDD workflow (DEC-05) was **never used** and has been **removed**
 (DEC-08).
@@ -52,15 +53,17 @@ Execution notes:
    `di-effect repo openspec official templates --schema ... --json`) are part of the CLI-first
    workflow when repository-local schemas are involved.
 1. MCP/IDE integrations are bridge adapters only, not semantic owners.
-1. Repo-local checks ([`spec_deltas.py`][ref-5], [`change_completeness.py`][ref-6]) supplement but
-   do not replace official tooling.
+1. Repo-local checks ([`spec_deltas.py`][implementation-spec-deltas],
+   [`change_completeness.py`][implementation-change-completeness]) supplement but do not replace
+   official tooling.
 
 ---
 
 ## Project Configuration
 
 The project uses [`openspec/config.yaml`](../../../openspec/config.yaml) to customize OpenSpec
-behavior. This is the official configuration mechanism described in the [customization docs][ref-7].
+behavior. This is the official configuration mechanism described in the
+[customization docs][external-customization].
 
 ### config.yaml
 
@@ -103,8 +106,8 @@ When OpenSpec needs a schema, it checks in this order:
 ### Schema Customization
 
 OpenSpec supports custom schemas for teams with unique workflows. Schemas live in
-[`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-8] and related `openspec/schemas/<name>/`
-files that are version-controlled with the project.
+[`openspec/schemas/di-effect-spec-driven/schema.yaml`][schema-schema] and related
+`openspec/schemas/<name>/` files that are version-controlled with the project.
 
 ```bash
 # Fork the built-in schema for customization
@@ -121,10 +124,10 @@ di-effect repo openspec official schema which my-workflow
 ```
 
 A custom schema defines artifacts, their dependencies, templates, and AI instructions. See the
-[customization docs][ref-9] for full schema.yaml structure.
+[customization docs][external-customization] for full schema.yaml structure.
 
 This project uses the project-local `di-effect-spec-driven` schema under
-[`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-10]. Custom schemas should only be
+[`openspec/schemas/di-effect-spec-driven/schema.yaml`][schema-schema]. Custom schemas should only be
 introduced when the built-in schema is demonstrably insufficient and the repository needs tracked
 extensions.
 
@@ -155,7 +158,7 @@ openspec-change-propose ──► openspec-change-apply ──► openspec-chang
 
 These shared skills are registered under [`skills/README.md`](../../../skills/README.md) and use the
 `skills/openspec-*/` family naming pattern. The repository-specific extension layer lives at
-[`skills/di-effect-openspec-governance/SKILL.md`][ref-11].
+[`skills/di-effect-openspec-governance/SKILL.md`][skill-skill].
 
 | Command                | Purpose                                                                                  |
 | ---------------------- | ---------------------------------------------------------------------------------------- |
@@ -370,8 +373,8 @@ Most changes should stay in Lite mode.
   the explanatory pattern `openspec/specs/<capability>/spec.md`; do not use retired umbrella or
   domain-owner shortcuts in active surfaces.
 - Capability routing stays single-owner: use
-  [`.config/tooling/repo/openspec_capability_registry.toml`][ref-12] to inspect boundary
-  distinctions, but do not treat it as a second owner layer.
+  [`.config/tooling/repo/openspec_capability_registry.toml`][policy-openspec-capability-registry] to
+  inspect boundary distinctions, but do not treat it as a second owner layer.
 - Do not create a new capability for facet-only variation; only promote a new capability when the
   owner object, primary invariant, or authoritative semantic layer changes.
 - Routing-signal evidence distinguishes direct history, unresolved routes, invalid facet metadata,
@@ -406,7 +409,7 @@ or runtime responsibilities.
 - Archived changes: [`openspec/changes/archive/`](../../../openspec/changes/archive/README.md) and
   `openspec/changes/archive/<date-slug>/` only; historical monthly bucket directories are
   transitional residue and must be cleaned out.
-- Custom schemas: [`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-13] and related
+- Custom schemas: [`openspec/schemas/di-effect-spec-driven/schema.yaml`][schema-schema] and related
   `openspec/schemas/<name>/` surfaces (if the relevant scope requires it).
 - Decisions: [ADR](../../adr/README.md) (not in the
   [`openspec/specs/`](../../../openspec/specs/README.md) or
@@ -434,41 +437,32 @@ openspec --help
 di-effect repo openspec check spec-deltas
 ```
 
-Implementation: [spec_deltas.py][ref-14].
+Implementation: [spec_deltas.py][implementation-spec-deltas].
 
 ---
 
 ## References
 
-- [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][ref-15]
-- [`docs/dec/accepted/dec-001-open-spec-governance.md`][ref-16]
+- [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][decision-dec-008-openspec-only-sdd-toolchain]
+- [`docs/dec/accepted/dec-001-open-spec-governance.md`][decision-dec-001-open-spec-governance]
 - [`openspec/config.yaml`](../../../openspec/config.yaml)
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md)
 - [`openspec/changes/README.md`](../../../openspec/changes/README.md)
-- [OpenSpec Getting Started][ref-17]
+- [OpenSpec Getting Started][external-getting-started]
 - [OpenSpec Concepts](https://github.com/Fission-AI/OpenSpec/blob/main/docs/concepts.md)
-- [OpenSpec Commands (OPSX)][ref-18]
+- [OpenSpec Commands (OPSX)][external-commands]
 - [OpenSpec CLI](https://github.com/Fission-AI/OpenSpec/blob/main/docs/cli.md)
-- [OpenSpec Customization][ref-19]
-- [OpenSpec Migration Guide][ref-20]
+- [OpenSpec Customization][external-customization]
+- [OpenSpec Migration Guide][external-migration-guide]
 
-[ref-1]: ../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md
-[ref-10]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
-[ref-11]: ../../../skills/di-effect-openspec-governance/SKILL.md
-[ref-12]: ../../../.config/tooling/repo/openspec_capability_registry.toml
-[ref-13]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
-[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-15]: ../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md
-[ref-16]: ../../dec/accepted/dec-001-open-spec-governance.md
-[ref-17]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
-[ref-18]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md
-[ref-19]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
-[ref-2]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
-[ref-20]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md
-[ref-3]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
-[ref-4]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
-[ref-7]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
-[ref-8]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
-[ref-9]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
+[decision-dec-001-open-spec-governance]: ../../dec/accepted/dec-001-open-spec-governance.md
+[decision-dec-008-openspec-only-sdd-toolchain]: ../../dec/accepted/dec-008-openspec-only-sdd-toolchain.md
+[external-commands]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/commands.md
+[external-customization]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md
+[external-getting-started]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/getting-started.md
+[external-migration-guide]: https://github.com/Fission-AI/OpenSpec/blob/main/docs/migration-guide.md
+[implementation-change-completeness]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
+[implementation-spec-deltas]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py
+[policy-openspec-capability-registry]: ../../../.config/tooling/repo/openspec_capability_registry.toml
+[schema-schema]: ../../../openspec/schemas/di-effect-spec-driven/schema.yaml
+[skill-skill]: ../../../skills/di-effect-openspec-governance/SKILL.md

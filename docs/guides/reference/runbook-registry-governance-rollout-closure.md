@@ -15,7 +15,8 @@ Governance rollout stages, evidence gates, and zero-residual closure rules extra
 - [Runtime Prerequisites](#runtime-prerequisites)
 - [Zero-Residual Contract](#zero-residual-contract)
 - [Program Timeline](#program-timeline)
-- [Accelerated Closure Program (Current Execution Authority)][ref-1]
+- [Accelerated Closure Program (Current Execution
+  Authority)][guide-accelerated-closure-program-current-execution-authority]
 - [Global Preflight](#global-preflight)
 - [Stage `baseline_integrity` (Weeks 1-2)](#stage-baseline_integrity-weeks-1-2)
 - [Stage `boundary_hardening` (Weeks 3-5)](#stage-boundary_hardening-weeks-3-5)
@@ -265,4 +266,4 @@ At closure, retain these artifacts:
 1. Fix policy source first, then runtime consumers, then orchestration surfaces.
 1. Re-run the full hard closure gate after remediation.
 
-[ref-1]: #accelerated-closure-program-current-execution-authority
+[guide-accelerated-closure-program-current-execution-authority]: #accelerated-closure-program-current-execution-authority

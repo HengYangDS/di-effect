@@ -23,10 +23,10 @@ Runtime env templates for tool stacks.
   [`tools/dbt/dbt_project.yml`](../../../tools/dbt/dbt_project.yml) /
   [`tools/dbt/profiles.yml`](../../../tools/dbt/profiles.yml) must be declared in
 - MCP template contract: every direct env placeholder referenced by
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][ref-1]
-  and sibling `mcp*.json` files must also be declared in [`.env.tools.example`](.env.tools.example).
-  Derived placeholders are limited to the documented MySQL/MSSQL render outputs owned by
-  [`di_effect_tooling.mcp.runtime.configuration.config`][ref-2].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][config-mcp] and sibling
+  `mcp*.json` files must also be declared in [`.env.tools.example`](.env.tools.example). Derived
+  placeholders are limited to the documented MySQL/MSSQL render outputs owned by
+  [`di_effect_tooling.mcp.runtime.configuration.config`][implementation-templates].
 - Shared integration alignment: overlapping connection/auth defaults that also exist in
   [`.config/env/integration/.env.integration.example`](../integration/.env.integration.example) must
   stay identical, except documented network-address variants where tools run inside the compose
@@ -44,9 +44,8 @@ Runtime env templates for tool stacks.
   [`.env.tools.example`](.env.tools.example) must point to `.config/env/tools/.env.tools.local` so
   launchers and local overrides stay aligned.
 - Code contract source of truth: Python code should import env path constants from
-  [`di_effect_tooling.repo.env`][ref-3]
-  (for example `TOOLS_ENV_LOCAL_REL`, `TOOLS_ENV_EXAMPLE_REL`) instead of hard-coded
-  `.config/env/...` strings.
+  [`di_effect_tooling.repo.env`][implementation-env] (for example `TOOLS_ENV_LOCAL_REL`,
+  `TOOLS_ENV_EXAMPLE_REL`) instead of hard-coded `.config/env/...` strings.
 - Workspace environment check: `di-effect env doctor --dry-run`
 
 ```bash
@@ -85,9 +84,7 @@ Template keys are grouped in this sequence for review/readability:
 1. Analytics/observability (`Metabase`, `Superset`, `Monitoring`)
 1. Work-tracking and cutover gates (`control_plane`, `GitLab` projection, stability/cutover gates)
 
-defined in
-[`di_effect_tooling.repo.env`][ref-4]
-(`TOOLS_ENV_SECTION_ORDER`).
+defined in [`di_effect_tooling.repo.env`][implementation-env] (`TOOLS_ENV_SECTION_ORDER`).
 
 ---
 
@@ -145,7 +142,6 @@ Work-tracking ops cycle keys use the policy-prefixed namespace only:
 - Historical `DI_EFFECT_WORK_TRACKING_OPS_*` keys are deprecated and rejected by config layout
   checks.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/payload/templates.py
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/
+[config-mcp]: ../../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
+[implementation-env]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/env/
+[implementation-templates]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/payload/templates.py

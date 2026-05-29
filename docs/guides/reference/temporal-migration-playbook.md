@@ -16,7 +16,7 @@ policy gates.
 
 - Scheduling ownership: `di-effect repo temporal schedules`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([implementation][ref-1]).
+  ([implementation][implementation-main]).
 - Runtime ownership: Docker compose services indexed in
   [`tools/autonomy/README.md`](../../../tools/autonomy/README.md) (`runtime`, gate services,
   Temporal stack).
@@ -29,9 +29,10 @@ policy gates.
 - Namespace ownership: canonical namespace is `di-effect` with explicit retention/owner metadata.
 - Worker ownership: package rooted at
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker` `__main__.py`
-  ([implementation][ref-2]) with schedule, naming, contract, execution, and visibility semantics
-  owned by `packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal`
-  ([implementation][ref-3]).
+  ([implementation][implementation-main-3]) with schedule, naming, contract, execution, and
+  visibility semantics owned by
+  `packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal`
+  ([implementation][implementation-temporal]).
 - Host startup tasks, host schedulers, and local daemon loops are non-canonical and treated as
   residue only.
 
@@ -125,11 +126,11 @@ Canonical control surfaces:
 
 - `di-effect repo temporal runtime`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py`
-  ([implementation][ref-4])
+  ([implementation][implementation-main-4])
 - `di-effect repo temporal schedules`
   `packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules` `__main__.py`
-  ([implementation][ref-5])
-- `di-effect repo autonomy lifecycle-audit` ([`lifecycle_audit.py`][ref-6])
+  ([implementation][implementation-main])
+- `di-effect repo autonomy lifecycle-audit` ([`lifecycle_audit.py`][implementation-lifecycle-audit])
 
 Runtime lifecycle:
 
@@ -235,9 +236,8 @@ Preferred modernization path:
   `di-effect repo temporal schedules`, `di-effect repo temporal worker`) rather than creating
   parallel schedulers.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker/__main__.py
-[ref-3]: ../../../packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
+[implementation-lifecycle-audit]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
+[implementation-main]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
+[implementation-main-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker/__main__.py
+[implementation-main-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py
+[implementation-temporal]: ../../../packages/di-effect-orchestration/src/di_effect_orchestration/workers/temporal

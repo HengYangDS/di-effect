@@ -102,6 +102,16 @@ def test_is_extension_allowed_runtime_artifacts() -> None:
     assert format_selection.is_extension_allowed('logs/events.jsonl', '.jsonl') is False
 
 
+def test_evidence_storage_format_policy_is_loaded() -> None:
+    assert format_policy_state.EVIDENCE_STORAGE_APPEND_ONLY_FORMAT == 'jsonl'
+    assert format_policy_state.EVIDENCE_STORAGE_LARGE_JSONL_BYTES == 1_000_000
+    assert format_policy_state.EVIDENCE_STORAGE_TAIL_SAMPLE_ROWS == 200
+    assert format_policy_state.EVIDENCE_STORAGE_TAIL_SAMPLE_BYTES == 200_000
+    assert 'orjson' in format_policy_state.EVIDENCE_STORAGE_PARSER_DEPENDENCY_POLICY
+    assert 'append-only facts' in format_policy_state.EVIDENCE_STORAGE_PROJECTION_RULE
+    assert any('profile' in item for item in format_policy_state.EVIDENCE_STORAGE_ORJSON_GATE)
+
+
 def test_is_extension_allowed_rejects_disallowed_extensions() -> None:
     assert format_selection.is_extension_allowed('tools/example.ndjson', '.ndjson') is False
     assert (
@@ -119,12 +129,37 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 '[root]',
                 'allowed_files = [".example.yml"]',
                 '',
+                '[yaml]',
+                'prefixes = ["docs/"]',
+                '',
+                '[xml]',
+                'prefixes = ["schemas/"]',
+                '',
+                '[ini]',
+                'prefixes = ["config/"]',
+                '',
+                '[tool]',
+                'prefixes = [".config/"]',
+                '',
                 '[txt]',
                 'prefixes = ["docs/"]',
                 'allowed_files = ["docs/special.txt"]',
                 '',
                 '[extensions]',
                 'disallowed = [".ndjson"]',
+                '',
+                '[runtime]',
+                'log_prefixes = ["var/"]',
+                'jsonl_prefixes = ["var/"]',
+                '',
+                '[evidence_storage]',
+                'append_only_format = "jsonl"',
+                'large_jsonl_bytes = 42',
+                'tail_sample_rows = 7',
+                'tail_sample_bytes = 2048',
+                'parser_dependency_policy = "stdlib first"',
+                'projection_rule = "project only after repeated query evidence"',
+                'orjson_gate = ["benchmark"]',
                 '',
                 '[files.disallowed]',
                 '"old.yaml" = "use toml"',
@@ -151,6 +186,8 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert {'docs/special.txt'} == module.TXT_ALLOWED_FILES
         assert {'.ndjson'} == module.DISALLOWED_EXTENSIONS
         assert module.DISALLOWED_FILES == {'old.yaml': 'use toml'}
+        assert module.EVIDENCE_STORAGE_LARGE_JSONL_BYTES == 42
+        assert module.EVIDENCE_STORAGE_ORJSON_GATE == ('benchmark',)
         assert {'resources/custom.json'} == module.JSON_ALLOWED_FILES
         assert {'schemas/'} == module.JSON_ALLOWED_PREFIXES
         assert module.DISALLOWED_JSON == {'old.json': 'use toml'}

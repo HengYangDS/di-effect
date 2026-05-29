@@ -4,7 +4,7 @@
 - **Status**: Active
 
 This directory is the repo-wide ontology and projection control plane described in
-[ADR-038][ref-1].
+[ADR-038][decision-adr-038-repo-ontology-and-projection-control-plane].
 
 It does not replace:
 
@@ -30,8 +30,8 @@ It does not replace:
 
 - [`asset_kinds.toml`](asset_kinds.toml): canonical asset taxonomy and ID prefixes.
 - [`relation_types.toml`](relation_types.toml): canonical relation vocabulary.
-- [`surface_roles.toml`](surface_roles.toml): surface plane mapping plus typed coverage taxonomy
-  and per-surface coverage contracts.
+- [`surface_roles.toml`](surface_roles.toml): surface plane mapping plus typed coverage taxonomy and
+  per-surface coverage contracts.
 - [`projection_contracts.toml`](projection_contracts.toml): rules for building downstream catalogs,
   diagrams, and reports.
 - [`authority_contracts.toml`](authority_contracts.toml): governed subject to canonical owner,
@@ -54,4 +54,4 @@ Keep this directory thin.
   dump.
 - Domain-local control planes remain valid inside their own scope.
 
-[ref-1]: ../../../../docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md
+[decision-adr-038-repo-ontology-and-projection-control-plane]: ../../../../docs/adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md

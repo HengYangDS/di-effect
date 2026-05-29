@@ -16,6 +16,7 @@ from typing import cast
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 
 # ============================================================================
 # Type Checking
@@ -25,6 +26,11 @@ if TYPE_CHECKING:
     CLI_FRAMEWORK_DEFAULT_PATHS: tuple[str, ...]
     CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES: tuple[str, ...]
     CLI_FRAMEWORK_EXCLUDED_DIRS: tuple[str, ...]
+    CLI_FRAMEWORK_ACTIVE_FRAMEWORK: str
+    CLI_FRAMEWORK_ACTIVE_ADAPTER: str
+    CLI_FRAMEWORK_CANDIDATE_FRAMEWORK: str
+    CLI_FRAMEWORK_CANDIDATE_STATUS: str
+    CLI_FRAMEWORK_MIGRATION_REQUIRES: tuple[str, ...]
 
 # ============================================================================
 # Types and Constants
@@ -37,6 +43,11 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CLI_FRAMEWORK_DEFAULT_PATHS',
     'CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES',
     'CLI_FRAMEWORK_EXCLUDED_DIRS',
+    'CLI_FRAMEWORK_ACTIVE_FRAMEWORK',
+    'CLI_FRAMEWORK_ACTIVE_ADAPTER',
+    'CLI_FRAMEWORK_CANDIDATE_FRAMEWORK',
+    'CLI_FRAMEWORK_CANDIDATE_STATUS',
+    'CLI_FRAMEWORK_MIGRATION_REQUIRES',
 )
 
 # ============================================================================
@@ -60,6 +71,29 @@ def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> 
         scan,
         section='scan',
         bindings=(('CLI_FRAMEWORK_EXCLUDED_DIRS', 'excluded_dirs'),),
+    )
+    decision = cast(dict[str, object], payload['decision'])
+    namespace['CLI_FRAMEWORK_ACTIVE_FRAMEWORK'] = require_string(
+        decision.get('active_framework'),
+        field='decision.active_framework',
+    )
+    namespace['CLI_FRAMEWORK_ACTIVE_ADAPTER'] = require_string(
+        decision.get('active_adapter'),
+        field='decision.active_adapter',
+    )
+    namespace['CLI_FRAMEWORK_CANDIDATE_FRAMEWORK'] = require_string(
+        decision.get('candidate_framework'),
+        field='decision.candidate_framework',
+    )
+    namespace['CLI_FRAMEWORK_CANDIDATE_STATUS'] = require_string(
+        decision.get('candidate_status'),
+        field='decision.candidate_status',
+    )
+    bind_string_tuple_fields(
+        namespace,
+        decision,
+        section='decision',
+        bindings=(('CLI_FRAMEWORK_MIGRATION_REQUIRES', 'migration_requires'),),
     )
 
 

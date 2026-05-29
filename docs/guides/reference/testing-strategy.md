@@ -157,12 +157,16 @@ commands.
 
 Current hotspot clusters to prioritize when adding regression tests:
 
-- [`packages/di-effect-core/src/di_effect_core/serde/__init__.py`][ref-1] (core serialization)
-- [`packages/di-effect-core/src/di_effect_core/result/safe.py`][ref-2] (Result wrappers)
-- [`packages/di-effect-data/src/di_effect_data/io/connectors/__init__.py`][ref-3] (data IO
-  connectors)
-- [`packages/di-effect-data/src/di_effect_data/memmap/__init__.py`][ref-4] (memmap storage)
-- [`packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`][ref-5] (path scanning helpers)
+- [`packages/di-effect-core/src/di_effect_core/serde/__init__.py`][implementation-init] (core
+  serialization)
+- [`packages/di-effect-core/src/di_effect_core/result/safe.py`][implementation-safe] (Result
+  wrappers)
+- [`packages/di-effect-data/src/di_effect_data/io/connectors/__init__.py`][implementation-init-3]
+  (data IO connectors)
+- [`packages/di-effect-data/src/di_effect_data/memmap/__init__.py`][implementation-init-4] (memmap
+  storage)
+- [`packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py`][implementation-path-scan] (path
+  scanning helpers)
 
 ---
 
@@ -223,8 +227,8 @@ unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
 - Examples must never be the only place a behavior is validated.
 - Tests should not double as usage docs; examples should not hide failure cases.
 
-[ref-1]: ../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py
-[ref-3]: ../../../packages/di-effect-data/src/di_effect_data/io/connectors/__init__.py
-[ref-4]: ../../../packages/di-effect-data/src/di_effect_data/memmap/__init__.py
-[ref-5]: ../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py
+[implementation-init]: ../../../packages/di-effect-core/src/di_effect_core/serde/__init__.py
+[implementation-init-3]: ../../../packages/di-effect-data/src/di_effect_data/io/connectors/__init__.py
+[implementation-init-4]: ../../../packages/di-effect-data/src/di_effect_data/memmap/__init__.py
+[implementation-path-scan]: ../../../packages/di-effect-stdlib/src/di_effect_stdlib/io/path_scan.py
+[implementation-safe]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py

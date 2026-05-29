@@ -120,6 +120,88 @@ allowed_files = [
   "format-style.toml",
 ]
 
+[ci]
+# Role-based layout for `.config/ci/`.
+allowed_files = ["README.md"]
+allowed_dirs = [
+  "emulators",
+  "policies",
+  "scripts",
+  "templates",
+]
+required_files = [
+  ".config/ci/README.md",
+  ".config/ci/scripts/check_python_runtime.sh",
+  ".config/ci/scripts/download_file.sh",
+  ".config/ci/scripts/ensure_policy_cache_surfaces.sh",
+  ".config/ci/scripts/install_node_from_nodesource.sh",
+  ".config/ci/scripts/install_python_dependencies.sh",
+  ".config/ci/scripts/install_shellcheck.sh",
+  ".config/ci/scripts/run_optional_pydantic_smoke.sh",
+  ".config/ci/templates/hosted/github-actions.yml",
+  ".config/ci/templates/hosted/gitlab-ci.yml",
+  ".config/ci/templates/project/justfile-ci.py.template",
+  ".config/ci/templates/project/renovate.json.template",
+  ".config/ci/emulators/act.yml",
+  ".config/ci/emulators/act.matrix.yml",
+  ".config/ci/emulators/gitlab.yml",
+  ".config/ci/emulators/gitlab.matrix.yml",
+  ".config/ci/policies/cross-platform-portability.toml",
+]
+forbidden_paths = [
+  ".config/ci/act.yml",
+  ".config/ci/act.matrix.yml",
+  ".config/ci/check_python_runtime.sh",
+  ".config/ci/download_file.sh",
+  ".config/ci/gitlab-ci.yml",
+  ".config/ci/gitlab-local.yml",
+  ".config/ci/github-actions.yml",
+  ".config/ci/install_node_from_nodesource.sh",
+  ".config/ci/install_python_dependencies.sh",
+  ".config/ci/install_shellcheck.sh",
+  ".config/ci/run_optional_pydantic_smoke.sh",
+]
+
+[ci.subdirs.scripts]
+allowed_files = [
+  "check_python_runtime.sh",
+  "download_file.sh",
+  "ensure_policy_cache_surfaces.sh",
+  "install_node_from_nodesource.sh",
+  "install_python_dependencies.sh",
+  "install_shellcheck.sh",
+  "run_optional_pydantic_smoke.sh",
+]
+
+[ci.subdirs.emulators]
+allowed_files = [
+  "act.yml",
+  "act.matrix.yml",
+  "gitlab.yml",
+  "gitlab.matrix.yml",
+]
+
+[ci.subdirs.policies]
+allowed_files = ["cross-platform-portability.toml"]
+
+[ci.subdirs.templates]
+allowed_dirs = [
+  "hosted",
+  "project",
+]
+
+[ci.subdirs."templates/hosted"]
+allowed_files = [
+  "github-actions.yml",
+  "gitlab-ci.yml",
+]
+
+[ci.subdirs."templates/project"]
+allowed_files = [
+  "justfile-ci.py.template",
+  "renovate.json.template",
+]
+
 [agent_automation]
 # File suffixes allowed in `.config/agent_automation/**`.
 allowed_suffixes = [".toml", ".yaml", ".yml", ".json", ".md"]

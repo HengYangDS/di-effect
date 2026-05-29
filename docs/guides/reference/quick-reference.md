@@ -37,7 +37,8 @@ For cross-links and navigation, use the section index above.
   [Runbook Registry](runbook-registry.md).
 - Details: [CLI Config Precedence](cli-config-precedence.md).
 - Policy surface:
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-1]. Template:
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run].
+  Template:
 
 ```bash
 di-effect doctor config --template --surface policy.run --config-section policy
@@ -252,10 +253,10 @@ first with `di = di.use(Injector())`.
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-- [`examples/foundations/dependency_injection/injector_basics.py`][ref-2] (covered by
-  [RUN-20](runbook-registry.md))
-- [`examples/foundations/dependency_injection/injector_async.py`][ref-3] (covered by
-  [RUN-20](runbook-registry.md))
+- [`examples/foundations/dependency_injection/injector_basics.py`][implementation-injector-basics]
+  (covered by [RUN-20](runbook-registry.md))
+- [`examples/foundations/dependency_injection/injector_async.py`][implementation-injector-async]
+  (covered by [RUN-20](runbook-registry.md))
 - Full list: [`examples/README.md`](../../../examples/README.md)
 
 ---
@@ -273,17 +274,18 @@ first with `di = di.use(Injector())`.
   - [ADR-002 five-layer architecture](../../adr/accepted/adr-002-effect-five-layer.md)
   - [ADR-004 Injector.run returns Result](../../adr/accepted/adr-004-di-run-return.md)
   - [ADR-009 TypeVar registry](../../adr/accepted/adr-009-type-variable-management.md)
-  - [ADR-020 enterprise architecture][ref-4]
+  - [ADR-020 enterprise architecture][decision-adr-020-enterprise-architecture]
   - [ADR-023 Result definition](../../adr/accepted/adr-023-result-type-definition.md)
   - [ADR-028 error channel strategy](../../adr/accepted/adr-028-error-channel-policy.md)
   - [ADR-029 MapBackend](../../adr/accepted/adr-029-mapbackend-strategy.md)
   - [ADR-030 DepKey policy](../../adr/accepted/adr-030-dependency-key-policy.md)
-  - [ADR-031 Field capability absorption (no facade)][ref-5]
-  - [ADR-032 Python-portability boundary][ref-6]
+  - [ADR-031 Field capability absorption (no facade)][decision-adr-031-field-capability-absorption]
+  - [ADR-032 Python-portability boundary][decision-adr-032-python-portability-boundary]
   - [ADR-033 cycle policy](../../adr/accepted/adr-033-dependency-cycle-policy.md)
   - [ADR-038 repo
     ontology](../../adr/accepted/adr-038-repo-ontology-and-projection-control-plane.md)
-  - [ADR-039 subject-transition kernel][ref-25]
+  - [ADR-039 subject-transition
+    kernel][decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]
   - [ADR-040 package
     topology](../../adr/accepted/adr-040-package-topology-and-canonical-host-convergence.md)
   - [ADR-041 package
@@ -591,16 +593,18 @@ async def run_async() -> Any:
 - Preview gate list: `di-effect policy run --list` (`--json` for machine output).
 - Build target gate: [RUN-08](runbook-registry.md) (Hatch wheel include/sources) via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py`
-  ([implementation][ref-7]).
+  ([implementation][implementation-checks]).
 - Metadata sync: [RUN-66](runbook-registry.md) (package metadata) via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency`
-  `sync_metadata.py` ([implementation][ref-8]) and [RUN-67](runbook-registry.md) (build targets) via
+  `sync_metadata.py` ([implementation][implementation-sync-metadata]) and
+  [RUN-67](runbook-registry.md) (build targets) via
   `packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build` `sync_targets.py`
-  ([implementation][ref-9]).
+  ([implementation][implementation-sync-targets]).
 - Command literal guard: `di-effect repo check policy command-literals`
-  ([command_literals.py][ref-10]).
-- Format selection guard: `di-effect repo check quality format-selection` ([selection.py][ref-11]).
-- Metadata block lint: [SSOT-26](runbook-registry.md) ([quality.py][ref-12]) in
+  ([command_literals.py][implementation-literals]).
+- Format selection guard: `di-effect repo check quality format-selection`
+  ([selection.py][implementation-selection]).
+- Metadata block lint: [SSOT-26](runbook-registry.md) ([quality.py][implementation-quality]) in
   [Runbook Registry](runbook-registry.md).
 
 ---
@@ -610,16 +614,18 @@ async def run_async() -> Any:
 - **Status**: Active
 - **Last Updated**: 2026-03-05
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-- Compliance report: `di-effect repo governance report compliance` ([control.py][ref-13]).
+- Compliance report: `di-effect repo governance report compliance`
+  ([control.py][implementation-control]).
 - Compliance diff: `di-effect repo governance report compliance-diff --reference <path>`
-  ([diff.py][ref-14]).
+  ([diff.py][implementation-diff]).
 - Migration audit: `di-effect repo governance report format-migration`
-  ([format_migration.py][ref-15]).
+  ([format_migration.py][implementation-format-migration]).
 - Migration audit by owner: `di-effect repo governance report format-migration --owner <owner>`
-  ([format_migration.py][ref-16]).
-- Template scaffold: `di-effect repo scaffold format-templates` ([format_templates.py][ref-17]).
+  ([format_migration.py][implementation-format-migration]).
+- Template scaffold: `di-effect repo scaffold format-templates`
+  ([format_templates.py][implementation-module]).
 - Template schema check: `di-effect repo check quality format-template-schema`
-  ([template_schema.py][ref-18]).
+  ([template_schema.py][implementation-template-schema]).
 - Format advisor: `di-effect doctor format --path <file>`.
 - Format advisor JSON: `di-effect doctor format --path <file> --json` (add `--strict` to fail on
   violations).
@@ -670,42 +676,44 @@ package sources for implemented truth.
 | ADR decisions     | [Architecture Decision Records (ADR)](../../adr/README.md)                                |
 | Project status    | [DI + Effect Framework - Project Status Report](../../architecture/framework-overview.md) |
 
-- **App-layer minimization**: see [Application-Layer Minimization Patterns - SSOT][ref-19] and
+- **App-layer minimization**: see
+  [Application-Layer Minimization Patterns - SSOT][guide-enterprise-positioning] and
   [Core Code Examples - Application Patterns](../usage/application-patterns.md).
 - **Spec pipeline**: SystemSpec -> validate -> compile (see
-  [SystemSpec and Pipeline Patterns][ref-20]). **SPEC_ERR\_\* codes**: stable strings for CI parsing
-  (see [SystemSpec Validation - Deterministic Checks][ref-21]).
-- **SpecIssue**: see [SpecIssue Filter and Format - Minimal Example][ref-22] for the recommended
-  diagnostics shape; it is not required by core runtime.
+  [SystemSpec and Pipeline Patterns][guide-system-spec-and-pipeline-patterns]). **SPEC_ERR\_\*
+  codes**: stable strings for CI parsing (see
+  [SystemSpec Validation - Deterministic Checks][guide-system-spec-and-pipeline-patterns-3]).
+- **SpecIssue**: see
+  [SpecIssue Filter and Format - Minimal Example][guide-system-spec-and-pipeline-patterns-4] for the
+  recommended diagnostics shape; it is not required by core runtime.
 - **SpecIssue code**: must be stable for CI parsing; additional fields are allowed (see
-  [SystemSpec Validation - Deterministic Checks][ref-23]).
+  [SystemSpec Validation - Deterministic Checks][guide-system-spec-and-pipeline-patterns-3]).
 - **Spec cache**: fingerprint includes provider identity + spec version token (see
-  [Spec Fingerprint and Injector Cache - Minimal Example][ref-24]).
+  [Spec Fingerprint and Injector Cache - Minimal
+  Example][guide-system-spec-and-pipeline-patterns-5]).
 - **Next step**: Read
   [Quick Start Guide](../../architecture/framework-overview.md#quick-start-guide) to go deeper.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py
-[ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/control.py
-[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py
-[ref-17]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/scaffold/module.py
-[ref-18]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/template_schema.py
-[ref-19]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[ref-2]: ../../../examples/foundations/dependency_injection/injector_basics.py
-[ref-20]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md
-[ref-21]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
-[ref-22]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
-[ref-23]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
-[ref-24]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
-[ref-25]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-3]: ../../../examples/foundations/dependency_injection/injector_async.py
-[ref-4]: ../../adr/accepted/adr-020-enterprise-architecture.md
-[ref-5]: ../../adr/accepted/adr-031-field-capability-absorption.md
-[ref-6]: ../../adr/accepted/adr-032-python-portability-boundary.md
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py
-[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
-[ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build/sync_targets.py
+[decision-adr-020-enterprise-architecture]: ../../adr/accepted/adr-020-enterprise-architecture.md
+[decision-adr-031-field-capability-absorption]: ../../adr/accepted/adr-031-field-capability-absorption.md
+[decision-adr-032-python-portability-boundary]: ../../adr/accepted/adr-032-python-portability-boundary.md
+[decision-adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence]: ../../adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[guide-enterprise-positioning]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[guide-system-spec-and-pipeline-patterns]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md
+[guide-system-spec-and-pipeline-patterns-3]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#systemspec-validation---deterministic-checks
+[guide-system-spec-and-pipeline-patterns-4]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#specissue-filter-and-format---minimal-example
+[guide-system-spec-and-pipeline-patterns-5]: ../usage/application-patterns/system-spec-and-pipeline-patterns.md#spec-fingerprint-and-injector-cache---minimal-example
+[implementation-checks]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py
+[implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/control.py
+[implementation-diff]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py
+[implementation-format-migration]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py
+[implementation-injector-async]: ../../../examples/foundations/dependency_injection/injector_async.py
+[implementation-injector-basics]: ../../../examples/foundations/dependency_injection/injector_basics.py
+[implementation-literals]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py
+[implementation-module]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/scaffold/module.py
+[implementation-quality]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[implementation-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+[implementation-selection]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py
+[implementation-sync-metadata]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py
+[implementation-sync-targets]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build/sync_targets.py
+[implementation-template-schema]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/template_schema.py

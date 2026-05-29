@@ -22,15 +22,15 @@ Human-facing engineering guidance entrypoint. This page routes decisions; split 
 
 <!-- DOC-AUTO: guideline_activation_route -->
 
-| Step          | Load                                                                                               | Use When                                                      |
-| ------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| **Place**     | [Scope and Boundary](guidelines/scope_boundary.md)                                                 | Before editing a governed surface.                            |
-| **Decide**    | [Quick Reference](guidelines/quick_reference.md), [Decision Lookup](guidelines/decision_lookup.md) | Choose non-negotiables and the narrowest safe path.           |
-| **Implement** | [Implementation Reference](guidelines/implementation_reference.md)                                 | Shape code, DI, Result/Effect, and pattern choices.           |
-| **Interpret** | [Context and Rationale](guidelines/context_rationale.md)                                           | Read durable anchors and rationale that must remain linkable. |
-| **Scale**     | [Advanced Topics](guidelines/advanced_topics.md)                                                   | Plan larger refactors and API evolution.                      |
-| **Verify**    | [Quality Assurance](guidelines/quality_assurance.md)                                               | Close proof gaps before closeout.                             |
-| **Lookup**    | [Appendices](guidelines/appendices/README.md)                                                      | Find reference-only maps, commands, matrices, and examples.   |
+| Step          | Load                                                                                               | Use When                                                             |
+| ------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **Place**     | [Scope and Boundary](guidelines/scope_boundary.md)                                                 | Before editing a governed surface.                                   |
+| **Decide**    | [Quick Reference](guidelines/quick_reference.md), [Decision Lookup](guidelines/decision_lookup.md) | Choose non-negotiables and the narrowest safe path.                  |
+| **Implement** | [Implementation Reference](guidelines/implementation_reference.md)                                 | Shape code, DI, Result/Effect, and pattern choices.                  |
+| **Interpret** | [Context and Rationale](guidelines/context_rationale.md)                                           | Read durable anchors and rationale that must remain linkable.        |
+| **Scale**     | [Advanced Topics](guidelines/advanced_topics.md)                                                   | Plan larger refactors and API evolution.                             |
+| **Verify**    | [Quality Assurance](guidelines/quality_assurance.md)                                               | Close proof gaps before closeout.                                    |
+| **Lookup**    | [Full Decision Matrix Reference](guidelines/appendices/full_decision_matrix_reference.md)          | Find reference-only routing when the decision pages are too compact. |
 
 <!-- /DOC-AUTO -->
 

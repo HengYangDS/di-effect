@@ -11,6 +11,19 @@ updated = "2026-03-05"
 # Cheap text hints used before AST parsing optional dependency guard calls.
 source_hints = ["optional(", "require_optional("]
 
+[pydantic]
+# Pydantic is optional integration surface, not a core import baseline.
+mode = "optional-runtime-present-validation"
+owner_package = "di-effect-stdlib"
+extra = "pydantic"
+runtime_family = "pydantic2"
+required_validator = "model_validate"
+promotion_requires = [
+  "a live core invariant that cannot be expressed without pydantic",
+  "an import-baseline proof that pydantic does not expand the core runtime floor",
+  "a dependency and lockfile impact benchmark for all supported Python minors",
+]
+
 # Ignore-list for dependency checks that are intentionally optional/unreferenced.
 [[ignore_unused]]
 # Package containing optional dependency declarations.

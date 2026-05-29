@@ -476,8 +476,8 @@ use_when = "Close proof gaps before closeout."
 
 [[guideline_taxonomy.route_steps]]
 step = "Lookup"
-paths = ["rules/guidelines/appendices/README.md"]
-use_when = "Find reference-only maps, commands, matrices, and examples."
+paths = ["rules/guidelines/appendices/full_decision_matrix_reference.md"]
+use_when = "Find reference-only routing when the decision pages are too compact."
 
 [[guideline_taxonomy.roles]]
 name = "Entry"

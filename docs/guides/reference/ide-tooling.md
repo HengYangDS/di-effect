@@ -21,15 +21,15 @@
 - [`.config/ide/pycharm/`](../../../.config/ide/pycharm/) stores the tracked PyCharm template
   (generated from SSOT).
 - The template also normalizes core project metadata such as module linkage and VCS root mapping.
-- `di-effect workspace ide apply` ([`apply.py`][ref-1]) and
+- `di-effect workspace ide apply` ([`apply.py`][implementation-control]) and
   `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
-  ([implementation][ref-2]) `--ide-dir .idea` treat the tracked template as the source for dedicated
-  shared PyCharm files such as Ruff, Mypy, code style, and inspection profiles, so local drift in
-  those files is overwritten on apply.
+  ([implementation][implementation-control]) `--ide-dir .idea` treat the tracked template as the
+  source for dedicated shared PyCharm files such as Ruff, Mypy, code style, and inspection profiles,
+  so local drift in those files is overwritten on apply.
 - Runbooks: [Runbook Registry](runbook-registry.md) ([RUN-90](runbook-registry.md) via
   `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py`
-  ([implementation][ref-3]); [RUN-91](runbook-registry.md) / [RUN-92](runbook-registry.md) via
-  [`pyproject.toml`](../../../pyproject.toml) + Ruff).
+  ([implementation][implementation-main]); [RUN-91](runbook-registry.md) /
+  [RUN-92](runbook-registry.md) via [`pyproject.toml`](../../../pyproject.toml) + Ruff).
 
 ---
 
@@ -38,8 +38,8 @@
 - Set the project interpreter to Python 3.12 (default dev version).
 - Ensure the project/module SDK resolves to a real local interpreter.
   `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
-  ([implementation][ref-4]) only syncs the SDK name reference; it does not provision interpreters on
-  the machine.
+  ([implementation][implementation-control]) only syncs the SDK name reference; it does not
+  provision interpreters on the machine.
 - Keep the project interpreter on the canonical pixi host env (or the path printed by
   `di-effect env python --ensure`). Do not create repo-root `uv` project SDKs; they materialize
   `.venv/` and `uv.lock` beside the real root entry surfaces.
@@ -81,7 +81,8 @@ checking runtime floor readiness.
 - Use the project interpreter, or set `DI_EFFECT_MYPY_PYTHON` to a Python with mypy installed.
 - Run type checks from the IDE using the same interpreter as the CLI.
 - CLI equivalent: `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py`
-  ([implementation][ref-7]) (`di-effect repo check quality mypy`, [RUN-90](runbook-registry.md)).
+  ([implementation][implementation-main]) (`di-effect repo check quality mypy`,
+  [RUN-90](runbook-registry.md)).
 
 ---
 
@@ -95,7 +96,7 @@ create a dedicated inspection profile:
 - Disable all inspections except Ruff and Mypy.
 - This removes IDE-only warnings so the IDE matches CLI gates exactly.
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
-  ([implementation][ref-8]) enforces this for the Project Default profile.
+  ([implementation][implementation-control]) enforces this for the Project Default profile.
 
 ### Optional local-only hardening
 
@@ -115,19 +116,20 @@ create a dedicated inspection profile:
 - The tracked PyCharm template publishes shared project-file run configurations for IDE
   refresh/apply/check, fast policy/test loops, `mypy`, `ty`, `ruff`, and repo-local MCP
   install/smoke flows.
-- Concrete entrypoints behind these shared configs include [`audit.py`][ref-9],
-  [`apply.py`][ref-10],
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-11],
+- Concrete entrypoints behind these shared configs include [`audit.py`][implementation-control],
+  [`apply.py`][implementation-control],
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run],
   `packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py`
-  ([implementation][ref-12]),
-  [`packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py`][ref-13],
-  [`packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py`][ref-14],
-  [`packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py`][ref-15], and MCP
-  install/smoke flows under [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`][ref-16].
+  ([implementation][implementation-main]),
+  [`packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py`][proof-run],
+  [`packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py`][proof-run-3],
+  [`packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py`][implementation-ty], and MCP
+  install/smoke flows under
+  [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`][implementation-mcp].
 - The shared MCP install defaults intentionally follow the work-tracking policy in
-  [`.config/tooling/repo/work_tracking.toml`][ref-17]. In the documented baseline, the canonical
-  active path is local-first coordination with explicit GitLab projection, while retired tracker
-  residue remains non-canonical and should be deleted rather than reactivated.
+  [`.config/tooling/repo/work_tracking.toml`][policy-work-tracking]. In the documented baseline, the
+  canonical active path is local-first coordination with explicit GitLab projection, while retired
+  tracker residue remains non-canonical and should be deleted rather than reactivated.
 - When these files are written by an external sync step, PyCharm may not show them immediately until
   it reloads external changes for the project.
 
@@ -147,8 +149,9 @@ create a dedicated inspection profile:
   known transient sources are PyCharm re-adding a `Black` component to `misc.xml` and one-off
   module-root rewrites that trim some `excludeFolder` entries. Re-apply once, then only relax sync
   policy if the same drift reproduces consistently after a project reopen or IDE action.
-- If PyCharm recreates repo-root `.venv/` or `uv.lock`, rerun [`workspace/ide/sdk.py`][ref-18] and
-  remove the residue after the SDK binding is back on the canonical pixi interpreter.
+- If PyCharm recreates repo-root `.venv/` or `uv.lock`, rerun
+  [`workspace/ide/sdk.py`][implementation-control] and remove the residue after the SDK binding is
+  back on the canonical pixi interpreter.
 
 ---
 
@@ -158,9 +161,10 @@ Run the sync script to keep the tracked template aligned with SSOT:
 
 - Template sync script:
   `packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py`
-  ([implementation][ref-19]) with `--ide-dir .config/ide/pycharm`
+  ([implementation][implementation-control]) with `--ide-dir .config/ide/pycharm`
 - Canonical template sync command: `di-effect workspace ide sync --ide-dir .config/ide/pycharm`
-- Preferred apply path (cross-platform): [`apply.py`][ref-20] (`di-effect workspace ide apply`)
+- Preferred apply path (cross-platform): [`apply.py`][implementation-control]
+  (`di-effect workspace ide apply`)
 - `di-effect workspace ide apply` passes through `--ruff-mode`, `--ruff-path`, `--mypy-path`,
   `--run-on-save`, `--no-run-on-save`, and `--check`.
 
@@ -172,7 +176,8 @@ Optional overrides (env or flags):
 - `DI_EFFECT_IDE_MYPY_PATH` / `--mypy-path`: set the Mypy executable path.
 - `--ruff-mode project`: bind Ruff to the project SDK instead of global.
 - `--run-on-save` / `--no-run-on-save`: toggle Ruff run on save.
-- Policy gate: [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-21]
+- Policy gate:
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run]
   (`di-effect policy run`) runs the IDE sync check against
   [`.config/ide/pycharm/`](../../../.config/ide/pycharm/).
 - Pre-commit: hook id `ide-settings-check` in
@@ -181,8 +186,8 @@ Optional overrides (env or flags):
 
 To apply the template locally after opening the project in PyCharm:
 
-- `di-effect workspace ide sync --ide-dir .idea` ([`control.py`][ref-22])
-- [`apply.py`][ref-23] via `di-effect workspace ide apply`
+- `di-effect workspace ide sync --ide-dir .idea` ([`control.py`][implementation-control])
+- [`apply.py`][implementation-control] via `di-effect workspace ide apply`
 
 For multi-worktree development:
 
@@ -288,8 +293,9 @@ To converge AI Assistant / Junie baseline plus the remaining manual UI-only sett
   enforces only the repo-owned `guidelinesPath`; it preserves developer-local interaction settings
   such as question frequency instead of hard-coding them in the shared template.
 - The tracked PyCharm template also manages
-  [`.config/ide/pycharm/JunieProjectTechnologies.xml`][ref-25]; the current repo baseline keeps
-  Junie explicitly aligned to Python as the primary implementation language.
+  [`.config/ide/pycharm/JunieProjectTechnologies.xml`][config-junieprojecttechnologies-xml]; the
+  current repo baseline keeps Junie explicitly aligned to Python as the primary implementation
+  language.
 - [`.aiignore`](../../../.aiignore) defines the default AI exclusion boundary for generated state,
   caches, local IDE files, and machine-specific MCP config.
 - [`.aiassistant/rules/repo-baseline.md`](../../../.aiassistant/rules/repo-baseline.md) is a thin AI
@@ -308,8 +314,8 @@ To converge AI Assistant / Junie baseline plus the remaining manual UI-only sett
   worktree-local runtime state, not as files that can be copied across sibling worktrees or replaced
   by `~/.config/agentic/mcp.json`, `~/.ai/mcp/mcp.json`, or `~/.junie/mcp/mcp.json`.
 - The repo-default MCP refresh profile for PyCharm AI Chat and Junie is the profile mapped from the
-  canonical local provider in [`.config/tooling/repo/work_tracking.toml`][ref-26]. In the current
-  policy this resolves to `agentic-memory`.
+  canonical local provider in [`.config/tooling/repo/work_tracking.toml`][policy-work-tracking]. In
+  the current policy this resolves to `agentic-memory`.
 - Use the policy-mapped GitLab projection profile only when the workflow explicitly needs GitLab
   work-tracking MCP. In the current policy this resolves to `agentic-team`.
 - `di-effect workspace ide apply --check` and
@@ -348,22 +354,22 @@ To converge AI Assistant / Junie baseline plus the remaining manual UI-only sett
   file-pattern scoping.
 - Recommended file-pattern attachments:
 
-  - [`.aiassistant/rules/python-implementation.md`][ref-27] -> `packages/**` rooted at
-    [`packages/`](../../../packages/), command registry surfaces rooted in
-    [`packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/`][ref-28], `tests/**`
-    rooted at [`tests/`](../../../tests/), plus [`conftest.py`](../../../conftest.py) and
+  - [`.aiassistant/rules/python-implementation.md`][guide-python-implementation] -> `packages/**`
+    rooted at [`packages/`](../../../packages/), command registry surfaces rooted in
+    [`packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/`][implementation-commands],
+    `tests/**` rooted at [`tests/`](../../../tests/), plus [`conftest.py`](../../../conftest.py) and
     [`sitecustomize.py`](../../../sitecustomize.py)
-  - [`.aiassistant/rules/docs-governance.md`][ref-29] -> `docs/**` rooted at
+  - [`.aiassistant/rules/docs-governance.md`][guide-docs-governance] -> `docs/**` rooted at
     [`docs/`](../../README.md), `rules/**` rooted at [`rules/`](../../../rules/README.md)
-  - [`.aiassistant/rules/openspec-workflow.md`][ref-30] -> `openspec/**` rooted at
+  - [`.aiassistant/rules/openspec-workflow.md`][guide-openspec-workflow] -> `openspec/**` rooted at
     [`openspec/`](../../../openspec/)
   - [`.aiassistant/rules/mcp-tooling.md`](../../../.aiassistant/rules/mcp-tooling.md) ->
     `.config/tooling/mcp/**` rooted at [`.config/tooling/mcp/`](../../../.config/tooling/mcp/),
     `tools/mcp/**` rooted at [`tools/mcp/`](../../../tools/mcp/README.md), `.ai/mcp/**` rendered via
     `packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration`
-    `projections/local_clients.py` ([implementation][ref-31]), and
+    `projections/local_clients.py` ([implementation][implementation-local-clients]), and
     `packages/di-effect-tooling/src/di_effect_tooling/mcp/**` rooted at
-    [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`][ref-32]
+    [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`][implementation-mcp]
 
 - If you add more rule files in a follow-up change, prefer **By file patterns** for language- or
   subtree-specific guidance and use **By model decision** only for narrowly scoped conditional
@@ -408,9 +414,9 @@ di-effect repo check mcp service-evidence --service openspec --any-age
 - Keep the Junie guidelines path aligned to [AGENTS.md](../../../AGENTS.md).
 - Keep **Enabled technologies** aligned to the repo's primary implementation language(s). For this
   repo, the tracked baseline is Python via
-  [`.config/ide/pycharm/JunieProjectTechnologies.xml`][ref-33]; treat YAML, Markdown, Shell, and
-  JSON as supporting context files unless the Junie UI exposes them as explicit tech toggles in your
-  IDE build.
+  [`.config/ide/pycharm/JunieProjectTechnologies.xml`][config-junieprojecttechnologies-xml]; treat
+  YAML, Markdown, Shell, and JSON as supporting context files unless the Junie UI exposes them as
+  explicit tech toggles in your IDE build.
 - Enable **Semantic indexing** when you want faster semantic retrieval on a large repo; leave it off
   only if indexing cost matters more than retrieval quality.
 - The shared template intentionally does not lock **Question frequency**. Keep the default question
@@ -464,33 +470,17 @@ di-effect repo check mcp service-evidence --service openspec --any-age
 - **Models**: JetBrains AI active for full functionality; add third-party or OpenAI-compatible
   models only when you have a concrete cost/privacy/performance reason.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-10]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
-[ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py
-[ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py
-[ref-14]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
-[ref-15]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py
-[ref-16]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
-[ref-17]: ../../../.config/tooling/repo/work_tracking.toml
-[ref-18]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-19]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-20]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-21]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
-[ref-22]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-23]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-25]: ../../../.config/ide/pycharm/JunieProjectTechnologies.xml
-[ref-26]: ../../../.config/tooling/repo/work_tracking.toml
-[ref-27]: ../../../.aiassistant/rules/python-implementation.md
-[ref-28]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/
-[ref-29]: ../../../.aiassistant/rules/docs-governance.md
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py
-[ref-30]: ../../../.aiassistant/rules/openspec-workflow.md
-[ref-31]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py
-[ref-32]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
-[ref-33]: ../../../.config/ide/pycharm/JunieProjectTechnologies.xml
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py
-[ref-8]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-9]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[config-junieprojecttechnologies-xml]: ../../../.config/ide/pycharm/JunieProjectTechnologies.xml
+[guide-docs-governance]: ../../../.aiassistant/rules/docs-governance.md
+[guide-openspec-workflow]: ../../../.aiassistant/rules/openspec-workflow.md
+[guide-python-implementation]: ../../../.aiassistant/rules/python-implementation.md
+[implementation-commands]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/
+[implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[implementation-local-clients]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py
+[implementation-main]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/__main__.py
+[implementation-mcp]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
+[implementation-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+[implementation-ty]: ../../../packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py
+[policy-work-tracking]: ../../../.config/tooling/repo/work_tracking.toml
+[proof-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py
+[proof-run-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py

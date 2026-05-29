@@ -29,9 +29,9 @@ cleanup.
 operator surface is `di-effect ...`; `justfile` remains a local projection. Docker gate execution is
 the default policy (`gate-dev` baseline, with lane-specific routing to `gate-ci`, `gate-docs`, and
 `gate-security`). Docker gate compose/project defaults are resolved by
-[`tool_stack/defaults.py`][ref-1], so operator-facing docs should prefer canonical `di-effect ...`
-entries. Use this historical mapping only when you need to interpret old aliases without dropping to
-raw `docker compose` copies.
+[`tool_stack/defaults.py`][implementation-defaults], so operator-facing docs should prefer canonical
+`di-effect ...` entries. Use this historical mapping only when you need to interpret old aliases
+without dropping to raw `docker compose` copies.
 
 | ID      | Command                                                      | Purpose                             | Outputs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | ------- | ------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,8 +75,9 @@ raw `docker compose` copies.
 ## Hosted CI Templates
 
 - Source templates are tracked in [`.config/ci/README.md`](../../../.config/ci/README.md), with
-  primary hosted templates [`.config/ci/templates/hosted/github-actions.yml`][ref-2] and
-  [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-8].
+  primary hosted templates
+  [`.config/ci/templates/hosted/github-actions.yml`][workflow-github-actions] and
+  [`.config/ci/templates/hosted/gitlab-ci.yml`][workflow-gitlab-ci].
 - Tracked generated hosted files are [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
   and [`.gitlab-ci.yml`](../../../.gitlab-ci.yml).
 - Refresh GitHub workflow: `di-effect ci templates sync --target github --force`.
@@ -85,7 +86,7 @@ raw `docker compose` copies.
   `di-effect ci templates sync --target github,gitlab --check`.
 - Enforce generated hosted file presence while checking:
   `di-effect ci templates sync --target github,gitlab --check --require-present`.
-- Command source: [`ci/templates.py`][ref-3].
+- Command source: [`ci/templates.py`][implementation-templates].
 - Keep Docker gate lanes as the baseline even with hosted CI enabled.
 - Execution checklist: [`docs/operations/ci-checklist.md`](../../operations/ci-checklist.md).
 
@@ -147,9 +148,9 @@ di-effect docs optimize \
   root [`README.md`](../../../README.md).
 - Command sources:
   `packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic` `ci_gate.py`
-  ([implementation][ref-4]),
+  ([implementation][implementation-ci-gate]),
   `packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic` `pipeline.py`
-  ([implementation][ref-5]), and [`optimize/main.py`][ref-6].
+  ([implementation][implementation-pipeline]), and [`optimize/main.py`][implementation-main].
 - Performance threshold resolution in CI + `--compare-cache` mode: `--max-workflow-seconds` CLI >
   `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` > adaptive history > default `6.0`.
 - Workflow duration history file: `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.
@@ -164,8 +165,8 @@ di-effect docs optimize \
   - `DI_EFFECT_MERMAID_ADAPTIVE_MAX_SECONDS` (default `30.0`)
   - `DI_EFFECT_MERMAID_HISTORY_LIMIT` (default `60`)
 
-- [`check_mermaid_render.py`][ref-7] `--compare-cache` uses scope-aware artifact lifecycle: stale
-  artifacts in current scope are pruned, other-scope cache entries are retained.
+- [`check_mermaid_render.py`][implementation-quality] `--compare-cache` uses scope-aware artifact
+  lifecycle: stale artifacts in current scope are pruned, other-scope cache entries are retained.
 - Fully autonomous discovery + apply command (changed markdown scope by default):
 
   ```bash
@@ -177,11 +178,11 @@ di-effect docs optimize \
   agentic Mermaid pipeline when Mermaid blocks exist, then executes post-checks and writes
   `var/artifacts/docs/auto-optimize/report.json`.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-2]: ../../../.config/ci/templates/hosted/github-actions.yml
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/ci_gate.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/pipeline.py
-[ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/__main__.py
-[ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
-[ref-8]: ../../../.config/ci/templates/hosted/gitlab-ci.yml
+[implementation-ci-gate]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/ci_gate.py
+[implementation-defaults]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[implementation-main]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/__main__.py
+[implementation-pipeline]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/pipeline.py
+[implementation-quality]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[implementation-templates]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
+[workflow-github-actions]: ../../../.config/ci/templates/hosted/github-actions.yml
+[workflow-gitlab-ci]: ../../../.config/ci/templates/hosted/gitlab-ci.yml

@@ -16,8 +16,8 @@
   section captures abstract goals (`tiered_line_width`, `stable_order`, `multiline_structures`,
   `deterministic_lists`, `low_noise_whitespace`) that are validated against concrete tool settings.
 - Section header governance is not part of TOML formatter/linter policy. It lives at
-  [`.config/tooling/repo/section_governance.toml`][ref-1]. Optional custom waivers, when needed, use
-  `.config/tooling/repo/section_governance_exceptions.toml`; missing default registry means zero
-  waivers.
+  [`.config/tooling/repo/section_governance.toml`][policy-section-governance]. Optional custom
+  waivers, when needed, use `.config/tooling/repo/section_governance_exceptions.toml`; missing
+  default registry means zero waivers.
 
-[ref-1]: ../../tooling/repo/section_governance.toml
+[policy-section-governance]: ../../tooling/repo/section_governance.toml

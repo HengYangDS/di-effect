@@ -421,8 +421,8 @@ Use these focused runbooks for exact commands by workflow.
   dependency/tooling sync tasks.
 - [Runbook: justfile + CI](runbook-registry-justfile-and-ci.md): justfile shortcuts, packaging, and
   CI Docker equivalents.
-- [Runbook: Governance Rollout + Closure][ref-1]: phased rollout execution, evidence requirements,
-  and hard no-residual closure gate.
+- [Runbook: Governance Rollout + Closure][runbook-runbook-registry-governance-rollout-closure]:
+  phased rollout execution, evidence requirements, and hard no-residual closure gate.
 
 ---
 
@@ -483,7 +483,7 @@ Use these focused runbooks for exact commands by workflow.
 - `DI_EFFECT_DEFAULT_PORT`: default port for local servers when service-specific envs are unset.
 - `DI_EFFECT_DIFF_BASE`: base ref for explicit `di-effect test changed --base <ref> --head <ref>`
   runs, implemented by
-  [`packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py`][ref-2].
+  [`packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py`][proof-run].
 - `DI_EFFECT_POLICY_MODE`: override policy mode (`fast`, `full`, `scheduled`).
 - `DI_EFFECT_POLICY_CHANGED_ONLY`: set `0` to force full policy gates in CI templates.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY`: limit markdown/doc checks to changed markdown files.
@@ -851,5 +851,5 @@ Complete section: [Runbook Registry - justfile + CI](runbook-registry-justfile-a
 Complete section:
 [Runbook Governance Rollout Closure](runbook-registry-governance-rollout-closure.md).
 
-[ref-1]: runbook-registry-governance-rollout-closure.md
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
+[proof-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py
+[runbook-runbook-registry-governance-rollout-closure]: runbook-registry-governance-rollout-closure.md

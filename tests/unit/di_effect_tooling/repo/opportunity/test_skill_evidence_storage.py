@@ -43,6 +43,8 @@ def test_skill_report_audits_large_chronicle_as_bounded_stream(tmp_path: Path) -
     assert storage['projection_candidate_count'] == 0
     assert storage['tail_sample_rows'] == 200
     assert storage['tail_sample_byte_limit'] == 200_000
+    assert 'orjson may only enter' in str(storage['parser_policy'])
+    assert 'append-only facts' in str(storage['storage_policy'])
     rendered_storage = '\n'.join(render_skill_evidence_storage_markdown_lines(storage))
     assert '- Tail sample row limit: 200' in rendered_storage
     assert '- Tail sample byte limit: 200000' in rendered_storage

@@ -11,6 +11,7 @@ import pytest
 
 import di_effect_tooling.repo.config.layout_policy as config_layout_policy
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
+from di_effect_tooling.repo.policy.checks.surfaces.layout.config import collect_config_layout_issues
 from tests._factories import repository_root
 
 # ============================================================================
@@ -39,6 +40,27 @@ def test_defaults_are_loaded() -> None:
     assert ('repo_root_layout.toml', 'repo root layout policy') in (
         config_layout_policy.TOOLING_REPO_REQUIRED_FILES
     )
+    assert config_layout_policy.CI_ALLOWED_FILES == ('README.md',)
+    assert config_layout_policy.CI_ALLOWED_DIRS == (
+        'emulators',
+        'policies',
+        'scripts',
+        'templates',
+    )
+    assert '.config/ci/scripts/install_python_dependencies.sh' in (
+        config_layout_policy.CI_REQUIRED_FILES
+    )
+    assert '.config/ci/install_python_dependencies.sh' in (config_layout_policy.CI_FORBIDDEN_PATHS)
+    assert config_layout_policy.CI_ALLOWED_SUBDIR_FILES['scripts'] == (
+        'check_python_runtime.sh',
+        'download_file.sh',
+        'ensure_policy_cache_surfaces.sh',
+        'install_node_from_nodesource.sh',
+        'install_python_dependencies.sh',
+        'install_shellcheck.sh',
+        'run_optional_pydantic_smoke.sh',
+    )
+    assert config_layout_policy.CI_ALLOWED_SUBDIR_DIRS['templates'] == ('hosted', 'project')
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -62,6 +84,17 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 },
             },
             'agent_automation': {'allowed_suffixes': ['.toml', '.json']},
+            'ci': {
+                'allowed_files': ['README.md'],
+                'allowed_dirs': ['scripts'],
+                'required_files': ['cfg/ci/scripts/bootstrap.sh'],
+                'forbidden_paths': ['cfg/ci/bootstrap.sh'],
+                'subdirs': {
+                    'scripts': {
+                        'allowed_files': ['bootstrap.sh'],
+                    },
+                },
+            },
             'tooling_repo': {
                 'directory': './config/repo',
                 'required': [
@@ -84,6 +117,11 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert module.LINT_REQUIRED_FILES == ('cfg/lint/a.toml',)
         assert module.LINT_FORBIDDEN_PATHS == ('cfg/lint/retired.toml',)
         assert module.LINT_ALLOWED_SUBDIR_FILES['python'] == ('README.md', 'flake8.ini')
+        assert module.CI_ALLOWED_FILES == ('README.md',)
+        assert module.CI_ALLOWED_DIRS == ('scripts',)
+        assert module.CI_REQUIRED_FILES == ('cfg/ci/scripts/bootstrap.sh',)
+        assert module.CI_FORBIDDEN_PATHS == ('cfg/ci/bootstrap.sh',)
+        assert module.CI_ALLOWED_SUBDIR_FILES['scripts'] == ('bootstrap.sh',)
         assert module.AGENT_AUTOMATION_ALLOWED_SUFFIXES == ('.toml', '.json')
         assert Path('config/repo') == module.TOOLING_REPO_DIR
         assert module.TOOLING_REPO_REQUIRED_FILES == (('a.toml', 'policy a'),)
@@ -98,3 +136,7 @@ def test_tooling_config_tree_uses_toml_except_explicit_json_templates() -> None:
         path.relative_to(root).as_posix() for path in (root / '.config' / 'tooling').rglob('*.json')
     )
     assert json_files == ['.config/tooling/control_plane/team/role-matrix.template.json']
+
+
+def test_config_layout_check_enforces_ci_role_directories() -> None:
+    assert collect_config_layout_issues(repository_root()) == []

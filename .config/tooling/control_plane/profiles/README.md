@@ -17,11 +17,11 @@ di-effect control-plane commit --plan --git-config .config/tooling/control_plane
 ```
 
 Workflow entrypoints: `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution`
-`agentic_workflow.py` ([implementation][ref-1]) and
-[`packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py`][ref-2]
+`agentic_workflow.py` ([implementation][implementation-agentic-workflow]) and
+[`packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py`][implementation-main]
 
 Keep [`.config/tooling/control_plane/git.unattended.toml`](../git.unattended.toml) aligned with
 [`.config/tooling/control_plane/profiles/unattended.toml`](unattended.toml) if both are used.
 
-[ref-1]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
-[ref-2]: ../../../../packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py
+[implementation-agentic-workflow]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py
+[implementation-main]: ../../../../packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py

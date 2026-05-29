@@ -22,8 +22,10 @@ This document is split into focused sections:
 - [Performance Tuning](#performance-tuning)
 - [Concurrency Safety](#concurrency-safety)
 - [ADR Quick Index](#adr-quick-index)
-- [Documentation Consistency Checks - when updating ADR/core docs][ref-1]
-- [Package Metadata Checks - when updating pyproject.toml][ref-2]
+- [Documentation Consistency Checks - when updating ADR/core
+  docs][guide-documentation-consistency-checks-when-updating-adrcore-docs]
+- [Package Metadata Checks - when updating
+  pyproject.toml][guide-package-metadata-checks-when-updating-pyprojecttoml]
 - [Common Pitfalls](#common-pitfalls)
 - [Coding Conventions](#coding-conventions)
 - [Quick Links](#quick-links)
@@ -141,7 +143,7 @@ _imports = (
 - **Last Updated**: 2026-04-21
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 - Section headers are a closed, context-specific vocabulary. Canonical names and order live in
-  [`rules/lint/module_layout.schema.json`][ref-3].
+  [`rules/lint/module_layout.schema.json`][config-module-layout-schema].
 - Use exact Title Case names; header names are case-sensitive. Allowed aliases:
   `Types`/`Types & Constants`/`Constants` -> `Types and Constants`, `Models`/`Nodes` ->
   `Public API`, `Early Helpers`/`Policy Loader` -> `Private Helpers`.
@@ -196,7 +198,7 @@ _imports = (
 - Divider spacing: exactly one blank line around divider blocks; ordinary code-block spacing stays
   with the Python formatter and blank-line gate.
 - No empty or repeated section headers.
-- If reordering or spacing would be noisy, use [`module.py`][ref-4].
+- If reordering or spacing would be noisy, use [`module.py`][implementation-cli].
 - Module-layout normalization does not own generic import sorting or ordinary code-block whitespace;
   rebuild/scaffold output preserves formatter-stable import group gaps and top-level definition
   spacing, and `di-effect repo check layout python-blank-lines` rejects excessive blank-line runs.
@@ -371,7 +373,7 @@ class B:
   [Runbook Registry](runbook-registry.md).
 - Reference: [CLI Config Precedence](cli-config-precedence.md).
 - Policy surface:
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-5].
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run].
 - Template: `di-effect doctor config --template --surface policy.run --config-section policy`.
 - Export resolved config with `di-effect doctor config --export --surface policy.run` and
   `--export-output var/config/policy.resolved.toml`.
@@ -400,7 +402,7 @@ Preview: add `--dry-run` to `di-effect init` before writing; add `--force` to ov
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 
-**SSOT**: [Application-Layer Minimization Patterns - SSOT][ref-6]
+**SSOT**: [Application-Layer Minimization Patterns - SSOT][guide-enterprise-positioning]
 
 - **Module packs**: use `register_<domain>(registry)` functions for reusable registration bundles.
 - **Typed config adapter**: inject a single `Config` object; avoid raw env dicts in app code.
@@ -546,8 +548,9 @@ Notes:
 - E2E tests are deselected unless `DI_EFFECT_IT_REAL=1` and required service env vars are set.
 - Optional dependencies must be installed for the corresponding connector.
 - Redis URL can target Redis-protocol engines (for example, Dragonfly).
-- See [`.config/env/integration/.env.integration.example`][ref-7] for a template;
-  [RUN-41](runbook-registry.md) reads `.config/env/integration/.env.integration.local` when present.
+- See [`.config/env/integration/.env.integration.example`][config-env-integration-example] for a
+  template; [RUN-41](runbook-registry.md) reads `.config/env/integration/.env.integration.local`
+  when present.
 - Use [RUN-40](runbook-registry.md) with `up --profile heavy` to start MSSQL/DolphinDB (optional but
   recommended for full coverage).
 
@@ -985,7 +988,7 @@ Rules of thumb:
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Developer Cheat Sheet](developer-cheatsheet.md)
 - **Docs**: [Guides Index](../../README.md)
-- **API reference**: [Quick Start Guide][ref-8]
+- **API reference**: [Quick Start Guide][guide-framework-overview]
 - **Implementation**:
 
   [Core Type Implementation](../../architecture/implementation-reference.md)
@@ -993,11 +996,11 @@ Rules of thumb:
 
 **Tip**: Print this page and keep it near your monitor.
 
-[ref-1]: #documentation-consistency-checks---when-updating-adrcore-docs
-[ref-2]: #package-metadata-checks---when-updating-pyprojecttoml
-[ref-3]: ../../../rules/lint/module_layout.schema.json
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/normalization/cli.py
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
-[ref-6]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
-[ref-7]: ../../../.config/env/integration/.env.integration.example
-[ref-8]: ../../architecture/framework-overview.md#quick-start-guide
+[config-env-integration-example]: ../../../.config/env/integration/.env.integration.example
+[config-module-layout-schema]: ../../../rules/lint/module_layout.schema.json
+[guide-documentation-consistency-checks-when-updating-adrcore-docs]: #documentation-consistency-checks---when-updating-adrcore-docs
+[guide-enterprise-positioning]: ../usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
+[guide-framework-overview]: ../../architecture/framework-overview.md#quick-start-guide
+[guide-package-metadata-checks-when-updating-pyprojecttoml]: #package-metadata-checks---when-updating-pyprojecttoml
+[implementation-cli]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/normalization/cli.py
+[implementation-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py

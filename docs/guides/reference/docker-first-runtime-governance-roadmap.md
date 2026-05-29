@@ -43,8 +43,8 @@ Runtime process inventory (container):
 
   - `di-effect repo autonomy single-agent --profile daily --commit ...`
   - policy/check runners spawned by single-agent lanes (for example
-    [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][ref-1] via
-    `di-effect policy run --mode fast --governance-facts-manifest <manifest>`).
+    [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run]
+    via `di-effect policy run --mode fast --governance-facts-manifest <manifest>`).
 
 - Temporal worker inventory (container):
 
@@ -99,9 +99,9 @@ Must not run on host (except break-glass):
 
 Policy SSOT:
 
-- [`.config/tooling/repo/execution_boundary.toml`][ref-2].
+- [`.config/tooling/repo/execution_boundary.toml`][policy-execution-boundary].
 - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries`
-  `execution/boundary.py` ([implementation][ref-3]).
+  `execution/boundary.py` ([implementation][implementation-boundary]).
 
 ---
 
@@ -230,6 +230,6 @@ Safety gates:
 - Complete `orchestrator_modernization_decision` PoC and ADR decision.
 - Lock long-term scheduler architecture and migration timeline.
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
-[ref-2]: ../../../.config/tooling/repo/execution_boundary.toml
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[implementation-boundary]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py
+[implementation-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py
+[policy-execution-boundary]: ../../../.config/tooling/repo/execution_boundary.toml

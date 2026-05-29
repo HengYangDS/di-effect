@@ -29,6 +29,12 @@ if TYPE_CHECKING:
     LINT_ALLOWED_SUBDIR_FILES: dict[str, tuple[str, ...]]
     LINT_REQUIRED_FILES: tuple[str, ...]
     LINT_FORBIDDEN_PATHS: tuple[str, ...]
+    CI_ALLOWED_FILES: tuple[str, ...]
+    CI_ALLOWED_DIRS: tuple[str, ...]
+    CI_ALLOWED_SUBDIR_FILES: dict[str, tuple[str, ...]]
+    CI_ALLOWED_SUBDIR_DIRS: dict[str, tuple[str, ...]]
+    CI_REQUIRED_FILES: tuple[str, ...]
+    CI_FORBIDDEN_PATHS: tuple[str, ...]
     AGENT_AUTOMATION_ALLOWED_SUFFIXES: tuple[str, ...]
     CONFIG_INI_SYNTAX_SUFFIXES: tuple[str, ...]
     CONFIG_INI_SYNTAX_SKIP_DIRS: tuple[str, ...]
@@ -51,6 +57,12 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'LINT_ALLOWED_SUBDIR_FILES',
     'LINT_REQUIRED_FILES',
     'LINT_FORBIDDEN_PATHS',
+    'CI_ALLOWED_FILES',
+    'CI_ALLOWED_DIRS',
+    'CI_ALLOWED_SUBDIR_FILES',
+    'CI_ALLOWED_SUBDIR_DIRS',
+    'CI_REQUIRED_FILES',
+    'CI_FORBIDDEN_PATHS',
     'AGENT_AUTOMATION_ALLOWED_SUFFIXES',
     'CONFIG_INI_SYNTAX_SUFFIXES',
     'CONFIG_INI_SYNTAX_SKIP_DIRS',
@@ -64,7 +76,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 # ============================================================================
 
 
-def _parse_subdirs(raw: object) -> dict[str, tuple[str, ...]]:
+def _parse_subdir_string_tuples(raw: object, *, field: str) -> dict[str, tuple[str, ...]]:
     if not isinstance(raw, dict):
         raise TypeError(f'Expected dict, got {type(raw).__name__}')
     parsed: dict[str, tuple[str, ...]] = {}
@@ -76,11 +88,18 @@ def _parse_subdirs(raw: object) -> dict[str, tuple[str, ...]]:
         if not name:
             raise ValueError('lint.subdirs keys must be non-empty')
         raw_table_dict = cast(dict[str, object], raw_table)
+        raw_values = raw_table_dict.get(field, [])
+        if raw_values == []:
+            continue
         parsed[name] = require_string_tuple(
-            raw_table_dict['allowed_files'],
-            field=f'lint.subdirs.{name}.allowed_files',
+            raw_values,
+            field=f'subdirs.{name}.{field}',
         )
     return parsed
+
+
+def _parse_subdirs(raw: object) -> dict[str, tuple[str, ...]]:
+    return _parse_subdir_string_tuples(raw, field='allowed_files')
 
 
 def _parse_required_entries(raw: object) -> tuple[tuple[str, str], ...]:
@@ -135,6 +154,37 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         normalize_paths=True,
     )
     module_globals['LINT_ALLOWED_SUBDIR_FILES'] = _parse_subdirs(lint['subdirs'])
+
+    ci = payload.get('ci', {})
+    if not isinstance(ci, dict):
+        raise TypeError(f'Expected ci dict, got {type(ci).__name__}')
+    module_globals['CI_ALLOWED_FILES'] = require_string_tuple(
+        ci.get('allowed_files', []),
+        field='ci.allowed_files',
+    )
+    module_globals['CI_ALLOWED_DIRS'] = require_string_tuple(
+        ci.get('allowed_dirs', []),
+        field='ci.allowed_dirs',
+    )
+    module_globals['CI_REQUIRED_FILES'] = require_string_tuple(
+        ci.get('required_files', []),
+        field='ci.required_files',
+        normalize_paths=True,
+    )
+    module_globals['CI_FORBIDDEN_PATHS'] = require_string_tuple(
+        ci.get('forbidden_paths', []),
+        field='ci.forbidden_paths',
+        normalize_paths=True,
+    )
+    ci_subdirs = ci.get('subdirs', {})
+    module_globals['CI_ALLOWED_SUBDIR_FILES'] = _parse_subdir_string_tuples(
+        ci_subdirs,
+        field='allowed_files',
+    )
+    module_globals['CI_ALLOWED_SUBDIR_DIRS'] = _parse_subdir_string_tuples(
+        ci_subdirs,
+        field='allowed_dirs',
+    )
 
     agent_automation = payload['agent_automation']
     module_globals['AGENT_AUTOMATION_ALLOWED_SUFFIXES'] = require_string_tuple(

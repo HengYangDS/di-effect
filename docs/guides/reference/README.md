@@ -14,7 +14,7 @@ Some reference guides are transitional historical control-plane archives. For lo
 and tool-boundary authority, use:
 
 1. [Local-First Decoupling Blueprint README](../../operations/blueprint/README.md)
-1. [Tool Capability Contract][ref-1]
+1. [Tool Capability Contract][planning-bp-006-tool-capability-contract-openspec]
 
 If this index or a referenced guide conflicts with the blueprint set, follow the blueprint set.
 
@@ -35,14 +35,11 @@ the parent file as the entry point.
 - [CLI Config Precedence](cli-config-precedence.md): CLI config precedence.
 - [Autonomous Execution](autonomous-execution.md): autonomous execution protocol, assumptions, and
   evidence.
-- [IDE Tooling Alignment (PyCharm + Ruff + Mypy)](ide-tooling.md): IDE tooling alignment (PyCharm
-
-  - Ruff + Mypy).
-
+- [IDE Tooling Alignment (PyCharm + Ruff + Mypy)](ide-tooling.md): IDE tooling alignment for
+  PyCharm, Ruff, and Mypy.
 - [Documentation Style Guide](documentation-style-guide.md): documentation style guide.
 - [Spec Workflow (OpenSpec)](spec-workflow.md): repo-local OpenSpec workflow.
 - [Format Selection Guide](format-selection-guide.md): file format selection guide.
-- [Resource URI Migration Notice](resource-uri-migration-notice.md): resource URI migration notice.
 - [Repository Governance Operating Model](repo-governance-operating-model.md): first-principles
   governance model and complete control-surface inventory.
 - [Repository Governance Executive Brief](repo-governance-executive-brief.md): condensed review
@@ -57,16 +54,15 @@ the parent file as the entry point.
   lifecycle, versioning, and quality gates.
 - [Documentation System Adoption Contract](documentation-system-adoption.md): project-level
   canonical adoption and sedimentation contract for the documentation system.
-- [Quant Private Fund Agent Operating Model][ref-2]: quant-private-fund-specific activation model
-  for `Tech`, `Data`, `Research`, `ML`, and `Trade`.
 
 ---
 
 ## Notes
 
-- [Archive: Control-Plane Unified Operating Baseline][ref-3]: historical baseline retained for
-  migration traceability only; superseded by the blueprint set and kernel convergence plan.
+- [Archive: Control-Plane Unified Operating
+  Baseline][guide-control-plane-unified-operating-baseline]:
+  historical baseline retained for migration traceability only; superseded by the blueprint set and
+  kernel convergence plan.
 
-[ref-1]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
-[ref-2]: quant-private-fund-agent-operating-model.md
-[ref-3]: archive/control-plane-unified-operating-baseline.md
+[guide-control-plane-unified-operating-baseline]: archive/control-plane-unified-operating-baseline.md
+[planning-bp-006-tool-capability-contract-openspec]: ../../operations/blueprint/bp-006-tool-capability-contract-openspec.md
