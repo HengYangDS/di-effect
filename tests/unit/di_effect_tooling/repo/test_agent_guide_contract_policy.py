@@ -144,7 +144,9 @@ def test_defaults_are_loaded() -> None:
     assert policy.GUIDELINE_ROUTE_STEPS[0].paths == ('rules/guidelines/scope_boundary.md',)
     assert policy.GUIDELINE_ROUTE_STEPS[0].use_when == 'Before editing a governed surface.'
     assert policy.GUIDELINE_ROUTE_STEPS[-1].step == 'Lookup'
-    assert policy.GUIDELINE_ROUTE_STEPS[-1].paths == ('rules/guidelines/appendices/README.md',)
+    assert policy.GUIDELINE_ROUTE_STEPS[-1].paths == (
+        'rules/guidelines/appendices/full_decision_matrix_reference.md',
+    )
     assert policy.GUIDELINE_ROLE_ROWS[0].name == 'Entry'
     assert policy.GUIDELINE_ROLE_ROWS[0].surface_path == 'rules/guidelines.md'
     assert policy.GUIDELINE_ROLE_ROWS[1].surface_path == 'rules/guidelines/'

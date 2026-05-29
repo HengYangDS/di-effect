@@ -1974,6 +1974,13 @@ keys and MUST keep guideline route steps bound to the declared taxonomy owner.
 - AND route targets MUST point to decision or reference material
 - AND entrypoint, index, metadata, or unclassified guideline files MUST NOT own the decision route
 
+#### Scenario: guideline route proof assertions track taxonomy-owned targets
+
+- GIVEN a contract proof asserts a configured guideline route target
+- WHEN the route target is loaded from `.config/tooling/repo/agent_guide_contract.toml`
+- THEN the proof MUST assert the same decision or reference material path loaded by the policy
+- AND it MUST NOT assert an index or entrypoint path as a compatibility fallback
+
 [guide-guidelines-appendices-index]: ../../../rules/guidelines/appendices/README.md
 [guide-guidelines-entrypoint]: ../../../rules/guidelines.md
 [guide-guidelines-index]: ../../../rules/guidelines/README.md
