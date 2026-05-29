@@ -4,8 +4,8 @@
 
 Hosted GitLab `tests-pydantic` failed while installing the optional pydantic lock into its isolated
 venv. The trace showed a PyPI wheel download `IncompleteRead` during pip install, not a test
-failure. The optional smoke script invokes pip directly, so a transient read break can
-fail the lane even though a retry would reuse already downloaded artifacts and continue.
+failure. The optional smoke script invokes pip directly, so a transient read break can fail the lane
+even though a retry would reuse already downloaded artifacts and continue.
 
 ## What Changes
 

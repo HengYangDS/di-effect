@@ -2408,8 +2408,8 @@ agents can repair repeated strict-push blockers before publication.
 ### Requirement: Promotion Readiness Runs Strict Quality Audit Gate
 
 Promotion-readiness strict checks MUST include the same strict quality audit surface that protected
-branch pre-push uses so Ruff, Markdown, mdformat, and Vale failures are visible before remote
-publication starts.
+branch pre-push uses so Ruff, Markdown, mdformat, Vale, and archived OpenSpec Markdown formatter
+failures are visible before remote publication starts.
 
 #### Scenario: publication readiness catches full-profile strict quality failures
 
@@ -2425,6 +2425,14 @@ publication starts.
 - THEN promotion-readiness MUST treat it as a read-only check command
 - AND generated-artifact repair, Markdown formatting, or Ruff fixes MUST remain explicit operator
   actions outside the readiness payload
+
+#### Scenario: protected publication catches archived OpenSpec Markdown format drift
+
+- GIVEN protected branch pre-push runs the full-policy strict quality audit before remote mutation
+- AND an archived OpenSpec proposal has Markdown formatter drift
+- WHEN the strict quality audit evaluates Markdown formatting
+- THEN the publication attempt MUST fail before pushing
+- AND the remediation MUST remain the repository Markdown formatter for the affected archive file
 
 ### Requirement: Promotion Readiness Runs Full Policy Gate
 
