@@ -55,29 +55,6 @@ tao_alignment_markers = [
   "Resolve the governed subject and owner before creating a new surface.",
   "Apply the same rule kernel to both rails: system governance and `di-effect` capability delivery.",
 ]
-authority_order = [
-  "system/tao.md",
-  "docs/README.md",
-  "docs/adr/adr-index.md",
-  "docs/dec/dec-index.md",
-  "docs/_meta",
-  ".config/tooling/repo",
-  "rules/README.md",
-]
-rule_kernel_fields = [
-  "Authority",
-  "Trigger",
-  "Action",
-  "Evidence",
-  "Stop",
-]
-coverage_axes = [
-  "Subject",
-  "Contract",
-  "Transition",
-  "Evidence",
-  "Stop",
-]
 coverage_table_headers = [
   "Surface",
   "Subject",
@@ -105,12 +82,161 @@ coverage_surface_markers = [
   "var/reports/",
   "var/artifacts/",
 ]
-entry_points = [
-  "rules/agents/agents.md",
-  "AGENTS.md",
-  "rules/guidelines.md",
-  "rules/lint/README.md",
+[[rules_root.authority_rows]]
+label = "Tao source"
+paths = ["system/tao.md"]
+path_labels = ["Tao"]
+
+[[rules_root.authority_rows]]
+label = "SSOT and decisions"
+paths = [
+  "docs/README.md",
+  "docs/adr/adr-index.md",
+  "docs/dec/dec-index.md",
 ]
+path_labels = [
+  "Docs Index",
+  "ADR Index",
+  "DEC Index",
+]
+
+[[rules_root.authority_rows]]
+label = "Machine policy"
+paths = [
+  "docs/_meta",
+  ".config/tooling/repo",
+]
+path_labels = [
+  "Doc metadata",
+  "Repo policy",
+]
+detail = "tracked schemas/manifests"
+
+[[rules_root.authority_rows]]
+label = "Rules"
+paths = ["rules/README.md"]
+path_labels = ["Rules System"]
+
+[[rules_root.authority_rows]]
+label = "Local conventions"
+detail = "package, tool, or team-local notes"
+
+[[rules_root.rule_kernel_rows]]
+field = "Authority"
+requirement = "Link to the SSOT, ADR/DEC, schema, TOML, JSON, or runbook that owns the fact."
+
+[[rules_root.rule_kernel_rows]]
+field = "Trigger"
+requirement = "State the exact event that activates the rule."
+
+[[rules_root.rule_kernel_rows]]
+field = "Action"
+requirement = "State the required behavior in imperative form."
+
+[[rules_root.rule_kernel_rows]]
+field = "Evidence"
+requirement = "Name the command, file, artifact, or gate proving compliance."
+
+[[rules_root.rule_kernel_rows]]
+field = "Stop"
+requirement = "Name the failure condition that blocks mutation, closeout, or projection."
+
+[[rules_root.coverage_axis_rows]]
+axis = "Subject"
+required_resolution = "Which semantic subject owns this file, command, doc, package, skill, tool, or artifact?"
+
+[[rules_root.coverage_axis_rows]]
+axis = "Contract"
+required_resolution = "Which SSOT, ADR/DEC, schema, TOML, JSON, manifest, or runbook defines its obligations?"
+
+[[rules_root.coverage_axis_rows]]
+axis = "Transition"
+required_resolution = "Which OpenSpec/worktree/control-plane path mutates it?"
+
+[[rules_root.coverage_axis_rows]]
+axis = "Evidence"
+required_resolution = "Which gate, artifact, event, or Chronicle record proves the transition?"
+
+[[rules_root.coverage_axis_rows]]
+axis = "Stop"
+required_resolution = "Which condition blocks mutation, projection, closeout, or publication?"
+
+[[rules_root.header_grammar_rows]]
+level = "H1"
+meaning = "One file-level contract"
+stop = "Multiple H1s or H1 used as narrative decoration"
+
+[[rules_root.header_grammar_rows]]
+level = "H2"
+meaning = "Governed rule surface"
+stop = "H2 that repeats another file's owner or mixes unrelated concerns"
+
+[[rules_root.header_grammar_rows]]
+level = "H3"
+meaning = "Local subcase inside one H2"
+stop = "H3 used to hide a second rule owner"
+
+[[rules_root.header_grammar_rows]]
+level = "H4+"
+meaning = "Not allowed in tracked rules"
+stop = "Split, flatten to bullets/tables, or move reference data to appendix"
+
+[[rules_root.header_grammar_rows]]
+level = "Table"
+meaning = "Closed taxonomy or decision map"
+stop = "Free-form table that duplicates TOML, JSON, schema, or runbook truth"
+
+[[rules_root.placement_rows]]
+surface_label = "rules/agents/"
+surface_path = "rules/agents/agents.md"
+owns = "agent loading, worktree discipline, autonomy, coordination, active directives"
+must_not_own = "architecture facts, command registries, package policy"
+
+[[rules_root.placement_rows]]
+surface_label = "rules/guidelines.md"
+surface_path = "rules/guidelines.md"
+owns = "engineering decision interface and stable thresholds"
+must_not_own = "volatile commands, generated inventories, version pins"
+
+[[rules_root.placement_rows]]
+surface_label = "rules/guidelines/"
+surface_path = "rules/guidelines"
+owns = "engineering decision surfaces, rationale, compact examples, appendices"
+must_not_own = "duplicate SSOT policy or historical migration plans"
+
+[[rules_root.placement_rows]]
+surface_label = "rules/lint/"
+surface_path = "rules/lint/README.md"
+owns = "lint schemas and custom prose rules"
+must_not_own = "tracked debt baselines or tool configs"
+
+[[rules_root.placement_rows]]
+surface_label = "docs/"
+surface_path = "docs/README.md"
+owns = "SSOT policy, runbooks, ADR/DEC rationale, registries"
+must_not_own = "chat-local operating defaults"
+
+[[rules_root.placement_rows]]
+surface_label = ".config/tooling/repo/"
+surface_path = ".config/tooling/repo"
+owns = "machine-enforced repo policy facts"
+must_not_own = "explanatory prose-only rules"
+
+[[rules_root.entry_point_rows]]
+audience = "Agents"
+surface_path = "rules/agents/agents.md"
+
+[[rules_root.entry_point_rows]]
+audience = "Hosts/tooling"
+surface_path = "AGENTS.md"
+
+[[rules_root.entry_point_rows]]
+audience = "Humans"
+surface_path = "rules/guidelines.md"
+
+[[rules_root.entry_point_rows]]
+audience = "Lint/CI"
+surface_path = "rules/lint/README.md"
 
 [agent_guide]
 max_heading_level = 2

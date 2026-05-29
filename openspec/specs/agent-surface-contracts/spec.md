@@ -15,7 +15,9 @@ and neutral agent defaults.
 
 The repository OpenSpec workflow MUST publish one backend-neutral root activation entrypoint that
 directs hosts to official lifecycle surfaces, tracked shared skills, and machine-readable manifests
-without requiring a vendor-specific wrapper root as repository truth.
+without requiring a vendor-specific wrapper root as repository truth. Rules-root closed lookup
+taxonomies MUST project from the guide contract owner when they encode authority order, rule kernel
+fields, coverage axes, header grammar, placement taxonomy, or entrypoint rows.
 
 #### Scenario: Python 3.12 epoch guidance does not preserve Python 3.12 epoch as active policy
 
@@ -109,6 +111,18 @@ without requiring a vendor-specific wrapper root as repository truth.
   rather than hand-maintained Markdown tables
 - AND docs auto-block validation MUST report drift before merge when the rendered entrypoint no
   longer matches the taxonomy owner
+
+#### Scenario: rules root taxonomies project from the guide contract owner
+
+- GIVEN the rules-root closed taxonomy rows are declared in
+  `.config/tooling/repo/agent_guide_contract.toml`
+- WHEN `rules/README.md` renders authority order, rule kernel fields, coverage axes, header grammar,
+  placement taxonomy, or entrypoint rows
+- THEN those sections MUST be bounded docs auto-block projections
+- AND the projections MUST derive from the guide contract owner rather than hand-maintained Markdown
+  tables or lists
+- AND docs auto-block validation MUST report drift before merge when the rendered rules-root blocks
+  no longer match the guide contract owner
 
 ### Requirement: Neutral Skill Interface Contract
 

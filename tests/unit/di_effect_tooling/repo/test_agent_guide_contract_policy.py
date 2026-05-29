@@ -52,6 +52,34 @@ def test_defaults_are_loaded() -> None:
         'Stop',
     )
     assert 'var/system/chronicle.jsonl' in policy.RULES_ROOT_COVERAGE_SURFACE_MARKERS
+    assert policy.RULES_ROOT_AUTHORITY_ORDER == (
+        'system/tao.md',
+        'docs/README.md',
+        'docs/adr/adr-index.md',
+        'docs/dec/dec-index.md',
+        'docs/_meta',
+        '.config/tooling/repo',
+        'rules/README.md',
+    )
+    assert policy.RULES_ROOT_AUTHORITY_ROWS[0].label == 'Tao source'
+    assert policy.RULES_ROOT_AUTHORITY_ROWS[0].paths == ('system/tao.md',)
+    assert policy.RULES_ROOT_AUTHORITY_ROWS[0].path_labels == ('Tao',)
+    assert policy.RULES_ROOT_AUTHORITY_ROWS[2].label == 'Machine policy'
+    assert policy.RULES_ROOT_AUTHORITY_ROWS[2].detail == 'tracked schemas/manifests'
+    assert policy.RULES_ROOT_AUTHORITY_ROWS[2].path_labels == (
+        'Doc metadata',
+        'Repo policy',
+    )
+    assert policy.RULES_ROOT_RULE_KERNEL_ROWS[0].field == 'Authority'
+    assert 'owns the fact' in policy.RULES_ROOT_RULE_KERNEL_ROWS[0].requirement
+    assert policy.RULES_ROOT_COVERAGE_AXIS_ROWS[0].axis == 'Subject'
+    assert 'semantic subject owns' in policy.RULES_ROOT_COVERAGE_AXIS_ROWS[0].required_resolution
+    assert policy.RULES_ROOT_HEADER_GRAMMAR_ROWS[-1].level == 'Table'
+    assert 'Closed taxonomy' in policy.RULES_ROOT_HEADER_GRAMMAR_ROWS[-1].meaning
+    assert policy.RULES_ROOT_PLACEMENT_ROWS[0].surface_path == 'rules/agents/agents.md'
+    assert policy.RULES_ROOT_PLACEMENT_ROWS[-1].surface_path == '.config/tooling/repo'
+    assert policy.RULES_ROOT_ENTRY_POINT_ROWS[0].audience == 'Agents'
+    assert policy.RULES_ROOT_ENTRY_POINT_ROWS[0].surface_path == 'rules/agents/agents.md'
     assert policy.AGENT_GUIDE_MAX_HEADING_LEVEL == 2
     assert 'Resolve the subject' in policy.AGENT_GUIDE_EXECUTION_MARKERS
     assert 'linked task worktree/control plane' in policy.AGENT_GUIDE_EXECUTION_MARKERS
@@ -171,12 +199,25 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 '[rules_root]',
                 'sections = ["Authority Order", "Rule Kernel", "Coverage Contract"]',
                 'tao_alignment_markers = ["tao -> subject"]',
-                'authority_order = ["docs/README.md"]',
-                'rule_kernel_fields = ["Authority"]',
-                'coverage_axes = ["Subject"]',
                 'coverage_table_headers = ["Surface", "Subject"]',
                 'coverage_surface_markers = ["docs/"]',
-                'entry_points = ["AGENTS.md"]',
+                '',
+                '[[rules_root.authority_rows]]',
+                'label = "Docs"',
+                'paths = ["docs/README.md"]',
+                'path_labels = ["Docs"]',
+                '',
+                '[[rules_root.rule_kernel_rows]]',
+                'field = "Authority"',
+                'requirement = "Link owner truth."',
+                '',
+                '[[rules_root.coverage_axis_rows]]',
+                'axis = "Subject"',
+                'required_resolution = "Resolve the owner."',
+                '',
+                '[[rules_root.entry_point_rows]]',
+                'audience = "Hosts"',
+                'surface_path = "AGENTS.md"',
                 '',
                 '[agent_guide]',
                 'sections = ["Authority Order"]',
@@ -213,11 +254,14 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
             'Coverage Contract',
         )
         assert policy.RULES_ROOT_TAO_ALIGNMENT_MARKERS == ('tao -> subject',)
+        assert policy.RULES_ROOT_AUTHORITY_ORDER == ('docs/README.md',)
         assert policy.RULES_ROOT_RULE_KERNEL_FIELDS == ('Authority',)
         assert policy.RULES_ROOT_COVERAGE_AXES == ('Subject',)
         assert policy.RULES_ROOT_COVERAGE_TABLE_HEADERS == ('Surface', 'Subject')
         assert policy.RULES_ROOT_COVERAGE_SURFACE_MARKERS == ('docs/',)
         assert policy.RULES_ROOT_ENTRY_POINTS == ('AGENTS.md',)
+        assert policy.RULES_ROOT_AUTHORITY_ROWS[0].path_labels == ('Docs',)
+        assert policy.RULES_ROOT_RULE_KERNEL_ROWS[0].requirement == 'Link owner truth.'
         assert policy.AGENT_GUIDE_REQUIRED_READING == ('rules/README.md',)
         assert policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS == ('AGENTS.md',)
         assert policy.AGENT_PROTOCOL_SURFACE_PREFIX_PATHS == ('rules/agents/',)

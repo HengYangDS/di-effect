@@ -69,6 +69,114 @@ def test_render_guideline_activation_route_uses_policy_route_steps(
     assert 'Choose the narrowest path.' in rendered
 
 
+def test_render_rules_authority_order_uses_policy_rows(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            RULES_ROOT_AUTHORITY_ROWS=(
+                TestNamespace(
+                    label='Tao source',
+                    paths=('system/tao.md',),
+                    path_labels=('Tao',),
+                    detail='',
+                ),
+                TestNamespace(
+                    label='Machine policy',
+                    paths=('docs/_meta/', '.config/tooling/repo/'),
+                    path_labels=('Doc metadata', 'Repo policy'),
+                    detail='tracked schemas',
+                ),
+            ),
+        ),
+    )
+    (tmp_path / 'system').mkdir(parents=True)
+    (tmp_path / 'system' / 'tao.md').write_text('# Tao\n', encoding='utf-8')
+    (tmp_path / 'docs' / '_meta').mkdir(parents=True)
+    (tmp_path / '.config' / 'tooling' / 'repo').mkdir(parents=True)
+    (tmp_path / '.config' / 'tooling' / 'repo' / 'README.md').write_text(
+        '# Repo Policy\n',
+        encoding='utf-8',
+    )
+
+    rendered = auto_blocks_render._render_rules_authority_order(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/README.md'),
+    )
+
+    assert '| Order' in rendered
+    assert '| 1' in rendered
+    assert '[Tao](../system/tao.md)' in rendered
+    assert '| 2' in rendered
+    assert '[Doc metadata](../docs/_meta/)' in rendered
+    assert '[Repo policy](../.config/tooling/repo/)' in rendered
+    assert 'tracked schemas' in rendered
+
+
+def test_render_rules_taxonomy_tables_use_policy_rows(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            RULES_ROOT_RULE_KERNEL_ROWS=(
+                TestNamespace(field='Authority', requirement='Link owner truth.'),
+            ),
+            RULES_ROOT_COVERAGE_AXIS_ROWS=(
+                TestNamespace(axis='Subject', required_resolution='Resolve the owner.'),
+            ),
+            RULES_ROOT_HEADER_GRAMMAR_ROWS=(
+                TestNamespace(level='H2', meaning='Governed surface', stop='Mixed concerns'),
+            ),
+            RULES_ROOT_PLACEMENT_ROWS=(
+                TestNamespace(
+                    surface_label='rules/guidelines.md',
+                    surface_path='rules/guidelines.md',
+                    owns='engineering decisions',
+                    must_not_own='machine policy',
+                ),
+            ),
+            RULES_ROOT_ENTRY_POINT_ROWS=(
+                TestNamespace(audience='Humans', surface_path='rules/guidelines.md'),
+            ),
+        ),
+    )
+    (tmp_path / 'rules').mkdir(parents=True)
+    (tmp_path / 'rules' / 'guidelines.md').write_text(
+        '# Development Guidelines\n',
+        encoding='utf-8',
+    )
+
+    assert '| Authority | Link owner truth.' in auto_blocks_render._render_rules_rule_kernel()  # noqa: SLF001
+    assert (
+        '| Subject | Resolve the owner.' in auto_blocks_render._render_rules_coverage_contract()  # noqa: SLF001
+    )
+    assert (
+        '| H2    | Governed surface | Mixed concerns |'
+        in auto_blocks_render._render_rules_header_grammar()  # noqa: SLF001
+    )
+
+    placement = auto_blocks_render._render_rules_placement_taxonomy(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/README.md'),
+    )
+    assert '[rules/guidelines.md](guidelines.md)' in placement
+    assert 'engineering decisions' in placement
+    assert 'machine policy' in placement
+
+    entry_points = auto_blocks_render._render_rules_entry_points(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/README.md'),
+    )
+    assert '| Humans' in entry_points
+    assert '[Development Guidelines](guidelines.md)' in entry_points
+
+
 def test_render_guideline_taxonomy_uses_policy_roles(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

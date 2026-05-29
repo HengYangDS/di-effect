@@ -87,23 +87,39 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         bindings=(
             ('RULES_ROOT_REQUIRED_SECTIONS', 'sections'),
             ('RULES_ROOT_TAO_ALIGNMENT_MARKERS', 'tao_alignment_markers'),
-            ('RULES_ROOT_RULE_KERNEL_FIELDS', 'rule_kernel_fields'),
-            ('RULES_ROOT_COVERAGE_AXES', 'coverage_axes'),
             ('RULES_ROOT_COVERAGE_TABLE_HEADERS', 'coverage_table_headers'),
             ('RULES_ROOT_COVERAGE_SURFACE_MARKERS', 'coverage_surface_markers'),
         ),
         dedupe=True,
     )
-    bind_path_tuple_fields(
-        module_globals,
-        rules_root,
-        section='rules_root',
-        bindings=(
-            ('RULES_ROOT_AUTHORITY_ORDER', 'authority_order'),
-            ('RULES_ROOT_ENTRY_POINTS', 'entry_points'),
-        ),
-        dedupe=True,
+    authority_rows = _load_rules_root_authority_rows(
+        _table_value(rules_root, 'authority_rows', default=()),
     )
+    rule_kernel_rows = _load_rules_root_rule_kernel_rows(
+        _table_value(rules_root, 'rule_kernel_rows', default=()),
+    )
+    coverage_axis_rows = _load_rules_root_coverage_axis_rows(
+        _table_value(rules_root, 'coverage_axis_rows', default=()),
+    )
+    header_grammar_rows = _load_rules_root_header_grammar_rows(
+        _table_value(rules_root, 'header_grammar_rows', default=()),
+    )
+    placement_rows = _load_rules_root_placement_rows(
+        _table_value(rules_root, 'placement_rows', default=()),
+    )
+    entry_point_rows = _load_rules_root_entry_point_rows(
+        _table_value(rules_root, 'entry_point_rows', default=()),
+    )
+    namespace['RULES_ROOT_AUTHORITY_ROWS'] = authority_rows
+    namespace['RULES_ROOT_RULE_KERNEL_ROWS'] = rule_kernel_rows
+    namespace['RULES_ROOT_COVERAGE_AXIS_ROWS'] = coverage_axis_rows
+    namespace['RULES_ROOT_HEADER_GRAMMAR_ROWS'] = header_grammar_rows
+    namespace['RULES_ROOT_PLACEMENT_ROWS'] = placement_rows
+    namespace['RULES_ROOT_ENTRY_POINT_ROWS'] = entry_point_rows
+    namespace['RULES_ROOT_AUTHORITY_ORDER'] = _derive_authority_order(authority_rows)
+    namespace['RULES_ROOT_RULE_KERNEL_FIELDS'] = _derive_rule_kernel_fields(rule_kernel_rows)
+    namespace['RULES_ROOT_COVERAGE_AXES'] = _derive_coverage_axes(coverage_axis_rows)
+    namespace['RULES_ROOT_ENTRY_POINTS'] = _derive_entry_points(entry_point_rows)
     bind_string_tuple_fields(
         module_globals,
         agent_guide,
@@ -258,6 +274,22 @@ def _bind_guideline_taxonomy(namespace: dict[str, object], raw: object) -> None:
     )
 
 
+def _derive_authority_order(rows: tuple[RuntimeNamespace, ...]) -> tuple[str, ...]:
+    return tuple(path for row in rows for path in row.paths)
+
+
+def _derive_rule_kernel_fields(rows: tuple[RuntimeNamespace, ...]) -> tuple[str, ...]:
+    return tuple(row.field for row in rows)
+
+
+def _derive_coverage_axes(rows: tuple[RuntimeNamespace, ...]) -> tuple[str, ...]:
+    return tuple(row.axis for row in rows)
+
+
+def _derive_entry_points(rows: tuple[RuntimeNamespace, ...]) -> tuple[str, ...]:
+    return tuple(row.surface_path for row in rows)
+
+
 def _load_guideline_route_steps(raw: object) -> tuple[RuntimeNamespace, ...]:
     if not isinstance(raw, list | tuple):
         raise TypeError(f'Expected guideline_taxonomy.route_steps list, got {type(raw).__name__}')
@@ -278,6 +310,135 @@ def _load_guideline_route_steps(raw: object) -> tuple[RuntimeNamespace, ...]:
             )
         )
     return tuple(steps)
+
+
+def _load_rules_root_authority_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected rules_root.authority_rows list, got {type(raw).__name__}')
+    rows = []
+    for index, item in enumerate(raw):
+        field = f'rules_root.authority_rows[{index}]'
+        table = _require_string_keyed_table(item, field)
+        raw_paths = table.get('paths', [])
+        paths = require_string_tuple(
+            raw_paths,
+            field=f'{field}.paths',
+            normalize_paths=True,
+            dedupe=True,
+        )
+        rows.append(
+            RuntimeNamespace(
+                label=require_string(table['label'], field=f'{field}.label'),
+                paths=paths,
+                path_labels=_matching_string_tuple(
+                    table.get('path_labels', []),
+                    field=f'{field}.path_labels',
+                    expected_count=len(paths),
+                ),
+                detail=_optional_string(table.get('detail', ''), field=f'{field}.detail'),
+            )
+        )
+    return tuple(rows)
+
+
+def _load_rules_root_rule_kernel_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected rules_root.rule_kernel_rows list, got {type(raw).__name__}')
+    rows = []
+    for index, item in enumerate(raw):
+        field = f'rules_root.rule_kernel_rows[{index}]'
+        table = _require_string_keyed_table(item, field)
+        rows.append(
+            RuntimeNamespace(
+                field=require_string(table['field'], field=f'{field}.field'),
+                requirement=require_string(table['requirement'], field=f'{field}.requirement'),
+            )
+        )
+    return tuple(rows)
+
+
+def _load_rules_root_coverage_axis_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected rules_root.coverage_axis_rows list, got {type(raw).__name__}')
+    rows = []
+    for index, item in enumerate(raw):
+        field = f'rules_root.coverage_axis_rows[{index}]'
+        table = _require_string_keyed_table(item, field)
+        rows.append(
+            RuntimeNamespace(
+                axis=require_string(table['axis'], field=f'{field}.axis'),
+                required_resolution=require_string(
+                    table['required_resolution'],
+                    field=f'{field}.required_resolution',
+                ),
+            )
+        )
+    return tuple(rows)
+
+
+def _load_rules_root_header_grammar_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected rules_root.header_grammar_rows list, got {type(raw).__name__}')
+    rows = []
+    for index, item in enumerate(raw):
+        field = f'rules_root.header_grammar_rows[{index}]'
+        table = _require_string_keyed_table(item, field)
+        rows.append(
+            RuntimeNamespace(
+                level=require_string(table['level'], field=f'{field}.level'),
+                meaning=require_string(table['meaning'], field=f'{field}.meaning'),
+                stop=require_string(table['stop'], field=f'{field}.stop'),
+            )
+        )
+    return tuple(rows)
+
+
+def _load_rules_root_placement_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected rules_root.placement_rows list, got {type(raw).__name__}')
+    rows = []
+    for index, item in enumerate(raw):
+        field = f'rules_root.placement_rows[{index}]'
+        table = _require_string_keyed_table(item, field)
+        rows.append(
+            RuntimeNamespace(
+                surface_label=require_string(
+                    table['surface_label'],
+                    field=f'{field}.surface_label',
+                ),
+                surface_path=require_string(
+                    table['surface_path'],
+                    field=f'{field}.surface_path',
+                    normalize_path=True,
+                ),
+                owns=require_string(table['owns'], field=f'{field}.owns'),
+                must_not_own=require_string(
+                    table['must_not_own'],
+                    field=f'{field}.must_not_own',
+                ),
+            )
+        )
+    return tuple(rows)
+
+
+def _load_rules_root_entry_point_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected rules_root.entry_point_rows list, got {type(raw).__name__}')
+    rows = []
+    for index, item in enumerate(raw):
+        field = f'rules_root.entry_point_rows[{index}]'
+        table = _require_string_keyed_table(item, field)
+        rows.append(
+            RuntimeNamespace(
+                audience=require_string(table['audience'], field=f'{field}.audience'),
+                surface_path=require_string(
+                    table['surface_path'],
+                    field=f'{field}.surface_path',
+                    normalize_path=True,
+                ),
+            )
+        )
+    return tuple(rows)
 
 
 def _load_guideline_role_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
@@ -348,6 +509,26 @@ def _require_string_keyed_table(raw: object, field: str) -> dict[str, object]:
             raise TypeError(f'Expected {field} string keys, got {type(key).__name__}')
         table[key] = value
     return table
+
+
+def _optional_string(raw: object, *, field: str) -> str:
+    if raw is None:
+        return ''
+    if not isinstance(raw, str):
+        raise TypeError(f'Expected {field} str, got {type(raw).__name__}')
+    return raw.strip()
+
+
+def _matching_string_tuple(
+    raw: object,
+    *,
+    field: str,
+    expected_count: int,
+) -> tuple[str, ...]:
+    values = require_string_tuple(raw, field=field, dedupe=False)
+    if values and len(values) != expected_count:
+        raise ValueError(f'{field} must match paths length')
+    return values
 
 
 def _table_value(table: dict[str, object], key: str, *, default: object = ()) -> object:

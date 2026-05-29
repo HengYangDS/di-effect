@@ -50,13 +50,17 @@ tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> ev
 
 ## Authority Order
 
-1. Tao source: [system/tao.md](../system/tao.md)
-1. SSOT and decisions: [Docs Index](../docs/README.md), [ADR Index](../docs/adr/adr-index.md), and
-   [DEC Index](../docs/dec/dec-index.md)
-1. Machine policy: [docs/\_meta/](../docs/_meta/),
-   [`.config/tooling/repo/`](../.config/tooling/repo/), and tracked schemas/manifests
-1. Rules: [rules/README.md](README.md)
-1. Local conventions: package, tool, or team-local notes
+<!-- DOC-AUTO: rules_authority_order -->
+
+| Order | Authority          | Resolution                                                                                                    |
+| ----- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| 1     | Tao source         | [Tao](../system/tao.md)                                                                                       |
+| 2     | SSOT and decisions | [Docs Index](../docs/README.md), [ADR Index](../docs/adr/adr-index.md), [DEC Index](../docs/dec/dec-index.md) |
+| 3     | Machine policy     | [Doc metadata](../docs/_meta/), [Repo policy](../.config/tooling/repo/), tracked schemas/manifests            |
+| 4     | Rules              | [Rules System](README.md)                                                                                     |
+| 5     | Local conventions  | package, tool, or team-local notes                                                                            |
+
+<!-- /DOC-AUTO -->
 
 If authorities conflict, obey the highest authority and fix the lower projection in the same change
 when it is in scope.
@@ -67,6 +71,8 @@ when it is in scope.
 
 Every durable rule must answer this record:
 
+<!-- DOC-AUTO: rules_rule_kernel -->
+
 | Field     | Requirement                                                                   |
 | --------- | ----------------------------------------------------------------------------- |
 | Authority | Link to the SSOT, ADR/DEC, schema, TOML, JSON, or runbook that owns the fact. |
@@ -74,6 +80,8 @@ Every durable rule must answer this record:
 | Action    | State the required behavior in imperative form.                               |
 | Evidence  | Name the command, file, artifact, or gate proving compliance.                 |
 | Stop      | Name the failure condition that blocks mutation, closeout, or projection.     |
+
+<!-- /DOC-AUTO -->
 
 Delete or demote any rule that cannot fill this record. Convert repeated misses into a schema,
 policy check, directive payload, or runbook gate before adding more prose.
@@ -88,6 +96,8 @@ reference.
 
 Rules are complete enough only when every governed repo surface can answer:
 
+<!-- DOC-AUTO: rules_coverage_contract -->
+
 | Axis       | Required Resolution                                                                     |
 | ---------- | --------------------------------------------------------------------------------------- |
 | Subject    | Which semantic subject owns this file, command, doc, package, skill, tool, or artifact? |
@@ -95,6 +105,8 @@ Rules are complete enough only when every governed repo surface can answer:
 | Transition | Which OpenSpec/worktree/control-plane path mutates it?                                  |
 | Evidence   | Which gate, artifact, event, or Chronicle record proves the transition?                 |
 | Stop       | Which condition blocks mutation, projection, closeout, or publication?                  |
+
+<!-- /DOC-AUTO -->
 
 The machine owner also types each row with `contract_kinds`, `transition_kind`, `evidence_kinds`,
 and `stop_kind`. These tokens are not prose labels; they are the closed coverage taxonomy in
@@ -149,6 +161,8 @@ more prose rules.
 
 ## Header Grammar
 
+<!-- DOC-AUTO: rules_header_grammar -->
+
 | Level | Meaning                         | Stop                                                                 |
 | ----- | ------------------------------- | -------------------------------------------------------------------- |
 | H1    | One file-level contract         | Multiple H1s or H1 used as narrative decoration                      |
@@ -157,6 +171,8 @@ more prose rules.
 | H4+   | Not allowed in tracked rules    | Split, flatten to bullets/tables, or move reference data to appendix |
 | Table | Closed taxonomy or decision map | Free-form table that duplicates TOML, JSON, schema, or runbook truth |
 
+<!-- /DOC-AUTO -->
+
 Use the shallowest structure that preserves the contract. A heading is justified only when it
 changes activation, ownership, stop behavior, or reference lookup.
 
@@ -164,14 +180,18 @@ changes activation, ownership, stop behavior, or reference lookup.
 
 ## Placement Taxonomy
 
-| Surface                                             | Owns                                                                          | Must Not Own                                           |
-| --------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [rules/agents/](./agents/agents.md)                 | agent loading, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
-| [rules/guidelines.md](./guidelines.md)              | engineering decision interface and stable thresholds                          | volatile commands, generated inventories, version pins |
-| [rules/guidelines/](./guidelines/)                  | engineering decision surfaces, rationale, compact examples, appendices        | duplicate SSOT policy or historical migration plans    |
-| [rules/lint/](./lint/README.md)                     | lint schemas and custom prose rules                                           | tracked debt baselines or tool configs                 |
-| [docs/](../docs/README.md)                          | SSOT policy, runbooks, ADR/DEC rationale, registries                          | chat-local operating defaults                          |
-| [`.config/tooling/repo/`](../.config/tooling/repo/) | machine-enforced repo policy facts                                            | explanatory prose-only rules                           |
+<!-- DOC-AUTO: rules_placement_taxonomy -->
+
+| Surface                                           | Owns                                                                          | Must Not Own                                           |
+| ------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [rules/agents/](agents/agents.md)                 | agent loading, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
+| [rules/guidelines.md](guidelines.md)              | engineering decision interface and stable thresholds                          | volatile commands, generated inventories, version pins |
+| [rules/guidelines/](guidelines/)                  | engineering decision surfaces, rationale, compact examples, appendices        | duplicate SSOT policy or historical migration plans    |
+| [rules/lint/](lint/README.md)                     | lint schemas and custom prose rules                                           | tracked debt baselines or tool configs                 |
+| [docs/](../docs/README.md)                        | SSOT policy, runbooks, ADR/DEC rationale, registries                          | chat-local operating defaults                          |
+| [.config/tooling/repo/](../.config/tooling/repo/) | machine-enforced repo policy facts                                            | explanatory prose-only rules                           |
+
+<!-- /DOC-AUTO -->
 
 The lowercase root activation filename is prohibited. The neutral host activation entrypoint is
 [AGENTS.md](../AGENTS.md), and the rules-based agent entrypoint lives in
@@ -181,10 +201,16 @@ The lowercase root activation filename is prohibited. The neutral host activatio
 
 ## Entry Points
 
-- Agents: start at [rules/agents/agents.md](./agents/agents.md).
-- Hosts/tooling: start at [AGENTS.md](../AGENTS.md).
-- Humans: start at [rules/guidelines.md](./guidelines.md).
-- Lint/CI: start at [rules/lint/README.md](./lint/README.md).
+<!-- DOC-AUTO: rules_entry_points -->
+
+| Audience      | Entrypoint                              |
+| ------------- | --------------------------------------- |
+| Agents        | [Agent Guide](agents/agents.md)         |
+| Hosts/tooling | [Agent Entry Points](../AGENTS.md)      |
+| Humans        | [Development Guidelines](guidelines.md) |
+| Lint/CI       | [Lint Policy Rules](lint/README.md)     |
+
+<!-- /DOC-AUTO -->
 
 ---
 

@@ -10,6 +10,7 @@ Boundary: local artifact reading and Markdown block rendering only.
 # ============================================================================
 
 import posixpath
+from collections.abc import Callable
 from collections.abc import Sequence
 from pathlib import Path
 from xml.etree import ElementTree as StdlibElementTree
@@ -40,6 +41,8 @@ except ModuleNotFoundError:  # pragma: no cover - exercised in minimal tool envi
 else:
     _SafeElementTree = as_dynamic(_DefusedElementTree)
 
+AutoBlockRenderer = Callable[[Path, dict, Path], str]
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -47,26 +50,144 @@ else:
 
 def render_block(block_id: str, root: Path, policy: dict, *, doc_path: Path) -> str:
     """Render one configured auto-block."""
-    if block_id == 'guideline_activation_route':
-        return _render_guideline_activation_route(root, doc_path=doc_path)
-    if block_id == 'guideline_taxonomy':
-        return _render_guideline_taxonomy(root, doc_path=doc_path)
-    if block_id == 'guideline_index':
-        return _render_guideline_index(root, doc_path=doc_path)
-    if block_id == 'guideline_appendices_index':
-        return _render_guideline_appendices_index(root, doc_path=doc_path)
-    if block_id == 'package_inventory':
-        return _render_package_inventory(root, doc_path=doc_path)
-    if block_id == 'status_metrics':
-        return _render_status_metrics(root)
-    if block_id == 'doc_freshness_audit':
-        return render_doc_freshness_audit(root, policy)
-    return ''
+    renderer = _AUTO_BLOCK_RENDERERS.get(block_id)
+    if renderer is None:
+        return ''
+    return renderer(root, policy, doc_path)
 
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _rules_authority_order_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_rules_authority_order(root, doc_path=doc_path)
+
+
+def _rules_rule_kernel_block(_root: Path, _policy: dict, _doc_path: Path) -> str:
+    return _render_rules_rule_kernel()
+
+
+def _rules_coverage_contract_block(_root: Path, _policy: dict, _doc_path: Path) -> str:
+    return _render_rules_coverage_contract()
+
+
+def _rules_header_grammar_block(_root: Path, _policy: dict, _doc_path: Path) -> str:
+    return _render_rules_header_grammar()
+
+
+def _rules_placement_taxonomy_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_rules_placement_taxonomy(root, doc_path=doc_path)
+
+
+def _rules_entry_points_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_rules_entry_points(root, doc_path=doc_path)
+
+
+def _guideline_activation_route_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_guideline_activation_route(root, doc_path=doc_path)
+
+
+def _guideline_taxonomy_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_guideline_taxonomy(root, doc_path=doc_path)
+
+
+def _guideline_index_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_guideline_index(root, doc_path=doc_path)
+
+
+def _guideline_appendices_index_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_guideline_appendices_index(root, doc_path=doc_path)
+
+
+def _package_inventory_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_package_inventory(root, doc_path=doc_path)
+
+
+def _status_metrics_block(root: Path, _policy: dict, _doc_path: Path) -> str:
+    return _render_status_metrics(root)
+
+
+def _doc_freshness_audit_block(root: Path, policy: dict, _doc_path: Path) -> str:
+    return render_doc_freshness_audit(root, policy)
+
+
+def _render_rules_authority_order(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Order', 'Authority', 'Resolution')
+    rows = [
+        (
+            str(index),
+            row.label,
+            _format_path_resolution(
+                root,
+                doc_path=doc_path,
+                rel_paths=row.paths,
+                labels=row.path_labels,
+                detail=row.detail,
+            ),
+        )
+        for index, row in enumerate(tuple(policy.RULES_ROOT_AUTHORITY_ROWS), start=1)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_rules_rule_kernel() -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Field', 'Requirement')
+    rows = [(row.field, row.requirement) for row in tuple(policy.RULES_ROOT_RULE_KERNEL_ROWS)]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_rules_coverage_contract() -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Axis', 'Required Resolution')
+    rows = [
+        (row.axis, row.required_resolution) for row in tuple(policy.RULES_ROOT_COVERAGE_AXIS_ROWS)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_rules_header_grammar() -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Level', 'Meaning', 'Stop')
+    rows = [
+        (row.level, row.meaning, row.stop) for row in tuple(policy.RULES_ROOT_HEADER_GRAMMAR_ROWS)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_rules_placement_taxonomy(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Surface', 'Owns', 'Must Not Own')
+    rows = [
+        (
+            _markdown_target_link(
+                root,
+                doc_path=doc_path,
+                rel_path=row.surface_path,
+                label=row.surface_label,
+            ),
+            row.owns,
+            row.must_not_own,
+        )
+        for row in tuple(policy.RULES_ROOT_PLACEMENT_ROWS)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_rules_entry_points(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Audience', 'Entrypoint')
+    rows = [
+        (
+            row.audience,
+            _markdown_target_link(root, doc_path=doc_path, rel_path=row.surface_path),
+        )
+        for row in tuple(policy.RULES_ROOT_ENTRY_POINT_ROWS)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
 
 
 def _render_guideline_activation_route(root: Path, *, doc_path: Path) -> str:
@@ -90,7 +211,7 @@ def _render_guideline_taxonomy(root: Path, *, doc_path: Path) -> str:
         (
             role.name,
             role.owns,
-            _guideline_target_link(
+            _markdown_target_link(
                 root,
                 doc_path=doc_path,
                 rel_path=role.surface_path,
@@ -139,7 +260,7 @@ def _guideline_link_line(
     rel_path: str,
     indent: str = '',
 ) -> str:
-    return f'{indent}- {_guideline_target_link(root, doc_path=doc_path, rel_path=rel_path)}'
+    return f'{indent}- {_markdown_target_link(root, doc_path=doc_path, rel_path=rel_path)}'
 
 
 def _guideline_link_list(
@@ -149,11 +270,38 @@ def _guideline_link_list(
     rel_paths: Sequence[str],
 ) -> str:
     return ', '.join(
-        _guideline_target_link(root, doc_path=doc_path, rel_path=rel_path) for rel_path in rel_paths
+        _markdown_target_link(root, doc_path=doc_path, rel_path=rel_path) for rel_path in rel_paths
     )
 
 
-def _guideline_target_link(
+def _format_path_resolution(
+    root: Path,
+    *,
+    doc_path: Path,
+    rel_paths: Sequence[str],
+    labels: Sequence[str],
+    detail: str,
+) -> str:
+    parts = [
+        _markdown_target_link(root, doc_path=doc_path, rel_path=rel_path, label=label)
+        for rel_path, label in _zip_paths_and_labels(rel_paths, labels)
+    ]
+    if detail:
+        parts.append(detail)
+    return ', '.join(parts)
+
+
+def _zip_paths_and_labels(
+    rel_paths: Sequence[str],
+    labels: Sequence[str],
+) -> tuple[tuple[str, str | None], ...]:
+    label_values = tuple(labels)
+    if not label_values:
+        return tuple((rel_path, None) for rel_path in tuple(rel_paths))
+    return tuple(zip(tuple(rel_paths), label_values, strict=True))
+
+
+def _markdown_target_link(
     root: Path,
     *,
     doc_path: Path,
@@ -161,12 +309,18 @@ def _guideline_target_link(
     label: str | None = None,
 ) -> str:
     target = Path(rel_path)
-    is_dir = rel_path.endswith('/') or (root / target).is_dir()
-    title = label if label is not None else _document_title(root / target)
+    target_path = root / target
+    is_dir = rel_path.endswith('/') or target_path.is_dir()
+    title = label if label is not None else _document_title(target_path)
     return f'[{title}]({_relative_link(doc_path, target, is_dir=is_dir)})'
 
 
 def _document_title(path: Path) -> str:
+    if path.is_dir():
+        readme = path / 'README.md'
+        if readme.exists():
+            return _document_title(readme)
+        return path.name
     if path.exists():
         _, lines = read_text_lines(path, encoding='utf-8')
         for line in lines:
@@ -387,3 +541,20 @@ def _count_packages(packages_root: Path) -> int:
     if not packages_root.is_dir():
         return 0
     return sum(1 for path in packages_root.iterdir() if path.is_dir())
+
+
+_AUTO_BLOCK_RENDERERS: dict[str, AutoBlockRenderer] = {
+    'rules_authority_order': _rules_authority_order_block,
+    'rules_rule_kernel': _rules_rule_kernel_block,
+    'rules_coverage_contract': _rules_coverage_contract_block,
+    'rules_header_grammar': _rules_header_grammar_block,
+    'rules_placement_taxonomy': _rules_placement_taxonomy_block,
+    'rules_entry_points': _rules_entry_points_block,
+    'guideline_activation_route': _guideline_activation_route_block,
+    'guideline_taxonomy': _guideline_taxonomy_block,
+    'guideline_index': _guideline_index_block,
+    'guideline_appendices_index': _guideline_appendices_index_block,
+    'package_inventory': _package_inventory_block,
+    'status_metrics': _status_metrics_block,
+    'doc_freshness_audit': _doc_freshness_audit_block,
+}
