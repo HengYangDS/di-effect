@@ -87,6 +87,18 @@ without requiring a vendor-specific wrapper root as repository truth.
 - AND the allowed prefixes MUST be derived from `.config/tooling/repo/doc_native_markdown.toml`
 - AND bare keys such as `[policy]` MUST be reported before merge even though they are not `[ref-N]`
 
+#### Scenario: guideline indexes project from the taxonomy owner
+
+- GIVEN the guideline taxonomy is declared in `.config/tooling/repo/agent_guide_contract.toml`
+- WHEN [rules/guidelines/README.md][guide-guidelines-index] or
+  [rules/guidelines/appendices/README.md][guide-guidelines-appendices-index] lists guideline
+  documents
+- THEN those lists MUST be bounded docs auto-block projections
+- AND the projections MUST derive from the configured guideline decision, metadata, and reference
+  paths rather than hand-maintained Markdown lists
+- AND docs auto-block validation MUST report drift before merge when the rendered indexes no longer
+  match the taxonomy owner
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any
@@ -1898,3 +1910,6 @@ keeps next steps bounded to real remaining actions.
 - THEN that artifact MAY still require non-empty actionable next-step rows
 - AND that artifact requirement MUST NOT force every user-facing closeout response to include a
   comprehensive roadmap after proven completion
+
+[guide-guidelines-appendices-index]: ../../../rules/guidelines/appendices/README.md
+[guide-guidelines-index]: ../../../rules/guidelines/README.md

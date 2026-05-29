@@ -19,11 +19,33 @@ entrypoint owns activation order; this directory owns placement clarity.
 
 ## Contents
 
-| Role      | Documents                                                                                                                                                                                                                                                                                                       |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Decision  | [Scope and Boundary](scope_boundary.md), [Quick Reference](quick_reference.md), [Decision Lookup](decision_lookup.md), [Implementation Reference](implementation_reference.md), [Context and Rationale](context_rationale.md), [Advanced Topics](advanced_topics.md), [Quality Assurance](quality_assurance.md) |
-| Metadata  | [Document Metadata](metadata.md)                                                                                                                                                                                                                                                                                |
-| Reference | [Appendices](appendices/README.md)                                                                                                                                                                                                                                                                              |
+<!-- DOC-AUTO: guideline_index -->
+
+- **Decision**
+
+  - [Scope and Boundary](scope_boundary.md)
+  - [Quick Reference](quick_reference.md)
+  - [Decision Lookup](decision_lookup.md)
+  - [Implementation Reference](implementation_reference.md)
+  - [Context and Rationale](context_rationale.md)
+  - [Advanced Topics](advanced_topics.md)
+  - [Quality Assurance](quality_assurance.md)
+
+- **Metadata**
+
+  - [Document Metadata](metadata.md)
+
+- **Reference**
+
+  - [Python Portability Matrix](appendices/python_portability_matrix.md)
+  - [Artifact Paths](appendices/artifact_paths.md)
+  - [Operational Flags and Commands](appendices/operational_flags_and_commands.md)
+  - [SSOT Reference Map](appendices/ssot_reference_map.md)
+  - [Project Example Snippets](appendices/project_example_snippets.md)
+  - [Full Decision Matrix Reference](appendices/full_decision_matrix_reference.md)
+  - [Glossary](appendices/glossary.md)
+
+<!-- /DOC-AUTO -->
 
 ---
 

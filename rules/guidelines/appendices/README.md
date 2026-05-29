@@ -17,6 +17,8 @@ content into a parallel policy owner.
 
 ---
 
+<!-- DOC-AUTO: guideline_appendices_index -->
+
 - [Python Portability Matrix](python_portability_matrix.md)
 - [Artifact Paths](artifact_paths.md)
 - [Operational Flags and Commands](operational_flags_and_commands.md)
@@ -24,3 +26,5 @@ content into a parallel policy owner.
 - [Project Example Snippets](project_example_snippets.md)
 - [Full Decision Matrix Reference](full_decision_matrix_reference.md)
 - [Glossary](glossary.md)
+
+<!-- /DOC-AUTO -->

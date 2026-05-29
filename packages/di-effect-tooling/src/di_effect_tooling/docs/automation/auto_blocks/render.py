@@ -9,6 +9,7 @@ Boundary: local artifact reading and Markdown block rendering only.
 # Imports
 # ============================================================================
 
+import posixpath
 from collections.abc import Sequence
 from pathlib import Path
 from xml.etree import ElementTree as StdlibElementTree
@@ -18,7 +19,11 @@ from di_effect_core.typing.dynamic import as_dynamic
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.io.text import read_text_lines
 from di_effect_tooling.docs.automation.auto_blocks.freshness import render_doc_freshness_audit
+from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
+    load_agent_guide_contract_policy,
+)
 from di_effect_tooling.runtime.shape import float_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
@@ -42,6 +47,10 @@ else:
 
 def render_block(block_id: str, root: Path, policy: dict, *, doc_path: Path) -> str:
     """Render one configured auto-block."""
+    if block_id == 'guideline_index':
+        return _render_guideline_index(root, doc_path=doc_path)
+    if block_id == 'guideline_appendices_index':
+        return _render_guideline_appendices_index(root, doc_path=doc_path)
     if block_id == 'package_inventory':
         return _render_package_inventory(root, doc_path=doc_path)
     if block_id == 'status_metrics':
@@ -54,6 +63,57 @@ def render_block(block_id: str, root: Path, policy: dict, *, doc_path: Path) -> 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _render_guideline_index(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    sections = (
+        ('Decision', tuple(policy.GUIDELINE_DECISION_PATHS)),
+        ('Metadata', tuple(policy.GUIDELINE_METADATA_PATHS)),
+        ('Reference', tuple(policy.GUIDELINE_REFERENCE_PATHS)),
+    )
+    lines: list[str] = []
+    for role, rel_paths in sections:
+        if lines:
+            lines.append('')
+        lines.append(f'- **{role}**')
+        lines.append('')
+        lines.extend(
+            _guideline_link_line(root, doc_path=doc_path, rel_path=rel_path, indent='  ')
+            for rel_path in rel_paths
+        )
+    return '\n'.join(lines) + '\n'
+
+
+def _render_guideline_appendices_index(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    lines = [
+        _guideline_link_line(root, doc_path=doc_path, rel_path=rel_path)
+        for rel_path in tuple(policy.GUIDELINE_REFERENCE_PATHS)
+    ]
+    return '\n'.join(lines) + '\n'
+
+
+def _guideline_link_line(
+    root: Path,
+    *,
+    doc_path: Path,
+    rel_path: str,
+    indent: str = '',
+) -> str:
+    target = Path(rel_path)
+    title = _document_title(root / target)
+    return f'{indent}- [{title}]({_relative_link(doc_path, target, is_dir=False)})'
+
+
+def _document_title(path: Path) -> str:
+    if path.exists():
+        _, lines = read_text_lines(path, encoding='utf-8')
+        for line in lines:
+            title = line.removeprefix('# ').strip()
+            if title != line:
+                return title
+    return path.stem.replace('_', ' ').replace('-', ' ').title()
 
 
 def _render_package_inventory(root: Path, *, doc_path: Path) -> str:
@@ -110,9 +170,7 @@ def _active_package_names(root: Path) -> set[str] | None:
 
 
 def _relative_link(doc_path: Path, target: Path, *, is_dir: bool) -> str:
-    base = doc_path.parent
-    prefix = Path(*(['..'] * len(base.parts))) if base.parts else Path()
-    rel = (prefix / target).as_posix()
+    rel = posixpath.relpath(target.as_posix(), start=doc_path.parent.as_posix() or '.')
     if is_dir and not rel.endswith('/'):
         rel += '/'
     return rel

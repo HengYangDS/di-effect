@@ -11,12 +11,85 @@ import pytest
 import di_effect_tooling.docs.automation.auto_blocks.render as auto_blocks_render
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from tests._json import write_json_mapping_file
+from tests._namespace import TestNamespace
 from tests._toml import write_toml_mapping_text_file
 from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_render_guideline_index_uses_policy_taxonomy(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            GUIDELINE_DECISION_PATHS=('rules/guidelines/quick_reference.md',),
+            GUIDELINE_METADATA_PATHS=('rules/guidelines/metadata.md',),
+            GUIDELINE_REFERENCE_PATHS=('rules/guidelines/appendices/glossary.md',),
+        ),
+    )
+    for path, title in (
+        ('rules/guidelines/quick_reference.md', 'Quick Reference'),
+        ('rules/guidelines/metadata.md', 'Document Metadata'),
+        ('rules/guidelines/appendices/glossary.md', 'Glossary'),
+    ):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f'# {title}\n', encoding='utf-8')
+
+    rendered = auto_blocks_render._render_guideline_index(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/guidelines/README.md'),
+    )
+
+    assert rendered == (
+        '- **Decision**\n'
+        '\n'
+        '  - [Quick Reference](quick_reference.md)\n'
+        '\n'
+        '- **Metadata**\n'
+        '\n'
+        '  - [Document Metadata](metadata.md)\n'
+        '\n'
+        '- **Reference**\n'
+        '\n'
+        '  - [Glossary](appendices/glossary.md)\n'
+    )
+
+
+def test_render_guideline_appendices_index_uses_policy_reference_paths(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            GUIDELINE_REFERENCE_PATHS=(
+                'rules/guidelines/appendices/glossary.md',
+                'rules/guidelines/appendices/artifact_paths.md',
+            ),
+        ),
+    )
+    for path, title in (
+        ('rules/guidelines/appendices/glossary.md', 'Glossary'),
+        ('rules/guidelines/appendices/artifact_paths.md', 'Artifact Paths'),
+    ):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f'# {title}\n', encoding='utf-8')
+
+    rendered = auto_blocks_render._render_guideline_appendices_index(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/guidelines/appendices/README.md'),
+    )
+
+    assert rendered == ('- [Glossary](glossary.md)\n- [Artifact Paths](artifact_paths.md)\n')
 
 
 def test_render_package_inventory_links_to_package_readmes(tmp_path: Path) -> None:

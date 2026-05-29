@@ -3,7 +3,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-24"
+updated = "2026-05-29"
 
 [governance]
 version = 1
@@ -24,7 +24,11 @@ high_impact = [
 ]
 
 [doc_classes.generated]
-patterns = ["docs/_generated/*.md", "docs/_generated/**/*.md", "docs/_meta/health-report.md"]
+patterns = [
+  "docs/_generated/*.md",
+  "docs/_generated/**/*.md",
+  "docs/_meta/health-report.md",
+]
 max_age_days = 0
 metadata_field = "Last Updated"
 metadata_required = false
@@ -63,3 +67,9 @@ paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/commands/",
   "packages/di-effect-tooling/src/di_effect_tooling/docs/",
 ]
+
+[auto_blocks.guideline_index]
+doc_path = "rules/guidelines/README.md"
+
+[auto_blocks.guideline_appendices_index]
+doc_path = "rules/guidelines/appendices/README.md"
