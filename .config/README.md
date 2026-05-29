@@ -62,13 +62,14 @@ by policy gates and CI templates but optional for day-to-day development.
 ### CI templates
 
 - GitHub/GitLab templates live in [`.config/ci/`](ci/README.md).
-- Generate hosted files on demand with `di-effect ci templates sync` ([`ci/templates.py`][ref-1]).
+- Generate hosted files on demand with `di-effect ci templates sync`
+  ([`ci/templates.py`][implementation-ci-template-sync]).
 - Validate generated files against templates with
   `di-effect ci templates sync --target github,gitlab --check`.
 - Enforce generated hosted file presence with
   `di-effect ci templates sync --target github,gitlab --check --require-present`.
 - Local platform-agnostic baseline gate: `di-effect ci pipeline --mode full`
-  ([`pipeline.py`][ref-2]).
+  ([`pipeline.py`][implementation-ci-pipeline-control]).
 - Local strict gate:
   `di-effect ci pipeline --mode full --check-hosted-templates --hosted-templates-require-present`
   (same command surface, stricter hosted-template contract).
@@ -82,11 +83,11 @@ by policy gates and CI templates but optional for day-to-day development.
   [`requirements-dev.txt`](requirements/requirements-dev.txt) and
   [`requirements-dev.lock`](requirements/requirements-dev.lock)
   ([RUN-61](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
-  [RUN-72][ref-3]).
+  [RUN-72][runbook-justfile-ci-lock]).
 - Optional splits: see [`.config/requirements/`](requirements/README.md) for
   `requirements-optional-pydantic*.txt` and matching `.lock` files
   ([RUN-63](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
-  [RUN-73][ref-4]).
+  [RUN-73][runbook-justfile-ci-lock-optional]).
 - Pydantic profiles are `requirements-optional-pydantic-*.txt`; use one per env.
 
 ---
@@ -96,7 +97,7 @@ by policy gates and CI templates but optional for day-to-day development.
 - Core settings live in [`pyproject.toml`](../pyproject.toml) and command-plane entries (see the
   [runbook registry](../docs/guides/reference/runbook-registry.md)).
 
-[ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
-[ref-2]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
-[ref-3]: ../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
-[ref-4]: ../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[implementation-ci-pipeline-control]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[implementation-ci-template-sync]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
+[runbook-justfile-ci-lock]: ../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts
+[runbook-justfile-ci-lock-optional]: ../docs/guides/reference/runbook-registry-justfile-and-ci.md#justfile-shortcuts

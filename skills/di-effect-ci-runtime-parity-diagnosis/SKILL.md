@@ -32,7 +32,7 @@ or rerun.
    evidence rather than chat memory.
 1. Read the closeout order in [`.config/ci/README.md`](../../.config/ci/README.md).
 1. Apply the pre-flight, in-flight, and post-closeout hardening loop in
-   [references/ci_runtime_parity_reference.md][ref-1].
+   [references/ci_runtime_parity_reference.md][resource-ci-runtime-parity].
 1. When Markdown, OpenSpec, or skill files changed, run the Markdown format and line-break checks
    before emulator copies make the file context harder to inspect.
 1. Reproduce remote failures through the matching hosted template or emulator before narrowing to
@@ -86,4 +86,4 @@ or rerun.
 - Closeout command order and failure discipline:
   [references/ci_runtime_parity_reference.md](references/ci_runtime_parity_reference.md)
 
-[ref-1]: references/ci_runtime_parity_reference.md
+[resource-ci-runtime-parity]: references/ci_runtime_parity_reference.md

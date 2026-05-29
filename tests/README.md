@@ -39,7 +39,7 @@ here.
 ## References
 
 - [benchmarks/README.md](benchmarks/README.md)
-- [docs/guides/reference/testing-strategy.md][ref-1]
+- [docs/guides/reference/testing-strategy.md][guide-testing-strategy]
 - [docs/guides/reference/repo-layout.md](../docs/guides/reference/repo-layout.md)
 
-[ref-1]: ../docs/guides/reference/testing-strategy.md
+[guide-testing-strategy]: ../docs/guides/reference/testing-strategy.md

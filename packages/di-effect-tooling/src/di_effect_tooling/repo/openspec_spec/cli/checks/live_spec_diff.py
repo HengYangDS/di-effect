@@ -28,6 +28,7 @@ from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.git.commands.files import git_diff_text
+from di_effect_tooling.git.commands.files import git_show_text
 from di_effect_tooling.git.commands.files import git_untracked_files
 from di_effect_tooling.git.commands.refs import git_head_branch
 from di_effect_tooling.git.commands.refs import resolve_upstream
@@ -45,6 +46,9 @@ _REEXEC_ENV = 'DI_EFFECT_REPO_OPENSPEC_LIVE_SPEC_DIFF_REEXEC'
 _REMOVED_SCENARIO_RE = re.compile(r'^-#### Scenario: (?P<title>.+?)\s*$')
 _DIFF_SPEC_PATH_RE = re.compile(r'^\+\+\+ b/(?P<path>openspec/specs/[^/]+/spec\.md)$')
 _EXPLICIT_REMOVAL_HEADING_RE = re.compile(r'^## (?:REMOVED|RENAMED) Requirements\s*$')
+_MARKDOWN_REFERENCE_DEFINITION_RE = re.compile(r'^\s*\[[^\]\n]+\]:\s*.*$')
+_MARKDOWN_INLINE_LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\]\([^\n)]*\)')
+_MARKDOWN_REFERENCE_LINK_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\]\[[^\]\n]*\]')
 _LIVE_SPEC_PATH_PARTS = 4
 _MIN_CHANGE_DELTA_SPEC_PARTS = 6
 _SPEC_FILENAME = 'spec.md'
@@ -97,7 +101,7 @@ def collect_live_spec_diff_issues(
     removed = removed_scenario_rows(diff)
     deltas = _changed_delta_texts(root, paths=paths) if delta_texts is None else tuple(delta_texts)
     return (
-        *_changed_live_spec_scope_issues(paths),
+        *_changed_live_spec_scope_issues(root, paths),
         *_removed_scenario_issues(removed, deltas),
     )
 
@@ -238,10 +242,12 @@ def _changed_paths(root: Path) -> tuple[str, ...]:
     return tuple(_dedupe(rows))
 
 
-def _changed_live_spec_scope_issues(changed_paths: Sequence[str]) -> tuple[str, ...]:
+def _changed_live_spec_scope_issues(root: Path, changed_paths: Sequence[str]) -> tuple[str, ...]:
     delta_capabilities = _changed_delta_spec_capabilities(changed_paths)
     issues = []
     for path in _live_spec_paths(changed_paths):
+        if _is_rendered_prose_equivalent_live_spec_change(root, path):
+            continue
         capability = _spec_path_capability(path, prefix=('openspec', 'specs'))
         if capability and capability in delta_capabilities:
             continue
@@ -250,6 +256,34 @@ def _changed_live_spec_scope_issues(changed_paths: Sequence[str]) -> tuple[str, 
             f'`openspec/changes/*/specs/{capability or "<capability>"}/spec.md`'
         )
     return tuple(issues)
+
+
+def _is_rendered_prose_equivalent_live_spec_change(root: Path, path: str) -> bool:
+    """Return whether one live spec changed only Markdown link metadata or wrapping."""
+    base_ref = _base_ref(root)
+    if not base_ref:
+        return False
+    base_text = git_show_text(root, base_ref, path)
+    current_path = root / path
+    if base_text is None or not current_path.is_file():
+        return False
+    return _rendered_prose_signature(base_text) == _rendered_prose_signature(
+        read_text(current_path)
+    )
+
+
+def _rendered_prose_signature(text: str) -> str:
+    """Return a stable prose signature that ignores link destination metadata."""
+    lines = []
+    for line in str(text or '').splitlines():
+        if _MARKDOWN_REFERENCE_DEFINITION_RE.match(line):
+            continue
+        without_inline_targets = _MARKDOWN_INLINE_LINK_RE.sub(r'\g<label>', line)
+        without_reference_keys = _MARKDOWN_REFERENCE_LINK_RE.sub(
+            r'\g<label>', without_inline_targets
+        )
+        lines.append(without_reference_keys)
+    return re.sub(r'\s+', ' ', '\n'.join(lines)).strip()
 
 
 def _changed_delta_spec_capabilities(changed_paths: Sequence[str]) -> frozenset[str]:
@@ -288,10 +322,14 @@ def _spec_path_capability(path: str, *, prefix: tuple[str, str]) -> str:
 
 
 def _base_range_args(root: Path) -> tuple[str, ...]:
+    base = _base_ref(root)
+    return (f'{base}...HEAD',) if base else ()
+
+
+def _base_ref(root: Path) -> str:
     branch = git_head_branch(root) or ''
     upstream = resolve_upstream(root)
-    base = upstream or ('dev' if branch.startswith('task/') else '')
-    return (f'{base}...HEAD',) if base else ()
+    return upstream or ('dev' if branch.startswith('task/') else '')
 
 
 def _declares_explicit_removal_or_rename(texts: Iterable[str]) -> bool:

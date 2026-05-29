@@ -85,7 +85,8 @@ intentionally operating as the GitLab projection workspace.
 The runtime role matrix must be derived from the tracked template, not from chat-local role
 assumptions.
 
-- Template: [`.config/tooling/control_plane/team/role-matrix.template.json`][ref-1]
+- Template:
+  [`.config/tooling/control_plane/team/role-matrix.template.json`][config-role-matrix-template]
 - Runtime output: `var/tools/control_plane/team/role-matrix.json`
 - Stable control surface: `1 human + 1 coordinator + N dynamic workers`
 - Routing labels: `spec`, `design`, `build`, `verify`, `ship`, `knowledge`, `guard`, `run`
@@ -96,8 +97,8 @@ assumptions.
 
 - Local tool env override `.config/env/tools/.env.tools.local` should define only the provider
   variables actually used by the selected workflow. Bootstrap new workspaces from
-  [`.config/env/tools/.env.tools.example`][ref-2].
-- Provider/profile policy: [`.config/tooling/repo/work_tracking.toml`][ref-3]
+  [`.config/env/tools/.env.tools.example`][config-tools-env-template].
+- Provider/profile policy: [`.config/tooling/repo/work_tracking.toml`][config-work-tracking-policy]
 - MCP profile composition:
   [`.config/tooling/mcp/assembly.toml`](../../../.config/tooling/mcp/assembly.toml)
 
@@ -122,6 +123,6 @@ Stop using this skill once these are true:
 - `sync-state` is current for the selected agent
 - follow-on task scope routes to a narrower skill
 
-[ref-1]: ../../../.config/tooling/control_plane/team/role-matrix.template.json
-[ref-2]: ../../../.config/env/tools/.env.tools.example
-[ref-3]: ../../../.config/tooling/repo/work_tracking.toml
+[config-role-matrix-template]: ../../../.config/tooling/control_plane/team/role-matrix.template.json
+[config-tools-env-template]: ../../../.config/env/tools/.env.tools.example
+[config-work-tracking-policy]: ../../../.config/tooling/repo/work_tracking.toml

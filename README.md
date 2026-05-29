@@ -143,8 +143,8 @@ Canonical package topology lives in
   semantics.
 - di-effect-security: Security controls and crypto integrations.
 
-See [docs/planning/archive/eco-001-ecosystem-plan.md][ref-1] for historical extension planning
-residue.
+See [docs/planning/archive/eco-001-ecosystem-plan.md][planning-ecosystem-archive] for historical
+extension planning residue.
 
 ---
 
@@ -158,8 +158,8 @@ residue.
 - [packages/README.md](packages/README.md): Python packages and package-local placement rules.
 - [system/README.md](system/README.md): Governance kernel source surfaces (`tao`, routing, schemas).
 - [tests/README.md](tests/README.md): Test lanes, fixtures, and proof-output routing.
-- [docs/guides/reference/runbook-registry.md][ref-2]: Public `di-effect ...` command-plane runbooks
-  and automation entrypoints.
+- [docs/guides/reference/runbook-registry.md][runbook-registry]: Public `di-effect ...`
+  command-plane runbooks and automation entrypoints.
 - [skills/README.md](skills/README.md): Tracked agent-agnostic skills (`SKILL.md`-based reusable
   workflows).
 - [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under
@@ -223,22 +223,24 @@ a second documentation authority.
 - Dev deps bundle: [ENV-03](docs/guides/reference/runbook-registry.md) (lock-first) and
   [ENV-04](docs/guides/reference/runbook-registry.md) (floating fallback). SSOT:
   [`pyproject.toml`](pyproject.toml) `tool.di_effect.dev_requirements`.
-- Optional deps (pydantic base): [`.config/requirements/requirements-optional-pydantic.txt`][ref-3].
+- Optional deps (pydantic base):
+  [`.config/requirements/requirements-optional-pydantic.txt`][config-optional-pydantic].
 - Optional deps (pydantic profiles, install in separate envs):
-  [`.config/requirements/requirements-optional-pydantic-orchestration.txt`][ref-4],
-  [`.config/requirements/requirements-optional-pydantic-governance.txt`][ref-5],
-  [`.config/requirements/requirements-optional-pydantic-db.txt`][ref-6],
-  [`.config/requirements/requirements-optional-pydantic-dataeng.txt`][ref-7].
+  [`.config/requirements/requirements-optional-pydantic-orchestration.txt`][config-optional-pydantic-orchestration],
+  [`.config/requirements/requirements-optional-pydantic-governance.txt`][config-optional-pydantic-governance],
+  [`.config/requirements/requirements-optional-pydantic-db.txt`][config-optional-pydantic-db],
+  [`.config/requirements/requirements-optional-pydantic-dataeng.txt`][config-optional-pydantic-dataeng].
 - Use [RUN-73](docs/guides/reference/runbook-registry.md) for optional lockfiles.
-- Dev lockfile: [`.config/requirements/requirements-dev.lock`][ref-9] (plus optional lockfiles via
-  [RUN-72](docs/guides/reference/runbook-registry.md)).
+- Dev lockfile: [`.config/requirements/requirements-dev.lock`][config-dev-lockfile] (plus optional
+  lockfiles via [RUN-72](docs/guides/reference/runbook-registry.md)).
 - Build a package: [RUN-97](docs/guides/reference/runbook-registry.md).
 - Install editable: [ENV-12](docs/guides/reference/runbook-registry.md).
 - Optional: install `immutables` for the fastest map backend
   ([ENV-13](docs/guides/reference/runbook-registry.md); Windows may require Visual C++ Build Tools
   if no wheel exists).
-- Integration env template: [`.config/env/integration/.env.integration.example`][ref-10] (copy to
-  the local `.env.integration.local` override or export vars; keep the local file untracked).
+- Integration env template:
+  [`.config/env/integration/.env.integration.example`][config-integration-env-template] (copy to the
+  local `.env.integration.local` override or export vars; keep the local file untracked).
 
 ### Quality and Commands
 
@@ -275,8 +277,8 @@ a second documentation authority.
 
 ### Tooling and IDE
 
-- Local full gate: [pipeline control][ref-11] (`di-effect ci pipeline --mode full`; optional alias:
-  `just ci`).
+- Local full gate: [pipeline control][implementation-ci-pipeline-control]
+  (`di-effect ci pipeline --mode full`; optional alias: `just ci`).
 - CI templates: [`.config/ci/README.md`](.config/ci/README.md) (GitLab/GitHub + local CI template).
 - Generate hosted CI files on demand with `di-effect ci templates sync --target github --force` or
   `di-effect ci templates sync --target gitlab --force`.
@@ -289,8 +291,9 @@ a second documentation authority.
   (ENV/RUN/SSOT IDs + canonical CLI).
 - IDE sync (PyCharm): `just ide-sync` updates the PyCharm settings tree under
   [`.config/ide/`](.config/ide/README.md); apply locally with `di-effect workspace ide apply`
-  ([`control.py`][ref-12]) or `just ide-apply`; use `di-effect workspace ide sync --ide-dir .idea`
-  ([`control.py`][ref-13]) only for low-level direct sync. Check with `just ide-check`.
+  ([`control.py`][implementation-ide-control-apply]) or `just ide-apply`; use
+  `di-effect workspace ide sync --ide-dir .idea` ([`control.py`][implementation-ide-control-sync])
+  only for low-level direct sync. Check with `just ide-check`.
 - Regenerate requirements (from pyproject), tooling, policy appendices:
   [RUN-61](docs/guides/reference/runbook-registry.md) to
   [RUN-64](docs/guides/reference/runbook-registry.md).
@@ -320,18 +323,18 @@ di-effect repo governance report handoff-recovery --check
 
 - See [examples/README.md](examples/README.md) for a minimal pipeline-to-orchestration adapter flow.
 
-See [docs/planning/archive/eco-001-ecosystem-plan.md][ref-14] for the ecosystem plan.
+See [docs/planning/archive/eco-001-ecosystem-plan.md][planning-ecosystem-archive] for the ecosystem
+plan.
 
-[ref-1]: docs/planning/archive/eco-001-ecosystem-plan.md
-[ref-10]: .config/env/integration/.env.integration.example
-[ref-11]: packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
-[ref-12]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-13]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
-[ref-14]: docs/planning/archive/eco-001-ecosystem-plan.md
-[ref-2]: docs/guides/reference/runbook-registry.md
-[ref-3]: .config/requirements/requirements-optional-pydantic.txt
-[ref-4]: .config/requirements/requirements-optional-pydantic-orchestration.txt
-[ref-5]: .config/requirements/requirements-optional-pydantic-governance.txt
-[ref-6]: .config/requirements/requirements-optional-pydantic-db.txt
-[ref-7]: .config/requirements/requirements-optional-pydantic-dataeng.txt
-[ref-9]: .config/requirements/requirements-dev.lock
+[config-dev-lockfile]: .config/requirements/requirements-dev.lock
+[config-integration-env-template]: .config/env/integration/.env.integration.example
+[config-optional-pydantic]: .config/requirements/requirements-optional-pydantic.txt
+[config-optional-pydantic-dataeng]: .config/requirements/requirements-optional-pydantic-dataeng.txt
+[config-optional-pydantic-db]: .config/requirements/requirements-optional-pydantic-db.txt
+[config-optional-pydantic-governance]: .config/requirements/requirements-optional-pydantic-governance.txt
+[config-optional-pydantic-orchestration]: .config/requirements/requirements-optional-pydantic-orchestration.txt
+[implementation-ci-pipeline-control]: packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
+[implementation-ide-control-apply]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[implementation-ide-control-sync]: packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py
+[planning-ecosystem-archive]: docs/planning/archive/eco-001-ecosystem-plan.md
+[runbook-registry]: docs/guides/reference/runbook-registry.md

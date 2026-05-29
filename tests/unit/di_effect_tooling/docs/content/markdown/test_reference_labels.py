@@ -206,6 +206,45 @@ def test_collect_line_findings_accepts_prefix_qualified_reference_keys_in_semant
     assert findings == []
 
 
+def test_default_policy_rejects_generic_keys_on_active_repository_surfaces() -> None:
+    policy = load_reference_label_policy()
+    root = Path.cwd()
+    rel_paths = (
+        'README.md',
+        '.config/README.md',
+        'docs/README.md',
+        'openspec/changes/README.md',
+        'openspec/specs/document-lifecycle/spec.md',
+        'packages/README.md',
+        'skills/di-effect-quality-gate-triage/SKILL.md',
+        'tools/README.md',
+    )
+
+    findings = [
+        finding
+        for rel_path in rel_paths
+        for finding in _collect_test_line_findings(
+            root / rel_path,
+            [
+                'Use [Target][ref-1] for proof.\n',
+                '\n',
+                '[ref-1]: target.md\n',
+            ],
+            policy=policy,
+            root=root,
+        )
+    ]
+
+    assert findings == [
+        finding
+        for rel_path in rel_paths
+        for finding in (
+            f'{root / rel_path}:1: replace generic reference key "ref-1"',
+            f'{root / rel_path}:3: replace generic reference key "ref-1"',
+        )
+    ]
+
+
 def test_collect_line_findings_ignores_domain_source_words_and_fences(tmp_path: Path) -> None:
     path = tmp_path / 'guide.md'
     lines = [

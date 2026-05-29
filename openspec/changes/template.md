@@ -3,7 +3,7 @@
 Each change is a folder under [`openspec/changes/`](./).
 
 The canonical authoring templates live in the default project-local schema at
-[`openspec/schemas/di-effect-spec-driven/templates/`][ref-1]. Use
+[`openspec/schemas/di-effect-spec-driven/templates/`][schema-openspec-templates]. Use
 `di-effect repo openspec official instructions <artifact>` as the source of truth for the current
 template and instruction text; use this document as a compact reference only.
 
@@ -100,4 +100,4 @@ If live specs are already synchronized or the change is doc or tooling-only, use
 di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
 
-[ref-1]: ../schemas/di-effect-spec-driven/templates/
+[schema-openspec-templates]: ../schemas/di-effect-spec-driven/templates/

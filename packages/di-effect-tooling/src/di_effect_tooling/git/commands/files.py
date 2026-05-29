@@ -46,6 +46,11 @@ def git_diff_text(root: Path, args: Sequence[str]) -> str | None:
     return _git_output(root, ['diff', *args])
 
 
+def git_show_text(root: Path, ref: str, path: str) -> str | None:
+    """Return one tracked file's text at a git ref."""
+    return _git_output(root, ['show', f'{ref}:{path}'])
+
+
 def git_ls_files(
     root: Path,
     pathspecs: Sequence[str],

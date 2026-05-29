@@ -33,7 +33,7 @@ This directory owns the repository governance kernel surface.
 ## References
 
 - [tao.md](tao.md)
-- [docs/operations/blueprint/bp-023-subject-transition-kernel-blueprint.md][ref-1]
+- [docs/operations/blueprint/bp-023-subject-transition-kernel-blueprint.md][planning-subject-transition-kernel]
 - [docs/guides/reference/repo-layout.md](../docs/guides/reference/repo-layout.md)
 
-[ref-1]: ../docs/operations/blueprint/bp-023-subject-transition-kernel-blueprint.md
+[planning-subject-transition-kernel]: ../docs/operations/blueprint/bp-023-subject-transition-kernel-blueprint.md

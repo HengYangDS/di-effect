@@ -18,9 +18,8 @@ to disable backfill.
 #### Scenario: Zero catchup window disables backfill
 
 - GIVEN a schedule configuration with `catchup_window_seconds=0`
-- WHEN
-  [`di-effect repo temporal schedules`][ref-1]
-  resolves the catchup window
+- WHEN [`di-effect repo temporal schedules`][implementation-temporal-schedules] resolves the catchup
+  window
 - THEN it MUST map the value to disabled backfill semantics
 - AND the command MUST avoid creating an effective positive backfill window
 
@@ -96,4 +95,4 @@ doctor output, and eligible learning-tune job metadata without making hosted tra
 - THEN metadata MUST include the eligible `skill_sync_*` fields from the latest snapshot
 - AND other jobs MUST NOT inherit `skill_sync_status` solely because the artifact exists
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py
+[implementation-temporal-schedules]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py

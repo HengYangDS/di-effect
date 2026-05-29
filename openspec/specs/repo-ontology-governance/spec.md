@@ -147,13 +147,15 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 
 #### Scenario: MCP entrypoints consume repo helpers through declared module scopes
 
-- GIVEN [`mcp/cli/api.py`][ref-1] or [`mcp/__main__.py`][ref-3] need repo-root, PYTHONPATH, or local
-  work-provider runtime probe helpers
+- GIVEN [`mcp/cli/api.py`][implementation-mcp-entrypoint-application] or
+  [`mcp/__main__.py`][implementation-mcp-main] need repo-root, PYTHONPATH, or local work-provider
+  runtime probe helpers
 - WHEN maintainers wire those helpers into MCP entrypoints
 - THEN the entrypoints MUST consume them through declared MCP runtime adapter modules instead of
   undeclared direct imports from repo-support or work-tracking helpers
-- AND [`module_dependency_contracts.toml`][ref-2] MUST classify repo-owned inventory loaders such as
-  `di_effect_tooling.repo.runbook_registry_inventory` under a declared typed module scope
+- AND [`module_dependency_contracts.toml`][config-module-dependency-contracts] MUST classify
+  repo-owned inventory loaders such as `di_effect_tooling.repo.runbook_registry_inventory` under a
+  declared typed module scope
 - AND the module dependency contract check MUST pass without undefined same-assembly target scopes
   for those MCP surfaces
 
@@ -321,6 +323,6 @@ surface files that are required for repository hosting and contributor navigatio
 - THEN those files MUST still be covered by the existing root group inventory
 - AND the repository MUST NOT add a second project-surface registry for the same root-file set
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli/entrypoint/application.py
-[ref-2]: ../../../.config/tooling/repo/module_dependency_contracts.toml
-[ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py
+[config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
+[implementation-mcp-entrypoint-application]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/cli/entrypoint/application.py
+[implementation-mcp-main]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/__main__.py

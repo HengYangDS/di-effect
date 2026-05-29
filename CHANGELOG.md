@@ -227,7 +227,8 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Documentation
 
 - **157 SSOT markdown files** with complete alignment
-- Code quality report: [`docs/guides/reference/code-quality-report.md`][ref-1]
+- Code quality report:
+  [`docs/guides/reference/code-quality-report.md`][implementation-code-quality-report]
 - Benchmark guide: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
 - Migration guide: [`docs/guides/usage/migration-guide.md`](docs/guides/usage/migration-guide.md)
 
@@ -326,9 +327,9 @@ di-effect ecosystem with 30 packages across 5 tiers.
 - Comprehensive documentation: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
 - Baseline management scripts:
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py`
-  ([implementation][ref-2]),
+  ([implementation][implementation-benchmark-baseline]),
   `packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py`
-  ([implementation][ref-3])
+  ([implementation][implementation-benchmark-compare])
 
 ### Python Compatibility
 
@@ -390,6 +391,6 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 - N/A (initial release).
 
-[ref-1]: docs/guides/reference/code-quality-report.md
-[ref-2]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
-[ref-3]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
+[implementation-benchmark-baseline]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
+[implementation-benchmark-compare]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
+[implementation-code-quality-report]: docs/guides/reference/code-quality-report.md

@@ -352,7 +352,7 @@ Optional proposal metadata may add dynamic context without changing ownership:
 
 - Syntax: `facet:<axis>=<value[,value]>`
 - Example: `facet:surface=mcp; facet:execution=container; facet:authority=repo-local`
-- Registry: [`.config/tooling/repo/openspec_dynamic_facets.toml`][ref-1]
+- Registry: [`.config/tooling/repo/openspec_dynamic_facets.toml`][config-openspec-dynamic-facets]
 
 Facet metadata is additive only. Omission remains valid.
 
@@ -470,4 +470,4 @@ The project-level [`openspec/config.yaml`](../config.yaml) provides:
 1. Archive the change to materialize the live spec under [`openspec/specs/`](./)
    (`openspec/specs/<capability>/spec.md`).
 
-[ref-1]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
+[config-openspec-dynamic-facets]: ../../.config/tooling/repo/openspec_dynamic_facets.toml

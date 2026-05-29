@@ -86,20 +86,22 @@ tracked literals.
 #### Scenario: Config-layout covers OpenSpec artifact defaults
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py`
-  ([implementation][ref-1]) scans tracked Python sources for governed artifact-path literals
+  ([implementation][implementation-artifact-layout-python]) scans tracked Python sources for
+  governed artifact-path literals
 - WHEN a non-default module hard-codes an OpenSpec path under `var/artifacts/openspec/`
 - THEN the policy MUST report the literal as a violation
 - AND `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py`
-  ([contract][ref-2]) MUST remain exempt
+  ([contract][contract-artifact-defaults-python]) MUST remain exempt
 
 #### Scenario: Config-layout covers collaboration artifact defaults
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py`
-  ([implementation][ref-3]) scans tracked Python sources for governed artifact-path literals
+  ([implementation][implementation-artifact-layout-text]) scans tracked Python sources for governed
+  artifact-path literals
 - WHEN a non-default module hard-codes handoff, agentic, compliance, or maintenance artifact paths
 - THEN the policy MUST report each literal family as a violation
 - AND `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py`
-  ([contract][ref-4]) MUST remain exempt
+  ([contract][contract-artifact-defaults-text]) MUST remain exempt
 
 ### Requirement: Empty Tracked Baselines Retire Instead Of Persisting As Shell Files
 
@@ -124,8 +126,8 @@ longer carry active waiver entries.
 
 #### Scenario: format exception registry carries zero active txt exceptions
 
-- GIVEN \[`.config/tooling/repo/format_selection.toml`\][ref-5] defines no explicit tracked `.txt`
-  file exceptions
+- GIVEN \[`.config/tooling/repo/format_selection.toml`\][config-format-selection] defines no
+  explicit tracked `.txt` file exceptions
 - WHEN proof-baseline policy artifacts are refreshed
 - THEN the tracked `format_exceptions.toml` registry and its sidecar metadata MUST be removed
 - AND a missing default format exception registry MUST mean no active format exceptions
@@ -309,15 +311,17 @@ default policies that govern OpenSpec and collaboration artifact families.
 #### Scenario: targeted proof covers governed OpenSpec and collaboration artifact families
 
 - GIVEN `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py`
-  ([implementation][ref-6]) governs OpenSpec, handoff, agentic, compliance, and maintenance artifact
-  literals through shared defaults modules
+  ([implementation][implementation-artifact-layout-governance]) governs OpenSpec, handoff, agentic,
+  compliance, and maintenance artifact literals through shared defaults modules
 - WHEN the targeted config-layout proof suite runs
 - THEN the suite MUST assert literal violations for non-default modules in each governed artifact
   family
 - AND the suite MUST exempt
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py` ([contract][ref-7])
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py`
+  ([contract][contract-artifact-defaults-retained])
 - AND the suite MUST exempt
-  `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py` ([contract][ref-8])
+  `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py`
+  ([contract][contract-artifact-defaults-absolute])
 
 ### Requirement: Proof Gates Reject Public/Private Alias Shims
 
@@ -928,11 +932,11 @@ when the same extension remains valid for other tool-bound paths.
 - THEN the gate MUST fail
 - AND the report MUST include the rejected path and migration guidance
 
-[ref-1]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[ref-2]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[ref-3]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[ref-4]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[ref-5]: ../../../.config/tooling/repo/format_selection.toml
-[ref-6]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[ref-7]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[ref-8]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
+[contract-artifact-defaults-absolute]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-python]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-retained]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-text]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[implementation-artifact-layout-governance]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-python]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-text]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py

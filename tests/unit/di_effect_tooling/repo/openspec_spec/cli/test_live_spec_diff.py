@@ -65,6 +65,38 @@ def test_collect_live_spec_diff_issues_requires_matching_delta_scope(tmp_path: P
     )
 
 
+def test_collect_live_spec_diff_issues_allows_rendered_prose_equivalent_link_changes(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    current = tmp_path / 'openspec/specs/kernel/spec.md'
+    current.parent.mkdir(parents=True)
+    current.write_text(
+        '- GIVEN [tool][implementation-kernel-tool] runs inside `di-effect policy run`\n'
+        '\n'
+        '[implementation-kernel-tool]: ../../../packages/tool.py\n',
+        encoding='utf-8',
+    )
+    monkeypatch.setattr(module, '_base_ref', lambda _root: 'dev')
+    monkeypatch.setattr(
+        module,
+        'git_show_text',
+        lambda _root, _ref, _path: (
+            '- GIVEN [tool][ref-1] runs inside `di-effect policy run`\n'
+            '\n'
+            '[ref-1]: ../../../packages/tool.py\n'
+        ),
+    )
+
+    issues = module.collect_live_spec_diff_issues(
+        tmp_path,
+        diff_text='diff --git a/openspec/specs/kernel/spec.md b/openspec/specs/kernel/spec.md',
+        changed_paths=('openspec/specs/kernel/spec.md',),
+    )
+
+    assert issues == ()
+
+
 def test_collect_live_spec_diff_issues_allows_matching_delta_scope(tmp_path: Path) -> None:
     issues = module.collect_live_spec_diff_issues(
         tmp_path,

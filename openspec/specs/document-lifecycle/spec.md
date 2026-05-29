@@ -62,7 +62,7 @@ configured for repository governance.
 #### Scenario: Policy naming step runs against governed docs root
 
 - GIVEN a policy execution that includes
-  \[`packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming.py`\][ref-3]
+  \[`packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming.py`\][implementation-doc-naming]
 - WHEN [`run.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py)
   builds the command arguments
 - THEN it MUST pass `--root docs`
@@ -71,7 +71,7 @@ configured for repository governance.
 #### Scenario: Historical docs outside the governed docs root do not block the naming lane
 
 - GIVEN historical documentation outside the governed docs root
-- WHEN the SSOT naming gate runs through \[`run.py`\][ref-4]
+- WHEN the SSOT naming gate runs through \[`run.py`\][implementation-policy-run]
 - THEN those files MUST remain outside the enforced scope
 - AND the naming rule itself stays unchanged
 
@@ -79,7 +79,8 @@ configured for repository governance.
 
 Generated CLI inventory synchronization MUST update only the designated generated block in the
 runbook surface, and governed Markdown surfaces MUST avoid dead Markdown links for non-tracked local
-or runtime paths while preserving semantic visible link labels across live records.
+or runtime paths while preserving semantic visible link labels and semantic reference keys across
+live records.
 
 #### Scenario: governed docs render non-tracked local and runtime paths as literals
 
@@ -141,6 +142,20 @@ or runtime paths while preserving semantic visible link labels across live recor
 - AND it MUST derive the disallowed labels from `.config/tooling/repo/doc_native_markdown.toml`
 - AND it MUST reuse the existing semantic reference-label validation runtime rather than adding a
   second rules-specific parser
+
+#### Scenario: active repository surfaces use semantic reference keys
+
+- GIVEN a live Markdown document is an active repository entrypoint, top-level subsystem README,
+  live OpenSpec spec, active OpenSpec change document, or tracked skill Markdown file
+- AND that document uses reference-style Markdown links or definitions
+- WHEN `di-effect docs check content reference-labels` evaluates the document
+- THEN generic ordinal keys such as `[ref-1]` MUST be reported before merge
+- AND every accepted reference key MUST use the native Markdown policy prefix taxonomy as
+  `<prefix>-<meaning>`
+- AND the scope, disallowed key patterns, allowed prefixes, and archive exclusions MUST come from
+  `.config/tooling/repo/doc_native_markdown.toml`
+- AND archived OpenSpec changes or archived historical documents MUST remain excluded from this
+  active-surface rule
 
 ### Requirement: DocOS And RepoOS Stay Separate
 
@@ -1440,3 +1455,6 @@ documents under `docs/`.
 - THEN it MUST point back to tracked root project surfaces and the docs index
 - AND it MUST NOT become a second canonical source for contribution, release, license, README, or
   CI/CD truth
+
+[implementation-doc-naming]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming.py
+[implementation-policy-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py

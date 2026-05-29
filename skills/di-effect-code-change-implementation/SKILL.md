@@ -19,7 +19,7 @@ repo quality policy.
 1. Read baseline constraints before editing code.
 1. Open [rules/agents/agents.md](../../rules/agents/agents.md),
    [rules/guidelines/quick_reference.md](../../rules/guidelines/quick_reference.md), and
-   [docs/guides/reference/runbook-registry.md][ref-1].
+   [docs/guides/reference/runbook-registry.md][runbook-registry].
 1. Define a narrow change envelope.
 1. Keep package boundaries explicit; avoid cross-package private imports.
 1. For new Python files, use `di-effect repo scaffold module <path>` only after
@@ -75,4 +75,4 @@ repo quality policy.
 - Command and gate matrix:
   [references/feature_delivery_reference.md](references/feature_delivery_reference.md)
 
-[ref-1]: ../../docs/guides/reference/runbook-registry.md
+[runbook-registry]: ../../docs/guides/reference/runbook-registry.md

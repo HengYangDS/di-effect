@@ -40,9 +40,9 @@ Do not place these here:
 
 ## References
 
-- [docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md][ref-1]
-- [docs/guides/reference/package-metadata-policy.md][ref-2]
+- [docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md][adr-package-ontology]
+- [docs/guides/reference/package-metadata-policy.md][guide-package-metadata-policy]
 - [docs/guides/reference/repo-layout.md](../docs/guides/reference/repo-layout.md)
 
-[ref-1]: ../docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
-[ref-2]: ../docs/guides/reference/package-metadata-policy.md
+[adr-package-ontology]: ../docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[guide-package-metadata-policy]: ../docs/guides/reference/package-metadata-policy.md

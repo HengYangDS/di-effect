@@ -35,9 +35,12 @@ def test_defaults_are_loaded() -> None:
         doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_DEFINITION_LABEL_PATTERNS
         == ('^ref-[0-9]+$',)
     )
-    assert 'rules/**/*.md' in (
-        doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PATH_GLOBS
-    )
+    semantic_key_scopes = doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PATH_GLOBS
+    assert 'rules/**/*.md' in semantic_key_scopes
+    assert 'README.md' in semantic_key_scopes
+    assert 'openspec/specs/**/*.md' in semantic_key_scopes
+    assert 'openspec/changes/**/*.md' in semantic_key_scopes
+    assert 'skills/**/*.md' in semantic_key_scopes
     assert 'policy' in (
         doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PREFIXES
     )

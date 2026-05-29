@@ -19,8 +19,8 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 1. Establish the current portfolio.
 1. Read [`skills/README.md`](../README.md), touched `SKILL.md` files, their canonical interface
    surfaces under `skills/<skill>/agents/interface.yaml`, and
-   [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1] plus
-   [`.config/tooling/repo/skill_proofs.toml`][ref-2].
+   [`.config/tooling/repo/skill_activation_contracts.toml`][contract-skill-activation] plus
+   [`.config/tooling/repo/skill_proofs.toml`][ledger-skill-proofs].
 1. Collect concrete evidence.
 1. Use repeated misses, stale commands, gate failures, coordination friction, and
    `var/evidence/**/assumptions.json` as signals.
@@ -143,5 +143,5 @@ leaving stale commands, missing interfaces, or ambiguous activation contracts be
 - Mechanism details and commands:
   [references/skill_evolution_reference.md](references/skill_evolution_reference.md)
 
-[ref-1]: ../../.config/tooling/repo/skill_activation_contracts.toml
-[ref-2]: ../../.config/tooling/repo/skill_proofs.toml
+[contract-skill-activation]: ../../.config/tooling/repo/skill_activation_contracts.toml
+[ledger-skill-proofs]: ../../.config/tooling/repo/skill_proofs.toml

@@ -19,7 +19,7 @@ installation of tool-specific runtimes.
 
 - GIVEN a clean Docker environment
 - WHEN `docker compose -f tools/agentic/docker-compose.agentic-tools.yml up` runs using
-  \[`tools/agentic/docker-compose.agentic-tools.yml`\][ref-1]
+  \[`tools/agentic/docker-compose.agentic-tools.yml`\][config-agentic-docker-compose]
 - THEN all defined services start successfully
 
 ### Requirement: Canonical Host Env Readiness Requires Import-Ready Locked Requirements
@@ -554,3 +554,5 @@ use.
 - THEN it MUST use the repo-owned CI download helper with bounded attempt and timeout controls
 - AND it MUST stage archives or binaries to a file before `tar`, `gzip`, `chmod`, or executable use
 - AND CI YAML MUST NOT stream `curl` output directly into `tar` or `gzip`
+
+[config-agentic-docker-compose]: ../../../tools/agentic/docker-compose.agentic-tools.yml

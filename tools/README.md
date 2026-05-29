@@ -9,7 +9,7 @@ Migration note (2026-03-17):
 1. New runtime additions should avoid introducing dependencies on deprecated compatibility
    components.
 1. Migration authority:
-   [bp-004 implementation program and residue erasure][ref-1].
+   [bp-004 implementation program and residue erasure][planning-bp004-implementation].
 
 ---
 
@@ -40,7 +40,7 @@ Migration note (2026-03-17):
   [`tools/dbt/dbt_project.yml`](dbt/dbt_project.yml) / [`tools/dbt/profiles.yml`](dbt/profiles.yml)
   should be declared there.
 - Compose paths, compose project names, and shared runtime image tags belong in
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults`][ref-2].
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults`][implementation-tool-stack-defaults].
   `justfile`, hooks, and launchers should read them from there instead of repeating literals.
 - Do not inline defaults in governed tool configs (`${VAR:-default}` / `env_var('VAR', 'default')`).
   If a container needs a different runtime-only alias than the host default, inject that alias in
@@ -59,12 +59,12 @@ Migration note (2026-03-17):
 ## Tool Stack Posture
 
 - Canonical stack posture lives in
-  [`.config/tooling/repo/tool_stack_registry.toml`][ref-3].
+  [`.config/tooling/repo/tool_stack_registry.toml`][config-tool-stack-registry].
 - `tier` answers whether a stack is `primary`, `extended`, or `exploratory`.
 - `proof_lane` answers whether the repo treats that stack as `default`, `scheduled`, or `manual`
   proof.
 - `default_enabled` distinguishes default-path stacks from opt-in surfaces.
-- [`packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tool_stack_drift.py`][ref-4]
+- [`packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tool_stack_drift.py`][implementation-tool-stack-drift]
   enforces that every [`tools/`](./) stack directory (`tools/<stack>/`) is declared and that posture
   semantics stay consistent.
 - `scheduled` is intentionally unused until a stack has recurring proof wired into the repo's actual
@@ -139,8 +139,7 @@ adjacent.
 
 - [LikeC4 config](likec4/README.md): state in `var/tools/likec4/`.
 
-[ref-1]: ../docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
-[ref-2]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-3]: ../.config/tooling/repo/tool_stack_registry.toml
-
-[ref-4]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tool_stack_drift.py
+[config-tool-stack-registry]: ../.config/tooling/repo/tool_stack_registry.toml
+[implementation-tool-stack-defaults]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[implementation-tool-stack-drift]: ../packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tool_stack_drift.py
+[planning-bp004-implementation]: ../docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md

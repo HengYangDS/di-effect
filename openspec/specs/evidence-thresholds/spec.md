@@ -13,16 +13,16 @@ Evidence visibility, retained drill artifacts, and completeness thresholds.
 ### Requirement: Script Test Coverage Visibility
 
 The repository MUST detect and report CI-used scripts under
-[`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/`][ref-1]
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/`][implementation-command-checks]
 and
-[`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/`][ref-2]
+[`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/`][implementation-command-run]
 that do not have a corresponding test under
-[`tests/unit/di_effect_tooling/repo/commands/`][ref-3].
+[`tests/unit/di_effect_tooling/repo/commands/`][proof-command-tests].
 
 #### Scenario: Untested gate script
 
 - GIVEN a new script added to
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/`][ref-4]
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/`][implementation-command-checks-new]
 - WHEN the script inventory check runs
 - THEN a warning MUST be emitted if no matching test file exists
 
@@ -70,7 +70,7 @@ retained machine-readable and human-readable artifacts beneath the canonical Ope
 - AND the retained report MUST reference the reused schema, template, routing, MCP invocation,
   bridge-status, probe, and runtime evidence artifacts that support its verdict
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
-[ref-3]: ../../../tests/unit/di_effect_tooling/repo/commands/
-[ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
+[implementation-command-checks]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
+[implementation-command-checks-new]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
+[implementation-command-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
+[proof-command-tests]: ../../../tests/unit/di_effect_tooling/repo/commands/

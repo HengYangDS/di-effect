@@ -78,22 +78,24 @@ Use official OpenSpec surfaces first:
 Repository-local layers are additive only:
 
 - [`openspec/config.yaml`](../config.yaml) adds project context and generation rules.
-- [`openspec/schemas/di-effect-spec-driven/schema.yaml`][ref-1] customizes templates and
-  instructions without replacing OpenSpec lifecycle semantics.
-- [`change_completeness.py`][ref-2] adds repository policy on direct capability routing, optional
-  dynamic facet validation, `subject=` / `reuse=` proposal metadata, `design.md` requirements for
-  new capabilities, and synchronized `tasks.md` status lines.
-- [`taxonomy_check.py`][ref-3] verifies that the published taxonomy overview in
-  [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of
+- [`openspec/schemas/di-effect-spec-driven/schema.yaml`][schema-di-effect-spec-driven] customizes
+  templates and instructions without replacing OpenSpec lifecycle semantics.
+- [`change_completeness.py`][implementation-change-completeness] adds repository policy on direct
+  capability routing, optional dynamic facet validation, `subject=` / `reuse=` proposal metadata,
+  `design.md` requirements for new capabilities, and synchronized `tasks.md` status lines.
+- [`taxonomy_check.py`][implementation-taxonomy-check] verifies that the published taxonomy overview
+  in [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of
   drifting as a second hand-maintained map.
-- [`artifact_paths.py`][ref-4] rejects noncanonical path residue or invented status trees.
-- [`layout.py`][ref-5] cleans up historical archive residue; it does not replace
-  `di-effect repo openspec official archive <slug>` as the lifecycle authority.
-- [`official.py`][ref-6] composes official OpenSpec archive semantics with the existing archive
-  cleanup routines so repo-local archive closeout stays canonical.
-- [`artifact_paths.py`][ref-7] rejects fileless active-change shell directories in the current
-  checkout when workspace residue makes `di-effect repo openspec official list` look active while
-  Git still reports a clean tree; it does not redefine official lifecycle semantics.
+- [`artifact_paths.py`][implementation-artifact-paths] rejects noncanonical path residue or invented
+  status trees.
+- [`layout.py`][implementation-archive-layout] cleans up historical archive residue; it does not
+  replace `di-effect repo openspec official archive <slug>` as the lifecycle authority.
+- [`official.py`][implementation-official-archive] composes official OpenSpec archive semantics with
+  the existing archive cleanup routines so repo-local archive closeout stays canonical.
+- [`artifact_paths.py`][implementation-active-change-artifact-paths] rejects fileless active-change
+  shell directories in the current checkout when workspace residue makes
+  `di-effect repo openspec official list` look active while Git still reports a clean tree; it does
+  not redefine official lifecycle semantics.
 
 Do not create a second workflow dialect around these local checks. They extend the official artifact
 graph; they do not replace it.
@@ -104,13 +106,13 @@ graph; they do not replace it.
 
 The tracked shared OpenSpec action layer lives under:
 
-- [`skills/openspec-change-propose/SKILL.md`][ref-10]
+- [`skills/openspec-change-propose/SKILL.md`][skill-openspec-propose]
 - [`skills/openspec-change-apply/SKILL.md`](../../skills/openspec-change-apply/SKILL.md)
-- [`skills/openspec-change-archive/SKILL.md`][ref-8]
-- [`skills/openspec-change-explore/SKILL.md`][ref-11]
+- [`skills/openspec-change-archive/SKILL.md`][skill-openspec-archive]
+- [`skills/openspec-change-explore/SKILL.md`][skill-openspec-explore]
 
 These skills are agent-agnostic. The repository-specific extension layer lives under
-[`skills/di-effect-openspec-governance/SKILL.md`][ref-9].
+[`skills/di-effect-openspec-governance/SKILL.md`][skill-openspec-governance].
 
 Canonical activation starts at the repo root [`AGENTS.md`](../../AGENTS.md), which points hosts to
 the tracked workflow surfaces under [`rules/agents/agents.md`](../../rules/agents/agents.md),
@@ -152,14 +154,14 @@ Vendor-specific wrapper roots are optional consumers only.
 - Clarity: lead with a concise summary, then add details.
 - Style: use consistent terminology and short active sentences.
 
-[ref-1]: ../schemas/di-effect-spec-driven/schema.yaml
-[ref-10]: ../../skills/openspec-change-propose/SKILL.md
-[ref-11]: ../../skills/openspec-change-explore/SKILL.md
-[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
-[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/check.py
-[ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
-[ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/layout.py
-[ref-6]: ../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/official.py
-[ref-7]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
-[ref-8]: ../../skills/openspec-change-archive/SKILL.md
-[ref-9]: ../../skills/di-effect-openspec-governance/SKILL.md
+[implementation-active-change-artifact-paths]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
+[implementation-archive-layout]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/layout.py
+[implementation-artifact-paths]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
+[implementation-change-completeness]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
+[implementation-official-archive]: ../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/official.py
+[implementation-taxonomy-check]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/check.py
+[schema-di-effect-spec-driven]: ../schemas/di-effect-spec-driven/schema.yaml
+[skill-openspec-archive]: ../../skills/openspec-change-archive/SKILL.md
+[skill-openspec-explore]: ../../skills/openspec-change-explore/SKILL.md
+[skill-openspec-governance]: ../../skills/di-effect-openspec-governance/SKILL.md
+[skill-openspec-propose]: ../../skills/openspec-change-propose/SKILL.md

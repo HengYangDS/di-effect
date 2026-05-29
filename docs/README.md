@@ -13,13 +13,15 @@ only then expands into architecture, package shells, operations, and studies.
 Read these in order when reconstructing repository intent:
 
 1. [Tao Source Text](../system/tao.md)
-1. [BP-023: Subject-Transition Kernel Blueprint][ref-1]
-1. [ADR-039: Unified Subject-Transition Kernel and Docker-First Local Persistence][ref-2]
-1. [ADR-041: MECE Package Ontology and Extension Modes][ref-3]
-1. [DEC-009: Worktree-First Local Collaboration and GitLab Projection][ref-4]
-1. [BP-024: Full Mechanism Coverage and Convergence Map][ref-5]
-1. [BP-025: Kernel Convergence and Residue Erasure][ref-6]
-1. [Repository Governance Operating Model][ref-7]
+1. [BP-023: Subject-Transition Kernel Blueprint][planning-subject-transition-kernel]
+1. [ADR-039: Unified Subject-Transition Kernel and Docker-First Local
+   Persistence][adr-unified-kernel]
+1. [ADR-041: MECE Package Ontology and Extension Modes][adr-package-ontology]
+1. [DEC-009: Worktree-First Local Collaboration and GitLab
+   Projection][decision-worktree-gitlab-projection]
+1. [BP-024: Full Mechanism Coverage and Convergence Map][planning-mechanism-coverage]
+1. [BP-025: Kernel Convergence and Residue Erasure][planning-kernel-convergence]
+1. [Repository Governance Operating Model][guide-repo-governance]
 
 This chain is the minimum readable closure from source judgment to executable governance.
 
@@ -87,9 +89,9 @@ Escalation rule:
   [ADR-041](adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md)
 - Change lifecycle and proof closure: [OpenSpec change workflow](../openspec/changes/README.md) ->
   [Runbook Registry](guides/reference/runbook-registry.md)
-- Collaboration and runtime: [DEC-009][ref-8] ->
+- Collaboration and runtime: [DEC-009][decision-worktree-gitlab-projection] ->
   [Temporal Runtime Playbook](guides/reference/temporal-migration-playbook.md) ->
-  [Docker FIRST Runtime Governance Roadmap][ref-9]
+  [Docker FIRST Runtime Governance Roadmap][guide-docker-first-runtime]
 - Exploratory material: [Studies Index](studies/README.md)
 
 ---
@@ -183,12 +185,11 @@ Contribution workflow:
 
 See main [CONTRIBUTING.md](../CONTRIBUTING.md) for full guidelines.
 
-[ref-1]: operations/blueprint/bp-023-subject-transition-kernel-blueprint.md
-[ref-2]: adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
-[ref-3]: adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
-[ref-4]: dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
-[ref-5]: operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
-[ref-6]: operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
-[ref-7]: guides/reference/repo-governance-operating-model.md
-[ref-8]: dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
-[ref-9]: guides/reference/docker-first-runtime-governance-roadmap.md
+[adr-package-ontology]: adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[adr-unified-kernel]: adr/accepted/adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
+[decision-worktree-gitlab-projection]: dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
+[guide-docker-first-runtime]: guides/reference/docker-first-runtime-governance-roadmap.md
+[guide-repo-governance]: guides/reference/repo-governance-operating-model.md
+[planning-kernel-convergence]: operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
+[planning-mechanism-coverage]: operations/blueprint/bp-024-full-mechanism-coverage-and-convergence-map.md
+[planning-subject-transition-kernel]: operations/blueprint/bp-023-subject-transition-kernel-blueprint.md

@@ -39,9 +39,9 @@ as shared library modules or re-implementing duplicated policy logic inline.
 #### Scenario: script entrypoint needs shared runtime logic
 
 - GIVEN a script under
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/`][ref-1]
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/`][implementation-maintenance-commands]
   or
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/`][ref-2]
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/commands/run/`][implementation-run-commands]
   needs reusable runtime or proof logic
 - WHEN maintainers factor that behavior for reuse
 - THEN the canonical implementation MUST live under `di_effect_tooling.repo`
@@ -91,5 +91,5 @@ already loaded an older installed `di_effect_tooling` package.
 - AND the entrypoint MUST continue delegating inventory implementation to the tracked package-layer
   helper modules rather than reviving duplicate execution-surface private helpers
 
-[ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
-[ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
+[implementation-maintenance-commands]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
+[implementation-run-commands]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/

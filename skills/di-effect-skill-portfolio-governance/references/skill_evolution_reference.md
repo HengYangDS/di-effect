@@ -54,7 +54,7 @@ capability:
 
 - `Tao` supplies judgment: one subject, one owner; local truth first; ruthless compaction.
 - `Subject` is the governed task domain. Its MECE owner is the `subject` row in
-  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1].
+  [`.config/tooling/repo/skill_activation_contracts.toml`][contract-skill-activation].
 - `Skill Contract` is the minimum portable capability contract: `SKILL.md`, direct references,
   interface metadata, and declared composition.
 - `Skill Proof` checks activation, non-activation, boundary, composition, conflict, and closure
@@ -112,7 +112,7 @@ Use concrete signals before changing the skill portfolio:
 
 - Current tracked portfolio: [`skills/README.md`](../../README.md), `skills/*/SKILL.md`,
   `skills/*/agents/interface.yaml`, and
-  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1].
+  [`.config/tooling/repo/skill_activation_contracts.toml`][contract-skill-activation].
 - Execution friction: repeated user corrections, stale command failures, missing pre-reads,
   ambiguous routing, wrong-skill triggers, routing corrections, stale or decaying skill guidance,
   and quality-gate loops.
@@ -185,10 +185,10 @@ as the SSOT for skill-opportunity artifacts instead of adding separate scripts o
 backlogs.
 
 The scanner reads the active skill portfolio and uses
-[`.config/tooling/repo/skill_activation_contracts.toml`][ref-1] as the coverage authority. It also
-projects that authority into the `coverage_matrix` section of `skill-scan` JSON/Markdown output so
-subject owners and required scope coverage can be inspected without creating a parallel routing
-registry. It also mines bounded evidence inputs:
+[`.config/tooling/repo/skill_activation_contracts.toml`][contract-skill-activation] as the coverage
+authority. It also projects that authority into the `coverage_matrix` section of `skill-scan`
+JSON/Markdown output so subject owners and required scope coverage can be inspected without creating
+a parallel routing registry. It also mines bounded evidence inputs:
 
 - `var/evidence/**` text, Markdown, JSON, JSONL, and log files.
 - `var/system/chronicle.jsonl` through a bounded recent row projection of text-bearing fields.
@@ -398,9 +398,9 @@ interface change.
 
 `.config/tooling/repo/skill_proofs.toml` is the single skill-proof ledger for retained skills. It is
 not a routing registry and must not duplicate the activation coverage SSOT in
-[`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]. Use it when a skill has
-second-order impact, repeated routing ambiguity, high-risk boundaries, or evidence that trigger
-accuracy needs repeatable proof.
+[`.config/tooling/repo/skill_activation_contracts.toml`][contract-skill-activation]. Use it when a
+skill has second-order impact, repeated routing ambiguity, high-risk boundaries, or evidence that
+trigger accuracy needs repeatable proof.
 
 Keep each proof suite MECE and keyed by its owning skill:
 
@@ -567,4 +567,4 @@ Do not optimize wording before these properties are true.
 - Retirement decisions need a second pass over live references, activation contracts, interface
   prompts, and runbook mentions.
 
-[ref-1]: ../../../.config/tooling/repo/skill_activation_contracts.toml
+[contract-skill-activation]: ../../../.config/tooling/repo/skill_activation_contracts.toml

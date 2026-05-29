@@ -32,10 +32,10 @@ when the same local gate or emulator does not reproduce them. Route those to
 
 ### Tool Ownership Boundary
 
-Use [quality assurance tool selection][ref-1] as the SSOT for blocking tools and replacement
-criteria. Gate triage may add faster advisory lanes, but it must not promote a tool to blocking
-status until the candidate preserves the incumbent semantic contract and has zero unresolved
-diagnostic drift in this repository.
+Use [quality assurance tool selection][guide-quality-assurance-tool-selection] as the SSOT for
+blocking tools and replacement criteria. Gate triage may add faster advisory lanes, but it must not
+promote a tool to blocking status until the candidate preserves the incumbent semantic contract and
+has zero unresolved diagnostic drift in this repository.
 
 - Keep Ruff as the Python lint and format owner.
 - Keep mypy as the blocking Python type-contract owner.
@@ -133,4 +133,4 @@ parallelization.
 1. Add targeted tests in the smallest affected modules first.
 1. Re-run strict tests until fail-under passes.
 
-[ref-1]: ../../../rules/guidelines/quality_assurance.md#tool-selection
+[guide-quality-assurance-tool-selection]: ../../../rules/guidelines/quality_assurance.md#tool-selection
