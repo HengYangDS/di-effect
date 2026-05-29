@@ -23,6 +23,7 @@ env:
   DI_EFFECT_COV_EPSILON: "0.01"
   DI_EFFECT_RUN_PIP_AUDIT_TIMEOUT: "600"
   DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR: "var/cache/pip-audit"
+  DI_EFFECT_PYTHON: "python"
   DI_EFFECT_CLI_DEBUG: "1"
 
 jobs:
@@ -84,6 +85,7 @@ jobs:
     - &install-dev-deps-lock
       name: Install deps (lock)
       run: |
+        sh .config/ci/check_python_runtime.sh
         python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.lock
         di-effect repo check runtime dev-toolchain
         # python -m pip install -r .config/requirements/requirements-optional-pydantic.lock
@@ -93,6 +95,7 @@ jobs:
         # python -m pip install -r .config/requirements/requirements-optional-pydantic-dataeng.lock
     - name: Install deps (resolved)
       run: |
+        sh .config/ci/check_python_runtime.sh
         python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.txt
         di-effect repo check runtime dev-toolchain
         # python -m pip install -r .config/requirements/requirements-optional-pydantic.txt
@@ -550,6 +553,7 @@ jobs:
       run: python -m pip install --root-user-action=ignore --upgrade pip
     - name: Install deps (lock)
       run: |
+        DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" sh .config/ci/check_python_runtime.sh
         python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.lock
         di-effect repo check runtime dev-toolchain
     - name: Python portability tests

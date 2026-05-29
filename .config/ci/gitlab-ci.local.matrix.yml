@@ -14,6 +14,7 @@ python_portability_matrix:
     DI_EFFECT_PYTHON: "python"
     DI_EFFECT_CLI_DEBUG: "1"
     PIP_ROOT_USER_ACTION: "ignore"
+    DI_EFFECT_CI_PYTHON_MATRIX: "1"
     PIP_CACHE_DIR: "var/cache/pip"
     UV_CACHE_DIR: "var/cache/uv"
     UV_LINK_MODE: "copy"
@@ -40,6 +41,7 @@ python_portability_matrix:
       git add -A
       git commit -q -m "local gitlab-ci baseline"
     fi
+  - sh .config/ci/check_python_runtime.sh
   - |
     mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache var/tmp/ci
     if command -v chown >/dev/null 2>&1; then

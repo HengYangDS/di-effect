@@ -341,6 +341,23 @@ scanning gates.
 - AND coverage reports MUST still be generated for downstream coverage lanes
 - AND repository-wide coverage fail-under MUST NOT be enforced by the general full-CI test stage
 
+#### Scenario: non-portability CI jobs use the root default Python
+
+- GIVEN a hosted or emulated CI job is not an explicit Python portability matrix job
+- WHEN the job completes repository bootstrap or installs a secondary runtime such as Node
+- THEN `python` MUST resolve to `tool.di_effect.python.default`
+- AND `DI_EFFECT_PYTHON` MUST resolve to the same Python minor version
+- AND an operating-system package manager installing `python3` or `python3.x` MUST NOT change the
+  repository command-plane interpreter
+
+#### Scenario: portability CI jobs use their matrix Python
+
+- GIVEN a hosted or emulated CI job is an explicit Python portability matrix job
+- AND the job declares `PYTHON_VERSION`
+- WHEN the job completes repository bootstrap
+- THEN `python` MUST resolve to `PYTHON_VERSION`
+- AND `DI_EFFECT_PYTHON` MUST resolve to the same Python minor version
+
 ### Requirement: Dev Toolchain Readiness Is Interpreter-Aware
 
 The dev-toolchain readiness check MUST evaluate required modules and formatter probes according to

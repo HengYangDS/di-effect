@@ -71,7 +71,9 @@ ci_fast:
     mkdir -p "${ci_bin_dir}"
     ln -sf "$(pwd)/di-effect" "${ci_bin_dir}/di-effect"
     export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"
+    export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
+  - sh .config/ci/check_python_runtime.sh
   - |
     if [ -n "${DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON:-}" ]; then
       governance_manifest="${DI_EFFECT_GOVERNANCE_FACTS_MANIFEST:-var/tmp/ci/gitlab-local/governance-facts.json}"

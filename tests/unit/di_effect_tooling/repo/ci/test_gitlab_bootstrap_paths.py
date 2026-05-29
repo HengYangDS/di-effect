@@ -58,6 +58,7 @@ _CI_EXTERNAL_DOWNLOAD_SURFACES = (
 )
 _CI_DOWNLOAD_HELPER = Path('.config/ci/download_file.sh')
 _CI_NODESOURCE_INSTALLER = Path('.config/ci/install_node_from_nodesource.sh')
+_CI_PYTHON_RUNTIME_CHECK = Path('.config/ci/check_python_runtime.sh')
 _HOSTED_CI_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
@@ -288,6 +289,74 @@ def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> No
     assert 'di_effect_ci_apt_retry apt-get install' in content
     assert 'curl -fsSL' not in content
     assert '| gpg --dearmor' not in content
+
+
+def test_ci_python_runtime_check_uses_root_default_and_matrix_override() -> None:
+    content = _read_surface(_CI_PYTHON_RUNTIME_CHECK)
+
+    assert "payload['tool']['di_effect']['python']['default']" in content
+    assert 'DI_EFFECT_CI_PYTHON_MATRIX' in content
+    assert 'PYTHON_VERSION is required when DI_EFFECT_CI_PYTHON_MATRIX=1.' in content
+    assert 'DI_EFFECT_PYTHON' in content
+    assert 'python resolves to ${actual}, expected ${expected}.' in content
+    assert 'DI_EFFECT_PYTHON resolves to ${di_effect_actual}, expected ${expected}.' in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_non_portability_jobs_assert_default_python(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+    before_script = _joined_script_lines(payload['before_script'])
+    docs_script = _joined_script_lines(payload['docs']['script'])
+
+    assert 'export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"' in before_script
+    assert 'sh .config/ci/check_python_runtime.sh' in before_script
+    assert before_script.index('export DI_EFFECT_PYTHON') < before_script.index(
+        'sh .config/ci/check_python_runtime.sh'
+    )
+    assert docs_script.index('sh .config/ci/install_node_from_nodesource.sh') < docs_script.index(
+        'sh .config/ci/check_python_runtime.sh'
+    )
+    assert docs_script.index('sh .config/ci/check_python_runtime.sh') < docs_script.index(
+        'set -euo pipefail'
+    )
+
+
+@pytest.mark.parametrize(
+    ('surface', 'job_name'),
+    _GITLAB_PYTHON_PORTABILITY_MATRIX_JOBS,
+)
+def test_gitlab_python_portability_matrix_asserts_matrix_python(
+    surface: Path,
+    job_name: str,
+) -> None:
+    payload = _read_yaml_surface(surface)
+    job = payload[job_name]
+
+    assert job['variables']['DI_EFFECT_CI_PYTHON_MATRIX'] == '1'
+    if surface == Path('.config/ci/gitlab-ci.local.matrix.yml'):
+        script = _joined_script_lines(job['script'])
+        assert 'sh .config/ci/check_python_runtime.sh' in script
+
+
+def test_local_gitlab_fast_asserts_default_python() -> None:
+    payload = _read_yaml_surface(Path('.config/ci/gitlab-ci.local.yml'))
+    before_script = _joined_script_lines(payload['ci_fast']['before_script'])
+
+    assert 'export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"' in before_script
+    assert 'sh .config/ci/check_python_runtime.sh' in before_script
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_jobs_assert_python_runtime(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+    content = _read_surface(surface)
+
+    assert payload['env']['DI_EFFECT_PYTHON'] == 'python'
+    assert 'sh .config/ci/check_python_runtime.sh' in content
+    assert (
+        'DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" '
+        'sh .config/ci/check_python_runtime.sh'
+    ) in content
 
 
 @pytest.mark.parametrize('surface', _CI_EXTERNAL_DOWNLOAD_SURFACES)

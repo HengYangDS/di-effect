@@ -170,6 +170,7 @@ before_script:
   export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"
   export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
+- sh .config/ci/check_python_runtime.sh
 - |
   if [ -n "${DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON:-}" ]; then
     governance_manifest="${DI_EFFECT_GOVERNANCE_FACTS_MANIFEST:-var/tmp/ci/gitlab-local/governance-facts.json}"
@@ -588,6 +589,7 @@ docs:
     - '.github/workflows/**/*'
   script:
   - *install_node_24
+  - sh .config/ci/check_python_runtime.sh
   - *install_mermaid_browser
   - mkdir -p var/artifacts/docs
   - printf 'docs job artifacts initialized\n' > var/artifacts/docs/README.txt
@@ -702,6 +704,8 @@ python-portability:
   stage: portability
   needs: []
   image: python:${PYTHON_VERSION}
+  variables:
+    DI_EFFECT_CI_PYTHON_MATRIX: "1"
   parallel:
     matrix:
     - PYTHON_VERSION: "3.12"
