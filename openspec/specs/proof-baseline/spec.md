@@ -700,10 +700,8 @@ assertions.
 
 ### Requirement: Dependency Floors Match The Terminal Python Epoch
 
-Repository dependency proof lanes MUST reject direct dependency floors that preserve the
-pre-terminal Python epoch after the canonical lock evidence has moved forward. Dependency floor,
-manifest, and lock refreshes MUST use the existing package metadata and requirements workflows as
-the only dependency authority.
+Repository dependency proof lanes MUST keep generated dependency manifests, package optional
+dependency metadata, runtime descriptors, and locks synchronized for each direct dependency floor.
 
 #### Scenario: direct dependency floors stay aligned with current lock evidence
 
@@ -721,6 +719,13 @@ the only dependency authority.
 - AND `.lock` files MUST be regenerated through the tracked
   `uv pip compile --universal --no-strip-markers` workflow
 - AND no root `uv.lock` or alternate package-management authority may be introduced
+
+#### Scenario: optional dependency descriptor matches package metadata
+
+- GIVEN a package optional dependency floor is advanced
+- WHEN runtime or registry descriptors expose the same optional dependency
+- THEN those descriptors MUST expose the same requirement string
+- AND focused tests MUST fail when package metadata and descriptor floors drift apart
 
 ### Requirement: Active Epoch Residue Fails Full-Scope Proof
 
@@ -945,10 +950,10 @@ when the same extension remains valid for other tool-bound paths.
 - AND the report MUST include the rejected path and migration guidance
 
 [config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
-[contract-artifact-defaults-absolute]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-python]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-retained]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-text]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[implementation-artifact-layout-governance]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-python]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-text]: ../../../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-retained]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py

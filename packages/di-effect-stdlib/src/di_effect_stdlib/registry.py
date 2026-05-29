@@ -186,7 +186,7 @@ _DEPENDENCIES: Mapping[str, StdlibDependency] = {
             'pydantic',
             dependency_id=DEPENDENCY_PYDANTIC,
             optional_extra=DEPENDENCY_PYDANTIC,
-            requirement='pydantic>=2.13.3',
+            requirement='pydantic>=2.13.4',
             runtime_version_spec='>=2',
             selection_rationale='pydantic tracks the Python 3.12 terminal runtime baseline',
         ),

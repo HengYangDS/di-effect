@@ -14,8 +14,10 @@ import importlib.util
 import re
 import sys
 from collections.abc import Iterable
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Protocol
+from typing import cast
 
 from typing_extensions import runtime_checkable
 
@@ -77,18 +79,27 @@ def load_command_app(path: Path) -> object:
 def select_command(app: object, command_name: str | None) -> object:
     """Select a Typer command from an app."""
     command = get_typer_command(app)
-    if isinstance(command, click.core.Group):
+    children = command_children(command)
+    if children is not None:
         if command_name:
-            selected = command.commands.get(command_name)
+            selected = children.get(command_name)
             if selected is None:
-                available = ', '.join(sorted(command.commands))
+                available = ', '.join(sorted(children))
                 raise ValueError(f'Unknown command: {command_name} (available: {available})')
             return selected
-        if len(command.commands) == 1:
-            return next(iter(command.commands.values()))
-        available = ', '.join(sorted(command.commands))
+        if len(children) == 1:
+            return next(iter(children.values()))
+        available = ', '.join(sorted(children))
         raise ValueError(f'Multiple commands available: {available}. Use --command.')
     return command
+
+
+def command_children(command: object) -> Mapping[str, object] | None:
+    """Return child commands when a command object exposes a command-map shape."""
+    children = getattr(command, 'commands', None)
+    if isinstance(children, Mapping):
+        return cast(Mapping[str, object], children)
+    return None
 
 
 def template_values_from_command(  # noqa: C901

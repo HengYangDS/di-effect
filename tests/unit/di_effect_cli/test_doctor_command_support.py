@@ -346,6 +346,25 @@ def test_select_command_handles_groups() -> None:
     assert selected.name == 'first'
 
 
+def test_select_command_handles_structural_groups(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    commands = {
+        'first': click.Command('first'),
+        'second': click.Command('second'),
+    }
+    group = type('StructuralGroup', (), {'commands': commands})()
+
+    monkeypatch.setattr(command_support, 'get_typer_command', lambda _app: group)
+
+    with pytest.raises(ValueError, match='Multiple commands'):
+        command_support.select_command(object(), None)
+    with pytest.raises(ValueError, match='Unknown command'):
+        command_support.select_command(object(), 'missing')
+    selected = command_support.select_command(object(), 'first')
+    assert selected.name == 'first'
+
+
 def test_select_command_single_command_default() -> None:
     app = typer.Typer()
 

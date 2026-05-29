@@ -1893,11 +1893,8 @@ binaries under a registered stable runtime subject instead of disposable temp st
 
 ### Requirement: Hosted Python Portability Lanes Stay Version-Compatible
 
-Hosted Python portability lanes MUST bootstrap and execute with dependencies and planning behavior
-that are compatible with the active matrix interpreter, and MUST reserve host-only tool failures for
-the proof lanes that actually execute those tools. Hosted and local CI portability matrices MUST
-cover every active Python minor from `tool.di_effect.python.min` through
-`tool.di_effect.python.max`.
+Hosted and local Python portability proof lanes MUST remain stable across the active Python support
+window.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
@@ -1942,6 +1939,14 @@ cover every active Python minor from `tool.di_effect.python.min` through
 - THEN every portability matrix MUST include Python 3.12, Python 3.13, and Python 3.14
 - AND the matrix coverage check MUST derive the expected versions from the repository Python policy
   rather than a second hand-maintained list
+
+#### Scenario: doctor command selection accepts structural Typer groups
+
+- GIVEN the active Typer version emits a command group with a `commands` mapping
+- AND the object is not a concrete `click.Group` instance
+- WHEN doctor command selection resolves the default command or a named child command
+- THEN it MUST treat the object as a command group
+- AND it MUST preserve the same multiple-command and unknown-command diagnostics
 
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 

@@ -4,7 +4,10 @@
 # Imports
 # ============================================================================
 
+from types import SimpleNamespace
+
 import pytest
+from click import Command
 
 import di_effect_cli.doctor.runtime.surfaces as module
 
@@ -72,3 +75,23 @@ def test_load_surface_command_returns_prefixed_run_command() -> None:
 def test_load_surface_command_rejects_callable_surface() -> None:
     with pytest.raises(ValueError, match='Typer app'):
         module.load_surface_command('docs.inventory.check', None)
+
+
+def test_load_surface_command_handles_structural_groups(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    command = Command('run')
+    group = type('StructuralGroup', (), {'commands': {'run': command}})()
+
+    spec = SimpleNamespace(
+        kind=module.COMMAND_PLANE_KIND_TYPER_APP,
+        load_module='demo.surface',
+        module='demo.surface',
+        app_attr='app',
+        prefix=('run',),
+    )
+    monkeypatch.setattr(module, 'resolve_surface_spec', lambda _surface: spec)
+    monkeypatch.setattr(module, '_load_module_attr', lambda _module, _attr: object())
+    monkeypatch.setattr(module, 'get_typer_command', lambda _app: group)
+
+    assert module.load_surface_command('demo.surface', None) is command

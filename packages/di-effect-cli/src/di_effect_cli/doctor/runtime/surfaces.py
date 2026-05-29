@@ -16,7 +16,6 @@ from pathlib import Path
 
 import di_effect_cli.doctor.runtime.command_support as script_introspection
 from di_effect_tooling.cli.runtime_support.config import resolve_env_prefix
-from di_effect_tooling.cli.runtime_support.entrypoint import click
 from di_effect_tooling.cli.runtime_support.entrypoint import get_typer_command
 from di_effect_tooling.config.env import default_env_prefix
 from di_effect_tooling.repo.runtime.command_plane_registry.model.command_spec import (
@@ -132,12 +131,13 @@ def _select_child_command(command: object, token: str) -> object:
     """Select one named child command from a Click group."""
     if getattr(command, 'name', None) == token:
         return command
-    if not isinstance(command, click.core.Group):
+    children = script_introspection.command_children(command)
+    if children is None:
         message = f'Command surface prefix is not available: {token}'
         raise TypeError(message)
-    selected = command.commands.get(token)
+    selected = children.get(token)
     if selected is None:
-        available = ', '.join(sorted(command.commands))
+        available = ', '.join(sorted(children))
         message = f'Unknown command: {token} (available: {available})'
         raise ValueError(message)
     return selected
@@ -147,9 +147,10 @@ def _select_optional_child(command: object, command_name: str | None) -> object:
     """Resolve one optional subcommand selection after prefix traversal."""
     if command_name:
         return _select_child_command(command, command_name)
-    if isinstance(command, click.core.Group):
-        if len(command.commands) == 1:
-            return next(iter(command.commands.values()))
-        available = ', '.join(sorted(command.commands))
+    children = script_introspection.command_children(command)
+    if children is not None:
+        if len(children) == 1:
+            return next(iter(children.values()))
+        available = ', '.join(sorted(children))
         raise ValueError(f'Multiple commands available: {available}. Use --command.')
     return command
