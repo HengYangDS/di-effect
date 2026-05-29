@@ -127,6 +127,9 @@ jobs:
         chmod +x "${ci_bin_dir}/shfmt"
         echo "${PWD}/${ci_bin_dir}" >> "${GITHUB_PATH}"
         "${ci_bin_dir}/shfmt" --version
+    - &install-shellcheck
+      name: Install ShellCheck
+      run: sh .config/ci/install_shellcheck.sh
     - name: IDE settings
       run: di-effect workspace ide sync --check --ide-dir .config/ide/pycharm
     - name: LikeC4 mermaid
@@ -306,6 +309,7 @@ jobs:
     - *install-dev-deps-lock
     - *install-pre-commit
     - *install-shfmt
+    - *install-shellcheck
     - name: Setup Node
       uses: actions/setup-node@v4
       with:

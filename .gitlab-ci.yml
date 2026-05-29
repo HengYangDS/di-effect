@@ -379,6 +379,9 @@ after_script:
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   shfmt --version
 
+.install_shellcheck: &install_shellcheck |
+  sh .config/ci/install_shellcheck.sh
+
 # ==============================================================================
 # Jobs
 # ==============================================================================
@@ -484,6 +487,7 @@ precommit:
   - *install_node_24
   - *install_taplo
   - *install_shfmt
+  - *install_shellcheck
   - *install_pre_commit
   - |
     base=""

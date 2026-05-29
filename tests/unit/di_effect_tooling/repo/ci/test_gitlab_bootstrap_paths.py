@@ -59,6 +59,11 @@ _CI_EXTERNAL_DOWNLOAD_SURFACES = (
 _CI_DOWNLOAD_HELPER = Path('.config/ci/download_file.sh')
 _CI_NODESOURCE_INSTALLER = Path('.config/ci/install_node_from_nodesource.sh')
 _CI_PYTHON_RUNTIME_CHECK = Path('.config/ci/check_python_runtime.sh')
+_CI_SHELLCHECK_INSTALLER = Path('.config/ci/install_shellcheck.sh')
+_PRE_COMMIT_SURFACES = (
+    Path('.pre-commit-config.yaml'),
+    Path('.pre-commit-fast.yaml'),
+)
 _HOSTED_CI_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
@@ -291,6 +296,23 @@ def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> No
     assert '| gpg --dearmor' not in content
 
 
+def test_ci_shellcheck_bootstrap_uses_package_retry_not_hook_build_download() -> None:
+    content = _read_surface(_CI_SHELLCHECK_INSTALLER)
+
+    assert 'di_effect_ci_package_retry' in content
+    assert 'di_effect_ci_package_retry di_effect_ci_apt_get update' in content
+    assert (
+        'di_effect_ci_package_retry di_effect_ci_apt_get install '
+        '-y --no-install-recommends shellcheck'
+    ) in content
+    assert 'apk add --no-cache shellcheck' in content
+    assert 'ShellCheck is required but no supported package manager was found.' in content
+    assert 'shellcheck --version' in content
+    assert 'shellcheck-py' not in content
+    assert 'curl -fsSL' not in content
+    assert 'github.com/koalaman/shellcheck' not in content
+
+
 def test_ci_python_runtime_check_uses_root_default_and_matrix_override() -> None:
     content = _read_surface(_CI_PYTHON_RUNTIME_CHECK)
 
@@ -300,6 +322,19 @@ def test_ci_python_runtime_check_uses_root_default_and_matrix_override() -> None
     assert 'DI_EFFECT_PYTHON' in content
     assert 'python resolves to ${actual}, expected ${expected}.' in content
     assert 'DI_EFFECT_PYTHON resolves to ${di_effect_actual}, expected ${expected}.' in content
+
+
+@pytest.mark.parametrize('surface', _PRE_COMMIT_SURFACES)
+def test_pre_commit_shellcheck_uses_ci_installed_system_binary(surface: Path) -> None:
+    content = _read_surface(surface)
+    payload = _read_yaml_surface(surface)
+    local_repo = next(repo for repo in payload['repos'] if repo['repo'] == 'local')
+    shellcheck_hook = next(hook for hook in local_repo['hooks'] if hook['id'] == 'shellcheck')
+
+    assert 'shellcheck-py' not in content
+    assert shellcheck_hook['entry'] == 'shellcheck'
+    assert shellcheck_hook['language'] == 'system'
+    assert shellcheck_hook['args'] == ['--severity=style']
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -357,6 +392,32 @@ def test_hosted_github_jobs_assert_python_runtime(surface: Path) -> None:
         'DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" '
         'sh .config/ci/check_python_runtime.sh'
     ) in content
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
+def test_hosted_gitlab_precommit_installs_shellcheck_before_hooks(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+    script = _joined_script_lines(payload['precommit']['script'])
+
+    assert 'sh .config/ci/install_shellcheck.sh' in script
+    assert script.index('sh .config/ci/install_shellcheck.sh') < script.index(
+        'di-effect repo pre-commit run'
+    )
+
+
+@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
+def test_hosted_github_precommit_installs_shellcheck_before_hooks(surface: Path) -> None:
+    payload = _read_yaml_surface(surface)
+    steps = payload['jobs']['precommit']['steps']
+    step_names = [step.get('name') for step in steps if isinstance(step, dict)]
+    step_runs = [
+        step.get('run', '')
+        for step in steps
+        if isinstance(step, dict) and isinstance(step.get('run'), str)
+    ]
+
+    assert step_names.index('Install ShellCheck') < step_names.index('Run scoped pre-commit')
+    assert any('sh .config/ci/install_shellcheck.sh' in run for run in step_runs)
 
 
 @pytest.mark.parametrize('surface', _CI_EXTERNAL_DOWNLOAD_SURFACES)

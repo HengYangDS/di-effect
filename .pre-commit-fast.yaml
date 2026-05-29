@@ -35,10 +35,10 @@ repos:
     args: [-w, -i, "2", -bn, -ci, -s]
     types: [shell]
     exclude_types: [csh, tcsh, zsh]
-- repo: https://github.com/shellcheck-py/shellcheck-py
-  rev: v0.11.0.1
-  hooks:
   - id: shellcheck
+    name: shellcheck
+    entry: shellcheck
+    language: system
     args: [--severity=style]
     types: [shell]
 

@@ -358,6 +358,15 @@ scanning gates.
 - THEN `python` MUST resolve to `PYTHON_VERSION`
 - AND `DI_EFFECT_PYTHON` MUST resolve to the same Python minor version
 
+#### Scenario: precommit shellcheck uses repository-installed runtime
+
+- GIVEN a hosted CI precommit job needs to run the ShellCheck hook
+- WHEN the job bootstraps pre-commit tooling
+- THEN ShellCheck MUST be installed through repository-owned CI bootstrap before the hook runs
+- AND the ShellCheck pre-commit hook MUST execute the installed system `shellcheck` binary
+- AND pre-commit MUST NOT build a `shellcheck_py` hook environment that downloads ShellCheck during
+  hook installation
+
 ### Requirement: Dev Toolchain Readiness Is Interpreter-Aware
 
 The dev-toolchain readiness check MUST evaluate required modules and formatter probes according to
