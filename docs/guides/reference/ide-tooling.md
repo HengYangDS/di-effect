@@ -356,8 +356,8 @@ To converge AI Assistant / Junie baseline plus the remaining manual UI-only sett
 
   - [`.aiassistant/rules/python-implementation.md`][guide-python-implementation] -> `packages/**`
     rooted at [`packages/`](../../../packages/), command registry surfaces rooted in
-    [`packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/commands/`][implementation-commands],
-    `tests/**` rooted at [`tests/`](../../../tests/), plus [`conftest.py`](../../../conftest.py) and
+    [command registry modules][implementation-commands], `tests/**` rooted at
+    [`tests/`](../../../tests/), plus [`conftest.py`](../../../conftest.py) and
     [`sitecustomize.py`](../../../sitecustomize.py)
   - [`.aiassistant/rules/docs-governance.md`][guide-docs-governance] -> `docs/**` rooted at
     [`docs/`](../../README.md), `rules/**` rooted at [`rules/`](../../../rules/README.md)

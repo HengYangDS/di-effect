@@ -2,8 +2,7 @@
 
 - **Status**: Active
 - **Last Updated**: 2026-03-24
-- **Decision**:
-  [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][decision-dec-008-openspec-only-sdd-toolchain]
+- **Decision**: [DEC-008 OpenSpec-only SDD toolchain][decision-dec-008-openspec-only-sdd-toolchain]
 - **Reference map**: [Reference Guides Index](README.md)
 - **Back**: [Guides - Reference](README.md)
 
@@ -443,7 +442,7 @@ Implementation: [spec_deltas.py][implementation-spec-deltas].
 
 ## References
 
-- [`docs/dec/accepted/dec-008-openspec-only-sdd-toolchain.md`][decision-dec-008-openspec-only-sdd-toolchain]
+- [DEC-008 OpenSpec-only SDD toolchain][decision-dec-008-openspec-only-sdd-toolchain]
 - [`docs/dec/accepted/dec-001-open-spec-governance.md`][decision-dec-001-open-spec-governance]
 - [`openspec/config.yaml`](../../../openspec/config.yaml)
 - [`openspec/specs/README.md`](../../../openspec/specs/README.md)
