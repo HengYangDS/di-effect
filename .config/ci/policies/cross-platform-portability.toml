@@ -21,7 +21,7 @@ disallowed_environment_reference_patterns = [
   'Server=host(?:[;,])',
 ]
 allow_exact_paths = [
-  ".config/ci/cross-platform-portability.toml",
+  ".config/ci/policies/cross-platform-portability.toml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py",
   "tests/unit/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform/test_policy.py",
 ]
@@ -30,7 +30,7 @@ allow_exact_paths = [
 fix_pairs = []
 allow_prefixes = ["openspec/changes/", "docs/archive/"]
 allow_exact_paths = [
-  ".config/ci/cross-platform-portability.toml",
+  ".config/ci/policies/cross-platform-portability.toml",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py",
   "tests/unit/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform/test_policy.py",
 ]

@@ -145,24 +145,10 @@ cache:
 before_script:
 - *ensure_git_checkout
 - |
-  DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-pip sh .config/ci/ensure_policy_cache_surfaces.sh
+  DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-pip sh .config/ci/scripts/ensure_policy_cache_surfaces.sh
   mkdir -p var/tmp/ci
-  di_effect_ci_pip_install() {
-    if python -m pip install --help 2>/dev/null | grep -q -- '--root-user-action'; then
-      python -m pip install --root-user-action=ignore "$@"
-      return $?
-    fi
-    pip_stderr="var/tmp/ci/pip-install.stderr"
-    rm -f "${pip_stderr}"
-    python -m pip install "$@" 2>"${pip_stderr}"
-    pip_status=$?
-    if [ -s "${pip_stderr}" ]; then
-      grep -v "WARNING: Running pip as the 'root' user" "${pip_stderr}" >&2 || true
-    fi
-    return "${pip_status}"
-  }
-  di_effect_ci_pip_install --upgrade pip uv
-- DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-pip-bootstrap sh .config/ci/ensure_policy_cache_surfaces.sh
+  sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools
+- DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-pip-bootstrap sh .config/ci/scripts/ensure_policy_cache_surfaces.sh
 - |
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
@@ -170,7 +156,7 @@ before_script:
   export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"
   export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
-- sh .config/ci/check_python_runtime.sh
+- sh .config/ci/scripts/check_python_runtime.sh
 - |
   if [ -n "${DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON:-}" ]; then
     governance_manifest="${DI_EFFECT_GOVERNANCE_FACTS_MANIFEST:-var/tmp/ci/gitlab-local/governance-facts.json}"
@@ -189,18 +175,14 @@ before_script:
   PY
   fi
 - |
-  if command -v uv >/dev/null 2>&1; then
-    uv pip install --system -r .config/requirements/requirements-dev.lock
-  else
-    di_effect_ci_pip_install -r .config/requirements/requirements-dev.lock
-  fi
+  sh .config/ci/scripts/install_python_dependencies.sh requirements .config/requirements/requirements-dev.lock
 - di-effect repo check runtime dev-toolchain
 
 after_script:
-- DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-script sh .config/ci/ensure_policy_cache_surfaces.sh
+- DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=after-script sh .config/ci/scripts/ensure_policy_cache_surfaces.sh
 
 .install_node_24: &install_node_24 |
-  sh .config/ci/install_node_from_nodesource.sh
+  sh .config/ci/scripts/install_node_from_nodesource.sh
 
 .install_mermaid_browser: &install_mermaid_browser |
   set -euo pipefail
@@ -328,7 +310,7 @@ after_script:
     ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
     archive_path="var/tmp/ci/actionlint.tar.gz"
-    sh .config/ci/download_file.sh "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" "${archive_path}"
+    sh .config/ci/scripts/download_file.sh "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" "${archive_path}"
     tar -xzf "${archive_path}" -C "${ci_bin_dir}" actionlint
     chmod +x "${ci_bin_dir}/actionlint"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
@@ -349,7 +331,7 @@ after_script:
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
   archive_path="var/tmp/ci/taplo.gz"
-  sh .config/ci/download_file.sh "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" "${archive_path}"
+  sh .config/ci/scripts/download_file.sh "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" "${archive_path}"
   gzip -dc "${archive_path}" > "${ci_bin_dir}/taplo"
   chmod +x "${ci_bin_dir}/taplo"
   export DI_EFFECT_TAPLO_BIN="$(pwd)/${ci_bin_dir}/taplo"
@@ -357,7 +339,7 @@ after_script:
   taplo --version
 
 .install_pre_commit: &install_pre_commit |
-  di_effect_ci_pip_install pre-commit
+  sh .config/ci/scripts/install_python_dependencies.sh pip pre-commit
 
 .install_shfmt: &install_shfmt |
   set -euo pipefail
@@ -374,13 +356,13 @@ after_script:
   esac
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
-  sh .config/ci/download_file.sh "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" "${ci_bin_dir}/shfmt"
+  sh .config/ci/scripts/download_file.sh "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" "${ci_bin_dir}/shfmt"
   chmod +x "${ci_bin_dir}/shfmt"
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   shfmt --version
 
 .install_shellcheck: &install_shellcheck |
-  sh .config/ci/install_shellcheck.sh
+  sh .config/ci/scripts/install_shellcheck.sh
 
 # ==============================================================================
 # Jobs
@@ -415,7 +397,7 @@ policy:
         fi
       fi
     fi
-  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy sh .config/ci/ensure_policy_cache_surfaces.sh
+  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy sh .config/ci/scripts/ensure_policy_cache_surfaces.sh
   - |
     policy_mode="${DI_EFFECT_POLICY_MODE:-}"
     if [ -z "${policy_mode}" ]; then
@@ -473,7 +455,7 @@ policy:
   - test -s var/artifacts/likec4/placeholder.txt || printf 'placeholder\n' > var/artifacts/likec4/placeholder.txt
   - test -s var/reports/compliance/placeholder.txt || printf 'placeholder\n' > var/reports/compliance/placeholder.txt
   - test -s var/tools/mcp/smoke/placeholder.txt || printf 'placeholder\n' > var/tools/mcp/smoke/placeholder.txt
-  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=policy-after-script sh .config/ci/ensure_policy_cache_surfaces.sh
+  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=policy-after-script sh .config/ci/scripts/ensure_policy_cache_surfaces.sh
   artifacts:
     when: always
     paths:
@@ -531,7 +513,7 @@ gitleaks:
     ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
     archive_path="var/tmp/ci/gitleaks.tar.gz"
-    sh .config/ci/download_file.sh "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" "${archive_path}"
+    sh .config/ci/scripts/download_file.sh "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" "${archive_path}"
     tar -xzf "${archive_path}" -C "${ci_bin_dir}" gitleaks
     chmod +x "${ci_bin_dir}/gitleaks"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
@@ -587,13 +569,13 @@ docs:
     - 'packages/di-effect-tooling/src/di_effect_tooling/repo/ontology/**/*'
     - 'packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory/**/*'
     - '.config/ci/README.md'
-    - '.config/ci/gitlab-ci.yml.template'
-    - '.config/ci/github-actions.yml.template'
+    - '.config/ci/templates/hosted/gitlab-ci.yml'
+    - '.config/ci/templates/hosted/github-actions.yml'
     - '.gitlab-ci.yml'
     - '.github/workflows/**/*'
   script:
   - *install_node_24
-  - sh .config/ci/check_python_runtime.sh
+  - sh .config/ci/scripts/check_python_runtime.sh
   - *install_mermaid_browser
   - mkdir -p var/artifacts/docs
   - printf 'docs job artifacts initialized\n' > var/artifacts/docs/README.txt
@@ -670,7 +652,7 @@ architecture:
     - 'openspec/**/*'
     - 'resources/**/*'
     - '.config/tooling/repo/**/*'
-    - '.config/ci/gitlab-ci.yml.template'
+    - '.config/ci/templates/hosted/gitlab-ci.yml'
     - '.gitlab-ci.yml'
     - 'pyproject.toml'
   script:
@@ -697,7 +679,7 @@ architecture:
   - mkdir -p var/artifacts/diagrams var/reports/architecture
   - test -s var/artifacts/diagrams/placeholder.txt || printf 'placeholder\n' > var/artifacts/diagrams/placeholder.txt
   - test -s var/reports/architecture/placeholder.txt || printf 'placeholder\n' > var/reports/architecture/placeholder.txt
-  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=architecture-after-script sh .config/ci/ensure_policy_cache_surfaces.sh
+  - DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=architecture-after-script sh .config/ci/scripts/ensure_policy_cache_surfaces.sh
   artifacts:
     when: always
     paths:
@@ -728,8 +710,8 @@ python-portability:
     - '.config/requirements/**/*'
     - '.config/tooling/**/*'
     - '.config/lint/**/*'
-    - '.config/ci/gitlab-ci.yml.template'
-    - '.config/ci/run_optional_pydantic_smoke.sh'
+    - '.config/ci/templates/hosted/gitlab-ci.yml'
+    - '.config/ci/scripts/run_optional_pydantic_smoke.sh'
     - '.gitlab-ci.yml'
     - 'pyproject.toml'
     - 'tox.ini'
@@ -755,12 +737,12 @@ tests-pydantic:
     - '.config/requirements/requirements-optional-pydantic*.lock'
     - '.config/requirements/requirements-dev.lock'
     - '.config/requirements/requirements-dev.txt'
-    - '.config/ci/run_optional_pydantic_smoke.sh'
-    - '.config/ci/gitlab-ci.yml.template'
+    - '.config/ci/scripts/run_optional_pydantic_smoke.sh'
+    - '.config/ci/templates/hosted/gitlab-ci.yml'
     - '.gitlab-ci.yml'
     - 'pyproject.toml'
   script:
-  - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic .config/requirements/requirements-optional-pydantic.lock
+  - sh .config/ci/scripts/run_optional_pydantic_smoke.sh optional-pydantic .config/requirements/requirements-optional-pydantic.lock
 
 tests-pydantic-profiles:
   stage: test
@@ -784,12 +766,12 @@ tests-pydantic-profiles:
     - '.config/requirements/requirements-optional-pydantic*.lock'
     - '.config/requirements/requirements-dev.lock'
     - '.config/requirements/requirements-dev.txt'
-    - '.config/ci/run_optional_pydantic_smoke.sh'
-    - '.config/ci/gitlab-ci.yml.template'
+    - '.config/ci/scripts/run_optional_pydantic_smoke.sh'
+    - '.config/ci/templates/hosted/gitlab-ci.yml'
     - '.gitlab-ci.yml'
     - 'pyproject.toml'
   script:
-  - sh .config/ci/run_optional_pydantic_smoke.sh optional-pydantic-${PROFILE} .config/requirements/requirements-optional-pydantic-${PROFILE}.lock
+  - sh .config/ci/scripts/run_optional_pydantic_smoke.sh optional-pydantic-${PROFILE} .config/requirements/requirements-optional-pydantic-${PROFILE}.lock
 
 tests:
   stage: test
@@ -807,8 +789,8 @@ tests:
     - '.config/requirements/**/*'
     - '.config/tooling/**/*'
     - '.config/lint/**/*'
-    - '.config/ci/gitlab-ci.yml.template'
-    - '.config/ci/run_optional_pydantic_smoke.sh'
+    - '.config/ci/templates/hosted/gitlab-ci.yml'
+    - '.config/ci/scripts/run_optional_pydantic_smoke.sh'
     - '.gitlab-ci.yml'
     - 'pyproject.toml'
     - 'tox.ini'

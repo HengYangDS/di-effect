@@ -54,7 +54,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 
 DEFAULTS = RuntimeNamespace(
     event='push',
-    workflow='.config/ci/act.local.yml',
+    workflow='.config/ci/emulators/act.yml',
     job='',
     dry_run=False,
     verbose=False,

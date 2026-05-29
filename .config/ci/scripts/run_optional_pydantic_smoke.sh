@@ -2,7 +2,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-  echo "usage: sh .config/ci/run_optional_pydantic_smoke.sh <group> <lockfile>" >&2
+  echo "usage: sh .config/ci/scripts/run_optional_pydantic_smoke.sh <group> <lockfile>" >&2
   exit 2
 fi
 
@@ -47,38 +47,24 @@ if [ ! -x "${venv_python}" ]; then
   exit 1
 fi
 
-pip_attempts="${DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS:-4}"
-pip_delay_seconds="${DI_EFFECT_CI_PIP_INSTALL_RETRY_DELAY_SECONDS:-5}"
+python_installer=".config/ci/scripts/install_python_dependencies.sh"
 
-di_effect_optional_pip_install_retry() {
-  attempt=1
-  while :; do
-    if "$@"; then
-      return 0
-    fi
-    command_status=$?
-    if [ "${attempt}" -ge "${pip_attempts}" ]; then
-      echo "Command failed after ${pip_attempts} attempt(s): $*" >&2
-      return "${command_status}"
-    fi
-    echo "Command failed with status ${command_status}; retrying ${attempt}/${pip_attempts}: $*" >&2
-    sleep "${pip_delay_seconds}"
-    attempt=$((attempt + 1))
-  done
+di_effect_optional_pip_install() {
+  DI_EFFECT_CI_INSTALL_PYTHON="${venv_python}" sh "${python_installer}" pip "$@"
 }
 
-di_effect_optional_pip_install_retry "${venv_python}" -m pip install --disable-pip-version-check --upgrade pip
-di_effect_optional_pip_install_retry "${venv_python}" -m pip install --disable-pip-version-check \
+di_effect_optional_pip_install --disable-pip-version-check --upgrade pip
+di_effect_optional_pip_install --disable-pip-version-check \
   pytest==9.0.2 \
   pytest-env==1.5.0 \
   pytest-timeout==2.4.0
 
-di_effect_optional_pip_install_retry "${venv_python}" -m pip install --disable-pip-version-check -r "${requirements_path}"
+di_effect_optional_pip_install --disable-pip-version-check -r "${requirements_path}"
 
 for package_dir in \
   "${root}/packages/di-effect-core" \
   "${root}/packages/di-effect-stdlib"; do
-  di_effect_optional_pip_install_retry "${venv_python}" -m pip install --disable-pip-version-check -e "${package_dir}"
+  di_effect_optional_pip_install --disable-pip-version-check -e "${package_dir}"
 done
 
 "${venv_python}" -m pip check

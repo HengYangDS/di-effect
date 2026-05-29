@@ -20,8 +20,8 @@ Run these gates in this order for remote hosted CI, bootstrap, or emulator parit
 ```bash
 di-effect docs format markdown --check <changed-markdown-files>
 di-effect docs check content markdown-line-breaks --no-cache <changed-markdown-files>
-di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
-di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.matrix.yml --job python_portability_matrix
+di-effect ci gitlab-local --pipeline-file .config/ci/emulators/gitlab.yml --job ci_fast
+di-effect ci gitlab-local --pipeline-file .config/ci/emulators/gitlab.matrix.yml --job python_portability_matrix
 di-effect ci act --job ci-fast
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job python-portability
 di-effect ci gitlab-local --pipeline-file .gitlab-ci.yml --job tests

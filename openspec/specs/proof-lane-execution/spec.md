@@ -1299,7 +1299,7 @@ assets or preexisting global binaries.
 
 #### Scenario: generated GitLab pipeline preserves the tracked arm64 bootstrap contract
 
-- GIVEN `.config/ci/gitlab-ci.yml.template` changes hosted arm64 proof bootstrap commands
+- GIVEN `.config/ci/templates/hosted/gitlab-ci.yml` changes hosted arm64 proof bootstrap commands
 - WHEN the generated `.gitlab-ci.yml` is refreshed from the tracked template
 - THEN the generated pipeline MUST preserve the same repo-local bootstrap contract for the hosted
   proof lanes

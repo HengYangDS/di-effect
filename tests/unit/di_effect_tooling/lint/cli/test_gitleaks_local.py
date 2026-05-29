@@ -21,9 +21,9 @@ from tests._tooling_reporting_support import capture_emit_lines
 # ============================================================================
 
 _HOSTED_GITLEAKS_SURFACES = (
-    Path('.config/ci/gitlab-ci.yml.template'),
+    Path('.config/ci/templates/hosted/gitlab-ci.yml'),
     Path('.gitlab-ci.yml'),
-    Path('.config/ci/github-actions.yml.template'),
+    Path('.config/ci/templates/hosted/github-actions.yml'),
     Path('.github/workflows/ci.yml'),
 )
 

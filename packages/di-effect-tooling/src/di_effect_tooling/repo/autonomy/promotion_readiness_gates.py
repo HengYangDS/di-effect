@@ -92,8 +92,8 @@ def artifact_graph_entries() -> tuple[ArtifactGraphEntry, ...]:
             artifact_id='hosted-ci-templates',
             phase='pre-publication-template-sync',
             source_refs=(
-                '.config/ci/github-actions.yml.template',
-                '.config/ci/gitlab-ci.yml.template',
+                '.config/ci/templates/hosted/github-actions.yml',
+                '.config/ci/templates/hosted/gitlab-ci.yml',
             ),
             artifact_refs=('.github/workflows/ci.yml', '.gitlab-ci.yml'),
             generator_command=build_command_plane_tool_text(

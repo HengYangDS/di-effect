@@ -1,7 +1,8 @@
-# CI/CD Templates
+# CI/CD Surfaces
 
-CI templates for policy, tests, and portability gates. The repository keeps these as source
-artifacts and defaults to local CI execution through `di-effect ci pipeline --mode full` (source:
+CI templates, emulator configs, and runtime helpers for policy, tests, and portability gates. The
+repository keeps hosted templates as source artifacts and defaults to local CI execution through
+`di-effect ci pipeline --mode full` (source:
 `packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
 ([implementation][ref-1])).
 
@@ -19,16 +20,13 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
 
 ---
 
-## Templates
+## Layout
 
-- [`github-actions.yml.template`](github-actions.yml.template)
-- [`gitlab-ci.yml.template`](gitlab-ci.yml.template)
-- [`act.local.yml`](act.local.yml)
-- [`act.local.matrix.yml`](act.local.matrix.yml)
-- [`gitlab-ci.local.yml`](gitlab-ci.local.yml)
-- [`gitlab-ci.local.matrix.yml`](gitlab-ci.local.matrix.yml)
-- [`justfile-ci.py.template`](justfile-ci.py.template)
-- [`renovate.json.template`](renovate.json.template)
+- [`scripts/`](scripts/): executable CI helpers shared by hosted jobs and local emulators.
+- [`templates/hosted/`](templates/hosted/): source templates for tracked hosted CI projections.
+- [`templates/project/`](templates/project/): project-level generated-template sources.
+- [`emulators/`](emulators/): local Act and gitlab-ci-local configs.
+- [`policies/`](policies/): static CI policy data.
 
 ---
 
@@ -113,19 +111,19 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
 - Local GitHub emulator portability matrix lane (py312-py314):
 
   ```bash
-  di-effect ci emulation --mode github --act-workflow .config/ci/act.local.matrix.yml
+  di-effect ci emulation --mode github --act-workflow .config/ci/emulators/act.matrix.yml
   ```
 
 - Local GitLab emulator portability matrix lane (py312-py314):
 
   ```bash
-  di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+  di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml
   ```
 
 - Run both local matrix lanes:
 
   ```bash
-  di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+  di-effect ci emulation --mode both --act-workflow .config/ci/emulators/act.matrix.yml --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml
   ```
 
 - Host execution for emulator scripts is break-glass only: set `DI_EFFECT_HOOKS='runtime=host'` for
@@ -162,18 +160,20 @@ first failing gate has already been classified and fixed.
 1. Run the GitLab local fast emulator:
 
    ```bash
-   di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast
+   di-effect ci gitlab-local --pipeline-file .config/ci/emulators/gitlab.yml --job ci_fast
    ```
 
-   GitLab CI pip installs must go through the repo-owned `di_effect_ci_pip_install` bootstrap
-   wrapper. The wrapper uses `--root-user-action=ignore` when supported and filters only the known
-   legacy pip root-user warning line otherwise, while preserving pip stderr and exit status.
+   CI Python dependency installs must go through the repo-owned
+   `.config/ci/scripts/install_python_dependencies.sh` bootstrap helper. The helper retries pip and
+   uv dependency installs within a bounded attempt budget, uses `--root-user-action=ignore` when
+   supported, and filters only the known legacy pip root-user warning line otherwise while
+   preserving pip stderr and exit status.
 
 1. Run the GitLab local Python portability matrix when interpreter compatibility or hosted matrix
    drift is in scope:
 
    ```bash
-   di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.matrix.yml --job python_portability_matrix
+   di-effect ci gitlab-local --pipeline-file .config/ci/emulators/gitlab.matrix.yml --job python_portability_matrix
    ```
 
    Scan the matrix logs for warnings as well as failures. Py36/old-container signals such as
@@ -371,7 +371,7 @@ instead of pushing a task branch.
   (`var/artifacts/refactor/` + `var/artifacts/skills/` +
   `var/reports/compliance/cross-platform-portability.json`).
 - Cross-platform portability guardrails are configured in
-  [`.config/ci/cross-platform-portability.toml`](cross-platform-portability.toml).
+  [`.config/ci/policies/cross-platform-portability.toml`][ref-11].
 - Python 3.12 jobs install from `.lock` files for faster, pinned resolution.
 - The default hosted test job keeps coverage XML/JUnit artifacts but runs
   `di-effect test run --no-cov-fail`; repository-wide coverage fail-under is not a hosted test-stage
@@ -407,11 +407,12 @@ instead of pushing a task branch.
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
   `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates install Node
   from [`.node-version`](../../.node-version) (NodeSource) to avoid distro-package drift.
-- Hosted and emulator bootstrap downloads use [`.config/ci/download_file.sh`](download_file.sh) for
-  bounded retries, timeout controls, temp-file staging, and non-empty output checks before archive
-  extraction or GPG dearmor. NodeSource apt setup is centralized in
-  [`.config/ci/install_node_from_nodesource.sh`](install_node_from_nodesource.sh) so CI YAML does
-  not stream partial HTTPS responses directly into `gpg`, `tar`, or `gzip`.
+- Hosted and emulator bootstrap downloads use
+  [`.config/ci/scripts/download_file.sh`](scripts/download_file.sh) for bounded retries, timeout
+  controls, temp-file staging, and non-empty output checks before archive extraction or GPG dearmor.
+  NodeSource apt setup is centralized in
+  [`.config/ci/scripts/install_node_from_nodesource.sh`](scripts/install_node_from_nodesource.sh) so
+  CI YAML does not stream partial HTTPS responses directly into `gpg`, `tar`, or `gzip`.
 - Docs jobs run `di-effect docs check run` via
   [`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py`][ref-7] (linkcheck only
   on schedules) and
@@ -444,18 +445,19 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 ## Notes
 
 - Matrix jobs (py312-py314) run a fast test pass to enforce Python-version support.
-- Local matrix emulator templates ([`act.local.matrix.yml`](act.local.matrix.yml),
-  [`gitlab-ci.local.matrix.yml`](gitlab-ci.local.matrix.yml)) execute
+- Local matrix emulator configs ([`emulators/act.matrix.yml`](emulators/act.matrix.yml),
+  [`emulators/gitlab.matrix.yml`](emulators/gitlab.matrix.yml)) execute
   `di-effect test run --fast --no-coverage --no-cov-fail` per Python version to align with hosted
   portability matrix behavior.
 - Hosted policy lanes and the local GitLab fast emulator run repo-local MCP smoke before policy when
   the changed scope touches MCP-sensitive surfaces, so MCP service evidence is produced before the
   policy gate evaluates it.
-- Hosted pydantic test lanes run [`run_optional_pydantic_smoke.sh`](run_optional_pydantic_smoke.sh),
-  which creates a disposable venv, installs repo-local runtime packages plus the selected optional
-  lockfile, runs `pip check`, asserts the expected pydantic major version, and executes focused
-  runtime compatibility tests. This keeps resolver warnings and dependency conflicts inside the lane
-  that owns them instead of breaking the shared command-plane interpreter.
+- Hosted pydantic test lanes run
+  [`scripts/run_optional_pydantic_smoke.sh`](scripts/run_optional_pydantic_smoke.sh), which creates
+  a disposable venv, installs repo-local runtime packages plus the selected optional lockfile, runs
+  `pip check`, asserts the expected pydantic major version, and executes focused runtime
+  compatibility tests. This keeps resolver warnings and dependency conflicts inside the lane that
+  owns them instead of breaking the shared command-plane interpreter.
 - Optional profile lockfiles must encode the same Python markers as the package metadata. Native
   build fallbacks are owned by the active Python 3.12 optional-dependency SSOT and must be fixed in
   package metadata plus regenerated manifests/locks instead of skipped in the profile lane.
@@ -516,6 +518,7 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 
 [ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py
 [ref-10]: ../../docs/guides/reference/runbook-registry.md
+[ref-11]: policies/cross-platform-portability.toml
 [ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
 [ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
 [ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py

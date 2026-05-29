@@ -30,11 +30,11 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 TARGETS: dict[str, tuple[Path, Path]] = {
     'github': (
-        Path('.config/ci/github-actions.yml.template'),
+        Path('.config/ci/templates/hosted/github-actions.yml'),
         Path('.github/workflows/ci.yml'),
     ),
     'gitlab': (
-        Path('.config/ci/gitlab-ci.yml.template'),
+        Path('.config/ci/templates/hosted/gitlab-ci.yml'),
         Path('.gitlab-ci.yml'),
     ),
 }

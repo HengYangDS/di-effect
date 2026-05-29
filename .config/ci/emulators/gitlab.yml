@@ -49,21 +49,7 @@ ci_fast:
     fi
     : > "${PIP_CACHE_DIR}/gitlab-cache.keep"
     : > "${UV_CACHE_DIR}/gitlab-cache.keep"
-    di_effect_ci_pip_install() {
-      if python -m pip install --help 2>/dev/null | grep -q -- '--root-user-action'; then
-        python -m pip install --root-user-action=ignore "$@"
-        return $?
-      fi
-      pip_stderr="var/tmp/ci/pip-install.stderr"
-      rm -f "${pip_stderr}"
-      python -m pip install "$@" 2>"${pip_stderr}"
-      pip_status=$?
-      if [ -s "${pip_stderr}" ]; then
-        grep -v "WARNING: Running pip as the 'root' user" "${pip_stderr}" >&2 || true
-      fi
-      return "${pip_status}"
-    }
-    di_effect_ci_pip_install --upgrade pip uv
+    sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools
   - |
     mkdir -p "${PIP_CACHE_DIR}" "${UV_CACHE_DIR}" var/cache
   - |
@@ -73,7 +59,7 @@ ci_fast:
     export DI_EFFECT_REPO_ROOT="${CI_PROJECT_DIR:-$(pwd)}"
     export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
-  - sh .config/ci/check_python_runtime.sh
+  - sh .config/ci/scripts/check_python_runtime.sh
   - |
     if [ -n "${DI_EFFECT_GITLAB_LOCAL_GOVERNANCE_FACTS_JSON:-}" ]; then
       governance_manifest="${DI_EFFECT_GOVERNANCE_FACTS_MANIFEST:-var/tmp/ci/gitlab-local/governance-facts.json}"
@@ -92,12 +78,12 @@ ci_fast:
     PY
     fi
   - |
-    python -m uv pip install --system -r .config/requirements/requirements-dev.txt
+    sh .config/ci/scripts/install_python_dependencies.sh requirements .config/requirements/requirements-dev.txt
   - |
     if [ -n "${DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES:-}" ]; then
       if printf '%s\n' "${DI_EFFECT_GITLAB_LOCAL_REQUIRED_MCP_SERVICES}" | grep -Eq '(^|[[:space:]])openspec($|[[:space:]])'; then
         if ! command -v npm >/dev/null 2>&1; then
-          sh .config/ci/install_node_from_nodesource.sh
+          sh .config/ci/scripts/install_node_from_nodesource.sh
         fi
         node --version
         npm --version

@@ -618,7 +618,7 @@ during_rules = [
   "treat GitHub Actions, GitLab hosted pipelines, GitLab local, and GitHub act as distinct proof surfaces before closeout",
 ]
 post_checks = [
-  "di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast",
+  "di-effect ci gitlab-local --pipeline-file .config/ci/emulators/gitlab.yml --job ci_fast",
   "di-effect ci act --job ci-fast",
   "di-effect docs sync registry --check",
   "di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail",

@@ -40,8 +40,7 @@ Back: [Guides - Reference](README.md)
 These tool-bound files are allowed at repo root (generated files are optional):
 
 - [`.gitlab-ci.yml`](../../../.gitlab-ci.yml) (from
-  [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template) when GitLab CI
-  is enabled)
+  [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-14] when GitLab CI is enabled)
 - [`.pre-commit-config.yaml`](../../../.pre-commit-config.yaml)
 - [`.readthedocs.yml`](../../../.readthedocs.yml)
 - [`tox.ini`](../../../tox.ini)
@@ -369,6 +368,7 @@ Auto-generated table. Run `di-effect docs sync format-selection-guide` to refres
 [ref-11]: ../../studies/format_templates/config.example.toml
 [ref-12]: ../../adr/accepted/adr-021-config-dsl-syntax-sugar.md
 [ref-13]: ../../adr/accepted/adr-026-serialization-strategy.md
+[ref-14]: ../../../.config/ci/templates/hosted/gitlab-ci.yml
 [ref-2]: ../../../resources/packs/examples/manifest.toml
 [ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-4]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml

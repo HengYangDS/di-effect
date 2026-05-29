@@ -253,18 +253,18 @@ Docker runtime substrate:
   only; repository compatibility remains py312-py314 through matrix and policy gates).
 - Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
 - Local emulator defaults are pinned to repo-local files:
-  [`.config/ci/act.local.yml`](../../../.config/ci/act.local.yml) and
-  [`.config/ci/gitlab-ci.local.yml`](../../../.config/ci/gitlab-ci.local.yml).
+  [`.config/ci/emulators/act.yml`](../../../.config/ci/emulators/act.yml) and
+  [`.config/ci/emulators/gitlab.yml`](../../../.config/ci/emulators/gitlab.yml).
 - Local tox compatibility matrix lanes are pinned to:
-  [`.config/ci/act.local.matrix.yml`](../../../.config/ci/act.local.matrix.yml) and
-  [`.config/ci/gitlab-ci.local.matrix.yml`][ref-10].
+  [`.config/ci/emulators/act.matrix.yml`](../../../.config/ci/emulators/act.matrix.yml) and
+  [`.config/ci/emulators/gitlab.matrix.yml`][ref-10].
 - Optional container shell (after runtime start) via [`justfile`](../../../justfile):
   `autonomy-tmux`, which delegates to Docker Compose runtime exec.
 - CI emulator readiness check (after runtime start): `di-effect ci emulation --mode check`.
 - Execute both emulator lanes (after runtime start): `di-effect ci emulation --mode both`.
 - Execute both tox compatibility matrix lanes (after runtime start):
-  `di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml
-  --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml`.
+  `di-effect ci emulation --mode both --act-workflow .config/ci/emulators/act.matrix.yml
+  --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml`.
 
 Unified governance baseline (explicit service semantics):
 
@@ -565,7 +565,7 @@ Default flags:
 - `revisit=true` entries reviewed and resolved.
 
 [ref-1]: ../../operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
-[ref-10]: ../../../.config/ci/gitlab-ci.local.matrix.yml
+[ref-10]: ../../../.config/ci/emulators/gitlab.matrix.yml
 [ref-11]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/docker/services.py
 [ref-12]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py
 [ref-13]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py

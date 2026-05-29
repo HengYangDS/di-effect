@@ -75,8 +75,8 @@ raw `docker compose` copies.
 ## Hosted CI Templates
 
 - Source templates are tracked in [`.config/ci/README.md`](../../../.config/ci/README.md), with
-  primary hosted templates [`.config/ci/github-actions.yml.template`][ref-2] and
-  [`.config/ci/gitlab-ci.yml.template`](../../../.config/ci/gitlab-ci.yml.template).
+  primary hosted templates [`.config/ci/templates/hosted/github-actions.yml`][ref-2] and
+  [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-8].
 - Tracked generated hosted files are [`.github/workflows/ci.yml`](../../../.github/workflows/ci.yml)
   and [`.gitlab-ci.yml`](../../../.gitlab-ci.yml).
 - Refresh GitHub workflow: `di-effect ci templates sync --target github --force`.
@@ -109,7 +109,7 @@ the same baseline without repeating compose path/project details in docs.
 | Pre-commit all                | `just precommit-all`       | `just docker-gate-exec gate-dev args="di-effect repo pre-commit run --all-files --hook-stage manual --color"`                                                                                           | Matches CI pre-commit semantics.                  |
 | Secrets scan                  | `just gitleaks`            | `just docker-gate-exec gate-security args="di-effect repo check quality gitleaks"`                                                                                                                      | Security lane in `gate-security`.                 |
 | GitHub/GitLab local emulation | `just ci-emulators`        | `just docker-gate-exec gate-ci args="di-effect ci emulation --mode both"`                                                                                                                               | Unified local emulator entrypoint.                |
-| Tox matrix emulation          | `just ci-emulators-matrix` | `just docker-gate-exec gate-ci args="di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"`                   | Recommended pre-release compatibility gate.       |
+| Tox matrix emulation          | `just ci-emulators-matrix` | `just docker-gate-exec gate-ci args="di-effect ci emulation --mode both --act-workflow .config/ci/emulators/act.matrix.yml --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml"`              | Recommended pre-release compatibility gate.       |
 
 Break-glass host execution (`DI_EFFECT_HOOKS='runtime=host'`) is emergency-only and should be
 temporary.
@@ -178,9 +178,10 @@ di-effect docs optimize \
   `var/artifacts/docs/auto-optimize/report.json`.
 
 [ref-1]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-2]: ../../../.config/ci/github-actions.yml.template
+[ref-2]: ../../../.config/ci/templates/hosted/github-actions.yml
 [ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py
 [ref-4]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/ci_gate.py
 [ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/pipeline.py
 [ref-6]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/__main__.py
 [ref-7]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
+[ref-8]: ../../../.config/ci/templates/hosted/gitlab-ci.yml

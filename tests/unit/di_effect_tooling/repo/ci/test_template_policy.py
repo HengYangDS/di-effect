@@ -19,10 +19,10 @@ from tests._toml import write_toml_mapping_text_file
 
 def test_defaults_are_loaded() -> None:
     assert template_policy.CI_TEMPLATE_CONSISTENCY_GITHUB_TEMPLATE_PATH.endswith(
-        'github-actions.yml.template'
+        'templates/hosted/github-actions.yml'
     )
     assert template_policy.CI_TEMPLATE_CONSISTENCY_GITLAB_TEMPLATE_PATH.endswith(
-        'gitlab-ci.yml.template'
+        'templates/hosted/gitlab-ci.yml'
     )
     assert template_policy.CI_TEMPLATE_CONSISTENCY_SHARED_REQUIRED_TOKENS
 

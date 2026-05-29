@@ -62,7 +62,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 # ============================================================================
 
 DEFAULTS = RuntimeNamespace(
-    pipeline_file='.config/ci/gitlab-ci.local.yml',
+    pipeline_file='.config/ci/emulators/gitlab.yml',
     job='',
     list_jobs=False,
     dry_run=False,

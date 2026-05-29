@@ -285,7 +285,7 @@ prompt = "After changing CI runtime parity guidance, prove activation and comman
 validation_commands = [
   "./di-effect control-plane check skill-activation --working-tree-scope",
   "./di-effect docs check fast",
-  "./di-effect ci gitlab-local --pipeline-file .config/ci/gitlab-ci.local.yml --job ci_fast",
+  "./di-effect ci gitlab-local --pipeline-file .config/ci/emulators/gitlab.yml --job ci_fast",
   "./di-effect ci act --job ci-fast",
   "./di-effect docs sync registry --check",
   "./di-effect test changed --working-tree-scope --fallback none --fast --no-coverage --no-cov-fail",

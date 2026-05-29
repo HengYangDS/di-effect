@@ -479,15 +479,15 @@ ci-emulators-gitlab:
 
 ci-emulators-matrix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode both --act-workflow .config/ci/emulators/act.matrix.yml --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml"
 
 ci-emulators-github-matrix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="di-effect ci emulation --mode github --act-workflow .config/ci/act.local.matrix.yml"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode github --act-workflow .config/ci/emulators/act.matrix.yml"
 
 ci-emulators-gitlab-matrix:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml"
+    just docker-gate-exec gate-ci args="di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml"
 
 act:
     just docker-gate-up gate-ci
@@ -571,16 +571,16 @@ docker-ci-emulators:
     docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode both
 
 docker-ci-emulators-matrix:
-    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode both --act-workflow .config/ci/emulators/act.matrix.yml --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml
 
 docker-ci-emulators-github-matrix:
-    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode github --act-workflow .config/ci/act.local.matrix.yml
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode github --act-workflow .config/ci/emulators/act.matrix.yml
 
 docker-ci-emulators-github-dry-run:
     docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode github --act-dry-run
 
 docker-ci-emulators-gitlab-matrix:
-    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
+    docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml
 
 docker-ci-emulators-gitlab-list-jobs:
     docker compose --env-file {{ docker_tools_env_file }} --project-name {{ docker_gate_project_name }} -f {{ docker_gate_compose_file }} exec {{ docker_gate_runtime_service }} di-effect ci emulation --mode gitlab --gitlab-list-jobs

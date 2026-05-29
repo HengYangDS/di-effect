@@ -42,9 +42,9 @@ def test_list_style_targets_cover_workflows_shell_and_dockerfiles(tmp_path: Path
 
 def test_external_quality_tool_catalog_includes_glab_gitlab_targets(tmp_path: Path) -> None:
     (tmp_path / '.gitlab-ci.yml').write_text('stages: []\n', encoding='utf-8')
-    local_dir = tmp_path / '.config' / 'ci'
+    local_dir = tmp_path / '.config' / 'ci' / 'emulators'
     local_dir.mkdir(parents=True, exist_ok=True)
-    (local_dir / 'gitlab-ci.local.yml').write_text('stages: []\n', encoding='utf-8')
+    (local_dir / 'gitlab.yml').write_text('stages: []\n', encoding='utf-8')
 
     catalog = external_quality_tool_catalog(tmp_path)
 
@@ -64,11 +64,11 @@ def test_external_quality_tool_catalog_includes_glab_gitlab_targets(tmp_path: Pa
         ],
         'targets': [
             '.gitlab-ci.yml',
-            '.config/ci/gitlab-ci.local.yml',
+            '.config/ci/emulators/gitlab.yml',
         ],
         'target_count': 2,
         'sample_targets': [
             '.gitlab-ci.yml',
-            '.config/ci/gitlab-ci.local.yml',
+            '.config/ci/emulators/gitlab.yml',
         ],
     }

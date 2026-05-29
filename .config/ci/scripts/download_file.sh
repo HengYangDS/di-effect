@@ -2,7 +2,7 @@
 set -eu
 
 if [ "$#" -ne 2 ]; then
-  echo "usage: sh .config/ci/download_file.sh <url> <destination>" >&2
+  echo "usage: sh .config/ci/scripts/download_file.sh <url> <destination>" >&2
   exit 2
 fi
 

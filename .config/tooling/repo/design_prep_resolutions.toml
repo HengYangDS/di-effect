@@ -154,9 +154,9 @@ decision = "absorbed"
 reason = "Retained design-prep optional pydantic CI facts are absorbed only as historical proof evidence. Live hosted templates now expose terminal `tests-pydantic` and `tests-pydantic-profiles` lanes without Pydantic 1/Pydantic 2 split jobs."
 evidence = [
   "openspec/changes/archive/2026-05-20-retire-pydantic1-terminal-support/",
-  ".config/ci/github-actions.yml.template",
-  ".config/ci/gitlab-ci.yml.template",
-  ".config/ci/run_optional_pydantic_smoke.sh",
+  ".config/ci/templates/hosted/github-actions.yml",
+  ".config/ci/templates/hosted/gitlab-ci.yml",
+  ".config/ci/scripts/run_optional_pydantic_smoke.sh",
 ]
 resolved_by = "retire-pydantic1-terminal-support"
 date = "2026-05-20"

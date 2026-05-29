@@ -49,7 +49,7 @@ install -d -m 0755 /etc/apt/keyrings
 mkdir -p var/tmp/ci
 nodesource_key="var/tmp/ci/nodesource-repo.gpg.key"
 
-sh .config/ci/download_file.sh \
+sh .config/ci/scripts/download_file.sh \
   "https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key" \
   "${nodesource_key}"
 

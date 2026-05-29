@@ -49,8 +49,8 @@ def test_normalize_text_wraps_list_items_with_hanging_indent() -> None:
 def test_normalize_text_wraps_long_code_spans_at_spaces() -> None:
     original = (
         '# Guide\n\n'
-        '  `di-effect ci emulation --mode both --act-workflow .config/ci/act.local.yml '
-        '--gitlab-pipeline-file .config/ci/gitlab-ci.local.yml`.\n'
+        '  `di-effect ci emulation --mode both --act-workflow .config/ci/emulators/act.yml '
+        '--gitlab-pipeline-file .config/ci/emulators/gitlab.yml`.\n'
     )
 
     normalized, changed = module.normalize_markdown_line_breaks(original, line_length=88)
@@ -58,7 +58,7 @@ def test_normalize_text_wraps_long_code_spans_at_spaces() -> None:
     assert changed is True
     assert all(len(line) <= 88 for line in normalized.splitlines())
     assert '  `di-effect ci emulation' in normalized
-    assert '  --gitlab-pipeline-file .config/ci/gitlab-ci.local.yml`.' in normalized
+    assert '  --gitlab-pipeline-file .config/ci/emulators/gitlab.yml`.' in normalized
 
 
 def test_normalize_text_converts_unbreakable_list_code_spans_to_fenced_blocks() -> None:

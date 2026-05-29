@@ -97,8 +97,8 @@ def test_run_injects_local_changed_scope_env(
     def _fake_materialize(root: object, **kwargs: object) -> object:
         captured['materialize'] = {'root': root, **kwargs}
         return LocalChangedScopeFacts(
-            payload={'schema_version': 1, 'paths': ['.config/ci/act.local.yml']},
-            payload_json='{"paths":[".config/ci/act.local.yml"],"schema_version":1}',
+            payload={'schema_version': 1, 'paths': ['.config/ci/emulators/act.yml']},
+            payload_json='{"paths":[".config/ci/emulators/act.yml"],"schema_version":1}',
             manifest_rel='var/tmp/ci/act/governance-facts.json',
             env_bindings=(
                 (
@@ -125,7 +125,7 @@ def test_run_injects_local_changed_scope_env(
     code = module.run(
         TestNamespace(
             event='push',
-            workflow='.config/ci/act.local.yml',
+            workflow='.config/ci/emulators/act.yml',
             job='ci-fast',
             dry_run=False,
             verbose=False,
@@ -147,7 +147,7 @@ def test_run_injects_local_changed_scope_env(
         '/usr/bin/act',
         'push',
         '-W',
-        str(tmp_path / '.config/ci/act.local.yml'),
+        str(tmp_path / '.config/ci/emulators/act.yml'),
         '-j',
         'ci-fast',
         '-P',
@@ -203,7 +203,7 @@ def test_run_keeps_large_local_changed_scope_payload_out_of_act_argv(
     code = module.run(
         TestNamespace(
             event='push',
-            workflow='.config/ci/act.local.matrix.yml',
+            workflow='.config/ci/emulators/act.matrix.yml',
             job='python-portability',
             dry_run=False,
             verbose=False,

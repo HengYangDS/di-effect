@@ -174,7 +174,7 @@ def test_run_injects_local_changed_scope_variables(
 
     code = module.run(
         TestNamespace(
-            pipeline_file='.config/ci/gitlab-ci.local.yml',
+            pipeline_file='.config/ci/emulators/gitlab.yml',
             job='ci_fast',
             list_jobs=False,
             dry_run=False,
@@ -193,7 +193,7 @@ def test_run_injects_local_changed_scope_variables(
     assert captured['command'] == [
         '/usr/bin/gitlab-ci-local',
         '--file',
-        '.config/ci/gitlab-ci.local.yml',
+        '.config/ci/emulators/gitlab.yml',
         'ci_fast',
         '--volume',
         manifest_mount,
@@ -246,7 +246,7 @@ def test_run_keeps_large_local_changed_scope_payload_out_of_gitlab_argv(
 
     code = module.run(
         TestNamespace(
-            pipeline_file='.config/ci/gitlab-ci.local.matrix.yml',
+            pipeline_file='.config/ci/emulators/gitlab.matrix.yml',
             job='python_portability_matrix',
             list_jobs=False,
             dry_run=False,
@@ -286,7 +286,7 @@ def test_run_refuses_untracked_files_before_container_materialization(
 
     code = module.run(
         TestNamespace(
-            pipeline_file='.config/ci/gitlab-ci.local.yml',
+            pipeline_file='.config/ci/emulators/gitlab.yml',
             job='ci_fast',
             list_jobs=False,
             dry_run=False,

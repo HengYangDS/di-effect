@@ -64,15 +64,15 @@ jobs:
           git commit -q -m "local act baseline"
         fi
     - name: Upgrade pip
-      run: python -m pip install --root-user-action=ignore --upgrade pip
+      run: sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools
     - name: Install deps (lock)
-      run: python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.lock
+      run: sh .config/ci/scripts/install_python_dependencies.sh requirements .config/requirements/requirements-dev.lock
     - name: Prepare local MCP evidence
       run: |
         if [ -n "${DI_EFFECT_ACT_LOCAL_REQUIRED_MCP_SERVICES:-}" ]; then
           if printf '%s\n' "${DI_EFFECT_ACT_LOCAL_REQUIRED_MCP_SERVICES}" | grep -Eq '(^|[[:space:]])openspec($|[[:space:]])'; then
             if ! command -v npm >/dev/null 2>&1; then
-              sh .config/ci/install_node_from_nodesource.sh
+              sh .config/ci/scripts/install_node_from_nodesource.sh
             fi
             node --version
             npm --version

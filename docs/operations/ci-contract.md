@@ -68,8 +68,8 @@ Default output paths:
 
 - Source of truth is always the templates documented in
   [`.config/ci/README.md`](../../.config/ci/README.md) (`.config/ci/*.template`; primary templates:
-  [`.config/ci/github-actions.yml.template`][ref-5] and
-  [`.config/ci/gitlab-ci.yml.template`](../../.config/ci/gitlab-ci.yml.template)).
+  [`.config/ci/templates/hosted/github-actions.yml`][ref-5] and
+  [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-7]).
 - Generated hosted files are derived artifacts.
 - Generated vs tracked is decided by governance role, not by generation mechanism alone: reviewable
   repo projections stay tracked, while local helper/runtime materialization stays ignored.
@@ -105,7 +105,7 @@ If you intentionally fall back to local-only mode:
 ### GitHub Activation
 
 1. Generate [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) from
-   [`.config/ci/github-actions.yml.template`][ref-6].
+   [`.config/ci/templates/hosted/github-actions.yml`][ref-6].
 1. Configure required repository secrets/variables.
 1. Run local strict gate.
 1. Open PR with generated workflow and template changes (if any).
@@ -113,7 +113,7 @@ If you intentionally fall back to local-only mode:
 ### GitLab Activation
 
 1. Generate [`.gitlab-ci.yml`](../../.gitlab-ci.yml) from
-   [`.config/ci/gitlab-ci.yml.template`](../../.config/ci/gitlab-ci.yml.template).
+   [`.config/ci/templates/hosted/gitlab-ci.yml`][ref-8].
 1. Configure required project CI variables/tokens.
 1. Run local strict gate.
 1. Open MR with generated pipeline and template changes (if any).
@@ -148,5 +148,7 @@ If you intentionally fall back to local-only mode:
 [ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py
 [ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
 [ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-5]: ../../.config/ci/github-actions.yml.template
-[ref-6]: ../../.config/ci/github-actions.yml.template
+[ref-5]: ../../.config/ci/templates/hosted/github-actions.yml
+[ref-6]: ../../.config/ci/templates/hosted/github-actions.yml
+[ref-7]: ../../.config/ci/templates/hosted/gitlab-ci.yml
+[ref-8]: ../../.config/ci/templates/hosted/gitlab-ci.yml

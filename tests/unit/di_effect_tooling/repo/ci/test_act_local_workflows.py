@@ -14,7 +14,8 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 _LOCKED_DEV_REQUIREMENTS_INSTALL = (
-    'python -m pip install --root-user-action=ignore -r .config/requirements/requirements-dev.lock'
+    'sh .config/ci/scripts/install_python_dependencies.sh requirements '
+    '.config/requirements/requirements-dev.lock'
 )
 
 # ============================================================================
@@ -38,8 +39,8 @@ def _first_di_effect_run_index(text: str) -> int:
 
 def test_local_act_workflows_bootstrap_repo_command_plane_before_di_effect() -> None:
     for rel_path in (
-        Path('.config/ci/act.local.yml'),
-        Path('.config/ci/act.local.matrix.yml'),
+        Path('.config/ci/emulators/act.yml'),
+        Path('.config/ci/emulators/act.matrix.yml'),
     ):
         text = read_text(repo_root() / rel_path, encoding='utf-8')
 
@@ -53,7 +54,7 @@ def test_local_act_workflows_bootstrap_repo_command_plane_before_di_effect() -> 
 
 
 def test_fast_local_act_workflow_installs_locked_deps_before_di_effect() -> None:
-    text = read_text(repo_root() / '.config/ci/act.local.yml', encoding='utf-8')
+    text = read_text(repo_root() / '.config/ci/emulators/act.yml', encoding='utf-8')
 
     install_index = text.index(_LOCKED_DEV_REQUIREMENTS_INSTALL)
     first_command_index = _first_di_effect_run_index(text)
@@ -62,7 +63,7 @@ def test_fast_local_act_workflow_installs_locked_deps_before_di_effect() -> None
 
 
 def test_fast_local_act_workflow_prepares_mcp_evidence_before_policy() -> None:
-    text = read_text(repo_root() / '.config/ci/act.local.yml', encoding='utf-8')
+    text = read_text(repo_root() / '.config/ci/emulators/act.yml', encoding='utf-8')
 
     install_index = text.index(_LOCKED_DEV_REQUIREMENTS_INSTALL)
     prepare_index = text.index('- name: Prepare local MCP evidence')
@@ -79,8 +80,8 @@ def test_fast_local_act_workflow_prepares_mcp_evidence_before_policy() -> None:
 
 def test_local_act_workflows_bind_host_materialized_governance_facts() -> None:
     for rel_path in (
-        Path('.config/ci/act.local.yml'),
-        Path('.config/ci/act.local.matrix.yml'),
+        Path('.config/ci/emulators/act.yml'),
+        Path('.config/ci/emulators/act.matrix.yml'),
     ):
         text = read_text(repo_root() / rel_path, encoding='utf-8')
 
@@ -98,8 +99,8 @@ def test_local_act_workflows_bind_host_materialized_governance_facts() -> None:
 
 def test_local_act_workflows_recreate_git_worktree_for_repo_gates() -> None:
     for rel_path in (
-        Path('.config/ci/act.local.yml'),
-        Path('.config/ci/act.local.matrix.yml'),
+        Path('.config/ci/emulators/act.yml'),
+        Path('.config/ci/emulators/act.matrix.yml'),
     ):
         text = read_text(repo_root() / rel_path, encoding='utf-8')
 
@@ -113,8 +114,8 @@ def test_local_act_workflows_recreate_git_worktree_for_repo_gates() -> None:
 
 def test_local_act_workflows_do_not_use_setup_python_cache() -> None:
     for rel_path in (
-        Path('.config/ci/act.local.yml'),
-        Path('.config/ci/act.local.matrix.yml'),
+        Path('.config/ci/emulators/act.yml'),
+        Path('.config/ci/emulators/act.matrix.yml'),
     ):
         text = read_text(repo_root() / rel_path, encoding='utf-8')
 
@@ -123,8 +124,8 @@ def test_local_act_workflows_do_not_use_setup_python_cache() -> None:
 
 def test_local_act_workflows_enable_cli_debug_for_failure_diagnostics() -> None:
     for rel_path in (
-        Path('.config/ci/act.local.yml'),
-        Path('.config/ci/act.local.matrix.yml'),
+        Path('.config/ci/emulators/act.yml'),
+        Path('.config/ci/emulators/act.matrix.yml'),
     ):
         text = read_text(repo_root() / rel_path, encoding='utf-8')
 
@@ -132,8 +133,11 @@ def test_local_act_workflows_enable_cli_debug_for_failure_diagnostics() -> None:
 
 
 def test_local_act_python_matrix_uses_python312_epoch_requirements() -> None:
-    text = read_text(repo_root() / '.config/ci/act.local.matrix.yml', encoding='utf-8')
+    text = read_text(repo_root() / '.config/ci/emulators/act.matrix.yml', encoding='utf-8')
 
     assert 'compat_constraints=""' not in text
     assert 'requirements-gitlab-python-compat-aarch64.txt' not in text
-    assert '-r .config/requirements/requirements-dev.txt' in text
+    assert (
+        'sh .config/ci/scripts/install_python_dependencies.sh requirements '
+        '.config/requirements/requirements-dev.txt'
+    ) in text

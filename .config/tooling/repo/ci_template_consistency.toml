@@ -5,11 +5,11 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-24"
+updated = "2026-05-30"
 
 [scan]
-github_template = ".config/ci/github-actions.yml.template"
-gitlab_template = ".config/ci/gitlab-ci.yml.template"
+github_template = ".config/ci/templates/hosted/github-actions.yml"
+gitlab_template = ".config/ci/templates/hosted/gitlab-ci.yml"
 
 [rules]
 shared_required_tokens = [

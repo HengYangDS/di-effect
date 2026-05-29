@@ -33,7 +33,9 @@ if TYPE_CHECKING:
 # ============================================================================
 
 _CROSS_PLATFORM_PORTABILITY_POLICY_ENV = 'DI_EFFECT_CROSS_PLATFORM_PORTABILITY_POLICY_PATH'
-_CROSS_PLATFORM_PORTABILITY_POLICY_DEFAULT_PATH = Path('.config/ci/cross-platform-portability.toml')
+_CROSS_PLATFORM_PORTABILITY_POLICY_DEFAULT_PATH = Path(
+    '.config/ci/policies/cross-platform-portability.toml'
+)
 _CROSS_PLATFORM_PORTABILITY_POLICY_SOURCE_PATH = resolve_policy_path(
     env_key=_CROSS_PLATFORM_PORTABILITY_POLICY_ENV,
     default_rel=_CROSS_PLATFORM_PORTABILITY_POLICY_DEFAULT_PATH,

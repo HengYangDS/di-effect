@@ -120,8 +120,8 @@ QUALITY_EXTERNAL_TOOL_CATALOG = (
 )
 DEFAULT_GITLAB_PIPELINE_FILES = (
     Path('.gitlab-ci.yml'),
-    Path('.config/ci/gitlab-ci.local.yml'),
-    Path('.config/ci/gitlab-ci.local.matrix.yml'),
+    Path('.config/ci/emulators/gitlab.yml'),
+    Path('.config/ci/emulators/gitlab.matrix.yml'),
 )
 
 # ============================================================================

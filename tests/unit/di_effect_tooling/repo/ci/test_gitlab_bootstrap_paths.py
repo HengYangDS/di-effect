@@ -18,34 +18,34 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 _GITLAB_CI_SURFACES = (
-    Path('.config/ci/gitlab-ci.yml.template'),
+    Path('.config/ci/templates/hosted/gitlab-ci.yml'),
     Path('.gitlab-ci.yml'),
-    Path('.config/ci/gitlab-ci.local.yml'),
-    Path('.config/ci/gitlab-ci.local.matrix.yml'),
+    Path('.config/ci/emulators/gitlab.yml'),
+    Path('.config/ci/emulators/gitlab.matrix.yml'),
 )
 _HOSTED_GITLAB_CI_SURFACES = (
-    Path('.config/ci/gitlab-ci.yml.template'),
+    Path('.config/ci/templates/hosted/gitlab-ci.yml'),
     Path('.gitlab-ci.yml'),
 )
 _LOCAL_GITLAB_CI_SURFACES = (
-    Path('.config/ci/gitlab-ci.local.yml'),
-    Path('.config/ci/gitlab-ci.local.matrix.yml'),
+    Path('.config/ci/emulators/gitlab.yml'),
+    Path('.config/ci/emulators/gitlab.matrix.yml'),
 )
 _GITLAB_PYTHON_PORTABILITY_MATRIX_SURFACES = (
-    Path('.config/ci/gitlab-ci.yml.template'),
+    Path('.config/ci/templates/hosted/gitlab-ci.yml'),
     Path('.gitlab-ci.yml'),
-    Path('.config/ci/gitlab-ci.local.matrix.yml'),
+    Path('.config/ci/emulators/gitlab.matrix.yml'),
 )
 _GITLAB_PYTHON_PORTABILITY_MATRIX_JOBS = [
-    (Path('.config/ci/gitlab-ci.yml.template'), 'python-portability'),
+    (Path('.config/ci/templates/hosted/gitlab-ci.yml'), 'python-portability'),
     (Path('.gitlab-ci.yml'), 'python-portability'),
-    (Path('.config/ci/gitlab-ci.local.matrix.yml'), 'python_portability_matrix'),
+    (Path('.config/ci/emulators/gitlab.matrix.yml'), 'python_portability_matrix'),
 ]
 _HOSTED_GITHUB_CI_SURFACES = (
-    Path('.config/ci/github-actions.yml.template'),
+    Path('.config/ci/templates/hosted/github-actions.yml'),
     Path('.github/workflows/ci.yml'),
 )
-_LOCAL_GITHUB_MATRIX_SURFACES = (Path('.config/ci/act.local.matrix.yml'),)
+_LOCAL_GITHUB_MATRIX_SURFACES = (Path('.config/ci/emulators/act.matrix.yml'),)
 _GITHUB_PYTHON_PORTABILITY_MATRIX_SURFACES = [
     *_HOSTED_GITHUB_CI_SURFACES,
     *_LOCAL_GITHUB_MATRIX_SURFACES,
@@ -53,13 +53,14 @@ _GITHUB_PYTHON_PORTABILITY_MATRIX_SURFACES = [
 _CI_EXTERNAL_DOWNLOAD_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
-    Path('.config/ci/gitlab-ci.local.yml'),
-    Path('.config/ci/act.local.yml'),
+    Path('.config/ci/emulators/gitlab.yml'),
+    Path('.config/ci/emulators/act.yml'),
 )
-_CI_DOWNLOAD_HELPER = Path('.config/ci/download_file.sh')
-_CI_NODESOURCE_INSTALLER = Path('.config/ci/install_node_from_nodesource.sh')
-_CI_PYTHON_RUNTIME_CHECK = Path('.config/ci/check_python_runtime.sh')
-_CI_SHELLCHECK_INSTALLER = Path('.config/ci/install_shellcheck.sh')
+_CI_DOWNLOAD_HELPER = Path('.config/ci/scripts/download_file.sh')
+_CI_NODESOURCE_INSTALLER = Path('.config/ci/scripts/install_node_from_nodesource.sh')
+_CI_PYTHON_INSTALLER = Path('.config/ci/scripts/install_python_dependencies.sh')
+_CI_PYTHON_RUNTIME_CHECK = Path('.config/ci/scripts/check_python_runtime.sh')
+_CI_SHELLCHECK_INSTALLER = Path('.config/ci/scripts/install_shellcheck.sh')
 _PRE_COMMIT_SURFACES = (
     Path('.pre-commit-config.yaml'),
     Path('.pre-commit-fast.yaml'),
@@ -109,7 +110,7 @@ _HOSTED_POLICY_CACHE_FILE_VERSIONS = {
     'var/cache/plugin_manifest_schema.json': 1,
     'var/cache/strict_audits.json': 1,
 }
-_HOSTED_POLICY_CACHE_SURFACE_SCRIPT = Path('.config/ci/ensure_policy_cache_surfaces.sh')
+_HOSTED_POLICY_CACHE_SURFACE_SCRIPT = Path('.config/ci/scripts/ensure_policy_cache_surfaces.sh')
 _HOSTED_POLICY_CACHE_FORBIDDEN_PATHS = (
     'var/cache',
     'var/cache/grimp',
@@ -143,6 +144,15 @@ _HOSTED_GITLAB_PATH_AWARE_JOBS = (
 )
 _STABLE_CI_BIN = 'var/tools/ci/bin'
 _VOLATILE_CI_BIN = 'var/tmp/ci/bin'
+_CI_ROOT_ALLOWED_FILES = {
+    'README.md',
+}
+_CI_ROOT_REQUIRED_DIRS = {
+    'emulators',
+    'policies',
+    'scripts',
+    'templates',
+}
 
 # ============================================================================
 # Private Helpers
@@ -231,6 +241,21 @@ def _hosted_policy_cache_paths(surface: Path) -> tuple[str, ...]:
 # ============================================================================
 
 
+def test_ci_config_root_is_split_by_artifact_role() -> None:
+    ci_root = repo_root() / '.config/ci'
+    root_files = {path.name for path in ci_root.iterdir() if path.is_file()}
+    root_dirs = {path.name for path in ci_root.iterdir() if path.is_dir()}
+
+    assert root_files == _CI_ROOT_ALLOWED_FILES
+    assert root_dirs >= _CI_ROOT_REQUIRED_DIRS
+    assert (ci_root / 'templates/hosted/github-actions.yml').is_file()
+    assert (ci_root / 'templates/hosted/gitlab-ci.yml').is_file()
+    assert (ci_root / 'emulators/act.yml').is_file()
+    assert (ci_root / 'emulators/gitlab.yml').is_file()
+    assert (ci_root / 'policies/cross-platform-portability.toml').is_file()
+    assert (ci_root / 'scripts/install_python_dependencies.sh').is_file()
+
+
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
 def test_gitlab_ci_command_bootstrap_uses_stable_tool_bin(surface: Path) -> None:
     content = _read_surface(surface)
@@ -287,7 +312,7 @@ def test_ci_external_download_helper_has_bounded_retry_contract() -> None:
 def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> None:
     content = _read_surface(_CI_NODESOURCE_INSTALLER)
 
-    assert 'sh .config/ci/download_file.sh \\' in content
+    assert 'sh .config/ci/scripts/download_file.sh \\' in content
     assert 'nodesource-repo.gpg.key' in content
     assert 'gpg --batch --yes --dearmor' in content
     assert 'di_effect_ci_apt_retry apt-get update' in content
@@ -344,14 +369,14 @@ def test_hosted_gitlab_non_portability_jobs_assert_default_python(surface: Path)
     docs_script = _joined_script_lines(payload['docs']['script'])
 
     assert 'export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"' in before_script
-    assert 'sh .config/ci/check_python_runtime.sh' in before_script
+    assert 'sh .config/ci/scripts/check_python_runtime.sh' in before_script
     assert before_script.index('export DI_EFFECT_PYTHON') < before_script.index(
-        'sh .config/ci/check_python_runtime.sh'
+        'sh .config/ci/scripts/check_python_runtime.sh'
     )
-    assert docs_script.index('sh .config/ci/install_node_from_nodesource.sh') < docs_script.index(
-        'sh .config/ci/check_python_runtime.sh'
-    )
-    assert docs_script.index('sh .config/ci/check_python_runtime.sh') < docs_script.index(
+    assert docs_script.index(
+        'sh .config/ci/scripts/install_node_from_nodesource.sh'
+    ) < docs_script.index('sh .config/ci/scripts/check_python_runtime.sh')
+    assert docs_script.index('sh .config/ci/scripts/check_python_runtime.sh') < docs_script.index(
         'set -euo pipefail'
     )
 
@@ -368,17 +393,17 @@ def test_gitlab_python_portability_matrix_asserts_matrix_python(
     job = payload[job_name]
 
     assert job['variables']['DI_EFFECT_CI_PYTHON_MATRIX'] == '1'
-    if surface == Path('.config/ci/gitlab-ci.local.matrix.yml'):
+    if surface == Path('.config/ci/emulators/gitlab.matrix.yml'):
         script = _joined_script_lines(job['script'])
-        assert 'sh .config/ci/check_python_runtime.sh' in script
+        assert 'sh .config/ci/scripts/check_python_runtime.sh' in script
 
 
 def test_local_gitlab_fast_asserts_default_python() -> None:
-    payload = _read_yaml_surface(Path('.config/ci/gitlab-ci.local.yml'))
+    payload = _read_yaml_surface(Path('.config/ci/emulators/gitlab.yml'))
     before_script = _joined_script_lines(payload['ci_fast']['before_script'])
 
     assert 'export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"' in before_script
-    assert 'sh .config/ci/check_python_runtime.sh' in before_script
+    assert 'sh .config/ci/scripts/check_python_runtime.sh' in before_script
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
@@ -387,10 +412,10 @@ def test_hosted_github_jobs_assert_python_runtime(surface: Path) -> None:
     content = _read_surface(surface)
 
     assert payload['env']['DI_EFFECT_PYTHON'] == 'python'
-    assert 'sh .config/ci/check_python_runtime.sh' in content
+    assert 'sh .config/ci/scripts/check_python_runtime.sh' in content
     assert (
         'DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" '
-        'sh .config/ci/check_python_runtime.sh'
+        'sh .config/ci/scripts/check_python_runtime.sh'
     ) in content
 
 
@@ -399,8 +424,8 @@ def test_hosted_gitlab_precommit_installs_shellcheck_before_hooks(surface: Path)
     payload = _read_yaml_surface(surface)
     script = _joined_script_lines(payload['precommit']['script'])
 
-    assert 'sh .config/ci/install_shellcheck.sh' in script
-    assert script.index('sh .config/ci/install_shellcheck.sh') < script.index(
+    assert 'sh .config/ci/scripts/install_shellcheck.sh' in script
+    assert script.index('sh .config/ci/scripts/install_shellcheck.sh') < script.index(
         'di-effect repo pre-commit run'
     )
 
@@ -417,7 +442,7 @@ def test_hosted_github_precommit_installs_shellcheck_before_hooks(surface: Path)
     ]
 
     assert step_names.index('Install ShellCheck') < step_names.index('Run scoped pre-commit')
-    assert any('sh .config/ci/install_shellcheck.sh' in run for run in step_runs)
+    assert any('sh .config/ci/scripts/install_shellcheck.sh' in run for run in step_runs)
 
 
 @pytest.mark.parametrize('surface', _CI_EXTERNAL_DOWNLOAD_SURFACES)
@@ -429,8 +454,8 @@ def test_ci_external_downloads_use_repo_retry_helper(surface: Path) -> None:
     assert '| tar -xz' not in content
     assert '| gzip -dc' not in content
     assert (
-        'sh .config/ci/download_file.sh' in content
-        or 'sh .config/ci/install_node_from_nodesource.sh' in content
+        'sh .config/ci/scripts/download_file.sh' in content
+        or 'sh .config/ci/scripts/install_node_from_nodesource.sh' in content
     )
 
 
@@ -493,7 +518,7 @@ def test_local_gitlab_emulator_repairs_container_git_metadata(surface: Path) -> 
 def test_hosted_gitlab_initializes_declared_policy_cache_files(surface: Path) -> None:
     content = _read_surface(surface)
 
-    assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in content
+    assert 'sh .config/ci/scripts/ensure_policy_cache_surfaces.sh' in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
@@ -526,7 +551,7 @@ def test_hosted_github_finalizes_policy_cache_surfaces_before_save(surface: Path
     content = _read_surface(surface)
 
     assert 'name: Finalize policy artifacts' in content
-    assert content.count('sh .config/ci/ensure_policy_cache_surfaces.sh') >= 2
+    assert content.count('sh .config/ci/scripts/ensure_policy_cache_surfaces.sh') >= 2
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
@@ -542,7 +567,7 @@ def test_hosted_github_uploads_mcp_smoke_logs(surface: Path) -> None:
 def test_hosted_gitlab_finalizes_policy_cache_surfaces_before_save(surface: Path) -> None:
     content = _read_surface(surface)
 
-    assert content.count('sh .config/ci/ensure_policy_cache_surfaces.sh') >= 5
+    assert content.count('sh .config/ci/scripts/ensure_policy_cache_surfaces.sh') >= 5
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -660,7 +685,7 @@ def test_hosted_gitlab_reports_policy_cache_surfaces_before_policy(surface: Path
 
     summary = (
         'DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy '
-        'sh .config/ci/ensure_policy_cache_surfaces.sh'
+        'sh .config/ci/scripts/ensure_policy_cache_surfaces.sh'
     )
 
     assert summary in content
@@ -674,7 +699,7 @@ def test_hosted_github_reports_policy_cache_surfaces_before_policy(surface: Path
     assert 'name: Summarize policy cache surfaces' in content
     assert (
         'DI_EFFECT_POLICY_CACHE_SURFACE_LABEL=before-policy '
-        'sh .config/ci/ensure_policy_cache_surfaces.sh'
+        'sh .config/ci/scripts/ensure_policy_cache_surfaces.sh'
     ) in content
     assert content.index('name: Summarize policy cache surfaces') < content.index(
         'name: Policy gates'
@@ -685,12 +710,12 @@ def test_hosted_github_reports_policy_cache_surfaces_before_policy(surface: Path
 def test_gitlab_ci_initializes_cache_dirs_before_pip_bootstrap(surface: Path) -> None:
     content = _read_surface(surface)
 
-    pip_bootstrap = 'di_effect_ci_pip_install --upgrade'
+    pip_bootstrap = 'sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools'
     if pip_bootstrap not in content or 'PIP_CACHE_DIR' not in content:
         return
     assert 'PIP_NO_PYTHON_VERSION_WARNING' not in content
-    assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in content
-    assert content.index('sh .config/ci/ensure_policy_cache_surfaces.sh') < content.index(
+    assert 'sh .config/ci/scripts/ensure_policy_cache_surfaces.sh' in content
+    assert content.index('sh .config/ci/scripts/ensure_policy_cache_surfaces.sh') < content.index(
         pip_bootstrap
     )
 
@@ -703,7 +728,7 @@ def test_hosted_gitlab_finalizes_cache_dirs_after_cleanup_capable_jobs(surface: 
     policy_after_script = _joined_script_lines(payload['policy']['after_script'])
 
     for script in (global_after_script, policy_after_script):
-        assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in script
+        assert 'sh .config/ci/scripts/ensure_policy_cache_surfaces.sh' in script
 
     assert policy_after_script.index(
         'var/reports/compliance/placeholder.txt'
@@ -730,22 +755,31 @@ def test_hosted_gitlab_finalizes_architecture_artifact_dirs(surface: Path) -> No
     assert 'mkdir -p var/artifacts/diagrams var/reports/architecture' in architecture_after_script
     assert 'var/artifacts/diagrams/placeholder.txt' in architecture_after_script
     assert 'var/reports/architecture/placeholder.txt' in architecture_after_script
-    assert 'sh .config/ci/ensure_policy_cache_surfaces.sh' in architecture_after_script
+    assert 'sh .config/ci/scripts/ensure_policy_cache_surfaces.sh' in architecture_after_script
     assert architecture_after_script.index(
         'var/artifacts/diagrams/placeholder.txt'
     ) < architecture_after_script.index('ensure_policy_cache_surfaces.sh')
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
-def test_gitlab_ci_pip_installs_use_root_warning_hardened_wrapper(surface: Path) -> None:
+def test_gitlab_ci_pip_installs_use_shared_python_installer(surface: Path) -> None:
     content = _read_surface(surface)
 
-    assert 'di_effect_ci_pip_install()' in content
-    assert "python -m pip install --help 2>/dev/null | grep -q -- '--root-user-action'" in content
-    assert 'python -m pip install --root-user-action=ignore "$@"' in content
+    assert 'sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools' in content
+    assert 'sh .config/ci/scripts/install_python_dependencies.sh requirements' in content
+
+
+def test_ci_python_dependency_installer_owns_retry_and_root_warning_filter() -> None:
+    content = _read_surface(_CI_PYTHON_INSTALLER)
+
+    assert 'DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS' in content
+    assert 'DI_EFFECT_CI_PIP_INSTALL_RETRY_DELAY_SECONDS' in content
+    assert 'di_effect_ci_retry()' in content
+    assert 'python_bin="${DI_EFFECT_CI_INSTALL_PYTHON:-python}"' in content
+    assert "grep -q -- '--root-user-action'" in content
     assert 'pip_stderr="var/tmp/ci/pip-install.stderr"' in content
     assert 'grep -v "WARNING: Running pip as the \'root\' user"' in content
-    assert 'return "${pip_status}"' in content
+    assert 'di_effect_ci_retry uv pip install --system -r "${requirements_path}"' in content
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES[:-1])
@@ -771,9 +805,15 @@ def test_gitlab_python_portability_matrix_uses_python312_epoch_requirements(
     assert 'compat_constraints=""' not in content
     assert 'requirements-gitlab-python-compat-aarch64.txt' not in content
     if surface in _HOSTED_GITLAB_CI_SURFACES:
-        assert '-r .config/requirements/requirements-dev.lock' in content
+        assert (
+            'sh .config/ci/scripts/install_python_dependencies.sh requirements '
+            '.config/requirements/requirements-dev.lock'
+        ) in content
     else:
-        assert '-r .config/requirements/requirements-dev.txt' in content
+        assert (
+            'sh .config/ci/scripts/install_python_dependencies.sh requirements '
+            '.config/requirements/requirements-dev.txt'
+        ) in content
 
 
 @pytest.mark.parametrize(
@@ -884,20 +924,20 @@ def test_hosted_optional_pydantic_lanes_use_isolated_smoke(surface: Path) -> Non
 
 
 def test_optional_pydantic_smoke_isolates_dependency_lock_runtime() -> None:
-    content = _read_surface(Path('.config/ci/run_optional_pydantic_smoke.sh'))
+    content = _read_surface(Path('.config/ci/scripts/run_optional_pydantic_smoke.sh'))
 
     assert 'python -m venv "${venv_dir}"' in content
-    assert 'DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS' in content
-    assert 'di_effect_optional_pip_install_retry' in content
+    assert 'python_installer=".config/ci/scripts/install_python_dependencies.sh"' in content
     assert (
-        'di_effect_optional_pip_install_retry "${venv_python}" -m pip install '
-        '--disable-pip-version-check -r "${requirements_path}"'
+        'DI_EFFECT_CI_INSTALL_PYTHON="${venv_python}" sh "${python_installer}" pip "$@"'
+    ) in content
+    assert (
+        'di_effect_optional_pip_install --disable-pip-version-check -r "${requirements_path}"'
     ) in content
     assert '"${root}/packages/di-effect-core"' in content
     assert '"${root}/packages/di-effect-stdlib"' in content
     assert (
-        'di_effect_optional_pip_install_retry "${venv_python}" -m pip install '
-        '--disable-pip-version-check -e "${package_dir}"'
+        'di_effect_optional_pip_install --disable-pip-version-check -e "${package_dir}"'
     ) in content
     assert '\n"${venv_python}" -m pip install' not in content
     assert '"${venv_python}" -m pip check' in content

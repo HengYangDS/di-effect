@@ -89,7 +89,7 @@ def test_run_syncs_missing_default_templates_before_lane_execution(
         lambda **_kwargs: {'both_ready': True, 'act_ready': True, 'gitlab_ready': True},
     )
     monkeypatch.setattr(module, 'emit_readiness', lambda _payload: None)
-    missing = tmp_path / '.config' / 'ci' / 'act.local.yml'
+    missing = tmp_path / '.config' / 'ci' / 'emulators' / 'act.yml'
     monkeypatch.setattr(module, 'resolve_repo_path', lambda *_args, **_kwargs: missing)
     captured = {}
     monkeypatch.setattr(

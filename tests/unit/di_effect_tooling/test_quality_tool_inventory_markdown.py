@@ -110,7 +110,7 @@ def test_render_markdown_contains_key_sections() -> None:
                         ],
                         'sample_targets': [
                             '.gitlab-ci.yml',
-                            '.config/ci/gitlab-ci.local.yml',
+                            '.config/ci/emulators/gitlab.yml',
                         ],
                     }
                 ]
