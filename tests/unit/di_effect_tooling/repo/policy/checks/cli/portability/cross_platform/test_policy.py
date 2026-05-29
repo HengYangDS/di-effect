@@ -100,7 +100,7 @@ def test_collect_file_issues_flags_environment_specific_service_reference(tmp_pa
 
 
 def test_collect_file_issues_allows_absolute_path_tokens_in_policy_source(tmp_path: Path) -> None:
-    path = tmp_path / '.config' / 'ci' / 'cross-platform-portability.toml'
+    path = tmp_path / '.config' / 'ci' / 'policies' / 'cross-platform-portability.toml'
     path.parent.mkdir(parents=True, exist_ok=True)
     windows_path = 'C:/' + 'Users/alice/projects/di-effect'
     write_toml_mapping_text_file(path, f'demo = "{windows_path}"\n')

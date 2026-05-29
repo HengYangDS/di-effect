@@ -1894,7 +1894,8 @@ binaries under a registered stable runtime subject instead of disposable temp st
 ### Requirement: Hosted Python Portability Lanes Stay Version-Compatible
 
 Hosted and local Python portability proof lanes MUST remain stable across the active Python support
-window.
+window and MUST use canonical repository policy paths when testing portability policy-source
+exceptions.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
@@ -1947,6 +1948,14 @@ window.
 - WHEN doctor command selection resolves the default command or a named child command
 - THEN it MUST treat the object as a command group
 - AND it MUST preserve the same multiple-command and unknown-command diagnostics
+
+#### Scenario: portability policy source fixtures use the canonical policy path
+
+- GIVEN a Python portability test proves absolute path tokens are allowed inside the policy source
+- WHEN the test creates a synthetic cross-platform portability policy file
+- THEN it MUST use `.config/ci/policies/cross-platform-portability.toml`
+- AND hosted Python portability matrix jobs MUST NOT depend on the retired flat
+  `.config/ci/cross-platform-portability.toml` path
 
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 
