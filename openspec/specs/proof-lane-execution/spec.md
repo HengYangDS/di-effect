@@ -1893,9 +1893,11 @@ binaries under a registered stable runtime subject instead of disposable temp st
 
 ### Requirement: Hosted Python Portability Lanes Stay Version-Compatible
 
-Hosted and local Python portability proof lanes MUST remain stable across the active Python support
-window and MUST use canonical repository policy paths when testing portability policy-source
-exceptions.
+Hosted Python portability lanes MUST bootstrap and execute with dependencies and planning behavior
+that are compatible with the active matrix interpreter, and MUST reserve host-only tool failures for
+the proof lanes that actually execute those tools. Hosted and local CI portability matrices MUST
+cover every active Python minor from `tool.di_effect.python.min` through
+`tool.di_effect.python.max`.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
@@ -1956,6 +1958,14 @@ exceptions.
 - THEN it MUST use `.config/ci/policies/cross-platform-portability.toml`
 - AND hosted Python portability matrix jobs MUST NOT depend on the retired flat
   `.config/ci/cross-platform-portability.toml` path
+
+#### Scenario: Python 3.14 excludes disabled docformatter transitive dependencies
+
+- GIVEN the repo-owned docformatter command skips execution on Python 3.14 and newer
+- WHEN the canonical dev requirements and lock are generated
+- THEN `docformatter` MUST be marked for Python `>=3.12,<3.14`
+- AND its `untokenize` transitive dependency MUST be excluded from Python 3.14 installation
+- AND Python 3.14 portability lanes MUST NOT need to build `untokenize`
 
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 

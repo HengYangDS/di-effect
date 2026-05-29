@@ -81,6 +81,8 @@ base = [
   "pre-commit==4.5.1",
   "pydeps==3.0.2",
   "pyan3==1.2.0",
+]
+"python_version >= '3.12' and python_version < '3.14'" = [
   "docformatter==1.7.5",
 ]
 
