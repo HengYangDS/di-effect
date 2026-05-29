@@ -93,8 +93,10 @@ def _collect_reference_label_findings(
     paths: Sequence[Path],
     *,
     policy: ReferenceLabelPolicy | None = None,
+    root: Path | None = None,
 ) -> list[str]:
     active_policy = _default_reference_label_policy() if policy is None else policy
+    active_root = repo_root() if root is None else root
     findings: list[str] = []
     for path in paths:
         if _is_archived_path(path, policy=active_policy):
@@ -103,7 +105,14 @@ def _collect_reference_label_findings(
             lines = read_lines(path, encoding='utf-8')
         except OSError:
             continue
-        findings.extend(collect_reference_label_line_findings(path, lines, policy=active_policy))
+        findings.extend(
+            collect_reference_label_line_findings(
+                path,
+                lines,
+                policy=active_policy,
+                root=active_root,
+            )
+        )
     return findings
 
 
@@ -127,6 +136,6 @@ def _default_reference_label_policy() -> ReferenceLabelPolicy:
 def _fix_hint(policy: ReferenceLabelPolicy) -> str:
     roles = ', '.join(policy.suggested_role_labels)
     return (
-        'Replace generic link text with a semantic role such as '
+        'Replace generic link text or reference keys with a semantic role such as '
         f'{roles}, or the concrete target name.'
     )

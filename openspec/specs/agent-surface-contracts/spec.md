@@ -68,6 +68,17 @@ without requiring a vendor-specific wrapper root as repository truth.
 - AND guideline bundle source order MUST be derived from the same
   `.config/tooling/repo/agent_guide_contract.toml` taxonomy rather than a Python-only list
 
+#### Scenario: active rules surfaces use semantic Markdown reference keys
+
+- GIVEN an active Markdown document is a root agent entrypoint, a live `rules/` document, or
+  `skills/README.md`
+- WHEN semantic Markdown reference-label validation evaluates reference-style link definitions or
+  reference-style link uses for that configured surface
+- THEN generic placeholder keys such as `[ref-1]` MUST be reported before merge
+- AND the allowed scope and generic key patterns MUST be derived from
+  `.config/tooling/repo/doc_native_markdown.toml`
+- AND historical or non-scoped Markdown documents MUST NOT be blocked by this active-surface rule
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any

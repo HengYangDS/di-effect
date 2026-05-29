@@ -17,6 +17,7 @@ from typing import cast
 from attrs import frozen
 
 from di_effect_tooling.repo.runtime.markdown.fences import update_fence_state
+from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_policy
 
@@ -25,11 +26,25 @@ from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_polic
 # ============================================================================
 
 MARKDOWN_LINK_LABEL_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\](?:\[[^\]\n]*\]|\([^\n)]*\))')
+MARKDOWN_REFERENCE_KEY_RE = re.compile(r'(?<!!)\[[^\]\n]+\]\[(?P<label>[^\]\n]*)\]')
+MARKDOWN_REFERENCE_DEFINITION_RE = re.compile(r'^\s*\[(?P<label>[^\]\n]+)\]:')
 DOC_NATIVE_MARKDOWN_POLICY_ENV = 'DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH'
 DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_native_markdown.toml')
 DOC_NATIVE_MARKDOWN_POLICY_PATH = DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH.as_posix()
 _REFERENCE_LABEL_GENERIC_BINDINGS = (
     ('DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_LABELS', 'generic_labels'),
+)
+_REFERENCE_LABEL_GENERIC_DEFINITION_PATTERN_BINDINGS = (
+    (
+        'DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_DEFINITION_LABEL_PATTERNS',
+        'generic_definition_label_patterns',
+    ),
+)
+_REFERENCE_LABEL_SEMANTIC_DEFINITION_SCOPE_BINDINGS = (
+    (
+        'DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PATH_GLOBS',
+        'semantic_definition_label_path_globs',
+    ),
 )
 _REFERENCE_LABEL_ROLE_BINDINGS = (
     ('DOC_NATIVE_MARKDOWN_REFERENCE_SUGGESTED_ROLE_LABELS', 'suggested_role_labels'),
@@ -50,6 +65,8 @@ class ReferenceLabelPolicy:
     generic_labels: frozenset[str]
     suggested_role_labels: tuple[str, ...]
     archive_path_segments: frozenset[str]
+    generic_definition_label_patterns: tuple[re.Pattern[str], ...] = ()
+    semantic_definition_label_path_globs: tuple[str, ...] = ()
 
 
 def collect_reference_label_line_findings(
@@ -57,11 +74,13 @@ def collect_reference_label_line_findings(
     lines: Sequence[str],
     *,
     policy: ReferenceLabelPolicy,
+    root: Path | None = None,
 ) -> list[str]:
     """Return semantic reference-label findings for preloaded Markdown lines."""
     findings: list[str] = []
     fence = None
     fence_len = 0
+    require_semantic_keys = _requires_semantic_definition_labels(path, policy=policy, root=root)
     for line_no, line in enumerate(lines, start=1):
         fence, fence_len, is_fence = update_fence_state(line, fence, fence_len)
         if is_fence or fence is not None:
@@ -73,6 +92,16 @@ def collect_reference_label_line_findings(
             label = _normalize_label(match.group('label'))
             if label in policy.generic_labels:
                 findings.append(f'{path}:{line_no}: replace generic link label "{label}"')
+        if require_semantic_keys:
+            findings.extend(
+                _generic_reference_key_findings(
+                    path=path,
+                    line=line,
+                    line_no=line_no,
+                    code_spans=code_spans,
+                    policy=policy,
+                )
+            )
     return findings
 
 
@@ -102,6 +131,20 @@ def bind_reference_label_fields(namespace: dict[str, object], payload: dict) -> 
         namespace,
         table,
         section='reference_labels',
+        bindings=_REFERENCE_LABEL_GENERIC_DEFINITION_PATTERN_BINDINGS,
+        dedupe=True,
+    )
+    bind_string_tuple_fields(
+        namespace,
+        table,
+        section='reference_labels',
+        bindings=_REFERENCE_LABEL_SEMANTIC_DEFINITION_SCOPE_BINDINGS,
+        dedupe=True,
+    )
+    bind_string_tuple_fields(
+        namespace,
+        table,
+        section='reference_labels',
         bindings=_REFERENCE_LABEL_ROLE_BINDINGS,
         lower=True,
         dedupe=True,
@@ -125,6 +168,14 @@ def _parse_reference_label_policy(payload: dict) -> ReferenceLabelPolicy:
     values: dict[str, object] = {}
     bind_reference_label_fields(values, payload)
     generic_labels = cast(tuple[str, ...], values['DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_LABELS'])
+    generic_definition_label_patterns = cast(
+        tuple[str, ...],
+        values['DOC_NATIVE_MARKDOWN_REFERENCE_GENERIC_DEFINITION_LABEL_PATTERNS'],
+    )
+    semantic_definition_label_path_globs = cast(
+        tuple[str, ...],
+        values['DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PATH_GLOBS'],
+    )
     suggested_role_labels = cast(
         tuple[str, ...],
         values['DOC_NATIVE_MARKDOWN_REFERENCE_SUGGESTED_ROLE_LABELS'],
@@ -135,6 +186,11 @@ def _parse_reference_label_policy(payload: dict) -> ReferenceLabelPolicy:
     )
     return ReferenceLabelPolicy(
         generic_labels=frozenset(generic_labels),
+        generic_definition_label_patterns=_compile_patterns(
+            generic_definition_label_patterns,
+            field='reference_labels.generic_definition_label_patterns',
+        ),
+        semantic_definition_label_path_globs=semantic_definition_label_path_globs,
         suggested_role_labels=suggested_role_labels,
         archive_path_segments=frozenset(archive_path_segments),
     )
@@ -166,3 +222,66 @@ def _inline_code_spans(line: str) -> tuple[tuple[int, int], ...]:
 
 def _inside_spans(index: int, spans: Sequence[tuple[int, int]]) -> bool:
     return any(start <= index < end for start, end in spans)
+
+
+def _requires_semantic_definition_labels(
+    path: Path,
+    *,
+    policy: ReferenceLabelPolicy,
+    root: Path | None,
+) -> bool:
+    if not policy.generic_definition_label_patterns:
+        return False
+    if not policy.semantic_definition_label_path_globs:
+        return False
+    rel_path = _reference_path(path, root=root)
+    return matches_any_path_glob(rel_path, policy.semantic_definition_label_path_globs)
+
+
+def _reference_path(path: Path, *, root: Path | None) -> str:
+    if root is None:
+        return path.as_posix()
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _generic_reference_key_findings(
+    *,
+    path: Path,
+    line: str,
+    line_no: int,
+    code_spans: Sequence[tuple[int, int]],
+    policy: ReferenceLabelPolicy,
+) -> list[str]:
+    findings: list[str] = []
+    for match in MARKDOWN_REFERENCE_KEY_RE.finditer(line):
+        if _inside_spans(match.start(), code_spans):
+            continue
+        label = _normalize_label(match.group('label'))
+        if _matches_generic_definition_label(label, policy):
+            findings.append(f'{path}:{line_no}: replace generic reference key "{label}"')
+    definition = MARKDOWN_REFERENCE_DEFINITION_RE.match(line)
+    if definition is not None:
+        label = _normalize_label(definition.group('label'))
+        if _matches_generic_definition_label(label, policy):
+            findings.append(f'{path}:{line_no}: replace generic reference key "{label}"')
+    return findings
+
+
+def _matches_generic_definition_label(label: str, policy: ReferenceLabelPolicy) -> bool:
+    return any(
+        pattern.match(label) is not None for pattern in policy.generic_definition_label_patterns
+    )
+
+
+def _compile_patterns(patterns: Sequence[str], *, field: str) -> tuple[re.Pattern[str], ...]:
+    compiled: list[re.Pattern[str]] = []
+    for index, pattern in enumerate(patterns):
+        try:
+            compiled.append(re.compile(pattern))
+        except re.error as exc:
+            msg = f'{field}[{index}] is invalid regex {pattern!r}: {exc}'
+            raise ValueError(msg) from exc
+    return tuple(compiled)

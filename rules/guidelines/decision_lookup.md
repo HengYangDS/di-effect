@@ -65,11 +65,11 @@ Conditional gates (run when relevant; IDs in
 Use the control-plane git automation to keep commits small, isolated, and traceable:
 
 - One task per commit; do not mix multiple task scopes.
-- Keep commits small; respect [`.config/tooling/control_plane/git.toml`][ref-1] limits and split if
-  exceeded.
+- Keep commits small; respect [`.config/tooling/control_plane/git.toml`][config-control-plane-git]
+  limits and split if exceeded.
 - Do not commit when the task is blocked or unclaimed.
 - Clear staged leftovers; keep the index clean before commit.
 - For multi-agent safety, use `branch_strategy=agent` or `branch_strategy=task`.
 - Run policy/test gates before merge or release; commit automation is not a substitute.
 
-[ref-1]: ../../.config/tooling/control_plane/git.toml
+[config-control-plane-git]: ../../.config/tooling/control_plane/git.toml

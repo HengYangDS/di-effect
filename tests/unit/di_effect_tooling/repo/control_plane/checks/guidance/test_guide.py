@@ -475,6 +475,31 @@ def test_collect_semantic_reference_label_issues_uses_markdown_policy() -> None:
     assert issues == ['rules/example.md:5: replace generic link label "placeholder"']
 
 
+def test_collect_semantic_reference_label_issues_rejects_generic_reference_keys() -> None:
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        generic_definition_label_patterns=(module.re.compile(r'^ref-[0-9]+$'),),
+        semantic_definition_label_path_globs=('rules/**/*.md',),
+    )
+    documents = {
+        'rules/example.md': (
+            '# Example\n\n## Contract\n\nUse [Runbook][ref-1] for proof.\n\n[ref-1]: runbook.md\n'
+        )
+    }
+
+    issues = module._collect_semantic_reference_label_issues(  # noqa: SLF001
+        documents,
+        policy,
+    )
+
+    assert issues == [
+        'rules/example.md:5: replace generic reference key "ref-1"',
+        'rules/example.md:7: replace generic reference key "ref-1"',
+    ]
+
+
 def test_render_rules_root_coverage_matrix_projects_repo_ontology() -> None:
     ontology = _ontology(
         _coverage('rules', transition='OpenSpec change -> task/* worktree'),

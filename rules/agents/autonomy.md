@@ -1,19 +1,20 @@
 # Agent Autonomy Defaults
 
 Purpose: reduce agent back-and-forth by codifying safe defaults for execution. See
-[`docs/guides/reference/autonomous-execution.md`][ref-1] for the SSOT protocol.
+[`docs/guides/reference/autonomous-execution.md`][authority-autonomous-execution] for the SSOT
+protocol.
 
 ---
 
 ## Contract
 
-| Field     | Resolution                                                                                                                           |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Authority | [Autonomous execution][ref-1], [rules/agents/agents.md](./agents.md), [system/tao.md](../../system/tao.md), and active directives.   |
-| Trigger   | The user asks to continue, the session has safe defaults, or an unattended/long-running agent cycle is executing.                    |
-| Action    | Proceed under safe defaults, batch related work, log assumptions, and escalate only on the defined stop conditions.                  |
-| Evidence  | `var/evidence/<tag>/assumptions.json`, gate output, runtime artifacts, and a closeout summary that names assumptions and blockers.   |
-| Stop      | Destructive action outside scope, security-sensitive authority changes, unresolved target ambiguity, missing ADR/SSOT, or bad proof. |
+| Field     | Resolution                                                                                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Autonomous execution][authority-autonomous-execution], [rules/agents/agents.md](./agents.md), [system/tao.md](../../system/tao.md), and active directives. |
+| Trigger   | The user asks to continue, the session has safe defaults, or an unattended/long-running agent cycle is executing.                                           |
+| Action    | Proceed under safe defaults, batch related work, log assumptions, and escalate only on the defined stop conditions.                                         |
+| Evidence  | `var/evidence/<tag>/assumptions.json`, gate output, runtime artifacts, and a closeout summary that names assumptions and blockers.                          |
+| Stop      | Destructive action outside scope, security-sensitive authority changes, unresolved target ambiguity, missing ADR/SSOT, or bad proof.                        |
 
 ---
 
@@ -88,9 +89,10 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
   ```
 
 - Run `di-effect repo governance report handoff-recovery --check` after the cycle.
-- Use [`.config/tooling/control_plane/profiles/unattended.toml`][ref-2] as the unattended git
-  profile when available; otherwise keep
-  [`.config/tooling/control_plane/git.unattended.toml`][ref-3] aligned with the same semantics.
+- Use [`.config/tooling/control_plane/profiles/unattended.toml`][profile-unattended] as the
+  unattended git profile when available; otherwise keep
+  [`.config/tooling/control_plane/git.unattended.toml`][profile-unattended-git] aligned with the
+  same semantics.
 - Read `var/artifacts/autonomy/latest_cycle.json` and `var/artifacts/autonomy/events.jsonl` as the
   cycle evidence surfaces.
 - Fail fast when cycle artifacts or handoff-recovery output report revisit/follow-up work, and
@@ -105,8 +107,9 @@ Purpose: reduce agent back-and-forth by codifying safe defaults for execution. S
 - Capture 2-3 Option Cards in `var/evidence/<tag>/options/` before convergence.
 - Update SSOT/ADR before code when contracts change.
 - Run policy + test gates after convergence; summarize outcomes.
-- Apply default convergence gates from [`docs/guides/reference/autonomous-execution.md`][ref-4]
-  unless the brief overrides them.
+- Apply default convergence gates from
+  [`docs/guides/reference/autonomous-execution.md`][authority-autonomous-execution] unless the brief
+  overrides them.
 
 ---
 
@@ -158,7 +161,6 @@ protocol's canonical proof command is the directive-owned
 }
 ```
 
-[ref-1]: ../../docs/guides/reference/autonomous-execution.md
-[ref-2]: ../../.config/tooling/control_plane/profiles/unattended.toml
-[ref-3]: ../../.config/tooling/control_plane/git.unattended.toml
-[ref-4]: ../../docs/guides/reference/autonomous-execution.md
+[authority-autonomous-execution]: ../../docs/guides/reference/autonomous-execution.md
+[profile-unattended]: ../../.config/tooling/control_plane/profiles/unattended.toml
+[profile-unattended-git]: ../../.config/tooling/control_plane/git.unattended.toml

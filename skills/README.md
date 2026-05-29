@@ -16,17 +16,18 @@ layer for this repository.
   `di-effect-*` family.
 - Canonical machine interfaces live under each skill directory as
   `skills/<skill>/agents/interface.yaml`.
-- Skill proofs live in [`.config/tooling/repo/skill_proofs.toml`][ref-2]. They prove activation fit,
-  negative controls, boundary routing, allowed composition, conflict resolution, and closure
-  validation without replacing the activation coverage SSOT. Validate present proof suites and
-  inspect high-impact coverage and relation recommendations with
+- Skill proofs live in [`.config/tooling/repo/skill_proofs.toml`][ledger-skill-proofs]. They prove
+  activation fit, negative controls, boundary routing, allowed composition, conflict resolution, and
+  closure validation without replacing the activation coverage SSOT. Validate present proof suites
+  and inspect high-impact coverage and relation recommendations with
   `di-effect repo opportunity skill-proof --check --fail-on-findings`; project proof backlog rows
   with `di-effect repo opportunity skill-proof-sync`.
 - Machine-readable activation and governance phases live in
-  [`.config/tooling/repo/skill_activation_contracts.toml`][ref-1]; public `di-effect ...`
-  changed-scope workflows auto-frontload the current working-tree governance facts, active skills,
-  and phase obligations, including untracked files. Outside that command plane, resolve applicable
-  skills explicitly with `di-effect control-plane check skill-activation --working-tree-scope` or
+  [`.config/tooling/repo/skill_activation_contracts.toml`][contract-skill-activation]; public
+  `di-effect ...` changed-scope workflows auto-frontload the current working-tree governance facts,
+  active skills, and phase obligations, including untracked files. Outside that command plane,
+  resolve applicable skills explicitly with
+  `di-effect control-plane check skill-activation --working-tree-scope` or
   `di-effect control-plane check skill-activation [<paths> ...]`.
 - The activation contract is also the subject-ownership SSOT. Each active governed skill subject has
   exactly one `authority = "primary"` owner, while `may_coactivate`, `supports`, and `excludes`
@@ -62,19 +63,19 @@ layer for this repository.
 - [openspec-change-explore](openspec-change-explore/SKILL.md)
 - [openspec-change-propose](openspec-change-propose/SKILL.md)
 - [di-effect-agent-workspace-bootstrap](di-effect-agent-workspace-bootstrap/SKILL.md)
-- [di-effect-control-plane-task-coordination][ref-3]
+- [di-effect-control-plane-task-coordination][skill-control-plane-task-coordination]
 - [di-effect-code-change-implementation](di-effect-code-change-implementation/SKILL.md)
 - [di-effect-quality-gate-triage](di-effect-quality-gate-triage/SKILL.md)
-- [di-effect-ci-runtime-parity-diagnosis][ref-6]
+- [di-effect-ci-runtime-parity-diagnosis][skill-ci-runtime-parity-diagnosis]
 - [di-effect-mcp-profile-projection](di-effect-mcp-profile-projection/SKILL.md)
 - [di-effect-openspec-governance](di-effect-openspec-governance/SKILL.md)
-- [di-effect-repo-infrastructure-governance][ref-4]
+- [di-effect-repo-infrastructure-governance][skill-repo-infrastructure-governance]
 - [di-effect-skill-portfolio-governance](di-effect-skill-portfolio-governance/SKILL.md)
-- [di-effect-knowledge-surface-governance][ref-5]
+- [di-effect-knowledge-surface-governance][skill-knowledge-surface-governance]
 
-[ref-1]: ../.config/tooling/repo/skill_activation_contracts.toml
-[ref-2]: ../.config/tooling/repo/skill_proofs.toml
-[ref-3]: di-effect-control-plane-task-coordination/SKILL.md
-[ref-4]: di-effect-repo-infrastructure-governance/SKILL.md
-[ref-5]: di-effect-knowledge-surface-governance/SKILL.md
-[ref-6]: di-effect-ci-runtime-parity-diagnosis/SKILL.md
+[contract-skill-activation]: ../.config/tooling/repo/skill_activation_contracts.toml
+[ledger-skill-proofs]: ../.config/tooling/repo/skill_proofs.toml
+[skill-ci-runtime-parity-diagnosis]: di-effect-ci-runtime-parity-diagnosis/SKILL.md
+[skill-control-plane-task-coordination]: di-effect-control-plane-task-coordination/SKILL.md
+[skill-knowledge-surface-governance]: di-effect-knowledge-surface-governance/SKILL.md
+[skill-repo-infrastructure-governance]: di-effect-repo-infrastructure-governance/SKILL.md

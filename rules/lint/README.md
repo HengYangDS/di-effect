@@ -29,7 +29,7 @@ This folder stores lint schemas and custom prose rules. It does not store accept
 
 Tool configs live under [`.config/lint/`](../../.config/lint/README.md) and
 [`pyproject.toml`](../../pyproject.toml). The markdownlint config path is stable:
-[`.config/lint/markdown/.markdownlint-cli2.yaml`][ref-1].
+[`.config/lint/markdown/.markdownlint-cli2.yaml`][config-markdownlint].
 
 ---
 
@@ -48,4 +48,4 @@ Tool configs live under [`.config/lint/`](../../.config/lint/README.md) and
 - Live checks: [RUN-90A](../../docs/guides/reference/runbook-registry.md#code-quality-local) and
   [RUN-99](../../docs/guides/reference/runbook-registry.md#code-quality-local).
 
-[ref-1]: ../../.config/lint/markdown/.markdownlint-cli2.yaml
+[config-markdownlint]: ../../.config/lint/markdown/.markdownlint-cli2.yaml

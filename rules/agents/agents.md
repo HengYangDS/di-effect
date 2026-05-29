@@ -58,8 +58,8 @@ If conflicts exist, obey the highest authority.
 1. [docs/README.md](../../docs/README.md)
 1. [docs/adr/adr-index.md](../../docs/adr/adr-index.md)
 1. [docs/guides/reference/repo-layout.md](../../docs/guides/reference/repo-layout.md)
-1. [docs/guides/reference/autonomous-execution.md][ref-1]
-1. [docs/guides/reference/runbook-registry.md][ref-2]
+1. [docs/guides/reference/autonomous-execution.md][authority-autonomous-execution]
+1. [docs/guides/reference/runbook-registry.md][runbook-registry]
 
 ---
 
@@ -143,7 +143,8 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 ## Autonomy and Reporting
 
 - Follow defaults and output requirements in [rules/agents/autonomy.md](./autonomy.md).
-- Use [docs/guides/reference/autonomous-execution.md][ref-3] for SSOT protocol.
+- Use [docs/guides/reference/autonomous-execution.md][authority-autonomous-execution] for SSOT
+  protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
 - When providing planning guidance or Next Steps for remaining work, present a complete multi-phase
   plan for the remaining scope (short-, mid-, long-term) rather than a single incremental step. Keep
@@ -188,6 +189,5 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 - Engineering principles and decision frameworks live in [rules/guidelines.md](../guidelines.md).
 - Core architecture contracts live in SSOT; do not restate them here.
 
-[ref-1]: ../../docs/guides/reference/autonomous-execution.md
-[ref-2]: ../../docs/guides/reference/runbook-registry.md
-[ref-3]: ../../docs/guides/reference/autonomous-execution.md
+[authority-autonomous-execution]: ../../docs/guides/reference/autonomous-execution.md
+[runbook-registry]: ../../docs/guides/reference/runbook-registry.md

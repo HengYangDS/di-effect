@@ -98,11 +98,11 @@ Rules are complete enough only when every governed repo surface can answer:
 
 The machine owner also types each row with `contract_kinds`, `transition_kind`, `evidence_kinds`,
 and `stop_kind`. These tokens are not prose labels; they are the closed coverage taxonomy in
-[`surface_roles.toml`][ref-1].
+[`surface_roles.toml`][registry-surface-roles].
 
 Surface matrix: this table is a checked projection of
-[`.config/tooling/repo/meta/surface_roles.toml`][ref-1]. Update that ontology owner first; then
-update this table as its human execution view.
+[`.config/tooling/repo/meta/surface_roles.toml`][registry-surface-roles]. Update that ontology owner
+first; then update this table as its human execution view.
 
 <!-- repoos:surface-coverage:start -->
 
@@ -215,4 +215,4 @@ The lowercase root activation filename is prohibited. The neutral host activatio
 Do not land rule changes that create a second source of truth, expand an exception budget, or make a
 retired surface look supported.
 
-[ref-1]: ../.config/tooling/repo/meta/surface_roles.toml
+[registry-surface-roles]: ../.config/tooling/repo/meta/surface_roles.toml

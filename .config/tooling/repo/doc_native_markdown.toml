@@ -20,16 +20,31 @@ generic_labels = [
   "reference",
   "source",
 ]
+generic_definition_label_patterns = [
+  "^ref-[0-9]+$",
+]
+semantic_definition_label_path_globs = [
+  "AGENTS.md",
+  "rules/**/*.md",
+  "skills/README.md",
+]
 suggested_role_labels = [
   "authority",
+  "config",
+  "contract",
+  "decision",
   "evidence",
+  "example",
   "external",
   "implementation",
+  "ledger",
   "proof",
+  "profile",
   "registry",
   "resource",
   "runbook",
   "schema",
+  "skill",
   "workflow",
 ]
 archive_path_segments = ["archive"]

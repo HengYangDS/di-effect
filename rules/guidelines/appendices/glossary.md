@@ -21,7 +21,7 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
 - **Artifact root**: The `var/` tree where all generated outputs and tool state must live; see
   [Artifact Paths](artifact_paths.md).
 - **Python-portability boundary**: The single import path for backports and shims; callers must not
-  version-check directly; see [ADR-032 Python Portability Boundary][ref-1].
+  version-check directly; see [ADR-032 Python Portability Boundary][adr-python-portability].
 - **DI**: Dependency Injection; components declare dependencies and an injector provides them.
 - **DRY**: Don't Repeat Yourself; eliminate redundant knowledge and duplicated logic.
 - **Gate**: A required check or policy that must pass before merge/release.
@@ -32,7 +32,7 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
 - **SSOT**: Single Source of Truth; one authoritative place for a fact or policy; see
   [docs/](../../../docs/README.md).
 - **TypeVar registry**: The central registry for shared TypeVars to prevent redefinition and drift;
-  see [`packages/di-effect-core/src/di_effect_core/types.py`][ref-2].
+  see [`packages/di-effect-core/src/di_effect_core/types.py`][registry-typevars].
 
-[ref-1]: ../../../docs/adr/accepted/adr-032-python-portability-boundary.md
-[ref-2]: ../../../packages/di-effect-core/src/di_effect_core/types.py
+[adr-python-portability]: ../../../docs/adr/accepted/adr-032-python-portability-boundary.md
+[registry-typevars]: ../../../packages/di-effect-core/src/di_effect_core/types.py

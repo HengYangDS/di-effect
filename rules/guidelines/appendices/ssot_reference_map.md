@@ -22,18 +22,20 @@ points to the domain map (or the parent document for split sections).
 ## Canonical Pointers
 
 - SSOT root: [`docs/`](../../../docs/README.md)
-- [ADR-032 Python Portability Boundary][ref-1]
-- Package Metadata Policy: [`docs/guides/reference/package-metadata-policy.md`][ref-2]
-- CLI Config Precedence: [`docs/guides/reference/cli-config-precedence.md`][ref-3]
-- Runbook Registry: [`docs/guides/reference/runbook-registry.md`][ref-4]
+- [ADR-032 Python Portability Boundary][adr-python-portability]
+- Package Metadata Policy:
+  [`docs/guides/reference/package-metadata-policy.md`][policy-package-metadata]
+- CLI Config Precedence: [`docs/guides/reference/cli-config-precedence.md`][policy-cli-config]
+- Runbook Registry: [`docs/guides/reference/runbook-registry.md`][runbook-registry]
 - Module layout check:
   [RUN-95](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
-  (`di-effect repo check layout module-layout`; [`module_layout.py`][ref-5])
+  (`di-effect repo check layout module-layout`; [`module_layout.py`][implementation-module-layout])
 - Autonomy defaults registry: [`rules/agents/autonomy.md`](../../agents/autonomy.md)
-- Ecosystem Plan (tier boundaries): [`docs/planning/archive/eco-001-ecosystem-plan.md`][ref-6]
+- Ecosystem Plan (tier boundaries):
+  [`docs/planning/archive/eco-001-ecosystem-plan.md`][planning-ecosystem]
 - REGISTRY: [`docs/operations/registry-guide.md`](../../../docs/operations/registry-guide.md)
-- Design Style Guide: [`docs/guides/design/design-style-guide.md`][ref-7]
-- TypeVar registry: [`packages/di-effect-core/src/di_effect_core/types.py`][ref-8]
+- Design Style Guide: [`docs/guides/design/design-style-guide.md`][guide-design-style]
+- TypeVar registry: [`packages/di-effect-core/src/di_effect_core/types.py`][registry-typevars]
 
 ---
 
@@ -123,13 +125,13 @@ points to the domain map (or the parent document for split sections).
 
 ### Conditional Gates and Checks
 
-- SSOT docs edits: [SSOT-01/02/03/09/18/19/25/26][ref-9] (or
+- SSOT docs edits: [SSOT-01/02/03/09/18/19/25/26][runbook-ssot-checks] (or
   [RUN-01](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates)).
-- Dependencies/pyproject: [RUN-02..05][ref-10],
+- Dependencies/pyproject: [RUN-02..05][runbook-policy-gates],
   [RUN-08](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates); internal deps
   -> [SSOT-15/16](../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct).
-- Dependency sync helpers: [RUN-65/66/67][ref-11].
-- CLI command/options: [SSOT-10/10A/10D/10E][ref-12];
+- Dependency sync helpers: [RUN-65/66/67][runbook-dependency-sync].
+- CLI command/options: [SSOT-10/10A/10D/10E][runbook-ssot-checks];
   [RUN-37](../../../docs/guides/reference/runbook-registry.md#ops--tooling).
 - Diff coverage gate:
   [RUN-07](../../../docs/guides/reference/runbook-registry.md#policy--quality-gates) (requires
@@ -138,15 +140,14 @@ points to the domain map (or the parent document for split sections).
 - Repo hygiene: [RUN-50/51/52](../../../docs/guides/reference/runbook-registry.md#maintenance).
 - Docs build: [RUN-16](../../../docs/guides/reference/runbook-registry.md#docs--publishing).
 
-[ref-1]: ../../../docs/adr/accepted/adr-032-python-portability-boundary.md
-[ref-10]: ../../../docs/guides/reference/runbook-registry.md#policy--quality-gates
-[ref-11]: ../../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync
-[ref-12]: ../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct
-[ref-2]: ../../../docs/guides/reference/package-metadata-policy.md
-[ref-3]: ../../../docs/guides/reference/cli-config-precedence.md
-[ref-4]: ../../../docs/guides/reference/runbook-registry.md
-[ref-5]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/module_layout.py
-[ref-6]: ../../../docs/planning/archive/eco-001-ecosystem-plan.md
-[ref-7]: ../../../docs/guides/design/design-style-guide.md
-[ref-8]: ../../../packages/di-effect-core/src/di_effect_core/types.py
-[ref-9]: ../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct
+[adr-python-portability]: ../../../docs/adr/accepted/adr-032-python-portability-boundary.md
+[guide-design-style]: ../../../docs/guides/design/design-style-guide.md
+[implementation-module-layout]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/module_layout.py
+[planning-ecosystem]: ../../../docs/planning/archive/eco-001-ecosystem-plan.md
+[policy-cli-config]: ../../../docs/guides/reference/cli-config-precedence.md
+[policy-package-metadata]: ../../../docs/guides/reference/package-metadata-policy.md
+[registry-typevars]: ../../../packages/di-effect-core/src/di_effect_core/types.py
+[runbook-dependency-sync]: ../../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync
+[runbook-policy-gates]: ../../../docs/guides/reference/runbook-registry.md#policy--quality-gates
+[runbook-registry]: ../../../docs/guides/reference/runbook-registry.md
+[runbook-ssot-checks]: ../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct

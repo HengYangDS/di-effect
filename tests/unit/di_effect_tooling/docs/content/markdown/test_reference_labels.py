@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import re
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -41,9 +42,10 @@ def _collect_test_line_findings(
     lines: list[str],
     *,
     policy: ReferenceLabelPolicy | None = None,
+    root: Path | None = None,
 ) -> list[str]:
     active_policy = load_reference_label_policy() if policy is None else policy
-    return collect_reference_label_line_findings(path, lines, policy=active_policy)
+    return collect_reference_label_line_findings(path, lines, policy=active_policy, root=root)
 
 
 def test_collect_line_findings_rejects_generic_source_link_label(tmp_path: Path) -> None:
@@ -87,6 +89,49 @@ def test_collect_line_findings_accepts_semantic_role_labels(tmp_path: Path) -> N
     assert findings == []
 
 
+def test_collect_line_findings_rejects_generic_reference_keys_in_semantic_paths(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'rules' / 'example.md'
+    lines = [
+        'Use [Runbook][ref-1] for proof.\n',
+        '\n',
+        '[ref-1]: ../docs/runbook.md\n',
+    ]
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        generic_definition_label_patterns=(re.compile(r'^ref-[0-9]+$'),),
+        semantic_definition_label_path_globs=('rules/**/*.md',),
+    )
+
+    findings = _collect_test_line_findings(path, lines, policy=policy, root=tmp_path)
+
+    assert findings == [
+        f'{path}:1: replace generic reference key "ref-1"',
+        f'{path}:3: replace generic reference key "ref-1"',
+    ]
+
+
+def test_collect_line_findings_allows_generic_reference_keys_outside_semantic_paths(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'docs' / 'example.md'
+    lines = ['Use [Runbook][ref-1] for proof.\n', '[ref-1]: runbook.md\n']
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        generic_definition_label_patterns=(re.compile(r'^ref-[0-9]+$'),),
+        semantic_definition_label_path_globs=('rules/**/*.md',),
+    )
+
+    findings = _collect_test_line_findings(path, lines, policy=policy, root=tmp_path)
+
+    assert findings == []
+
+
 def test_collect_line_findings_ignores_domain_source_words_and_fences(tmp_path: Path) -> None:
     path = tmp_path / 'guide.md'
     lines = [
@@ -125,6 +170,8 @@ def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> 
             [
                 '[reference_labels]',
                 'generic_labels = ["placeholder"]',
+                'generic_definition_label_patterns = ["^ref-[0-9]+$"]',
+                'semantic_definition_label_path_globs = ["rules/**/*.md"]',
                 'suggested_role_labels = ["authority", "proof"]',
                 'archive_path_segments = ["records"]',
                 '',
@@ -143,6 +190,8 @@ def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> 
     archived_path.write_text('Historical ([placeholder][ref-1]) link.\n', encoding='utf-8')
 
     assert policy.generic_labels == frozenset({'placeholder'})
+    assert policy.generic_definition_label_patterns[0].pattern == '^ref-[0-9]+$'
+    assert policy.semantic_definition_label_path_globs == ('rules/**/*.md',)
     assert 'authority, proof' in _fix_hint(policy)
     assert findings == [f'{tmp_path / "guide.md"}:1: replace generic link label "placeholder"']
     assert _collect_reference_label_findings([archived_path], policy=policy) == []
@@ -160,6 +209,8 @@ def test_run_includes_reference_label_policy_in_cache_fingerprint(
             [
                 '[reference_labels]',
                 'generic_labels = ["source"]',
+                'generic_definition_label_patterns = ["^ref-[0-9]+$"]',
+                'semantic_definition_label_path_globs = ["rules/**/*.md"]',
                 'suggested_role_labels = ["authority"]',
                 'archive_path_segments = ["archive"]',
                 '',

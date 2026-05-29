@@ -10,7 +10,8 @@ without making any vendor-specific wrapper root canonical.
 - Active repo-wide directives: [rules/agents/directives.md](rules/agents/directives.md)
 - Shared and repo-local tracked skills: [skills/README.md](skills/README.md)
 - Machine-readable agent manifest: [docs/\_meta/agent_manifest.json](docs/_meta/agent_manifest.json)
-- Active directive payload: [docs/\_meta/agent_directives/command_plane_convergence.json][ref-1]
+- Active directive payload:
+  [docs/\_meta/agent_directives/command_plane_convergence.json][directive-command-plane]
 - OpenSpec change workflow and lifecycle guidance:
   [openspec/changes/README.md](openspec/changes/README.md)
 - MCP runtime and bridge guidance: [tools/mcp/README.md](tools/mcp/README.md)
@@ -52,4 +53,4 @@ without making any vendor-specific wrapper root canonical.
   only.
 - Keep dynamic routing context in proposal facets rather than in vendor-specific bootstrap files.
 
-[ref-1]: docs/_meta/agent_directives/command_plane_convergence.json
+[directive-command-plane]: docs/_meta/agent_directives/command_plane_convergence.json
