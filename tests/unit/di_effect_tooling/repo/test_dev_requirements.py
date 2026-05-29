@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
 from di_effect_tooling.repo.requirements.groups.dev import DevRequirementsConfig
 from di_effect_tooling.repo.requirements.groups.dev import collect_dev_requirements
@@ -119,6 +120,14 @@ def test_repo_dev_requirements_use_python312_duckdb_floor() -> None:
     requirements = (Path.cwd() / '.config/requirements/requirements-dev.txt').read_text(
         encoding='utf-8'
     )
+    adapters_pyproject = load_toml_mapping(
+        Path.cwd() / 'packages/di-effect-adapters/pyproject.toml',
+        encoding='utf-8',
+    )
+    package_dependencies = adapters_pyproject['project']['dependencies']
+    expected = next(
+        dependency for dependency in package_dependencies if dependency.startswith('duckdb>=')
+    )
 
-    assert 'duckdb>=1.5.2' in requirements
+    assert expected in requirements
     assert 'duckdb>=0.9.0,<1.' not in requirements

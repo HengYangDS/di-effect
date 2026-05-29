@@ -700,8 +700,8 @@ assertions.
 
 ### Requirement: Dependency Floors Match The Terminal Python Epoch
 
-Repository dependency proof lanes MUST keep generated dependency manifests, package optional
-dependency metadata, runtime descriptors, and locks synchronized for each direct dependency floor.
+Repository dependency proof lanes MUST keep tests for current direct dependency floors derived from
+the owner metadata rather than hard-coded upgraded values.
 
 #### Scenario: direct dependency floors stay aligned with current lock evidence
 
@@ -726,6 +726,13 @@ dependency metadata, runtime descriptors, and locks synchronized for each direct
 - WHEN runtime or registry descriptors expose the same optional dependency
 - THEN those descriptors MUST expose the same requirement string
 - AND focused tests MUST fail when package metadata and descriptor floors drift apart
+
+#### Scenario: dependency floor tests derive current owner floors
+
+- GIVEN a package owner metadata file declares the active floor for a direct dependency
+- WHEN a proof test validates generated requirement projections for that dependency
+- THEN the positive expected floor MUST be read from the owner metadata
+- AND hard-coded literals MUST be reserved for retired negative-control floors
 
 ### Requirement: Active Epoch Residue Fails Full-Scope Proof
 
