@@ -887,11 +887,19 @@ def test_optional_pydantic_smoke_isolates_dependency_lock_runtime() -> None:
     content = _read_surface(Path('.config/ci/run_optional_pydantic_smoke.sh'))
 
     assert 'python -m venv "${venv_dir}"' in content
+    assert 'DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS' in content
+    assert 'di_effect_optional_pip_install_retry' in content
+    assert (
+        'di_effect_optional_pip_install_retry "${venv_python}" -m pip install '
+        '--disable-pip-version-check -r "${requirements_path}"'
+    ) in content
     assert '"${root}/packages/di-effect-core"' in content
     assert '"${root}/packages/di-effect-stdlib"' in content
     assert (
-        '"${venv_python}" -m pip install --disable-pip-version-check -e "${package_dir}"' in content
-    )
+        'di_effect_optional_pip_install_retry "${venv_python}" -m pip install '
+        '--disable-pip-version-check -e "${package_dir}"'
+    ) in content
+    assert '\n"${venv_python}" -m pip install' not in content
     assert '"${venv_python}" -m pip check' in content
     assert 'actual_major="$(' in content
     assert 'export PYTEST_DISABLE_PLUGIN_AUTOLOAD=1' in content

@@ -367,6 +367,14 @@ scanning gates.
 - AND pre-commit MUST NOT build a `shellcheck_py` hook environment that downloads ShellCheck during
   hook installation
 
+#### Scenario: optional pydantic smoke retries isolated pip installs
+
+- GIVEN a hosted CI optional pydantic smoke job installs an optional lockfile into its isolated venv
+- WHEN a pip install command fails because a package download is interrupted
+- THEN the smoke script MUST retry the same pip install command within a bounded attempt budget
+- AND the retry MUST apply before `pip check` and the optional pydantic focused tests run
+- AND the script MUST preserve the isolated venv and lockfile authority
+
 ### Requirement: Dev Toolchain Readiness Is Interpreter-Aware
 
 The dev-toolchain readiness check MUST evaluate required modules and formatter probes according to
