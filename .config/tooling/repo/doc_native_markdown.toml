@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-28"
+updated = "2026-05-29"
 
 [patterns]
 fence = "^\\s*([`~]{3,})(.*)$"
@@ -27,6 +27,30 @@ semantic_definition_label_path_globs = [
   "AGENTS.md",
   "rules/**/*.md",
   "skills/README.md",
+]
+semantic_definition_label_prefixes = [
+  "adr",
+  "authority",
+  "config",
+  "contract",
+  "decision",
+  "directive",
+  "evidence",
+  "example",
+  "external",
+  "guide",
+  "implementation",
+  "ledger",
+  "planning",
+  "policy",
+  "profile",
+  "proof",
+  "registry",
+  "resource",
+  "runbook",
+  "schema",
+  "skill",
+  "workflow",
 ]
 suggested_role_labels = [
   "authority",

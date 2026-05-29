@@ -46,6 +46,12 @@ _REFERENCE_LABEL_SEMANTIC_DEFINITION_SCOPE_BINDINGS = (
         'semantic_definition_label_path_globs',
     ),
 )
+_REFERENCE_LABEL_SEMANTIC_DEFINITION_PREFIX_BINDINGS = (
+    (
+        'DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PREFIXES',
+        'semantic_definition_label_prefixes',
+    ),
+)
 _REFERENCE_LABEL_ROLE_BINDINGS = (
     ('DOC_NATIVE_MARKDOWN_REFERENCE_SUGGESTED_ROLE_LABELS', 'suggested_role_labels'),
 )
@@ -67,6 +73,7 @@ class ReferenceLabelPolicy:
     archive_path_segments: frozenset[str]
     generic_definition_label_patterns: tuple[re.Pattern[str], ...] = ()
     semantic_definition_label_path_globs: tuple[str, ...] = ()
+    semantic_definition_label_prefixes: tuple[str, ...] = ()
 
 
 def collect_reference_label_line_findings(
@@ -94,7 +101,7 @@ def collect_reference_label_line_findings(
                 findings.append(f'{path}:{line_no}: replace generic link label "{label}"')
         if require_semantic_keys:
             findings.extend(
-                _generic_reference_key_findings(
+                _reference_key_findings(
                     path=path,
                     line=line,
                     line_no=line_no,
@@ -145,6 +152,14 @@ def bind_reference_label_fields(namespace: dict[str, object], payload: dict) -> 
         namespace,
         table,
         section='reference_labels',
+        bindings=_REFERENCE_LABEL_SEMANTIC_DEFINITION_PREFIX_BINDINGS,
+        lower=True,
+        dedupe=True,
+    )
+    bind_string_tuple_fields(
+        namespace,
+        table,
+        section='reference_labels',
         bindings=_REFERENCE_LABEL_ROLE_BINDINGS,
         lower=True,
         dedupe=True,
@@ -176,6 +191,10 @@ def _parse_reference_label_policy(payload: dict) -> ReferenceLabelPolicy:
         tuple[str, ...],
         values['DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PATH_GLOBS'],
     )
+    semantic_definition_label_prefixes = cast(
+        tuple[str, ...],
+        values['DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PREFIXES'],
+    )
     suggested_role_labels = cast(
         tuple[str, ...],
         values['DOC_NATIVE_MARKDOWN_REFERENCE_SUGGESTED_ROLE_LABELS'],
@@ -191,6 +210,7 @@ def _parse_reference_label_policy(payload: dict) -> ReferenceLabelPolicy:
             field='reference_labels.generic_definition_label_patterns',
         ),
         semantic_definition_label_path_globs=semantic_definition_label_path_globs,
+        semantic_definition_label_prefixes=semantic_definition_label_prefixes,
         suggested_role_labels=suggested_role_labels,
         archive_path_segments=frozenset(archive_path_segments),
     )
@@ -230,7 +250,10 @@ def _requires_semantic_definition_labels(
     policy: ReferenceLabelPolicy,
     root: Path | None,
 ) -> bool:
-    if not policy.generic_definition_label_patterns:
+    if (
+        not policy.generic_definition_label_patterns
+        and not policy.semantic_definition_label_prefixes
+    ):
         return False
     if not policy.semantic_definition_label_path_globs:
         return False
@@ -247,7 +270,7 @@ def _reference_path(path: Path, *, root: Path | None) -> str:
         return path.as_posix()
 
 
-def _generic_reference_key_findings(
+def _reference_key_findings(
     *,
     path: Path,
     line: str,
@@ -260,19 +283,39 @@ def _generic_reference_key_findings(
         if _inside_spans(match.start(), code_spans):
             continue
         label = _normalize_label(match.group('label'))
+        if not label:
+            continue
         if _matches_generic_definition_label(label, policy):
             findings.append(f'{path}:{line_no}: replace generic reference key "{label}"')
+        elif not _matches_semantic_definition_label(label, policy):
+            findings.append(
+                f'{path}:{line_no}: replace non-semantic reference key "{label}" '
+                'with "<prefix>-<meaning>"'
+            )
     definition = MARKDOWN_REFERENCE_DEFINITION_RE.match(line)
     if definition is not None:
         label = _normalize_label(definition.group('label'))
         if _matches_generic_definition_label(label, policy):
             findings.append(f'{path}:{line_no}: replace generic reference key "{label}"')
+        elif not _matches_semantic_definition_label(label, policy):
+            findings.append(
+                f'{path}:{line_no}: replace non-semantic reference key "{label}" '
+                'with "<prefix>-<meaning>"'
+            )
     return findings
 
 
 def _matches_generic_definition_label(label: str, policy: ReferenceLabelPolicy) -> bool:
     return any(
         pattern.match(label) is not None for pattern in policy.generic_definition_label_patterns
+    )
+
+
+def _matches_semantic_definition_label(label: str, policy: ReferenceLabelPolicy) -> bool:
+    if not policy.semantic_definition_label_prefixes:
+        return True
+    return any(
+        label.startswith(f'{prefix}-') for prefix in policy.semantic_definition_label_prefixes
     )
 
 

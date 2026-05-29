@@ -135,7 +135,9 @@ def _default_reference_label_policy() -> ReferenceLabelPolicy:
 
 def _fix_hint(policy: ReferenceLabelPolicy) -> str:
     roles = ', '.join(policy.suggested_role_labels)
+    prefixes = ', '.join(policy.semantic_definition_label_prefixes)
     return (
-        'Replace generic link text or reference keys with a semantic role such as '
-        f'{roles}, or the concrete target name.'
+        'Replace generic link text with a semantic role such as '
+        f'{roles}, and use prefix-qualified reference keys such as '
+        f'{prefixes} when configured.'
     )

@@ -38,6 +38,9 @@ def test_defaults_are_loaded() -> None:
     assert 'rules/**/*.md' in (
         doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PATH_GLOBS
     )
+    assert 'policy' in (
+        doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_SEMANTIC_DEFINITION_LABEL_PREFIXES
+    )
     assert 'implementation' in (
         doc_native_markdown_policy.DOC_NATIVE_MARKDOWN_REFERENCE_SUGGESTED_ROLE_LABELS
     )

@@ -33,6 +33,7 @@ entrypoint owns activation order; this directory owns placement clarity.
 - [Guidelines Index](README.md) and [Appendices](appendices/README.md) are indexes, not rule owners.
 - Decision pages must stay MECE and below the configured line limit.
 - Appendices must contain the `reference-only` role in their `Contract` section.
-- Bundle source order comes from [agent guide contract policy][policy], not Python-only constants.
+- Bundle source order comes from [agent guide contract policy][policy-agent-guide-contract], not
+  Python-only constants.
 
-[policy]: ../../.config/tooling/repo/agent_guide_contract.toml
+[policy-agent-guide-contract]: ../../.config/tooling/repo/agent_guide_contract.toml

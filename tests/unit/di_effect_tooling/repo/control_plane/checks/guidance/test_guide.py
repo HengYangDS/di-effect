@@ -482,6 +482,7 @@ def test_collect_semantic_reference_label_issues_rejects_generic_reference_keys(
         archive_path_segments=frozenset({'archive'}),
         generic_definition_label_patterns=(module.re.compile(r'^ref-[0-9]+$'),),
         semantic_definition_label_path_globs=('rules/**/*.md',),
+        semantic_definition_label_prefixes=('runbook',),
     )
     documents = {
         'rules/example.md': (
@@ -497,6 +498,32 @@ def test_collect_semantic_reference_label_issues_rejects_generic_reference_keys(
     assert issues == [
         'rules/example.md:5: replace generic reference key "ref-1"',
         'rules/example.md:7: replace generic reference key "ref-1"',
+    ]
+
+
+def test_collect_semantic_reference_label_issues_rejects_non_semantic_reference_keys() -> None:
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        generic_definition_label_patterns=(module.re.compile(r'^ref-[0-9]+$'),),
+        semantic_definition_label_path_globs=('rules/**/*.md',),
+        semantic_definition_label_prefixes=('policy',),
+    )
+    documents = {
+        'rules/example.md': (
+            '# Example\n\n## Contract\n\nUse [Policy][policy] for proof.\n\n[policy]: policy.toml\n'
+        )
+    }
+
+    issues = module._collect_semantic_reference_label_issues(  # noqa: SLF001
+        documents,
+        policy,
+    )
+
+    assert issues == [
+        'rules/example.md:5: replace non-semantic reference key "policy" with "<prefix>-<meaning>"',
+        'rules/example.md:7: replace non-semantic reference key "policy" with "<prefix>-<meaning>"',
     ]
 
 

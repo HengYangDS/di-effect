@@ -79,6 +79,14 @@ without requiring a vendor-specific wrapper root as repository truth.
   `.config/tooling/repo/doc_native_markdown.toml`
 - AND historical or non-scoped Markdown documents MUST NOT be blocked by this active-surface rule
 
+#### Scenario: active semantic reference keys use a prefix taxonomy
+
+- GIVEN an active Markdown document is governed by semantic reference-key validation
+- WHEN reference-style link definitions or reference-style link uses are evaluated
+- THEN every accepted reference key MUST use `<prefix>-<meaning>`
+- AND the allowed prefixes MUST be derived from `.config/tooling/repo/doc_native_markdown.toml`
+- AND bare keys such as `[policy]` MUST be reported before merge even though they are not `[ref-N]`
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any
