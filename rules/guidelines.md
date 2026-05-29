@@ -1,63 +1,67 @@
 # Development Guidelines
 
-This file is the stable interface for engineering guidance. Load only the surface needed for the
-decision at hand; open appendices only for tables, commands, or compact examples.
+Human-facing engineering guidance entrypoint. This page routes decisions; split content under
+[rules/guidelines/](guidelines/) owns the details, and the taxonomy is governed by
+[agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml).
 
 ---
 
 ## Contract
 
-| Field     | Resolution                                                                                                                                    |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/README.md](README.md), [Scope and Boundary](guidelines/scope_boundary.md), [system/tao.md](../system/tao.md), and SSOT/ADR/DEC owners. |
-| Trigger   | A code, docs, config, package, API, test, command, or quality decision needs stable engineering guidance.                                     |
-| Action    | Resolve placement first, apply the smallest relevant guidance surface, link to machine/SSOT owners, and remove parallel wording when touched. |
-| Evidence  | Focused gates, changed-scope proof, docs guideline links, bundled guideline output, and the SSOT/runbook reference named by the decision.     |
-| Stop      | Duplicate SSOT facts, prose-only exceptions, wrapper/deprecation shims, baseline resurrection, missing owner truth, or missing proof closure. |
+| Field     | Resolution                                                                                                                                                                         |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/README.md](README.md), [system/tao.md](../system/tao.md), [agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml), and linked SSOT/ADR/DEC owners. |
+| Trigger   | A code, docs, config, package, API, test, command, rule, or quality decision needs stable engineering guidance.                                                                    |
+| Action    | Resolve placement, load the smallest relevant guideline role, link to the owning machine/SSOT surface, and remove parallel wording.                                                |
+| Evidence  | `di-effect control-plane check guide`, `di-effect docs bundle-guidelines --check`, focused gates, and the owner proof named by the decision.                                       |
+| Stop      | Duplicate SSOT facts, prose-only exceptions, wrapper/deprecation shims, baseline resurrection, missing owner truth, or missing proof closure.                                      |
 
 ---
 
-## Activation Order
+## Activation Route
 
-1. [Scope and Boundary](guidelines/scope_boundary.md): decide whether the fact belongs in rules,
-   SSOT, config, or code.
-1. [Quick Reference](guidelines/quick_reference.md): apply non-negotiables and gate triggers.
-1. [Decision Lookup](guidelines/decision_lookup.md): choose the smallest safe design.
-1. [Implementation Reference](guidelines/implementation_reference.md): apply patterns.
-1. [Context and Rationale](guidelines/context_rationale.md): resolve ambiguity and preserve stable
-   anchors used by ADRs/docs.
-1. [Advanced Topics](guidelines/advanced_topics.md): score larger refactors and API evolution.
-1. [Quality Assurance](guidelines/quality_assurance.md): verify closeout readiness.
-1. [Appendices](guidelines/appendices/README.md): use maps, flags, and compact examples.
+1. **Place**: use [Scope and Boundary](guidelines/scope_boundary.md) before editing.
+1. **Decide**: use [Quick Reference](guidelines/quick_reference.md) for non-negotiables, then
+   [Decision Lookup](guidelines/decision_lookup.md) for the narrowest safe path.
+1. **Implement**: use [Implementation Reference](guidelines/implementation_reference.md) for code
+   shape, DI, Result/Effect, and pattern selection.
+1. **Interpret**: use [Context and Rationale](guidelines/context_rationale.md) only for durable
+   anchors and rationale that must stay linkable from ADRs/docs.
+1. **Scale**: use [Advanced Topics](guidelines/advanced_topics.md) for larger refactors and API
+   evolution.
+1. **Verify**: use [Quality Assurance](guidelines/quality_assurance.md) before closeout.
+1. **Lookup**: use [Appendices](guidelines/appendices/README.md) for reference-only maps, commands,
+   matrices, and examples.
 
 ---
 
-## Surface Ownership
+## Taxonomy
 
-| Surface                  | Owns                                                   | Does Not Own                       |
-| ------------------------ | ------------------------------------------------------ | ---------------------------------- |
-| Scope and boundary       | placement decision before editing                      | durable policy payloads            |
-| Quick reference          | hard defaults, stop conditions, high-signal thresholds | rationale or examples              |
-| Decision lookup          | decision route and gate sequence                       | full matrices or commands          |
-| Implementation reference | reusable design patterns                               | project-specific path facts        |
-| Context and rationale    | stable rules with durable anchors                      | volatile inventories               |
-| Advanced topics          | scoring and staged refactor/API policy                 | deprecation shims                  |
-| Quality assurance        | closeout gate                                          | policy exemptions                  |
-| Document metadata        | metadata block shape for SSOT markdown                 | domain ownership or registry facts |
-| Appendices               | reference maps and compact non-copyable examples       | new policy authority               |
+| Role      | Owns                                               | Physical Surface                            | Must Not Own                                     |
+| --------- | -------------------------------------------------- | ------------------------------------------- | ------------------------------------------------ |
+| Entry     | decision route and extension rule                  | [rules/guidelines.md](guidelines.md)        | copied policy payloads or long-form rationale    |
+| Index     | directory contents and physical placement          | [rules/guidelines/](guidelines/)            | executable rule truth                            |
+| Decision  | placement, implementation, rationale, and closeout | decision pages in [guidelines](guidelines/) | table-heavy lookup data or generated inventories |
+| Reference | lookup maps, command aids, examples, matrices      | [appendices](guidelines/appendices/)        | new policy authority or exception budgets        |
+| Metadata  | SSOT markdown authoring shape                      | [Document Metadata](guidelines/metadata.md) | domain ownership or registry facts               |
+
+The machine-owned path list and bundle order live in
+[agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml). Do not add a
+guideline file until that taxonomy has exactly one home for it.
 
 ---
 
 ## Extension Rules
 
-- Tighten an existing surface before adding a file.
-- Add an appendix only for data that is table-heavy, command-heavy, or example-heavy.
-- Keep headings as structure, not emphasis: H2 owns decisions, H3 owns local cases, H4+ is a split
-  signal.
-- Do not duplicate SSOT, ADR, manifest, TOML, JSON, or schema facts; link to the owner.
-- Do not add compatibility, deprecation, wrapper, or baseline guidance as a substitute for moving
-  callers to the canonical owner.
-- When a guideline becomes enforceable, add or update the machine check and keep this file as the
+- Tighten or split an existing role before adding a file.
+- Add a reference appendix only for table-heavy, command-heavy, or example-heavy lookup material.
+- Keep decision pages below the taxonomy size limit; move facts to SSOT or appendices when a page
+  becomes a catch-all.
+- Keep headings structural: H2 owns decisions, H3 owns local cases, and H4+ means the surface must
+  be flattened or split.
+- Do not duplicate SSOT, ADR, manifest, TOML, JSON, schema, or runbook facts; link to the owner with
+  role-specific link text.
+- When a guideline becomes enforceable, add or update the machine check and leave this page as the
   activation pointer.
 
 ---

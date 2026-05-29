@@ -60,6 +60,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     agent_guide = payload['agent_guide']
     agent_protocol_surfaces = payload['agent_protocol_surfaces']
     rule_contracts = payload.get('rule_contracts', {})
+    guideline_taxonomy = payload.get('guideline_taxonomy', {})
     rule_surfaces = payload.get('rule_surfaces', [])
 
     bind_string_tuple_fields(
@@ -141,6 +142,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         dedupe=True,
     )
     _bind_rule_contracts(module_globals, rule_contracts)
+    _bind_guideline_taxonomy(module_globals, guideline_taxonomy)
     module_globals['RULE_SURFACE_CONTRACTS'] = _load_rule_surface_contracts(rule_surfaces)
 
 
@@ -182,6 +184,71 @@ def _bind_rule_contracts(namespace: dict[str, object], raw: object) -> None:
         _table_value(table, 'disallowed_path_prefixes'),
         field='rule_contracts.disallowed_path_prefixes',
         dedupe=True,
+    )
+
+
+def _bind_guideline_taxonomy(namespace: dict[str, object], raw: object) -> None:
+    if raw is None:
+        raw = {}
+    table = _require_string_keyed_table(raw, 'guideline_taxonomy')
+    namespace['GUIDELINE_ENTRYPOINT_PATH'] = require_string(
+        _table_value(table, 'entrypoint_path', default='rules/guidelines.md'),
+        field='guideline_taxonomy.entrypoint_path',
+        normalize_path=True,
+    )
+    namespace['GUIDELINE_INDEX_PATHS'] = require_string_tuple(
+        _table_value(
+            table,
+            'index_paths',
+            default=(_table_value(table, 'index_path', default='rules/guidelines/README.md'),),
+        ),
+        field='guideline_taxonomy.index_paths',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['GUIDELINE_DECISION_PATHS'] = require_string_tuple(
+        _table_value(table, 'decision_paths'),
+        field='guideline_taxonomy.decision_paths',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['GUIDELINE_METADATA_PATHS'] = require_string_tuple(
+        _table_value(table, 'metadata_paths'),
+        field='guideline_taxonomy.metadata_paths',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['GUIDELINE_REFERENCE_PATHS'] = require_string_tuple(
+        _table_value(table, 'reference_paths'),
+        field='guideline_taxonomy.reference_paths',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['GUIDELINE_BUNDLE_SOURCE_PATHS'] = require_string_tuple(
+        _table_value(table, 'bundle_order'),
+        field='guideline_taxonomy.bundle_order',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['GUIDELINE_MAX_INDEX_LINES'] = require_int(
+        _table_value(table, 'max_index_lines', default=80),
+        field='guideline_taxonomy.max_index_lines',
+        minimum=1,
+    )
+    namespace['GUIDELINE_MAX_DECISION_LINES'] = require_int(
+        _table_value(table, 'max_decision_lines', default=220),
+        field='guideline_taxonomy.max_decision_lines',
+        minimum=1,
+    )
+    namespace['GUIDELINE_MAX_METADATA_LINES'] = require_int(
+        _table_value(table, 'max_metadata_lines', default=80),
+        field='guideline_taxonomy.max_metadata_lines',
+        minimum=1,
+    )
+    namespace['GUIDELINE_MAX_REFERENCE_LINES'] = require_int(
+        _table_value(table, 'max_reference_lines', default=240),
+        field='guideline_taxonomy.max_reference_lines',
+        minimum=1,
     )
 
 

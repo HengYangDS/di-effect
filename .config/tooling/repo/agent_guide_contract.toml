@@ -207,6 +207,55 @@ disallowed_path_prefixes = [
   "rules/lint/baselines/",
 ]
 
+[guideline_taxonomy]
+entrypoint_path = "rules/guidelines.md"
+index_paths = [
+  "rules/guidelines/README.md",
+  "rules/guidelines/appendices/README.md",
+]
+decision_paths = [
+  "rules/guidelines/scope_boundary.md",
+  "rules/guidelines/quick_reference.md",
+  "rules/guidelines/decision_lookup.md",
+  "rules/guidelines/implementation_reference.md",
+  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/advanced_topics.md",
+  "rules/guidelines/quality_assurance.md",
+]
+metadata_paths = [
+  "rules/guidelines/metadata.md",
+]
+reference_paths = [
+  "rules/guidelines/appendices/python_portability_matrix.md",
+  "rules/guidelines/appendices/artifact_paths.md",
+  "rules/guidelines/appendices/operational_flags_and_commands.md",
+  "rules/guidelines/appendices/ssot_reference_map.md",
+  "rules/guidelines/appendices/project_example_snippets.md",
+  "rules/guidelines/appendices/full_decision_matrix_reference.md",
+  "rules/guidelines/appendices/glossary.md",
+]
+bundle_order = [
+  "rules/guidelines/scope_boundary.md",
+  "rules/guidelines/quick_reference.md",
+  "rules/guidelines/decision_lookup.md",
+  "rules/guidelines/implementation_reference.md",
+  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/advanced_topics.md",
+  "rules/guidelines/quality_assurance.md",
+  "rules/guidelines/appendices/python_portability_matrix.md",
+  "rules/guidelines/appendices/artifact_paths.md",
+  "rules/guidelines/appendices/operational_flags_and_commands.md",
+  "rules/guidelines/appendices/ssot_reference_map.md",
+  "rules/guidelines/appendices/project_example_snippets.md",
+  "rules/guidelines/appendices/full_decision_matrix_reference.md",
+  "rules/guidelines/appendices/glossary.md",
+  "rules/guidelines/metadata.md",
+]
+max_index_lines = 80
+max_decision_lines = 220
+max_metadata_lines = 80
+max_reference_lines = 240
+
 [[rule_surfaces]]
 path = "rules/agents/autonomy.md"
 sections = [
@@ -273,14 +322,14 @@ markers = [
 path = "rules/guidelines.md"
 sections = [
   "Contract",
-  "Activation Order",
-  "Surface Ownership",
+  "Activation Route",
+  "Taxonomy",
   "Extension Rules",
   "Related Entry Points",
 ]
 max_heading_level = 2
 markers = [
-  "Resolve placement first",
+  "Resolve placement",
   "remove parallel wording",
   "Duplicate SSOT facts",
 ]

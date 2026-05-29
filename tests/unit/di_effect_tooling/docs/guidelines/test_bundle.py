@@ -20,6 +20,14 @@ def test_run_syncs_bundle_projection(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     captured = {}
     output_path = tmp_path / 'var' / 'artifacts' / 'docs' / 'guidelines_bundle.md'
 
+    monkeypatch.setattr(
+        module,
+        '_bundle_source_paths',
+        lambda: (
+            tmp_path / 'rules' / 'guidelines' / 'quick_reference.md',
+            tmp_path / 'rules' / 'guidelines' / 'metadata.md',
+        ),
+    )
     monkeypatch.setattr(module, '_validate_sources', lambda _paths: None)
     monkeypatch.setattr(module, '_resolve_output_path', lambda _raw: output_path)
     monkeypatch.setattr(module, '_build_bundle', lambda _paths: '# Bundle\n')
@@ -45,7 +53,7 @@ def test_run_syncs_bundle_projection(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     assert captured['root'] == module.REPO_ROOT
     assert captured['path'] == output_path
     assert captured['content'] == '# Bundle\n'
-    assert captured['label'] == '15 sections'
+    assert captured['label'] == '2 sections'
     assert captured['projections'] == ['projection']
     assert captured['sync_kwargs']['check'] is False
     assert captured['sync_kwargs']['write_message'] == 'Generated {path} with {label}'
@@ -78,4 +86,24 @@ def test_shift_headings_ignores_fenced_code_blocks() -> None:
             '',
             '### Prose Section',
         ]
+    )
+
+
+def test_bundle_source_paths_derive_from_agent_guide_policy(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        module,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            GUIDELINE_BUNDLE_SOURCE_PATHS=(
+                'rules/guidelines/quick_reference.md',
+                'rules/guidelines/metadata.md',
+            ),
+        ),
+    )
+
+    assert module._bundle_source_paths() == (  # noqa: SLF001
+        module.REPO_ROOT / 'rules/guidelines/quick_reference.md',
+        module.REPO_ROOT / 'rules/guidelines/metadata.md',
     )

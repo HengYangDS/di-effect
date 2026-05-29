@@ -41,6 +41,26 @@ def _rule_policy(*surface_paths: str) -> TestNamespace:
     )
 
 
+def _guideline_policy(**overrides: object) -> TestNamespace:
+    values = {
+        'GUIDELINE_INDEX_PATHS': ('rules/guidelines/README.md',),
+        'GUIDELINE_DECISION_PATHS': ('rules/guidelines/quick_reference.md',),
+        'GUIDELINE_METADATA_PATHS': ('rules/guidelines/metadata.md',),
+        'GUIDELINE_REFERENCE_PATHS': ('rules/guidelines/appendices/glossary.md',),
+        'GUIDELINE_BUNDLE_SOURCE_PATHS': (
+            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/appendices/glossary.md',
+            'rules/guidelines/metadata.md',
+        ),
+        'GUIDELINE_MAX_INDEX_LINES': 10,
+        'GUIDELINE_MAX_DECISION_LINES': 5,
+        'GUIDELINE_MAX_METADATA_LINES': 10,
+        'GUIDELINE_MAX_REFERENCE_LINES': 10,
+    }
+    values.update(overrides)
+    return TestNamespace(**values)
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -366,6 +386,72 @@ def test_unclassified_rule_document_reports_policy_gap() -> None:
         'rules/unknown.md: rules Markdown is not classified by the agent guide contract policy; '
         'add it to rule_surfaces or rule_contracts.path_globs, or remove the ungoverned rule '
         'surface'
+    ]
+
+
+def test_guideline_taxonomy_reports_unclassified_split_document() -> None:
+    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+        visible_paths=(
+            'rules/guidelines/README.md',
+            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/unknown.md',
+        ),
+        documents={},
+        policy=_guideline_policy(),
+    )
+
+    assert (
+        'rules/guidelines/unknown.md: guideline document is not classified by '
+        'guideline_taxonomy; add it to index_paths, decision_paths, metadata_paths, or '
+        'reference_paths'
+    ) in issues
+
+
+def test_guideline_taxonomy_reports_overlap_and_bundle_order() -> None:
+    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+        visible_paths=(
+            'rules/guidelines/README.md',
+            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/metadata.md',
+            'rules/guidelines/appendices/glossary.md',
+        ),
+        documents={},
+        policy=_guideline_policy(
+            GUIDELINE_METADATA_PATHS=('rules/guidelines/quick_reference.md',),
+            GUIDELINE_BUNDLE_SOURCE_PATHS=('rules/guidelines/metadata.md',),
+        ),
+    )
+
+    assert (
+        'rules/guidelines/quick_reference.md: guideline document has overlapping '
+        "guideline_taxonomy categories ['decision', 'metadata']; keep each guideline split "
+        'document in exactly one category'
+    ) in issues
+    assert issues[-1] == (
+        'guideline_taxonomy.bundle_order must equal decision_paths + reference_paths + '
+        "metadata_paths: expected ['rules/guidelines/quick_reference.md', "
+        "'rules/guidelines/appendices/glossary.md', 'rules/guidelines/quick_reference.md'], "
+        "found ['rules/guidelines/metadata.md']"
+    )
+
+
+def test_guideline_taxonomy_reports_line_limit() -> None:
+    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+        visible_paths=(
+            'rules/guidelines/README.md',
+            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/metadata.md',
+            'rules/guidelines/appendices/glossary.md',
+        ),
+        documents={
+            'rules/guidelines/quick_reference.md': '1\n2\n3\n4\n5\n6\n',
+        },
+        policy=_guideline_policy(),
+    )
+
+    assert issues == [
+        'rules/guidelines/quick_reference.md: guideline decision document has 6 lines; '
+        'max is 5. Split reference data, compact prose, or move facts to the owning SSOT'
     ]
 
 

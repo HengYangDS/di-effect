@@ -79,6 +79,39 @@ def test_defaults_are_loaded() -> None:
         'Stop',
     )
     assert policy.RULE_CONTRACT_REFERENCE_MARKERS == ('reference-only',)
+    assert policy.GUIDELINE_ENTRYPOINT_PATH == 'rules/guidelines.md'
+    assert policy.GUIDELINE_INDEX_PATHS == (
+        'rules/guidelines/README.md',
+        'rules/guidelines/appendices/README.md',
+    )
+    assert policy.GUIDELINE_DECISION_PATHS == (
+        'rules/guidelines/scope_boundary.md',
+        'rules/guidelines/quick_reference.md',
+        'rules/guidelines/decision_lookup.md',
+        'rules/guidelines/implementation_reference.md',
+        'rules/guidelines/context_rationale.md',
+        'rules/guidelines/advanced_topics.md',
+        'rules/guidelines/quality_assurance.md',
+    )
+    assert policy.GUIDELINE_METADATA_PATHS == ('rules/guidelines/metadata.md',)
+    assert policy.GUIDELINE_REFERENCE_PATHS == (
+        'rules/guidelines/appendices/python_portability_matrix.md',
+        'rules/guidelines/appendices/artifact_paths.md',
+        'rules/guidelines/appendices/operational_flags_and_commands.md',
+        'rules/guidelines/appendices/ssot_reference_map.md',
+        'rules/guidelines/appendices/project_example_snippets.md',
+        'rules/guidelines/appendices/full_decision_matrix_reference.md',
+        'rules/guidelines/appendices/glossary.md',
+    )
+    assert (
+        *policy.GUIDELINE_DECISION_PATHS,
+        *policy.GUIDELINE_REFERENCE_PATHS,
+        *policy.GUIDELINE_METADATA_PATHS,
+    ) == policy.GUIDELINE_BUNDLE_SOURCE_PATHS
+    assert policy.GUIDELINE_MAX_INDEX_LINES == 80
+    assert policy.GUIDELINE_MAX_DECISION_LINES == 220
+    assert policy.GUIDELINE_MAX_METADATA_LINES == 80
+    assert policy.GUIDELINE_MAX_REFERENCE_LINES == 240
     assert (
         'Do not add executable-surface alias shells such as `from x import y as main` or '
         '`main = run_y`; import and call the canonical callable directly.'
@@ -181,6 +214,17 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert policy.AGENT_PROTOCOL_SURFACE_GLOB_PATHS == ('skills/*/agents/interface.yaml',)
         assert policy.RULE_CONTRACT_ALL_RULES_MAX_HEADING_LEVEL == 3
         assert policy.RULE_CONTRACT_DISALLOWED_PATH_PREFIXES == ('rules/lint/baselines/',)
+        assert policy.GUIDELINE_ENTRYPOINT_PATH == 'rules/guidelines.md'
+        assert policy.GUIDELINE_INDEX_PATHS == (
+            'rules/guidelines/README.md',
+            'rules/guidelines/appendices/README.md',
+        )
+        assert 'rules/guidelines/quick_reference.md' in policy.GUIDELINE_DECISION_PATHS
+        assert (
+            *policy.GUIDELINE_DECISION_PATHS,
+            *policy.GUIDELINE_REFERENCE_PATHS,
+            *policy.GUIDELINE_METADATA_PATHS,
+        ) == policy.GUIDELINE_BUNDLE_SOURCE_PATHS
         assert len(policy.RULE_SURFACE_CONTRACTS) == 1
         assert policy.RULE_SURFACE_CONTRACTS[0].path == 'rules/agents/agents.md'
         assert policy.RULE_SURFACE_CONTRACTS[0].sections == ('Contract',)

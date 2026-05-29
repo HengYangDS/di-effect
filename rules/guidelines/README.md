@@ -1,40 +1,38 @@
-# Guidelines Content
+# Guidelines Index
 
-This directory is the split content behind [rules/guidelines.md](../guidelines.md). The entrypoint
-owns load order; this index owns local navigation only.
+Physical index for the split content behind [Development Guidelines](../guidelines.md). The
+entrypoint owns activation order; this directory owns placement clarity.
 
 ---
 
 ## Contract
 
-| Field     | Resolution                                                                                                                               |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../guidelines.md), [rules/README.md](../README.md), and [system/tao.md](../../system/tao.md).                      |
-| Trigger   | A reader needs to choose the right engineering-guidance subpage.                                                                         |
-| Action    | Follow the navigation order, then open only the owner page needed for the decision.                                                      |
-| Evidence  | `di-effect docs check governance guidelines-links` and `di-effect docs bundle-guidelines --check`.                                       |
-| Stop      | Missing navigation target, duplicated ownership, stale bundle output, or a subpage that becomes a parallel policy owner instead of link. |
+| Field     | Resolution                                                                                                                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Development Guidelines](../guidelines.md), [Rules System](../README.md), [Tao](../../system/tao.md), and [agent guide contract policy](../../.config/tooling/repo/agent_guide_contract.toml). |
+| Trigger   | A maintainer needs to place, move, or load a guideline document.                                                                                                                               |
+| Action    | Keep each document in exactly one taxonomy role and derive bundle order from the tracked policy.                                                                                               |
+| Evidence  | `di-effect control-plane check guide`, `di-effect docs bundle-guidelines --check`, and docs fast checks.                                                                                       |
+| Stop      | Duplicate entrypoints, catch-all decision pages, unclassified guideline files, or appendix text becoming policy truth.                                                                         |
 
 ---
 
-## Navigation
+## Contents
 
-- [Scope and Boundary](scope_boundary.md)
-- [Quick Reference](quick_reference.md)
-- [Decision Lookup](decision_lookup.md)
-- [Implementation Reference](implementation_reference.md)
-- [Context and Rationale](context_rationale.md)
-- [Advanced Topics](advanced_topics.md)
-- [Quality Assurance](quality_assurance.md)
-- [Document Metadata](metadata.md)
-- [Appendices](appendices/README.md)
+| Role      | Documents                                                                                                                                                                                                                                                                                                       |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decision  | [Scope and Boundary](scope_boundary.md), [Quick Reference](quick_reference.md), [Decision Lookup](decision_lookup.md), [Implementation Reference](implementation_reference.md), [Context and Rationale](context_rationale.md), [Advanced Topics](advanced_topics.md), [Quality Assurance](quality_assurance.md) |
+| Metadata  | [Document Metadata](metadata.md)                                                                                                                                                                                                                                                                                |
+| Reference | [Appendices](appendices/README.md)                                                                                                                                                                                                                                                                              |
 
 ---
 
 ## Directory Rules
 
-- Keep each surface MECE with the ownership table in [rules/guidelines.md](../guidelines.md).
-- Use appendices for reference data; use owner files for decisions and stop conditions.
-- Keep hierarchy shallow: H2 for owner sections, H3 only for local subcases, and no H4+ in rules.
-- Generate or check the offline bundle with `di-effect docs bundle-guidelines` after content
-  changes.
+- [Development Guidelines](../guidelines.md) is the only guidelines entrypoint.
+- [Guidelines Index](README.md) and [Appendices](appendices/README.md) are indexes, not rule owners.
+- Decision pages must stay MECE and below the configured line limit.
+- Appendices must contain the `reference-only` role in their `Contract` section.
+- Bundle source order comes from [agent guide contract policy][policy], not Python-only constants.
+
+[policy]: ../../.config/tooling/repo/agent_guide_contract.toml

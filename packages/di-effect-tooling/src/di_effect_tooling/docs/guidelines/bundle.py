@@ -7,10 +7,12 @@
 # ============================================================================
 
 import re
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
+
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
@@ -22,41 +24,19 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_str
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.artifacts.sync import ArtifactCheckReport
-from di_effect_tooling.repo.runtime.artifacts.sync import check_artifact_projections
 from di_effect_tooling.repo.runtime.artifacts.sync import run_artifact_sync
 from di_effect_tooling.repo.runtime.artifacts.sync import text_artifact_projection
 from di_effect_tooling.repo.runtime.paths.root import repo_root
-from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
+from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
+    load_agent_guide_contract_policy,
+)
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 REPO_ROOT = repo_root()
-GUIDELINES_ROOT = REPO_ROOT / 'rules' / 'guidelines'
-APPENDIX_ROOT = GUIDELINES_ROOT / 'appendices'
 DEFAULT_OUTPUT_PATH = REPO_ROOT / DOCS_ARTIFACTS.guidelines_full_markdown
-MAIN_FILES = [
-    GUIDELINES_ROOT / 'scope_boundary.md',
-    GUIDELINES_ROOT / 'quick_reference.md',
-    GUIDELINES_ROOT / 'decision_lookup.md',
-    GUIDELINES_ROOT / 'implementation_reference.md',
-    GUIDELINES_ROOT / 'context_rationale.md',
-    GUIDELINES_ROOT / 'advanced_topics.md',
-    GUIDELINES_ROOT / 'quality_assurance.md',
-]
-APPENDIX_FILES = [
-    APPENDIX_ROOT / 'python_portability_matrix.md',
-    APPENDIX_ROOT / 'artifact_paths.md',
-    APPENDIX_ROOT / 'operational_flags_and_commands.md',
-    APPENDIX_ROOT / 'ssot_reference_map.md',
-    APPENDIX_ROOT / 'project_example_snippets.md',
-    APPENDIX_ROOT / 'full_decision_matrix_reference.md',
-    APPENDIX_ROOT / 'glossary.md',
-]
-TAIL_FILES = [
-    GUIDELINES_ROOT / 'metadata.md',
-]
 
 # ============================================================================
 # CLI
@@ -111,6 +91,11 @@ def _validate_sources(paths: Sequence[Path]) -> int | None:
     return 1
 
 
+def _bundle_source_paths() -> tuple[Path, ...]:
+    policy = load_agent_guide_contract_policy()
+    return tuple(REPO_ROOT / Path(rel_path) for rel_path in policy.GUIDELINE_BUNDLE_SOURCE_PATHS)
+
+
 def _shift_headings(text: str, shift: int = 1) -> str:
     lines: list[str] = []
     in_fence = False
@@ -145,19 +130,9 @@ def _build_bundle(paths: Sequence[Path]) -> str:
     return '\n\n'.join(sections).rstrip() + '\n'
 
 
-def _check_bundle(output_path: Path, content: str) -> int:
-    return check_artifact_projections(
-        [text_artifact_projection(REPO_ROOT, output_path, content)],
-        report=ArtifactCheckReport(
-            success_message='Guidelines bundle is up to date.',
-            failure_message='Guidelines bundle is out of date. Run generate_guidelines_bundle.',
-        ),
-    )
-
-
 def _run(args: object) -> int:
     runtime_args = require_runtime_namespace(args)
-    paths = [*MAIN_FILES, *APPENDIX_FILES, *TAIL_FILES]
+    paths = _bundle_source_paths()
     missing = _validate_sources(paths)
     if missing:
         return missing
