@@ -430,12 +430,48 @@ def _classified_rule_paths(
     rule_contract_paths: Sequence[str],
     policy: RuntimeNamespace,
 ) -> frozenset[str]:
+    return frozenset(
+        _rule_classification_memberships(
+            rule_contract_paths=rule_contract_paths,
+            policy=policy,
+        )
+    )
+
+
+def _rule_classification_memberships(
+    *,
+    rule_contract_paths: Sequence[str],
+    policy: RuntimeNamespace,
+) -> dict[str, tuple[str, ...]]:
+    memberships: dict[str, list[str]] = {}
+
+    def add(category: str, rel_paths: Sequence[str]) -> None:
+        for rel_path in rel_paths:
+            memberships.setdefault(rel_path, []).append(category)
+
     base_paths = {
         RULES_ROOT_PATH.as_posix(),
         AGENT_GUIDE_PATH.as_posix(),
     }
-    surface_paths = {str(contract.path) for contract in policy.RULE_SURFACE_CONTRACTS}
-    return frozenset((*base_paths, *surface_paths, *rule_contract_paths))
+    add('base entrypoint', tuple(sorted(base_paths)))
+    add('rule_surface', tuple(str(contract.path) for contract in policy.RULE_SURFACE_CONTRACTS))
+    add('rule_contract', tuple(rule_contract_paths))
+    return {rel_path: tuple(categories) for rel_path, categories in memberships.items()}
+
+
+def _collect_rule_classification_overlap_issues(
+    memberships: dict[str, tuple[str, ...]],
+) -> list[str]:
+    issues: list[str] = []
+    for rel_path, categories in sorted(memberships.items()):
+        if len(categories) <= 1:
+            continue
+        issues.append(
+            f'{rel_path}: rules Markdown has overlapping agent guide contract classifications '
+            f'{list(categories)!r}; keep each rules document in exactly one of base entrypoint, '
+            'rule_surface, or rule_contract'
+        )
+    return issues
 
 
 def _collect_unclassified_rule_document_issues(
@@ -549,6 +585,8 @@ def _base_document_contracts(policy: RuntimeNamespace) -> tuple[_DocumentContrac
                 ),
             ),
             markers=policy.AGENT_GUIDE_EXECUTION_MARKERS + policy.AGENT_GUIDE_REPORTING_MARKERS,
+            section_markers=(('Contract', policy.RULES_ROOT_RULE_KERNEL_FIELDS),),
+            max_heading_level=int(policy.AGENT_GUIDE_MAX_HEADING_LEVEL),
             retired_public_guidance=True,
         ),
     )
@@ -647,10 +685,12 @@ def _collect_issues(root: Path) -> list[str]:
     issues: list[str] = []
     issues.extend(_collect_agent_protocol_surface_issues(visible_paths, policy))
     rule_contract_paths = _rule_contract_paths(visible_paths, policy)
-    classified_rule_paths = _classified_rule_paths(
+    rule_memberships = _rule_classification_memberships(
         rule_contract_paths=rule_contract_paths,
         policy=policy,
     )
+    classified_rule_paths = frozenset(rule_memberships)
+    issues.extend(_collect_rule_classification_overlap_issues(rule_memberships))
     issues.extend(
         _collect_unclassified_rule_document_issues(
             visible_paths,

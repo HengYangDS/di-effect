@@ -52,8 +52,15 @@ def test_defaults_are_loaded() -> None:
         'Stop',
     )
     assert 'var/system/chronicle.jsonl' in policy.RULES_ROOT_COVERAGE_SURFACE_MARKERS
+    assert policy.AGENT_GUIDE_MAX_HEADING_LEVEL == 2
+    assert 'Resolve the subject' in policy.AGENT_GUIDE_EXECUTION_MARKERS
+    assert 'linked task worktree/control plane' in policy.AGENT_GUIDE_EXECUTION_MARKERS
+    assert 'stale directive/sync-state' in policy.AGENT_GUIDE_EXECUTION_MARKERS
     assert policy.RULE_SURFACE_CONTRACTS
-    assert policy.RULE_SURFACE_CONTRACTS[0].path == 'rules/agents/agents.md'
+    assert not any(
+        contract.path == 'rules/agents/agents.md' for contract in policy.RULE_SURFACE_CONTRACTS
+    )
+    assert policy.RULE_SURFACE_CONTRACTS[0].path == 'rules/agents/autonomy.md'
     assert 'Contract' in policy.RULE_SURFACE_CONTRACTS[0].sections
     assert policy.RULE_SURFACE_CONTRACTS[0].max_heading_level == 2
     assert policy.RULE_CONTRACT_PATH_GLOBS == (

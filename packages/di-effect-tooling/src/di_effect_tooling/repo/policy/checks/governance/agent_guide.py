@@ -114,6 +114,11 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         ),
         dedupe=True,
     )
+    namespace['AGENT_GUIDE_MAX_HEADING_LEVEL'] = require_int(
+        _table_value(agent_guide, 'max_heading_level', default=6),
+        field='agent_guide.max_heading_level',
+        minimum=1,
+    )
     bind_path_tuple_fields(
         module_globals,
         agent_guide,

@@ -300,6 +300,50 @@ def test_classified_rule_paths_include_base_surfaces_and_contract_globs() -> Non
     )
 
 
+def test_rule_classification_overlap_reports_policy_gap() -> None:
+    memberships = module._rule_classification_memberships(  # noqa: SLF001
+        rule_contract_paths=('rules/guidelines/quick_reference.md',),
+        policy=_rule_policy('rules/agents/agents.md'),
+    )
+
+    issues = module._collect_rule_classification_overlap_issues(memberships)  # noqa: SLF001
+
+    assert issues == [
+        'rules/agents/agents.md: rules Markdown has overlapping agent guide contract '
+        "classifications ['base entrypoint', 'rule_surface']; keep each rules document in "
+        'exactly one of base entrypoint, rule_surface, or rule_contract'
+    ]
+
+
+def test_base_agent_guide_contract_preserves_contract_marker_checks() -> None:
+    policy = TestNamespace(
+        ROOT_AGENTS_REQUIRED_SECTIONS=(),
+        ROOT_AGENTS_CANONICAL_SURFACES=(),
+        ROOT_AGENTS_OPERATING_RULE_MARKERS=(),
+        RULES_ROOT_REQUIRED_SECTIONS=(),
+        RULES_ROOT_AUTHORITY_ORDER=(),
+        RULES_ROOT_ENTRY_POINTS=(),
+        RULES_ROOT_TAO_ALIGNMENT_MARKERS=(),
+        RULES_ROOT_RULE_KERNEL_FIELDS=('Authority', 'Trigger'),
+        RULES_ROOT_COVERAGE_AXES=(),
+        RULES_ROOT_COVERAGE_SURFACE_MARKERS=(),
+        AGENT_GUIDE_REQUIRED_SECTIONS=(),
+        AGENT_GUIDE_AUTHORITY_ORDER=(),
+        AGENT_GUIDE_REQUIRED_READING=(),
+        AGENT_GUIDE_EXECUTION_MARKERS=(),
+        AGENT_GUIDE_REPORTING_MARKERS=(),
+        AGENT_GUIDE_MAX_HEADING_LEVEL=2,
+    )
+
+    contracts = module._base_document_contracts(policy)  # noqa: SLF001
+    agent_guide_contract = next(
+        contract for contract in contracts if contract.rel_path == 'rules/agents/agents.md'
+    )
+
+    assert agent_guide_contract.section_markers == (('Contract', ('Authority', 'Trigger')),)
+    assert agent_guide_contract.max_heading_level == 2
+
+
 def test_unclassified_rule_document_reports_policy_gap() -> None:
     issues = module._collect_unclassified_rule_document_issues(  # noqa: SLF001
         (

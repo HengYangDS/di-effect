@@ -47,6 +47,16 @@ without requiring a vendor-specific wrapper root as repository truth.
 - AND the checker MUST derive the classification boundary from
   `.config/tooling/repo/agent_guide_contract.toml` rather than a second rules registry
 
+#### Scenario: rules Markdown classification is mutually exclusive
+
+- GIVEN a live Markdown document exists under `rules/`
+- WHEN `di-effect control-plane check guide` evaluates the repository
+- THEN the document MUST belong to at most one of the base rule entrypoint, declared `rule_surface`,
+  or `rule_contracts.path_globs` categories
+- AND overlapping classification MUST be reported as a guide contract issue before merge
+- AND the checker MUST derive category membership from
+  `.config/tooling/repo/agent_guide_contract.toml` rather than a second rules registry
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any

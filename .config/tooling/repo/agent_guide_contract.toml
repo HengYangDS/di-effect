@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-28"
+updated = "2026-05-29"
 
 [root_agents]
 sections = [
@@ -113,6 +113,7 @@ entry_points = [
 ]
 
 [agent_guide]
+max_heading_level = 2
 sections = [
   "Contract",
   "Scope",
@@ -147,6 +148,9 @@ required_reading = [
   "docs/guides/reference/runbook-registry.md",
 ]
 execution_markers = [
+  "Resolve the subject",
+  "linked task worktree/control plane",
+  "stale directive/sync-state",
   "linked `task/*` worktree",
   "Branch-role contract: `task/*` is local execution state, `integration/*` is local proof state, and `submit/*` is the only developer-publishable remote review branch.",
   "Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use `di-effect repo task-branch export-submit task/<task-id> --push`, and for local closure, use `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.",
@@ -201,27 +205,6 @@ reference_markers = [
 ]
 disallowed_path_prefixes = [
   "rules/lint/baselines/",
-]
-
-[[rule_surfaces]]
-path = "rules/agents/agents.md"
-sections = [
-  "Contract",
-  "Scope",
-  "Authority Order",
-  "Required Reading (SSOT-first)",
-  "Execution Defaults",
-  "Operating Kernel",
-  "Autonomy and Reporting",
-  "Coordination (Control Plane)",
-  "Change Boundaries",
-  "Engineering Authority",
-]
-max_heading_level = 2
-markers = [
-  "Resolve the subject",
-  "linked task worktree/control plane",
-  "stale directive/sync-state",
 ]
 
 [[rule_surfaces]]
