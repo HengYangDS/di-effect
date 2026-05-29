@@ -37,6 +37,16 @@ without requiring a vendor-specific wrapper root as repository truth.
 - AND `di-effect control-plane check guide` MUST validate the same rendered projection rather than a
   separate copy of the coverage rendering logic
 
+#### Scenario: rules Markdown classification is closed by the guide contract
+
+- GIVEN a live Markdown document exists under `rules/`
+- WHEN `di-effect control-plane check guide` evaluates the repository
+- THEN the document MUST be classified as a base rule entrypoint, a declared `rule_surface`, or a
+  path matched by `rule_contracts.path_globs`
+- AND unclassified rules Markdown MUST be reported as a guide contract issue before merge
+- AND the checker MUST derive the classification boundary from
+  `.config/tooling/repo/agent_guide_contract.toml` rather than a second rules registry
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any

@@ -35,6 +35,12 @@ def _ontology(*coverages: TestNamespace) -> TestNamespace:
     )
 
 
+def _rule_policy(*surface_paths: str) -> TestNamespace:
+    return TestNamespace(
+        RULE_SURFACE_CONTRACTS=tuple(TestNamespace(path=path) for path in surface_paths),
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -272,6 +278,50 @@ def test_check_rules_root_coverage_matrix_reports_drift() -> None:
         "'di-effect control-plane check guide', 'missing contract'), found "
         "('rules', 'repo.policy', 'rules/README.md', 'rule edit -> guide check', "
         "'di-effect control-plane check guide', 'missing contract')"
+    ]
+
+
+def test_classified_rule_paths_include_base_surfaces_and_contract_globs() -> None:
+    policy = _rule_policy('rules/agents/directives.md', 'rules/guidelines.md')
+
+    classified = module._classified_rule_paths(  # noqa: SLF001
+        rule_contract_paths=('rules/guidelines/quick_reference.md',),
+        policy=policy,
+    )
+
+    assert classified == frozenset(
+        {
+            'rules/README.md',
+            'rules/agents/agents.md',
+            'rules/agents/directives.md',
+            'rules/guidelines.md',
+            'rules/guidelines/quick_reference.md',
+        }
+    )
+
+
+def test_unclassified_rule_document_reports_policy_gap() -> None:
+    issues = module._collect_unclassified_rule_document_issues(  # noqa: SLF001
+        (
+            'rules/README.md',
+            'rules/agents/agents.md',
+            'rules/guidelines/quick_reference.md',
+            'rules/unknown.md',
+            'docs/unknown.md',
+        ),
+        classified_rule_paths=frozenset(
+            {
+                'rules/README.md',
+                'rules/agents/agents.md',
+                'rules/guidelines/quick_reference.md',
+            }
+        ),
+    )
+
+    assert issues == [
+        'rules/unknown.md: rules Markdown is not classified by the agent guide contract policy; '
+        'add it to rule_surfaces or rule_contracts.path_globs, or remove the ungoverned rule '
+        'surface'
     ]
 
 

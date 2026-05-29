@@ -425,6 +425,38 @@ def _rule_contract_paths(
     ]
 
 
+def _classified_rule_paths(
+    *,
+    rule_contract_paths: Sequence[str],
+    policy: RuntimeNamespace,
+) -> frozenset[str]:
+    base_paths = {
+        RULES_ROOT_PATH.as_posix(),
+        AGENT_GUIDE_PATH.as_posix(),
+    }
+    surface_paths = {str(contract.path) for contract in policy.RULE_SURFACE_CONTRACTS}
+    return frozenset((*base_paths, *surface_paths, *rule_contract_paths))
+
+
+def _collect_unclassified_rule_document_issues(
+    visible_paths: Sequence[str],
+    *,
+    classified_rule_paths: frozenset[str],
+) -> list[str]:
+    issues: list[str] = []
+    for rel_path in visible_paths:
+        if not rel_path.startswith('rules/') or not rel_path.endswith('.md'):
+            continue
+        if rel_path in classified_rule_paths:
+            continue
+        issues.append(
+            f'{rel_path}: rules Markdown is not classified by the agent guide contract policy; '
+            'add it to rule_surfaces or rule_contracts.path_globs, or remove the ungoverned rule '
+            'surface'
+        )
+    return issues
+
+
 def _collect_rule_tree_contract_issues(
     root: Path,
     documents: dict[str, str],
@@ -615,6 +647,16 @@ def _collect_issues(root: Path) -> list[str]:
     issues: list[str] = []
     issues.extend(_collect_agent_protocol_surface_issues(visible_paths, policy))
     rule_contract_paths = _rule_contract_paths(visible_paths, policy)
+    classified_rule_paths = _classified_rule_paths(
+        rule_contract_paths=rule_contract_paths,
+        policy=policy,
+    )
+    issues.extend(
+        _collect_unclassified_rule_document_issues(
+            visible_paths,
+            classified_rule_paths=classified_rule_paths,
+        )
+    )
     documents: dict[str, str] = {
         rel_path: read_text(root / Path(rel_path), encoding='utf-8')
         for rel_path in (
