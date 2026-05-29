@@ -164,7 +164,10 @@ def test_defaults_are_loaded() -> None:
         in policy.AGENT_GUIDE_EXECUTION_MARKERS
     )
     assert 'system/tao.md' in policy.AGENT_GUIDE_AUTHORITY_ORDER
+    assert policy.AGENT_GUIDE_AUTHORITY_ROWS[0].label == 'Tao'
+    assert policy.AGENT_GUIDE_AUTHORITY_ROWS[0].path_labels == ('Tao',)
     assert 'system/tao.md' in policy.AGENT_GUIDE_REQUIRED_READING
+    assert policy.AGENT_GUIDE_REQUIRED_READING_ROWS[0].label == 'Tao'
     assert 'rules/README.md' in policy.AGENT_GUIDE_REQUIRED_READING
     assert 'Make session output state-sensitive' in policy.AGENT_GUIDE_REPORTING_MARKERS
     assert not any(
@@ -221,10 +224,17 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 '',
                 '[agent_guide]',
                 'sections = ["Authority Order"]',
-                'authority_order = ["docs/README.md"]',
-                'required_reading = ["rules/README.md"]',
                 'execution_markers = ["Evidence required"]',
                 'reporting_markers = ["Next Steps section"]',
+                '',
+                '[[agent_guide.authority_rows]]',
+                'label = "Docs"',
+                'paths = ["docs/README.md"]',
+                'path_labels = ["Docs"]',
+                '',
+                '[[agent_guide.required_reading_rows]]',
+                'path = "rules/README.md"',
+                'label = "Rules"',
                 '',
                 '[agent_protocol_surfaces]',
                 'exact_paths = ["AGENTS.md"]',
@@ -262,7 +272,10 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert policy.RULES_ROOT_ENTRY_POINTS == ('AGENTS.md',)
         assert policy.RULES_ROOT_AUTHORITY_ROWS[0].path_labels == ('Docs',)
         assert policy.RULES_ROOT_RULE_KERNEL_ROWS[0].requirement == 'Link owner truth.'
+        assert policy.AGENT_GUIDE_AUTHORITY_ORDER == ('docs/README.md',)
+        assert policy.AGENT_GUIDE_AUTHORITY_ROWS[0].label == 'Docs'
         assert policy.AGENT_GUIDE_REQUIRED_READING == ('rules/README.md',)
+        assert policy.AGENT_GUIDE_REQUIRED_READING_ROWS[0].label == 'Rules'
         assert policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS == ('AGENTS.md',)
         assert policy.AGENT_PROTOCOL_SURFACE_PREFIX_PATHS == ('rules/agents/',)
         assert policy.AGENT_PROTOCOL_SURFACE_GLOB_PATHS == ('skills/*/agents/interface.yaml',)

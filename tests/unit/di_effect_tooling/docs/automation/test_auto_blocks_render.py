@@ -116,6 +116,77 @@ def test_render_rules_authority_order_uses_policy_rows(
     assert 'tracked schemas' in rendered
 
 
+def test_render_agent_guide_authority_order_uses_policy_rows(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            AGENT_GUIDE_AUTHORITY_ROWS=(
+                TestNamespace(
+                    label='Tao',
+                    paths=('system/tao.md',),
+                    path_labels=('Tao source',),
+                    detail='',
+                ),
+                TestNamespace(
+                    label='Local conventions',
+                    paths=(),
+                    path_labels=(),
+                    detail='package-local notes',
+                ),
+            ),
+        ),
+    )
+    (tmp_path / 'system').mkdir(parents=True)
+    (tmp_path / 'system' / 'tao.md').write_text('# Tao\n', encoding='utf-8')
+
+    rendered = auto_blocks_render._render_agent_guide_authority_order(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/agents/agents.md'),
+    )
+
+    assert rendered == (
+        '1. Tao: [Tao source](../../system/tao.md)\n1. Local conventions: package-local notes\n'
+    )
+
+
+def test_render_agent_guide_required_reading_uses_policy_rows(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            AGENT_GUIDE_REQUIRED_READING_ROWS=(
+                TestNamespace(path='system/tao.md', label='Tao', detail=''),
+                TestNamespace(
+                    path='rules/agents/agents.md',
+                    label='Agent Guide',
+                    detail='this file',
+                ),
+            ),
+        ),
+    )
+    for path, title in (
+        ('system/tao.md', 'Tao'),
+        ('rules/agents/agents.md', 'Agent Guide'),
+    ):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f'# {title}\n', encoding='utf-8')
+
+    rendered = auto_blocks_render._render_agent_guide_required_reading(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/agents/agents.md'),
+    )
+
+    assert rendered == ('1. [Tao](../../system/tao.md)\n1. [Agent Guide](agents.md) (this file)\n')
+
+
 def test_render_rules_taxonomy_tables_use_policy_rows(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

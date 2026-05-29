@@ -85,6 +85,14 @@ def _rules_entry_points_block(root: Path, _policy: dict, doc_path: Path) -> str:
     return _render_rules_entry_points(root, doc_path=doc_path)
 
 
+def _agent_guide_authority_order_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_agent_guide_authority_order(root, doc_path=doc_path)
+
+
+def _agent_guide_required_reading_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_agent_guide_required_reading(root, doc_path=doc_path)
+
+
 def _guideline_activation_route_block(root: Path, _policy: dict, doc_path: Path) -> str:
     return _render_guideline_activation_route(root, doc_path=doc_path)
 
@@ -188,6 +196,51 @@ def _render_rules_entry_points(root: Path, *, doc_path: Path) -> str:
         for row in tuple(policy.RULES_ROOT_ENTRY_POINT_ROWS)
     ]
     return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_agent_guide_authority_order(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    lines = [
+        _authority_line(root, doc_path=doc_path, row=row)
+        for row in tuple(policy.AGENT_GUIDE_AUTHORITY_ROWS)
+    ]
+    return '\n'.join(lines) + '\n'
+
+
+def _render_agent_guide_required_reading(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    lines = [
+        _required_reading_line(root, doc_path=doc_path, row=row)
+        for row in tuple(policy.AGENT_GUIDE_REQUIRED_READING_ROWS)
+    ]
+    return '\n'.join(lines) + '\n'
+
+
+def _authority_line(root: Path, *, doc_path: Path, row: DynamicValue) -> str:
+    paths = tuple(row.paths)
+    resolution = _format_path_resolution(
+        root,
+        doc_path=doc_path,
+        rel_paths=paths,
+        labels=tuple(row.path_labels),
+        detail=row.detail,
+    )
+    if resolution:
+        return f'1. {row.label}: {resolution}'
+    return f'1. {row.label}'
+
+
+def _required_reading_line(root: Path, *, doc_path: Path, row: DynamicValue) -> str:
+    target = _markdown_target_link(
+        root,
+        doc_path=doc_path,
+        rel_path=row.path,
+        label=row.label or None,
+    )
+    line = f'1. {target}'
+    if row.detail:
+        line += f' ({row.detail})'
+    return line
 
 
 def _render_guideline_activation_route(root: Path, *, doc_path: Path) -> str:
@@ -550,6 +603,8 @@ _AUTO_BLOCK_RENDERERS: dict[str, AutoBlockRenderer] = {
     'rules_header_grammar': _rules_header_grammar_block,
     'rules_placement_taxonomy': _rules_placement_taxonomy_block,
     'rules_entry_points': _rules_entry_points_block,
+    'agent_guide_authority_order': _agent_guide_authority_order_block,
+    'agent_guide_required_reading': _agent_guide_required_reading_block,
     'guideline_activation_route': _guideline_activation_route_block,
     'guideline_taxonomy': _guideline_taxonomy_block,
     'guideline_index': _guideline_index_block,

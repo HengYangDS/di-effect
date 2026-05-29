@@ -136,15 +136,19 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         field='agent_guide.max_heading_level',
         minimum=1,
     )
-    bind_path_tuple_fields(
-        module_globals,
-        agent_guide,
-        section='agent_guide',
-        bindings=(
-            ('AGENT_GUIDE_AUTHORITY_ORDER', 'authority_order'),
-            ('AGENT_GUIDE_REQUIRED_READING', 'required_reading'),
-        ),
-        dedupe=True,
+    agent_guide_authority_rows = _load_labeled_path_group_rows(
+        _table_value(agent_guide, 'authority_rows', default=()),
+        field='agent_guide.authority_rows',
+    )
+    agent_guide_required_reading_rows = _load_labeled_path_rows(
+        _table_value(agent_guide, 'required_reading_rows', default=()),
+        field='agent_guide.required_reading_rows',
+    )
+    namespace['AGENT_GUIDE_AUTHORITY_ROWS'] = agent_guide_authority_rows
+    namespace['AGENT_GUIDE_REQUIRED_READING_ROWS'] = agent_guide_required_reading_rows
+    namespace['AGENT_GUIDE_AUTHORITY_ORDER'] = _derive_authority_order(agent_guide_authority_rows)
+    namespace['AGENT_GUIDE_REQUIRED_READING'] = tuple(
+        row.path for row in agent_guide_required_reading_rows
     )
     bind_path_tuple_fields(
         module_globals,
@@ -313,29 +317,54 @@ def _load_guideline_route_steps(raw: object) -> tuple[RuntimeNamespace, ...]:
 
 
 def _load_rules_root_authority_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    return _load_labeled_path_group_rows(raw, field='rules_root.authority_rows')
+
+
+def _load_labeled_path_group_rows(raw: object, *, field: str) -> tuple[RuntimeNamespace, ...]:
     if not isinstance(raw, list | tuple):
-        raise TypeError(f'Expected rules_root.authority_rows list, got {type(raw).__name__}')
+        raise TypeError(f'Expected {field} list, got {type(raw).__name__}')
     rows = []
     for index, item in enumerate(raw):
-        field = f'rules_root.authority_rows[{index}]'
-        table = _require_string_keyed_table(item, field)
+        row_field = f'{field}[{index}]'
+        table = _require_string_keyed_table(item, row_field)
         raw_paths = table.get('paths', [])
         paths = require_string_tuple(
             raw_paths,
-            field=f'{field}.paths',
+            field=f'{row_field}.paths',
             normalize_paths=True,
             dedupe=True,
         )
         rows.append(
             RuntimeNamespace(
-                label=require_string(table['label'], field=f'{field}.label'),
+                label=require_string(table['label'], field=f'{row_field}.label'),
                 paths=paths,
                 path_labels=_matching_string_tuple(
                     table.get('path_labels', []),
-                    field=f'{field}.path_labels',
+                    field=f'{row_field}.path_labels',
                     expected_count=len(paths),
                 ),
-                detail=_optional_string(table.get('detail', ''), field=f'{field}.detail'),
+                detail=_optional_string(table.get('detail', ''), field=f'{row_field}.detail'),
+            )
+        )
+    return tuple(rows)
+
+
+def _load_labeled_path_rows(raw: object, *, field: str) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected {field} list, got {type(raw).__name__}')
+    rows = []
+    for index, item in enumerate(raw):
+        row_field = f'{field}[{index}]'
+        table = _require_string_keyed_table(item, row_field)
+        rows.append(
+            RuntimeNamespace(
+                path=require_string(
+                    table['path'],
+                    field=f'{row_field}.path',
+                    normalize_path=True,
+                ),
+                label=_optional_string(table.get('label', ''), field=f'{row_field}.label'),
+                detail=_optional_string(table.get('detail', ''), field=f'{row_field}.detail'),
             )
         )
     return tuple(rows)

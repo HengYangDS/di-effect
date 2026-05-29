@@ -97,3 +97,9 @@ doc_path = "rules/README.md"
 
 [auto_blocks.rules_entry_points]
 doc_path = "rules/README.md"
+
+[auto_blocks.agent_guide_authority_order]
+doc_path = "rules/agents/agents.md"
+
+[auto_blocks.agent_guide_required_reading]
+doc_path = "rules/agents/agents.md"

@@ -36,11 +36,15 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 ## Authority Order
 
-1. Tao: [system/tao.md](../../system/tao.md)
+<!-- DOC-AUTO: agent_guide_authority_order -->
+
+1. Tao: [Tao](../../system/tao.md)
 1. Architecture & Guides: [Docs Index](../../docs/README.md)
-1. ADRs/DECs: [ADR Index](../../docs/adr/adr-index.md) and [DEC Index](../../docs/dec/dec-index.md)
-1. Rules: [rules/README.md](../README.md) (this file is the agent entrypoint)
-1. Local conventions
+1. ADRs/DECs: [ADR Index](../../docs/adr/adr-index.md), [DEC Index](../../docs/dec/dec-index.md)
+1. Rules: [Rules System](../README.md), this file is the agent entrypoint
+1. Local conventions: package, tool, or team-local notes
+
+<!-- /DOC-AUTO -->
 
 If conflicts exist, obey the highest authority.
 
@@ -48,18 +52,22 @@ If conflicts exist, obey the highest authority.
 
 ## Required Reading (SSOT-first)
 
-1. [system/tao.md](../../system/tao.md)
-1. [rules/README.md](../README.md)
-1. [rules/agents/agents.md](./agents.md) (this file)
-1. [rules/agents/directives.md](./directives.md)
-1. [rules/agents/autonomy.md](./autonomy.md)
-1. [rules/agents/coordination.md](./coordination.md)
-1. [rules/guidelines.md](../guidelines.md)
-1. [docs/README.md](../../docs/README.md)
-1. [docs/adr/adr-index.md](../../docs/adr/adr-index.md)
-1. [docs/guides/reference/repo-layout.md](../../docs/guides/reference/repo-layout.md)
-1. [docs/guides/reference/autonomous-execution.md][authority-autonomous-execution]
-1. [docs/guides/reference/runbook-registry.md][runbook-registry]
+<!-- DOC-AUTO: agent_guide_required_reading -->
+
+1. [Tao](../../system/tao.md)
+1. [Rules System](../README.md)
+1. [Agent Guide](agents.md) (this file)
+1. [Active Agent Directives](directives.md)
+1. [Agent Autonomy](autonomy.md)
+1. [Agent Coordination](coordination.md)
+1. [Development Guidelines](../guidelines.md)
+1. [Docs Index](../../docs/README.md)
+1. [ADR Index](../../docs/adr/adr-index.md)
+1. [Repo Layout](../../docs/guides/reference/repo-layout.md)
+1. [Autonomous Execution](../../docs/guides/reference/autonomous-execution.md)
+1. [Runbook Registry](../../docs/guides/reference/runbook-registry.md)
+
+<!-- /DOC-AUTO -->
 
 ---
 
@@ -190,4 +198,3 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 - Core architecture contracts live in SSOT; do not restate them here.
 
 [authority-autonomous-execution]: ../../docs/guides/reference/autonomous-execution.md
-[runbook-registry]: ../../docs/guides/reference/runbook-registry.md

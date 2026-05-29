@@ -252,27 +252,6 @@ sections = [
   "Change Boundaries",
   "Engineering Authority",
 ]
-authority_order = [
-  "system/tao.md",
-  "docs/README.md",
-  "docs/adr/adr-index.md",
-  "docs/dec/dec-index.md",
-  "rules/README.md",
-]
-required_reading = [
-  "system/tao.md",
-  "rules/README.md",
-  "rules/agents/agents.md",
-  "rules/agents/directives.md",
-  "rules/agents/autonomy.md",
-  "rules/agents/coordination.md",
-  "rules/guidelines.md",
-  "docs/README.md",
-  "docs/adr/adr-index.md",
-  "docs/guides/reference/repo-layout.md",
-  "docs/guides/reference/autonomous-execution.md",
-  "docs/guides/reference/runbook-registry.md",
-]
 execution_markers = [
   "Resolve the subject",
   "linked task worktree/control plane",
@@ -294,6 +273,86 @@ reporting_markers = [
   "Store evidence under `var/evidence/<tag>/` when required.",
   "Make session output state-sensitive",
 ]
+
+[[agent_guide.authority_rows]]
+label = "Tao"
+paths = ["system/tao.md"]
+path_labels = ["Tao"]
+
+[[agent_guide.authority_rows]]
+label = "Architecture & Guides"
+paths = ["docs/README.md"]
+path_labels = ["Docs Index"]
+
+[[agent_guide.authority_rows]]
+label = "ADRs/DECs"
+paths = [
+  "docs/adr/adr-index.md",
+  "docs/dec/dec-index.md",
+]
+path_labels = [
+  "ADR Index",
+  "DEC Index",
+]
+
+[[agent_guide.authority_rows]]
+label = "Rules"
+paths = ["rules/README.md"]
+path_labels = ["Rules System"]
+detail = "this file is the agent entrypoint"
+
+[[agent_guide.authority_rows]]
+label = "Local conventions"
+detail = "package, tool, or team-local notes"
+
+[[agent_guide.required_reading_rows]]
+path = "system/tao.md"
+label = "Tao"
+
+[[agent_guide.required_reading_rows]]
+path = "rules/README.md"
+label = "Rules System"
+
+[[agent_guide.required_reading_rows]]
+path = "rules/agents/agents.md"
+label = "Agent Guide"
+detail = "this file"
+
+[[agent_guide.required_reading_rows]]
+path = "rules/agents/directives.md"
+label = "Active Agent Directives"
+
+[[agent_guide.required_reading_rows]]
+path = "rules/agents/autonomy.md"
+label = "Agent Autonomy"
+
+[[agent_guide.required_reading_rows]]
+path = "rules/agents/coordination.md"
+label = "Agent Coordination"
+
+[[agent_guide.required_reading_rows]]
+path = "rules/guidelines.md"
+label = "Development Guidelines"
+
+[[agent_guide.required_reading_rows]]
+path = "docs/README.md"
+label = "Docs Index"
+
+[[agent_guide.required_reading_rows]]
+path = "docs/adr/adr-index.md"
+label = "ADR Index"
+
+[[agent_guide.required_reading_rows]]
+path = "docs/guides/reference/repo-layout.md"
+label = "Repo Layout"
+
+[[agent_guide.required_reading_rows]]
+path = "docs/guides/reference/autonomous-execution.md"
+label = "Autonomous Execution"
+
+[[agent_guide.required_reading_rows]]
+path = "docs/guides/reference/runbook-registry.md"
+label = "Runbook Registry"
 
 [agent_protocol_surfaces]
 exact_paths = [
