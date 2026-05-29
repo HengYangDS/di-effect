@@ -250,6 +250,63 @@ def _bind_guideline_taxonomy(namespace: dict[str, object], raw: object) -> None:
         field='guideline_taxonomy.max_reference_lines',
         minimum=1,
     )
+    namespace['GUIDELINE_ROUTE_STEPS'] = _load_guideline_route_steps(
+        _table_value(table, 'route_steps', default=()),
+    )
+    namespace['GUIDELINE_ROLE_ROWS'] = _load_guideline_role_rows(
+        _table_value(table, 'roles', default=()),
+    )
+
+
+def _load_guideline_route_steps(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected guideline_taxonomy.route_steps list, got {type(raw).__name__}')
+    steps = []
+    for index, item in enumerate(raw):
+        field = f'guideline_taxonomy.route_steps[{index}]'
+        table = _require_string_keyed_table(item, field)
+        steps.append(
+            RuntimeNamespace(
+                step=require_string(table['step'], field=f'{field}.step'),
+                paths=require_string_tuple(
+                    table['paths'],
+                    field=f'{field}.paths',
+                    normalize_paths=True,
+                    dedupe=True,
+                ),
+                use_when=require_string(table['use_when'], field=f'{field}.use_when'),
+            )
+        )
+    return tuple(steps)
+
+
+def _load_guideline_role_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected guideline_taxonomy.roles list, got {type(raw).__name__}')
+    roles = []
+    for index, item in enumerate(raw):
+        field = f'guideline_taxonomy.roles[{index}]'
+        table = _require_string_keyed_table(item, field)
+        roles.append(
+            RuntimeNamespace(
+                name=require_string(table['name'], field=f'{field}.name'),
+                owns=require_string(table['owns'], field=f'{field}.owns'),
+                surface_label=require_string(
+                    table['surface_label'],
+                    field=f'{field}.surface_label',
+                ),
+                surface_path=require_string(
+                    table['surface_path'],
+                    field=f'{field}.surface_path',
+                    normalize_path=True,
+                ),
+                must_not_own=require_string(
+                    table['must_not_own'],
+                    field=f'{field}.must_not_own',
+                ),
+            )
+        )
+    return tuple(roles)
 
 
 def _load_rule_surface_contracts(raw: object) -> tuple[RuntimeNamespace, ...]:

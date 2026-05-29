@@ -256,6 +256,79 @@ max_decision_lines = 220
 max_metadata_lines = 80
 max_reference_lines = 240
 
+[[guideline_taxonomy.route_steps]]
+step = "Place"
+paths = ["rules/guidelines/scope_boundary.md"]
+use_when = "Before editing a governed surface."
+
+[[guideline_taxonomy.route_steps]]
+step = "Decide"
+paths = [
+  "rules/guidelines/quick_reference.md",
+  "rules/guidelines/decision_lookup.md",
+]
+use_when = "Choose non-negotiables and the narrowest safe path."
+
+[[guideline_taxonomy.route_steps]]
+step = "Implement"
+paths = ["rules/guidelines/implementation_reference.md"]
+use_when = "Shape code, DI, Result/Effect, and pattern choices."
+
+[[guideline_taxonomy.route_steps]]
+step = "Interpret"
+paths = ["rules/guidelines/context_rationale.md"]
+use_when = "Read durable anchors and rationale that must remain linkable."
+
+[[guideline_taxonomy.route_steps]]
+step = "Scale"
+paths = ["rules/guidelines/advanced_topics.md"]
+use_when = "Plan larger refactors and API evolution."
+
+[[guideline_taxonomy.route_steps]]
+step = "Verify"
+paths = ["rules/guidelines/quality_assurance.md"]
+use_when = "Close proof gaps before closeout."
+
+[[guideline_taxonomy.route_steps]]
+step = "Lookup"
+paths = ["rules/guidelines/appendices/README.md"]
+use_when = "Find reference-only maps, commands, matrices, and examples."
+
+[[guideline_taxonomy.roles]]
+name = "Entry"
+owns = "decision route and extension rule"
+surface_label = "Development Guidelines"
+surface_path = "rules/guidelines.md"
+must_not_own = "copied policy payloads or long-form rationale"
+
+[[guideline_taxonomy.roles]]
+name = "Index"
+owns = "directory contents and physical placement"
+surface_label = "Guidelines Index"
+surface_path = "rules/guidelines/"
+must_not_own = "executable rule truth"
+
+[[guideline_taxonomy.roles]]
+name = "Decision"
+owns = "placement, implementation, rationale, and closeout"
+surface_label = "decision pages"
+surface_path = "rules/guidelines/"
+must_not_own = "table-heavy lookup data or generated inventories"
+
+[[guideline_taxonomy.roles]]
+name = "Reference"
+owns = "lookup maps, command aids, examples, and matrices"
+surface_label = "appendices"
+surface_path = "rules/guidelines/appendices/"
+must_not_own = "new policy authority or exception budgets"
+
+[[guideline_taxonomy.roles]]
+name = "Metadata"
+owns = "SSOT markdown authoring shape"
+surface_label = "Document Metadata"
+surface_path = "rules/guidelines/metadata.md"
+must_not_own = "domain ownership or registry facts"
+
 [[rule_surfaces]]
 path = "rules/agents/autonomy.md"
 sections = [

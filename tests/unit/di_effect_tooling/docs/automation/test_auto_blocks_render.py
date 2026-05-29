@@ -20,6 +20,102 @@ from tests._toml import write_toml_text_file
 # ============================================================================
 
 
+def test_render_guideline_activation_route_uses_policy_route_steps(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            GUIDELINE_ROUTE_STEPS=(
+                TestNamespace(
+                    step='Place',
+                    paths=('rules/guidelines/scope_boundary.md',),
+                    use_when='Before editing.',
+                ),
+                TestNamespace(
+                    step='Decide',
+                    paths=(
+                        'rules/guidelines/quick_reference.md',
+                        'rules/guidelines/decision_lookup.md',
+                    ),
+                    use_when='Choose the narrowest path.',
+                ),
+            ),
+        ),
+    )
+    for path, title in (
+        ('rules/guidelines/scope_boundary.md', 'Scope and Boundary'),
+        ('rules/guidelines/quick_reference.md', 'Quick Reference'),
+        ('rules/guidelines/decision_lookup.md', 'Decision Lookup'),
+    ):
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f'# {title}\n', encoding='utf-8')
+
+    rendered = auto_blocks_render._render_guideline_activation_route(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/guidelines.md'),
+    )
+
+    assert '| Step' in rendered
+    assert '| **Place**' in rendered
+    assert '[Scope and Boundary](guidelines/scope_boundary.md)' in rendered
+    assert 'Before editing.' in rendered
+    assert '| **Decide**' in rendered
+    assert '[Quick Reference](guidelines/quick_reference.md)' in rendered
+    assert '[Decision Lookup](guidelines/decision_lookup.md)' in rendered
+    assert 'Choose the narrowest path.' in rendered
+
+
+def test_render_guideline_taxonomy_uses_policy_roles(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            GUIDELINE_ROLE_ROWS=(
+                TestNamespace(
+                    name='Entry',
+                    owns='decision route',
+                    surface_label='Development Guidelines',
+                    surface_path='rules/guidelines.md',
+                    must_not_own='copied payloads',
+                ),
+                TestNamespace(
+                    name='Reference',
+                    owns='lookup maps',
+                    surface_label='appendices',
+                    surface_path='rules/guidelines/appendices/',
+                    must_not_own='policy authority',
+                ),
+            ),
+        ),
+    )
+    (tmp_path / 'rules' / 'guidelines' / 'appendices').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'rules' / 'guidelines.md').write_text(
+        '# Development Guidelines\n', encoding='utf-8'
+    )
+
+    rendered = auto_blocks_render._render_guideline_taxonomy(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/guidelines.md'),
+    )
+
+    assert '| Role' in rendered
+    assert '| Entry' in rendered
+    assert 'decision route' in rendered
+    assert '[Development Guidelines](guidelines.md)' in rendered
+    assert 'copied payloads' in rendered
+    assert '| Reference' in rendered
+    assert 'lookup maps' in rendered
+    assert '[appendices](guidelines/appendices/)' in rendered
+    assert 'policy authority' in rendered
+
+
 def test_render_guideline_index_uses_policy_taxonomy(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

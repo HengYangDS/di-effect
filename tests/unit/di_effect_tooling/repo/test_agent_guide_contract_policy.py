@@ -112,6 +112,16 @@ def test_defaults_are_loaded() -> None:
     assert policy.GUIDELINE_MAX_DECISION_LINES == 220
     assert policy.GUIDELINE_MAX_METADATA_LINES == 80
     assert policy.GUIDELINE_MAX_REFERENCE_LINES == 240
+    assert policy.GUIDELINE_ROUTE_STEPS[0].step == 'Place'
+    assert policy.GUIDELINE_ROUTE_STEPS[0].paths == ('rules/guidelines/scope_boundary.md',)
+    assert policy.GUIDELINE_ROUTE_STEPS[0].use_when == 'Before editing a governed surface.'
+    assert policy.GUIDELINE_ROUTE_STEPS[-1].step == 'Lookup'
+    assert policy.GUIDELINE_ROUTE_STEPS[-1].paths == ('rules/guidelines/appendices/README.md',)
+    assert policy.GUIDELINE_ROLE_ROWS[0].name == 'Entry'
+    assert policy.GUIDELINE_ROLE_ROWS[0].surface_path == 'rules/guidelines.md'
+    assert policy.GUIDELINE_ROLE_ROWS[1].surface_path == 'rules/guidelines/'
+    assert policy.GUIDELINE_ROLE_ROWS[-1].name == 'Metadata'
+    assert policy.GUIDELINE_ROLE_ROWS[-1].surface_path == 'rules/guidelines/metadata.md'
     assert (
         'Do not add executable-surface alias shells such as `from x import y as main` or '
         '`main = run_y`; import and call the canonical callable directly.'

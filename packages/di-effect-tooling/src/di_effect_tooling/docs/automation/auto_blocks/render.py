@@ -47,6 +47,10 @@ else:
 
 def render_block(block_id: str, root: Path, policy: dict, *, doc_path: Path) -> str:
     """Render one configured auto-block."""
+    if block_id == 'guideline_activation_route':
+        return _render_guideline_activation_route(root, doc_path=doc_path)
+    if block_id == 'guideline_taxonomy':
+        return _render_guideline_taxonomy(root, doc_path=doc_path)
     if block_id == 'guideline_index':
         return _render_guideline_index(root, doc_path=doc_path)
     if block_id == 'guideline_appendices_index':
@@ -63,6 +67,40 @@ def render_block(block_id: str, root: Path, policy: dict, *, doc_path: Path) -> 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _render_guideline_activation_route(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Step', 'Load', 'Use When')
+    rows = [
+        (
+            f'**{step.step}**',
+            _guideline_link_list(root, doc_path=doc_path, rel_paths=tuple(step.paths)),
+            step.use_when,
+        )
+        for step in tuple(policy.GUIDELINE_ROUTE_STEPS)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_guideline_taxonomy(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Role', 'Owns', 'Physical Surface', 'Must Not Own')
+    rows = [
+        (
+            role.name,
+            role.owns,
+            _guideline_target_link(
+                root,
+                doc_path=doc_path,
+                rel_path=role.surface_path,
+                label=role.surface_label,
+            ),
+            role.must_not_own,
+        )
+        for role in tuple(policy.GUIDELINE_ROLE_ROWS)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
 
 
 def _render_guideline_index(root: Path, *, doc_path: Path) -> str:
@@ -101,9 +139,31 @@ def _guideline_link_line(
     rel_path: str,
     indent: str = '',
 ) -> str:
+    return f'{indent}- {_guideline_target_link(root, doc_path=doc_path, rel_path=rel_path)}'
+
+
+def _guideline_link_list(
+    root: Path,
+    *,
+    doc_path: Path,
+    rel_paths: Sequence[str],
+) -> str:
+    return ', '.join(
+        _guideline_target_link(root, doc_path=doc_path, rel_path=rel_path) for rel_path in rel_paths
+    )
+
+
+def _guideline_target_link(
+    root: Path,
+    *,
+    doc_path: Path,
+    rel_path: str,
+    label: str | None = None,
+) -> str:
     target = Path(rel_path)
-    title = _document_title(root / target)
-    return f'{indent}- [{title}]({_relative_link(doc_path, target, is_dir=False)})'
+    is_dir = rel_path.endswith('/') or (root / target).is_dir()
+    title = label if label is not None else _document_title(root / target)
+    return f'[{title}]({_relative_link(doc_path, target, is_dir=is_dir)})'
 
 
 def _document_title(path: Path) -> str:

@@ -20,30 +20,35 @@ Human-facing engineering guidance entrypoint. This page routes decisions; split 
 
 ## Activation Route
 
-1. **Place**: use [Scope and Boundary](guidelines/scope_boundary.md) before editing.
-1. **Decide**: use [Quick Reference](guidelines/quick_reference.md) for non-negotiables, then
-   [Decision Lookup](guidelines/decision_lookup.md) for the narrowest safe path.
-1. **Implement**: use [Implementation Reference](guidelines/implementation_reference.md) for code
-   shape, DI, Result/Effect, and pattern selection.
-1. **Interpret**: use [Context and Rationale](guidelines/context_rationale.md) only for durable
-   anchors and rationale that must stay linkable from ADRs/docs.
-1. **Scale**: use [Advanced Topics](guidelines/advanced_topics.md) for larger refactors and API
-   evolution.
-1. **Verify**: use [Quality Assurance](guidelines/quality_assurance.md) before closeout.
-1. **Lookup**: use [Appendices](guidelines/appendices/README.md) for reference-only maps, commands,
-   matrices, and examples.
+<!-- DOC-AUTO: guideline_activation_route -->
+
+| Step          | Load                                                                                               | Use When                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **Place**     | [Scope and Boundary](guidelines/scope_boundary.md)                                                 | Before editing a governed surface.                            |
+| **Decide**    | [Quick Reference](guidelines/quick_reference.md), [Decision Lookup](guidelines/decision_lookup.md) | Choose non-negotiables and the narrowest safe path.           |
+| **Implement** | [Implementation Reference](guidelines/implementation_reference.md)                                 | Shape code, DI, Result/Effect, and pattern choices.           |
+| **Interpret** | [Context and Rationale](guidelines/context_rationale.md)                                           | Read durable anchors and rationale that must remain linkable. |
+| **Scale**     | [Advanced Topics](guidelines/advanced_topics.md)                                                   | Plan larger refactors and API evolution.                      |
+| **Verify**    | [Quality Assurance](guidelines/quality_assurance.md)                                               | Close proof gaps before closeout.                             |
+| **Lookup**    | [Appendices](guidelines/appendices/README.md)                                                      | Find reference-only maps, commands, matrices, and examples.   |
+
+<!-- /DOC-AUTO -->
 
 ---
 
 ## Taxonomy
 
+<!-- DOC-AUTO: guideline_taxonomy -->
+
 | Role      | Owns                                               | Physical Surface                            | Must Not Own                                     |
 | --------- | -------------------------------------------------- | ------------------------------------------- | ------------------------------------------------ |
-| Entry     | decision route and extension rule                  | [rules/guidelines.md](guidelines.md)        | copied policy payloads or long-form rationale    |
-| Index     | directory contents and physical placement          | [rules/guidelines/](guidelines/)            | executable rule truth                            |
-| Decision  | placement, implementation, rationale, and closeout | decision pages in [guidelines](guidelines/) | table-heavy lookup data or generated inventories |
-| Reference | lookup maps, command aids, examples, matrices      | [appendices](guidelines/appendices/)        | new policy authority or exception budgets        |
+| Entry     | decision route and extension rule                  | [Development Guidelines](guidelines.md)     | copied policy payloads or long-form rationale    |
+| Index     | directory contents and physical placement          | [Guidelines Index](guidelines/)             | executable rule truth                            |
+| Decision  | placement, implementation, rationale, and closeout | [decision pages](guidelines/)               | table-heavy lookup data or generated inventories |
+| Reference | lookup maps, command aids, examples, and matrices  | [appendices](guidelines/appendices/)        | new policy authority or exception budgets        |
 | Metadata  | SSOT markdown authoring shape                      | [Document Metadata](guidelines/metadata.md) | domain ownership or registry facts               |
+
+<!-- /DOC-AUTO -->
 
 The machine-owned path list and bundle order live in
 [agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml). Do not add a
