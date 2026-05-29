@@ -226,10 +226,10 @@ a second documentation authority.
 - Optional deps (pydantic base):
   [`.config/requirements/requirements-optional-pydantic.txt`][config-optional-pydantic].
 - Optional deps (pydantic profiles, install in separate envs):
-  [`.config/requirements/requirements-optional-pydantic-orchestration.txt`][config-optional-pydantic-orchestration],
-  [`.config/requirements/requirements-optional-pydantic-governance.txt`][config-optional-pydantic-governance],
-  [`.config/requirements/requirements-optional-pydantic-db.txt`][config-optional-pydantic-db],
-  [`.config/requirements/requirements-optional-pydantic-dataeng.txt`][config-optional-pydantic-dataeng].
+  [orchestration requirements][config-optional-pydantic-orchestration],
+  [governance requirements][config-optional-pydantic-governance],
+  [database requirements][config-optional-pydantic-db], and
+  [data engineering requirements][config-optional-pydantic-dataeng].
 - Use [RUN-73](docs/guides/reference/runbook-registry.md) for optional lockfiles.
 - Dev lockfile: [`.config/requirements/requirements-dev.lock`][config-dev-lockfile] (plus optional
   lockfiles via [RUN-72](docs/guides/reference/runbook-registry.md)).
