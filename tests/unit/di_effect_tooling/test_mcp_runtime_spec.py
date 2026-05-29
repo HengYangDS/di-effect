@@ -117,12 +117,12 @@ def test_runtime_spec_rejects_invalid_host_command_policy_suffix() -> None:
 def test_load_runtime_spec_uses_self_contained_packaged_defaults(tmp_path: Path) -> None:
     spec = load_mcp_runtime_spec(root=tmp_path)
 
-    assert spec.mcp_version == 'mcp>=1.27.0'
+    assert spec.mcp_version == 'mcp>=1.27.1'
     assert spec.default_server_names == ()
     assert spec.repo_packages == ()
     assert spec.doctor_optional_executables == ('docker',)
     assert spec.host_command_policy.windows_wrapper_suffix == '.cmd'
-    assert ('typer', '__version__', 'typer>=0.25.1') in spec.runtime_attr_checks
+    assert ('typer', '__version__', 'typer>=0.26.3') in spec.runtime_attr_checks
 
 
 def test_load_runtime_spec_applies_repo_runtime_overrides() -> None:

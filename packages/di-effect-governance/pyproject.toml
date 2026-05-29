@@ -44,15 +44,15 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 datahub = [
-  "acryl-datahub>=1.5.0.18",
+  "acryl-datahub>=1.6.0",
 ]
 
 openlineage = [
-  "openlineage-python>=1.46.0",
+  "openlineage-python>=1.47.1",
 ]
 
 openmetadata = [
-  "openmetadata-ingestion>=1.12.6.4",
+  "openmetadata-ingestion>=1.12.9.0",
 ]
 
 # ---------------------------------------------------------------------------

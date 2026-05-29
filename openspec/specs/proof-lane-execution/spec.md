@@ -1895,7 +1895,9 @@ binaries under a registered stable runtime subject instead of disposable temp st
 
 Hosted Python portability lanes MUST bootstrap and execute with dependencies and planning behavior
 that are compatible with the active matrix interpreter, and MUST reserve host-only tool failures for
-the proof lanes that actually execute those tools.
+the proof lanes that actually execute those tools. Hosted and local CI portability matrices MUST
+cover every active Python minor from `tool.di_effect.python.min` through
+`tool.di_effect.python.max`.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
@@ -1930,6 +1932,16 @@ the proof lanes that actually execute those tools.
 - THEN the tests MUST patch a repo-owned lazy import boundary
 - AND they MUST NOT depend on incidental module-level imports such as `importlib`
 - AND the module import MUST still succeed when the optional dependency is unavailable
+
+#### Scenario: portability matrices include the active maximum Python version
+
+- GIVEN `pyproject.toml` declares `tool.di_effect.python.min = "3.12"`
+- AND it declares `tool.di_effect.python.max = "3.14"`
+- WHEN hosted GitHub, hosted GitLab, local GitHub emulator, and local GitLab emulator portability
+  matrix surfaces are evaluated
+- THEN every portability matrix MUST include Python 3.12, Python 3.13, and Python 3.14
+- AND the matrix coverage check MUST derive the expected versions from the repository Python policy
+  rather than a second hand-maintained list
 
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 

@@ -209,7 +209,7 @@ unless explicitly enabled. Use `@pytest.mark.requires_env(...)` /
 - Env names `py312`, `py313`, ... resolve to `<env-root>/<name>` so tox-managed env caches,
   repo-local prefixes, and other explicit roots all follow one shape without a manager-specific code
   path.
-- Use `--envlist py312,py313` for the active epoch matrix.
+- Use `--envlist py312,py313,py314` for the active epoch matrix.
 - Matrix runs emit per-env summaries in `<reports-dir>/<env>/summary.*` and a consolidated
   `matrix-summary.*` in `<reports-dir>`.
 - Matrix summary tables include Allure report paths when `--allure` is enabled.

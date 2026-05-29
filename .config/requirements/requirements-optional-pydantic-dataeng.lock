@@ -27,7 +27,7 @@ babel==2.18.0
     # via agate
 bcrypt==5.0.0
     # via paramiko
-certifi==2026.4.22
+certifi==2026.5.20
     # via
     #   httpcore
     #   httpx
@@ -38,7 +38,7 @@ cffi==2.0.0 ; platform_python_implementation != 'PyPy'
     #   pynacl
 charset-normalizer==3.4.7
     # via requests
-click==8.3.3
+click==8.4.1
     # via
     #   dask
     #   dbt-core
@@ -72,17 +72,17 @@ dask==2023.7.1
     #   soda-core-pandas-dask
 dask-sql==2023.8.0
     # via soda-core-pandas-dask
-dbt-adapters==1.22.10
+dbt-adapters==1.24.2
     # via dbt-core
 dbt-common==1.38.0
     # via
     #   dbt-adapters
     #   dbt-core
-dbt-core==1.11.8
+dbt-core==1.11.11
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
 dbt-extractor==0.6.0
     # via dbt-core
-dbt-protos==1.0.474
+dbt-protos==1.0.514
     # via
     #   dbt-adapters
     #   dbt-common
@@ -91,7 +91,7 @@ dbt-semantic-interfaces==0.9.0
     # via dbt-core
 deepdiff==8.6.2
     # via dbt-common
-deltalake==1.5.1
+deltalake==1.6.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
 deprecated==1.3.1
     # via deltalake
@@ -99,7 +99,7 @@ distributed==2023.7.1
     # via
     #   dask
     #   dask-sql
-fastapi==0.136.1
+fastapi==0.136.3
     # via dask-sql
 filelock==3.29.0
     # via ray
@@ -109,7 +109,7 @@ fsspec==2026.4.0
     #   dask
 googleapis-common-protos==1.75.0
     # via opentelemetry-exporter-otlp-proto-http
-great-expectations==1.17.1
+great-expectations==1.17.2
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
 grpcio==1.80.0
     # via
@@ -127,12 +127,12 @@ httpx==0.28.1
     # via
     #   -r .config/requirements/requirements-optional-pydantic-dataeng.txt
     #   dask-sql
-idna==3.13
+idna==3.17
     # via
     #   anyio
     #   httpx
     #   requests
-importlib-metadata==8.7.1
+importlib-metadata==8.9.0
     # via
     #   dask
     #   dbt-semantic-interfaces
@@ -189,34 +189,34 @@ msgpack==1.1.2
     #   distributed
     #   mashumaro
     #   ray
-narwhals==2.20.0
+narwhals==2.21.2
     # via altair
 networkx==3.6.1
     # via dbt-core
-numpy==2.4.4
+numpy==2.4.6
     # via
     #   -r .config/requirements/requirements-optional-pydantic-dataeng.txt
     #   dask
     #   great-expectations
     #   pandas
     #   scipy
-opentelemetry-api==1.42.0
+opentelemetry-api==1.42.1
     # via
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
     #   soda-core
-opentelemetry-exporter-otlp-proto-common==1.42.0
+opentelemetry-exporter-otlp-proto-common==1.42.1
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-http==1.42.0
+opentelemetry-exporter-otlp-proto-http==1.42.1
     # via soda-core
-opentelemetry-proto==1.42.0
+opentelemetry-proto==1.42.1
     # via
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-sdk==1.42.0
+opentelemetry-sdk==1.42.1
     # via opentelemetry-exporter-otlp-proto-http
-opentelemetry-semantic-conventions==0.63b0
+opentelemetry-semantic-conventions==0.63b1
     # via opentelemetry-sdk
 orderly-set==5.5.0
     # via deepdiff
@@ -230,13 +230,13 @@ packaging==25.0
     #   great-expectations
     #   marshmallow
     #   ray
-pandas==3.0.2
+pandas==3.0.3
     # via
     #   -r .config/requirements/requirements-optional-pydantic-dataeng.txt
     #   dask
     #   dask-sql
     #   great-expectations
-paramiko==4.0.0
+paramiko==5.0.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
 parsedatetime==2.6
     # via agate
@@ -246,11 +246,11 @@ pathspec==0.12.1
     # via
     #   dbt-common
     #   dbt-core
-platformdirs==4.9.6
+platformdirs==4.10.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
-polars==1.40.1
+polars==1.41.1
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
-polars-runtime-32==1.40.1
+polars-runtime-32==1.41.1
     # via polars
 prompt-toolkit==3.0.52
     # via dask-sql
@@ -270,14 +270,14 @@ pyarrow==24.0.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
 pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
-pydantic==2.13.3
+pydantic==2.13.4
     # via
     #   dbt-core
     #   dbt-semantic-interfaces
     #   fastapi
     #   great-expectations
     #   soda-core
-pydantic-core==2.46.3
+pydantic-core==2.46.4
     # via pydantic
 pygments==2.20.0
     # via dask-sql
@@ -315,7 +315,7 @@ referencing==0.37.0
     # via
     #   jsonschema
     #   jsonschema-specifications
-requests==2.33.1
+requests==2.34.2
     # via
     #   dbt-common
     #   dbt-core
@@ -324,7 +324,7 @@ requests==2.33.1
     #   ray
     #   snowplow-tracker
     #   soda-core
-rpds-py==0.30.0
+rpds-py==2026.5.1
     # via
     #   jsonschema
     #   referencing
@@ -350,7 +350,7 @@ sqlparse==0.5.5
     # via
     #   dbt-core
     #   soda-core
-starlette==1.0.0
+starlette==1.2.0
     # via fastapi
 tabulate==0.10.0
     # via dask-sql
@@ -363,7 +363,7 @@ toolz==1.1.0
     #   dask
     #   distributed
     #   partd
-tornado==6.5.5
+tornado==6.5.6
     # via distributed
 tqdm==4.67.3
     # via great-expectations
@@ -405,17 +405,17 @@ tzlocal==5.3.1
     # via
     #   dask-sql
     #   great-expectations
-urllib3==2.6.3
+urllib3==2.7.0
     # via
     #   distributed
     #   requests
-uvicorn==0.47.0
+uvicorn==0.48.0
     # via dask-sql
 wcwidth==0.7.0
     # via prompt-toolkit
-wrapt==2.1.2
+wrapt==2.2.1
     # via deprecated
 zict==3.0.0
     # via distributed
-zipp==3.23.1
+zipp==4.1.0
     # via importlib-metadata

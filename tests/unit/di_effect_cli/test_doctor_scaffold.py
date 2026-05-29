@@ -80,7 +80,7 @@ def test_scaffold_plugin_creates_files(tmp_path: Path) -> None:
     pyproject = (plugin_dir / 'pyproject.toml').read_text(encoding='utf-8')
     assert 'di-effect-cli-plugin-demo-plugin' in pyproject
     assert 'di-effect-core>=0.4.0' in pyproject
-    assert 'typer>=0.25.1' in pyproject
+    assert 'typer>=0.26.3' in pyproject
     cli = (plugin_dir / 'src' / 'demo_plugin' / 'cli.py').read_text(encoding='utf-8')
     assert 'from di_effect_core.hooks.plugins import Manifest' in cli
     assert 'entry_point_group="di_effect_cli.plugins"' in cli

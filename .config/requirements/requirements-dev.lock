@@ -38,11 +38,11 @@ build==1.5.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 cachecontrol==0.14.4 ; python_full_version < '3.15'
     # via pip-audit
-cachetools==7.1.3
+cachetools==7.1.4
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   tox
-certifi==2026.4.22 ; python_full_version < '3.15'
+certifi==2026.5.20 ; python_full_version < '3.15'
     # via requests
 cfgv==3.5.0 ; python_full_version < '3.15'
     # via pre-commit
@@ -52,7 +52,7 @@ charset-normalizer==3.4.7 ; python_full_version < '3.15'
     # via
     #   docformatter
     #   requests
-click==8.4.0
+click==8.4.1
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   black
@@ -60,7 +60,6 @@ click==8.4.0
     #   docstr-coverage
     #   import-linter
     #   pydoclint
-    #   typer
     #   uvicorn
 codespell==2.4.1 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
@@ -75,7 +74,8 @@ colorama==0.4.6 ; python_full_version < '3.15' or sys_platform == 'win32'
     #   sphinx
     #   tox
     #   tqdm
-coverage==7.14.0
+    #   typer
+coverage==7.14.1
     # via pytest-cov
 cyclonedx-python-lib==11.7.0 ; python_full_version < '3.15'
     # via pip-audit
@@ -99,13 +99,13 @@ docutils==0.20.1 ; python_full_version < '3.15'
     # via
     #   myst-parser
     #   sphinx
-duckdb==1.5.2
+duckdb==1.5.3
     # via -r .config/requirements/requirements-dev.txt
 execnet==2.1.2
     # via pytest-xdist
-faker==40.18.0
+faker==40.19.1
     # via -r .config/requirements/requirements-dev.txt
-fastapi==0.136.1
+fastapi==0.136.3
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   import-linter
@@ -117,7 +117,7 @@ filelock==3.29.0 ; python_full_version < '3.15'
     #   virtualenv
 furo==2025.12.19 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-greenlet==3.5.0 ; platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64'
+greenlet==3.5.1 ; platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64'
     # via sqlalchemy
 grimp==3.14 ; python_full_version < '3.15'
     # via
@@ -125,11 +125,11 @@ grimp==3.14 ; python_full_version < '3.15'
     #   import-linter
 h11==0.16.0
     # via uvicorn
-hypothesis==6.152.9 ; python_full_version < '3.15'
+hypothesis==6.155.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 identify==2.6.19 ; python_full_version < '3.15'
     # via pre-commit
-idna==3.15
+idna==3.17
     # via
     #   anyio
     #   requests
@@ -227,7 +227,7 @@ pip-audit==2.10.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 pip-requirements-parser==32.0.1 ; python_full_version < '3.15'
     # via pip-audit
-platformdirs==4.9.6 ; python_full_version < '3.15'
+platformdirs==4.10.0 ; python_full_version < '3.15'
     # via
     #   black
     #   pip-audit
@@ -269,7 +269,7 @@ pylint==4.0.5 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 pyparsing==3.3.2 ; python_full_version < '3.15'
     # via pip-requirements-parser
-pyproject-api==1.10.0 ; python_full_version < '3.15'
+pyproject-api==1.10.1 ; python_full_version < '3.15'
     # via tox
 pyproject-hooks==1.2.0 ; python_full_version < '3.15'
     # via build
@@ -285,7 +285,7 @@ pytest==9.0.3
     #   pytest-env
     #   pytest-timeout
     #   pytest-xdist
-pytest-asyncio==1.3.0 ; python_full_version < '3.15'
+pytest-asyncio==1.4.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 pytest-benchmark==5.2.3 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
@@ -297,7 +297,7 @@ pytest-timeout==2.4.0
     # via -r .config/requirements/requirements-dev.txt
 pytest-xdist==3.8.0
     # via -r .config/requirements/requirements-dev.txt
-python-discovery==1.3.1 ; python_full_version < '3.15'
+python-discovery==1.4.0 ; python_full_version < '3.15'
     # via
     #   tox
     #   virtualenv
@@ -330,7 +330,7 @@ rich==15.0.0
     #   import-linter
     #   pip-audit
     #   typer
-rpds-py==0.30.0
+rpds-py==2026.5.1
     # via
     #   jsonschema
     #   referencing
@@ -342,13 +342,13 @@ rust-just==1.46.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 shellingham==1.5.4
     # via typer
-snowballstemmer==3.0.1 ; python_full_version < '3.15'
+snowballstemmer==3.1.0 ; python_full_version < '3.15'
     # via sphinx
 sortedcontainers==2.4.0 ; python_full_version < '3.15'
     # via
     #   cyclonedx-python-lib
     #   hypothesis
-soupsieve==2.8.3 ; python_full_version < '3.15'
+soupsieve==2.8.4 ; python_full_version < '3.15'
     # via beautifulsoup4
 sphinx==7.4.7 ; python_full_version < '3.15'
     # via
@@ -378,9 +378,9 @@ sphinxcontrib-qthelp==2.0.0 ; python_full_version < '3.15'
     # via sphinx
 sphinxcontrib-serializinghtml==2.0.0 ; python_full_version < '3.15'
     # via sphinx
-sqlalchemy==2.0.49
+sqlalchemy==2.0.50
     # via -r .config/requirements/requirements-dev.txt
-starlette==1.0.0
+starlette==1.2.0
     # via fastapi
 stdlib-list==0.12.0 ; python_full_version < '3.15'
     # via pydeps
@@ -397,13 +397,13 @@ tomli-w==1.2.0 ; python_full_version < '3.15'
     #   tox
 tomlkit==0.15.0 ; python_full_version < '3.15'
     # via pylint
-tox==4.54.0 ; python_full_version < '3.15'
+tox==4.55.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 tqdm==4.67.3 ; python_full_version < '3.15'
     # via docstr-coverage
 ty==0.0.34 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-typer==0.25.1
+typer==0.26.3
     # via -r .config/requirements/requirements-dev.txt
 typing-extensions==4.15.0
     # via
@@ -432,11 +432,11 @@ untokenize==0.1.1 ; python_full_version < '3.15'
     # via docformatter
 urllib3==2.7.0 ; python_full_version < '3.15'
     # via requests
-uvicorn==0.47.0
+uvicorn==0.48.0
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   import-linter
-virtualenv==21.3.3 ; python_full_version < '3.15'
+virtualenv==21.4.1 ; python_full_version < '3.15'
     # via
     #   pre-commit
     #   tox

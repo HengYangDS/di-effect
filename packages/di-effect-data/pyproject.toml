@@ -57,23 +57,23 @@ kafka = [
 ]
 
 memmap = [
-  "numpy>=2.4.4",
+  "numpy>=2.4.6",
 ]
 
 pandas = [
-  "pandas>=3.0.2",
+  "pandas>=3.0.3",
 ]
 
 great_expectations = [
-  "great-expectations>=1.17.1",
+  "great-expectations>=1.17.2",
 ]
 
 dbt = [
-  "dbt-core>=1.11.8",
+  "dbt-core>=1.11.11",
 ]
 
 polars = [
-  "polars>=1.40.1",
+  "polars>=1.41.1",
 ]
 
 pyarrow = [
@@ -85,7 +85,7 @@ fsspec = [
 ]
 
 delta = [
-  "deltalake>=1.5.1",
+  "deltalake>=1.6.0",
 ]
 
 dask = [
@@ -97,7 +97,7 @@ ray = [
 ]
 
 sftp = [
-  "paramiko>=4.0.0",
+  "paramiko>=5.0.0",
 ]
 
 soda = [

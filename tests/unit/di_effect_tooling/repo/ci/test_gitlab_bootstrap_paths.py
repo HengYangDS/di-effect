@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -35,10 +36,20 @@ _GITLAB_PYTHON_PORTABILITY_MATRIX_SURFACES = (
     Path('.gitlab-ci.yml'),
     Path('.config/ci/gitlab-ci.local.matrix.yml'),
 )
+_GITLAB_PYTHON_PORTABILITY_MATRIX_JOBS = [
+    (Path('.config/ci/gitlab-ci.yml.template'), 'python-portability'),
+    (Path('.gitlab-ci.yml'), 'python-portability'),
+    (Path('.config/ci/gitlab-ci.local.matrix.yml'), 'python_portability_matrix'),
+]
 _HOSTED_GITHUB_CI_SURFACES = (
     Path('.config/ci/github-actions.yml.template'),
     Path('.github/workflows/ci.yml'),
 )
+_LOCAL_GITHUB_MATRIX_SURFACES = (Path('.config/ci/act.local.matrix.yml'),)
+_GITHUB_PYTHON_PORTABILITY_MATRIX_SURFACES = [
+    *_HOSTED_GITHUB_CI_SURFACES,
+    *_LOCAL_GITHUB_MATRIX_SURFACES,
+]
 _CI_EXTERNAL_DOWNLOAD_SURFACES = (
     *_HOSTED_GITLAB_CI_SURFACES,
     *_HOSTED_GITHUB_CI_SURFACES,
@@ -140,6 +151,20 @@ def _read_yaml_surface(path: Path) -> dict[str, Any]:
     payload = yaml.safe_load(_read_surface(path))
     assert isinstance(payload, dict)
     return payload
+
+
+def _python_policy_versions() -> list[str]:
+    payload = tomllib.loads(_read_surface(Path('pyproject.toml')))
+    policy = payload['tool']['di_effect']['python']
+    min_major, min_minor = _parse_major_minor(policy['min'])
+    max_major, max_minor = _parse_major_minor(policy['max'])
+    assert min_major == max_major
+    return [f'{min_major}.{minor}' for minor in range(min_minor, max_minor + 1)]
+
+
+def _parse_major_minor(value: str) -> tuple[int, int]:
+    major, minor = value.split('.', 1)
+    return int(major), int(minor)
 
 
 def _read_policy_cache_surface_script() -> str:
@@ -619,6 +644,33 @@ def test_gitlab_python_portability_matrix_uses_python312_epoch_requirements(
         assert '-r .config/requirements/requirements-dev.lock' in content
     else:
         assert '-r .config/requirements/requirements-dev.txt' in content
+
+
+@pytest.mark.parametrize(
+    ('surface', 'job_name'),
+    _GITLAB_PYTHON_PORTABILITY_MATRIX_JOBS,
+)
+def test_gitlab_python_portability_matrix_covers_python_policy_versions(
+    surface: Path,
+    job_name: str,
+) -> None:
+    payload = _read_yaml_surface(surface)
+
+    rows = payload[job_name]['parallel']['matrix']
+    versions = [row['PYTHON_VERSION'] for row in rows]
+
+    assert versions == _python_policy_versions()
+
+
+@pytest.mark.parametrize('surface', _GITHUB_PYTHON_PORTABILITY_MATRIX_SURFACES)
+def test_github_python_portability_matrix_covers_python_policy_versions(
+    surface: Path,
+) -> None:
+    payload = _read_yaml_surface(surface)
+
+    versions = payload['jobs']['python-portability-matrix']['strategy']['matrix']['python-version']
+
+    assert versions == _python_policy_versions()
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)

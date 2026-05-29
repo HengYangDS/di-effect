@@ -62,7 +62,7 @@ def test_security_dependency_runtime_specs_follow_python312_epoch_floor() -> Non
         dependency_descriptor(DEPENDENCY_CRYPTOGRAPHY).package
     ) == ('>=48.0.0')
     assert optional_dependency_version_spec(dependency_descriptor(DEPENDENCY_PYJWT).package) == (
-        '>=2.12.1'
+        '>=2.13.0'
     )
 
 

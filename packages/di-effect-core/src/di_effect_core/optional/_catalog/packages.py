@@ -63,11 +63,11 @@ def _package(
 _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
     package.dependency_id: package
     for package in (
-        _package(ids.ECOSYSTEM_PACKAGE_ACRYL_DATAHUB, 'datahub', '1.5.0.18'),
+        _package(ids.ECOSYSTEM_PACKAGE_ACRYL_DATAHUB, 'datahub', '1.6.0'),
         _package(ids.ECOSYSTEM_PACKAGE_ADBC_DRIVER_MANAGER, 'adbc_driver_manager', '1.11.0'),
         _package(ids.ECOSYSTEM_PACKAGE_ADBC_DRIVER_POSTGRESQL, 'adbc_driver_postgresql', '1.11.0'),
         _package(ids.ECOSYSTEM_PACKAGE_ADBC_DRIVER_SQLITE, 'adbc_driver_sqlite', '1.11.0'),
-        _package(ids.ECOSYSTEM_PACKAGE_APACHE_AIRFLOW, 'airflow', '3.2.1'),
+        _package(ids.ECOSYSTEM_PACKAGE_APACHE_AIRFLOW, 'airflow', '3.2.2'),
         _package(
             ids.ECOSYSTEM_PACKAGE_APACHE_DOLPHINSCHEDULER,
             'pydolphinscheduler',
@@ -84,7 +84,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'bidict',
             '0.23.1',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_BOTO3, 'boto3', '1.43.4'),
+        _package(ids.ECOSYSTEM_PACKAGE_BOTO3, 'boto3', '1.43.17'),
         _package(
             ids.ECOSYSTEM_PACKAGE_CRONITER,
             'croniter',
@@ -96,8 +96,8 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'cryptography',
             '48.0.0',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER, 'dagster', '1.13.3'),
-        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER_WEBSERVER, 'dagster_webserver', '1.13.3'),
+        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER, 'dagster', '1.13.7'),
+        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER_WEBSERVER, 'dagster_webserver', '1.13.7'),
         _package(
             ids.ECOSYSTEM_PACKAGE_DASK,
             'dask.distributed',
@@ -105,21 +105,21 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             requirement='dask[distributed]==2023.7.1',
             selection_rationale='aligned with soda-core-pandas-dask dask-sql<2023.10 profile',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_DBT_CORE, 'dbt', '1.11.8'),
+        _package(ids.ECOSYSTEM_PACKAGE_DBT_CORE, 'dbt', '1.11.11'),
         _package(
             ids.ECOSYSTEM_PACKAGE_DI_EFFECT_STDLIB,
             'di_effect_stdlib',
             '0.4.0',
             requirement='di-effect-stdlib[logging]>=0.4.0',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_DELTALAKE, 'deltalake', '1.5.1'),
+        _package(ids.ECOSYSTEM_PACKAGE_DELTALAKE, 'deltalake', '1.6.0'),
         _package(
             ids.ECOSYSTEM_PACKAGE_DOLPHINDB,
             'dolphindb',
             '3.0.4.2',
             min_python='3.8',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_DUCKDB, 'duckdb', '1.5.2'),
+        _package(ids.ECOSYSTEM_PACKAGE_DUCKDB, 'duckdb', '1.5.3'),
         _package(
             ids.ECOSYSTEM_PACKAGE_DYNACONF,
             'dynaconf',
@@ -131,7 +131,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             '3.29.0',
         ),
         _package(ids.ECOSYSTEM_PACKAGE_FSSPEC, 'fsspec', '2026.4.0'),
-        _package(ids.ECOSYSTEM_PACKAGE_GREAT_EXPECTATIONS, 'great_expectations', '1.17.1'),
+        _package(ids.ECOSYSTEM_PACKAGE_GREAT_EXPECTATIONS, 'great_expectations', '1.17.2'),
         _package(
             ids.ECOSYSTEM_PACKAGE_GRPCIO,
             'grpc',
@@ -166,8 +166,8 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             '2.3.1',
             requirement='kafka-python>=2.3.1',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_LANGCHAIN, 'langchain', '1.2.17'),
-        _package(ids.ECOSYSTEM_PACKAGE_LLAMA_INDEX, 'llama_index', '0.14.21'),
+        _package(ids.ECOSYSTEM_PACKAGE_LANGCHAIN, 'langchain', '1.3.2'),
+        _package(ids.ECOSYSTEM_PACKAGE_LLAMA_INDEX, 'llama_index', '0.14.22'),
         _package(
             ids.ECOSYSTEM_PACKAGE_MAKEFUN,
             'makefun',
@@ -179,7 +179,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'marshmallow',
             '4.3.0',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_MCP, 'mcp', '1.27.0'),
+        _package(ids.ECOSYSTEM_PACKAGE_MCP, 'mcp', '1.27.1'),
         _package(
             ids.ECOSYSTEM_PACKAGE_MSGPACK,
             'msgpack',
@@ -204,38 +204,38 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_NUMPY,
             'numpy',
-            '2.4.4',
+            '2.4.6',
             min_python='3.11',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENAI,
             'openai',
-            '2.34.0',
+            '2.38.0',
             min_python='3.9',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_OPENLINEAGE_PYTHON, 'openlineage', '1.46.0'),
+        _package(ids.ECOSYSTEM_PACKAGE_OPENLINEAGE_PYTHON, 'openlineage', '1.47.1'),
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENMETADATA_INGESTION,
             'metadata',
-            '1.12.6.4',
+            '1.12.9.0',
             min_python='3.9',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENTELEMETRY_API,
             'opentelemetry',
-            '1.41.1',
+            '1.42.1',
             min_python='3.9',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENTELEMETRY_SDK,
             'opentelemetry.sdk',
-            '1.41.1',
+            '1.42.1',
             min_python='3.9',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_ORJSON,
             'orjson',
-            '3.11.8',
+            '3.11.9',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_OSS2,
@@ -246,23 +246,23 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_PANDAS,
             'pandas',
-            '3.0.2',
+            '3.0.3',
             min_python='3.11',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_PARAMIKO,
             'paramiko',
-            '4.0.0',
+            '5.0.0',
             min_python='3.9',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_PIKA,
             'pika',
-            '1.3.2',
+            '1.4.1',
             min_python='3.7',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_POLARS, 'polars', '1.40.1'),
-        _package(ids.ECOSYSTEM_PACKAGE_PREFECT, 'prefect', '3.6.29'),
+        _package(ids.ECOSYSTEM_PACKAGE_POLARS, 'polars', '1.41.1'),
+        _package(ids.ECOSYSTEM_PACKAGE_PREFECT, 'prefect', '3.7.2'),
         _package(
             ids.ECOSYSTEM_PACKAGE_PROMETHEUS_CLIENT,
             'prometheus_client',
@@ -279,18 +279,18 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_PYDANTIC,
             'pydantic',
-            '2.13.3',
+            '2.13.4',
             runtime_version_spec='>=2',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_PYJWT,
             'jwt',
-            '2.12.1',
+            '2.13.0',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_PYMYSQL,
             'pymysql',
-            '1.1.3',
+            '1.2.0',
             min_python='3.9',
         ),
         _package(
@@ -317,7 +317,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             requirement='psutil>=7.2.2',
         ),
         _package(ids.ECOSYSTEM_PACKAGE_RAY, 'ray', '2.55.1'),
-        _package(ids.ECOSYSTEM_PACKAGE_REDIS, 'redis', '7.4.0'),
+        _package(ids.ECOSYSTEM_PACKAGE_REDIS, 'redis', '8.0.0'),
         _package(
             ids.ECOSYSTEM_PACKAGE_RICH,
             'rich',
@@ -346,13 +346,13 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             '3.5.6',
             requirement='soda-core-pandas-dask>=3.5.6',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_SQLALCHEMY, 'sqlalchemy', '2.0.49'),
+        _package(ids.ECOSYSTEM_PACKAGE_SQLALCHEMY, 'sqlalchemy', '2.0.50'),
         _package(
             ids.ECOSYSTEM_PACKAGE_STRUCTLOG,
             'structlog',
             '25.5.0',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_TEMPORALIO, 'temporalio', '1.27.0'),
+        _package(ids.ECOSYSTEM_PACKAGE_TEMPORALIO, 'temporalio', '1.27.2'),
         _package(
             ids.ECOSYSTEM_PACKAGE_TENACITY,
             'tenacity',
@@ -371,7 +371,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_WRAPT,
             'wrapt',
-            '2.1.2',
+            '2.2.1',
         ),
     )
 }

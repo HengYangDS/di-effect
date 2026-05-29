@@ -68,7 +68,7 @@ di-effect ci emulation --mode check
 # Execute both emulator lanes
 di-effect ci emulation --mode both
 
-# Run both local multi-version tox matrix lanes (py312-py313)
+# Run both local multi-version tox matrix lanes (py312-py314)
 di-effect ci emulation --mode both --act-workflow .config/ci/act.local.matrix.yml --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
 
 # Show current autonomy image state

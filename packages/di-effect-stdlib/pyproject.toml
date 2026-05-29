@@ -66,11 +66,11 @@ msgspec = [
 ]
 
 orjson = [
-  "orjson>=3.11.8",
+  "orjson>=3.11.9",
 ]
 
 pydantic = [
-  "pydantic>=2.13.3",
+  "pydantic>=2.13.4",
 ]
 
 marshmallow = [

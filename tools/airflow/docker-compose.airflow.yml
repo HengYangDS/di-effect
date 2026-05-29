@@ -2,7 +2,7 @@ name: di-effect-airflow
 
 services:
   airflow:
-    image: mirror.gcr.io/apache/airflow:3.2.1-python3.12
+    image: mirror.gcr.io/apache/airflow:3.2.2-python3.12
     container_name: di-effect-airflow-airflow
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor

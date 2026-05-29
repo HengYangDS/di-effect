@@ -8,5 +8,5 @@ di-effect-stdlib>=0.4.0
 di-effect-contracts>=0.4.0
 attrs>=26.1.0
 typing-extensions>=4.15.0
-cachetools>=7.1.3
-duckdb>=1.5.2
+cachetools>=7.1.4
+duckdb>=1.5.3

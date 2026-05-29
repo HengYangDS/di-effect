@@ -9,5 +9,5 @@ di-effect-contracts>=0.4.0
 di-effect-tooling>=0.4.0
 attrs>=26.1.0
 typing-extensions>=4.15.0
-click>=8.4.0
-typer>=0.25.1
+click>=8.4.1
+typer>=0.26.3

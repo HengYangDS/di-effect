@@ -110,13 +110,13 @@ artifacts and defaults to local CI execution through `di-effect ci pipeline --mo
   di-effect ci emulation --mode gitlab
   ```
 
-- Local GitHub emulator portability matrix lane (py312-py313):
+- Local GitHub emulator portability matrix lane (py312-py314):
 
   ```bash
   di-effect ci emulation --mode github --act-workflow .config/ci/act.local.matrix.yml
   ```
 
-- Local GitLab emulator portability matrix lane (py312-py313):
+- Local GitLab emulator portability matrix lane (py312-py314):
 
   ```bash
   di-effect ci emulation --mode gitlab --gitlab-pipeline-file .config/ci/gitlab-ci.local.matrix.yml
@@ -346,7 +346,7 @@ instead of pushing a task branch.
 - Policy includes `check_ci_template_consistency`, so GitHub/GitLab templates must keep shared
   policy/pre-commit/docs/test/benchmark command tokens aligned.
 - Policy type gates run `mypy` plus supplemental `ty`; repository portability is enforced as
-  py312-py313 via matrix lanes plus the Python 3.12 epoch readiness gate.
+  py312-py314 via matrix lanes plus the Python 3.12 epoch readiness gate.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1` scopes markdown/doc checks to changed markdown files.
 - Fast Mermaid gate performance cap can be tuned with `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS`.
   Threshold source priority is: `--max-workflow-seconds` CLI >
@@ -443,7 +443,7 @@ These templates rely on repo tooling (see [`docs/guides/reference/runbook-regist
 
 ## Notes
 
-- Matrix jobs (py312-py313) run a fast test pass to enforce Python-version support.
+- Matrix jobs (py312-py314) run a fast test pass to enforce Python-version support.
 - Local matrix emulator templates ([`act.local.matrix.yml`](act.local.matrix.yml),
   [`gitlab-ci.local.matrix.yml`](gitlab-ci.local.matrix.yml)) execute
   `di-effect test run --fast --no-coverage --no-cov-fail` per Python version to align with hosted
