@@ -19,7 +19,7 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
 - **ADR**: [Architecture Decision Record](../../../docs/adr/README.md); a short document capturing a
   key decision, rationale, and consequences.
 - **Artifact root**: The `var/` tree where all generated outputs and tool state must live; see
-  [Artifact Paths](artifact_paths.md).
+  [Artifact Paths](artifact-paths.md).
 - **Python-portability boundary**: The single import path for backports and shims; callers must not
   version-check directly; see [ADR-032 Python Portability Boundary][adr-python-portability].
 - **DI**: Dependency Injection; components declare dependencies and an injector provides them.

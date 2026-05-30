@@ -1,19 +1,19 @@
 # Advanced Topics
 
 Use this surface only for larger refactors, extension points, and API evolution. Small changes use
-[Decision Lookup](decision_lookup.md).
+[Decision Lookup](decision-lookup.md).
 
 ---
 
 ## Contract
 
-| Field     | Resolution                                                                                                                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../guidelines.md), [system/tao.md](../../system/tao.md), public API registry, ADR/DEC, and SSOT owners.   |
-| Trigger   | A larger refactor, repeated duplication, extension point, public API transition, or performance trade-off is being evaluated.   |
-| Action    | Score the change, choose reuse/extend/extract/new, update durable owners first, and delete parallel surfaces instead of shims.  |
-| Evidence  | Refactor metrics, focused tests, policy gates, public API registry/ADR evidence when relevant, and reduced owner/call-path set. |
-| Stop      | No owner reduction, no proof of repeated need, public API drift without registry/ADR, or compatibility shell as default plan.   |
+| Field     | Resolution                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/guidelines.md](../../guidelines.md), [system/tao.md](../../../system/tao.md), public API registry, ADR/DEC, and SSOT owners. |
+| Trigger   | A larger refactor, repeated duplication, extension point, public API transition, or performance trade-off is being evaluated.       |
+| Action    | Score the change, choose reuse/extend/extract/new, update durable owners first, and delete parallel surfaces instead of shims.      |
+| Evidence  | Refactor metrics, focused tests, policy gates, public API registry/ADR evidence when relevant, and reduced owner/call-path set.     |
+| Stop      | No owner reduction, no proof of repeated need, public API drift without registry/ADR, or compatibility shell as default plan.       |
 
 ---
 

@@ -455,5 +455,5 @@ decision artifacts with `di-effect docs check quality decision-artifacts --updat
 | 2.0     | YYYY-MM-DD | Amended      | Major upgrade or restructure         | Changes active ruling while preserving the decision identity.      | repo/path/to/proof.md#heading-anchor                            |
 | 1.0     | YYYY-MM-DD | Accepted     | Initial ruling                       | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
-[ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-1]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-2]: ../../guides/reference/decision-record-operating-model.md

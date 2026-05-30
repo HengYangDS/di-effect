@@ -373,5 +373,5 @@ Notes:
 | 3.4     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity.      | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Accepted     | Initial three-layer concept                     | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
-[ref-1]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-1]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-2]: https://www.attrs.org/en/stable/api.html

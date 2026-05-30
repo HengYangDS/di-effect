@@ -8,11 +8,11 @@ Project-specific reference for Python 3.12-3.14 support.
 
 | Field     | Resolution                                                                                                                                               |
 | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [ADR-032](../../../docs/adr/accepted/adr-032-python-portability-boundary.md), Python 3.12 epoch policy, and [SSOT Reference Map](ssot_reference_map.md). |
+| Authority | [ADR-032](../../../docs/adr/accepted/adr-032-python-portability-boundary.md), Python 3.12 epoch policy, and [SSOT Reference Map](ssot-reference-map.md). |
 | Trigger   | A Python feature, dependency, syntax form, or version boundary is chosen for repo-owned Python.                                                          |
 | Action    | Use this reference-only matrix to choose Python 3.12 stdlib APIs directly and declare third-party dependencies in the importing package.                 |
 | Evidence  | Retired-namespace guard, import-boundary checks, package dependency checks, and changed-scope tests.                                                     |
-| Stop      | `di_effect_foundation` imports, local stdlib wrappers, direct backport imports, stale matrix entries, or appendix text overriding policy.                |
+| Stop      | `di_effect_foundation` imports, local stdlib wrappers, direct backport imports, stale matrix entries, or reference text overriding policy.               |
 
 ---
 

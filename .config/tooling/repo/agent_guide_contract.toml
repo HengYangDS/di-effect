@@ -179,7 +179,7 @@ stop = "H3 used to hide a second rule owner"
 [[rules_root.header_grammar_rows]]
 level = "H4+"
 meaning = "Not allowed in tracked rules"
-stop = "Split, flatten to bullets/tables, or move reference data to appendix"
+stop = "Split, flatten to bullets/tables, or move reference data to a reference page"
 
 [[rules_root.header_grammar_rows]]
 level = "Table"
@@ -201,7 +201,7 @@ must_not_own = "volatile commands, generated inventories, version pins"
 [[rules_root.placement_rows]]
 surface_label = "rules/guidelines/"
 surface_path = "rules/guidelines"
-owns = "engineering decision surfaces, rationale, compact examples, appendices"
+owns = "engineering decision surfaces, rationale, compact examples, reference pages"
 must_not_own = "duplicate SSOT policy or historical migration plans"
 
 [[rules_root.placement_rows]]
@@ -371,10 +371,12 @@ glob_paths = [
 [rule_contracts]
 path_globs = [
   "rules/guidelines/*.md",
-  "rules/guidelines/appendices/*.md",
+  "rules/guidelines/decision/*.md",
+  "rules/guidelines/metadata/*.md",
+  "rules/guidelines/reference/*.md",
 ]
 reference_path_globs = [
-  "rules/guidelines/appendices/*.md",
+  "rules/guidelines/reference/*.md",
 ]
 max_heading_level = 3
 all_rules_max_heading_level = 3
@@ -396,45 +398,45 @@ disallowed_path_prefixes = [
 entrypoint_path = "rules/guidelines.md"
 index_paths = [
   "rules/guidelines/README.md",
-  "rules/guidelines/appendices/README.md",
+  "rules/guidelines/reference/README.md",
 ]
 decision_paths = [
-  "rules/guidelines/scope_boundary.md",
-  "rules/guidelines/quick_reference.md",
-  "rules/guidelines/decision_lookup.md",
-  "rules/guidelines/implementation_reference.md",
-  "rules/guidelines/context_rationale.md",
-  "rules/guidelines/advanced_topics.md",
-  "rules/guidelines/quality_assurance.md",
+  "rules/guidelines/decision/scope-boundary.md",
+  "rules/guidelines/decision/quick-reference.md",
+  "rules/guidelines/decision/decision-lookup.md",
+  "rules/guidelines/decision/implementation-reference.md",
+  "rules/guidelines/decision/context-rationale.md",
+  "rules/guidelines/decision/advanced-topics.md",
+  "rules/guidelines/decision/quality-assurance.md",
 ]
 metadata_paths = [
-  "rules/guidelines/metadata.md",
+  "rules/guidelines/metadata/document-metadata.md",
 ]
 reference_paths = [
-  "rules/guidelines/appendices/python_portability_matrix.md",
-  "rules/guidelines/appendices/artifact_paths.md",
-  "rules/guidelines/appendices/operational_flags_and_commands.md",
-  "rules/guidelines/appendices/ssot_reference_map.md",
-  "rules/guidelines/appendices/project_example_snippets.md",
-  "rules/guidelines/appendices/full_decision_matrix_reference.md",
-  "rules/guidelines/appendices/glossary.md",
+  "rules/guidelines/reference/python-portability-matrix.md",
+  "rules/guidelines/reference/artifact-paths.md",
+  "rules/guidelines/reference/operational-flags-and-commands.md",
+  "rules/guidelines/reference/ssot-reference-map.md",
+  "rules/guidelines/reference/project-example-snippets.md",
+  "rules/guidelines/reference/full-decision-matrix-reference.md",
+  "rules/guidelines/reference/glossary.md",
 ]
 bundle_order = [
-  "rules/guidelines/scope_boundary.md",
-  "rules/guidelines/quick_reference.md",
-  "rules/guidelines/decision_lookup.md",
-  "rules/guidelines/implementation_reference.md",
-  "rules/guidelines/context_rationale.md",
-  "rules/guidelines/advanced_topics.md",
-  "rules/guidelines/quality_assurance.md",
-  "rules/guidelines/appendices/python_portability_matrix.md",
-  "rules/guidelines/appendices/artifact_paths.md",
-  "rules/guidelines/appendices/operational_flags_and_commands.md",
-  "rules/guidelines/appendices/ssot_reference_map.md",
-  "rules/guidelines/appendices/project_example_snippets.md",
-  "rules/guidelines/appendices/full_decision_matrix_reference.md",
-  "rules/guidelines/appendices/glossary.md",
-  "rules/guidelines/metadata.md",
+  "rules/guidelines/decision/scope-boundary.md",
+  "rules/guidelines/decision/quick-reference.md",
+  "rules/guidelines/decision/decision-lookup.md",
+  "rules/guidelines/decision/implementation-reference.md",
+  "rules/guidelines/decision/context-rationale.md",
+  "rules/guidelines/decision/advanced-topics.md",
+  "rules/guidelines/decision/quality-assurance.md",
+  "rules/guidelines/reference/python-portability-matrix.md",
+  "rules/guidelines/reference/artifact-paths.md",
+  "rules/guidelines/reference/operational-flags-and-commands.md",
+  "rules/guidelines/reference/ssot-reference-map.md",
+  "rules/guidelines/reference/project-example-snippets.md",
+  "rules/guidelines/reference/full-decision-matrix-reference.md",
+  "rules/guidelines/reference/glossary.md",
+  "rules/guidelines/metadata/document-metadata.md",
 ]
 max_index_lines = 80
 max_decision_lines = 220
@@ -443,40 +445,40 @@ max_reference_lines = 240
 
 [[guideline_taxonomy.route_steps]]
 step = "Place"
-paths = ["rules/guidelines/scope_boundary.md"]
+paths = ["rules/guidelines/decision/scope-boundary.md"]
 use_when = "Before editing a governed surface."
 
 [[guideline_taxonomy.route_steps]]
 step = "Decide"
 paths = [
-  "rules/guidelines/quick_reference.md",
-  "rules/guidelines/decision_lookup.md",
+  "rules/guidelines/decision/quick-reference.md",
+  "rules/guidelines/decision/decision-lookup.md",
 ]
 use_when = "Choose non-negotiables and the narrowest safe path."
 
 [[guideline_taxonomy.route_steps]]
 step = "Implement"
-paths = ["rules/guidelines/implementation_reference.md"]
+paths = ["rules/guidelines/decision/implementation-reference.md"]
 use_when = "Shape code, DI, Result/Effect, and pattern choices."
 
 [[guideline_taxonomy.route_steps]]
 step = "Interpret"
-paths = ["rules/guidelines/context_rationale.md"]
+paths = ["rules/guidelines/decision/context-rationale.md"]
 use_when = "Read durable anchors and rationale that must remain linkable."
 
 [[guideline_taxonomy.route_steps]]
 step = "Scale"
-paths = ["rules/guidelines/advanced_topics.md"]
+paths = ["rules/guidelines/decision/advanced-topics.md"]
 use_when = "Plan larger refactors and API evolution."
 
 [[guideline_taxonomy.route_steps]]
 step = "Verify"
-paths = ["rules/guidelines/quality_assurance.md"]
+paths = ["rules/guidelines/decision/quality-assurance.md"]
 use_when = "Close proof gaps before closeout."
 
 [[guideline_taxonomy.route_steps]]
 step = "Lookup"
-paths = ["rules/guidelines/appendices/full_decision_matrix_reference.md"]
+paths = ["rules/guidelines/reference/full-decision-matrix-reference.md"]
 use_when = "Find reference-only routing when the decision pages are too compact."
 
 [[guideline_taxonomy.roles]]
@@ -497,21 +499,21 @@ must_not_own = "executable rule truth"
 name = "Decision"
 owns = "placement, implementation, rationale, and closeout"
 surface_label = "decision pages"
-surface_path = "rules/guidelines/"
+surface_path = "rules/guidelines/decision/"
 must_not_own = "table-heavy lookup data or generated inventories"
 
 [[guideline_taxonomy.roles]]
 name = "Reference"
 owns = "lookup maps, command aids, examples, and matrices"
-surface_label = "appendices"
-surface_path = "rules/guidelines/appendices/"
+surface_label = "reference pages"
+surface_path = "rules/guidelines/reference/"
 must_not_own = "new policy authority or exception budgets"
 
 [[guideline_taxonomy.roles]]
 name = "Metadata"
 owns = "SSOT markdown authoring shape"
 surface_label = "Document Metadata"
-surface_path = "rules/guidelines/metadata.md"
+surface_path = "rules/guidelines/metadata/document-metadata.md"
 must_not_own = "domain ownership or registry facts"
 
 [[rule_surfaces]]

@@ -133,4 +133,4 @@ parallelization.
 1. Add targeted tests in the smallest affected modules first.
 1. Re-run strict tests until fail-under passes.
 
-[guide-quality-assurance-tool-selection]: ../../../rules/guidelines/quality_assurance.md#tool-selection
+[guide-quality-assurance-tool-selection]: ../../../rules/guidelines/decision/quality-assurance.md#tool-selection

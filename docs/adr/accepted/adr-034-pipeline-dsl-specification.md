@@ -348,4 +348,4 @@ class PipelineSpec:
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/computation/core.py
 [ref-8]: https://www.attrs.org/en/stable/api.html
-[ref-9]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-9]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

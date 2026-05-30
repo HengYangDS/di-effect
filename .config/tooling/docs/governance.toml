@@ -71,8 +71,8 @@ paths = [
 [auto_blocks.guideline_index]
 doc_path = "rules/guidelines/README.md"
 
-[auto_blocks.guideline_appendices_index]
-doc_path = "rules/guidelines/appendices/README.md"
+[auto_blocks.guideline_reference_index]
+doc_path = "rules/guidelines/reference/README.md"
 
 [auto_blocks.guideline_activation_route]
 doc_path = "rules/guidelines.md"

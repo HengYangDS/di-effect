@@ -24,8 +24,8 @@ def test_run_syncs_bundle_projection(monkeypatch: pytest.MonkeyPatch, tmp_path: 
         module,
         '_bundle_source_paths',
         lambda: (
-            tmp_path / 'rules' / 'guidelines' / 'quick_reference.md',
-            tmp_path / 'rules' / 'guidelines' / 'metadata.md',
+            tmp_path / 'rules' / 'guidelines' / 'decision' / 'quick-reference.md',
+            tmp_path / 'rules' / 'guidelines' / 'metadata' / 'document-metadata.md',
         ),
     )
     monkeypatch.setattr(module, '_validate_sources', lambda _paths: None)
@@ -97,13 +97,13 @@ def test_bundle_source_paths_derive_from_agent_guide_policy(
         'load_agent_guide_contract_policy',
         lambda: TestNamespace(
             GUIDELINE_BUNDLE_SOURCE_PATHS=(
-                'rules/guidelines/quick_reference.md',
-                'rules/guidelines/metadata.md',
+                'rules/guidelines/decision/quick-reference.md',
+                'rules/guidelines/metadata/document-metadata.md',
             ),
         ),
     )
 
     assert module._bundle_source_paths() == (  # noqa: SLF001
-        module.REPO_ROOT / 'rules/guidelines/quick_reference.md',
-        module.REPO_ROOT / 'rules/guidelines/metadata.md',
+        module.REPO_ROOT / 'rules/guidelines/decision/quick-reference.md',
+        module.REPO_ROOT / 'rules/guidelines/metadata/document-metadata.md',
     )

@@ -163,13 +163,13 @@ more prose rules.
 
 <!-- DOC-AUTO: rules_header_grammar -->
 
-| Level | Meaning                         | Stop                                                                 |
-| ----- | ------------------------------- | -------------------------------------------------------------------- |
-| H1    | One file-level contract         | Multiple H1s or H1 used as narrative decoration                      |
-| H2    | Governed rule surface           | H2 that repeats another file's owner or mixes unrelated concerns     |
-| H3    | Local subcase inside one H2     | H3 used to hide a second rule owner                                  |
-| H4+   | Not allowed in tracked rules    | Split, flatten to bullets/tables, or move reference data to appendix |
-| Table | Closed taxonomy or decision map | Free-form table that duplicates TOML, JSON, schema, or runbook truth |
+| Level | Meaning                         | Stop                                                                         |
+| ----- | ------------------------------- | ---------------------------------------------------------------------------- |
+| H1    | One file-level contract         | Multiple H1s or H1 used as narrative decoration                              |
+| H2    | Governed rule surface           | H2 that repeats another file's owner or mixes unrelated concerns             |
+| H3    | Local subcase inside one H2     | H3 used to hide a second rule owner                                          |
+| H4+   | Not allowed in tracked rules    | Split, flatten to bullets/tables, or move reference data to a reference page |
+| Table | Closed taxonomy or decision map | Free-form table that duplicates TOML, JSON, schema, or runbook truth         |
 
 <!-- /DOC-AUTO -->
 
@@ -186,7 +186,7 @@ changes activation, ownership, stop behavior, or reference lookup.
 | ------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
 | [rules/agents/](agents/agents.md)                 | agent loading, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
 | [rules/guidelines.md](guidelines.md)              | engineering decision interface and stable thresholds                          | volatile commands, generated inventories, version pins |
-| [rules/guidelines/](guidelines/)                  | engineering decision surfaces, rationale, compact examples, appendices        | duplicate SSOT policy or historical migration plans    |
+| [rules/guidelines/](guidelines/)                  | engineering decision surfaces, rationale, compact examples, reference pages   | duplicate SSOT policy or historical migration plans    |
 | [rules/lint/](lint/README.md)                     | lint schemas and custom prose rules                                           | tracked debt baselines or tool configs                 |
 | [docs/](../docs/README.md)                        | SSOT policy, runbooks, ADR/DEC rationale, registries                          | chat-local operating defaults                          |
 | [.config/tooling/repo/](../.config/tooling/repo/) | machine-enforced repo policy facts                                            | explanatory prose-only rules                           |

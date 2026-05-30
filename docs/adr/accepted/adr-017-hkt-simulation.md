@@ -280,5 +280,5 @@ Notes:
 | 1.3     | 2026-01-26 | Amended      | Centralize ADR budget targets in BENCHMARK_SPEC | Changes active ruling while preserving the decision identity. | [Performance and Stability Targets](#performance-and-stability-targets) |
 | 1.0     | 2026-01-21 | Amended      | Rejected HKT simulation                         | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
-[ref-1]: ../../../rules/guidelines/implementation_reference.md#structural-patterns-protocol-abc-composition
-[ref-2]: ../../../rules/guidelines/context_rationale.md#type-system
+[ref-1]: ../../../rules/guidelines/decision/implementation-reference.md#structural-patterns-protocol-abc-composition
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#type-system

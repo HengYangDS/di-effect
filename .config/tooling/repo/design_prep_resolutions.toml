@@ -805,11 +805,11 @@ resolved_by = "agentic-design-prep-module-name-shape-policy"
 date = "2026-05-18"
 
 [[resolution]]
-path = "rules/guidelines/context_rationale.md"
+path = "rules/guidelines/decision/context-rationale.md"
 decision = "absorbed"
 reason = "Current engineering rationale absorbs the durable suffix-heavy module-name guidance and points the enforceable limits back to the module-layout schema."
 evidence = [
-  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/decision/context-rationale.md",
   "rules/lint/module_layout.schema.json",
 ]
 resolved_by = "agentic-design-prep-module-name-shape-policy"
@@ -944,7 +944,7 @@ path = "var/reports/compliance/format-compliance.json"
 decision = "rejected"
 reason = "Retained design-prep copy is an older generated compliance report from var/reports; generated report state is evidence, not source material to absorb into dev."
 evidence = [
-  "rules/guidelines/appendices/artifact_paths.md",
+  "rules/guidelines/reference/artifact-paths.md",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/sources.py",
 ]
 resolved_by = "agentic-stale-small-slice-resolution"

@@ -6,13 +6,13 @@ Decision-speed surface. Open the linked owner when a decision is ambiguous.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../guidelines.md), [system/tao.md](../../system/tao.md), SSOT owners, and linked appendix owner maps.           |
-| Trigger   | A common implementation, worktree, gate, threshold, or agent decision needs the shortest safe rule.                                   |
-| Action    | Apply only the non-negotiable rule, then jump to the linked owner for detail or exception handling.                                   |
-| Evidence  | The linked owner gate, changed-scope checks, and `di-effect docs bundle-guidelines --check` after edits.                              |
-| Stop      | Ambiguous owner, threshold dispute, public contract change, missing gate evidence, or any need to copy appendix facts into this page. |
+| Field     | Resolution                                                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/guidelines.md](../../guidelines.md), [system/tao.md](../../../system/tao.md), SSOT owners, and linked reference owner maps.     |
+| Trigger   | A common implementation, worktree, gate, threshold, or agent decision needs the shortest safe rule.                                    |
+| Action    | Apply only the non-negotiable rule, then jump to the linked owner for detail or exception handling.                                    |
+| Evidence  | The linked owner gate, changed-scope checks, and `di-effect docs bundle-guidelines --check` after edits.                               |
+| Stop      | Ambiguous owner, threshold dispute, public contract change, missing gate evidence, or any need to copy reference facts into this page. |
 
 ---
 
@@ -35,7 +35,7 @@ Evidence-first optimization: profile before optimizing.
 - Resolve the governed subject owner before creating or moving a surface.
 - Work from a linked `task/*` worktree for tracked repo mutation.
 - Keep generated output under `var/`; never add root artifacts
-  ([Artifact Paths](appendices/artifact_paths.md)).
+  ([Artifact Paths](../reference/artifact-paths.md)).
 - Use `di-effect ...` for new public command guidance; do not add root command aliases or direct
   module invocation guidance.
 - Use canonical concrete modules. Do not add package-root forwarding imports, re-export-only shells,
@@ -52,7 +52,7 @@ Evidence-first optimization: profile before optimizing.
   are not imported across package boundaries.
 - Python-portability is centralized. Do not add direct backport imports or call-site version checks.
 - Module layout headers, thresholds, import-time call allowances, and governed paths are
-  schema-bound in [rules/lint/module_layout.schema.json](../lint/module_layout.schema.json).
+  schema-bound in [rules/lint/module_layout.schema.json](../../lint/module_layout.schema.json).
 
 ---
 
@@ -81,8 +81,9 @@ DI markers are explicit: Inject, Param, Value, ConfigKey.
 
 ## Gates
 
-- Canonical commands live in the [runbook registry](../../docs/guides/reference/runbook-registry.md)
-  and [SSOT Reference Map](appendices/ssot_reference_map.md).
+- Canonical commands live in the
+  [runbook registry](../../../docs/guides/reference/runbook-registry.md) and
+  [SSOT Reference Map](../reference/ssot-reference-map.md).
 - Default test matrix has zero skips; opt-in suites are deselected, not skipped.
 - Use changed-scope gates for iteration and full gates for integration.
 - Missing default baselines mean zero debt; do not recreate baseline files to pass a gate.
@@ -102,13 +103,13 @@ DI markers are explicit: Inject, Param, Value, ConfigKey.
 | Complexity          | CCN \<= 10, inheritance depth \<= 3, first-party import chain \<= 4                                 |
 | Optimization        | profile evidence plus >10 ms and >100 calls/s, or >100 ms user latency, or unbounded >100 MB memory |
 
-Details: [Context and Rationale](context_rationale.md).
+Details: [Context and Rationale](context-rationale.md).
 
 ---
 
 ## Agents
 
-- Execution protocol: [rules/agents/agents.md](../agents/agents.md)
-- Autonomy defaults: [rules/agents/autonomy.md](../agents/autonomy.md)
-- Coordination: [rules/agents/coordination.md](../agents/coordination.md)
-- Active directive: [rules/agents/directives.md](../agents/directives.md)
+- Execution protocol: [rules/agents/agents.md](../../agents/agents.md)
+- Autonomy defaults: [rules/agents/autonomy.md](../../agents/autonomy.md)
+- Coordination: [rules/agents/coordination.md](../../agents/coordination.md)
+- Active directive: [rules/agents/directives.md](../../agents/directives.md)

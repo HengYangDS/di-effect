@@ -16,8 +16,8 @@ from attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.git.commands.files import git_ls_files
-from di_effect_tooling.repo.control_plane.checks.guidance.guideline_route import (
-    collect_guideline_route_issues,
+from di_effect_tooling.repo.control_plane.checks.guidance.guideline_taxonomy import (
+    collect_guideline_taxonomy_issues,
 )
 from di_effect_tooling.repo.policy.checks.governance.agent_guide import (
     AGENT_GUIDE_CONTRACT_POLICY_PATH,
@@ -477,99 +477,6 @@ def _collect_rule_classification_overlap_issues(
     return issues
 
 
-def _guideline_taxonomy_memberships(policy: RuntimeNamespace) -> dict[str, tuple[str, ...]]:
-    memberships: dict[str, list[str]] = {}
-
-    def add(category: str, rel_paths: Sequence[str]) -> None:
-        for rel_path in rel_paths:
-            memberships.setdefault(rel_path, []).append(category)
-
-    add('index', tuple(policy.GUIDELINE_INDEX_PATHS))
-    add('decision', tuple(policy.GUIDELINE_DECISION_PATHS))
-    add('metadata', tuple(policy.GUIDELINE_METADATA_PATHS))
-    add('reference', tuple(policy.GUIDELINE_REFERENCE_PATHS))
-    return {rel_path: tuple(categories) for rel_path, categories in memberships.items()}
-
-
-def _guideline_split_paths(visible_paths: Sequence[str]) -> tuple[str, ...]:
-    return tuple(
-        rel_path
-        for rel_path in visible_paths
-        if rel_path.startswith('rules/guidelines/') and rel_path.endswith('.md')
-    )
-
-
-def _line_count(text: str) -> int:
-    return len(text.splitlines())
-
-
-def _guideline_line_limits(policy: RuntimeNamespace) -> dict[str, int]:
-    return {
-        'index': int(policy.GUIDELINE_MAX_INDEX_LINES),
-        'decision': int(policy.GUIDELINE_MAX_DECISION_LINES),
-        'metadata': int(policy.GUIDELINE_MAX_METADATA_LINES),
-        'reference': int(policy.GUIDELINE_MAX_REFERENCE_LINES),
-    }
-
-
-def _collect_guideline_taxonomy_issues(
-    *,
-    visible_paths: Sequence[str],
-    documents: dict[str, str],
-    policy: RuntimeNamespace,
-) -> list[str]:
-    issues: list[str] = []
-    memberships = _guideline_taxonomy_memberships(policy)
-    visible_guidelines = set(_guideline_split_paths(visible_paths))
-    declared_guidelines = set(memberships)
-
-    for rel_path in sorted(visible_guidelines.difference(declared_guidelines)):
-        issues.append(
-            f'{rel_path}: guideline document is not classified by guideline_taxonomy; '
-            'add it to index_paths, decision_paths, metadata_paths, or reference_paths'
-        )
-    for rel_path in sorted(declared_guidelines.difference(visible_guidelines)):
-        issues.append(f'{rel_path}: guideline_taxonomy declares a missing guideline document')
-    for rel_path, categories in sorted(memberships.items()):
-        if len(categories) <= 1:
-            continue
-        issues.append(
-            f'{rel_path}: guideline document has overlapping guideline_taxonomy categories '
-            f'{list(categories)!r}; keep each guideline split document in exactly one category'
-        )
-
-    expected_bundle = (
-        *tuple(policy.GUIDELINE_DECISION_PATHS),
-        *tuple(policy.GUIDELINE_REFERENCE_PATHS),
-        *tuple(policy.GUIDELINE_METADATA_PATHS),
-    )
-    actual_bundle = tuple(policy.GUIDELINE_BUNDLE_SOURCE_PATHS)
-    if actual_bundle != expected_bundle:
-        issues.append(
-            'guideline_taxonomy.bundle_order must equal decision_paths + reference_paths + '
-            f'metadata_paths: expected {list(expected_bundle)!r}, found {list(actual_bundle)!r}'
-        )
-
-    issues.extend(collect_guideline_route_issues(memberships=memberships, policy=policy))
-
-    line_limits = _guideline_line_limits(policy)
-    for rel_path, categories in sorted(memberships.items()):
-        text = documents.get(rel_path)
-        if text is None:
-            continue
-        category = categories[0]
-        line_limit = line_limits[category]
-        actual_lines = _line_count(text)
-        if actual_lines <= line_limit:
-            continue
-        issues.append(
-            f'{rel_path}: guideline {category} document has {actual_lines} lines; '
-            f'max is {line_limit}. Split reference data, compact prose, or move facts to the '
-            'owning SSOT'
-        )
-    return issues
-
-
 def _collect_unclassified_rule_document_issues(
     visible_paths: Sequence[str],
     *,
@@ -806,7 +713,7 @@ def _collect_issues(root: Path) -> list[str]:
         )
     }
     issues.extend(
-        _collect_guideline_taxonomy_issues(
+        collect_guideline_taxonomy_issues(
             visible_paths=visible_paths,
             documents=documents,
             policy=policy,

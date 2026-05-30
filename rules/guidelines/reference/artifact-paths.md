@@ -12,7 +12,7 @@ All generated outputs live under the artifact root (`var/`). This map is project
 | Trigger   | A generated output, cache, report, local runtime state, or scratch artifact path is chosen.                                 |
 | Action    | Treat this page as reference-only; write generated state under `var/` and follow the owning runbook/config for exact paths. |
 | Evidence  | Repo hygiene gates, artifact projection checks, and the runbook or config that owns the generated surface.                  |
-| Stop      | Root artifact creation, appendix text used as a parallel policy owner, stale runbook link, or a path not owned by `var/`.   |
+| Stop      | Root artifact creation, reference text used as a parallel policy owner, stale runbook link, or a path not owned by `var/`.  |
 
 ---
 

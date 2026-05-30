@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import di_effect_tooling.repo.control_plane.checks.guidance.guide as module
+import di_effect_tooling.repo.control_plane.checks.guidance.guideline_taxonomy as taxonomy_module
 from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
 from tests._namespace import TestNamespace
 
@@ -44,21 +45,21 @@ def _rule_policy(*surface_paths: str) -> TestNamespace:
 def _guideline_policy(**overrides: object) -> TestNamespace:
     values = {
         'GUIDELINE_INDEX_PATHS': ('rules/guidelines/README.md',),
-        'GUIDELINE_DECISION_PATHS': ('rules/guidelines/quick_reference.md',),
-        'GUIDELINE_METADATA_PATHS': ('rules/guidelines/metadata.md',),
-        'GUIDELINE_REFERENCE_PATHS': ('rules/guidelines/appendices/glossary.md',),
+        'GUIDELINE_DECISION_PATHS': ('rules/guidelines/decision/quick-reference.md',),
+        'GUIDELINE_METADATA_PATHS': ('rules/guidelines/metadata/document-metadata.md',),
+        'GUIDELINE_REFERENCE_PATHS': ('rules/guidelines/reference/glossary.md',),
         'GUIDELINE_BUNDLE_SOURCE_PATHS': (
-            'rules/guidelines/quick_reference.md',
-            'rules/guidelines/appendices/glossary.md',
-            'rules/guidelines/metadata.md',
+            'rules/guidelines/decision/quick-reference.md',
+            'rules/guidelines/reference/glossary.md',
+            'rules/guidelines/metadata/document-metadata.md',
         ),
         'GUIDELINE_MAX_INDEX_LINES': 10,
         'GUIDELINE_MAX_DECISION_LINES': 5,
         'GUIDELINE_MAX_METADATA_LINES': 10,
         'GUIDELINE_MAX_REFERENCE_LINES': 10,
         'GUIDELINE_ROUTE_STEPS': (
-            TestNamespace(step='Decide', paths=('rules/guidelines/quick_reference.md',)),
-            TestNamespace(step='Lookup', paths=('rules/guidelines/appendices/glossary.md',)),
+            TestNamespace(step='Decide', paths=('rules/guidelines/decision/quick-reference.md',)),
+            TestNamespace(step='Lookup', paths=('rules/guidelines/reference/glossary.md',)),
         ),
     }
     values.update(overrides)
@@ -309,7 +310,7 @@ def test_classified_rule_paths_include_base_surfaces_and_contract_globs() -> Non
     policy = _rule_policy('rules/agents/directives.md', 'rules/guidelines.md')
 
     classified = module._classified_rule_paths(  # noqa: SLF001
-        rule_contract_paths=('rules/guidelines/quick_reference.md',),
+        rule_contract_paths=('rules/guidelines/decision/quick-reference.md',),
         policy=policy,
     )
 
@@ -319,14 +320,14 @@ def test_classified_rule_paths_include_base_surfaces_and_contract_globs() -> Non
             'rules/agents/agents.md',
             'rules/agents/directives.md',
             'rules/guidelines.md',
-            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/decision/quick-reference.md',
         }
     )
 
 
 def test_rule_classification_overlap_reports_policy_gap() -> None:
     memberships = module._rule_classification_memberships(  # noqa: SLF001
-        rule_contract_paths=('rules/guidelines/quick_reference.md',),
+        rule_contract_paths=('rules/guidelines/decision/quick-reference.md',),
         policy=_rule_policy('rules/agents/agents.md'),
     )
 
@@ -374,12 +375,12 @@ def test_reference_rule_contract_requires_marker_in_contract_section() -> None:
         RULE_CONTRACT_FIELDS=('Authority', 'Trigger'),
         RULE_CONTRACT_REFERENCE_MARKERS=('reference-only',),
         RULE_CONTRACT_MAX_HEADING_LEVEL=3,
-        RULE_CONTRACT_REFERENCE_PATH_GLOBS=('rules/guidelines/appendices/*.md',),
+        RULE_CONTRACT_REFERENCE_PATH_GLOBS=('rules/guidelines/reference/*.md',),
     )
 
     (contract,) = module._rule_contract_document_contracts(  # noqa: SLF001
         policy,
-        ('rules/guidelines/appendices/example.md',),
+        ('rules/guidelines/reference/example.md',),
     )
     issues = module._collect_document_contract_issues(  # noqa: SLF001
         root=Path('/repo'),
@@ -399,7 +400,7 @@ def test_reference_rule_contract_requires_marker_in_contract_section() -> None:
     assert contract.section_markers == (('Contract', ('Authority', 'Trigger', 'reference-only')),)
     assert contract.markers == ()
     assert issues == [
-        "rules/guidelines/appendices/example.md#Contract missing required marker 'reference-only'"
+        "rules/guidelines/reference/example.md#Contract missing required marker 'reference-only'"
     ]
 
 
@@ -408,7 +409,7 @@ def test_unclassified_rule_document_reports_policy_gap() -> None:
         (
             'rules/README.md',
             'rules/agents/agents.md',
-            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/decision/quick-reference.md',
             'rules/unknown.md',
             'docs/unknown.md',
         ),
@@ -416,7 +417,7 @@ def test_unclassified_rule_document_reports_policy_gap() -> None:
             {
                 'rules/README.md',
                 'rules/agents/agents.md',
-                'rules/guidelines/quick_reference.md',
+                'rules/guidelines/decision/quick-reference.md',
             }
         ),
     )
@@ -429,10 +430,10 @@ def test_unclassified_rule_document_reports_policy_gap() -> None:
 
 
 def test_guideline_taxonomy_reports_unclassified_split_document() -> None:
-    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+    issues = taxonomy_module.collect_guideline_taxonomy_issues(
         visible_paths=(
             'rules/guidelines/README.md',
-            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/decision/quick-reference.md',
             'rules/guidelines/unknown.md',
         ),
         documents={},
@@ -447,40 +448,81 @@ def test_guideline_taxonomy_reports_unclassified_split_document() -> None:
 
 
 def test_guideline_taxonomy_reports_overlap_and_bundle_order() -> None:
-    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+    issues = taxonomy_module.collect_guideline_taxonomy_issues(
         visible_paths=(
             'rules/guidelines/README.md',
-            'rules/guidelines/quick_reference.md',
-            'rules/guidelines/metadata.md',
-            'rules/guidelines/appendices/glossary.md',
+            'rules/guidelines/decision/quick-reference.md',
+            'rules/guidelines/metadata/document-metadata.md',
+            'rules/guidelines/reference/glossary.md',
         ),
         documents={},
         policy=_guideline_policy(
-            GUIDELINE_METADATA_PATHS=('rules/guidelines/quick_reference.md',),
-            GUIDELINE_BUNDLE_SOURCE_PATHS=('rules/guidelines/metadata.md',),
+            GUIDELINE_METADATA_PATHS=('rules/guidelines/decision/quick-reference.md',),
+            GUIDELINE_BUNDLE_SOURCE_PATHS=('rules/guidelines/metadata/document-metadata.md',),
         ),
     )
 
     assert (
-        'rules/guidelines/quick_reference.md: guideline document has overlapping '
+        'rules/guidelines/decision/quick-reference.md: guideline document has overlapping '
         "guideline_taxonomy categories ['decision', 'metadata']; keep each guideline split "
         'document in exactly one category'
     ) in issues
-    assert issues[-1] == (
+    assert (
         'guideline_taxonomy.bundle_order must equal decision_paths + reference_paths + '
-        "metadata_paths: expected ['rules/guidelines/quick_reference.md', "
-        "'rules/guidelines/appendices/glossary.md', 'rules/guidelines/quick_reference.md'], "
-        "found ['rules/guidelines/metadata.md']"
-    )
+        "metadata_paths: expected ['rules/guidelines/decision/quick-reference.md', "
+        "'rules/guidelines/reference/glossary.md', 'rules/guidelines/decision/quick-reference.md'], "
+        "found ['rules/guidelines/metadata/document-metadata.md']"
+    ) in issues
+    assert (
+        'rules/guidelines/decision/quick-reference.md: guideline metadata document must live '
+        'under rules/guidelines/metadata/ to mirror guideline_taxonomy physical categories'
+    ) in issues
 
 
-def test_guideline_taxonomy_reports_route_steps_outside_decision_material() -> None:
-    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+def test_guideline_taxonomy_reports_physical_category_drift() -> None:
+    issues = taxonomy_module.collect_guideline_taxonomy_issues(
         visible_paths=(
             'rules/guidelines/README.md',
             'rules/guidelines/quick_reference.md',
-            'rules/guidelines/metadata.md',
-            'rules/guidelines/appendices/glossary.md',
+            'rules/guidelines/reference/glossary.md',
+            'rules/guidelines/appendices/legacy_table.md',
+        ),
+        documents={},
+        policy=_guideline_policy(
+            GUIDELINE_DECISION_PATHS=('rules/guidelines/quick_reference.md',),
+            GUIDELINE_BUNDLE_SOURCE_PATHS=(
+                'rules/guidelines/quick_reference.md',
+                'rules/guidelines/reference/glossary.md',
+                'rules/guidelines/metadata/document-metadata.md',
+            ),
+            GUIDELINE_ROUTE_STEPS=(
+                TestNamespace(step='Decide', paths=('rules/guidelines/quick_reference.md',)),
+                TestNamespace(step='Lookup', paths=('rules/guidelines/reference/glossary.md',)),
+            ),
+        ),
+    )
+
+    assert (
+        'rules/guidelines/quick_reference.md: guideline decision document must live under '
+        'rules/guidelines/decision/ to mirror guideline_taxonomy physical categories'
+    ) in issues
+    assert (
+        'rules/guidelines/quick_reference.md: active guideline path segment '
+        "'quick_reference.md' must use kebab-case instead of underscore-based historical names"
+    ) in issues
+    assert (
+        'rules/guidelines/appendices/legacy_table.md: legacy rules/guidelines/appendices/ path '
+        'is not an active guideline surface; use rules/guidelines/reference/'
+    ) in issues
+
+
+def test_guideline_taxonomy_reports_route_steps_outside_decision_material() -> None:
+    issues = taxonomy_module.collect_guideline_taxonomy_issues(
+        visible_paths=(
+            'rules/guidelines/README.md',
+            'rules/guidelines/decision/quick-reference.md',
+            'rules/guidelines/metadata/document-metadata.md',
+            'rules/guidelines/reference/glossary.md',
         ),
         documents={},
         policy=_guideline_policy(
@@ -502,35 +544,35 @@ def test_guideline_taxonomy_reports_route_steps_outside_decision_material() -> N
 
 
 def test_guideline_taxonomy_reports_non_mece_route_shape() -> None:
-    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+    issues = taxonomy_module.collect_guideline_taxonomy_issues(
         visible_paths=(
             'rules/guidelines/README.md',
-            'rules/guidelines/quick_reference.md',
-            'rules/guidelines/metadata.md',
-            'rules/guidelines/appendices/glossary.md',
+            'rules/guidelines/decision/quick-reference.md',
+            'rules/guidelines/metadata/document-metadata.md',
+            'rules/guidelines/reference/glossary.md',
         ),
         documents={},
         policy=_guideline_policy(
             GUIDELINE_DECISION_PATHS=(
-                'rules/guidelines/quick_reference.md',
-                'rules/guidelines/decision_lookup.md',
+                'rules/guidelines/decision/quick-reference.md',
+                'rules/guidelines/decision/decision-lookup.md',
             ),
             GUIDELINE_BUNDLE_SOURCE_PATHS=(
-                'rules/guidelines/quick_reference.md',
-                'rules/guidelines/decision_lookup.md',
-                'rules/guidelines/appendices/glossary.md',
-                'rules/guidelines/metadata.md',
+                'rules/guidelines/decision/quick-reference.md',
+                'rules/guidelines/decision/decision-lookup.md',
+                'rules/guidelines/reference/glossary.md',
+                'rules/guidelines/metadata/document-metadata.md',
             ),
             GUIDELINE_ROUTE_STEPS=(
                 TestNamespace(
                     step='Decide',
-                    paths=('rules/guidelines/quick_reference.md',),
+                    paths=('rules/guidelines/decision/quick-reference.md',),
                 ),
                 TestNamespace(
                     step='Decide',
                     paths=(
-                        'rules/guidelines/quick_reference.md',
-                        'rules/guidelines/appendices/glossary.md',
+                        'rules/guidelines/decision/quick-reference.md',
+                        'rules/guidelines/reference/glossary.md',
                     ),
                 ),
             ),
@@ -542,32 +584,32 @@ def test_guideline_taxonomy_reports_non_mece_route_shape() -> None:
         'mutually exclusive'
     ) in issues
     assert (
-        "rules/guidelines/quick_reference.md: guideline route target appears in both 'Decide' "
+        "rules/guidelines/decision/quick-reference.md: guideline route target appears in both 'Decide' "
         "and 'Decide'; keep each route target in exactly one step"
     ) in issues
     assert (
-        'rules/guidelines/decision_lookup.md: guideline decision document is missing from '
+        'rules/guidelines/decision/decision-lookup.md: guideline decision document is missing from '
         'guideline route_steps; route every decision page exactly once before exposing it '
         'through the taxonomy'
     ) in issues
 
 
 def test_guideline_taxonomy_reports_line_limit() -> None:
-    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+    issues = taxonomy_module.collect_guideline_taxonomy_issues(
         visible_paths=(
             'rules/guidelines/README.md',
-            'rules/guidelines/quick_reference.md',
-            'rules/guidelines/metadata.md',
-            'rules/guidelines/appendices/glossary.md',
+            'rules/guidelines/decision/quick-reference.md',
+            'rules/guidelines/metadata/document-metadata.md',
+            'rules/guidelines/reference/glossary.md',
         ),
         documents={
-            'rules/guidelines/quick_reference.md': '1\n2\n3\n4\n5\n6\n',
+            'rules/guidelines/decision/quick-reference.md': '1\n2\n3\n4\n5\n6\n',
         },
         policy=_guideline_policy(),
     )
 
     assert issues == [
-        'rules/guidelines/quick_reference.md: guideline decision document has 6 lines; '
+        'rules/guidelines/decision/quick-reference.md: guideline decision document has 6 lines; '
         'max is 5. Split reference data, compact prose, or move facts to the owning SSOT'
     ]
 

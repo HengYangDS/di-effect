@@ -46,7 +46,7 @@ question, then expand when authority, evidence, or proof points outside that clo
 - Current docs zones and metadata surfaces: [SSOT Documentation Structure](doc-structure.md).
 - Rule-system entry and agent worktree discipline: [Rules Overview](rules-overview.md).
 - Engineering guideline and metadata conventions: [Guidelines Overview](guidelines-overview.md).
-- Branch roles, checks, docs edits, and review flow: [Contributing](contributing.md).
+- Branch roles, checks, docs edits, and review flow: [Contributing](../../CONTRIBUTING.md).
 
 ---
 
@@ -79,9 +79,9 @@ question, then expand when authority, evidence, or proof points outside that clo
 
 ### Contributor
 
-Read [Getting Started](getting-started.md), then [Contributing](contributing.md). Keep the primary
-checkout on `dev`, implement from a linked `task/*` worktree, and publish only `submit/*` when a
-remote review branch is needed.
+Read [Getting Started](getting-started.md), then [Contributing](../../CONTRIBUTING.md). Keep the
+primary checkout on `dev`, implement from a linked `task/*` worktree, and publish only `submit/*`
+when a remote review branch is needed.
 
 ### Agent
 
@@ -113,8 +113,8 @@ recipes.
 
 Read [Documentation Operating Model](../guides/reference/documentation-operating-model.md),
 [Registry Guide](../operations/registry-guide.md),
-[Document Metadata](../../rules/guidelines/metadata.md), and this onboarding folder. Treat
-`docs/_meta/` and generated catalogs as governed projections, not free-form prose.
+[Document Metadata](../../rules/guidelines/metadata/document-metadata.md), and this onboarding
+folder. Treat `docs/_meta/` and generated catalogs as governed projections, not free-form prose.
 
 ---
 
@@ -124,10 +124,10 @@ Read [Documentation Operating Model](../guides/reference/documentation-operating
   [Agent Guide](../../rules/agents/agents.md).
 - Feature implementation: [Getting Started](getting-started.md), the relevant OpenSpec spec, package
   README, and focused tests.
-- Documentation edit: [Contributing](contributing.md#documentation-changes),
-  [Document Metadata](../../rules/guidelines/metadata.md), and
+- Documentation edit: [Contributing](../../CONTRIBUTING.md#documentation-changes),
+  [Document Metadata](../../rules/guidelines/metadata/document-metadata.md), and
   [Registry Guide](../operations/registry-guide.md).
-- Branch review: [Contributing](contributing.md#branch-roles),
+- Branch review: [Contributing](../../CONTRIBUTING.md#branch-roles),
   [Runbook Registry](../guides/reference/runbook-registry.md), and task evidence.
 - CI or gate debugging: [CI Contract](../operations/ci-contract.md),
   [CI Checklist](../operations/ci-checklist.md), and

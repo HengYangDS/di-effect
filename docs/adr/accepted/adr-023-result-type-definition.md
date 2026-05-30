@@ -427,7 +427,7 @@ Appendix content is retained in this ADR; no external appendix file is required.
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/result/combinators.py
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py
 [ref-4]: https://www.attrs.org/en/stable/api.html
-[ref-5]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-5]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
 [ref-8]: ../../../packages/di-effect-core/src/di_effect_core/result/safe.py

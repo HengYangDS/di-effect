@@ -403,7 +403,7 @@ supporting material only.
 | 1.0     | 2026-01-21 | Accepted     | Initial version, pyrsistent-only approach                                            | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: https://www.attrs.org/en/stable/api.html
 [ref-4]: https://www.attrs.org/en/stable/api.html
 [ref-5]: https://www.attrs.org/en/stable/api.html

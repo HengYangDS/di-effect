@@ -297,7 +297,7 @@ Notes:
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py

@@ -285,7 +285,7 @@ Notes:
 | 1.0     | 2026-01-21 | Amended      | Global cache proposal                           | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py

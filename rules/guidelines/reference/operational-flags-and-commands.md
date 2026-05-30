@@ -11,7 +11,7 @@ authority.
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | Authority | [Runbook Registry](../../../docs/guides/reference/runbook-registry.md), [rules/guidelines.md](../../guidelines.md), and config.     |
 | Trigger   | The primary runbook is unavailable or a reader needs selected opt-in flags after a decision route is chosen.                        |
-| Action    | Use this appendix as reference-only fallback guidance; prefer `di-effect ...` runbook commands whenever available.                  |
+| Action    | Use this reference page as reference-only fallback guidance; prefer `di-effect ...` runbook commands whenever available.            |
 | Evidence  | Runbook gate output, guideline link check, bundle check, and config/CI evidence for changed flags.                                  |
 | Stop      | New public command authority here, stale fallback command, direct module guidance replacing `di-effect ...`, or unowned flag drift. |
 

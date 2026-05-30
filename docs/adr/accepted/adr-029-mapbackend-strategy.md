@@ -309,7 +309,7 @@ semantics contract, diagnostics payload, and performance notes.
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
 [ref-2]: https://www.attrs.org/en/stable/api.html
-[ref-3]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py

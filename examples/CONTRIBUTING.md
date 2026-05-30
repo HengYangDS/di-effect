@@ -269,7 +269,7 @@ def function_name(param1: str, param2: int = 0) -> Result[str, dict]:
 - [`streaming.py`](advanced_production/streaming.py)
 
 ⚠️ **Note**: Files >750 lines should be split (see
-[`rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard`][ref-1])
+[`rules/guidelines/decision/context-rationale.md#module-size-thresholds-soft-hard`][ref-1])
 
 ---
 
@@ -833,4 +833,4 @@ better practices.**
 - **Maintainer**: di-effect team
 - **Questions**: Open GitHub discussion with `examples` tag
 
-[ref-1]: ../rules/guidelines/context_rationale.md#module-size-thresholds-soft-hard
+[ref-1]: ../rules/guidelines/decision/context-rationale.md#module-size-thresholds-soft-hard

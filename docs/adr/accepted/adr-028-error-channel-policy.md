@@ -317,6 +317,6 @@ def price_handler() -> Result[Exception, int]:
 | 1.0     | 2026-01-26 | Accepted     | Initial version                              | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py

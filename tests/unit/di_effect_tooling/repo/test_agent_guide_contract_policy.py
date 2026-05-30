@@ -93,9 +93,11 @@ def test_defaults_are_loaded() -> None:
     assert policy.RULE_SURFACE_CONTRACTS[0].max_heading_level == 2
     assert policy.RULE_CONTRACT_PATH_GLOBS == (
         'rules/guidelines/*.md',
-        'rules/guidelines/appendices/*.md',
+        'rules/guidelines/decision/*.md',
+        'rules/guidelines/metadata/*.md',
+        'rules/guidelines/reference/*.md',
     )
-    assert policy.RULE_CONTRACT_REFERENCE_PATH_GLOBS == ('rules/guidelines/appendices/*.md',)
+    assert policy.RULE_CONTRACT_REFERENCE_PATH_GLOBS == ('rules/guidelines/reference/*.md',)
     assert policy.RULE_CONTRACT_MAX_HEADING_LEVEL == 3
     assert policy.RULE_CONTRACT_ALL_RULES_MAX_HEADING_LEVEL == 3
     assert policy.RULE_CONTRACT_DISALLOWED_PATH_PREFIXES == ('rules/lint/baselines/',)
@@ -110,26 +112,26 @@ def test_defaults_are_loaded() -> None:
     assert policy.GUIDELINE_ENTRYPOINT_PATH == 'rules/guidelines.md'
     assert policy.GUIDELINE_INDEX_PATHS == (
         'rules/guidelines/README.md',
-        'rules/guidelines/appendices/README.md',
+        'rules/guidelines/reference/README.md',
     )
     assert policy.GUIDELINE_DECISION_PATHS == (
-        'rules/guidelines/scope_boundary.md',
-        'rules/guidelines/quick_reference.md',
-        'rules/guidelines/decision_lookup.md',
-        'rules/guidelines/implementation_reference.md',
-        'rules/guidelines/context_rationale.md',
-        'rules/guidelines/advanced_topics.md',
-        'rules/guidelines/quality_assurance.md',
+        'rules/guidelines/decision/scope-boundary.md',
+        'rules/guidelines/decision/quick-reference.md',
+        'rules/guidelines/decision/decision-lookup.md',
+        'rules/guidelines/decision/implementation-reference.md',
+        'rules/guidelines/decision/context-rationale.md',
+        'rules/guidelines/decision/advanced-topics.md',
+        'rules/guidelines/decision/quality-assurance.md',
     )
-    assert policy.GUIDELINE_METADATA_PATHS == ('rules/guidelines/metadata.md',)
+    assert policy.GUIDELINE_METADATA_PATHS == ('rules/guidelines/metadata/document-metadata.md',)
     assert policy.GUIDELINE_REFERENCE_PATHS == (
-        'rules/guidelines/appendices/python_portability_matrix.md',
-        'rules/guidelines/appendices/artifact_paths.md',
-        'rules/guidelines/appendices/operational_flags_and_commands.md',
-        'rules/guidelines/appendices/ssot_reference_map.md',
-        'rules/guidelines/appendices/project_example_snippets.md',
-        'rules/guidelines/appendices/full_decision_matrix_reference.md',
-        'rules/guidelines/appendices/glossary.md',
+        'rules/guidelines/reference/python-portability-matrix.md',
+        'rules/guidelines/reference/artifact-paths.md',
+        'rules/guidelines/reference/operational-flags-and-commands.md',
+        'rules/guidelines/reference/ssot-reference-map.md',
+        'rules/guidelines/reference/project-example-snippets.md',
+        'rules/guidelines/reference/full-decision-matrix-reference.md',
+        'rules/guidelines/reference/glossary.md',
     )
     assert (
         *policy.GUIDELINE_DECISION_PATHS,
@@ -141,17 +143,22 @@ def test_defaults_are_loaded() -> None:
     assert policy.GUIDELINE_MAX_METADATA_LINES == 80
     assert policy.GUIDELINE_MAX_REFERENCE_LINES == 240
     assert policy.GUIDELINE_ROUTE_STEPS[0].step == 'Place'
-    assert policy.GUIDELINE_ROUTE_STEPS[0].paths == ('rules/guidelines/scope_boundary.md',)
+    assert policy.GUIDELINE_ROUTE_STEPS[0].paths == ('rules/guidelines/decision/scope-boundary.md',)
     assert policy.GUIDELINE_ROUTE_STEPS[0].use_when == 'Before editing a governed surface.'
     assert policy.GUIDELINE_ROUTE_STEPS[-1].step == 'Lookup'
     assert policy.GUIDELINE_ROUTE_STEPS[-1].paths == (
-        'rules/guidelines/appendices/full_decision_matrix_reference.md',
+        'rules/guidelines/reference/full-decision-matrix-reference.md',
     )
     assert policy.GUIDELINE_ROLE_ROWS[0].name == 'Entry'
     assert policy.GUIDELINE_ROLE_ROWS[0].surface_path == 'rules/guidelines.md'
     assert policy.GUIDELINE_ROLE_ROWS[1].surface_path == 'rules/guidelines/'
+    assert policy.GUIDELINE_ROLE_ROWS[2].surface_path == 'rules/guidelines/decision/'
+    assert policy.GUIDELINE_ROLE_ROWS[3].surface_path == 'rules/guidelines/reference/'
     assert policy.GUIDELINE_ROLE_ROWS[-1].name == 'Metadata'
-    assert policy.GUIDELINE_ROLE_ROWS[-1].surface_path == 'rules/guidelines/metadata.md'
+    assert (
+        policy.GUIDELINE_ROLE_ROWS[-1].surface_path
+        == 'rules/guidelines/metadata/document-metadata.md'
+    )
     assert (
         'Do not add executable-surface alias shells such as `from x import y as main` or '
         '`main = run_y`; import and call the canonical callable directly.'
@@ -286,9 +293,9 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert policy.GUIDELINE_ENTRYPOINT_PATH == 'rules/guidelines.md'
         assert policy.GUIDELINE_INDEX_PATHS == (
             'rules/guidelines/README.md',
-            'rules/guidelines/appendices/README.md',
+            'rules/guidelines/reference/README.md',
         )
-        assert 'rules/guidelines/quick_reference.md' in policy.GUIDELINE_DECISION_PATHS
+        assert 'rules/guidelines/decision/quick-reference.md' in policy.GUIDELINE_DECISION_PATHS
         assert (
             *policy.GUIDELINE_DECISION_PATHS,
             *policy.GUIDELINE_REFERENCE_PATHS,

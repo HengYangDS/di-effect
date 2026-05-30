@@ -734,6 +734,6 @@ Rules:
 | 1.5     | 2026-01-26 | Mermaid selection matrix, swimlane layout, compact spacing rules; align Computation terminology with policy-wrapper boundary |
 | 1.0     | 2026-01-22 | Initial version                                                                                                              |
 
-[ref-1]: ../../../rules/guidelines/quick_reference.md
+[ref-1]: ../../../rules/guidelines/decision/quick-reference.md
 [ref-2]: ../../../.config/tooling/repo/semantic_naming.toml
-[ref-3]: ../../../rules/guidelines/context_rationale.md#code-standards
+[ref-3]: ../../../rules/guidelines/decision/context-rationale.md#code-standards

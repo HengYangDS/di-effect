@@ -105,8 +105,8 @@ def _guideline_index_block(root: Path, _policy: dict, doc_path: Path) -> str:
     return _render_guideline_index(root, doc_path=doc_path)
 
 
-def _guideline_appendices_index_block(root: Path, _policy: dict, doc_path: Path) -> str:
-    return _render_guideline_appendices_index(root, doc_path=doc_path)
+def _guideline_reference_index_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_guideline_reference_index(root, doc_path=doc_path)
 
 
 def _package_inventory_block(root: Path, _policy: dict, doc_path: Path) -> str:
@@ -297,7 +297,7 @@ def _render_guideline_index(root: Path, *, doc_path: Path) -> str:
     return '\n'.join(lines) + '\n'
 
 
-def _render_guideline_appendices_index(root: Path, *, doc_path: Path) -> str:
+def _render_guideline_reference_index(root: Path, *, doc_path: Path) -> str:
     policy = load_agent_guide_contract_policy()
     lines = [
         _guideline_link_line(root, doc_path=doc_path, rel_path=rel_path)
@@ -608,7 +608,7 @@ _AUTO_BLOCK_RENDERERS: dict[str, AutoBlockRenderer] = {
     'guideline_activation_route': _guideline_activation_route_block,
     'guideline_taxonomy': _guideline_taxonomy_block,
     'guideline_index': _guideline_index_block,
-    'guideline_appendices_index': _guideline_appendices_index_block,
+    'guideline_reference_index': _guideline_reference_index_block,
     'package_inventory': _package_inventory_block,
     'status_metrics': _status_metrics_block,
     'doc_freshness_audit': _doc_freshness_audit_block,

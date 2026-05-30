@@ -429,7 +429,7 @@ class OrchestrationAdapter(Protocol):
 | 1.0     | 2026-01-26 | Accepted     | Initial version                               | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
 [ref-5]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md

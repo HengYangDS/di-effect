@@ -301,4 +301,4 @@ Notes:
 | 1.0     | 2026-01-21 | Amended      | Rejected sync parallelism                       | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

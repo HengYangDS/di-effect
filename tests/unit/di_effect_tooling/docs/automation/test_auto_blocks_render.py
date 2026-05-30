@@ -31,14 +31,14 @@ def test_render_guideline_activation_route_uses_policy_route_steps(
             GUIDELINE_ROUTE_STEPS=(
                 TestNamespace(
                     step='Place',
-                    paths=('rules/guidelines/scope_boundary.md',),
+                    paths=('rules/guidelines/decision/scope-boundary.md',),
                     use_when='Before editing.',
                 ),
                 TestNamespace(
                     step='Decide',
                     paths=(
-                        'rules/guidelines/quick_reference.md',
-                        'rules/guidelines/decision_lookup.md',
+                        'rules/guidelines/decision/quick-reference.md',
+                        'rules/guidelines/decision/decision-lookup.md',
                     ),
                     use_when='Choose the narrowest path.',
                 ),
@@ -46,9 +46,9 @@ def test_render_guideline_activation_route_uses_policy_route_steps(
         ),
     )
     for path, title in (
-        ('rules/guidelines/scope_boundary.md', 'Scope and Boundary'),
-        ('rules/guidelines/quick_reference.md', 'Quick Reference'),
-        ('rules/guidelines/decision_lookup.md', 'Decision Lookup'),
+        ('rules/guidelines/decision/scope-boundary.md', 'Scope and Boundary'),
+        ('rules/guidelines/decision/quick-reference.md', 'Quick Reference'),
+        ('rules/guidelines/decision/decision-lookup.md', 'Decision Lookup'),
     ):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -61,11 +61,11 @@ def test_render_guideline_activation_route_uses_policy_route_steps(
 
     assert '| Step' in rendered
     assert '| **Place**' in rendered
-    assert '[Scope and Boundary](guidelines/scope_boundary.md)' in rendered
+    assert '[Scope and Boundary](guidelines/decision/scope-boundary.md)' in rendered
     assert 'Before editing.' in rendered
     assert '| **Decide**' in rendered
-    assert '[Quick Reference](guidelines/quick_reference.md)' in rendered
-    assert '[Decision Lookup](guidelines/decision_lookup.md)' in rendered
+    assert '[Quick Reference](guidelines/decision/quick-reference.md)' in rendered
+    assert '[Decision Lookup](guidelines/decision/decision-lookup.md)' in rendered
     assert 'Choose the narrowest path.' in rendered
 
 
@@ -267,14 +267,14 @@ def test_render_guideline_taxonomy_uses_policy_roles(
                 TestNamespace(
                     name='Reference',
                     owns='lookup maps',
-                    surface_label='appendices',
-                    surface_path='rules/guidelines/appendices/',
+                    surface_label='reference pages',
+                    surface_path='rules/guidelines/reference/',
                     must_not_own='policy authority',
                 ),
             ),
         ),
     )
-    (tmp_path / 'rules' / 'guidelines' / 'appendices').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'rules' / 'guidelines' / 'reference').mkdir(parents=True, exist_ok=True)
     (tmp_path / 'rules' / 'guidelines.md').write_text(
         '# Development Guidelines\n', encoding='utf-8'
     )
@@ -291,7 +291,7 @@ def test_render_guideline_taxonomy_uses_policy_roles(
     assert 'copied payloads' in rendered
     assert '| Reference' in rendered
     assert 'lookup maps' in rendered
-    assert '[appendices](guidelines/appendices/)' in rendered
+    assert '[reference pages](guidelines/reference/)' in rendered
     assert 'policy authority' in rendered
 
 
@@ -303,15 +303,15 @@ def test_render_guideline_index_uses_policy_taxonomy(
         auto_blocks_render,
         'load_agent_guide_contract_policy',
         lambda: TestNamespace(
-            GUIDELINE_DECISION_PATHS=('rules/guidelines/quick_reference.md',),
-            GUIDELINE_METADATA_PATHS=('rules/guidelines/metadata.md',),
-            GUIDELINE_REFERENCE_PATHS=('rules/guidelines/appendices/glossary.md',),
+            GUIDELINE_DECISION_PATHS=('rules/guidelines/decision/quick-reference.md',),
+            GUIDELINE_METADATA_PATHS=('rules/guidelines/metadata/document-metadata.md',),
+            GUIDELINE_REFERENCE_PATHS=('rules/guidelines/reference/glossary.md',),
         ),
     )
     for path, title in (
-        ('rules/guidelines/quick_reference.md', 'Quick Reference'),
-        ('rules/guidelines/metadata.md', 'Document Metadata'),
-        ('rules/guidelines/appendices/glossary.md', 'Glossary'),
+        ('rules/guidelines/decision/quick-reference.md', 'Quick Reference'),
+        ('rules/guidelines/metadata/document-metadata.md', 'Document Metadata'),
+        ('rules/guidelines/reference/glossary.md', 'Glossary'),
     ):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -325,19 +325,19 @@ def test_render_guideline_index_uses_policy_taxonomy(
     assert rendered == (
         '- **Decision**\n'
         '\n'
-        '  - [Quick Reference](quick_reference.md)\n'
+        '  - [Quick Reference](decision/quick-reference.md)\n'
         '\n'
         '- **Metadata**\n'
         '\n'
-        '  - [Document Metadata](metadata.md)\n'
+        '  - [Document Metadata](metadata/document-metadata.md)\n'
         '\n'
         '- **Reference**\n'
         '\n'
-        '  - [Glossary](appendices/glossary.md)\n'
+        '  - [Glossary](reference/glossary.md)\n'
     )
 
 
-def test_render_guideline_appendices_index_uses_policy_reference_paths(
+def test_render_guideline_reference_index_uses_policy_reference_paths(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
@@ -346,25 +346,25 @@ def test_render_guideline_appendices_index_uses_policy_reference_paths(
         'load_agent_guide_contract_policy',
         lambda: TestNamespace(
             GUIDELINE_REFERENCE_PATHS=(
-                'rules/guidelines/appendices/glossary.md',
-                'rules/guidelines/appendices/artifact_paths.md',
+                'rules/guidelines/reference/glossary.md',
+                'rules/guidelines/reference/artifact-paths.md',
             ),
         ),
     )
     for path, title in (
-        ('rules/guidelines/appendices/glossary.md', 'Glossary'),
-        ('rules/guidelines/appendices/artifact_paths.md', 'Artifact Paths'),
+        ('rules/guidelines/reference/glossary.md', 'Glossary'),
+        ('rules/guidelines/reference/artifact-paths.md', 'Artifact Paths'),
     ):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(f'# {title}\n', encoding='utf-8')
 
-    rendered = auto_blocks_render._render_guideline_appendices_index(  # noqa: SLF001
+    rendered = auto_blocks_render._render_guideline_reference_index(  # noqa: SLF001
         tmp_path,
-        doc_path=Path('rules/guidelines/appendices/README.md'),
+        doc_path=Path('rules/guidelines/reference/README.md'),
     )
 
-    assert rendered == ('- [Glossary](glossary.md)\n- [Artifact Paths](artifact_paths.md)\n')
+    assert rendered == ('- [Glossary](glossary.md)\n- [Artifact Paths](artifact-paths.md)\n')
 
 
 def test_render_package_inventory_links_to_package_readmes(tmp_path: Path) -> None:

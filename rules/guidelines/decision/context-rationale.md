@@ -7,13 +7,13 @@ in the linked SSOT, schema, runbook, ADR/DEC, or package owner.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                               |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [Development Guidelines](../guidelines.md), [module-layout schema](../lint/module_layout.schema.json), ADR/DEC records, and linked SSOT. |
-| Trigger   | A durable rationale, threshold interpretation, or legacy anchor must remain linkable beyond the quick reference.                         |
-| Action    | State the stable reason, link to the owner for facts, and move lookup-heavy material to appendices or SSOT.                              |
-| Evidence  | `di-effect control-plane check guide`, module-layout gates, docs fast checks, guideline bundle checks, and linked owner gates.           |
-| Stop      | Restating machine payloads, adding prose-only exceptions, preserving aliases/shims, or growing this page into a catch-all.               |
+| Field     | Resolution                                                                                                                                     |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Development Guidelines](../../guidelines.md), [module-layout schema](../../lint/module_layout.schema.json), ADR/DEC records, and linked SSOT. |
+| Trigger   | A durable rationale, threshold interpretation, or legacy anchor must remain linkable beyond the quick reference.                               |
+| Action    | State the stable reason, link to the owner for facts, and move lookup-heavy material to reference pages or SSOT.                               |
+| Evidence  | `di-effect control-plane check guide`, module-layout gates, docs fast checks, guideline bundle checks, and linked owner gates.                 |
+| Stop      | Restating machine payloads, adding prose-only exceptions, preserving aliases/shims, or growing this page into a catch-all.                     |
 
 ---
 
@@ -40,7 +40,7 @@ Code standards exist to keep public contracts concrete and machine-checkable.
 
 ### Module Structure
 
-Module layout is schema-owned by [module-layout schema](../lint/module_layout.schema.json).
+Module layout is schema-owned by [module-layout schema](../../lint/module_layout.schema.json).
 
 - A module docstring declares one responsibility.
 - Sections are semantic owner boundaries, not decoration.
@@ -163,23 +163,25 @@ Extract repeated behavior into the semantic owner. Do not preserve old names thr
 
 ### Documentation and SSOT
 
-- SSOT docs live under [docs root](../../docs/README.md) and are registered in
-  [docs metadata registry](../../docs/_meta/registry.toml).
-- Governed SSOT markdown uses the metadata block defined in [Document Metadata](metadata.md).
+- SSOT docs live under [docs root](../../../docs/README.md) and are registered in
+  [docs metadata registry](../../../docs/_meta/registry.toml).
+- Governed SSOT markdown uses the metadata block defined in
+  [Document Metadata](../metadata/document-metadata.md).
 - Docs build output belongs under `var/`.
 
 ### Package Metadata and Dependency Policy
 
 - Package metadata policy lives in
-  [Package Metadata Policy](../../docs/guides/reference/package-metadata-policy.md).
+  [Package Metadata Policy](../../../docs/guides/reference/package-metadata-policy.md).
 - Optional dependencies use project optional-dependency helpers and extras metadata.
 - Extras are MECE; `all` is derived from concrete extras.
 - Do not hand-reorder pyproject metadata; use the owner command from
-  [SSOT Reference Map](appendices/ssot_reference_map.md).
+  [SSOT Reference Map](../reference/ssot-reference-map.md).
 
 ### CLI Conventions and Config Precedence
 
 - Public command guidance converges on `di-effect ...`.
-- CLI policy lives in [CLI Config Precedence](../../docs/guides/reference/cli-config-precedence.md).
+- CLI policy lives in
+  [CLI Config Precedence](../../../docs/guides/reference/cli-config-precedence.md).
 - Shared options and precedence are owned by shared CLI utilities.
 - Do not add public direct-module or root-script invocation guidance.

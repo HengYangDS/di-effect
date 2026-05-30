@@ -57,12 +57,12 @@ flowchart TB
  class Applications highlight
 ```
 
-| Layer        | Meaning                 | SSOT Anchors                                                                                    | Primary Artifacts                          |
-| ------------ | ----------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Tao          | Principles + invariants | [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/quick_reference.md), ADRs | SSOT rules, invariants, scope policies     |
-| Contracts    | Runtime boundary        | core docs (01-04)                                                                               | Result/Effect/Computation, DI graph, scope |
-| Tools        | Tools + composition     | compat + stdlib + DSL                                                                           | config, casting, logging, pipeline DSL     |
-| Applications | Solutions + verticals   | extensions + data platform                                                                      | dataeng, orchestration, observability      |
+| Layer        | Meaning                 | SSOT Anchors                                                                                             | Primary Artifacts                          |
+| ------------ | ----------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Tao          | Principles + invariants | [Guidelines: Quick Reference (Docs Mirror)](../../../rules/guidelines/decision/quick-reference.md), ADRs | SSOT rules, invariants, scope policies     |
+| Contracts    | Runtime boundary        | core docs (01-04)                                                                                        | Result/Effect/Computation, DI graph, scope |
+| Tools        | Tools + composition     | compat + stdlib + DSL                                                                                    | config, casting, logging, pipeline DSL     |
+| Applications | Solutions + verticals   | extensions + data platform                                                                               | dataeng, orchestration, observability      |
 
 **Rule**: The contract layer is the only runtime engine. Tooling and application layers compile into
 the contract layer; they do not add new runtime layers.

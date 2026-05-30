@@ -1,7 +1,7 @@
 # Implementation Reference
 
 **Note:** Examples are illustrative only. Do not copy import paths or IDs from them. Use
-[SSOT Reference Map](appendices/ssot_reference_map.md) for authoritative paths and policy IDs.
+[SSOT Reference Map](../reference/ssot-reference-map.md) for authoritative paths and policy IDs.
 
 ---
 
@@ -9,7 +9,7 @@
 
 | Field     | Resolution                                                                                                                      |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../guidelines.md), [Context and Rationale](context_rationale.md), SSOT owners, and package contracts.     |
+| Authority | [rules/guidelines.md](../../guidelines.md), [Context and Rationale](context-rationale.md), SSOT owners, and package contracts.  |
 | Trigger   | A code shape, pattern, DI boundary, Result/Effect contract, or dependency marker decision is needed.                            |
 | Action    | Use the smallest pattern that preserves explicit contracts; keep examples illustrative and resolve real imports from owners.    |
 | Evidence  | Focused tests, type/lint gates, module-layout check, and linked owner references for any project-specific path or symbol.       |
@@ -28,7 +28,7 @@ Rule: use Protocol for behavioral contracts; use ABC only when sharing implement
 
 Rule: inheritance depth > 3 is not allowed; refactor to composition with behaviors that stay within
 class size thresholds
-([Module Size Thresholds](context_rationale.md#module-size-thresholds-soft-hard)). Example
+([Module Size Thresholds](context-rationale.md#module-size-thresholds-soft-hard)). Example
 (project-flavored): see
 [Project Example Snippets: Composition Over Inheritance][example-composition].
 
@@ -120,12 +120,12 @@ Rules:
   at boundaries.
 - Core returns data only; logging/metrics via hooks/plugins.
 
-[example-adapter]: appendices/project_example_snippets.md#adapter-pattern
-[example-composition]: appendices/project_example_snippets.md#composition-over-inheritance
-[example-core-runtime]: appendices/project_example_snippets.md#core-runtime-contracts
-[example-dependency-markers]: appendices/project_example_snippets.md#dependency-markers
-[example-di-layer]: appendices/project_example_snippets.md#di-3-layer-model
-[example-lazy-cycle]: appendices/project_example_snippets.md#lazy-cycle-break
-[example-observer]: appendices/project_example_snippets.md#observer-pattern
-[example-protocol-abc]: appendices/project_example_snippets.md#protocol-vs-abc
-[example-strategy]: appendices/project_example_snippets.md#strategy-pattern
+[example-adapter]: ../reference/project-example-snippets.md#adapter-pattern
+[example-composition]: ../reference/project-example-snippets.md#composition-over-inheritance
+[example-core-runtime]: ../reference/project-example-snippets.md#core-runtime-contracts
+[example-dependency-markers]: ../reference/project-example-snippets.md#dependency-markers
+[example-di-layer]: ../reference/project-example-snippets.md#di-3-layer-model
+[example-lazy-cycle]: ../reference/project-example-snippets.md#lazy-cycle-break
+[example-observer]: ../reference/project-example-snippets.md#observer-pattern
+[example-protocol-abc]: ../reference/project-example-snippets.md#protocol-vs-abc
+[example-strategy]: ../reference/project-example-snippets.md#strategy-pattern

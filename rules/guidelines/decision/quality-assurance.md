@@ -7,13 +7,13 @@ variance is represented in governed policy data.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Authority | [rules/guidelines.md](../guidelines.md), [runbook registry](../../docs/guides/reference/runbook-registry.md), and SSOT gates.  |
-| Trigger   | Merge, handoff, refactor closeout, rule-surface change, public API change, or proof claim.                                     |
-| Action    | Prove each affected surface with the narrowest sufficient gate, then record evidence and unresolved risks explicitly.          |
-| Evidence  | Gate output, coverage/lint/type results, bundle/link checks for rules, and machine-followable evidence paths.                  |
-| Stop      | Missing proof closure, policy variance outside governed data, recreated debt baselines, untested critical path, or stale docs. |
+| Field     | Resolution                                                                                                                          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [rules/guidelines.md](../../guidelines.md), [runbook registry](../../../docs/guides/reference/runbook-registry.md), and SSOT gates. |
+| Trigger   | Merge, handoff, refactor closeout, rule-surface change, public API change, or proof claim.                                          |
+| Action    | Prove each affected surface with the narrowest sufficient gate, then record evidence and unresolved risks explicitly.               |
+| Evidence  | Gate output, coverage/lint/type results, bundle/link checks for rules, and machine-followable evidence paths.                       |
+| Stop      | Missing proof closure, policy variance outside governed data, recreated debt baselines, untested critical path, or stale docs.      |
 
 ---
 
@@ -59,7 +59,7 @@ unresolved diagnostic drift. Otherwise it stays advisory.
 - [ ] A feature change touches no more than two semantic modules, or the same change includes a
   split/refactor plan.
 - [ ] Module boundaries match
-  [Module Split Strategy](context_rationale.md#module-split-strategy-cohesion-first).
+  [Module Split Strategy](context-rationale.md#module-split-strategy-cohesion-first).
 - [ ] No package-root shim, alias shell, or forwarding layer remains as closure debt.
 
 ### Testing
@@ -72,7 +72,7 @@ unresolved diagnostic drift. Otherwise it stays advisory.
 
 ### Code Quality
 
-- [ ] [RUN-95](../../docs/guides/reference/runbook-registry.md#code-quality-local) layout check
+- [ ] [RUN-95](../../../docs/guides/reference/runbook-registry.md#code-quality-local) layout check
   passes.
 - [ ] CCN \<= 10 for touched functions.
 - [ ] Library modules have no import-time side effects.

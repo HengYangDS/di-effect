@@ -2,8 +2,8 @@
 
 Stable, high-value pointers for policies and registries referenced in this guide.
 
-Note: This appendix is distinct from the SSOT metadata Reference map field. Metadata Reference map
-points to the domain map (or the parent document for split sections).
+Note: This reference page is distinct from the SSOT metadata Reference map field. Metadata Reference
+map points to the domain map (or the parent document for split sections).
 
 ---
 
@@ -15,7 +15,7 @@ points to the domain map (or the parent document for split sections).
 | Trigger   | A guideline needs a stable pointer to an owner path, runbook id, registry, policy payload, or package contract.             |
 | Action    | Use this map as reference-only routing; update the linked owner first when a fact changes.                                  |
 | Evidence  | Guideline link check, bundle check, registry/catalog gates when docs move, and the owner gate for changed payloads.         |
-| Stop      | Stale pointer, appendix text replacing owner payload, unregistered doc move, or command/config fact without owning policy.  |
+| Stop      | Stale pointer, reference text replacing owner payload, unregistered doc move, or command/config fact without owning policy. |
 
 ---
 

@@ -95,8 +95,7 @@ or required-reading rows.
 
 - GIVEN the guideline taxonomy is declared in `.config/tooling/repo/agent_guide_contract.toml`
 - WHEN [rules/guidelines/README.md][guide-guidelines-index] or
-  [rules/guidelines/appendices/README.md][guide-guidelines-appendices-index] lists guideline
-  documents
+  [rules/guidelines/reference/README.md][guide-guidelines-reference-index] lists guideline documents
 - THEN those lists MUST be bounded docs auto-block projections
 - AND the projections MUST derive from the configured guideline decision, metadata, and reference
   paths rather than hand-maintained Markdown lists
@@ -2019,9 +2018,8 @@ keeps next steps bounded to real remaining actions.
 
 Agent-facing rules and active repository reference documents MUST use semantic Markdown reference
 keys and MUST keep guideline route steps bound to the declared taxonomy owner. Guideline reference
-appendices MUST also keep their reference-only role in the document `Contract`, configured route
-steps MUST name at least one load target, and activation routes MUST remain MECE over decision
-material.
+pages MUST also keep their reference-only role in the document `Contract`, configured route steps
+MUST name at least one load target, and activation routes MUST remain MECE over decision material.
 
 #### Scenario: config and reference docs reject ordinal reference keys
 
@@ -2057,11 +2055,23 @@ material.
 - THEN each route step MUST include at least one normalized path target
 - AND empty route-step path lists MUST fail policy loading before rendered guideline routes can
   produce a blank load column
-- GIVEN a live reference appendix under `rules/guidelines/appendices/`
+- GIVEN a live reference page under `rules/guidelines/reference/`
 - WHEN `di-effect control-plane check guide` evaluates the document contract
-- THEN the appendix MUST declare the configured `reference-only` role marker in its `Contract`
+- THEN the reference page MUST declare the configured `reference-only` role marker in its `Contract`
   section
-- AND a marker outside the `Contract` section MUST NOT satisfy the appendix role contract
+- AND a marker outside the `Contract` section MUST NOT satisfy the reference role contract
+
+#### Scenario: guideline physical taxonomy mirrors the taxonomy owner
+
+- GIVEN the guideline taxonomy declares decision, reference, and metadata path categories in
+  `.config/tooling/repo/agent_guide_contract.toml`
+- WHEN guideline Markdown documents are stored under `rules/guidelines/`
+- THEN decision pages MUST live under `rules/guidelines/decision/`
+- AND reference pages MUST live under `rules/guidelines/reference/`
+- AND metadata authoring pages MUST live under `rules/guidelines/metadata/`
+- AND legacy `rules/guidelines/appendices/` paths MUST NOT remain active guideline surfaces
+- AND active guideline file names MUST use kebab-case path segments rather than underscore-based
+  historical names
 
 #### Scenario: guideline activation route stays MECE over decision material
 
@@ -2074,6 +2084,6 @@ material.
 - AND reference paths MAY appear as optional lookup targets only when they remain unique and
   taxonomy-owned
 
-[guide-guidelines-appendices-index]: ../../../rules/guidelines/appendices/README.md
 [guide-guidelines-entrypoint]: ../../../rules/guidelines.md
 [guide-guidelines-index]: ../../../rules/guidelines/README.md
+[guide-guidelines-reference-index]: ../../../rules/guidelines/reference/README.md

@@ -302,7 +302,7 @@ def test_build_doc_check_steps_treats_root_changelog_as_repo_markdown_scope() ->
 
 
 def test_build_doc_check_steps_includes_agent_backend_contract_for_rules_scope() -> None:
-    path = 'rules/guidelines/quick_reference.md'
+    path = 'rules/guidelines/decision/quick-reference.md'
     by_label = _steps_by_label(
         rel_all=[path],
     )

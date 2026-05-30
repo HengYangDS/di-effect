@@ -13,7 +13,7 @@ entrypoint owns activation order; this directory owns placement clarity.
 | Trigger   | A maintainer needs to place, move, or load a guideline document.                                                                                                                               |
 | Action    | Keep each document in exactly one taxonomy role and derive bundle order from the tracked policy.                                                                                               |
 | Evidence  | `di-effect control-plane check guide`, `di-effect docs bundle-guidelines --check`, and docs fast checks.                                                                                       |
-| Stop      | Duplicate entrypoints, catch-all decision pages, unclassified guideline files, or appendix text becoming policy truth.                                                                         |
+| Stop      | Duplicate entrypoints, catch-all decision pages, unclassified guideline files, or reference text becoming policy truth.                                                                        |
 
 ---
 
@@ -23,27 +23,27 @@ entrypoint owns activation order; this directory owns placement clarity.
 
 - **Decision**
 
-  - [Scope and Boundary](scope_boundary.md)
-  - [Quick Reference](quick_reference.md)
-  - [Decision Lookup](decision_lookup.md)
-  - [Implementation Reference](implementation_reference.md)
-  - [Context and Rationale](context_rationale.md)
-  - [Advanced Topics](advanced_topics.md)
-  - [Quality Assurance](quality_assurance.md)
+  - [Scope and Boundary](decision/scope-boundary.md)
+  - [Quick Reference](decision/quick-reference.md)
+  - [Decision Lookup](decision/decision-lookup.md)
+  - [Implementation Reference](decision/implementation-reference.md)
+  - [Context and Rationale](decision/context-rationale.md)
+  - [Advanced Topics](decision/advanced-topics.md)
+  - [Quality Assurance](decision/quality-assurance.md)
 
 - **Metadata**
 
-  - [Document Metadata](metadata.md)
+  - [Document Metadata](metadata/document-metadata.md)
 
 - **Reference**
 
-  - [Python Portability Matrix](appendices/python_portability_matrix.md)
-  - [Artifact Paths](appendices/artifact_paths.md)
-  - [Operational Flags and Commands](appendices/operational_flags_and_commands.md)
-  - [SSOT Reference Map](appendices/ssot_reference_map.md)
-  - [Project Example Snippets](appendices/project_example_snippets.md)
-  - [Full Decision Matrix Reference](appendices/full_decision_matrix_reference.md)
-  - [Glossary](appendices/glossary.md)
+  - [Python Portability Matrix](reference/python-portability-matrix.md)
+  - [Artifact Paths](reference/artifact-paths.md)
+  - [Operational Flags and Commands](reference/operational-flags-and-commands.md)
+  - [SSOT Reference Map](reference/ssot-reference-map.md)
+  - [Project Example Snippets](reference/project-example-snippets.md)
+  - [Full Decision Matrix Reference](reference/full-decision-matrix-reference.md)
+  - [Glossary](reference/glossary.md)
 
 <!-- /DOC-AUTO -->
 
@@ -52,9 +52,10 @@ entrypoint owns activation order; this directory owns placement clarity.
 ## Directory Rules
 
 - [Development Guidelines](../guidelines.md) is the only guidelines entrypoint.
-- [Guidelines Index](README.md) and [Appendices](appendices/README.md) are indexes, not rule owners.
+- [Guidelines Index](README.md) and [Reference Index](reference/README.md) are indexes, not rule
+  owners.
 - Decision pages must stay MECE and below the configured line limit.
-- Appendices must contain the `reference-only` role in their `Contract` section.
+- Reference pages must contain the `reference-only` role in their `Contract` section.
 - Bundle source order comes from [agent guide contract policy][policy-agent-guide-contract], not
   Python-only constants.
 

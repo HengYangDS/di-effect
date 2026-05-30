@@ -1,20 +1,20 @@
 # Project Example Snippets
 
 Compact shapes for recognition only. Do not copy paths, identifiers, or full snippets from this
-file; use the [SSOT Reference Map](ssot_reference_map.md) and existing owner modules for real
+file; use the [SSOT Reference Map](ssot-reference-map.md) and existing owner modules for real
 imports.
 
 ---
 
 ## Contract
 
-| Field     | Resolution                                                                                                                |
-| --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [Implementation Reference](../implementation_reference.md), [Context and Rationale](../context_rationale.md), and owners. |
-| Trigger   | A reader needs to recognize a pattern shape after the decision page has selected the pattern.                             |
-| Action    | Treat snippets as reference-only recognition aids; resolve real imports, names, paths, and contracts from owner modules.  |
-| Evidence  | Focused tests, type/lint gates, owner-module references, guideline link check, and bundle check.                          |
-| Stop      | Copying snippet identifiers as authority, adding example-only APIs, stale pattern owner link, or no implementation proof. |
+| Field     | Resolution                                                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Implementation Reference](../decision/implementation-reference.md), [Context and Rationale](../decision/context-rationale.md), and owners. |
+| Trigger   | A reader needs to recognize a pattern shape after the decision page has selected the pattern.                                               |
+| Action    | Treat snippets as reference-only recognition aids; resolve real imports, names, paths, and contracts from owner modules.                    |
+| Evidence  | Focused tests, type/lint gates, owner-module references, guideline link check, and bundle check.                                            |
+| Stop      | Copying snippet identifiers as authority, adding example-only APIs, stale pattern owner link, or no implementation proof.                   |
 
 ---
 

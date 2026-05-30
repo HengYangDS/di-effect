@@ -291,5 +291,5 @@ Notes:
 | 1.0     | 2026-01-21 | Amended      | Plugin-based integration proposed                     | Changes active ruling while preserving the decision identity. | [Decision](#decision) + [Rationale](#rationale)                         |
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-observability/src/di_effect_observability/plugins/opentelemetry.py

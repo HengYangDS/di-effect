@@ -164,7 +164,9 @@ def test_strips_excess_parent_segments_for_repo_local_links(tmp_path: Path) -> N
     root = tmp_path
     write_text_fixture(root / 'docs/guides/design/design-style-guide.md', '# Design\\n')
     write_text_fixture(root / 'docs/adr/templates/adr-template.md', '# ADR Template\\n')
-    write_text_fixture(root / 'rules/guidelines/context_rationale.md', '# Context Rationale\\n')
+    write_text_fixture(
+        root / 'rules/guidelines/decision/context-rationale.md', '# Context Rationale\\n'
+    )
     write_text_fixture(root / 'docs/operations/blueprint/README.md', '# Blueprint\\n')
 
     historical_to_actual, actual_to_historical = _build_semantic_link_mappings(root)
@@ -175,7 +177,7 @@ def test_strips_excess_parent_segments_for_repo_local_links(tmp_path: Path) -> N
                 '# Design',
                 '',
                 '- [ADR](../../../adr/templates/adr-template.md)',
-                '- [Context](../../../../rules/guidelines/context_rationale.md#code-standards)',
+                '- [Context](../../../../rules/guidelines/decision/context-rationale.md#code-standards)',
                 '',
             ]
         ),
@@ -198,7 +200,10 @@ def test_strips_excess_parent_segments_for_repo_local_links(tmp_path: Path) -> N
     )
 
     assert '(../../adr/templates/adr-template.md)' in design_rewritten
-    assert '(../../../rules/guidelines/context_rationale.md#code-standards)' in design_rewritten
+    assert (
+        '(../../../rules/guidelines/decision/context-rationale.md#code-standards)'
+        in design_rewritten
+    )
     assert '(../../operations/blueprint/README.md)' in reference_rewritten
 
 

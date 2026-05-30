@@ -392,5 +392,5 @@ Notes:
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
 [ref-6]: https://docs.python.org/3/library/importlib.metadata.html
 [ref-7]: https://www.attrs.org/en/stable/api.html
-[ref-8]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-8]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-9]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py

@@ -53,7 +53,7 @@ SSOT-26 expects a parser-stable metadata block immediately after each governed S
 - required keys: `Status`, `Last Updated`/`Date`, and `Reference map`
 - no intro paragraph or indented continuation lines before the block ends
 
-Full authoring contract: [Document Metadata](../../rules/guidelines/metadata.md).
+Full authoring contract: [Document Metadata](../../rules/guidelines/metadata/document-metadata.md).
 
 Policy-aligned naming governance also runs through `di-effect repo check governance semantic-naming`
 ([`semantic.py`][ref-1]), which blocks unregistered series prefixes, unstable status tokens, and

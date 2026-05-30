@@ -8,7 +8,7 @@ Fast route for common engineering choices. Use linked owners for detail and auth
 
 | Field     | Resolution                                                                                                                |
 | --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../guidelines.md), [Scope and Boundary](scope_boundary.md), and linked SSOT/runbook owners.         |
+| Authority | [rules/guidelines.md](../../guidelines.md), [Scope and Boundary](scope-boundary.md), and linked SSOT/runbook owners.      |
 | Trigger   | A common design, gate, commit, or implementation route must be selected quickly.                                          |
 | Action    | Choose the smallest owner-preserving route, then run the narrowest gate that proves the selected risk surface.            |
 | Evidence  | Gate output from the runbook, changed-scope proof, and control-plane task/commit state when committing.                   |
@@ -19,7 +19,7 @@ Fast route for common engineering choices. Use linked owners for detail and auth
 ## Decision Routing
 
 Use the full matrix for detailed, project-specific guardrails
-([Full Decision Matrix Reference](appendices/full_decision_matrix_reference.md)).
+([Full Decision Matrix Reference](../reference/full-decision-matrix-reference.md)).
 
 - Start with the smallest design; compose behaviors; abstract on the third duplication.
 - Keep contracts explicit: types, Result/Effect, and DI markers at boundaries.
@@ -30,8 +30,9 @@ Use the full matrix for detailed, project-specific guardrails
 
 ## Pre-Commit Gate Route
 
-Run the canonical gates from the [runbook registry](../../docs/guides/reference/runbook-registry.md)
-([SSOT Reference Map](appendices/ssot_reference_map.md)):
+Run the canonical gates from the
+[runbook registry](../../../docs/guides/reference/runbook-registry.md)
+([SSOT Reference Map](../reference/ssot-reference-map.md)):
 
 - Policy gate
 - Test gate
@@ -40,7 +41,7 @@ Run the canonical gates from the [runbook registry](../../docs/guides/reference/
 - Fast-iteration/diff-selection gates (when iterating)
 
 If the runbook is unavailable, use the fallback commands in
-[Operational Flags and Commands](appendices/operational_flags_and_commands.md).
+[Operational Flags and Commands](../reference/operational-flags-and-commands.md).
 
 ### Required Gate Evidence
 
@@ -51,7 +52,7 @@ If the runbook is unavailable, use the fallback commands in
 - OK: Code reduced OR complexity justified
 
 Conditional gates (run when relevant; IDs in
-[SSOT Reference Map](appendices/ssot_reference_map.md)):
+[SSOT Reference Map](../reference/ssot-reference-map.md)):
 
 - SSOT docs edits
 - Dependencies/pyproject changes

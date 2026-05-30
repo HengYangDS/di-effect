@@ -135,7 +135,7 @@ kind = "behavior"
 owner = "architecture-committee"
 truth_refs = [
   "system/tao.md",
-  "rules/guidelines/quality_assurance.md",
+  "rules/guidelines/decision/quality-assurance.md",
 ]
 governed_subject_ids = [
   "repo.openspec",
@@ -157,8 +157,8 @@ id = "structural-compression"
 kind = "structure"
 owner = "architecture-committee"
 truth_refs = [
-  "rules/guidelines/context_rationale.md",
-  "rules/guidelines/implementation_reference.md",
+  "rules/guidelines/decision/context-rationale.md",
+  "rules/guidelines/decision/implementation-reference.md",
 ]
 governed_subject_ids = [
   "repo.capability",
@@ -180,8 +180,8 @@ id = "explicit-contracts"
 kind = "behavior"
 owner = "architecture-committee"
 truth_refs = [
-  "rules/guidelines/implementation_reference.md",
-  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/decision/implementation-reference.md",
+  "rules/guidelines/decision/context-rationale.md",
 ]
 governed_subject_ids = [
   "repo.capability",
@@ -208,8 +208,8 @@ id = "proof-first-quality"
 kind = "quality"
 owner = "architecture-committee"
 truth_refs = [
-  "rules/guidelines/quality_assurance.md",
-  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/decision/quality-assurance.md",
+  "rules/guidelines/decision/context-rationale.md",
 ]
 governed_subject_ids = [
   "repo.proof",
@@ -231,8 +231,8 @@ id = "evidence-first-optimization"
 kind = "performance"
 owner = "architecture-committee"
 truth_refs = [
-  "rules/guidelines/context_rationale.md",
-  "rules/guidelines/quick_reference.md",
+  "rules/guidelines/decision/context-rationale.md",
+  "rules/guidelines/decision/quick-reference.md",
 ]
 governed_subject_ids = [
   "repo.capability",
@@ -254,7 +254,7 @@ id = "semantic-fidelity"
 kind = "language"
 owner = "architecture-committee"
 truth_refs = [
-  "rules/guidelines/context_rationale.md",
+  "rules/guidelines/decision/context-rationale.md",
   ".config/tooling/repo/meta/vocabulary.toml",
 ]
 governed_subject_ids = [

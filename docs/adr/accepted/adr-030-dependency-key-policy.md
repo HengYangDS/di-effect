@@ -334,4 +334,4 @@ def name_key_from_path(path: Path) -> NameKey:
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                                                | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
-[ref-2]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate

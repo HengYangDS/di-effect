@@ -30,22 +30,27 @@ authority conflict, obey the higher authority and fix the lower projection when 
 ## Core Surfaces
 
 - [Guidelines](../../rules/guidelines.md): progressive index and engineering decision rules.
-- [Scope and Boundary](../../rules/guidelines/scope_boundary.md): placement decision before editing.
-- [Quick Reference](../../rules/guidelines/quick_reference.md): fast reminders while editing.
-- [Implementation Reference](../../rules/guidelines/implementation_reference.md): code structure,
-  dependency, and validation details.
-- [Context and Rationale](../../rules/guidelines/context_rationale.md): interpretation of tradeoffs.
-- [Document Metadata](../../rules/guidelines/metadata.md): required SSOT metadata block shape.
-- [Quality Assurance](../../rules/guidelines/quality_assurance.md): closeout gate selection and
-  residual-risk checks.
+- [Scope and Boundary](../../rules/guidelines/decision/scope-boundary.md): placement decision before
+  editing.
+- [Quick Reference](../../rules/guidelines/decision/quick-reference.md): fast reminders while
+  editing.
+- [Implementation Reference](../../rules/guidelines/decision/implementation-reference.md): code
+  structure, dependency, and validation details.
+- [Context and Rationale](../../rules/guidelines/decision/context-rationale.md): interpretation of
+  tradeoffs.
+- [Document Metadata](../../rules/guidelines/metadata/document-metadata.md): required SSOT metadata
+  block shape.
+- [Quality Assurance](../../rules/guidelines/decision/quality-assurance.md): closeout gate selection
+  and residual-risk checks.
 
 ---
 
 ## Working Defaults
 
-- Resolve placement with [Scope and Boundary](../../rules/guidelines/scope_boundary.md) before
-  editing.
-- Use [Quick Reference](../../rules/guidelines/quick_reference.md) for non-negotiables while moving.
+- Resolve placement with [Scope and Boundary](../../rules/guidelines/decision/scope-boundary.md)
+  before editing.
+- Use [Quick Reference](../../rules/guidelines/decision/quick-reference.md) for non-negotiables
+  while moving.
 - Prefer structured APIs, registries, schemas, and command help over ad hoc parsing or copied prose.
 - Keep SSOT Markdown native: no MyST or Sphinx directives in `.md` source files.
 - Keep the H1 metadata block parser-stable and immediately after the H1.
@@ -70,4 +75,4 @@ authority conflict, obey the higher authority and fix the lower projection when 
 
 - [Rules Overview](rules-overview.md)
 - [SSOT Documentation Structure](doc-structure.md)
-- [Contributing](contributing.md)
+- [Contributing](../../CONTRIBUTING.md)

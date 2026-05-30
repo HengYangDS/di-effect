@@ -377,7 +377,7 @@ Notes:
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-3]: https://www.attrs.org/en/stable/api.html
 [ref-4]: https://www.attrs.org/en/stable/api.html
-[ref-5]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-5]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-6]: https://www.attrs.org/en/stable/api.html
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-8]: https://www.attrs.org/en/stable/api.html

@@ -411,6 +411,6 @@ Notes:
 [ref-1]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-2]: ../../guides/usage/application-patterns.md
 [ref-3]: https://www.attrs.org/en/stable/api.html
-[ref-4]: ../../../rules/guidelines/context_rationale.md#attrs-reduce-boilerplate
+[ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-5]: ../../guides/usage/enterprise-positioning.md#application-layer-minimization-patterns---ssot
 [ref-6]: ../../planning/archive/eco-001-ecosystem-plan.md
