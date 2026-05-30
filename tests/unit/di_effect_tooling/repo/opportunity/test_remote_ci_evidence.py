@@ -133,3 +133,26 @@ def test_skill_opportunity_report_closes_current_public_ci_success(
     rows = payload['opportunities']
     assert isinstance(rows, list)
     assert rows == []
+
+
+def test_current_public_ref_shas_uses_published_remote_tracking_refs(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    (tmp_path / '.git').write_text('gitdir: ../.git/worktrees/demo\n', encoding='utf-8')
+    resolved_refs: list[str] = []
+
+    def fake_git_ref_sha(_root: Path, ref: str) -> str | None:
+        resolved_refs.append(ref)
+        return {
+            'origin/dev': 'dev-published-sha',
+            'origin/master': 'master-published-sha',
+        }.get(ref)
+
+    monkeypatch.setattr(skill_evidence, '_git_ref_sha', fake_git_ref_sha)
+
+    assert skill_evidence._current_public_ref_shas(tmp_path) == {
+        'dev': 'dev-published-sha',
+        'master': 'master-published-sha',
+    }
+    assert resolved_refs == ['origin/dev', 'origin/master']
