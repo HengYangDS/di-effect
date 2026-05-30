@@ -371,7 +371,7 @@ class B:
 - Config precedence: CLI options > env vars > config file > defaults.
 - Non-interactive output: set `RICH_DISABLE=1` to force stdlib logging. See Environment Flags in
   [Runbook Registry](runbook-registry.md).
-- Reference: [CLI Config Precedence](cli-config-precedence.md).
+- Config guide: [CLI Config Precedence](cli-config-precedence.md).
 - Policy surface:
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py`][implementation-run].
 - Template: `di-effect doctor config --template --surface policy.run --config-section policy`.

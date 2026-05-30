@@ -856,8 +856,8 @@ Notes:
   [`examples/governance_and_quality/data_map_health_overrides.sample.toml`][ref-15].
 - Generator surface: `di-effect tools stacks up data_map`.
 
-Operational anchor: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-16]. Schema
-reference: [Data Map Health Extension (Optional)](appendix.md#data-map-health-extension-optional).
+Operational anchor: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-16]. Schema guide:
+[Data Map Health Extension (Optional)](appendix.md#data-map-health-extension-optional).
 
 ---
 

@@ -28,6 +28,15 @@ from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_polic
 MARKDOWN_LINK_LABEL_RE = re.compile(r'(?<!!)\[(?P<label>[^\]\n]+)\](?:\[[^\]\n]*\]|\([^\n)]*\))')
 MARKDOWN_REFERENCE_KEY_RE = re.compile(r'(?<!!)\[[^\]\n]+\]\[(?P<label>[^\]\n]*)\]')
 MARKDOWN_REFERENCE_DEFINITION_RE = re.compile(r'^\s*\[(?P<label>[^\]\n]+)\]:')
+MARKDOWN_PROVENANCE_PREFIX_RE = re.compile(r'\b(?P<label>[A-Za-z][A-Za-z0-9_-]*)\s*:', re.I)
+MARKDOWN_LINK_TARGET_RE = re.compile(r'(?<!!)\[[^\]\n]+\](?:\[[^\]\n]*\]|\([^\n)]*\))')
+MARKDOWN_PATH_LIKE_TARGET_RE = re.compile(
+    r'`[^`\n]*(?:/|\.(?:md|py|toml|ya?ml|json))[^`\n]*`'
+    r'|(?:^|[\s(])(?:'
+    r'\.config|\.github|\.gitlab|\.githooks|docs|openspec|packages|resources|rules|skills|'
+    r'system|tests|tools|var|README\.md|CHANGELOG\.md|CONTRIBUTING\.md'
+    r')(?:/|[)\s.,;:]|$)'
+)
 DOC_NATIVE_MARKDOWN_POLICY_ENV = 'DI_EFFECT_DOC_NATIVE_MARKDOWN_POLICY_PATH'
 DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/doc_native_markdown.toml')
 DOC_NATIVE_MARKDOWN_POLICY_PATH = DOC_NATIVE_MARKDOWN_POLICY_DEFAULT_PATH.as_posix()
@@ -88,7 +97,8 @@ def collect_reference_label_line_findings(
     fence = None
     fence_len = 0
     require_semantic_keys = _requires_semantic_definition_labels(path, policy=policy, root=root)
-    for line_no, line in enumerate(lines, start=1):
+    for index, line in enumerate(lines):
+        line_no = index + 1
         fence, fence_len, is_fence = update_fence_state(line, fence, fence_len)
         if is_fence or fence is not None:
             continue
@@ -99,6 +109,15 @@ def collect_reference_label_line_findings(
             label = _normalize_label(match.group('label'))
             if label in policy.generic_labels:
                 findings.append(f'{path}:{line_no}: replace generic link label "{label}"')
+        findings.extend(
+            _generic_provenance_prefix_findings(
+                path=path,
+                lines=lines,
+                index=index,
+                code_spans=code_spans,
+                policy=policy,
+            )
+        )
         if require_semantic_keys:
             findings.extend(
                 _reference_key_findings(
@@ -303,6 +322,60 @@ def _reference_key_findings(
                 'with "<prefix>-<meaning>"'
             )
     return findings
+
+
+def _generic_provenance_prefix_findings(
+    *,
+    path: Path,
+    lines: Sequence[str],
+    index: int,
+    code_spans: Sequence[tuple[int, int]],
+    policy: ReferenceLabelPolicy,
+) -> list[str]:
+    line = lines[index]
+    if _is_indented_code_line(line):
+        return []
+    findings: list[str] = []
+    for match in MARKDOWN_PROVENANCE_PREFIX_RE.finditer(line):
+        if _inside_spans(match.start(), code_spans):
+            continue
+        label = _normalize_label(match.group('label'))
+        if label not in policy.generic_labels:
+            continue
+        if not _has_markdown_target_after_label(lines, index=index, start=match.end()):
+            continue
+        findings.append(
+            f'{path}:{index + 1}: replace generic provenance label '
+            f'"{label}:" with a semantic role label'
+        )
+    return findings
+
+
+def _has_markdown_target_after_label(
+    lines: Sequence[str],
+    *,
+    index: int,
+    start: int,
+) -> bool:
+    current_remainder = lines[index][start:].strip()
+    if current_remainder:
+        return _contains_markdown_target(current_remainder)
+    for line in lines[index + 1 : index + 3]:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        return _contains_markdown_target(stripped)
+    return False
+
+
+def _contains_markdown_target(text: str) -> bool:
+    return MARKDOWN_LINK_TARGET_RE.search(text) is not None or (
+        MARKDOWN_PATH_LIKE_TARGET_RE.search(text) is not None
+    )
+
+
+def _is_indented_code_line(line: str) -> bool:
+    return line.startswith(('    ', '\t'))
 
 
 def _matches_generic_definition_label(label: str, policy: ReferenceLabelPolicy) -> bool:

@@ -75,5 +75,5 @@ repo-local guardrails and agent-agnostic reuse.
 
 ## References
 
-- OpenSpec workflow reference:
+- OpenSpec workflow guide:
   [references/openspec_workflow_reference.md](references/openspec_workflow_reference.md)

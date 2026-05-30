@@ -7,7 +7,7 @@ Docker-first runtime stack for OpenSpec execution.
 ## Compose Stack
 
 - Compose file: [`tools/agentic/docker-compose.agentic-tools.yml`](docker-compose.agentic-tools.yml)
-- Build source: [`tools/agentic/Dockerfile`](Dockerfile)
+- Build implementation: [`tools/agentic/Dockerfile`](Dockerfile)
 - Tool images:
 
   - `di-effect-agentic-openspec:local`

@@ -179,6 +179,18 @@ live records.
 - BUT default reference-label scans without `--include-archive` MUST continue to skip archived
   records
 
+#### Scenario: generic provenance prefixes do not replace semantic link roles
+
+- GIVEN a live governed Markdown document labels a linked or path-like target with a generic
+  provenance prefix such as `source:` or `reference:`
+- WHEN `di-effect docs check content reference-labels` evaluates that document
+- THEN the checker MUST report the generic provenance label before merge
+- AND the checker MUST derive the disallowed prefix labels from
+  `.config/tooling/repo/doc_native_markdown.toml`
+- AND ordinary prose that uses the same word without labeling a linked or path-like target MUST NOT
+  be reported
+- AND archived Markdown records MUST remain excluded unless explicitly included
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

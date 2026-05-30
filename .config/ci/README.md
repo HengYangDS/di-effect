@@ -2,9 +2,8 @@
 
 CI templates, emulator configs, and runtime helpers for policy, tests, and portability gates. The
 repository keeps hosted templates as source artifacts and defaults to local CI execution through
-`di-effect ci pipeline --mode full` (source:
-`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py`
-([implementation][implementation-control])).
+`di-effect ci pipeline --mode full`; pipeline orchestration lives in
+[`control.py`][implementation-control].
 
 ---
 
@@ -39,7 +38,7 @@ repository keeps hosted templates as source artifacts and defaults to local CI e
   `di-effect ci templates sync --target github,gitlab --check`
 - Enforce generated file presence while checking:
   `di-effect ci templates sync --target github,gitlab --check --require-present`
-- Hosted template sync source:
+- Hosted template sync implementation:
   [`packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py`][implementation-templates]
 - Local full gate (platform-agnostic): `di-effect ci pipeline --mode full`
 - Local fast gate: `di-effect ci pipeline --mode fast`

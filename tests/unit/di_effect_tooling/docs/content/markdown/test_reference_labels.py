@@ -75,6 +75,38 @@ def test_collect_line_findings_rejects_generic_reference_link_label(tmp_path: Pa
     assert findings == [f'{path}:1: replace generic link label "reference"']
 
 
+def test_collect_line_findings_rejects_generic_inline_provenance_label(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'guide.md'
+    lines = [
+        'Template drift check source: '
+        '[`ci/templates.py`](../packages/tooling/repo/ci/templates.py).'
+    ]
+
+    findings = _collect_test_line_findings(path, lines)
+
+    assert findings == [
+        f'{path}:1: replace generic provenance label "source:" with a semantic role label',
+    ]
+
+
+def test_collect_line_findings_rejects_generic_continuation_provenance_label(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'guide.md'
+    lines = [
+        '- Hosted template sync source:\n',
+        '  [`ci/templates.py`][implementation-templates]\n',
+    ]
+
+    findings = _collect_test_line_findings(path, lines)
+
+    assert findings == [
+        f'{path}:1: replace generic provenance label "source:" with a semantic role label',
+    ]
+
+
 def test_collect_line_findings_accepts_semantic_role_labels(tmp_path: Path) -> None:
     path = tmp_path / 'guide.md'
     lines = [
@@ -82,6 +114,8 @@ def test_collect_line_findings_accepts_semantic_role_labels(tmp_path: Path) -> N
         'Use ([proof][ref-2]) for tests.',
         'Use ([authority][ref-3]) for decisions.',
         'Use [SSOT Reference Map][ref-4] for the owner map.',
+        'Template drift check implementation: '
+        '[`ci/templates.py`](../packages/tooling/repo/ci/templates.py).',
     ]
 
     findings = _collect_test_line_findings(path, lines)
@@ -253,13 +287,16 @@ def test_collect_line_findings_ignores_domain_source_words_and_fences(tmp_path: 
     path = tmp_path / 'guide.md'
     lines = [
         'Treat Tao as the source of truth.',
+        'Classify the observed signal source: remote GitLab pipeline.',
         '- **Reference map**: [Guide Index](README.md)',
         'The literal `([source][ref-*])` demonstrates the rejected pattern.',
         'The literal `([reference][ref-*])` demonstrates another rejected pattern.',
         '```markdown',
         '([source][ref-1])',
         '([reference][ref-2])',
+        'source: [`target.py`](target.py)',
         '```',
+        '    def __init__(self, source: object) -> None:',
         'Configure `--source-provider` when needed.',
     ]
 

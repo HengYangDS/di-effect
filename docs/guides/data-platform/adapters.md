@@ -343,7 +343,7 @@ IR-first adapters consume Pipeline IR and Query IR artifacts from CAS to drive e
 dual-path compatibility window: baseline runner and IR-first adapter both execute, parity tests
 compare outputs, and rollback remains available until governance gates pass.
 
-Reference:
+Architecture guide:
 
 - [Data Platform - IR Execution Architecture](ir-execution-architecture.md)
 
@@ -475,7 +475,7 @@ Notes:
 
 - Use [Integration Acceptance Checklist (Minimum)][ref-3] as the acceptance checklist.
 - Integration landing guidance is in
-  [Data Platform - Integration Recommendations](integration-recommendations.md).
+  [Ecosystem Integration Mechanisms](ecosystem-integration-mechanisms.md).
 - Source resilience evidence is required only when `source.candidates` is configured.
 
 ---

@@ -61,14 +61,14 @@ without dropping to raw `docker compose` copies.
 
 ## Packaging + CI
 
-| ID      | Command                                                                 | Purpose                             | Outputs                 | Notes                                                                                                                                                                               |
-| ------- | ----------------------------------------------------------------------- | ----------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RUN-93  | `di-effect repo workspace setup-git`                                    | Bootstrap tracked git hook defaults | `.git/config`           | Configures `core.hooksPath=.githooks`, local prune defaults, and maintenance registration; no separate `pre-commit install` layer is required.                                      |
-| RUN-96  | `di-effect repo pre-commit run --all-files --hook-stage manual --color` | Run pre-commit hooks                | stdout                  | Matches the CI pre-commit lane (includes gitleaks, schema checks, nbstripout).                                                                                                      |
-| RUN-96A | `di-effect repo check quality gitleaks`                                 | Secrets scan                        | stdout                  | Mirrors the CI `gitleaks` lane and writes `var/reports/gitleaks/` when the local binary is available; use `--skip-binary` when proving only the pre-commit stage contract.          |
-| RUN-98  | `tox`                                                                   | Run tox matrix and quality gates    | `var/cache/tox/`        | Uses [`tox.ini`](../../../tox.ini); missing interpreters fail so matrix coverage cannot silently degrade. Use local emulator matrix lanes for hard py312-py314 guarantees.          |
-| RUN-98A | `just gitleaks`                                                         | Docker secrets scan                 | `var/reports/gitleaks/` | Runs gitleaks lane in `gate-security`; if `.bin/gitleaks` exists, also writes JSON report.                                                                                          |
-| RUN-98B | `di-effect ci templates sync --target github,gitlab --check`            | Template drift check                | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced; source: [`ci/templates.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py). |
+| ID      | Command                                                                 | Purpose                             | Outputs                 | Notes                                                                                                                                                                                       |
+| ------- | ----------------------------------------------------------------------- | ----------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RUN-93  | `di-effect repo workspace setup-git`                                    | Bootstrap tracked git hook defaults | `.git/config`           | Configures `core.hooksPath=.githooks`, local prune defaults, and maintenance registration; no separate `pre-commit install` layer is required.                                              |
+| RUN-96  | `di-effect repo pre-commit run --all-files --hook-stage manual --color` | Run pre-commit hooks                | stdout                  | Matches the CI pre-commit lane (includes gitleaks, schema checks, nbstripout).                                                                                                              |
+| RUN-96A | `di-effect repo check quality gitleaks`                                 | Secrets scan                        | stdout                  | Mirrors the CI `gitleaks` lane and writes `var/reports/gitleaks/` when the local binary is available; use `--skip-binary` when proving only the pre-commit stage contract.                  |
+| RUN-98  | `tox`                                                                   | Run tox matrix and quality gates    | `var/cache/tox/`        | Uses [`tox.ini`](../../../tox.ini); missing interpreters fail so matrix coverage cannot silently degrade. Use local emulator matrix lanes for hard py312-py314 guarantees.                  |
+| RUN-98A | `just gitleaks`                                                         | Docker secrets scan                 | `var/reports/gitleaks/` | Runs gitleaks lane in `gate-security`; if `.bin/gitleaks` exists, also writes JSON report.                                                                                                  |
+| RUN-98B | `di-effect ci templates sync --target github,gitlab --check`            | Template drift check                | stdout                  | Add `--require-present` when hosted CI files are tracked/enforced; implementation: [`ci/templates.py`](../../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py). |
 
 ---
 
@@ -86,7 +86,7 @@ without dropping to raw `docker compose` copies.
   `di-effect ci templates sync --target github,gitlab --check`.
 - Enforce generated hosted file presence while checking:
   `di-effect ci templates sync --target github,gitlab --check --require-present`.
-- Command source: [`ci/templates.py`][implementation-templates].
+- Command implementation: [`ci/templates.py`][implementation-templates].
 - Keep Docker gate lanes as the baseline even with hosted CI enabled.
 - Execution checklist: [`docs/operations/ci-checklist.md`](../../operations/ci-checklist.md).
 
@@ -154,7 +154,7 @@ di-effect docs optimize \
 - Performance threshold resolution in CI + `--compare-cache` mode: `--max-workflow-seconds` CLI >
   `DI_EFFECT_MERMAID_MAX_WORKFLOW_SECONDS` > adaptive history > default `6.0`.
 - Workflow duration history file: `var/artifacts/docs/diagram-design/workflow_seconds_history.json`.
-- Latest workflow duration sample source:
+- Latest workflow duration sample evidence:
   `var/artifacts/docs/diagram-design/agentic_pipeline_report.json`.
 - Adaptive threshold tuning knobs:
 
