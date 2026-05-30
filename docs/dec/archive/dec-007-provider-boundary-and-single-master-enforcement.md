@@ -80,8 +80,7 @@ stage gates to prevent dual-master drift and hidden operator state.
 
 ## Evidence
 
-- Control plane lock: `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
-  `work_tracking/control_plane_lock.py` ([source][ref-1])
+- Control plane lock: [`work_tracking/control_plane_lock.py`][ref-1]
 - Control-plane coordination spec: [`openspec/specs/control-plane-coordination/spec.md`][ref-2]
 - Provider boundary spec: [`openspec/specs/provider-boundaries/spec.md`][ref-3]
 

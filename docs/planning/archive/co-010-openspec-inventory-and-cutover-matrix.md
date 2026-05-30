@@ -26,7 +26,7 @@ This inventory matrix remains valid as baseline evidence, but target-state decis
 contracts are governed by:
 
 - [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-1]
-- `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md` ([source][ref-2])
+- [Implementation Program and Residue Erasure][ref-2]
 
 Tool-boundary clarification:
 

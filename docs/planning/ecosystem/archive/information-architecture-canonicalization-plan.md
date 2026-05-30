@@ -33,7 +33,7 @@ This file is retained for migration planning continuity. Current canonical desig
 authorities are:
 
 - [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-4]
-- `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md` ([source][ref-5])
+- [Implementation Program and Residue Erasure][ref-5]
 
 Historical runtime brand terms in this file are historical planning residue only.
 

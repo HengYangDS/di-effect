@@ -169,6 +169,16 @@ live records.
   target role
 - AND archived historical documents MUST remain outside this live README rule
 
+#### Scenario: semantic reference label checks can audit archived records explicitly
+
+- GIVEN a tracked Markdown document lives under an `archive` path segment
+- AND a maintainer intentionally includes that archive path in a reference-label cleanup
+- WHEN `di-effect docs check content reference-labels --include-archive <path>` runs
+- THEN the checker MUST evaluate semantic visible link labels for that archived path
+- AND it MUST report generic labels such as `source` or `reference`
+- BUT default reference-label scans without `--include-archive` MUST continue to skip archived
+  records
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

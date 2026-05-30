@@ -52,6 +52,7 @@ def run(args: object) -> int:
     root = repo_root()
     policy = load_reference_label_policy(root)
     paths = _selected_reference_label_paths(getattr(args, 'paths', None), root=root)
+    include_archive = bool(getattr(args, 'include_archive', DEFAULT_INCLUDE_ARCHIVE))
     cache_spec = markdown_check_cache.cache_spec_for_key(
         markdown_check_cache.KEY_MARKDOWN_REFERENCE_LABELS
     )
@@ -72,14 +73,18 @@ def run(args: object) -> int:
                 option_tokens=markdown_check_cache.option_tokens_for_args(args),
                 extra_input_paths=(Path(__file__), REFERENCE_LABEL_POLICY_PATH),
             ),
-            collect_issues=lambda: _collect_reference_label_findings(paths, policy=policy),
+            collect_issues=lambda: _collect_reference_label_findings(
+                paths,
+                policy=policy,
+                include_archive=include_archive,
+            ),
             hint=_fix_hint(policy),
             value=getattr(args, 'cache', None),
             path_value=getattr(args, 'cache_path', None),
         )
     return scan_runtime.emit_findings(
         _CHECK_TITLE,
-        _collect_reference_label_findings(paths, policy=policy),
+        _collect_reference_label_findings(paths, policy=policy, include_archive=include_archive),
         hint=_fix_hint(policy),
     )
 
@@ -94,12 +99,13 @@ def _collect_reference_label_findings(
     *,
     policy: ReferenceLabelPolicy | None = None,
     root: Path | None = None,
+    include_archive: bool = DEFAULT_INCLUDE_ARCHIVE,
 ) -> list[str]:
     active_policy = _default_reference_label_policy() if policy is None else policy
     active_root = repo_root() if root is None else root
     findings: list[str] = []
     for path in paths:
-        if _is_archived_path(path, policy=active_policy):
+        if not include_archive and _is_archived_path(path, policy=active_policy):
             continue
         try:
             lines = read_lines(path, encoding='utf-8')

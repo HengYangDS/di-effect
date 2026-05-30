@@ -88,8 +88,7 @@ explicit to support human + multi-agent collaboration and cross-dialog recoverab
 
 ## Evidence
 
-- Control plane lock: `packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli`
-  `work_tracking/control_plane_lock.py` ([source][ref-2])
+- Control plane lock: [`work_tracking/control_plane_lock.py`][ref-2]
 - Control-plane coordination spec: [`openspec/specs/control-plane-coordination/spec.md`][ref-3]
 - Provider boundary spec: [`openspec/specs/provider-boundaries/spec.md`][ref-4]
 - Provider boundary: [`packages/di-effect-tooling/src/di_effect_tooling/work_tracking/`][ref-5]

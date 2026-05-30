@@ -273,9 +273,11 @@ def test_collect_reference_label_findings_skips_archive_paths(tmp_path: Path) ->
     path.parent.mkdir(parents=True)
     path.write_text('Historical ([source][ref-1]) link.\n', encoding='utf-8')
 
-    findings = _collect_reference_label_findings([path])
+    default_findings = _collect_reference_label_findings([path])
+    explicit_archive_findings = _collect_reference_label_findings([path], include_archive=True)
 
-    assert findings == []
+    assert default_findings == []
+    assert explicit_archive_findings == [f'{path}:1: replace generic link label "source"']
 
 
 def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> None:

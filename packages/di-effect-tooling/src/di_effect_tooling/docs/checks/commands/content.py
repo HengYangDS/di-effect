@@ -240,6 +240,11 @@ def _markdown_math_formulas(
 def _reference_labels(
     ctx: typer.Context,
     paths: list[Path] = _COMMON_PATHS_ARGUMENT,
+    include_archive: bool = typer.Option(
+        markdown_reference_labels.DEFAULT_INCLUDE_ARCHIVE,
+        '--include-archive',
+        help='Include archived Markdown records in semantic reference-label validation.',
+    ),
     cache: bool | None = cache_option(
         'Use cache to skip markdown reference-label checks when inputs are unchanged.',
     ),

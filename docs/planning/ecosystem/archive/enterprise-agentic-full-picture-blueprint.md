@@ -30,7 +30,7 @@ This document is retained for migration context. When this file conflicts with t
 decoupling blueprint, use the blueprint as authority:
 
 - [`docs/operations/blueprint/bp-002-local-first-pluggable-architecture.md`][ref-4]
-- `docs/operations/blueprint/bp-004-implementation-program-and-residue-erasure.md` ([source][ref-5])
+- [Implementation Program and Residue Erasure][ref-5]
 
 Historical runtime brand terms in this file are historical planning residue only.
 

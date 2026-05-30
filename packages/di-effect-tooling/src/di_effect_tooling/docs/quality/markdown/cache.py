@@ -105,6 +105,7 @@ def option_tokens_for_args(args: object) -> tuple[str, ...]:
     for name in (
         'check',
         'include_ssot',
+        'include_archive',
         'scan_all',
         'warn_only',
         'root',

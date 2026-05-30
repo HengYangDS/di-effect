@@ -227,7 +227,8 @@ print("ok")
   semantics.
 - `di-effect docs check content reference-labels` scans live governed Markdown by default, including
   docs, rules, skills, OpenSpec specs and active changes, and root entrypoints. Archived records are
-  historical evidence and remain skipped by that check.
+  historical evidence and remain skipped unless the maintainer opts into archive review with
+  `--include-archive`.
 - For readable file targets, prefer the concrete target label, for example
   `` [`sync_metadata.py`][guide-readme] ``. Use a role label only when the visible file path would
   be too long or the sentence is about the target's role.
