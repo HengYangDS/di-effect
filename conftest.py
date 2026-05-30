@@ -15,7 +15,10 @@ import shutil
 import sys
 import tempfile
 import time
+from collections.abc import Iterator
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Protocol
 
 import pytest
 
@@ -46,6 +49,13 @@ _BENCHMARK_FILE_SCHEME = 'file://'
 _BENCHMARK_ROOT_ARTIFACTS = (_REPO_ROOT / '.benchmarks', _REPO_ROOT / 'benchmarks')
 _BENCHMARK_ROOT_ARTIFACTS_RESOLVED = {path.resolve() for path in _BENCHMARK_ROOT_ARTIFACTS}
 
+
+class _MetadataIssue(Protocol):
+    """Metadata validation issue shape used by the root pytest compatibility fixture."""
+
+    message: str
+
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -62,7 +72,7 @@ def pytest_configure(config: pytest.Config) -> None:
 
 
 @pytest.fixture(autouse=True)
-def patch_metadata_validation(request: pytest.FixtureRequest):
+def patch_metadata_validation(request: pytest.FixtureRequest) -> Iterator[None]:
     """Bypass strict metadata validation for orchestration and adapter tests.
 
     This prevents failures in legacy test data during the Tao system convergence while maintaining
@@ -78,8 +88,8 @@ def patch_metadata_validation(request: pytest.FixtureRequest):
 
             orig_mv = mv.validate_metadata
 
-            def selective_patch(*args, **kwargs):
-                issues = orig_mv(*args, **kwargs)
+            def selective_patch(*args: object, **kwargs: object) -> list[_MetadataIssue]:
+                issues: Sequence[_MetadataIssue] = orig_mv(*args, **kwargs)
                 # Filter out resource validation errors caused by cross-test
                 # registry pollution during the transition.
                 return [

@@ -22,6 +22,10 @@ import sys
 from collections.abc import Sequence
 from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from di_effect_tooling.repo.host_env.runtime.status import HostEnvStatus
 
 # ============================================================================
 # Types and Constants
@@ -278,7 +282,7 @@ def _should_handoff_to_host_env(script_path: Path, repo_root: Path) -> bool:
     return _is_direct_entrypoint_execution(script_path)
 
 
-def _load_host_env_status(repo_root: Path):
+def _load_host_env_status(repo_root: Path) -> 'HostEnvStatus | None':
     """Return the canonical host-env status when bootstrap-safe imports are available."""
     try:
         from di_effect_tooling.repo.host_env.management import doctor_host_env
