@@ -43,6 +43,17 @@
         "repo",
         "check",
         "config",
+        "ci-runtime-policy"
+      ],
+      "module": "di_effect_tooling.repo.policy.checks.cli.config.ci_runtime_policy",
+      "help": "Validate CI runtime Python and policy decisions against existing SSOTs.",
+      "example": "di-effect repo check config ci-runtime-policy"
+    },
+    {
+      "path": [
+        "repo",
+        "check",
+        "config",
         "format-style"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.config.format_style",

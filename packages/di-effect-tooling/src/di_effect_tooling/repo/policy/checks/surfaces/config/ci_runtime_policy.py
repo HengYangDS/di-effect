@@ -1,0 +1,398 @@
+"""CI runtime policy validation.
+
+Responsibility: prove CI runtime decisions from existing repository policy owners.
+Usage: import from check CLIs and focused CI policy tests.
+Boundary: read-only policy and YAML projection inspection.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+from typing import cast
+
+import yaml
+
+from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.python.policy import load_python_config
+from di_effect_tooling.python.policy import parse_python_major_minor
+from di_effect_tooling.python.policy import require_python_config_value
+from di_effect_tooling.repo.config.layout_policy import CI_ALLOWED_DIRS
+from di_effect_tooling.repo.config.layout_policy import CI_ALLOWED_FILES
+from di_effect_tooling.repo.config.layout_policy import CI_FORBIDDEN_PATHS
+from di_effect_tooling.repo.config.layout_policy import CI_REQUIRED_FILES
+from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
+    OPTIONAL_DEPENDENCIES_PYDANTIC_EXTRA,
+)
+from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
+    OPTIONAL_DEPENDENCIES_PYDANTIC_MODE,
+)
+from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
+    OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE,
+)
+from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
+    OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES,
+)
+from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
+    OPTIONAL_DEPENDENCIES_PYDANTIC_REQUIRED_VALIDATOR,
+)
+from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
+    OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_ACTIVE_ADAPTER,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_ACTIVE_FRAMEWORK,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_CANDIDATE_FRAMEWORK,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_CANDIDATE_STATUS,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_MIGRATION_REQUIRES,
+)
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+type YamlMap = dict[str, Any]
+
+CHECK_TITLE = 'CI runtime policy'
+CHECK_HINT = (
+    'derive CI runtime decisions from pyproject, config-layout, optional-dependencies, '
+    'and CLI-framework policy owners'
+)
+_HOSTED_GITLAB_SURFACES = (
+    Path('.config/ci/templates/hosted/gitlab-ci.yml'),
+    Path('.gitlab-ci.yml'),
+)
+_HOSTED_GITHUB_SURFACES = (
+    Path('.config/ci/templates/hosted/github-actions.yml'),
+    Path('.github/workflows/ci.yml'),
+)
+_LOCAL_GITHUB_FAST_SURFACE = Path('.config/ci/emulators/act.yml')
+_LOCAL_GITHUB_MATRIX_SURFACE = Path('.config/ci/emulators/act.matrix.yml')
+_LOCAL_GITLAB_FAST_SURFACE = Path('.config/ci/emulators/gitlab.yml')
+_LOCAL_GITLAB_MATRIX_SURFACE = Path('.config/ci/emulators/gitlab.matrix.yml')
+_REQUIRED_CI_ROLE_DIRS = frozenset({'emulators', 'policies', 'scripts', 'templates'})
+_CI_REQUIRED_ROLE_PATH_PARTS = 4
+_PYTHON_RUNTIME_CHECK = 'sh .config/ci/scripts/check_python_runtime.sh'
+_MATRIX_RUNTIME_CHECK = (
+    'DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" '
+    + _PYTHON_RUNTIME_CHECK
+)
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def collect_ci_runtime_policy_issues(root: Path) -> list[str]:
+    """Collect CI runtime policy issues for one repository root."""
+    issues: list[str] = []
+    python_policy = load_python_config(root)
+    default_python = require_python_config_value(python_policy, key='default')
+
+    _check_python_policy(issues, python_policy)
+    _check_ci_layout_policy(issues, root)
+    _check_pydantic_policy(issues)
+    _check_cli_framework_policy(issues)
+    _check_hosted_gitlab_surfaces(issues, root, default_python)
+    _check_hosted_github_surfaces(issues, root, default_python)
+    _check_local_emulator_surfaces(issues, root, default_python)
+    return issues
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _check_python_policy(issues: list[str], python_policy: Mapping[str, str]) -> None:
+    minimum = require_python_config_value(python_policy, key='min')
+    maximum = require_python_config_value(python_policy, key='max')
+    default = require_python_config_value(python_policy, key='default')
+    min_version = parse_python_major_minor(minimum, label='tool.di_effect.python.min')
+    max_version = parse_python_major_minor(maximum, label='tool.di_effect.python.max')
+    default_version = parse_python_major_minor(default, label='tool.di_effect.python.default')
+    if not min_version <= default_version <= max_version:
+        issues.append('pyproject.toml: tool.di_effect.python.default must be inside min/max range')
+
+
+def _check_ci_layout_policy(issues: list[str], root: Path) -> None:
+    if tuple(CI_ALLOWED_FILES) != ('README.md',):
+        issues.append('.config/tooling/repo/config_layout.toml: ci.allowed_files must be README.md')
+    missing_roles = sorted(_REQUIRED_CI_ROLE_DIRS - set(CI_ALLOWED_DIRS))
+    if missing_roles:
+        issues.append(
+            '.config/tooling/repo/config_layout.toml: ci.allowed_dirs missing roles: '
+            + ', '.join(missing_roles)
+        )
+    for rel_path in CI_REQUIRED_FILES:
+        path = Path(rel_path)
+        if path.parts[:2] != ('.config', 'ci'):
+            issues.append(f'{rel_path}: ci required path must live under .config/ci')
+            continue
+        if rel_path != '.config/ci/README.md' and len(path.parts) < _CI_REQUIRED_ROLE_PATH_PARTS:
+            issues.append(f'{rel_path}: ci required path must live under a role directory')
+        if not (root / path).exists():
+            issues.append(f'{rel_path}: ci required path is missing')
+    for rel_path in CI_FORBIDDEN_PATHS:
+        path = Path(rel_path)
+        if path.parts[:2] != ('.config', 'ci'):
+            issues.append(f'{rel_path}: ci forbidden path must live under .config/ci')
+        if (root / path).exists():
+            issues.append(f'{rel_path}: retired flat CI path exists')
+
+
+def _check_pydantic_policy(issues: list[str]) -> None:
+    expected = {
+        'mode': OPTIONAL_DEPENDENCIES_PYDANTIC_MODE,
+        'owner_package': OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE,
+        'extra': OPTIONAL_DEPENDENCIES_PYDANTIC_EXTRA,
+        'runtime_family': OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY,
+        'required_validator': OPTIONAL_DEPENDENCIES_PYDANTIC_REQUIRED_VALIDATOR,
+    }
+    if expected != {
+        'mode': 'optional-runtime-present-validation',
+        'owner_package': 'di-effect-stdlib',
+        'extra': 'pydantic',
+        'runtime_family': 'pydantic2',
+        'required_validator': 'model_validate',
+    }:
+        issues.append(
+            '.config/tooling/repo/optional_dependencies.toml: pydantic policy must stay '
+            'optional, Pydantic 2, and model_validate based until promotion proof exists'
+        )
+    required_fragments = ('live core invariant', 'import-baseline proof', 'benchmark')
+    promotion_text = '\n'.join(OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES)
+    for fragment in required_fragments:
+        if fragment not in promotion_text:
+            issues.append(
+                '.config/tooling/repo/optional_dependencies.toml: '
+                f'pydantic promotion gate missing {fragment!r}'
+            )
+
+
+def _check_cli_framework_policy(issues: list[str]) -> None:
+    if CLI_FRAMEWORK_ACTIVE_FRAMEWORK != 'typer':
+        issues.append('.config/tooling/repo/cli_framework.toml: active framework must be typer')
+    if CLI_FRAMEWORK_ACTIVE_ADAPTER != 'di_effect_tooling.cli.runtime_support.entrypoint':
+        issues.append(
+            '.config/tooling/repo/cli_framework.toml: active adapter must be the shared '
+            'entrypoint adapter'
+        )
+    if CLI_FRAMEWORK_CANDIDATE_FRAMEWORK != 'cyclopts':
+        issues.append(
+            '.config/tooling/repo/cli_framework.toml: candidate framework must remain cyclopts'
+        )
+    if CLI_FRAMEWORK_CANDIDATE_STATUS != 'benchmark-required':
+        issues.append(
+            '.config/tooling/repo/cli_framework.toml: cyclopts candidate status must remain '
+            'benchmark-required'
+        )
+    required_fragments = ('inventory parity', 'help', 'benchmark evidence')
+    migration_text = '\n'.join(CLI_FRAMEWORK_MIGRATION_REQUIRES)
+    for fragment in required_fragments:
+        if fragment not in migration_text:
+            issues.append(
+                '.config/tooling/repo/cli_framework.toml: '
+                f'cyclopts migration gate missing {fragment!r}'
+            )
+
+
+def _check_hosted_gitlab_surfaces(
+    issues: list[str],
+    root: Path,
+    default_python: str,
+) -> None:
+    expected_image = f'python:{default_python}-slim'
+    for rel_path in _HOSTED_GITLAB_SURFACES:
+        payload = _read_yaml_mapping(root / rel_path)
+        if payload.get('image') != expected_image:
+            issues.append(f'{rel_path}: top-level image must be {expected_image}')
+        before_script = _joined_lines(payload.get('before_script'))
+        if 'export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"' not in before_script:
+            issues.append(f'{rel_path}: before_script must bind DI_EFFECT_PYTHON to python')
+        if _PYTHON_RUNTIME_CHECK not in before_script:
+            issues.append(f'{rel_path}: before_script must run check_python_runtime.sh')
+        _check_gitlab_python_images(issues, rel_path, payload, expected_image)
+        _check_gitlab_matrix_job(
+            issues,
+            rel_path,
+            payload,
+            job_name='python-portability',
+            inherited_commands=_joined_lines(payload.get('before_script')),
+        )
+
+
+def _check_hosted_github_surfaces(
+    issues: list[str],
+    root: Path,
+    default_python: str,
+) -> None:
+    for rel_path in _HOSTED_GITHUB_SURFACES:
+        payload = _read_yaml_mapping(root / rel_path)
+        env = _mapping(payload.get('env'))
+        if env.get('DI_EFFECT_PYTHON') != 'python':
+            issues.append(f'{rel_path}: env.DI_EFFECT_PYTHON must be python')
+        content = read_text(root / rel_path, encoding='utf-8')
+        if _PYTHON_RUNTIME_CHECK not in content:
+            issues.append(f'{rel_path}: jobs must run check_python_runtime.sh')
+        jobs = _mapping(payload.get('jobs'))
+        for job_name, job_payload in jobs.items():
+            if job_name == 'python-portability-matrix':
+                continue
+            job = _mapping(job_payload)
+            for version in _github_setup_python_versions(job):
+                if version != default_python:
+                    issues.append(
+                        f'{rel_path}: job {job_name} setup-python must use {default_python}'
+                    )
+
+
+def _check_local_emulator_surfaces(
+    issues: list[str],
+    root: Path,
+    default_python: str,
+) -> None:
+    _check_local_act_fast(issues, root, default_python)
+    _check_local_act_matrix(issues, root)
+    _check_local_gitlab_fast(issues, root, default_python)
+    _check_local_gitlab_matrix(issues, root)
+
+
+def _check_local_act_fast(issues: list[str], root: Path, default_python: str) -> None:
+    rel_path = _LOCAL_GITHUB_FAST_SURFACE
+    payload = _read_yaml_mapping(root / rel_path)
+    jobs = _mapping(payload.get('jobs'))
+    job = _mapping(jobs.get('ci-fast'))
+    versions = _github_setup_python_versions(job)
+    if versions != [default_python]:
+        issues.append(f'{rel_path}: ci-fast setup-python must use {default_python}')
+    if _PYTHON_RUNTIME_CHECK not in _joined_github_runs(job):
+        issues.append(f'{rel_path}: ci-fast must run check_python_runtime.sh')
+
+
+def _check_local_act_matrix(issues: list[str], root: Path) -> None:
+    rel_path = _LOCAL_GITHUB_MATRIX_SURFACE
+    payload = _read_yaml_mapping(root / rel_path)
+    jobs = _mapping(payload.get('jobs'))
+    job = _mapping(jobs.get('python-portability-matrix'))
+    _check_local_act_matrix_job(issues, rel_path, job)
+
+
+def _check_local_act_matrix_job(
+    issues: list[str],
+    rel_path: Path,
+    job: Mapping[str, object],
+) -> None:
+    versions = _github_setup_python_versions(job)
+    if versions != ['${{ matrix.python-version }}']:
+        issues.append(f'{rel_path}: matrix setup-python must use matrix.python-version')
+    if _MATRIX_RUNTIME_CHECK not in _joined_github_runs(job):
+        issues.append(f'{rel_path}: matrix job must run check_python_runtime.sh in matrix mode')
+
+
+def _check_local_gitlab_fast(issues: list[str], root: Path, default_python: str) -> None:
+    rel_path = _LOCAL_GITLAB_FAST_SURFACE
+    payload = _read_yaml_mapping(root / rel_path)
+    job = _mapping(payload.get('ci_fast'))
+    expected_image = f'python:{default_python}-slim'
+    if job.get('image') != expected_image:
+        issues.append(f'{rel_path}: ci_fast image must be {expected_image}')
+    before_script = _joined_lines(job.get('before_script'))
+    if 'export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"' not in before_script:
+        issues.append(f'{rel_path}: ci_fast before_script must bind DI_EFFECT_PYTHON to python')
+    if _PYTHON_RUNTIME_CHECK not in before_script:
+        issues.append(f'{rel_path}: ci_fast before_script must run check_python_runtime.sh')
+
+
+def _check_local_gitlab_matrix(issues: list[str], root: Path) -> None:
+    rel_path = _LOCAL_GITLAB_MATRIX_SURFACE
+    payload = _read_yaml_mapping(root / rel_path)
+    _check_gitlab_matrix_job(issues, rel_path, payload, job_name='python_portability_matrix')
+
+
+def _check_gitlab_python_images(
+    issues: list[str],
+    rel_path: Path,
+    payload: YamlMap,
+    expected_image: str,
+) -> None:
+    for name, raw_job in payload.items():
+        if name == 'python-portability' or not isinstance(raw_job, dict):
+            continue
+        job = cast(YamlMap, raw_job)
+        image = job.get('image')
+        if isinstance(image, str) and image.startswith('python:') and image != expected_image:
+            issues.append(f'{rel_path}: job {name} image must be {expected_image}')
+
+
+def _check_gitlab_matrix_job(
+    issues: list[str],
+    rel_path: Path,
+    payload: YamlMap,
+    *,
+    job_name: str,
+    inherited_commands: str = '',
+) -> None:
+    job = _mapping(payload.get(job_name))
+    if not job:
+        issues.append(f'{rel_path}: missing {job_name} matrix job')
+        return
+    variables = _mapping(job.get('variables'))
+    if variables.get('DI_EFFECT_CI_PYTHON_MATRIX') != '1':
+        issues.append(f'{rel_path}: {job_name} must set DI_EFFECT_CI_PYTHON_MATRIX=1')
+    commands = inherited_commands + '\n' + _joined_lines(job.get('script'))
+    if _PYTHON_RUNTIME_CHECK not in commands:
+        issues.append(f'{rel_path}: {job_name} must run check_python_runtime.sh')
+
+
+def _github_setup_python_versions(job: Mapping[str, object]) -> list[str]:
+    versions: list[str] = []
+    steps = job.get('steps')
+    if not isinstance(steps, list):
+        return versions
+    for raw_step in steps:
+        step = _mapping(raw_step)
+        if step.get('uses') != 'actions/setup-python@v5':
+            continue
+        with_payload = _mapping(step.get('with'))
+        version = with_payload.get('python-version')
+        if isinstance(version, str):
+            versions.append(version)
+    return versions
+
+
+def _joined_github_runs(job: Mapping[str, object]) -> str:
+    steps = job.get('steps')
+    if not isinstance(steps, list):
+        return ''
+    return '\n'.join(str(_mapping(step).get('run') or '') for step in steps)
+
+
+def _read_yaml_mapping(path: Path) -> YamlMap:
+    payload = yaml.safe_load(read_text(path, encoding='utf-8'))
+    if not isinstance(payload, dict):
+        raise TypeError(f'{path}: expected YAML mapping')
+    return cast(YamlMap, payload)
+
+
+def _mapping(value: object) -> YamlMap:
+    if isinstance(value, dict):
+        return cast(YamlMap, value)
+    return {}
+
+
+def _joined_lines(value: object) -> str:
+    if isinstance(value, list):
+        return '\n'.join(str(item) for item in value)
+    return str(value or '')

@@ -1,0 +1,45 @@
+"""Tests for CI runtime policy validation."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from pathlib import Path
+
+import di_effect_tooling.repo.policy.checks.cli.config.ci_runtime_policy as cli_module
+import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_policy as runtime_policy
+from tests._factories import repository_root
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_ci_runtime_policy_passes_for_repository_surfaces() -> None:
+    assert runtime_policy.collect_ci_runtime_policy_issues(repository_root()) == []
+
+
+def test_ci_runtime_policy_cli_passes_for_repository_surfaces() -> None:
+    assert cli_module.main([]) == 0
+
+
+def test_local_act_matrix_requires_python_runtime_check() -> None:
+    issues: list[str] = []
+    job = {
+        'steps': [
+            {
+                'uses': 'actions/setup-python@v5',
+                'with': {'python-version': '${{ matrix.python-version }}'},
+            },
+            {'name': 'Install dev requirements', 'run': 'di-effect test run'},
+        ]
+    }
+
+    runtime_policy._check_local_act_matrix_job(
+        issues, Path('.config/ci/emulators/act.matrix.yml'), job
+    )  # noqa: SLF001
+
+    assert issues == [
+        '.config/ci/emulators/act.matrix.yml: matrix job must run check_python_runtime.sh '
+        'in matrix mode'
+    ]

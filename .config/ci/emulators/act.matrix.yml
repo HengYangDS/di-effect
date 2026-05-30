@@ -70,6 +70,8 @@ jobs:
         fi
     - name: Upgrade pip
       run: sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools
+    - name: Check Python runtime
+      run: DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" sh .config/ci/scripts/check_python_runtime.sh
     - name: Install dev requirements
       run: |
         sh .config/ci/scripts/install_python_dependencies.sh requirements .config/requirements/requirements-dev.txt

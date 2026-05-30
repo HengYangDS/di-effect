@@ -168,3 +168,35 @@ def test_hosted_github_jobs_assert_python_runtime(surface: Path) -> None:
         'DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" '
         'sh .config/ci/scripts/check_python_runtime.sh'
     ) in content
+
+
+def test_local_act_fast_asserts_default_python_runtime() -> None:
+    payload = _read_yaml_surface(Path('.config/ci/emulators/act.yml'))
+    default = _python_policy_default()
+    steps = payload['jobs']['ci-fast']['steps']
+    versions = [
+        step.get('with', {}).get('python-version')
+        for step in steps
+        if isinstance(step, dict) and step.get('uses') == 'actions/setup-python@v5'
+    ]
+
+    assert versions == [default]
+    assert 'sh .config/ci/scripts/check_python_runtime.sh' in _read_surface(
+        Path('.config/ci/emulators/act.yml')
+    )
+
+
+def test_local_act_matrix_asserts_matrix_python_runtime() -> None:
+    payload = _read_yaml_surface(Path('.config/ci/emulators/act.matrix.yml'))
+    steps = payload['jobs']['python-portability-matrix']['steps']
+    versions = [
+        step.get('with', {}).get('python-version')
+        for step in steps
+        if isinstance(step, dict) and step.get('uses') == 'actions/setup-python@v5'
+    ]
+
+    assert versions == ['${{ matrix.python-version }}']
+    assert (
+        'DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" '
+        'sh .config/ci/scripts/check_python_runtime.sh'
+    ) in _read_surface(Path('.config/ci/emulators/act.matrix.yml'))

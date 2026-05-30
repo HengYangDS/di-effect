@@ -159,6 +159,11 @@ def build_baseline_steps(context: PolicyStepContext) -> list[PolicyStep]:
             build_repo_dependency_check_command('optional-extras'),
             requires=['packages'],
         ),
+        build_policy_tool_step(
+            'Check CI runtime policy',
+            'repo.check.config.ci-runtime-policy',
+            requires=['ci_templates', 'config', 'pyproject', 'requirements', 'cli_apps'],
+        ),
         build_policy_step(
             'Check pyproject layout',
             build_repo_layout_check_command('package-pyproject'),

@@ -652,4 +652,14 @@ operator-memory decisions.
   directories
 - AND retired flat CI paths MUST be rejected before merge
 
-[config-agentic-docker-compose]: ../../../tools/agentic/docker-compose.agentic-tools.yml
+#### Scenario: CI runtime policy check composes the existing owners
+
+- GIVEN root Python policy, config-layout policy, optional dependency policy, CLI framework policy,
+  hosted CI templates, generated hosted CI projections, and local emulator configs exist
+- WHEN `di-effect repo check config ci-runtime-policy` runs
+- THEN it MUST validate non-portability CI Python defaults from `tool.di_effect.python.default`
+- AND it MUST validate portability matrix Python override posture
+- AND it MUST validate Pydantic optionality and Cyclopts replacement gates from their existing
+  policy owners
+- AND it MUST validate `.config/ci` role-layout facts from config-layout policy
+- AND it MUST NOT introduce a second Python-version, Pydantic, CLI-framework, or CI-layout SSOT

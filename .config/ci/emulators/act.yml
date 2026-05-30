@@ -65,6 +65,8 @@ jobs:
         fi
     - name: Upgrade pip
       run: sh .config/ci/scripts/install_python_dependencies.sh bootstrap-tools
+    - name: Check Python runtime
+      run: sh .config/ci/scripts/check_python_runtime.sh
     - name: Install deps (lock)
       run: sh .config/ci/scripts/install_python_dependencies.sh requirements .config/requirements/requirements-dev.lock
     - name: Prepare local MCP evidence

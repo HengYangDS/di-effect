@@ -385,6 +385,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.git",
   "mod:di-effect-tooling.kernel",
   "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.python",
   "mod:di-effect-tooling.python.cli",
   "mod:di-effect-tooling.repo.artifact_defaults",
   "mod:di-effect-tooling.repo.python_portability",
