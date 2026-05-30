@@ -181,12 +181,16 @@ def run(args: RuntimeNamespace) -> int:
     ):
         payload = _glab_api_json(endpoint=endpoint, root=root)
         pipeline_rows = gitlab_pipeline_observation_rows(payload, observed_at=observed_at)
-        rows.extend(pipeline_rows)
-        if include_jobs:
+        pipeline_rows.sort(key=_pipeline_observation_sort_key)
+        if not include_jobs:
+            rows.extend(pipeline_rows)
+            continue
+        for pipeline_row in pipeline_rows:
+            rows.append(pipeline_row)
             rows.extend(
                 _gitlab_job_observation_rows_for_pipelines(
                     project=project,
-                    pipeline_rows=pipeline_rows,
+                    pipeline_rows=(pipeline_row,),
                     observed_at=observed_at,
                     root=root,
                     include_failed_job_traces=include_failed_job_traces,
@@ -463,6 +467,13 @@ def _job_observation_sort_key(row: Mapping[str, object]) -> tuple[str, str, str,
         str(row.get('started_at') or ''),
         str(row.get('finished_at') or ''),
         _int_sort_token(row.get('job_id')),
+    )
+
+
+def _pipeline_observation_sort_key(row: Mapping[str, object]) -> tuple[str, int]:
+    return (
+        str(row.get('created_at') or ''),
+        _int_sort_token(row.get('pipeline_id')),
     )
 
 

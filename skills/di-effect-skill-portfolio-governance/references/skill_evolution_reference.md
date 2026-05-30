@@ -327,16 +327,15 @@ meta-skill issue. Timing budget evidence alone should harden the existing qualit
 before creating, splitting, or renaming skills.
 
 Remote CI scheduler rows are also evaluated narrowly. The scanner parses
-`var/evidence/ci/remote-pipelines.events.jsonl` as JSONL and treats only the last parseable remote
-CI observation in file order as unresolved residual evidence. A row maps to
-`evidence_existing_skill` for `di-effect-ci-runtime-parity-diagnosis` only when it reports
-`scheduler_residual`, `manual_retry_required`, `retry_required`, `retry_attempted`, or a stuck
-`created` / `waiting_for_resource` state. Clean observations that appear after residual rows in file
-order close those residuals in the same file. Stale GitLab `created` observations should include
-assignment facts such as `created_job_count`, `null_runner_job_count`, and
-`null_queued_duration_job_count` plus stuck age or an explicit residual boolean; those facts remain
-source detail for the existing CI runtime parity skill instead of creating a separate scheduler
-skill.
+`var/evidence/ci/remote-pipelines.events.jsonl` as JSONL and processes parseable observations in
+file order. A row maps to `evidence_existing_skill` for `di-effect-ci-runtime-parity-diagnosis` only
+when it reports `scheduler_residual`, `manual_retry_required`, `retry_required`, `retry_attempted`,
+or a stuck `created` / `waiting_for_resource` state. Later matching clean or successfully recovered
+observations in file order close those residuals in the same file. Stale GitLab `created`
+observations should include assignment facts such as `created_job_count`, `null_runner_job_count`,
+and `null_queued_duration_job_count` plus stuck age or an explicit residual boolean; those facts
+remain source detail for the existing CI runtime parity skill instead of creating a separate
+scheduler skill.
 
 ---
 

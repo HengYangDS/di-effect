@@ -158,15 +158,16 @@ job-level shape instead of treating it as a scheduler residual:
 {"event":"remote_ci_job_observation","provider":"gitlab","pipeline_id":2010,"job_id":16150,"job_name":"policy","ref":"dev","sha":"b87e9ebbc","status":"failed","failure_category":"mcp_smoke_timeout","failure_pattern":"openspec call_tool timed out after 60s","retry_required":true,"recovery_action":"increase-smoke-budget"}
 ```
 
-`di-effect repo opportunity skill-scan` treats the last parseable remote CI observation in file
-order as the unresolved residual posture. Rows with `scheduler_residual`, `manual_retry_required`,
-`retry_required`, or a stuck `created`/`waiting_for_resource` status route to
-`di-effect-ci-runtime-parity-diagnosis`. Rows with `runtime_residual`, `dependency_residual`,
-`dependency_fetch_residual`, `external_dependency_residual`, `network_residual`, or
-`failure_category` values such as `dependency_fetch`, `package_install`, `network_timeout`,
-`pypi_timeout`, `apt_fetch`, `mcp_smoke_timeout`, or `runner_resource_pressure` route to the same
-owner when the row status is `failed`. The next clean observation in file order closes the live
-opportunity.
+`di-effect repo opportunity skill-scan` processes parseable remote CI observations in file order.
+Rows with `scheduler_residual`, `manual_retry_required`, `retry_required`, or a stuck
+`created`/`waiting_for_resource` status route to `di-effect-ci-runtime-parity-diagnosis`. Rows with
+`runtime_residual`, `dependency_residual`, `dependency_fetch_residual`,
+`external_dependency_residual`, `network_residual`, or `failure_category` values such as
+`dependency_fetch`, `package_install`, `network_timeout`, `pypi_timeout`, `apt_fetch`,
+`mcp_smoke_timeout`, or `runner_resource_pressure` route to the same owner when the row status is
+`failed`. A subsequent matching clean or successfully recovered observation in file order closes the
+live opportunity; unrelated clean observations remain retained facts but do not close a distinct
+runtime residual.
 
 For stuck `created` or `waiting_for_resource` statuses, prefer concrete timing facts over prose:
 include `age_seconds`/`stuck_seconds`, or include the provider `created_at` timestamp plus an

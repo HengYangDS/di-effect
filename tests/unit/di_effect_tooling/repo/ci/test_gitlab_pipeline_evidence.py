@@ -350,6 +350,81 @@ def test_gitlab_pipeline_evidence_command_appends_failed_job_trace_rows(
     ]
 
 
+def test_gitlab_pipeline_evidence_ref_capture_appends_oldest_pipeline_block_first(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    observed_commands: list[list[str]] = []
+    appended: list[dict[str, object]] = []
+
+    def fake_repo_root() -> Path:
+        return tmp_path
+
+    def fake_run_command(command: list[str], *, config: _CommandConfig) -> SimpleNamespace:
+        assert config.cwd == tmp_path
+        observed_commands.append(command)
+        endpoint = command[-1]
+        if endpoint == 'projects/389/pipelines?per_page=2&ref=master':
+            stdout = (
+                '['
+                '{"id":2149,"ref":"master","sha":"87710cd72b17c61f2731d140ed6250b1799a14c5",'
+                '"status":"success","source":"push","created_at":"2026-05-30T01:10:47.529Z"},'
+                '{"id":2147,"ref":"master","sha":"0644a556d3561f28600e96e54cc468c29d979218",'
+                '"status":"success","source":"push","created_at":"2026-05-29T19:59:09.923Z"}'
+                ']'
+            )
+        elif endpoint == 'projects/389/pipelines/2147/jobs?per_page=100':
+            stdout = (
+                '[{"id":17500,"name":"docs","stage":"verify","status":"success",'
+                '"created_at":"2026-05-29T20:00:00.000Z"}]'
+            )
+        elif endpoint == 'projects/389/pipelines/2149/jobs?per_page=100':
+            stdout = (
+                '[{"id":17550,"name":"docs","stage":"verify","status":"success",'
+                '"created_at":"2026-05-30T01:11:00.000Z"}]'
+            )
+        else:  # pragma: no cover - defensive test guard
+            raise AssertionError(endpoint)
+        return SimpleNamespace(returncode=0, stdout=stdout, stderr='')
+
+    def fake_append(root: Path, output_path: str, payload: dict[str, object]) -> Path:
+        assert root == tmp_path
+        assert output_path == 'var/evidence/ci/remote-pipelines.events.jsonl'
+        appended.append(payload)
+        return root / output_path
+
+    monkeypatch.setattr(gitlab_pipelines, 'repo_root', fake_repo_root)
+    monkeypatch.setattr(gitlab_pipelines, 'run_command', fake_run_command)
+    monkeypatch.setattr(gitlab_pipelines, 'append_jsonl_mapping_output', fake_append)
+    monkeypatch.setattr(gitlab_pipelines, '_utc_timestamp', lambda: '2026-05-30T01:30:13Z')
+
+    exit_code = gitlab_pipelines.run(
+        RuntimeNamespace(
+            project='389',
+            pipeline_id=[],
+            ref=['master'],
+            per_page=2,
+            output='var/evidence/ci/remote-pipelines.events.jsonl',
+            include_jobs=True,
+            include_failed_job_traces=False,
+            dry_run=False,
+        )
+    )
+
+    assert exit_code == 0
+    assert observed_commands == [
+        ['glab', 'api', 'projects/389/pipelines?per_page=2&ref=master'],
+        ['glab', 'api', 'projects/389/pipelines/2147/jobs?per_page=100'],
+        ['glab', 'api', 'projects/389/pipelines/2149/jobs?per_page=100'],
+    ]
+    assert [(row.get('event'), row.get('pipeline_id'), row.get('job_id')) for row in appended] == [
+        ('remote_ci_pipeline_observation', 2147, None),
+        ('remote_ci_job_observation', 2147, 17500),
+        ('remote_ci_pipeline_observation', 2149, None),
+        ('remote_ci_job_observation', 2149, 17550),
+    ]
+
+
 def test_gitlab_pipeline_evidence_orders_retried_failure_before_success(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
