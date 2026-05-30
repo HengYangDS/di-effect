@@ -13,7 +13,7 @@ there is no single command-plane check that ties those policy surfaces to the ho
 YAML projections.
 
 That leaves repeated confusion about whether docs/policy/test jobs should run on Python 3.12 or the
-portability range, and whether Pydantic/Cyclopts are intentionally deferred or simply forgotten.
+portability range, and whether Pydantic/Cyclopts are intentionally deferred or unowned.
 
 ## What Changes
 
