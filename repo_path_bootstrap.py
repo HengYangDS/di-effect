@@ -19,11 +19,9 @@ import os
 import re
 import shutil
 import sys
+from collections.abc import Sequence
 from importlib import import_module
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 # ============================================================================
 # Types and Constants
@@ -63,14 +61,14 @@ _ENV_HOST_COMMANDS = frozenset(('apply', 'doctor', 'python'))
 # ============================================================================
 
 
-def repo_package_src_paths(repo_root: Path) -> List[Path]:
+def repo_package_src_paths(repo_root: Path) -> list[Path]:
     """Return package src paths under one repo root."""
     root = repo_root.resolve()
     packages_dir = root / 'packages'
     if not packages_dir.is_dir():
         return []
 
-    paths: List[Path] = []
+    paths: list[Path] = []
     for entry in _iter_package_dirs(root, packages_dir):
         src = entry / 'src'
         if src.is_dir():
@@ -99,7 +97,7 @@ def resolve_entrypoint_repo_root(script_path: Path) -> Path:
     for candidate in (current, *current.parents):
         if (candidate / 'repo_path_bootstrap.py').is_file():
             return candidate
-    message = 'Unable to locate repo root for entrypoint: {0}'.format(script_path)
+    message = f'Unable to locate repo root for entrypoint: {script_path}'
     raise RuntimeError(message)
 
 
@@ -244,7 +242,7 @@ def _command_plane_prog(target_module: str) -> str:
     spec = resolve_spec(target_module)
     if spec is None:
         return ''
-    return 'di-effect {0}'.format(' '.join(spec.path))
+    return f'di-effect {" ".join(spec.path)}'
 
 
 def _delegate_runtime_bootstrap_entrypoint(repo_root: Path) -> Path:
@@ -379,13 +377,13 @@ def _configure_pycache_prefix(repo_root: Path) -> None:
     sys.dont_write_bytecode = False
 
 
-def _iter_package_dirs(repo_root: Path, packages_dir: Path) -> List[Path]:
+def _iter_package_dirs(repo_root: Path, packages_dir: Path) -> list[Path]:
     """Return tracked package directories in canonical order when policy exists."""
     topology_order = _tracked_package_order(repo_root)
     if topology_order is None:
         return [entry for entry in sorted(packages_dir.iterdir()) if entry.is_dir()]
 
-    package_dirs: List[Path] = []
+    package_dirs: list[Path] = []
     for package_name in topology_order:
         candidate = packages_dir / package_name
         if candidate.is_dir():
@@ -393,7 +391,7 @@ def _iter_package_dirs(repo_root: Path, packages_dir: Path) -> List[Path]:
     return package_dirs
 
 
-def _tracked_package_order(repo_root: Path) -> Optional[List[str]]:
+def _tracked_package_order(repo_root: Path) -> list[str] | None:
     """Return keep-package order from package metadata policy when available."""
     policy_path = repo_root / _PACKAGE_METADATA_POLICY_REL
     if not policy_path.is_file():
@@ -403,9 +401,9 @@ def _tracked_package_order(repo_root: Path) -> Optional[List[str]]:
     except OSError:
         return None
 
-    keep_packages: List[str] = []
-    current_name: Optional[str] = None
-    current_disposition: Optional[str] = None
+    keep_packages: list[str] = []
+    current_name: str | None = None
+    current_disposition: str | None = None
     for raw_line in lines:
         line = raw_line.strip()
         if line == _PACKAGE_SECTION_HEADER:
@@ -425,9 +423,9 @@ def _tracked_package_order(repo_root: Path) -> Optional[List[str]]:
 
 
 def _append_keep_package(
-    packages: List[str],
-    name: Optional[str],
-    disposition: Optional[str],
+    packages: list[str],
+    name: str | None,
+    disposition: str | None,
 ) -> None:
     """Append one tracked package when the current section disposition is keep."""
     if not name or disposition != 'keep':
@@ -445,7 +443,7 @@ def _run_bootstrap_env_command(tokens: Sequence[str]) -> int:
         return _run_bootstrap_host_env_control(tokens)
     if command == 'install':
         return _run_bootstrap_requirements_control(tokens[1:])
-    sys.stderr.write('Unknown bootstrap env command: {0}\n'.format(command or '<empty>'))
+    sys.stderr.write(f'Unknown bootstrap env command: {command or "<empty>"}\n')
     _emit_bootstrap_env_usage()
     return 2
 
@@ -471,10 +469,7 @@ def _run_public_command_plane(tokens: Sequence[str]) -> int:
         from di_effect_tooling.cli.runtime_support.entrypoint import typer
     except ImportError as exc:
         sys.stderr.write(
-            'Public command plane unavailable ({0}). Run "{1} apply" first.\n'.format(
-                exc,
-                _PUBLIC_COMMAND_PLANE_ENV_PROG,
-            )
+            f'Public command plane unavailable ({exc}). Run "{_PUBLIC_COMMAND_PLANE_ENV_PROG} apply" first.\n'
         )
         return 1
     app = build_app()
@@ -504,13 +499,13 @@ def _emit_bootstrap_usage() -> None:
     sys.stdout.write(
         '\n'.join(
             (
-                'usage: {0} <command> [args ...]'.format(_PUBLIC_COMMAND_PLANE_PROG),
+                f'usage: {_PUBLIC_COMMAND_PLANE_PROG} <command> [args ...]',
                 '',
                 'bootstrap-safe commands:',
-                '  {0} apply'.format(_PUBLIC_COMMAND_PLANE_ENV_PROG),
-                '  {0} doctor'.format(_PUBLIC_COMMAND_PLANE_ENV_PROG),
-                '  {0} python [--ensure]'.format(_PUBLIC_COMMAND_PLANE_ENV_PROG),
-                '  {0} [requirements options]'.format(_PUBLIC_COMMAND_PLANE_ENV_INSTALL_PROG),
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_PROG} apply',
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_PROG} doctor',
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_PROG} python [--ensure]',
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_INSTALL_PROG} [requirements options]',
                 '',
                 'other commands are forwarded to the public `di-effect` command plane after',
                 'repo imports are bootstrapped.',
@@ -525,15 +520,13 @@ def _emit_bootstrap_env_usage() -> None:
     sys.stdout.write(
         '\n'.join(
             (
-                'usage: {0} <apply|doctor|python|install> [args ...]'.format(
-                    _PUBLIC_COMMAND_PLANE_ENV_PROG
-                ),
+                f'usage: {_PUBLIC_COMMAND_PLANE_ENV_PROG} <apply|doctor|python|install> [args ...]',
                 '',
                 'examples:',
-                '  {0} doctor'.format(_PUBLIC_COMMAND_PLANE_ENV_PROG),
-                '  {0} apply'.format(_PUBLIC_COMMAND_PLANE_ENV_PROG),
-                '  {0} python --ensure'.format(_PUBLIC_COMMAND_PLANE_ENV_PROG),
-                '  {0} --group dev'.format(_PUBLIC_COMMAND_PLANE_ENV_INSTALL_PROG),
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_PROG} doctor',
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_PROG} apply',
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_PROG} python --ensure',
+                f'  {_PUBLIC_COMMAND_PLANE_ENV_INSTALL_PROG} --group dev',
                 '',
             )
         )
@@ -545,7 +538,7 @@ def _emit_bootstrap_env_usage() -> None:
 # ============================================================================
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Run the root bootstrap command plane."""
     tokens = list(sys.argv[1:] if argv is None else argv)
     bootstrap_repo_paths(Path(__file__).resolve().parent)

@@ -94,6 +94,7 @@ ruff_scope = [
   "tools",
   "docs",
   "conftest.py",
+  "repo_path_bootstrap.py",
   "sitecustomize.py",
 ]
 docstring_target_dirs = [
@@ -103,6 +104,7 @@ docstring_target_dirs = [
   "examples",
   "tools",
   "conftest.py",
+  "repo_path_bootstrap.py",
   "sitecustomize.py",
 ]
 docstring_coverage_target_dirs = ["packages"]
@@ -137,6 +139,9 @@ ruff_scope = [
   "examples",
   "tools",
   "docs",
+  "conftest.py",
+  "repo_path_bootstrap.py",
+  "sitecustomize.py",
 ]
 markdownlint_config = ".config/lint/markdown/strict.markdownlint-cli2.yaml"
 mdformat_config = ".config/lint/markdown/mdformat-strict.toml"

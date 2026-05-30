@@ -49,6 +49,7 @@ def test_defaults_are_loaded() -> None:
         'examples',
         'tools',
         'conftest.py',
+        'repo_path_bootstrap.py',
         'sitecustomize.py',
     )
     assert gate_policy.PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS == ('packages',)
@@ -63,6 +64,8 @@ def test_defaults_are_loaded() -> None:
     assert gate_policy.QUALITY_INVENTORY_COVERAGE_ALLOWED_UNCOVERED_RUN_GROUPS == ()
     assert gate_policy.QUALITY_STRICT_RUFF_CONFIG.endswith('ruff-strict.toml')
     assert gate_policy.QUALITY_STRICT_RUFF_SCOPE[0] == '.githooks'
+    assert 'repo_path_bootstrap.py' in gate_policy.PYTHON_QUALITY_RUFF_SCOPE
+    assert 'repo_path_bootstrap.py' in gate_policy.QUALITY_STRICT_RUFF_SCOPE
     assert gate_policy.QUALITY_STRICT_MARKDOWNLINT_CONFIG.endswith('strict.markdownlint-cli2.yaml')
     assert gate_policy.QUALITY_STRICT_VALE_CONFIG.endswith('vale-strict.ini')
     assert gate_policy.QUALITY_STRICT_AUDIT_MODES == ('ruff', 'markdownlint', 'mdformat', 'vale')
