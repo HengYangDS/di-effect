@@ -738,19 +738,21 @@ def _rule_contract_document_contracts(
     contract_markers = policy.RULE_CONTRACT_FIELDS or policy.RULES_ROOT_RULE_KERNEL_FIELDS
     reference_markers = policy.RULE_CONTRACT_REFERENCE_MARKERS
     max_heading_level = int(policy.RULE_CONTRACT_MAX_HEADING_LEVEL)
-    return tuple(
-        _DocumentContract(
-            rel_path=rel_path,
-            sections=('Contract',),
-            section_markers=(('Contract', contract_markers),),
-            markers=reference_markers
-            if matches_any_path_glob(rel_path, policy.RULE_CONTRACT_REFERENCE_PATH_GLOBS)
-            else (),
-            max_heading_level=max_heading_level,
-            retired_public_guidance=True,
+    contracts = []
+    for rel_path in rel_paths:
+        section_markers = contract_markers
+        if matches_any_path_glob(rel_path, policy.RULE_CONTRACT_REFERENCE_PATH_GLOBS):
+            section_markers = (*section_markers, *reference_markers)
+        contracts.append(
+            _DocumentContract(
+                rel_path=rel_path,
+                sections=('Contract',),
+                section_markers=(('Contract', section_markers),),
+                max_heading_level=max_heading_level,
+                retired_public_guidance=True,
+            )
         )
-        for rel_path in rel_paths
-    )
+    return tuple(contracts)
 
 
 def _collect_document_contract_issues(

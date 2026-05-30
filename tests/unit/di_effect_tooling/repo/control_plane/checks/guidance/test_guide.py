@@ -368,6 +368,41 @@ def test_base_agent_guide_contract_preserves_contract_marker_checks() -> None:
     assert agent_guide_contract.max_heading_level == 2
 
 
+def test_reference_rule_contract_requires_marker_in_contract_section() -> None:
+    policy = TestNamespace(
+        RULES_ROOT_RULE_KERNEL_FIELDS=(),
+        RULE_CONTRACT_FIELDS=('Authority', 'Trigger'),
+        RULE_CONTRACT_REFERENCE_MARKERS=('reference-only',),
+        RULE_CONTRACT_MAX_HEADING_LEVEL=3,
+        RULE_CONTRACT_REFERENCE_PATH_GLOBS=('rules/guidelines/appendices/*.md',),
+    )
+
+    (contract,) = module._rule_contract_document_contracts(  # noqa: SLF001
+        policy,
+        ('rules/guidelines/appendices/example.md',),
+    )
+    issues = module._collect_document_contract_issues(  # noqa: SLF001
+        root=Path('/repo'),
+        contract=contract,
+        text=(
+            '# Example\n\n'
+            '## Contract\n\n'
+            '| Field | Resolution |\n'
+            '| --- | --- |\n'
+            '| Authority | Owner |\n'
+            '| Trigger | Lookup needed |\n\n'
+            '## Notes\n\n'
+            'This prose mentions reference-only outside the contract.\n'
+        ),
+    )
+
+    assert contract.section_markers == (('Contract', ('Authority', 'Trigger', 'reference-only')),)
+    assert contract.markers == ()
+    assert issues == [
+        "rules/guidelines/appendices/example.md#Contract missing required marker 'reference-only'"
+    ]
+
+
 def test_unclassified_rule_document_reports_policy_gap() -> None:
     issues = module._collect_unclassified_rule_document_issues(  # noqa: SLF001
         (

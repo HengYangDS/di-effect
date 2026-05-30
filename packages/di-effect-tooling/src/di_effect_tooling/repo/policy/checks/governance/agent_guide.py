@@ -301,15 +301,18 @@ def _load_guideline_route_steps(raw: object) -> tuple[RuntimeNamespace, ...]:
     for index, item in enumerate(raw):
         field = f'guideline_taxonomy.route_steps[{index}]'
         table = _require_string_keyed_table(item, field)
+        paths = require_string_tuple(
+            table['paths'],
+            field=f'{field}.paths',
+            normalize_paths=True,
+            dedupe=True,
+        )
+        if not paths:
+            raise ValueError(f'{field}.paths must contain at least one path')
         steps.append(
             RuntimeNamespace(
                 step=require_string(table['step'], field=f'{field}.step'),
-                paths=require_string_tuple(
-                    table['paths'],
-                    field=f'{field}.paths',
-                    normalize_paths=True,
-                    dedupe=True,
-                ),
+                paths=paths,
                 use_when=require_string(table['use_when'], field=f'{field}.use_when'),
             )
         )

@@ -302,3 +302,19 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         monkeypatch.delenv('DI_EFFECT_AGENT_GUIDE_CONTRACT_POLICY_PATH', raising=False)
         module.load_agent_guide_contract_policy.cache_clear()
         importlib.reload(module)
+
+
+def test_guideline_route_steps_require_at_least_one_path() -> None:
+    with pytest.raises(
+        ValueError,
+        match=r'guideline_taxonomy\.route_steps\[0\]\.paths must contain at least one path',
+    ):
+        agent_guide_contract_policy._load_guideline_route_steps(  # noqa: SLF001
+            [
+                {
+                    'step': 'Empty',
+                    'paths': [],
+                    'use_when': 'This route cannot load any guideline material.',
+                }
+            ]
+        )
