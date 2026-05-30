@@ -5,11 +5,8 @@
 # ============================================================================
 
 import json
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List
-from typing import Optional
-from typing import Sequence
-from typing import Tuple
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text_lines
@@ -45,8 +42,8 @@ MANAGED_SECTIONS = (
 def _render_force_include_block(
     section: str,
     *,
-    force_include: Sequence[Tuple[str, str]],
-) -> List[str]:
+    force_include: Sequence[tuple[str, str]],
+) -> list[str]:
     lines = [f'[{section}]']
     for source, target in force_include:
         lines.append(f'"{source}" = "{target}"')
@@ -56,8 +53,8 @@ def _render_force_include_block(
 def _render_target_blocks(
     module: str,
     *,
-    policy: Optional[PackageBuildTargetsPolicy] = None,
-) -> List[str]:
+    policy: PackageBuildTargetsPolicy | None = None,
+) -> list[str]:
     build_targets_policy = policy or load_package_build_targets_policy()
     return [
         f'[{SECTION_WHEEL}]',
@@ -76,7 +73,7 @@ def _render_target_blocks(
     ]
 
 
-def _replace_or_append_sections(lines: List[str], block: List[str]) -> List[str]:
+def _replace_or_append_sections(lines: list[str], block: list[str]) -> list[str]:
     ranges = []
     for section in MANAGED_SECTIONS:
         start, end = find_section(lines, section)
@@ -92,7 +89,7 @@ def _replace_or_append_sections(lines: List[str], block: List[str]) -> List[str]
 
 
 def _sync_targets(root: Path, check: bool) -> int:
-    touched: List[Path] = []
+    touched: list[Path] = []
     build_targets_policy = load_package_build_targets_policy()
     for package in collect_package_records_or_raise(root=root):
         content, lines = read_text_lines(package.pyproject_path, encoding='utf-8')

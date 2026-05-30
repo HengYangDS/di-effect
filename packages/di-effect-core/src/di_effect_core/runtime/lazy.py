@@ -9,6 +9,8 @@ Boundary: No injector creation or configuration.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import asyncio
 import inspect
 import threading
@@ -54,7 +56,7 @@ class Lazy[T]:
         """Initialize a lazy dependency proxy."""
         self._dep_key = ensure_dep_key(dep_key)
         self._resolver = resolver
-        self._instance = _LAZY_UNRESOLVED  # type: object
+        self._instance: object = _LAZY_UNRESOLVED
         self._proxy: Proxy | None = None
         self._is_async = is_async
         self._pending: asyncio.Future | None = None

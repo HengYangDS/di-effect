@@ -9,6 +9,8 @@ Boundary: Executes local CLI subprocesses only.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import json
 import subprocess
 import sys
@@ -655,7 +657,7 @@ def _activate_repo_paths(repo_paths: RepoPaths) -> None:
 # Module State
 # ============================================================================
 
-REPO_PATHS = build_repo_paths()  # type: RepoPaths
+REPO_PATHS: RepoPaths = build_repo_paths()
 _SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================

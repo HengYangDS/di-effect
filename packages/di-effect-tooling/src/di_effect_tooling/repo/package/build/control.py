@@ -11,10 +11,6 @@ Boundary: CLI binding plus build orchestration only.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise_cli_error
 from di_effect_tooling.cli.metadata.package import resolve_package_records_or_raise_cli_error
@@ -57,7 +53,7 @@ PACKAGE_OPTION = typer.Option(
 @app.command('run')
 def command(
     ctx: typer.Context,
-    package: Optional[List[str]] = PACKAGE_OPTION,
+    package: list[str] | None = PACKAGE_OPTION,
     out_dir: str = typer.Option(
         DEFAULT_OUTPUT_ROOT,
         '--out-dir',
@@ -83,8 +79,8 @@ def command(
         '--no-isolation',
         help='Disable build isolation when the active interpreter already has the backend runtime.',
     ),
-    config_path: Optional[str] = CONFIG_OPTION,
-    config_section: Optional[str] = CONFIG_SECTION_OPTION,
+    config_path: str | None = CONFIG_OPTION,
+    config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
 ) -> int:
     """Build tracked package artifacts."""
@@ -122,7 +118,7 @@ def run(args) -> int:
     output_root = (root / str(getattr(args, 'out_dir', DEFAULT_OUTPUT_ROOT))).resolve()
     output_root.mkdir(parents=True, exist_ok=True)
 
-    entries: List[Dict[str, object]] = [
+    entries: list[dict[str, object]] = [
         build_package(
             root=root,
             package=package,
@@ -139,7 +135,7 @@ def run(args) -> int:
         output_root=output_root,
         entries=entries,
     )
-    emit_line('Wrote {0}'.format(format_path(manifest_path, root)))
+    emit_line(f'Wrote {format_path(manifest_path, root)}')
     return 0
 
 

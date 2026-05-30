@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import importlib
 import sys
 from collections.abc import Callable
@@ -14,7 +16,6 @@ from datetime import UTC
 from datetime import datetime
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Optional
 
 from di_effect_stdlib.io.text import write_text
 from tests._namespace import TestNamespace
@@ -120,7 +121,7 @@ def capture_run_local_prepared_command(
     return _run_local_prepared_command
 
 
-def run_context_factory(**overrides: object) -> 'RunContext':
+def run_context_factory(**overrides: object) -> RunContext:
     from di_effect_data.runtime.context import RunContext
 
     defaults = {
@@ -140,7 +141,7 @@ def run_context_factory(**overrides: object) -> 'RunContext':
     return RunContext(**defaults)
 
 
-def adapter_context_factory(**overrides: object) -> 'AdapterContext':
+def adapter_context_factory(**overrides: object) -> AdapterContext:
     from di_effect_data.runtime.context import AdapterContext
 
     defaults = {
@@ -164,8 +165,8 @@ def step_spec_factory(
     timeout_s: int | None = None,
     tags: Sequence[str] | None = None,
     metadata: Mapping[str, object] | None = None,
-    run_context: Optional['RunContext'] = None,
-) -> 'StepSpec':
+    run_context: RunContext | None = None,
+) -> StepSpec:
     from di_effect_data.pipeline.spec.core import StepSpec
 
     return StepSpec(
@@ -184,15 +185,15 @@ def step_spec_factory(
 def pipeline_spec_factory(
     *,
     name: str = 'pipeline',
-    steps: Sequence['StepSpec'] | None = None,
+    steps: Sequence[StepSpec] | None = None,
     edges: Sequence[tuple[str, str]] | None = None,
     metadata: Mapping[str, object] | None = None,
-    run_context: Optional['RunContext'] = None,
+    run_context: RunContext | None = None,
     schedule: str | None = None,
     mode: str = 'batch',
     owner: str | None = None,
     tags: Sequence[str] | None = None,
-) -> 'PipelineSpec':
+) -> PipelineSpec:
     from di_effect_data.pipeline.spec.core import PipelineSpec
 
     if steps is None:

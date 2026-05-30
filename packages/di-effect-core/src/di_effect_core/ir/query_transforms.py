@@ -9,8 +9,9 @@ Boundary: Unary data models only; source nodes, joins, aggregates, and plan cont
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-from typing import Union
 
 import attrs
 
@@ -27,13 +28,7 @@ if TYPE_CHECKING:
 # Types and Constants
 # ============================================================================
 
-_RelationalNodeIR = Union[
-    'ReadNodeIR',
-    'ProjectNodeIR',
-    'FilterNodeIR',
-    'JoinNodeIR',
-    'AggregateNodeIR',
-]
+type _RelationalNodeIR = ReadNodeIR | ProjectNodeIR | FilterNodeIR | JoinNodeIR | AggregateNodeIR
 
 # ============================================================================
 # Public API
@@ -44,7 +39,7 @@ _RelationalNodeIR = Union[
 class ProjectNodeIR:
     """Logical Project operation (Select/Map)."""
 
-    input_node: '_RelationalNodeIR'
+    input_node: _RelationalNodeIR
     expressions: list[str]
 
 
@@ -52,5 +47,5 @@ class ProjectNodeIR:
 class FilterNodeIR:
     """Logical Filter operation (Where)."""
 
-    input_node: '_RelationalNodeIR'
+    input_node: _RelationalNodeIR
     condition: str

@@ -9,12 +9,13 @@ Boundary: No registry mutation or plan execution logic.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import contextvars
 import time
 from collections.abc import Awaitable
 from collections.abc import Callable
 from collections.abc import Mapping
-from typing import Union
 from typing import cast
 
 from attrs import frozen
@@ -172,7 +173,7 @@ class AsyncResolver:
 
     async def resolve_all(
         self,
-        dep: Union[Mapping[str, object], 'MapBackend'],
+        dep: Mapping[str, object] | MapBackend,
         overrides: Mapping[str, object] | None = None,
     ) -> dict[str, object]:
         """Resolve a dependency mapping asynchronously."""
@@ -275,7 +276,7 @@ _async_resolution_stack: contextvars.ContextVar[tuple[keys.DepKey, ...]] = conte
     '_async_resolution_stack',
     default=_EMPTY_ASYNC_RESOLUTION_STACK,
 )
-_async_resolution_set = contextvars.ContextVar(
+_async_resolution_set: contextvars.ContextVar[frozenset[keys.DepKey]] = contextvars.ContextVar(
     '_async_resolution_set',
     default=frozenset(),
-)  # type: contextvars.ContextVar[frozenset]
+)

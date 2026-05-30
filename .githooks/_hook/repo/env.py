@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import os
 from collections.abc import Mapping
 from pathlib import Path
@@ -118,7 +120,7 @@ def _fallback_read_hook_text_lines(
 
 def _string_env_map(raw: Mapping[str, str] | None) -> dict[str, str]:
     """Normalize one env mapping to string keys and values."""
-    env = {}  # type: Dict[str, str]
+    env: dict[str, str] = {}
     if raw is None:
         return env
     for key, value in raw.items():
@@ -144,7 +146,7 @@ def _fallback_merge_process_env(
 
 def _fallback_load_env_file(path: Path) -> dict[str, str]:
     """Parse one dotenv-like file without third-party dependencies."""
-    values = {}  # type: Dict[str, str]
+    values: dict[str, str] = {}
     if not path.exists():
         return values
     try:

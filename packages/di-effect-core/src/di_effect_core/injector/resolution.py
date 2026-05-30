@@ -9,6 +9,8 @@ Boundary: No public API surface.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import contextvars
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
@@ -47,14 +49,16 @@ RESOLUTION_SET_VAR: contextvars.ContextVar[frozenset] = contextvars.ContextVar(
     '_resolution_set', default=frozenset()
 )
 # Resolution max depth tracking for metrics (0 means unset)
-RESOLUTION_MAX_DEPTH_VAR = contextvars.ContextVar('_resolution_max_depth', default=0)  # type: contextvars.ContextVar[int]
+RESOLUTION_MAX_DEPTH_VAR: contextvars.ContextVar[int] = contextvars.ContextVar(
+    '_resolution_max_depth', default=0
+)
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-def resolve_lazy(injector: 'InjectorContext', target_key: DepKey) -> object:
+def resolve_lazy(injector: InjectorContext, target_key: DepKey) -> object:
     """Resolve lazy with O(1) cycle detection."""
     # Use set for O(1) membership test
     resolution_set = RESOLUTION_SET_VAR.get()
@@ -92,7 +96,7 @@ def collect_unresolved_edges(graph: DependencyGraph) -> list:
 
 
 def comp_key(
-    computation: 'Computation',
+    computation: Computation,
     *,
     registry_token: int,
     graph_token: int,
@@ -110,7 +114,7 @@ def comp_key(
 
 
 def cache_stats(
-    injector: 'InjectorContext',
+    injector: InjectorContext,
     dep_items: tuple[tuple[str, object], ...],
     overrides: Mapping[str, object],
 ) -> tuple[int, int, int]:

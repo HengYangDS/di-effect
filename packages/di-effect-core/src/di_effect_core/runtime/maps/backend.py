@@ -9,6 +9,8 @@ Boundary: No business logic or persistence policy.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import functools
 from collections.abc import Callable
 from collections.abc import ItemsView as TypingItemsView
@@ -20,7 +22,6 @@ from collections.abc import ValuesView as TypingValuesView
 from typing import NoReturn
 from typing import Protocol
 from typing import TypeVar
-from typing import Union
 from typing import cast
 from typing import overload
 
@@ -60,16 +61,16 @@ class MapBackend(Protocol[_KMap, _V]):
     def get(self, key: _KMap, default: object = None) -> object:
         """Return the value for a key, falling back to the default."""
 
-    def set(self, key: _KMap, value: _V) -> 'MapBackend':
+    def set(self, key: _KMap, value: _V) -> MapBackend:
         """Return a new backend with the key set."""
 
-    def delete(self, key: _KMap) -> 'MapBackend':
+    def delete(self, key: _KMap) -> MapBackend:
         """Return a new backend with the key removed."""
 
     def update(
         self,
-        values: Union[TypingMapping[_KMap, _V], 'MapBackend'],
-    ) -> 'MapBackend':
+        values: TypingMapping[_KMap, _V] | MapBackend,
+    ) -> MapBackend:
         """Return a new backend updated with provided values."""
 
     def items(self) -> TypingItemsView[_KMap, _V]:
@@ -112,7 +113,7 @@ def map_backend[KMap, V](
     *,
     mode: str = 'auto',
     selection: MapBackendSelection[KMap, V] | None = None,
-) -> 'MapBackend':
+) -> MapBackend:
     """Create a MapBackend from optional values."""
     if values is not None and _is_map_backend(values):
         return cast('MapBackend', values)
@@ -188,7 +189,7 @@ def _build_backend_info(*, mode: str, selected: str, version: str | None) -> dic
 
 def _immutables_factory[KMap, V](
     values: TypingMapping[KMap, V] | None = None,
-) -> 'MapBackend':
+) -> MapBackend:
     """Build a MapBackend using immutables.Map."""
     immutables = _load_immutables()
     data = values if values is not None else {}
@@ -197,7 +198,7 @@ def _immutables_factory[KMap, V](
 
 def _pyrsistent_factory[KMap, V](
     values: TypingMapping[KMap, V] | None = None,
-) -> 'MapBackend':
+) -> MapBackend:
     """Build a MapBackend using pyrsistent.pmap."""
     pyrsistent = _load_pyrsistent()
     data = values if values is not None else {}
@@ -238,11 +239,11 @@ class _MapBackend(TypingMapping[_KMap, _V]):
         """Return the value for a key, falling back to the default."""
         return self._data.get(key, default)
 
-    def set(self, key: _KMap, value: _V) -> '_MapBackend[_KMap, _V]':
+    def set(self, key: _KMap, value: _V) -> _MapBackend[_KMap, _V]:
         """Return a new backend with the key set."""
         return cast('_MapBackend[_KMap, _V]', _MapBackend(self._data.set(key, value)))
 
-    def delete(self, key: _KMap) -> '_MapBackend[_KMap, _V]':
+    def delete(self, key: _KMap) -> _MapBackend[_KMap, _V]:
         """Return a new backend with the key removed."""
         if self._delete is None:
             raise TypeError('MapBackend data does not support delete or remove')
@@ -250,7 +251,7 @@ class _MapBackend(TypingMapping[_KMap, _V]):
             raise KeyError(key)
         return cast('_MapBackend[_KMap, _V]', _MapBackend(self._delete(key)))
 
-    def update(self, values: TypingMapping[_KMap, _V]) -> '_MapBackend[_KMap, _V]':
+    def update(self, values: TypingMapping[_KMap, _V]) -> _MapBackend[_KMap, _V]:
         """Return a new backend updated with provided values."""
         if _is_map_backend(values):
             values = cast('MapBackend', values).to_dict()
@@ -288,7 +289,7 @@ class _MapBackend(TypingMapping[_KMap, _V]):
 @functools.lru_cache(maxsize=3)
 def _select_backend(
     mode: str,
-) -> 'tuple[Callable[[TypingMapping[_KMap, _V] | None], MapBackend], dict]':
+) -> tuple[Callable[[TypingMapping[_KMap, _V] | None], MapBackend], dict]:
     """Select backend."""
     if mode not in ('auto', 'immutables', 'pyrsistent'):
         raise ValueError('mode must be auto, immutables, or pyrsistent')

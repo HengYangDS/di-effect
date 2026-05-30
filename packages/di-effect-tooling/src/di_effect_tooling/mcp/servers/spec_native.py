@@ -9,6 +9,8 @@ Boundary: Executes local subprocess commands only.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import shlex
 import subprocess
 from collections.abc import Sequence
@@ -313,7 +315,7 @@ def _server_checkout_drift_block(action_label: str) -> dict[str, object] | None:
 # Module State
 # ============================================================================
 
-REPO_PATHS = build_repo_paths()  # type: RepoPaths
+REPO_PATHS: RepoPaths = build_repo_paths()
 _SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================

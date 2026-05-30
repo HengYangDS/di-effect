@@ -9,10 +9,11 @@ Boundary: No configuration or registration logic.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import time
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
-from typing import Union
 from typing import cast
 
 from di_effect_core.events.payloads import dependency_event
@@ -66,7 +67,7 @@ _RESOLVE_HOOK_EXCEPTIONS = (
 # ============================================================================
 
 
-def resolve(injector: 'InjectorContext', dep_key: DepKey) -> object:
+def resolve(injector: InjectorContext, dep_key: DepKey) -> object:
     """Resolve a dependency key through the registry and scopes."""
     key = normalize_dep_key(dep_key)
     key = injector._registry.resolve_alias(key)
@@ -95,7 +96,7 @@ def resolve(injector: 'InjectorContext', dep_key: DepKey) -> object:
 
 
 def resolve_with_metrics(
-    injector: 'InjectorContext',
+    injector: InjectorContext,
     dep_key: DepKey,
 ) -> tuple[object, ResolutionMetrics]:
     """Resolve a dependency and return resolution metrics."""
@@ -149,8 +150,8 @@ def resolve_with_metrics(
 
 
 def resolve_all(
-    injector: 'InjectorContext',
-    dep: Union[Mapping[str, object], 'MapBackend'],
+    injector: InjectorContext,
+    dep: Mapping[str, object] | MapBackend,
     overrides: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     """Resolve a mapping of dependencies with overrides."""
@@ -165,7 +166,7 @@ def resolve_all(
     return resolved
 
 
-def resolve_dependency(injector: 'InjectorContext', dep_type: object) -> object:
+def resolve_dependency(injector: InjectorContext, dep_type: object) -> object:
     """Resolve a dependency from a type or key marker."""
     lazy_dep = lazy_target(dep_type)
     if lazy_dep is not None:
@@ -182,7 +183,7 @@ def resolve_dependency(injector: 'InjectorContext', dep_type: object) -> object:
     raise TypeError(f'Unsupported dependency type: {dep_type}')
 
 
-def make_lazy_instance(injector: 'InjectorContext', dep_key: DepKey) -> object:
+def make_lazy_instance(injector: InjectorContext, dep_key: DepKey) -> object:
     """Create a lazy resolver for a dependency."""
     return make_lazy(
         dep_key,
@@ -191,7 +192,7 @@ def make_lazy_instance(injector: 'InjectorContext', dep_key: DepKey) -> object:
 
 
 def resolve_precompiled(
-    injector: 'InjectorContext',
+    injector: InjectorContext,
     key: DepKey,
     reg: Registration,
 ) -> object:
@@ -209,7 +210,7 @@ def resolve_precompiled(
 
 
 def resolve_registered(
-    injector: 'InjectorContext',
+    injector: InjectorContext,
     key: DepKey,
     reg: Registration,
     *,

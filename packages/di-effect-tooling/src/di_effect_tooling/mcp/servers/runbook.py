@@ -9,6 +9,8 @@ Boundary: Reads local registry content only.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import re
 from pathlib import Path
 
@@ -196,7 +198,7 @@ def _record_tool_invocation(
 # Module State
 # ============================================================================
 
-REPO_PATHS = build_repo_paths()  # type: RepoPaths
+REPO_PATHS: RepoPaths = build_repo_paths()
 _SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================

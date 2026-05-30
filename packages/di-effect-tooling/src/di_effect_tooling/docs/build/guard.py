@@ -12,8 +12,6 @@ Boundary: filesystem-local path analysis only; no command execution or CLI parsi
 import os
 import sys
 from pathlib import Path
-from typing import Optional
-from typing import Tuple
 
 # ============================================================================
 # Types and Constants
@@ -33,7 +31,7 @@ def resolve_copy_source(
     *,
     source_dir: Path,
     output_dir: Path,
-) -> Tuple[bool, bool, Optional[int], Optional[int]]:
+) -> tuple[bool, bool, int | None, int | None]:
     """Return the guarded copy-source setting and supporting path-limit evidence."""
     if not copy_source or not copy_source_is_default:
         return copy_source, False, None, None
@@ -54,7 +52,7 @@ def resolve_copy_source(
 # ============================================================================
 
 
-def _path_max(path: Path) -> Optional[int]:
+def _path_max(path: Path) -> int | None:
     if sys.platform.startswith('win'):
         return _WINDOWS_PATH_MAX
 
@@ -78,8 +76,8 @@ def _path_max(path: Path) -> Optional[int]:
 def _estimate_sources_path_len(
     source_dir: Path,
     output_dir: Path,
-    path_max: Optional[int],
-) -> Optional[int]:
+    path_max: int | None,
+) -> int | None:
     if not source_dir.exists():
         return None
 

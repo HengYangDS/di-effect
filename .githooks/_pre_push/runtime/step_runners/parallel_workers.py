@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import sys
 import time
 from collections.abc import Sequence
@@ -76,7 +78,7 @@ def _collect_parallel_worker_results(
     worker_context: dict,
 ) -> list[_ParallelWorkerResult]:
     """Run parallel workers and return captured results in completion order."""
-    results = []  # type: List[_ParallelWorkerResult]
+    results: list[_ParallelWorkerResult] = []
     with ThreadPoolExecutor(max_workers=workers) as pool:
         future_map = {
             pool.submit(

@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import queue
 import subprocess
 import sys
@@ -54,7 +56,7 @@ class _StartedStreamCommand:
 
     proc: subprocess.Popen
     lines: list[str]
-    stream_queue: 'queue.Queue[str | None]'
+    stream_queue: queue.Queue[str | None]
     reader: threading.Thread
     started: float
     preview: str
@@ -92,9 +94,9 @@ def _command_preview(command: Sequence[str], *, max_parts: int = 6) -> str:
 
 def _start_stream_reader(
     stdout: TextIO,
-) -> tuple['queue.Queue[str | None]', threading.Thread]:
+) -> tuple[queue.Queue[str | None], threading.Thread]:
     """Start one background reader for a subprocess stdout pipe."""
-    stream_queue = queue.Queue()  # type: 'queue.Queue[Optional[str]]'
+    stream_queue: queue.Queue[str | None] = queue.Queue()
 
     def _reader() -> None:
         try:

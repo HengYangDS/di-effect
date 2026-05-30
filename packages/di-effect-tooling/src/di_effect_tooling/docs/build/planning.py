@@ -10,8 +10,6 @@ Boundary: in-memory planning only; no command execution or CLI parsing.
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 from di_effect_tooling.process.commands.argv import build_module_command
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -31,9 +29,9 @@ def build_docs_build_steps(
     doctree_dir: Path,
     copy_source: bool,
     include_ssot_counts: bool,
-) -> List[Dict[str, object]]:
+) -> list[dict[str, object]]:
     """Build the ordered docs-build step plan."""
-    steps: List[Dict[str, object]] = []
+    steps: list[dict[str, object]] = []
     if include_ssot_counts:
         steps.append(
             {
@@ -63,7 +61,7 @@ def build_sphinx_command(
     output_dir: Path,
     doctree_dir: Path,
     copy_source: bool,
-) -> List[str]:
+) -> list[str]:
     """Build the Sphinx CLI command."""
     command = build_module_command(
         'sphinx',

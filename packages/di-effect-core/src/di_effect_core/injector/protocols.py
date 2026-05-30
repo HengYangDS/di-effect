@@ -9,11 +9,12 @@ Boundary: Internal only; not a public API surface.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections.abc import Awaitable
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Protocol
-from typing import Union
 
 from typing_extensions import runtime_checkable
 
@@ -91,7 +92,7 @@ class AsyncInjectorContext(Protocol):
     def _scope(self) -> ScopeManager: ...
 
     @property
-    def _executor(self) -> 'Executor': ...
+    def _executor(self) -> Executor: ...
 
     @property
     def _version(self) -> int: ...
@@ -127,7 +128,7 @@ class _AsyncResolveOps(Protocol):
 
     async def resolve_all(
         self,
-        dep: Union[Mapping[str, object], 'MapBackend'],
+        dep: Mapping[str, object] | MapBackend,
         overrides: Mapping[str, object] | None = None,
     ) -> dict[str, object]:
         """Resolve a mapping of dependencies asynchronously."""

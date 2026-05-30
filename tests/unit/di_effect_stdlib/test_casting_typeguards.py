@@ -4,11 +4,13 @@
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import datetime
+import typing
 from collections import deque
 from decimal import Decimal
 from typing import NoReturn
-from typing import Union
 
 import pytest
 
@@ -430,7 +432,7 @@ def test_cast_union_collects_errors() -> None:
     ctx = strategies_module.CastContext(
         value='x',
         target=object,
-        origin=Union,
+        origin=typing.Union,
         args=(int, float),
         delim=',',
         depth=0,
@@ -455,7 +457,7 @@ def test_cast_union_single_non_none_uses_caster() -> None:
     ctx = strategies_module.CastContext(
         value='1',
         target=object,
-        origin=Union,
+        origin=typing.Union,
         args=(int, type(None)),
         delim=',',
         depth=0,

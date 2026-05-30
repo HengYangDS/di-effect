@@ -9,8 +9,11 @@ Boundary: No external adapters.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import datetime
 import types
+import typing
 from abc import ABC
 from abc import abstractmethod
 from collections.abc import Callable
@@ -18,7 +21,6 @@ from collections.abc import Iterable
 from contextlib import suppress
 from typing import Final
 from typing import Protocol
-from typing import Union
 from typing import cast as typing_cast
 
 from attrs import frozen
@@ -40,7 +42,7 @@ from di_effect_stdlib.typeguards.typing import has_type_args
 
 _NestedCaster = Callable[[object, object, str, int, dict[str, object]], object]
 _CAST_STRATEGY_EXCEPTIONS = (TypeError, ValueError)
-_UNION_ORIGINS = (Union, types.UnionType)
+_UNION_ORIGINS = (typing.Union, types.UnionType)
 _BUILTIN_STRATEGIES_READY = False
 
 # ============================================================================
@@ -147,11 +149,11 @@ class _CustomCastStrategy(Protocol):
 class _ContextCastStrategy(Protocol):
     """Protocol for built-in strategies operating on precomputed cast context."""
 
-    def can_cast(self, ctx: 'CastContext') -> bool:
+    def can_cast(self, ctx: CastContext) -> bool:
         """Return whether this strategy can handle the context."""
         ...
 
-    def cast(self, ctx: 'CastContext') -> object:
+    def cast(self, ctx: CastContext) -> object:
         """Cast one context."""
         ...
 
@@ -241,7 +243,7 @@ def _cast_dict_generic(ctx: CastContext) -> dict[object, object]:
 def _cast_tuple_generic(ctx: CastContext) -> tuple[object, ...]:
     """Cast tuple generic."""
     if ctx.args and len(ctx.args) > 1 and ctx.args[1] is not Ellipsis:
-        raise TypeError('Heterogeneous tuples are not supported; use Tuple[T, ...]')
+        raise TypeError('Heterogeneous tuples are not supported; use tuple[T, ...]')
     return typing_cast(
         tuple[object, ...],
         _cast_collection_generic(ctx, tuple),

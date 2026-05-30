@@ -462,15 +462,13 @@ select = [
   "PGH",
   "PL",
   "TRY",
+  "UP",
   "RUF",
 ]
 ignore = [
   "E203",
   "E501",
   "D200",
-  "UP006",
-  "UP007",
-  "UP035",
   "TRY003",
   "TRY300",
   "TRY301",

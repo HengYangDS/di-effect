@@ -4,6 +4,8 @@
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import time
 from collections.abc import Callable
 from collections.abc import Mapping
@@ -191,7 +193,7 @@ def _run_serial_named_steps(
     shared_env: dict | None = None,
 ) -> tuple[int, dict[str, float]]:
     """Run named steps serially and reuse one shared shadow root for eligible segments."""
-    stage_seconds = {}  # type: Dict[str, float]
+    stage_seconds: dict[str, float] = {}
     if not steps:
         return 0, stage_seconds
     shadow = _SerialShadowState()

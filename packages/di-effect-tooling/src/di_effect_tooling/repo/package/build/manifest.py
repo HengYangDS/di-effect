@@ -10,8 +10,6 @@ Boundary: manifest payload rendering and artifact writing only; package executio
 # ============================================================================
 
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.repo.artifact_defaults import PACKAGE_BUILD_MANIFEST_JSON
@@ -34,7 +32,7 @@ def write_build_manifest(
     *,
     root: Path,
     output_root: Path,
-    entries: List[Dict[str, object]],
+    entries: list[dict[str, object]],
 ) -> Path:
     """Write a deterministic package build manifest."""
     payload = {

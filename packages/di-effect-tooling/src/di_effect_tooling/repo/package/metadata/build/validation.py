@@ -9,11 +9,8 @@ Boundary: package metadata validation only; no CLI parsing or report emission.
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Dict
-from typing import List
-from typing import Optional
-from typing import Sequence
 
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 from di_effect_tooling.repo.package.metadata.build.issues import collect_sdist_target_issues
@@ -28,14 +25,14 @@ from di_effect_tooling.repo.package.metadata.build.tables import resolve_package
 
 
 def validate_package_build_targets(
-    data: Dict[str, object],
+    data: dict[str, object],
     *,
     project_name: str,
     rel_path: str,
-    policy: Optional[PackageBuildTargetsPolicy] = None,
-) -> List[str]:
+    policy: PackageBuildTargetsPolicy | None = None,
+) -> list[str]:
     """Return build-target issues for one package pyproject payload."""
-    errors: List[str] = []
+    errors: list[str] = []
     build_targets_policy = policy or load_package_build_targets_policy()
     tables = resolve_package_build_target_tables(data, rel_path=rel_path, errors=errors)
     if tables is None:
@@ -64,11 +61,11 @@ def collect_package_build_target_issues(
     root: Path,
     packages: Sequence[PackageRecord],
     *,
-    policy: Optional[PackageBuildTargetsPolicy] = None,
-) -> List[str]:
+    policy: PackageBuildTargetsPolicy | None = None,
+) -> list[str]:
     """Return build-target issues for one package selection."""
     build_targets_policy = policy or load_package_build_targets_policy()
-    issues: List[str] = []
+    issues: list[str] = []
     for package in packages:
         rel_path = package.pyproject_path.relative_to(root).as_posix()
         issues.extend(

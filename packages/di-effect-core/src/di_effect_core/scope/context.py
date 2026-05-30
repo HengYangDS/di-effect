@@ -9,7 +9,7 @@ Boundary: No scope lifecycle management.
 # Imports
 # ============================================================================
 
-from typing import Optional
+from __future__ import annotations
 
 import attrs
 
@@ -28,14 +28,14 @@ class ScopeContext:
     """Scope context with copy-on-write instances."""
 
     _instances: MapBackend = attrs.field(factory=map_backend, alias='_instances')
-    _parent: Optional['ScopeContext'] = attrs.field(default=None, alias='_parent')
+    _parent: ScopeContext | None = attrs.field(default=None, alias='_parent')
 
     def get(self, dep_key: DepKey) -> object | None:
         """Return a scoped instance or fall back to the parent."""
         result = self._get_raw(dep_key)
         return None if result is _SCOPE_MISSING else result
 
-    def set(self, dep_key: DepKey, instance: object) -> 'ScopeContext':
+    def set(self, dep_key: DepKey, instance: object) -> ScopeContext:
         """Return a new ScopeContext with the instance set."""
         key = ensure_dep_key(dep_key)
         return attrs.evolve(self, _instances=self._instances.set(key, instance))

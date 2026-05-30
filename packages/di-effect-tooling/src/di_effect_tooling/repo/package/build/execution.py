@@ -11,8 +11,6 @@ Boundary: single-package build execution only; package selection and manifest wr
 
 import shutil
 from pathlib import Path
-from typing import Dict
-from typing import List
 
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -33,12 +31,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 ARTIFACT_PATTERNS = ('*.whl', '*.tar.gz')
 _HOST_ENV_APPLY_COMMAND = build_command_plane_tool_text('env.apply')
 _HOST_ENV_PYTHON_ENSURE_COMMAND = build_command_plane_tool_text('env.python', '--ensure')
-_BUILD_FAILURE_HINT = (
-    'refresh the canonical host env with "{0}" and retry the build with the interpreter from "{1}"'
-).format(
-    _HOST_ENV_APPLY_COMMAND,
-    _HOST_ENV_PYTHON_ENSURE_COMMAND,
-)
+_BUILD_FAILURE_HINT = f'refresh the canonical host env with "{_HOST_ENV_APPLY_COMMAND}" and retry the build with the interpreter from "{_HOST_ENV_PYTHON_ENSURE_COMMAND}"'
 
 # ============================================================================
 # Public API
@@ -52,7 +45,7 @@ def build_command(
     sdist: bool,
     wheel: bool,
     no_isolation: bool,
-) -> List[str]:
+) -> list[str]:
     """Return the standard package build command."""
     command = build_module_command('build')
     command.extend(['--outdir', str(output_dir)])
@@ -75,7 +68,7 @@ def build_package(
     sdist: bool,
     wheel: bool,
     no_isolation: bool,
-) -> Dict[str, object]:
+) -> dict[str, object]:
     """Build one tracked package and return its manifest entry."""
     output_dir = output_root / package.directory_name
     if clean and output_dir.exists():
@@ -93,25 +86,21 @@ def build_package(
     if not command_ok(result):
         detail = command_failure_detail(result, default_detail='package build failed')
         detail_lines = [line.strip() for line in detail.splitlines() if line.strip()]
-        message = 'package build failed for {0}: {1}'.format(package.name, detail)
+        message = f'package build failed for {package.name}: {detail}'
         if detail_lines:
-            message = 'package build failed for {0}: {1}'.format(package.name, detail_lines[-1])
+            message = f'package build failed for {package.name}: {detail_lines[-1]}'
         raise CLIError(message, hint=_BUILD_FAILURE_HINT)
 
     artifacts = _collect_artifacts(output_dir)
     if not artifacts:
-        message = 'package build completed without artifacts for {0}'.format(package.name)
+        message = f'package build completed without artifacts for {package.name}'
         raise CLIError(
             message,
             hint='check package metadata/build targets and retry the build',
         )
 
     emit_line(
-        'Built {0}: {1} artifact(s) -> {2}'.format(
-            package.name,
-            len(artifacts),
-            format_path(output_dir, root),
-        )
+        f'Built {package.name}: {len(artifacts)} artifact(s) -> {format_path(output_dir, root)}'
     )
     return {
         'package_dir': format_path(package.directory, root),
@@ -126,8 +115,8 @@ def build_package(
 # ============================================================================
 
 
-def _collect_artifacts(output_dir: Path) -> List[Path]:
-    artifacts: List[Path] = []
+def _collect_artifacts(output_dir: Path) -> list[Path]:
+    artifacts: list[Path] = []
     for pattern in ARTIFACT_PATTERNS:
         artifacts.extend(sorted(output_dir.glob(pattern)))
     return sorted(artifacts)

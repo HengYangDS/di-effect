@@ -9,13 +9,14 @@ Boundary: graph artifact only; index and dependency-map rendering stay in ``arti
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import os
 import re
 from collections.abc import Sequence
 from pathlib import Path
 from re import Pattern
 from typing import NamedTuple
-from typing import Optional
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -97,7 +98,7 @@ class DecisionGraphEdge(NamedTuple):
 def planned_graph_update(
     root: Path,
     records: Sequence[DecisionGraphRecord],
-) -> tuple[Optional['_DecisionGraphUpdate'], list[str]]:
+) -> tuple[_DecisionGraphUpdate | None, list[str]]:
     """Return the generated decision graph update without mutating the filesystem."""
     path = root / DECISION_GRAPH_PATH
     before = read_text(path, encoding='utf-8') if path.is_file() else ''

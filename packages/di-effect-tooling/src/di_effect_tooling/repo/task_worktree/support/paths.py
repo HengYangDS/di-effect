@@ -9,11 +9,12 @@ Boundary: path and target checks only; upstream hygiene and bootstrap orchestrat
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
-from typing import Optional
 
 from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.repo.branch_naming import branch_name_slug
@@ -58,7 +59,7 @@ def build_worktree_add_command(
 
 
 def assert_worktree_target_available(
-    worktrees: tuple['WorktreeInfo', ...],
+    worktrees: tuple[WorktreeInfo, ...],
     target_path: Path,
 ) -> None:
     """Reject conflicting linked-worktree target paths."""
@@ -75,7 +76,7 @@ def assert_worktree_target_available(
 
 
 def assert_active_worktree_target_available(
-    worktrees: tuple['WorktreeInfo', ...],
+    worktrees: tuple[WorktreeInfo, ...],
     target_path: Path,
 ) -> None:
     """Reject conflicting target paths against active non-prunable worktrees."""
@@ -86,9 +87,9 @@ def assert_active_worktree_target_available(
 
 
 def find_active_branch_worktree(
-    worktrees: tuple['WorktreeInfo', ...],
+    worktrees: tuple[WorktreeInfo, ...],
     branch_name: str,
-) -> Optional['WorktreeInfo']:
+) -> WorktreeInfo | None:
     """Return the active worktree row for one branch, if present."""
     for worktree in worktrees:
         if worktree.branch == branch_name and not worktree.is_prunable:

@@ -9,12 +9,13 @@ Boundary: read-only Python source inspection; no command-plane registration or r
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import ast
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Union
 
 from attrs import field
 from attrs import frozen
@@ -209,7 +210,7 @@ def build_convergence_shape_budget(
 
 def parse_convergence_shape_args(
     tokens: Sequence[str],
-) -> Union[str, '_ParsedConvergenceShapeArgs']:
+) -> str | _ParsedConvergenceShapeArgs:
     """Parse convergence-shape command tokens."""
     parsed = parse_compact_cli_args_with_integer_options(
         tokens,

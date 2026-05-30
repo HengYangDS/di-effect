@@ -9,8 +9,9 @@ Boundary: No metadata merging, issue emission, or orchestration behavior.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections.abc import Mapping
-from typing import Union
 from typing import cast
 
 from di_effect_core.runtime.maps.backend import MapBackend
@@ -38,7 +39,7 @@ def is_numeric_policy_value(value: object) -> bool:
 
 
 def apply_policy_lower_bounds(
-    merged: Union[Mapping[str, object], 'MapBackend'],
+    merged: Mapping[str, object] | MapBackend,
     pipeline_meta: Mapping[str, object],
     step_meta: Mapping[str, object],
 ) -> dict[str, object]:

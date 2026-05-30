@@ -9,6 +9,8 @@ Boundary: No transport or framework integration.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -52,7 +54,7 @@ class ScopedContextVar[T]:
 
     def __init__(self, name: str, *, default: T | None = None) -> None:
         """Initialize the scoped context variable."""
-        self._var = ContextVar(name, default=default)  # type: ContextVar[T | None]
+        self._var: ContextVar[T | None] = ContextVar(name, default=default)
 
     def get(self) -> T | None:
         """Return the current value."""

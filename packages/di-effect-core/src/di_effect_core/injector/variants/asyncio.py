@@ -9,10 +9,11 @@ Boundary: Not a sync injector; sync resolution APIs are intentionally unavailabl
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import asyncio
 from collections.abc import Callable
 from collections.abc import Mapping
-from typing import Union
 
 import di_effect_core.injector.services.asyncio.resolver as async_resolver
 import di_effect_core.keys.core as keys
@@ -124,7 +125,7 @@ class AsyncInjector:
 
     async def resolve_all(
         self,
-        dep: Union[Mapping[str, object], 'MapBackend'],
+        dep: Mapping[str, object] | MapBackend,
         overrides: Mapping[str, object] | None = None,
     ) -> dict[str, object]:
         """Resolve a dependency mapping asynchronously."""

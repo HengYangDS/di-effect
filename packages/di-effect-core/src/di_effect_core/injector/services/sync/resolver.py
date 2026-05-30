@@ -9,8 +9,9 @@ Boundary: No registry mutation or plan execution logic.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections.abc import Mapping
-from typing import Union
 
 from attrs import frozen
 
@@ -43,7 +44,7 @@ class Resolver:
 
     def resolve_all(
         self,
-        dep: Union[Mapping[str, object], 'MapBackend'],
+        dep: Mapping[str, object] | MapBackend,
         overrides: Mapping[str, object] | None = None,
     ) -> dict[str, object]:
         """Resolve a dependency mapping with overrides."""

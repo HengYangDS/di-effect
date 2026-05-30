@@ -9,7 +9,7 @@ Boundary: Does not run metrics servers.
 # Imports
 # ============================================================================
 
-from typing import Optional
+from __future__ import annotations
 
 from di_effect_core.events.envelope import EventEnvelope
 from di_effect_core.hooks.core import hookimpl
@@ -208,4 +208,4 @@ class MetricsPlugin:
 # Module State
 # ============================================================================
 
-_metrics_collector: Optional['MetricsCollector'] = None
+_metrics_collector: MetricsCollector | None = None

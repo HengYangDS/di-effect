@@ -9,10 +9,11 @@ Boundary: No runtime behavior beyond definitions.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections import Counter
 from collections.abc import Mapping
 from graphlib import CycleError
-from typing import Optional
 from typing import cast
 
 import attrs
@@ -57,7 +58,7 @@ class StepSpec:
 
     name: str
     fn: StepCallable
-    deps: Optional['MapBackend'] = attrs.field(
+    deps: MapBackend | None = attrs.field(
         default=None,
         converter=_to_deps,
     )
@@ -75,7 +76,7 @@ class StepSpec:
         default=(),
         converter=_to_tuple,
     )
-    metadata: 'MapBackend' = attrs.field(
+    metadata: MapBackend = attrs.field(
         factory=map_backend,
         converter=map_backend,
     )
@@ -116,7 +117,7 @@ class PipelineSpec:
     )
     _explicit_edges: tuple[Edge, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
     _step_names: tuple[str, ...] = attrs.field(default=(), init=False, repr=False, eq=False)
-    _step_map: 'MapBackend' = attrs.field(factory=map_backend, init=False, repr=False, eq=False)
+    _step_map: MapBackend = attrs.field(factory=map_backend, init=False, repr=False, eq=False)
     _deterministic_edges: tuple[Edge, ...] = attrs.field(
         default=(),
         init=False,
@@ -149,7 +150,7 @@ class PipelineSpec:
         default=(),
         converter=_to_tuple,
     )
-    metadata: 'MapBackend' = attrs.field(
+    metadata: MapBackend = attrs.field(
         factory=map_backend,
         converter=map_backend,
     )
@@ -259,7 +260,7 @@ class PipelineSpec:
         step: StepSpec,
         *,
         defaults: Mapping[str, object] | None = None,
-    ) -> 'MapBackend':
+    ) -> MapBackend:
         """Merge pipeline and step metadata for execution."""
         return merge_metadata(self.metadata, step.metadata, defaults=defaults)
 

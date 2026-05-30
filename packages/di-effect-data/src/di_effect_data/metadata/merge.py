@@ -9,8 +9,9 @@ Boundary: No registry parsing, loading, or validation.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections.abc import Mapping
-from typing import Union
 from typing import cast
 
 from di_effect_core.runtime.maps.backend import MapBackend
@@ -22,15 +23,15 @@ from di_effect_core.runtime.maps.backend import map_backend
 
 
 def merge_metadata(
-    pipeline_meta: Union[Mapping[str, object], 'MapBackend'] | None,
-    step_meta: Union[Mapping[str, object], 'MapBackend'] | None,
-    defaults: Union[Mapping[str, object], 'MapBackend'] | None = None,
-) -> 'MapBackend':
+    pipeline_meta: Mapping[str, object] | MapBackend | None,
+    step_meta: Mapping[str, object] | MapBackend | None,
+    defaults: Mapping[str, object] | MapBackend | None = None,
+) -> MapBackend:
     """Merge metadata with step overrides and optional defaults."""
     merged: dict[str, object] = {}
 
     def _to_dict(
-        value: Union[Mapping[str, object], 'MapBackend'],
+        value: Mapping[str, object] | MapBackend,
     ) -> Mapping[str, object]:
         to_dict = getattr(value, 'to_dict', None)
         if callable(to_dict):

@@ -9,10 +9,11 @@ Boundary: host-command normalization only; no JSON file IO.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import os
 from copy import deepcopy
 from typing import TYPE_CHECKING
-from typing import Optional
 from typing import cast
 
 # ============================================================================
@@ -32,7 +33,7 @@ def normalize_mcp_payload_for_host(
     payload: dict[str, object] | None,
     *,
     windows: bool | None = None,
-    runtime_spec: Optional['McpRuntimeSpec'] = None,
+    runtime_spec: McpRuntimeSpec | None = None,
 ) -> dict[str, object] | None:
     """Return an MCP payload with host-specific command wrappers applied."""
     if payload is None:
@@ -66,7 +67,7 @@ def _normalize_mcp_command_for_host_policy(
     command: str,
     *,
     windows: bool,
-    policy: 'McpHostCommandPolicy',
+    policy: McpHostCommandPolicy,
 ) -> str:
     normalized = command.strip()
     if not normalized:
@@ -89,8 +90,8 @@ def _normalize_mcp_command_for_host_policy(
 
 
 def _resolve_host_command_policy(
-    runtime_spec: Optional['McpRuntimeSpec'],
-) -> 'McpHostCommandPolicy':
+    runtime_spec: McpRuntimeSpec | None,
+) -> McpHostCommandPolicy:
     if runtime_spec is None:
         from di_effect_tooling.mcp.runtime.configuration.runtime_spec.loading import (
             load_mcp_runtime_spec,
@@ -115,7 +116,7 @@ def _collect_host_command_rewrites(
     payload: dict[str, object],
     *,
     windows: bool,
-    policy: 'McpHostCommandPolicy',
+    policy: McpHostCommandPolicy,
 ) -> dict[str, str]:
     servers = payload.get('mcpServers')
     if not isinstance(servers, dict):

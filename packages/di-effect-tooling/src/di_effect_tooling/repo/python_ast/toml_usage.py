@@ -9,10 +9,11 @@ Boundary: filesystem reads plus AST analysis only; no mutation or policy orchest
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import ast
 from collections.abc import Iterable
 from pathlib import Path
-from typing import Optional
 from typing import Protocol
 from typing import TypeGuard
 
@@ -38,8 +39,8 @@ def collect_direct_toml_parser_usage_issues(
     target_paths: Iterable[Path],
     allowed_paths: Iterable[Path] = (),
     module_cache: ParsedPythonModuleCache | None = None,
-    module_filter: Optional['_ParsedPythonFilter'] = None,
-    source_filter: Optional['_SourceFilter'] = None,
+    module_filter: _ParsedPythonFilter | None = None,
+    source_filter: _SourceFilter | None = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
 ) -> list[str]:
@@ -82,7 +83,7 @@ def _iter_source_filtered_paths(
     paths: Iterable[Path],
     *,
     module_cache: ParsedPythonModuleCache | None,
-    source_filter: Optional['_SourceFilter'],
+    source_filter: _SourceFilter | None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
 ) -> Iterable[Path]:

@@ -9,13 +9,14 @@ Boundary: Orchestration only; rule predicates, issue labels, and policy stay loc
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import ast
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Iterator
 from functools import partial
 from pathlib import Path
-from typing import Optional
 from typing import Protocol
 
 from di_effect_stdlib.io.text import read_text
@@ -113,12 +114,12 @@ def collect_governed_python_issues(
     root: Path,
     *,
     rel_roots: Iterable[Path],
-    collector: '_ParsedPythonCollector',
+    collector: _ParsedPythonCollector,
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
     module_cache: ParsedPythonModuleCache | None = None,
-    module_filter: Optional['_ParsedPythonFilter'] = None,
-    source_filter: Optional['_SourceFilter'] = None,
+    module_filter: _ParsedPythonFilter | None = None,
+    source_filter: _SourceFilter | None = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
 ) -> list[str]:
@@ -153,12 +154,12 @@ def collect_visitor_issues(
     root: Path,
     *,
     rel_roots: Iterable[Path],
-    visitor_builder: '_VisitorBuilder',
+    visitor_builder: _VisitorBuilder,
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
     module_cache: ParsedPythonModuleCache | None = None,
-    module_filter: Optional['_ParsedPythonFilter'] = None,
-    source_filter: Optional['_SourceFilter'] = None,
+    module_filter: _ParsedPythonFilter | None = None,
+    source_filter: _SourceFilter | None = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
 ) -> list[str]:
@@ -187,12 +188,12 @@ def collect_pattern_rule_issues(
     root: Path,
     *,
     rel_roots: Iterable[Path],
-    rule_builder: '_PatternRuleBuilder',
+    rule_builder: _PatternRuleBuilder,
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
     module_cache: ParsedPythonModuleCache | None = None,
-    module_filter: Optional['_ParsedPythonFilter'] = None,
-    source_filter: Optional['_SourceFilter'] = None,
+    module_filter: _ParsedPythonFilter | None = None,
+    source_filter: _SourceFilter | None = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
 ) -> list[str]:
@@ -223,22 +224,22 @@ def collect_boundary_parse_issues(  # noqa: PLR0913
     root: Path,
     *,
     rel_roots: Iterable[Path],
-    module_aliases_resolver: '_ModuleAliasResolver',
-    function_aliases_resolver: '_FunctionAliasResolver',
+    module_aliases_resolver: _ModuleAliasResolver,
+    function_aliases_resolver: _FunctionAliasResolver,
     issue_label: str,
     call_matcher: BoundaryCallMatcher,
     source_matcher: BoundarySourceMatcher,
     include_extensionless_roots: Iterable[Path] = (),
     allowed_paths: Iterable[Path] = (),
     module_cache: ParsedPythonModuleCache | None = None,
-    module_filter: Optional['_ParsedPythonFilter'] = None,
-    source_filter: Optional['_SourceFilter'] = None,
+    module_filter: _ParsedPythonFilter | None = None,
+    source_filter: _SourceFilter | None = None,
     source_contains_any: Iterable[str] = (),
     source_contains_all: Iterable[str] = (),
 ) -> list[str]:
     """Collect boundary parsing drift issues for one parser family."""
 
-    def _build_visitor(module: ParsedPythonModule) -> '_IssueVisitor':
+    def _build_visitor(module: ParsedPythonModule) -> _IssueVisitor:
         return _BoundaryParseVisitor(
             rel_path=module.rel_path_text,
             module_aliases=module_aliases_resolver(module.tree),
@@ -271,7 +272,7 @@ def _iter_source_filtered_python_paths(
     paths: Iterable[Path],
     *,
     module_cache: ParsedPythonModuleCache | None,
-    source_filter: Optional['_SourceFilter'],
+    source_filter: _SourceFilter | None,
     source_contains_any: tuple[str, ...] = (),
     source_contains_all: tuple[str, ...] = (),
 ) -> Iterator[Path]:

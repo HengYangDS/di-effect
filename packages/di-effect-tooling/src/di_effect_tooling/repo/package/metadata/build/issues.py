@@ -9,10 +9,6 @@ Boundary: policy comparison only; no pyproject walking or CLI reporting.
 # Imports
 # ============================================================================
 
-from typing import Dict
-from typing import List
-from typing import Optional
-
 from di_effect_tooling.repo.package.metadata.build.policy import PackageBuildTargetsPolicy
 from di_effect_tooling.repo.package.metadata.build.tables import PackageBuildTargetTables
 from di_effect_tooling.repo.package.metadata.build.tables import as_list
@@ -30,7 +26,7 @@ def collect_wheel_target_issues(
     module_name: str,
     rel_path: str,
     policy: PackageBuildTargetsPolicy,
-) -> List[str]:
+) -> list[str]:
     """Return wheel-target issues for one package."""
     include = as_list(tables.wheel.get('include'))
     sources = as_list(tables.wheel.get('sources'))
@@ -39,7 +35,7 @@ def collect_wheel_target_issues(
     expected_force_include = dict(policy.expected_force_include)
     expected_include = _expected_include(module_name, policy=policy)
 
-    issues: List[str] = []
+    issues: list[str] = []
     _append_list_issue(
         issues,
         rel_path=rel_path,
@@ -69,13 +65,13 @@ def collect_sdist_target_issues(
     *,
     rel_path: str,
     policy: PackageBuildTargetsPolicy,
-) -> List[str]:
+) -> list[str]:
     """Return sdist-target issues for one package."""
     sdist = mapping_or_empty(tables.targets.get('sdist'))
     if not sdist:
         return [f'{rel_path}: missing [tool.hatch.build.targets.sdist] table']
 
-    issues: List[str] = []
+    issues: list[str] = []
     _append_mapping_issue(
         issues,
         rel_path=rel_path,
@@ -91,17 +87,17 @@ def collect_sdist_target_issues(
 # ============================================================================
 
 
-def _expected_include(module_name: str, *, policy: PackageBuildTargetsPolicy) -> List[str]:
+def _expected_include(module_name: str, *, policy: PackageBuildTargetsPolicy) -> list[str]:
     return [f'{policy.expected_include_prefix}{module_name}']
 
 
 def _append_list_issue(
-    errors: List[str],
+    errors: list[str],
     *,
     rel_path: str,
     field: str,
-    actual: Optional[List[str]],
-    expected: List[str],
+    actual: list[str] | None,
+    expected: list[str],
 ) -> None:
     if actual is None:
         errors.append(f'{rel_path}: {field} must be a list of strings')
@@ -111,12 +107,12 @@ def _append_list_issue(
 
 
 def _append_mapping_issue(
-    errors: List[str],
+    errors: list[str],
     *,
     rel_path: str,
     field: str,
-    actual: Optional[Dict[str, str]],
-    expected: Dict[str, str],
+    actual: dict[str, str] | None,
+    expected: dict[str, str],
 ) -> None:
     if actual is None:
         errors.append(f'{rel_path}: {field} must be a string mapping')

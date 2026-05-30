@@ -9,6 +9,8 @@ Boundary: Reads local markdown files only.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import re
 from collections.abc import Iterable
 from collections.abc import Sequence
@@ -286,7 +288,7 @@ def _record_tool_invocation(
 # Module State
 # ============================================================================
 
-REPO_PATHS = build_repo_paths()  # type: RepoPaths
+REPO_PATHS: RepoPaths = build_repo_paths()
 _SERVER_BOOT_CHECKOUT: dict[str, str] = {}
 
 # ============================================================================

@@ -9,10 +9,11 @@ Boundary: packaged-file loading lives in sibling `defaults`; this module owns in
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import Optional
 from typing import cast
 
 from attrs import frozen
@@ -62,7 +63,7 @@ class MetadataRegistry:
         strict: bool = False,
         scope: str | None = None,
         profile: str | None = None,
-        policy_engine: Optional['PolicyEngine'] = None,
+        policy_engine: PolicyEngine | None = None,
     ) -> list:
         """Validate metadata against the registry."""
         from di_effect_data.metadata.validation.workflow import validate_metadata
@@ -79,13 +80,13 @@ class MetadataRegistry:
     @classmethod
     def from_mapping(
         cls, data: Mapping[str, object], *, allow_all: bool = False
-    ) -> 'MetadataRegistry':
+    ) -> MetadataRegistry:
         """Build a registry from a mapping payload."""
         version, profiles, keys = _parse_registry_mapping(data)
         return cls(version=version, keys=keys, profiles=profiles, allow_all=allow_all)
 
     @classmethod
-    def allow_all_registry(cls) -> 'MetadataRegistry':
+    def allow_all_registry(cls) -> MetadataRegistry:
         """Return a registry that accepts all metadata keys."""
         return cls(version='0', keys={}, profiles={}, allow_all=True)
 

@@ -9,8 +9,9 @@ Boundary: No registry mutation.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from typing import Any
-from typing import Union
 
 import attrs
 
@@ -21,7 +22,7 @@ from di_effect_core.normalize.path import normalize_dotted_name
 # ============================================================================
 
 Path = tuple[str, ...]
-DepKey = Union['TypeKey', 'NameKey']
+type DepKey = TypeKey | NameKey
 
 # ============================================================================
 # Public API

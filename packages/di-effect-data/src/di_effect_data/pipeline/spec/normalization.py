@@ -9,12 +9,13 @@ Boundary: Does not execute pipelines.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
-from typing import Optional
 from typing import cast
 
 from di_effect_core.computation.core import Computation
@@ -77,7 +78,7 @@ def _to_edges(value: Sequence[Edge]) -> tuple[Edge, ...]:
     return tuple(edges)
 
 
-def _to_deps(value: Mapping[str, object] | None) -> Optional['MapBackend']:
+def _to_deps(value: Mapping[str, object] | None) -> MapBackend | None:
     """Convert to deps."""
     if value is None:
         return None
@@ -96,7 +97,7 @@ def _unique_edges(edges: tuple[Edge, ...]) -> tuple[Edge, ...]:
     return tuple(sorted(ordered))
 
 
-def _infer_edges_from_io(steps: Sequence['StepSpec']) -> tuple[Edge, ...]:
+def _infer_edges_from_io(steps: Sequence[StepSpec]) -> tuple[Edge, ...]:
     """Infer edges from io."""
     producers = {}
     for step in steps:
@@ -130,13 +131,13 @@ def _topological_order(step_names: Iterable[str], edges: Iterable[Edge]) -> tupl
     return kernel.topological_sort()
 
 
-def _infer_deps(fn: StepCallable) -> 'MapBackend':
+def _infer_deps(fn: StepCallable) -> MapBackend:
     """Infer deps."""
     comp = _step_computation(fn)
     return map_backend(dict(comp.dep.items()))
 
 
-def _normalize_deps(fn: StepCallable, deps: Optional['MapBackend']) -> 'MapBackend':
+def _normalize_deps(fn: StepCallable, deps: MapBackend | None) -> MapBackend:
     """Normalize deps."""
     if deps is None:
         return _infer_deps(fn)

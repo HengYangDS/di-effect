@@ -9,6 +9,8 @@ Boundary: env-bound manifest resolution and payload parsing only; no git fallbac
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import os
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -29,7 +31,7 @@ _VOLATILE_CHAT_HANDOFF_SUFFIX = '.md'
 _VOLATILE_ROOT_MERGE_FILE_PREFIX = '.merge_file_'
 _VOLATILE_GITLAB_LOCAL_ROOT = '.gitlab-ci-local/'
 _ScopeCache = tuple[str, float | None, tuple[str, ...] | None]
-_GOVERNANCE_FACTS_CACHE = ('', None, None)  # type: _ScopeCache
+_GOVERNANCE_FACTS_CACHE: _ScopeCache = ('', None, None)
 
 # ============================================================================
 # Public API

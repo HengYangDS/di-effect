@@ -9,8 +9,9 @@ Boundary: No rule evaluation logic.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 from typing import TYPE_CHECKING
-from typing import Optional
 
 from attrs import frozen
 
@@ -31,5 +32,5 @@ class AccessDecision:
     """Result of an access policy evaluation."""
 
     allowed: bool
-    rule: Optional['AccessRule'] = None
+    rule: AccessRule | None = None
     reason: str | None = None

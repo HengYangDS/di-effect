@@ -9,10 +9,11 @@ Boundary: No Kafka/Postgres dependency loading or adapter orchestration.
 # Imports
 # ============================================================================
 
+from __future__ import annotations
+
 import json
 from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
-from typing import Union
 
 from di_effect_contracts.events import Event
 from di_effect_core.runtime.maps.backend import MapBackend
@@ -33,7 +34,7 @@ def event_to_dict(event: Event) -> Mapping[str, object]:
     }
 
 
-def mapping_to_dict(value: Union[Mapping[str, object], 'MapBackend']) -> dict:
+def mapping_to_dict(value: Mapping[str, object] | MapBackend) -> dict:
     """Return a plain dict from Mapping or MapBackend."""
     if isinstance(value, MappingABC):
         return dict(value)
