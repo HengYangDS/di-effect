@@ -317,11 +317,18 @@ def _run_mode_for_files(
     root: Path,
     files: Sequence[str],
 ) -> tuple[int, list[str]] | None:
-    if mode != 'vale' or not files:
+    if not files:
         return None
-    command_line = _build_vale_command(args=args, root=root, files=files)
+    command_line = _build_mode_command_for_files(mode, args=args, root=root, files=files)
     if not command_line:
         return None
+    if mode == 'mdformat':
+        code = run_strict_mdformat_check(
+            root=root,
+            config=str(getattr(args, 'mdformat_config', QUALITY_STRICT_MDFORMAT_CONFIG)),
+            files=command_line[_MDFORMAT_COMMAND_FILE_ARG_START:],
+        )
+        return code, command_line
     result = run_command(command_line, cwd=root, check=False)
     return command_exit_code(result), command_line
 
@@ -357,6 +364,44 @@ def _build_mode_command(mode: str, *, args: object, root: Path) -> list[str]:
     return []
 
 
+def _build_mode_command_for_files(
+    mode: str,
+    *,
+    args: object,
+    root: Path,
+    files: Sequence[str],
+) -> list[str]:
+    if mode == 'ruff':
+        return [
+            'ruff',
+            'check',
+            '--config',
+            str(getattr(args, 'ruff_config', QUALITY_STRICT_RUFF_CONFIG)),
+            *files,
+        ]
+    if mode == 'markdownlint':
+        npx_command = resolve_npx_command(
+            str(MARKDOWN_LINT_NPX_PACKAGE),
+            install_hint='Install Node.js/npm so markdownlint-cli2 can run.',
+            required=False,
+        )
+        if npx_command is None:
+            return []
+        return [
+            *npx_command,
+            '--config',
+            str(getattr(args, 'markdownlint_config', QUALITY_STRICT_MARKDOWNLINT_CONFIG)),
+            '--no-globs',
+            *_markdownlint_scope_args(root, files),
+        ]
+    if mode == 'mdformat':
+        config = str(getattr(args, 'mdformat_config', QUALITY_STRICT_MDFORMAT_CONFIG))
+        return ['strict-mdformat', '--config', config, '--check', *files]
+    if mode == 'vale':
+        return _build_vale_command(args=args, root=root, files=files)
+    return []
+
+
 def _build_vale_command(
     *,
     args: object,
@@ -381,7 +426,7 @@ def _mode_scoped_cache_reuse_row(
     cache_enabled: bool,
     refresh_baselines: bool,
 ) -> dict | None:
-    if not cache_enabled or refresh_baselines or mode != 'vale':
+    if not cache_enabled or refresh_baselines or not _mode_supports_scoped_reuse(mode):
         return None
     changed_files = _changed_files_for_mode_cache_reuse(
         cache_entries,
@@ -427,13 +472,17 @@ def _changed_files_for_mode_cache_reuse(
         _git_worktree_clean(root)
     ):
         return None
-    if mode != 'vale':
+    scope, suffixes, exclude_globs = _mode_scoped_reuse_inputs(root, args=args, mode=mode)
+    if scope is None:
         return None
-    return _changed_markdown_files_between_heads(
+    return _changed_scoped_files_between_heads(
         root,
         cached_head=cached_head,
         current_head=current_head,
-        scope=QUALITY_STRICT_VALE_SCOPE,
+        mode=mode,
+        scope=scope,
+        suffixes=suffixes,
+        exclude_globs=exclude_globs,
     )
 
 
@@ -455,9 +504,31 @@ def _changed_markdown_files_between_heads(
     current_head: str,
     scope: Sequence[str],
 ) -> tuple[str, ...] | None:
+    return _changed_scoped_files_between_heads(
+        root,
+        cached_head=cached_head,
+        current_head=current_head,
+        mode='vale',
+        scope=scope,
+        suffixes=('.md',),
+        exclude_globs=(),
+    )
+
+
+def _changed_scoped_files_between_heads(
+    root: Path,
+    *,
+    cached_head: str,
+    current_head: str,
+    mode: str,
+    scope: Sequence[str],
+    suffixes: Sequence[str],
+    exclude_globs: Sequence[str],
+) -> tuple[str, ...] | None:
     pathspecs = _existing_scope_paths(root, scope)
     if not pathspecs:
         return None
+    suffix_set = frozenset(suffix.lower() for suffix in suffixes)
     result = run_command(
         [
             'git',
@@ -482,11 +553,13 @@ def _changed_markdown_files_between_heads(
         rel_path = line.strip().replace('\\', '/')
         if not rel_path or rel_path in seen:
             continue
-        if Path(rel_path).suffix.lower() != '.md':
+        if Path(rel_path).suffix.lower() not in suffix_set:
+            continue
+        if exclude_globs and matches_any_path_glob(rel_path, exclude_globs):
             continue
         if not matches_any_path_glob(
             rel_path,
-            strict_audit_cache.repo_state_scope(['vale']).path_globs,
+            strict_audit_cache.repo_state_scope([mode]).path_globs,
         ):
             continue
         if not (root / rel_path).is_file():
@@ -494,6 +567,28 @@ def _changed_markdown_files_between_heads(
         selected.append(rel_path)
         seen.add(rel_path)
     return tuple(selected) if selected else None
+
+
+def _mode_supports_scoped_reuse(mode: str) -> bool:
+    return mode in {'ruff', 'markdownlint', 'mdformat', 'vale'}
+
+
+def _mode_scoped_reuse_inputs(
+    root: Path,
+    *,
+    args: object,
+    mode: str,
+) -> tuple[Sequence[str] | None, Sequence[str], Sequence[str]]:
+    if mode == 'ruff':
+        return QUALITY_STRICT_RUFF_SCOPE, ('.py', '.pyi'), ()
+    if mode == 'markdownlint':
+        return QUALITY_STRICT_MARKDOWN_SCOPE, ('.md',), ()
+    if mode == 'mdformat':
+        config = str(getattr(args, 'mdformat_config', QUALITY_STRICT_MDFORMAT_CONFIG))
+        return QUALITY_STRICT_MARKDOWN_SCOPE, ('.md',), _mdformat_exclude_globs(root, config)
+    if mode == 'vale':
+        return QUALITY_STRICT_VALE_SCOPE, ('.md',), ()
+    return None, (), ()
 
 
 def _git_worktree_clean(root: Path) -> bool:

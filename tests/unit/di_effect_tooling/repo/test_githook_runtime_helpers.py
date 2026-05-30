@@ -190,3 +190,14 @@ def test_pre_push_full_policy_scan_triggers_on_module_governance_surface() -> No
         )
         is False
     )
+
+
+def test_pre_push_full_policy_scan_triggers_on_strict_audit_owner() -> None:
+    module = _load_pre_push_runtime_scope_module()
+
+    assert (
+        module._requires_full_policy_scan(  # noqa: SLF001
+            ['packages/di-effect-tooling/src/di_effect_tooling/docs/quality/strict/cli/audits.py']
+        )
+        is True
+    )

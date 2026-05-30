@@ -115,6 +115,44 @@ def test_markdownlint_command_projects_dirs_to_markdown_globs(
     ]
 
 
+def test_strict_audit_file_scoped_commands_use_mode_specific_runners(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(strict_audits, 'resolve_npx_command', lambda *_args, **_kwargs: ['npx-md'])
+    args = TestNamespace(
+        ruff_config='ruff.toml',
+        markdownlint_config='markdownlint.yaml',
+        mdformat_config='mdformat.toml',
+        vale_config='vale.ini',
+    )
+
+    assert strict_audits._build_mode_command_for_files(  # noqa: SLF001
+        'ruff',
+        args=args,
+        root=tmp_path,
+        files=('packages/demo.py',),
+    ) == ['ruff', 'check', '--config', 'ruff.toml', 'packages/demo.py']
+    assert strict_audits._build_mode_command_for_files(  # noqa: SLF001
+        'markdownlint',
+        args=args,
+        root=tmp_path,
+        files=('docs/guide.md',),
+    ) == ['npx-md', '--config', 'markdownlint.yaml', '--no-globs', ':docs/guide.md']
+    assert strict_audits._build_mode_command_for_files(  # noqa: SLF001
+        'mdformat',
+        args=args,
+        root=tmp_path,
+        files=('docs/guide.md',),
+    ) == ['strict-mdformat', '--config', 'mdformat.toml', '--check', 'docs/guide.md']
+    assert strict_audits._build_mode_command_for_files(  # noqa: SLF001
+        'vale',
+        args=args,
+        root=tmp_path,
+        files=('docs/guide.md',),
+    ) == ['vale', '--config', 'vale.ini', 'docs/guide.md']
+
+
 def test_strict_audit_cache_path_defaults_to_primary_checkout(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
@@ -456,19 +494,32 @@ def test_run_strict_audits_skips_cached_mode_only(
     )
 
 
-def test_run_strict_audits_reuses_vale_cache_for_changed_scope(
+@pytest.mark.parametrize(
+    ('mode', 'files'),
+    [
+        ('ruff', ('packages/demo.py',)),
+        ('markdownlint', ('docs/guide.md',)),
+        ('mdformat', ('docs/guide.md',)),
+        ('vale', ('docs/guide.md',)),
+    ],
+)
+def test_run_strict_audits_reuses_clean_mode_cache_for_changed_scope(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
+    mode: str,
+    files: tuple[str, ...],
 ) -> None:
     cache_path = tmp_path / 'strict_audits.json'
-    vale_key = strict_audit_cache.cache_key(['vale'])
+    cache_key = strict_audit_cache.cache_key([mode])
+    if mode == 'mdformat':
+        write_toml_mapping_text_file(tmp_path / 'mdformat.toml', 'wrap = 88\n')
     cached_repo_state = {'head': 'old-head', 'dirty': 'old-dirty', 'runtime': 'same-runtime'}
     current_repo_state = {'head': 'new-head', 'dirty': 'new-dirty', 'runtime': 'same-runtime'}
     write_json_document(
         cache_path,
         {
             'version': strict_audit_cache.CACHE_VERSION,
-            'entries': {vale_key: {'repo_state': cached_repo_state}},
+            'entries': {cache_key: {'repo_state': cached_repo_state}},
         },
         indent=2,
         sort_keys=True,
@@ -484,31 +535,35 @@ def test_run_strict_audits_reuses_vale_cache_for_changed_scope(
     )
     monkeypatch.setattr(strict_audit_cache, 'compute_fingerprint', lambda *_args, **_kwargs: 'new')
     monkeypatch.setattr(strict_audits, '_git_worktree_clean', lambda _root: True)
-    monkeypatch.setattr(
-        strict_audits,
-        '_changed_markdown_files_between_heads',
-        lambda *_args, **_kwargs: ('docs/guide.md',),
-    )
 
     def _run_mode_should_not_run(*_args: object, **_kwargs: object) -> None:
-        raise AssertionError('full Vale audit should not run for scoped cache reuse')
+        raise AssertionError('full strict audit mode should not run for scoped cache reuse')
+
+    def _changed_scoped_files_between_heads(*_args: object, **kwargs: object) -> tuple[str, ...]:
+        assert kwargs['mode'] == mode
+        return files
 
     def _run_mode_for_files(
-        mode: str,
+        scoped_mode: str,
         *,
         args: object,
         root: Path,
         files: tuple[str, ...],
     ) -> object:
-        calls.append((mode, root, files))
-        return 0, ['vale', *files]
+        calls.append((scoped_mode, root, files))
+        return 0, [scoped_mode, *files]
 
     monkeypatch.setattr(strict_audits, '_run_mode', _run_mode_should_not_run)
+    monkeypatch.setattr(
+        strict_audits,
+        '_changed_scoped_files_between_heads',
+        _changed_scoped_files_between_heads,
+    )
     monkeypatch.setattr(strict_audits, '_run_mode_for_files', _run_mode_for_files)
 
     result = strict_audits.run_strict_audits(
         TestNamespace(
-            mode=['vale'],
+            mode=[mode],
             refresh_baselines=False,
             continue_on_failure=False,
             ruff_config='ruff.toml',
@@ -522,9 +577,9 @@ def test_run_strict_audits_reuses_vale_cache_for_changed_scope(
     )
 
     assert result == 0
-    assert calls == [('vale', tmp_path, ('docs/guide.md',))]
+    assert calls == [(mode, tmp_path, files)]
     cache_entries = strict_audit_cache.load_strict_audit_cache(cache_path)
-    assert cache_entry_matches_fingerprint(cache_entries, key=vale_key, fingerprint='new')
+    assert cache_entry_matches_fingerprint(cache_entries, key=cache_key, fingerprint='new')
 
 
 def test_run_strict_audits_runs_explicit_paths_with_strict_vale_scope(
@@ -626,7 +681,7 @@ def test_vale_scoped_cache_reuse_requires_clean_worktree(
     monkeypatch.setattr(strict_audits, '_git_worktree_clean', lambda _root: False)
     monkeypatch.setattr(
         strict_audits,
-        '_changed_markdown_files_between_heads',
+        '_changed_scoped_files_between_heads',
         lambda *_args, **_kwargs: (_ for _ in ()).throw(
             AssertionError('dirty worktree should block scoped reuse before git diff')
         ),

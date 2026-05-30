@@ -36,6 +36,7 @@ _FULL_POLICY_TRIGGER_PREFIXES = (
     '.githooks/',
     'rules/agents/',
     'skills/',
+    'packages/di-effect-tooling/src/di_effect_tooling/docs/quality/strict/',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/',
     'packages/di-effect-tooling/src/di_effect_tooling/repo/policy/',
 )
