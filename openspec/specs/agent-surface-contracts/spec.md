@@ -1943,6 +1943,17 @@ skill owners when the subject is already owned by the activation contract.
   projection as `notes`
 - AND the scanner MUST keep the Chronicle read row and byte bounded
 
+#### Scenario: generated skill opportunity history does not replay existing-skill residual rows
+
+- GIVEN recent skill opportunity history under `var/artifacts/skills/history/opportunities_*.json`
+  contains an already-rendered `evidence_existing_skill` row
+- AND that rendered row text mentions a GitLab project-surface residual such as missing CHANGELOG
+  visibility
+- WHEN `di-effect repo opportunity skill-scan` mines recent skill history
+- THEN the scanner MUST NOT emit a new GitLab project-surface opportunity from that generated
+  history snapshot
+- AND the scanner MAY still mine bounded meta-skill learning signals from recent skill history
+
 ### Requirement: MCP Smoke Event Streams Stay Bounded
 
 Skill opportunity evidence storage audit MUST classify MCP smoke event streams as known bounded MCP

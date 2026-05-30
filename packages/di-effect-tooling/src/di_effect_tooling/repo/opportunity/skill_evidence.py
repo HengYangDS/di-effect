@@ -63,6 +63,7 @@ from di_effect_tooling.repo.opportunity.evidence.textual.residuals import (
 from di_effect_tooling.repo.opportunity.evidence.textual.skill_candidates import (
     evidence_skill_names,
 )
+from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import SKILLS_HISTORY_DIR
 from di_effect_tooling.repo.runtime.artifacts.skill_opportunities import (
     SKILLS_HISTORY_MAX_SNAPSHOTS,
 )
@@ -94,6 +95,7 @@ _MAX_EVIDENCE_JSONL_TAIL_LINES = 2000
 _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
 _IGNORED_EVIDENCE_PATH_PREFIXES = ('var/',)
+_SKILLS_HISTORY_OPPORTUNITIES_PREFIX = f'{SKILLS_HISTORY_DIR}/opportunities_'
 _SKILL_PORTFOLIO_OWNER = 'di-effect-skill-portfolio-governance'
 _PUBLIC_CI_REFS = {'dev': 'origin/dev', 'master': 'origin/master'}
 
@@ -304,9 +306,10 @@ def _collect_text_evidence_source(
     existing_skill_sources: dict[str, set[str]],
     existing_skill_source_details: dict[str, dict[str, str]],
 ) -> None:
-    for issue, detail in text_existing_skill_residual_details(text).items():
-        existing_skill_sources[issue].add(rel_source)
-        existing_skill_source_details[issue][rel_source] = detail
+    if not _is_skill_history_opportunity_source(rel_source):
+        for issue, detail in text_existing_skill_residual_details(text).items():
+            existing_skill_sources[issue].add(rel_source)
+            existing_skill_source_details[issue][rel_source] = detail
     meta_skill_details = evidence_meta_skill_source_details(text)
     for meta_skill_key in evidence_meta_skill_keys(text):
         meta_skill_sources[meta_skill_key].add(rel_source)
@@ -490,6 +493,12 @@ def _iter_recent_skill_history_files(root: Path) -> tuple[Path, ...]:
         if path.is_file() and path.suffix.lower() in _EVIDENCE_FILE_SUFFIXES
     ]
     return tuple(sorted(history_files, key=lambda path: path.name)[-SKILLS_HISTORY_MAX_SNAPSHOTS:])
+
+
+def _is_skill_history_opportunity_source(rel_source: str) -> bool:
+    return rel_source.startswith(_SKILLS_HISTORY_OPPORTUNITIES_PREFIX) and rel_source.endswith(
+        '.json'
+    )
 
 
 def _is_generated_policy_evidence_file(root: Path, path: Path) -> bool:
