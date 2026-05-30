@@ -12,10 +12,11 @@ Boundary: read-only report synthesis only.
 
 from collections.abc import Mapping
 from collections.abc import Sequence
-from typing import cast
 
 from di_effect_tooling.repo.opportunity.skill_proof.contract import escape_markdown_table_cell
+from di_effect_tooling.runtime.shape import int_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
+from di_effect_tooling.runtime.shape import mapping_sequence
 
 # ============================================================================
 # Types and Constants
@@ -56,9 +57,9 @@ def build_skill_system_convergence(
     proof_report: Mapping[str, object],
 ) -> dict[str, object]:
     """Build a MECE closeout posture for the current skill-system batch."""
-    opportunity_rows = _mapping_rows(opportunities)
+    opportunity_rows = mapping_sequence(opportunities)
     proof_summary = mapping_or_empty(proof_report.get('summary'))
-    proof_results = _mapping_rows(proof_report.get('results'))
+    proof_results = mapping_sequence(proof_report.get('results'))
     coverage_summary = mapping_or_empty(coverage_matrix.get('summary'))
     family_rows = [
         _activation_discovery_family(opportunity_rows),
@@ -82,7 +83,7 @@ def render_skill_system_convergence_markdown_lines(value: object) -> list[str]:
     if not payload:
         return []
     summary = mapping_or_empty(payload.get('summary'))
-    family_rows = _mapping_rows(payload.get('families'))
+    family_rows = mapping_sequence(payload.get('families'))
     lines = [
         '',
         '## Skill System Convergence',
@@ -155,9 +156,9 @@ def _proof_relations_family(
         evidence=(
             'proof residuals={}; cases={}; relation_gaps={}/{}'.format(
                 residual_count,
-                _int_value(proof_summary.get('case_count')),
-                _int_value(proof_summary.get('required_relation_uncovered_count')),
-                _int_value(proof_summary.get('recommended_relation_uncovered_count')),
+                int_value(proof_summary.get('case_count'), default=0),
+                int_value(proof_summary.get('required_relation_uncovered_count'), default=0),
+                int_value(proof_summary.get('recommended_relation_uncovered_count'), default=0),
             )
         ),
         next_gate='./di-effect repo opportunity skill-proof --check --fail-on-findings',
@@ -165,7 +166,10 @@ def _proof_relations_family(
 
 
 def _evidence_storage_family(evidence_storage: Mapping[str, object]) -> dict[str, object]:
-    projection_candidate_count = _int_value(evidence_storage.get('projection_candidate_count'))
+    projection_candidate_count = int_value(
+        evidence_storage.get('projection_candidate_count'),
+        default=0,
+    )
     return _family(
         phase='2',
         family='evidence_storage',
@@ -173,8 +177,8 @@ def _evidence_storage_family(evidence_storage: Mapping[str, object]) -> dict[str
         status=STATUS_KNOWN_RESIDUAL if projection_candidate_count else STATUS_CLOSED,
         evidence=(
             'jsonl_files={}; large_jsonl={}; projection_candidates={}; size_class={}'.format(
-                _int_value(evidence_storage.get('jsonl_file_count')),
-                _int_value(evidence_storage.get('large_jsonl_count')),
+                int_value(evidence_storage.get('jsonl_file_count'), default=0),
+                int_value(evidence_storage.get('large_jsonl_count'), default=0),
                 projection_candidate_count,
                 str(evidence_storage.get('total_jsonl_size_class') or '<1MB'),
             )
@@ -231,9 +235,9 @@ def _repo_governance_family(
     coverage_summary: Mapping[str, object],
     proof_summary: Mapping[str, object],
 ) -> dict[str, object]:
-    uncovered = _int_value(coverage_summary.get('uncovered_required_scope_count'))
-    primary_conflicts = _int_value(proof_summary.get('primary_owner_conflict_count'))
-    retired_residue = _int_value(proof_summary.get('retired_name_residue_count'))
+    uncovered = int_value(coverage_summary.get('uncovered_required_scope_count'), default=0)
+    primary_conflicts = int_value(proof_summary.get('primary_owner_conflict_count'), default=0)
+    retired_residue = int_value(proof_summary.get('retired_name_residue_count'), default=0)
     residual_count = uncovered + primary_conflicts + retired_residue
     return _family(
         phase='5',
@@ -322,7 +326,7 @@ def _summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
 
 
 def _proof_residual_count(summary: Mapping[str, object]) -> int:
-    return sum(_int_value(summary.get(key)) for key in _PROOF_RESIDUAL_SUMMARY_KEYS)
+    return sum(int_value(summary.get(key), default=0) for key in _PROOF_RESIDUAL_SUMMARY_KEYS)
 
 
 def _status_count(rows: Sequence[Mapping[str, object]], status: str) -> int:
@@ -358,26 +362,3 @@ def _case_evidence(label: str, missing: Sequence[str]) -> str:
     if not missing:
         return f'{label}=pass'
     return '{}=missing({})'.format(label, ', '.join(missing))
-
-
-def _mapping_rows(value: object) -> list[Mapping[str, object]]:
-    if not isinstance(value, list):
-        return []
-    rows: list[Mapping[str, object]] = []
-    for row in value:
-        if isinstance(row, Mapping):
-            rows.append(cast(Mapping[str, object], row))
-    return rows
-
-
-def _int_value(value: object) -> int:
-    if isinstance(value, bool):
-        return int(value)
-    if isinstance(value, int):
-        return value
-    if isinstance(value, float):
-        return int(value)
-    text = str(value or '').strip()
-    if text.isdigit():
-        return int(text)
-    return 0

@@ -5,9 +5,9 @@
 # ============================================================================
 
 from pathlib import Path
-from typing import NamedTuple
 
 import pytest
+from attrs import frozen
 
 import di_effect_tooling.docs.decisions.lifecycle.reporting as module
 import di_effect_tooling.docs.decisions.lifecycle.review_reports as review_module
@@ -24,7 +24,8 @@ from tests._namespace import TestNamespace
 # ============================================================================
 
 
-class _ArtifactUpdate(NamedTuple):
+@frozen
+class _ArtifactUpdate:
     path: Path
 
 

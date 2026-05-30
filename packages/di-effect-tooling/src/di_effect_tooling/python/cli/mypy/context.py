@@ -29,11 +29,12 @@ def resolve_execution_context(
     if module.os.environ.get(module.MYPY_ENV_OVERRIDE):
         module._probe_mypy(python_exe)
         return target, python_exe
+    python_exe_available = True
     try:
         module._probe_mypy(python_exe)
     except SystemExit:
-        pass
-    else:
+        python_exe_available = False
+    if python_exe_available:
         return target, python_exe
     for candidate in module._iter_candidate_python_paths():
         if candidate == python_exe:

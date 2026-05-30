@@ -12,7 +12,8 @@ Boundary: changelog artifact only; primary ledger semantics remain in ADR/DEC re
 import os
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_type_summary
@@ -39,7 +40,8 @@ _NO_REFERENCES = '-'
 # ============================================================================
 
 
-class DecisionLedgerEvent(NamedTuple):
+@frozen
+class DecisionLedgerEvent:
     """One normalized ADR/DEC semantic ledger event."""
 
     record_id: str

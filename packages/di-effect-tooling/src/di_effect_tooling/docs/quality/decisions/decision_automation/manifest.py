@@ -13,7 +13,8 @@ Boundary: derived JSON projection only; primary authority remains in records and
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_mapping
 from di_effect_stdlib.io.text import read_text
@@ -45,7 +46,8 @@ _RECORD_ID_RE = re.compile(r'\b(?P<prefix>[A-Z]+)-(?P<number>\d{3})\b')
 # ============================================================================
 
 
-class DecisionManifestUpdate(NamedTuple):
+@frozen
+class DecisionManifestUpdate:
     """Planned update for the generated decision-record manifest."""
 
     path: Path
@@ -53,7 +55,8 @@ class DecisionManifestUpdate(NamedTuple):
     after: str
 
 
-class DecisionManifestRecord(NamedTuple):
+@frozen
+class DecisionManifestRecord:
     """Primary decision-record fields projected into the machine manifest."""
 
     record_id: str

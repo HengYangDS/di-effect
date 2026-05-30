@@ -22,6 +22,7 @@ from di_effect_tooling.cli.runtime_support.command import run_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
 from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
 from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
+from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
@@ -116,10 +117,8 @@ def _update(  # noqa: PLR0913
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after updating the record.',
     ),
-    dry_run: bool = typer.Option(
-        False,
-        '--dry-run',
-        help='Validate and preview without editing records or refreshing generated artifacts.',
+    dry_run: bool = dry_run_option(
+        help_text='Validate and preview without editing records or refreshing generated artifacts.',
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -177,10 +176,8 @@ def _create(  # noqa: PLR0913
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after creating the record.',
     ),
-    dry_run: bool = typer.Option(
-        False,
-        '--dry-run',
-        help='Validate and preview without writing records or refreshing generated artifacts.',
+    dry_run: bool = dry_run_option(
+        help_text='Validate and preview without writing records or refreshing generated artifacts.',
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -300,10 +297,8 @@ def _supersede(  # noqa: PLR0913
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after superseding the record.',
     ),
-    dry_run: bool = typer.Option(
-        False,
-        '--dry-run',
-        help='Validate and preview without editing records or refreshing generated artifacts.',
+    dry_run: bool = dry_run_option(
+        help_text='Validate and preview without editing records or refreshing generated artifacts.',
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
@@ -321,10 +316,8 @@ def _archive(
         '--refresh-derived/--no-refresh-derived',
         help='Refresh generated decision artifacts after archiving the record.',
     ),
-    dry_run: bool = typer.Option(
-        False,
-        '--dry-run',
-        help='Validate and preview without moving the record.',
+    dry_run: bool = dry_run_option(
+        help_text='Validate and preview without moving the record.',
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

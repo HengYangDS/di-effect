@@ -134,5 +134,4 @@ def _display_env_file(root: Path, env_file: Path | None) -> str | None:
         relative_env_file = env_file.relative_to(root)
         return relative_env_file.as_posix()
     except ValueError:
-        pass
-    return env_file.as_posix()
+        return env_file.as_posix()

@@ -34,6 +34,7 @@ from di_effect_cli.control_plane.core.validation import status_option
 from di_effect_cli.control_plane.wiring.context import ctx_args
 from di_effect_tooling.cli.runtime_support.contracts.env_file import env_file_option
 from di_effect_tooling.cli.runtime_support.contracts.env_file import no_env_file_option
+from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import json_lines_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import quiet_option
@@ -248,7 +249,7 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
     @app.command('compact')
     def _compact(
         ctx: TyperContext,
-        dry_run: bool = typer_module.Option(False, '--dry-run'),
+        dry_run: bool = dry_run_option(typer_module=typer_module, help_text=None),
         json_output: bool = json_option(typer_module=typer_module, help_text=None),
         json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
     ) -> int:

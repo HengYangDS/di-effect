@@ -7,6 +7,7 @@
 from pathlib import Path
 
 import pytest
+from attrs import evolve
 
 import di_effect_tooling.docs.quality.decisions.record_family.symmetry as module
 from di_effect_tooling.docs.quality.decisions.record_family.contract import (
@@ -306,8 +307,8 @@ def test_decision_family_symmetry_rejects_governance_doc_closeout_drift(
 
 
 def test_decision_family_symmetry_rejects_contract_drift() -> None:
-    bad_metadata = DEC_DECISION_FAMILY.metadata._replace(frontmatter_allowed_fields=('id',))
-    bad_dec_family = DEC_DECISION_FAMILY._replace(metadata=bad_metadata)
+    bad_metadata = evolve(DEC_DECISION_FAMILY.metadata, frontmatter_allowed_fields=('id',))
+    bad_dec_family = evolve(DEC_DECISION_FAMILY, metadata=bad_metadata)
 
     findings = module._shared_contract_findings(  # noqa: SLF001
         (ADR_DECISION_FAMILY, bad_dec_family)

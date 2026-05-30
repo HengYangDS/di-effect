@@ -253,12 +253,13 @@ def _write_host_env_command_shim(
     expected = _render_host_env_command_shim(contract)
     if command_path.is_file():
         try:
-            if read_text(command_path) == expected and (
+            command_ready = read_text(command_path) == expected and (
                 os.name == 'nt' or command_path.stat().st_mode & 0o111 != 0
-            ):
-                return
+            )
         except OSError:
-            pass
+            command_ready = False
+        if command_ready:
+            return
     write_text(command_path, expected, ensure_parent=True)
     if os.name != 'nt':
         command_path.chmod(0o755)

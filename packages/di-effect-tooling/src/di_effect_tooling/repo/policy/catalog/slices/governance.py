@@ -56,20 +56,7 @@ _CONVERGENCE_VOLUME_BUDGET_ARGS = (
     '--max-owner-net-lines',
     '219572',
 )
-_CONVERGENCE_SHAPE_BUDGET_ARGS = (
-    '--max-manual-data-inits',
-    '0',
-    '--max-simple-namespace-files',
-    '103',
-    '--max-namedtuple-classes',
-    '164',
-    '--max-local-parse-args',
-    '0',
-    '--max-cache-protocol-copies',
-    '0',
-    '--max-private-passthrough-functions',
-    '0',
-)
+_CONVERGENCE_SHAPE_BUDGET_ARGS = ('--strict',)
 
 # ============================================================================
 # Public API

@@ -12,7 +12,8 @@ Boundary: read-only decision-record system analysis; per-family metadata checks 
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
@@ -62,7 +63,8 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-class _DecisionRecord(NamedTuple):
+@frozen
+class _DecisionRecord:
     record_id: str
     prefix: str
     path: Path

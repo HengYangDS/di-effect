@@ -11,7 +11,8 @@ Boundary: supersede semantic checks only; archive moves and text transactions st
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 import di_effect_tooling.docs.decisions.records.codec as decision_record_model
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
@@ -34,7 +35,8 @@ from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
 # ============================================================================
 
 
-class SupersedeSemanticRequest(NamedTuple):
+@frozen
+class SupersedeSemanticRequest:
     """Inputs needed to validate the superseded record's semantic transition."""
 
     old_id: str

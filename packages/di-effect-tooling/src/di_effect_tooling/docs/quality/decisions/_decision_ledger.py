@@ -12,7 +12,8 @@ Boundary: ledger parsing only; record discovery and navigation checks live in si
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_requirement_findings
 from di_effect_tooling.docs.decisions.ledger.guardrails import authoring_guardrail_findings
@@ -75,7 +76,8 @@ def decision_change_ledger_findings(
 # ============================================================================
 
 
-class _LedgerRow(NamedTuple):
+@frozen
+class _LedgerRow:
     """Parsed semantic change ledger row."""
 
     version: str

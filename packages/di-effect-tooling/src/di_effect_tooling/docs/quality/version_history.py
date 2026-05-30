@@ -12,7 +12,8 @@ Boundary: generic documentation version-history tables only; ADR/DEC decision le
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
@@ -68,7 +69,8 @@ def version_history_findings(root: Path, path: Path) -> list[str]:
 # ============================================================================
 
 
-class _VersionRow(NamedTuple):
+@frozen
+class _VersionRow:
     version: str
     date: str
     line_number: int

@@ -16,7 +16,8 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 from re import Pattern
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
@@ -74,7 +75,8 @@ _EDGE_TYPE_ROLES = {
 # ============================================================================
 
 
-class DecisionGraphRecord(NamedTuple):
+@frozen
+class DecisionGraphRecord:
     """Primary decision-record fields used to render the decision graph."""
 
     record_id: str
@@ -86,7 +88,8 @@ class DecisionGraphRecord(NamedTuple):
     superseded_by: str
 
 
-class DecisionGraphEdge(NamedTuple):
+@frozen
+class DecisionGraphEdge:
     """Typed edge in the generated decision-record graph."""
 
     edge_type: str
@@ -158,7 +161,8 @@ def decision_graph_edge_impact(edge: DecisionGraphEdge) -> str:
 # ============================================================================
 
 
-class _DecisionGraphUpdate(NamedTuple):
+@frozen
+class _DecisionGraphUpdate:
     path: Path
     before: str
     after: str

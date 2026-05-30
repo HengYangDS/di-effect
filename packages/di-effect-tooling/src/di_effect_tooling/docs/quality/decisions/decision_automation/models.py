@@ -10,14 +10,16 @@ Boundary: data shape only; rendering and filesystem mutation stay in concrete ar
 # ============================================================================
 
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-class DecisionArtifactUpdate(NamedTuple):
+@frozen
+class DecisionArtifactUpdate:
     """Planned update for one generated decision artifact."""
 
     path: Path
@@ -25,7 +27,8 @@ class DecisionArtifactUpdate(NamedTuple):
     after: str
 
 
-class DecisionRecord(NamedTuple):
+@frozen
+class DecisionRecord:
     """Primary ADR/DEC record fields used by generated artifact renderers."""
 
     record_id: str

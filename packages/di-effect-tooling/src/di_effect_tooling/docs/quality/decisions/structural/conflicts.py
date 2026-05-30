@@ -11,7 +11,8 @@ Boundary: blocking structural conflicts only; broad authority classification liv
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
@@ -59,7 +60,8 @@ def decision_conflict_findings(root: Path) -> list[str]:
 # ============================================================================
 
 
-class _ConflictRecord(NamedTuple):
+@frozen
+class _ConflictRecord:
     record_id: str
     status: str
     folder: str

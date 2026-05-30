@@ -13,7 +13,8 @@ import re
 from collections.abc import Iterable
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -51,7 +52,8 @@ SLUG_TOKEN_RE = re.compile(r'[a-z0-9]+')
 # ============================================================================
 
 
-class DecisionRecordLocation(NamedTuple):
+@frozen
+class DecisionRecordLocation:
     """Repository location for one primary decision record."""
 
     path: Path
@@ -60,7 +62,8 @@ class DecisionRecordLocation(NamedTuple):
     spec: DecisionRecordMetadataSpec
 
 
-class LedgerRow(NamedTuple):
+@frozen
+class LedgerRow:
     """Parsed cells from a decision change ledger row."""
 
     version: str

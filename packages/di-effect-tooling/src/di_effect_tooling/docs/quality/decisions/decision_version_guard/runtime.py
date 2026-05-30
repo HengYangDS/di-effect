@@ -14,7 +14,8 @@ import re
 import subprocess
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.semantics import impact_added_without_core_change
@@ -80,7 +81,8 @@ def diff_findings_for_text(rel: str, old_text: str, new_text: str) -> list[str]:
 # ============================================================================
 
 
-class _LedgerRow(NamedTuple):
+@frozen
+class _LedgerRow:
     version: str
     date: str
     change_class: str
@@ -89,7 +91,8 @@ class _LedgerRow(NamedTuple):
     evidence: str
 
 
-class _Snapshot(NamedTuple):
+@frozen
+class _Snapshot:
     fields: dict[str, str]
     frontmatter: dict[str, str]
     rows: list[_LedgerRow]
@@ -344,11 +347,15 @@ def _ledger_evidence_migration_only(old: _Snapshot, new: _Snapshot) -> bool:
         return False
     changed = False
     for old_row, new_row in zip(old.rows, new.rows, strict=False):
-        if old_row[:-1] != new_row[:-1]:
+        if _ledger_row_without_evidence(old_row) != _ledger_row_without_evidence(new_row):
             return False
         if old_row.evidence != new_row.evidence:
             changed = True
     return changed
+
+
+def _ledger_row_without_evidence(row: _LedgerRow) -> tuple[str, str, str, str, str]:
+    return (row.version, row.date, row.change_class, row.authority_delta, row.impact)
 
 
 def _ledger_row_from_cells(cells: Sequence[str]) -> _LedgerRow:

@@ -11,7 +11,8 @@ Boundary: pure support only; report execution stays in public lifecycle modules.
 
 from datetime import date
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.records.codec import DECISION_RECORDS
@@ -44,7 +45,8 @@ _RECORD_ID_PARTS = 2
 # ============================================================================
 
 
-class _DecisionRecordView(NamedTuple):
+@frozen
+class _DecisionRecordView:
     """Normalized view over one ADR/DEC primary record."""
 
     record_id: str

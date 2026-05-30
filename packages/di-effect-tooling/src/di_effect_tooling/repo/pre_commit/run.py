@@ -31,7 +31,8 @@ try:
     from pre_commit.commands import run as _pre_commit_run_module
     from pre_commit.store import Store as _PreCommitStore
 except ImportError:
-    pass
+    pre_commit_run = None
+    Store = None
 else:
     pre_commit_run = _pre_commit_run_module
     Store = _PreCommitStore

@@ -11,8 +11,9 @@ Boundary: reference parsing and resolution only; ledger table parsing stays with
 
 import re
 from pathlib import Path
-from typing import NamedTuple
 from urllib.parse import unquote
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 
@@ -45,7 +46,8 @@ _REGISTRY_ARTIFACT_PATHS = {
 # ============================================================================
 
 
-class LedgerEvidenceReference(NamedTuple):
+@frozen
+class LedgerEvidenceReference:
     """Resolved evidence reference details for one ledger evidence cell."""
 
     raw: str
@@ -102,7 +104,8 @@ def ledger_evidence_references(
 # ============================================================================
 
 
-class _EvidenceReference(NamedTuple):
+@frozen
+class _EvidenceReference:
     raw: str
     target: str
 

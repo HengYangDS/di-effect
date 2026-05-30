@@ -389,18 +389,7 @@ def test_policy_steps_include_convergence_shape_baseline_budget(tmp_path: Path) 
     target = next(step for step in steps if step.get('label') == 'Check convergence shape')
     assert target['command'] == build_command_plane_tool_command(
         'repo.check.governance.convergence-shape',
-        '--max-manual-data-inits',
-        '0',
-        '--max-simple-namespace-files',
-        '103',
-        '--max-namedtuple-classes',
-        '164',
-        '--max-local-parse-args',
-        '0',
-        '--max-cache-protocol-copies',
-        '0',
-        '--max-private-passthrough-functions',
-        '0',
+        '--strict',
         python_executable=sys.executable,
     )
 

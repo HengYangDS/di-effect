@@ -13,7 +13,8 @@ remains a review responsibility.
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_tooling.docs.decisions.ledger.semantics import default_impact
 from di_effect_tooling.docs.decisions.ledger.semantics import impact_quality_findings
@@ -133,13 +134,15 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-class _InputValidation(NamedTuple):
+@frozen
+class _InputValidation:
     findings: list[str]
     decision_date: str
     review_date: str
 
 
-class _RecordDraft(NamedTuple):
+@frozen
+class _RecordDraft:
     kind: str
     record_id: str
     slug: str

@@ -413,13 +413,12 @@ def _display_cache_path(root: Path, path: Path) -> str:
     try:
         return resolved_path.relative_to(resolved_root).as_posix()
     except ValueError:
-        pass
-    cache_base_root = resolve_cache_base_root(root)
+        cache_base_root = resolve_cache_base_root(root)
     if cache_base_root != resolved_root:
         try:
             return resolved_path.relative_to(cache_base_root).as_posix()
         except ValueError:
-            pass
+            return resolved_path.as_posix()
     return resolved_path.as_posix()
 
 

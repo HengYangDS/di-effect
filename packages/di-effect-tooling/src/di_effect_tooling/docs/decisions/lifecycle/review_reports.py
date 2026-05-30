@@ -15,7 +15,8 @@ from datetime import UTC
 from datetime import date
 from datetime import datetime
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.graph as decision_graph_runtime
@@ -258,7 +259,8 @@ def run_evidence_bundle(args: object) -> int:
 # ============================================================================
 
 
-class _DriftRow(NamedTuple):
+@frozen
+class _DriftRow:
     path: str
     record_id: str
     edge_type: str

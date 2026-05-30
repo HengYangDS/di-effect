@@ -427,10 +427,11 @@ def _attention_payload(
 
 def _worktree_role(path: Path, branch: str, root: Path) -> str:
     try:
-        if path.resolve() == root.resolve():
-            return 'primary-current' if branch == 'dev' else 'current'
+        is_current_root = path.resolve() == root.resolve()
     except OSError:
-        pass
+        is_current_root = False
+    if is_current_root:
+        return 'primary-current' if branch == 'dev' else 'current'
     if branch == 'task/kernel-convergence-design-prep':
         return 'design-prep'
     if branch.startswith('task/'):

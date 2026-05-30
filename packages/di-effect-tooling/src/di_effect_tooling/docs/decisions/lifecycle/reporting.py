@@ -12,7 +12,8 @@ Boundary: reporting only; primary records and generated artifacts remain owned b
 from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 import di_effect_tooling.docs.quality.decisions.decision_automation.artifacts as decision_artifacts_runtime
 import di_effect_tooling.docs.quality.decisions.decision_automation.graph as decision_graph_runtime
@@ -145,7 +146,8 @@ def run_trace(args: object) -> int:
 # ============================================================================
 
 
-class _TraceFilters(NamedTuple):
+@frozen
+class _TraceFilters:
     record: str
     package: str
     surface: str

@@ -12,7 +12,6 @@ Boundary: may mutate git/worktree state and execution authority only through tra
 import re
 import subprocess
 from pathlib import Path
-from typing import NamedTuple
 
 from attrs import frozen
 
@@ -101,7 +100,8 @@ _RECORD_ID_FILENAME_PARTS = 2
 # ============================================================================
 
 
-class TaskCloseoutDecisionSummary(NamedTuple):
+@frozen
+class TaskCloseoutDecisionSummary:
     """Decision-record surface summary for one local task closeout."""
 
     base_ref: str

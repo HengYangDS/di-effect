@@ -12,7 +12,8 @@ Boundary: generated Markdown projection only; primary authority remains in ADR/D
 import os
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.decisions.ledger.evidence import evidence_type_summary
@@ -40,7 +41,8 @@ _NO_REFERENCES = '-'
 # ============================================================================
 
 
-class DecisionCoverageRow(NamedTuple):
+@frozen
+class DecisionCoverageRow:
     """One generated ADR/DEC coverage row."""
 
     record_id: str

@@ -14,7 +14,8 @@ import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.reporting.presentation import section_payload
@@ -24,7 +25,8 @@ from di_effect_tooling.cli.reporting.presentation import section_payload
 # ============================================================================
 
 
-class TextUpdate(NamedTuple):
+@frozen
+class TextUpdate:
     """Planned text replacement for one repository-local file."""
 
     path: Path
@@ -32,7 +34,8 @@ class TextUpdate(NamedTuple):
     after: str
 
 
-class TextDelete(NamedTuple):
+@frozen
+class TextDelete:
     """Planned repository-local text-file deletion."""
 
     path: Path
@@ -137,7 +140,8 @@ def apply_text_updates(updates: list[TextUpdate], deletes: Sequence[TextDelete] 
 # ============================================================================
 
 
-class _AppliedTextUpdate(NamedTuple):
+@frozen
+class _AppliedTextUpdate:
     path: Path
     before: str
     existed: bool

@@ -14,7 +14,8 @@ from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_tooling.repo.autonomy.promotion_readiness_proof import PROMOTION_READINESS_PROOF_REF
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -36,7 +37,8 @@ _PROOF_SINK_REF = PROMOTION_READINESS_PROOF_REF.rsplit('/', 1)[0]
 # ============================================================================
 
 
-class ArtifactGraphEntry(NamedTuple):
+@frozen
+class ArtifactGraphEntry:
     """Machine-readable generated-artifact readiness edge."""
 
     artifact_id: str
@@ -48,7 +50,8 @@ class ArtifactGraphEntry(NamedTuple):
     strict_push_risk: str
 
 
-class CheckCommand(NamedTuple):
+@frozen
+class CheckCommand:
     """One read-only command gate for promotion readiness."""
 
     gate_id: str

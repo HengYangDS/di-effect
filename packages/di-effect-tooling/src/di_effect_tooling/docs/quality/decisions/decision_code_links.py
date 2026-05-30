@@ -14,7 +14,8 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 from re import Pattern
-from typing import NamedTuple
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.io.text import write_text
@@ -49,7 +50,8 @@ _PLACEHOLDER_IMPACTS = {
 # ============================================================================
 
 
-class DecisionCodeLinkSpec(NamedTuple):
+@frozen
+class DecisionCodeLinkSpec:
     """Concrete implementation-link registry rules for one decision-record family."""
 
     prefix: str
@@ -114,7 +116,8 @@ def run_decision_code_links(args: object, *, spec: DecisionCodeLinkSpec) -> int:
 # ============================================================================
 
 
-class _ReverseRows(NamedTuple):
+@frozen
+class _ReverseRows:
     rows: dict[str, set[str]]
     order: list[str]
 

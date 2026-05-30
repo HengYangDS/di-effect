@@ -10,14 +10,16 @@ Boundary: type declarations only; concrete ADR/DEC family values live in the tra
 # ============================================================================
 
 from pathlib import Path
-from typing import NamedTuple
+
+from attrs import frozen
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-class DecisionRecordMetadataSpec(NamedTuple):
+@frozen
+class DecisionRecordMetadataSpec:
     """Concrete decision-record metadata rules for one record family."""
 
     prefix: str
@@ -38,7 +40,8 @@ class DecisionRecordMetadataSpec(NamedTuple):
     readme_covers_all_records: bool
 
 
-class DecisionRecordFamilySpec(NamedTuple):
+@frozen
+class DecisionRecordFamilySpec:
     """Canonical generated-artifact placement rules for one decision-record family."""
 
     metadata: DecisionRecordMetadataSpec
