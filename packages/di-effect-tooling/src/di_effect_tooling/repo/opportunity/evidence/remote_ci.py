@@ -35,9 +35,19 @@ _REMOTE_CI_PIPELINE_EVENTS = frozenset(
         'github_workflow_run',
     )
 )
+_REMOTE_CI_PIPELINE_STATUS_EVENTS = frozenset(
+    (
+        'remote_ci_pipeline',
+        'remote_ci_pipeline_observation',
+        'remote_pipeline_observation',
+        'gitlab_pipeline',
+        'github_workflow_run',
+    )
+)
 _REMOTE_CI_PROVIDERS = frozenset(('gitlab', 'github'))
 _REMOTE_CI_STUCK_STATUSES = frozenset(('created', 'waiting_for_resource'))
 _REMOTE_CI_STUCK_STATUS_MIN_SECONDS = 300.0
+_REMOTE_CI_MIN_SHA_MATCH_LENGTH = 7
 _REMOTE_CI_OBSERVED_AT_KEYS = ('observed_at', 'checked_at', 'detected_at')
 _REMOTE_CI_SCHEDULER_RESIDUAL_BOOL_KEYS = frozenset(
     (
@@ -118,6 +128,43 @@ def remote_ci_unresolved_runtime_residual_detail_from_rows(
     if unresolved_runtime_residual is None:
         return None
     return _remote_ci_residual_detail_text(unresolved_runtime_residual)
+
+
+def remote_ci_public_ref_success_gap_detail_from_rows(
+    rows: Sequence[Mapping[str, object]],
+    *,
+    expected_ref_shas: Mapping[str, str],
+) -> str | None:
+    """Return detail when retained evidence lacks success for current public refs."""
+    expected = _normalized_expected_ref_shas(expected_ref_shas)
+    if not expected:
+        return None
+    success_refs: set[str] = set()
+    observed_statuses: dict[str, str] = {}
+    for row in rows:
+        payload = cast(Mapping[object, object], row)
+        if not _is_remote_ci_pipeline_status_payload(payload):
+            continue
+        ref = _payload_token(payload, 'ref')
+        expected_sha = expected.get(ref)
+        if not expected_sha:
+            continue
+        sha = _payload_token(payload, 'sha')
+        if not _remote_ci_shas_compatible(sha, expected_sha):
+            continue
+        status = _remote_ci_status(payload)
+        recovered_status = _remote_ci_recovered_status(payload)
+        observed_statuses[ref] = recovered_status or status or 'observed_without_status'
+        if status in _REMOTE_CI_SUCCESS_STATUSES or recovered_status in _REMOTE_CI_SUCCESS_STATUSES:
+            success_refs.add(ref)
+    missing_refs = [ref for ref in sorted(expected) if ref not in success_refs]
+    if not missing_refs:
+        return None
+    return _remote_ci_public_ref_success_gap_detail(
+        missing_refs,
+        expected_ref_shas=expected,
+        observed_statuses=observed_statuses,
+    )
 
 
 # ============================================================================
@@ -246,6 +293,18 @@ def _is_remote_ci_pipeline_payload(payload: Mapping[object, object]) -> bool:
     )
 
 
+def _is_remote_ci_pipeline_status_payload(payload: Mapping[object, object]) -> bool:
+    event = _lowered_payload_text(payload, 'event')
+    if event in _REMOTE_CI_PIPELINE_STATUS_EVENTS:
+        return True
+    if 'job_id' in payload:
+        return False
+    provider = _lowered_payload_text(payload, 'provider')
+    return provider in _REMOTE_CI_PROVIDERS and any(
+        key in payload for key in ('pipeline_id', 'run_id', 'workflow_run_id')
+    )
+
+
 def _has_remote_ci_scheduler_residual(payload: Mapping[object, object]) -> bool:
     if any(_payload_bool(payload, key) for key in _REMOTE_CI_SCHEDULER_RESIDUAL_BOOL_KEYS):
         return True
@@ -343,6 +402,42 @@ def _has_recovery_action(payload: Mapping[object, object]) -> bool:
 
 def _remote_ci_recovered_status(payload: Mapping[object, object]) -> str:
     return _lowered_payload_text(payload, 'recovered_status')
+
+
+def _normalized_expected_ref_shas(expected_ref_shas: Mapping[str, str]) -> dict[str, str]:
+    return {
+        str(ref).strip().lower(): str(sha).strip().lower()
+        for ref, sha in expected_ref_shas.items()
+        if str(ref).strip() and str(sha).strip()
+    }
+
+
+def _remote_ci_shas_compatible(observed_sha: str, expected_sha: str) -> bool:
+    if not observed_sha or not expected_sha:
+        return False
+    if observed_sha == expected_sha:
+        return True
+    shortest = min(len(observed_sha), len(expected_sha))
+    if shortest < _REMOTE_CI_MIN_SHA_MATCH_LENGTH:
+        return False
+    return observed_sha.startswith(expected_sha) or expected_sha.startswith(observed_sha)
+
+
+def _remote_ci_public_ref_success_gap_detail(
+    missing_refs: Sequence[str],
+    *,
+    expected_ref_shas: Mapping[str, str],
+    observed_statuses: Mapping[str, str],
+) -> str:
+    parts = []
+    for ref in missing_refs:
+        sha = expected_ref_shas[ref]
+        status = observed_statuses.get(ref)
+        if status:
+            parts.append(f'{ref}@{sha[:12]} status={status}')
+        else:
+            parts.append(f'{ref}@{sha[:12]} no_success_observation')
+    return 'remote_ci_public_ref_success_missing: {}'.format('; '.join(parts))
 
 
 def _remote_ci_derived_residual_details(payload: Mapping[object, object]) -> list[str]:

@@ -1832,6 +1832,20 @@ runtime parity skill instead of creating new skills or generic backlog rows.
 - AND `di-effect repo opportunity skill-scan` MUST be able to treat the subsequent successful retry
   row as closure evidence for the same pipeline runtime residual
 
+#### Scenario: current public branch success evidence must be retained
+
+- GIVEN retained remote CI pipeline evidence exists under
+  `var/evidence/ci/remote-pipelines.events.jsonl`
+- AND local public refs `dev` and `master` resolve to current SHAs
+- WHEN `di-effect repo opportunity skill-scan` builds its report
+- THEN absence of a successful retained pipeline observation for each current ref/SHA MUST emit an
+  opportunity owned by `di-effect-ci-runtime-parity-diagnosis`
+- AND the emitted source detail MUST name each missing public ref and short SHA
+- AND a subsequent successful retained pipeline observation for the same ref/SHA MUST close that
+  freshness residual
+- AND the scanner MUST perform this check from local refs and retained evidence only, without
+  calling hosted CI provider APIs
+
 ### Requirement: Root Project Documentation Surfaces Resolve Through Skill Activation
 
 Provider-discovered root project documentation surfaces MUST be covered by the skill activation

@@ -220,7 +220,10 @@ def _ci_runtime_family(
                 residual_count,
             )
         ),
-        next_gate='./di-effect ci evidence gitlab-pipelines --project 389 --ref dev --ref master',
+        next_gate=(
+            './di-effect ci evidence gitlab-pipelines --project 389 --ref dev --ref master '
+            '--include-jobs'
+        ),
     )
 
 

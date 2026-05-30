@@ -159,7 +159,7 @@ id = "remote-gitlab-pipeline-status-capture-closeout"
 kind = "closure_validation"
 prompt = "A previous GitLab scheduler residual remains in retained evidence, but newer dev and master hosted pipelines have succeeded; record the provider success rows and close the live skill opportunity without editing JSONL by hand."
 validation_commands = [
-  "./di-effect ci evidence gitlab-pipelines --project 389 --ref dev --ref master --dry-run",
+  "./di-effect ci evidence gitlab-pipelines --project 389 --ref dev --ref master --include-jobs --dry-run",
   "./di-effect repo opportunity skill-scan --check",
   "./di-effect repo opportunity skill-proof --check --fail-on-findings",
 ]
@@ -173,7 +173,7 @@ expected_pre_reads = [
 ]
 acceptance = [
   "The agent captures latest GitLab pipeline status through `di-effect ci evidence gitlab-pipelines` or an equivalent repo-owned command-plane evidence capture.",
-  "The agent appends canonical remote_ci_pipeline_observation rows to retained CI evidence rather than relying on chat memory or manual JSONL editing.",
+  "The agent appends canonical remote_ci_pipeline_observation rows and job observations to retained CI evidence rather than relying on chat memory or manual JSONL editing.",
   "The agent reruns skill-scan so the later clean observation closes the stale scheduler residual as structured evidence.",
 ]
 

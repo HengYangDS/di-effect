@@ -10,6 +10,7 @@ Boundary: reads local evidence files and the canonical skill-activation contract
 # ============================================================================
 
 import re
+import subprocess
 from collections import defaultdict
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -19,7 +20,10 @@ from di_effect_stdlib.config.loaders.formats.jsonl.load import load_jsonl_mappin
 from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_lines
 from di_effect_stdlib.config.loaders.formats.jsonl.load import tail_jsonl_mappings
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
+from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.repo.opportunity.evidence.chronicle import CHRONICLE_SKILL_EVIDENCE_FILE
 from di_effect_tooling.repo.opportunity.evidence.chronicle import (
     CHRONICLE_SKILL_EVIDENCE_TAIL_BYTES,
@@ -46,6 +50,9 @@ from di_effect_tooling.repo.opportunity.evidence.meta_skill import (
 )
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     is_remote_ci_pipeline_evidence_file,
+)
+from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
+    remote_ci_public_ref_success_gap_detail_from_rows,
 )
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     remote_ci_unresolved_runtime_residual_detail_from_rows,
@@ -88,6 +95,7 @@ _MAX_EVIDENCE_SOURCES_PER_ROW = 5
 _MIN_UNCOVERED_PATH_SOURCES = 2
 _IGNORED_EVIDENCE_PATH_PREFIXES = ('var/',)
 _SKILL_PORTFOLIO_OWNER = 'di-effect-skill-portfolio-governance'
+_PUBLIC_CI_REFS = ('dev', 'master')
 
 # ============================================================================
 # Public API
@@ -183,11 +191,16 @@ def _collect_evidence_sources(
             remote_ci_detail = remote_ci_unresolved_runtime_residual_detail_from_rows(
                 remote_ci_rows
             )
-            if remote_ci_detail is not None:
+            public_ref_detail = remote_ci_public_ref_success_gap_detail_from_rows(
+                remote_ci_rows,
+                expected_ref_shas=_current_public_ref_shas(root),
+            )
+            remote_ci_details = _evidence_details(remote_ci_detail, public_ref_detail)
+            if remote_ci_details is not None:
                 existing_skill_sources[CI_RUNTIME_RESIDUAL_ISSUE].add(rel_source)
-                if remote_ci_detail:
+                if remote_ci_details:
                     existing_skill_source_details[CI_RUNTIME_RESIDUAL_ISSUE][rel_source] = (
-                        remote_ci_detail
+                        remote_ci_details
                     )
             continue
         text = _read_limited_text(evidence_file)
@@ -519,6 +532,39 @@ def _read_limited_jsonl_mappings(path: Path) -> list[dict[str, object]]:
         max_bytes=_MAX_EVIDENCE_JSONL_TAIL_BYTES,
         skip_invalid=True,
     )
+
+
+def _current_public_ref_shas(root: Path) -> dict[str, str]:
+    if not (root / '.git').exists():
+        return {}
+    shas: dict[str, str] = {}
+    for ref in _PUBLIC_CI_REFS:
+        sha = _git_ref_sha(root, ref)
+        if sha:
+            shas[ref] = sha
+    return shas
+
+
+def _git_ref_sha(root: Path, ref: str) -> str | None:
+    result = run_command(
+        ['git', 'rev-parse', ref],
+        cwd=root,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        encoding='utf-8',
+    )
+    if not command_ok(result):
+        return None
+    return command_stdout(result).strip() or None
+
+
+def _evidence_details(*details: str | None) -> str | None:
+    values = [detail for detail in details if detail]
+    if values:
+        return '; '.join(values)
+    if any(detail is not None for detail in details):
+        return ''
+    return None
 
 
 def _read_policy_timing_rows(root: Path) -> list[dict[str, object]]:
