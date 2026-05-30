@@ -14,8 +14,8 @@ import builtins
 import os
 import sys
 import warnings
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from repo_path_bootstrap import bootstrap_repo_paths
 from repo_path_bootstrap import cleanup_root_pycache

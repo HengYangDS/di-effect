@@ -670,6 +670,15 @@ pre-3.12 syntax exclusions.
 - THEN the lane MUST require Python 3.12-native annotation syntax
 - AND the source MUST be quality-complete only after the retired annotation form is replaced
 
+#### Scenario: root bootstrap surfaces use the same Python-native syntax gate
+
+- GIVEN the repository runtime floor is Python 3.12
+- AND a governed root-level Python bootstrap surface such as pytest configuration or interpreter
+  startup code is loaded by local or push policy
+- WHEN the default Ruff lint lane evaluates that surface
+- THEN it MUST apply the same Python 3.12-native typing modernization requirements as package, hook,
+  test, and tool modules
+
 #### Scenario: Python 3.12-safe modernization remains enforced
 
 - GIVEN a Python source file uses `.format(...)` where Ruff can produce a Python 3.12-safe f-string

@@ -16,7 +16,6 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Optional
 
 import pytest
 
@@ -148,7 +147,7 @@ def _configure_basetemp(config: pytest.Config) -> None:
     config.option.basetemp = str(base / stamp)
 
 
-def _resolve_pytest_run_dir(config: pytest.Config) -> Optional[Path]:
+def _resolve_pytest_run_dir(config: pytest.Config) -> Path | None:
     """Resolve the configured pytest run directory."""
     option = getattr(config, 'option', None)
     if option is None:
@@ -165,7 +164,7 @@ def _resolve_pytest_run_dir(config: pytest.Config) -> Optional[Path]:
 
 
 def _cleanup_pytest_run_dirs(
-    active_run: Optional[Path],
+    active_run: Path | None,
     *,
     remove_current: bool = False,
     stale_after_seconds: int = _PYTEST_RUN_STALE_SECONDS,
@@ -229,7 +228,7 @@ def _is_stale_pytest_run_dir(candidate: Path, *, cutoff: float) -> bool:
 # Benchmark Storage
 
 
-def _benchmark_storage_path(storage: str) -> Optional[Path]:
+def _benchmark_storage_path(storage: str) -> Path | None:
     """Resolve a benchmark storage string to a local path."""
     if '://' in storage and not storage.startswith(_BENCHMARK_FILE_SCHEME):
         return None
