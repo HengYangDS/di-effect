@@ -112,6 +112,10 @@ the default way to close stale retained residuals after a newer hosted pipeline 
 JSONL rows are reserved for facts that the provider pipeline endpoint does not expose, such as
 assignment counts, emulator proof, runner readiness, and retry classification.
 
+When one invocation captures multiple refs, the command appends all collected pipeline blocks by
+provider creation time across the invocation. Each block keeps the pipeline observation before its
+job observations, so retained file order remains compatible with residual closure semantics.
+
 When the root cause sits inside a failed hosted job, add job capture:
 
 ```bash

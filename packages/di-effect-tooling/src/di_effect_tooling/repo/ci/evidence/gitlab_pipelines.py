@@ -173,6 +173,7 @@ def run(args: RuntimeNamespace) -> int:
     root = repo_root()
     observed_at = _utc_timestamp()
     rows: list[dict[str, object]] = []
+    pipeline_rows: list[dict[str, object]] = []
     for endpoint in gitlab_pipeline_api_endpoints(
         project=project,
         pipeline_ids=pipeline_ids,
@@ -180,11 +181,11 @@ def run(args: RuntimeNamespace) -> int:
         per_page=per_page,
     ):
         payload = _glab_api_json(endpoint=endpoint, root=root)
-        pipeline_rows = gitlab_pipeline_observation_rows(payload, observed_at=observed_at)
-        pipeline_rows.sort(key=_pipeline_observation_sort_key)
-        if not include_jobs:
-            rows.extend(pipeline_rows)
-            continue
+        pipeline_rows.extend(gitlab_pipeline_observation_rows(payload, observed_at=observed_at))
+    pipeline_rows.sort(key=_pipeline_observation_sort_key)
+    if not include_jobs:
+        rows.extend(pipeline_rows)
+    else:
         for pipeline_row in pipeline_rows:
             rows.append(pipeline_row)
             rows.extend(
