@@ -501,6 +501,57 @@ def test_guideline_taxonomy_reports_route_steps_outside_decision_material() -> N
     ) in issues
 
 
+def test_guideline_taxonomy_reports_non_mece_route_shape() -> None:
+    issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
+        visible_paths=(
+            'rules/guidelines/README.md',
+            'rules/guidelines/quick_reference.md',
+            'rules/guidelines/metadata.md',
+            'rules/guidelines/appendices/glossary.md',
+        ),
+        documents={},
+        policy=_guideline_policy(
+            GUIDELINE_DECISION_PATHS=(
+                'rules/guidelines/quick_reference.md',
+                'rules/guidelines/decision_lookup.md',
+            ),
+            GUIDELINE_BUNDLE_SOURCE_PATHS=(
+                'rules/guidelines/quick_reference.md',
+                'rules/guidelines/decision_lookup.md',
+                'rules/guidelines/appendices/glossary.md',
+                'rules/guidelines/metadata.md',
+            ),
+            GUIDELINE_ROUTE_STEPS=(
+                TestNamespace(
+                    step='Decide',
+                    paths=('rules/guidelines/quick_reference.md',),
+                ),
+                TestNamespace(
+                    step='Decide',
+                    paths=(
+                        'rules/guidelines/quick_reference.md',
+                        'rules/guidelines/appendices/glossary.md',
+                    ),
+                ),
+            ),
+        ),
+    )
+
+    assert (
+        "guideline route step 'Decide' is declared more than once; keep activation route steps "
+        'mutually exclusive'
+    ) in issues
+    assert (
+        "rules/guidelines/quick_reference.md: guideline route target appears in both 'Decide' "
+        "and 'Decide'; keep each route target in exactly one step"
+    ) in issues
+    assert (
+        'rules/guidelines/decision_lookup.md: guideline decision document is missing from '
+        'guideline route_steps; route every decision page exactly once before exposing it '
+        'through the taxonomy'
+    ) in issues
+
+
 def test_guideline_taxonomy_reports_line_limit() -> None:
     issues = module._collect_guideline_taxonomy_issues(  # noqa: SLF001
         visible_paths=(
