@@ -70,6 +70,6 @@ See [`pyproject.toml`](pyproject.toml) for exact requirements.
 ## Docs
 
 - [docs/README.md](../../docs/README.md)
-- [docs/guides/reference/quick-reference.md][ref-1]
+- [docs/guides/reference/quick-reference.md][guide-quick-reference]
 
-[ref-1]: ../../docs/guides/reference/quick-reference.md
+[guide-quick-reference]: ../../docs/guides/reference/quick-reference.md

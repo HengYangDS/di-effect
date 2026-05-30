@@ -217,8 +217,10 @@ def test_default_policy_rejects_generic_keys_on_active_repository_surfaces() -> 
         'docs/guides/reference/documentation-style-guide.md',
         'openspec/changes/README.md',
         'openspec/specs/document-lifecycle/spec.md',
+        'packages/di-effect-core/README.md',
         'packages/README.md',
         'skills/di-effect-quality-gate-triage/SKILL.md',
+        'tools/mcp/README.md',
         'tools/README.md',
     )
 

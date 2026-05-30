@@ -157,6 +157,18 @@ live records.
 - AND archived OpenSpec changes or archived historical documents MUST remain excluded from this
   active-surface rule
 
+#### Scenario: package and tool READMEs use semantic reference keys
+
+- GIVEN a live package README under `packages/*/README.md` or a live tool README under
+  `tools/**/*.md`
+- AND the file uses reference-style Markdown links or definitions
+- WHEN `di-effect docs check content reference-labels` evaluates the document
+- THEN generic ordinal keys such as `[ref-1]` MUST be reported before merge
+- AND accepted keys MUST use the native Markdown policy prefix taxonomy as `<prefix>-<meaning>`
+- AND visible link labels such as `source` or `reference` MUST still be rejected when they hide the
+  target role
+- AND archived historical documents MUST remain outside this live README rule
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control
@@ -1456,5 +1468,5 @@ documents under `docs/`.
 - AND it MUST NOT become a second canonical source for contribution, release, license, README, or
   CI/CD truth
 
-[implementation-doc-naming]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming.py
+[implementation-doc-naming]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/governance/naming/naming.py
 [implementation-policy-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py

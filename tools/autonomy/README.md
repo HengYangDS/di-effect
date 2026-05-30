@@ -6,7 +6,8 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 
 ## What it provides
 
-- Governed single-agent cycle execution through [`__main__.py`][ref-1].
+- Governed single-agent cycle execution through
+  [`__main__.py`][implementation-single-agent-runtime].
 - Runtime mode strategy: `auto` (Docker required) and `docker` (explicit).
 - Container UX tools: `tmux`, `jq`, `ripgrep`, `fd`, `yq`.
 - CI parity and emulator lanes run directly through `di-effect ci ...`; no secondary shell alias
@@ -30,9 +31,9 @@ Docker-only runtime substrate for unattended autonomy scheduling.
 ## Compose Stack
 
 - Canonical compose path / project name defaults live in
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults`][ref-2].
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults`][implementation-tool-stack-defaults].
 - Canonical autonomy gate image is derived from tracked compose assets via
-  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose/identity.py`][ref-3].
+  [`packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose/identity.py`][implementation-tool-stack-identity].
 - Public runtime commands read those defaults from the same tooling layer, so operators do not need
   a second hard-coded compose copy.
 - Compose definition:
@@ -105,6 +106,6 @@ just autonomy-tmux
   `di-effect repo autonomy lifecycle-audit --strict` flags unmanaged process ownership risks. Use
   `di-effect repo cleanup artifacts --apply` for centralized disposable residue cleanup.
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
-[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
-[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose/identity.py
+[implementation-single-agent-runtime]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py
+[implementation-tool-stack-defaults]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
+[implementation-tool-stack-identity]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/compose/identity.py

@@ -34,12 +34,14 @@ semantic_definition_label_path_globs = [
   "openspec/README.md",
   "openspec/changes/**/*.md",
   "openspec/specs/**/*.md",
+  "packages/*/README.md",
   "packages/README.md",
   "README.md",
   "rules/**/*.md",
   "skills/**/*.md",
   "system/README.md",
   "tests/README.md",
+  "tools/**/*.md",
   "tools/README.md",
 ]
 semantic_definition_label_prefixes = [

@@ -10,7 +10,7 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 
 - Compose: [`docker-compose.prefect.yml`](docker-compose.prefect.yml)
 - Flow owner: `../../packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows`
-  `quant_daily/flow.py` ([implementation][ref-1])
+  `quant_daily/flow.py` ([implementation][implementation-quant-daily-flow])
 - Container runtime commands: `di-effect tools prefect server`, `di-effect tools prefect worker`
 
 ---
@@ -52,4 +52,4 @@ di-effect tools prefect quant-daily run
 - Command behavior lives under `di_effect_tooling.tools.prefect.workflows.quant_daily`; no Python
   command or forwarding shim is kept under `tools/prefect/`.
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows/quant_daily/flow.py
+[implementation-quant-daily-flow]: ../../packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows/quant_daily/flow.py

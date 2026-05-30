@@ -41,11 +41,12 @@ Repository proof keeps two MCP evidence layers separate:
     smoke/doctor policy, and host launcher normalization policy.
 
 - Packaged component JSON under
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`][ref-1] `mcp*.shared.json` is a
-  tracked generated materialization layer derived from
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/`][implementation-mcp-pkgdata]
+  `mcp*.shared.json` is a tracked generated materialization layer derived from
   [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml) for concrete command
   payloads consumed by render/install flows.
-- The base template [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][ref-2]
+- The base template
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][config-mcp-base-template]
   remains a tracked template source rather than generated catalog output.
 - [example projections in this directory](./) are generated output for human inspection and
   copy/bootstrap use. It is not an authority surface and must not be edited as if it were source.
@@ -58,25 +59,25 @@ Repository proof keeps two MCP evidence layers separate:
 ## Layout
 
 - Template config (placeholders for repo root + Python). Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][ref-3].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json`][config-mcp-base-template].
 - Generated shared overlay config for common tools. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`][ref-4].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json`][config-mcp-shared-overlay].
 - Generated docs segment overlay. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`][ref-5].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json`][config-mcp-docs-overlay].
 - Generated memory-base segment overlay. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`][ref-6].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json`][config-mcp-memory-base-overlay].
 - Generated memory segment overlay. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`][ref-7].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json`][config-mcp-memory-overlay].
 - Generated skills segment overlay. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`][ref-8].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json`][config-mcp-skills-overlay].
 - Generated GitLab-first shared overlay profile. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`][ref-9].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json`][config-mcp-gitlab-overlay].
 - Generated data-platform shared overlay profile. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`][ref-10].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json`][config-mcp-data-platform-overlay].
 - Generated MCP JSON examples (derived from packaged MCP materializations via sync script). Path
   pattern: `tools/mcp/mcp*.example.json` (see [tools/mcp/](./)).
 - Default MCP runtime requirements and host launcher policy. Path:
-  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`][ref-11].
+  [`packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml`][config-mcp-runtime-defaults].
 - Repo overrides (server names, repo package list, runtime policy deltas). Path:
   [`.config/tooling/mcp/runtime.toml`](../../.config/tooling/mcp/runtime.toml).
 - MCP assembly SSOT (capabilities/providers/components/profiles/gates). Path:
@@ -86,7 +87,7 @@ Repository proof keeps two MCP evidence layers separate:
 - MCP target adaptation SSOT. Path:
   [`.config/tooling/mcp/targets.toml`](../../.config/tooling/mcp/targets.toml).
 - MCP runtime + servers live under
-  [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`][ref-12].
+  [`packages/di-effect-tooling/src/di_effect_tooling/mcp/`][implementation-mcp-runtime].
 - Native spec toolchain MCP server: `openspec` (`openspec`, `spec_bridge_status`,
   `spec_toolchain_probe`).
 
@@ -102,7 +103,7 @@ Repository proof keeps two MCP evidence layers separate:
   projection any agentic IDE or CLI can consume. Compatibility projections for known hosts live at
   `.ai/mcp/mcp.json` and `.junie/mcp/mcp.json`; extra host targets can be added with
   `DI_EFFECT_REPO_LOCAL_MCP_TARGETS`. These files are maintained via
-  [`packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py`][ref-13]
+  [`packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py`][implementation-mcp-local-clients]
   or `di-effect workspace mcp sync-local-clients`.
 - Kernel convergence has three runtime proofs, independent of any specific IDE: the repo-local MCP
   projection must point at the active checkout, the selected agent heartbeat must be current and not
@@ -215,16 +216,15 @@ Repository proof keeps two MCP evidence layers separate:
 - Assembly schema, profile composition, and rendered payload integrity validator:
   `di-effect repo check mcp render --profile agentic-memory`.
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/
-[ref-10]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json
-[ref-11]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml
-[ref-12]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/
-[ref-13]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py
-[ref-2]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
-[ref-3]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
-[ref-4]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json
-[ref-5]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json
-[ref-6]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json
-[ref-7]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json
-[ref-8]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json
-[ref-9]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json
+[config-mcp-base-template]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.json
+[config-mcp-data-platform-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.data-platform.shared.json
+[config-mcp-docs-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.docs.shared.json
+[config-mcp-gitlab-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.gitlab.shared.json
+[config-mcp-memory-base-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory-base.shared.json
+[config-mcp-memory-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.memory.shared.json
+[config-mcp-runtime-defaults]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/runtime.toml
+[config-mcp-shared-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.shared.json
+[config-mcp-skills-overlay]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/mcp.skills.shared.json
+[implementation-mcp-local-clients]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py
+[implementation-mcp-pkgdata]: ../../packages/di-effect-tooling/src/di_effect_tooling/pkgdata/mcp/
+[implementation-mcp-runtime]: ../../packages/di-effect-tooling/src/di_effect_tooling/mcp/

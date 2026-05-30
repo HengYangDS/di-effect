@@ -66,9 +66,9 @@ Config-only stack for the data map app. Runtime commands are owned by the public
 ## Notes
 
 - Sample overrides:
-  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`][ref-1].
+  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`][example-data-map-health-overrides].
 - Health fields are data map extensions, not policy keys; schema lives in
-  [`docs/guides/data-platform/appendix.md#data-map-health-extension-optional`][ref-2]
+  [`docs/guides/data-platform/appendix.md#data-map-health-extension-optional`][guide-data-map-health-extension]
   (Data Map Health Extension - Optional).
 
 ---
@@ -95,5 +95,5 @@ Config-only stack for the data map app. Runtime commands are owned by the public
   the local `.env.tools.local` override, then the tracked example template
   [`.config/env/tools/.env.tools.example`](../../.config/env/tools/.env.tools.example).
 
-[ref-1]: ../../examples/governance_and_quality/data_map_health_overrides.sample.toml
-[ref-2]: ../../docs/guides/data-platform/appendix.md#data-map-health-extension-optional
+[example-data-map-health-overrides]: ../../examples/governance_and_quality/data_map_health_overrides.sample.toml
+[guide-data-map-health-extension]: ../../docs/guides/data-platform/appendix.md#data-map-health-extension-optional

@@ -55,6 +55,6 @@ See [`pyproject.toml`](pyproject.toml) for exact requirements.
 ## Docs
 
 - [docs/README.md](../../docs/README.md)
-- [ADR-041][ref-1]
+- [ADR-041][adr-package-ontology]
 
-[ref-1]: ../../docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md
+[adr-package-ontology]: ../../docs/adr/accepted/adr-041-mece-package-ontology-and-extension-modes.md

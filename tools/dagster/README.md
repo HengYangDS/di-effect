@@ -12,7 +12,7 @@ Registry posture: `extended` tier, `manual` proof lane, opt-in only.
 - Runtime config: [`dagster.yaml`](dagster.yaml), [`workspace.yaml`](workspace.yaml)
 - Container exec command: `di-effect tools dagster exec -- <dagster command>`
 - Repository module:
-  [`di_effect_tooling.tools.dagster.workflows.repository`][ref-1]
+  [`di_effect_tooling.tools.dagster.workflows.repository`][implementation-dagster-repository]
 
 ---
 
@@ -47,4 +47,4 @@ di-effect tools stacks down dagster
   remain projections of the canonical orchestration compilation plan instead of tool-local graph
   compilers.
 
-[ref-1]: ../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
+[implementation-dagster-repository]: ../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
