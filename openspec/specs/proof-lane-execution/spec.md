@@ -3144,6 +3144,13 @@ Mermaid render checks.
 - THEN it MUST skip browser installation
 - AND it MUST print that Mermaid render is not selected for the diff
 
+#### Scenario: projection tests assert the script boundary
+
+- GIVEN hosted GitLab docs job projection tests validate runtime ordering
+- WHEN Mermaid browser bootstrap is represented by a tracked script
+- THEN the tests MUST assert that the runtime check precedes the script invocation
+- AND they MUST NOT depend on private inline shell markers from the installer body
+
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
 [implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py

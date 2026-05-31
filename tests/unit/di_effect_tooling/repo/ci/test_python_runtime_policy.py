@@ -150,7 +150,7 @@ def test_hosted_gitlab_non_portability_jobs_assert_default_python(surface: Path)
         'sh .config/ci/scripts/install_node_from_nodesource.sh'
     ) < docs_script.index('sh .config/ci/scripts/check_python_runtime.sh')
     assert docs_script.index('sh .config/ci/scripts/check_python_runtime.sh') < docs_script.index(
-        'set -euo pipefail'
+        'sh .config/ci/scripts/install_mermaid_browser.sh'
     )
 
 
