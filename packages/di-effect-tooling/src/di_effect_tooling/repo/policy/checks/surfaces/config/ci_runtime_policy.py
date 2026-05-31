@@ -44,7 +44,7 @@ from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
     OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY,
 )
 from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
-    collect_pydantic_lock_policy_issues,
+    collect_pydantic_optional_boundary_issues,
 )
 from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
     CLI_FRAMEWORK_ACTIVE_ADAPTER,
@@ -63,6 +63,9 @@ from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import 
 )
 from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
     collect_cli_framework_migration_proof_gate_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_optional_pydantic import (
+    check_hosted_optional_pydantic_smoke_surfaces,
 )
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
     load_python_portability_runtime_policy,
@@ -147,6 +150,12 @@ def collect_ci_runtime_policy_issues(root: Path) -> list[str]:
     _check_cli_framework_policy(issues)
     _check_hosted_gitlab_surfaces(issues, root, default_python, portability_lanes)
     _check_hosted_github_surfaces(issues, root, default_python, portability_lanes)
+    check_hosted_optional_pydantic_smoke_surfaces(
+        issues,
+        root,
+        gitlab_surfaces=_HOSTED_GITLAB_SURFACES,
+        github_surfaces=_HOSTED_GITHUB_SURFACES,
+    )
     _check_local_emulator_surfaces(issues, root, default_python, portability_lanes)
     _check_active_runtime_guidance_surfaces(issues, root)
     return issues
@@ -252,7 +261,7 @@ def _check_pydantic_policy(issues: list[str], root: Path) -> None:
                 '.config/tooling/repo/optional_dependencies.toml: '
                 f'pydantic promotion gate missing {fragment!r}'
             )
-    issues.extend(collect_pydantic_lock_policy_issues(root))
+    issues.extend(collect_pydantic_optional_boundary_issues(root))
 
 
 def _check_cli_framework_policy(issues: list[str]) -> None:

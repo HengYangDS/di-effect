@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.config.ci_runtime_policy as cli_module
+import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_optional_pydantic as pydantic_smoke
 import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_policy as runtime_policy
 from tests._factories import repository_root
 
@@ -38,6 +39,21 @@ def test_ci_runtime_policy_composes_cli_framework_proof_gate_issues(
     runtime_policy._check_cli_framework_policy(issues)  # noqa: SLF001
 
     assert 'cli proof gate issue' in issues
+
+
+def test_ci_runtime_policy_composes_pydantic_optional_boundary_issues(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        runtime_policy,
+        'collect_pydantic_optional_boundary_issues',
+        lambda _root: ['pydantic optional boundary issue'],
+    )
+    issues: list[str] = []
+
+    runtime_policy._check_pydantic_policy(issues, Path.cwd())  # noqa: SLF001
+
+    assert 'pydantic optional boundary issue' in issues
 
 
 def test_local_act_matrix_requires_python_runtime_check() -> None:
@@ -93,6 +109,58 @@ def test_local_act_matrix_requires_authority_python_lanes() -> None:
     ]
 
 
+def test_gitlab_optional_pydantic_smoke_rejects_retired_profile_variable() -> None:
+    issues: list[str] = []
+    payload = _gitlab_optional_pydantic_payload(('orchestration', 'governance'))
+    payload['variables']['ENABLE_PYDANTIC2_PROFILES'] = '0'
+
+    pydantic_smoke.check_gitlab_optional_pydantic_smoke_jobs(
+        issues,
+        Path('.config/ci/templates/hosted/gitlab-ci.yml'),
+        payload,
+        profiles=('orchestration', 'governance'),
+    )  # noqa: SLF001
+
+    assert issues == [
+        '.config/ci/templates/hosted/gitlab-ci.yml: retired variable '
+        'ENABLE_PYDANTIC2_PROFILES must not exist'
+    ]
+
+
+def test_gitlab_optional_pydantic_smoke_requires_pyproject_profiles() -> None:
+    issues: list[str] = []
+    payload = _gitlab_optional_pydantic_payload(('governance',))
+
+    pydantic_smoke.check_gitlab_optional_pydantic_smoke_jobs(
+        issues,
+        Path('.config/ci/templates/hosted/gitlab-ci.yml'),
+        payload,
+        profiles=('orchestration', 'governance'),
+    )  # noqa: SLF001
+
+    assert issues == [
+        '.config/ci/templates/hosted/gitlab-ci.yml: tests-pydantic-profiles matrix PROFILE '
+        'must be orchestration, governance'
+    ]
+
+
+def test_github_optional_pydantic_smoke_requires_pyproject_profiles() -> None:
+    issues: list[str] = []
+    payload = _github_optional_pydantic_payload(('governance',))
+
+    pydantic_smoke.check_github_optional_pydantic_smoke_jobs(
+        issues,
+        Path('.config/ci/templates/hosted/github-actions.yml'),
+        payload,
+        profiles=('orchestration', 'governance'),
+    )  # noqa: SLF001
+
+    assert issues == [
+        '.config/ci/templates/hosted/github-actions.yml: tests-pydantic-profiles matrix profile '
+        'must be orchestration, governance'
+    ]
+
+
 def test_active_runtime_guidance_rejects_tox_ini_ssot_claim(tmp_path: Path) -> None:
     adr = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-example.md'
     adr.parent.mkdir(parents=True)
@@ -142,3 +210,56 @@ def test_active_runtime_guidance_rejects_retired_ruff_runtime_floor(tmp_path: Pa
         '.config/tooling/repo/python_portability_authority.toml as Python '
         "runtime/portability authority; remove obsolete marker 'Requires Python 3.7+'"
     ]
+
+
+def _gitlab_optional_pydantic_payload(profiles: tuple[str, ...]) -> dict[str, object]:
+    return {
+        'variables': {'ENABLE_PYDANTIC_PROFILES': '0'},
+        'tests-pydantic': {
+            'script': [
+                'sh .config/ci/scripts/run_optional_pydantic_smoke.sh optional-pydantic '
+                '.config/requirements/requirements-optional-pydantic.lock'
+            ]
+        },
+        'tests-pydantic-profiles': {
+            'parallel': {'matrix': [{'PROFILE': profile} for profile in profiles]},
+            'rules': [{'if': '$ENABLE_PYDANTIC_PROFILES == "1"'}],
+            'script': [
+                'sh .config/ci/scripts/run_optional_pydantic_smoke.sh '
+                'optional-pydantic-${PROFILE} '
+                '.config/requirements/requirements-optional-pydantic-${PROFILE}.lock'
+            ],
+        },
+    }
+
+
+def _github_optional_pydantic_payload(profiles: tuple[str, ...]) -> dict[str, object]:
+    return {
+        'jobs': {
+            'tests-pydantic': {
+                'steps': [
+                    {
+                        'run': (
+                            'sh .config/ci/scripts/run_optional_pydantic_smoke.sh '
+                            'optional-pydantic '
+                            '.config/requirements/requirements-optional-pydantic.lock'
+                        )
+                    }
+                ]
+            },
+            'tests-pydantic-profiles': {
+                'if': "${{ vars.ENABLE_PYDANTIC_PROFILES == '1' }}",
+                'strategy': {'matrix': {'profile': list(profiles)}},
+                'steps': [
+                    {
+                        'run': (
+                            'sh .config/ci/scripts/run_optional_pydantic_smoke.sh '
+                            'optional-pydantic-${{ matrix.profile }} '
+                            '.config/requirements/requirements-optional-pydantic-'
+                            '${{ matrix.profile }}.lock'
+                        )
+                    }
+                ],
+            },
+        }
+    }

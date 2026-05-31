@@ -12,6 +12,7 @@ import pytest
 import di_effect_tooling.repo.policy.checks.quality.optional_dependencies as optional_dependencies_policy
 from tests._toml import load_toml_mapping_file
 from tests._toml import write_toml_mapping_text_file
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
@@ -149,6 +150,71 @@ def test_pydantic_lock_policy_passes_for_repository() -> None:
     assert issues == []
 
 
+def test_pydantic_optional_boundary_passes_for_repository() -> None:
+    issues = optional_dependencies_policy.collect_pydantic_optional_boundary_issues(Path.cwd())
+
+    assert issues == []
+
+
+def test_pydantic_optional_boundary_rejects_owner_mandatory_dependency(tmp_path: Path) -> None:
+    _write_minimal_pydantic_boundary(tmp_path)
+    package_pyproject = tmp_path / 'packages' / 'di-effect-stdlib' / 'pyproject.toml'
+    write_toml_text_file(
+        package_pyproject,
+        '\n'.join(
+            [
+                '[project]',
+                'dependencies = ["pydantic>=2.13.4"]',
+                '',
+                '[project.optional-dependencies]',
+                'pydantic = ["pydantic>=2.13.4"]',
+            ]
+        )
+        + '\n',
+    )
+
+    issues = optional_dependencies_policy.collect_pydantic_optional_boundary_issues(tmp_path)
+
+    assert (
+        'packages/di-effect-stdlib/pyproject.toml: pydantic owner package must not list '
+        'pydantic in mandatory dependencies while policy mode is '
+        'optional-runtime-present-validation'
+    ) in issues
+
+
+def test_pydantic_optional_boundary_rejects_missing_profile_artifact(tmp_path: Path) -> None:
+    _write_minimal_pydantic_boundary(tmp_path)
+    (
+        tmp_path / '.config' / 'requirements' / 'requirements-optional-pydantic-governance.lock'
+    ).unlink()
+
+    issues = optional_dependencies_policy.collect_pydantic_optional_boundary_issues(tmp_path)
+
+    assert (
+        '.config/requirements/requirements-optional-pydantic-governance.lock: generated optional '
+        'pydantic artifact is missing'
+    ) in issues
+
+
+def test_pydantic_optional_boundary_requires_pydantic_in_profile_locks(
+    tmp_path: Path,
+) -> None:
+    _write_minimal_pydantic_boundary(tmp_path)
+    (
+        tmp_path / '.config' / 'requirements' / 'requirements-optional-pydantic-governance.lock'
+    ).write_text(
+        'openmetadata-ingestion==1.12.9.0\n',
+        encoding='utf-8',
+    )
+
+    issues = optional_dependencies_policy.collect_pydantic_optional_boundary_issues(tmp_path)
+
+    assert (
+        '.config/requirements/requirements-optional-pydantic-governance.lock: profile optional '
+        'pydantic lock must include pydantic'
+    ) in issues
+
+
 def test_pydantic_lock_policy_rejects_base_lock_below_floor(tmp_path: Path) -> None:
     requirements_dir = tmp_path / '.config' / 'requirements'
     requirements_dir.mkdir(parents=True)
@@ -211,3 +277,50 @@ def test_pydantic_lock_policy_accepts_bounded_governance_profile_exception(
     issues = optional_dependencies_policy.collect_pydantic_lock_policy_issues(tmp_path)
 
     assert issues == []
+
+
+def _write_minimal_pydantic_boundary(root: Path) -> None:
+    (root / 'packages' / 'di-effect-stdlib').mkdir(parents=True)
+    (root / '.config' / 'requirements').mkdir(parents=True)
+    write_toml_text_file(
+        root / 'pyproject.toml',
+        '\n'.join(
+            [
+                '[tool.di_effect.optional_requirements_groups]',
+                '',
+                '[tool.di_effect.optional_requirements_groups.profiles]',
+                'governance = ["openmetadata"]',
+            ]
+        )
+        + '\n',
+    )
+    write_toml_text_file(
+        root / 'packages' / 'di-effect-stdlib' / 'pyproject.toml',
+        '\n'.join(
+            [
+                '[project]',
+                'dependencies = ["attrs>=26.1.0"]',
+                '',
+                '[project.optional-dependencies]',
+                'pydantic = ["pydantic>=2.13.4"]',
+            ]
+        )
+        + '\n',
+    )
+    requirements_dir = root / '.config' / 'requirements'
+    (requirements_dir / 'requirements-optional-pydantic.txt').write_text(
+        '# Group: optional-pydantic\npydantic>=2.13.4\n',
+        encoding='utf-8',
+    )
+    (requirements_dir / 'requirements-optional-pydantic.lock').write_text(
+        'pydantic==2.13.4\n',
+        encoding='utf-8',
+    )
+    (requirements_dir / 'requirements-optional-pydantic-governance.txt').write_text(
+        '# Group: optional-pydantic-governance\nopenmetadata-ingestion>=1.12.9.0\n',
+        encoding='utf-8',
+    )
+    (requirements_dir / 'requirements-optional-pydantic-governance.lock').write_text(
+        'openmetadata-ingestion==1.12.9.0\npydantic==2.11.10\n',
+        encoding='utf-8',
+    )

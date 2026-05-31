@@ -10,12 +10,16 @@ Boundary: Parse policy file with strict validation.
 # ============================================================================
 
 import re
+from collections.abc import Mapping as MappingABC
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_stdlib.packaging.requirements import parse_requirement_name
+from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
@@ -142,6 +146,18 @@ def collect_pydantic_lock_policy_issues(root: Path) -> list[str]:
     return issues
 
 
+def collect_pydantic_optional_boundary_issues(root: Path) -> list[str]:
+    """Return optional Pydantic owner, artifact, and lock boundary issues."""
+    issues: list[str] = []
+    root = root.resolve()
+    lock_policy = _pydantic_lock_policy()
+
+    _check_pydantic_owner_package(issues, root, lock_policy=lock_policy)
+    _check_pydantic_requirement_artifacts(issues, root, lock_policy=lock_policy)
+    issues.extend(collect_pydantic_lock_policy_issues(root))
+    return issues
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -155,6 +171,120 @@ class _PydanticLockPolicy:
     base_min_version: str
     retired_group_stems: tuple[str, ...]
     profile_floor_exceptions: tuple[PydanticProfileFloorException, ...]
+
+
+def _check_pydantic_owner_package(
+    issues: list[str],
+    root: Path,
+    *,
+    lock_policy: _PydanticLockPolicy,
+) -> None:
+    values = _BOUND_POLICY_VALUES()
+    owner_package = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE'])
+    extra = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_EXTRA'])
+    runtime_family = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY'])
+    package_pyproject = root / 'packages' / owner_package / 'pyproject.toml'
+    rel_path = _rel_path(root, package_pyproject)
+
+    if not package_pyproject.exists():
+        issues.append(f'{rel_path}: pydantic owner package pyproject is missing')
+        return
+
+    project = _mapping(load_pyproject(package_pyproject).get('project'))
+    required = _string_sequence(project.get('dependencies'))
+    if any(parse_requirement_name(requirement) == 'pydantic' for requirement in required):
+        issues.append(
+            f'{rel_path}: pydantic owner package must not list pydantic in mandatory '
+            'dependencies while policy mode is optional-runtime-present-validation'
+        )
+
+    optional_dependencies = _mapping(project.get('optional-dependencies'))
+    extra_requirements = _string_sequence(optional_dependencies.get(extra))
+    if not extra_requirements:
+        issues.append(f'{rel_path}: pydantic owner package must expose optional extra {extra!r}')
+        return
+
+    pydantic_requirements = [
+        requirement
+        for requirement in extra_requirements
+        if parse_requirement_name(requirement) == 'pydantic'
+    ]
+    if not pydantic_requirements:
+        issues.append(f'{rel_path}: optional extra {extra!r} must include a pydantic requirement')
+        return
+
+    if runtime_family == 'pydantic2' and not any(
+        _requirement_has_floor(requirement, lock_policy.base_min_version)
+        for requirement in pydantic_requirements
+    ):
+        issues.append(
+            f'{rel_path}: optional extra {extra!r} must require pydantic>='
+            f'{lock_policy.base_min_version}'
+        )
+
+
+def _check_pydantic_requirement_artifacts(
+    issues: list[str],
+    root: Path,
+    *,
+    lock_policy: _PydanticLockPolicy,
+) -> None:
+    profiles = _pydantic_profile_names(root)
+    expected_groups = (
+        lock_policy.base_group,
+        *(f'{lock_policy.base_group}-{name}' for name in profiles),
+    )
+    requirements_dir = root / '.config' / 'requirements'
+
+    for group in expected_groups:
+        _check_pydantic_requirement_artifact(
+            issues,
+            root,
+            requirements_dir / f'requirements-{group}.txt',
+            group=group,
+        )
+        lock_path = requirements_dir / f'requirements-{group}.lock'
+        _check_pydantic_requirement_artifact(issues, root, lock_path, group=group)
+
+    expected_lock_names = {f'requirements-{group}.lock' for group in expected_groups}
+    for lock_path in sorted(requirements_dir.glob('requirements-optional-pydantic*.lock')):
+        if lock_path.name not in expected_lock_names:
+            issues.append(
+                f'{_rel_path(root, lock_path)}: optional pydantic lock has no matching '
+                'pyproject.toml optional requirements profile'
+            )
+
+
+def _check_pydantic_requirement_artifact(
+    issues: list[str],
+    root: Path,
+    path: Path,
+    *,
+    group: str,
+) -> None:
+    rel_path = _rel_path(root, path)
+    if not path.exists():
+        issues.append(f'{rel_path}: generated optional pydantic artifact is missing')
+        return
+    if path.suffix != '.txt':
+        return
+    group_line = f'# Group: {group}'
+    lines = read_lines(path, encoding='utf-8')
+    if group_line not in lines:
+        issues.append(f'{rel_path}: generated optional pydantic artifact must declare {group_line}')
+    if group == 'optional-pydantic' and not any(
+        parse_requirement_name(line) == 'pydantic' for line in lines
+    ):
+        issues.append(f'{rel_path}: base optional pydantic requirements must include pydantic')
+
+
+def _pydantic_profile_names(root: Path) -> tuple[str, ...]:
+    pyproject = load_pyproject(root / 'pyproject.toml')
+    tool = _mapping(pyproject.get('tool'))
+    di_effect = _mapping(tool.get('di_effect'))
+    groups = _mapping(di_effect.get('optional_requirements_groups'))
+    profiles = _mapping(groups.get('profiles'))
+    return tuple(name for name in profiles if isinstance(name, str))
 
 
 def _parse_ignore_unused(raw: object) -> dict[str, tuple[str, ...]]:
@@ -359,6 +489,7 @@ def _check_profile_pydantic_lock(
     profile_floor_exceptions: tuple[PydanticProfileFloorException, ...],
 ) -> None:
     if pydantic_version is None:
+        issues.append(f'{rel_path}: profile optional pydantic lock must include pydantic')
         return
     if not pydantic_version.startswith('2.'):
         issues.append(
@@ -449,6 +580,29 @@ def _rel_path(root: Path, path: Path) -> str:
         return path.relative_to(root).as_posix()
     except ValueError:
         return path.as_posix()
+
+
+def _mapping(value: object) -> dict[str, object]:
+    if isinstance(value, MappingABC):
+        return {
+            key: item
+            for key, item in cast(MappingABC[object, object], value).items()
+            if isinstance(key, str)
+        }
+    return {}
+
+
+def _string_sequence(value: object) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        return ()
+    return tuple(item for item in value if isinstance(item, str))
+
+
+def _requirement_has_floor(requirement: str, minimum: str) -> bool:
+    match = re.search(r'>=\s*([0-9][^,;\s]*)', requirement)
+    if match is None:
+        return False
+    return _compare_versions(match.group(1), minimum) >= 0
 
 
 # ============================================================================

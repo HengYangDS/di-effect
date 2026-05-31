@@ -762,3 +762,17 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND active Ruff or runbook guidance MUST NOT carry retired `Python 3.7+` runtime-floor notes
 - AND archived history, generated docs, dependency-version examples, and release notes MAY retain
   historical Python-version evidence without redefining the active runtime contract
+
+#### Scenario: optional Pydantic boundary composes owner package, generated artifacts, and hosted smoke
+
+- GIVEN the optional dependency policy declares Pydantic as an optional runtime integration
+- WHEN `di-effect repo check config ci-runtime-policy` runs
+- THEN the configured owner package MUST keep Pydantic out of mandatory dependencies
+- AND the configured owner package MUST expose the configured Pydantic extra with the configured
+  Pydantic 2 floor
+- AND generated optional Pydantic requirement artifacts MUST match the root optional requirement
+  profile set
+- AND every optional Pydantic lock MUST pin the configured Pydantic 2 runtime family, except for
+  bounded policy-declared profile floor exceptions
+- AND hosted GitLab and GitHub optional Pydantic smoke jobs MUST cover the same profile set as
+  `pyproject.toml`
