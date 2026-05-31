@@ -114,8 +114,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Context Isolation**: Request scope uses stdlib `contextvars`; retired compatibility-lane
   backport notes remain in [ADR-008](adr-008-backports-integration.md) as historical context.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
@@ -376,3 +377,4 @@ Notes:
 [ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml

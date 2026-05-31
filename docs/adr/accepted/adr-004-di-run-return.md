@@ -111,8 +111,9 @@ This ADR defines which budgets apply.
 - **Exception Hierarchy**: Framework exceptions follow
   [ADR-007](adr-007-exceptions-implementation.md).
 - **TypeVar Policy**: Type variables follow [ADR-009](adr-009-type-variable-management.md).
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
@@ -328,3 +329,4 @@ async def run_with_async_injector(injector: Any, computation: Any) -> Any:
 [ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
+[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml

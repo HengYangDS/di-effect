@@ -145,8 +145,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-12]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: typing_extensions is allowed and preferred for advanced typing.
 - **Project Standard**: Use [`attrs.frozen`][ref-4] with slots; no dataclasses; follow
   [Guidelines: Context + Rationale (Docs Mirror)][ref-5].
@@ -424,6 +425,7 @@ Appendix content is retained in this ADR; no external appendix file is required.
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
 [ref-10]: ../../../packages/di-effect-core/src/di_effect_core/result/logging.py
 [ref-11]: ../../../packages/di-effect-core/src/di_effect_core/serde/core.py
+[ref-12]: ../../../.config/tooling/repo/python_portability_authority.toml
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/result/combinators.py
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/result/inspectors.py
 [ref-4]: https://www.attrs.org/en/stable/api.html

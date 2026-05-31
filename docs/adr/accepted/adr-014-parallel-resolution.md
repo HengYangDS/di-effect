@@ -101,8 +101,9 @@ This ADR defines which budgets apply.
 
 - **GIL**: Threads do not scale CPU-bound work.
 - **Determinism**: Resolution must remain deterministic.
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over
   custom pools.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
@@ -302,3 +303,4 @@ Notes:
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml

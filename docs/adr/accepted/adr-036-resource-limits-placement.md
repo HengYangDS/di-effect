@@ -150,7 +150,9 @@ This ADR defines which budgets apply to each package tier.
   ([ADR-020](adr-020-enterprise-architecture.md))
 - **Hook-based extensibility**: Extensions integrate through hooks
   ([ADR-011](adr-011-observability-strategy.md), [ADR-027](adr-027-hook-contracts.md))
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-22]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections
 - **SSOT**: Package boundaries are defined here, not duplicated elsewhere
 
 ---
@@ -549,6 +551,7 @@ class MetricsPlugin:
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
 [ref-20]: ../../../packages/di-effect-adapters/src/di_effect_adapters/cache/redis.py
 [ref-21]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py
+[ref-22]: ../../../.config/tooling/repo/python_portability_authority.toml
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/runtime/resilience.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/config.py

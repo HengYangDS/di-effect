@@ -124,8 +124,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
   handled in [ADR-008](adr-008-backports-integration.md).
 - **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2]; no PEP 695
@@ -391,3 +392,4 @@ not the registry definition.
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/types.py
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#type-system
+[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml

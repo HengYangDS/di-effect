@@ -112,8 +112,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
@@ -335,3 +336,4 @@ def name_key_from_path(path: Path) -> NameKey:
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml

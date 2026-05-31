@@ -111,8 +111,9 @@ This ADR defines which budgets apply.
 
 - **Core typing**: Public APIs keep explicit type hints.
 - **Boundary placement**: Configuration is an extension layer, not core.
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-9]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Dependency reuse**: Prefer dynaconf/python-dotenv for config loading; marshmallow or Pydantic 2
   for validation (optional extras `config` and `validation`).
 - **Error policy**: Config errors are framework errors ([ADR-028](adr-028-error-channel-policy.md))
@@ -381,3 +382,4 @@ Notes:
 [ref-6]: https://www.attrs.org/en/stable/api.html
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-8]: https://www.attrs.org/en/stable/api.html
+[ref-9]: ../../../.config/tooling/repo/python_portability_authority.toml

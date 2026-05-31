@@ -107,8 +107,9 @@ This ADR defines which budgets apply.
 
 - **Isolation**: Default Injector maintains independent caches.
 - **Thread Safety**: Global cache must be concurrency safe.
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-6]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Dependency reuse**: Prefer `cachetools` (pyproject) for eviction strategies.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
@@ -289,3 +290,4 @@ Notes:
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/scope/manager.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/global_cache.py
+[ref-6]: ../../../.config/tooling/repo/python_portability_authority.toml

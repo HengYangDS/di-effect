@@ -37,7 +37,9 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 
 ### Stage 1: Quality Gates
 
-- [OK] Add [`tox.ini`](../../../tox.ini) as the Python matrix SSOT.
+- [OK] Add
+  [Python portability authority](../../../.config/tooling/repo/python_portability_authority.toml) as
+  the Python runtime and portability-lane SSOT; keep [`tox.ini`](../../../tox.ini) as a projection.
 - [Removed] CI workflows disabled; run tests/doc checks/policy locally.
 - [OK] Capture performance baselines and publish reports (optional CI job).
 - [OK] Enforce SSOT metadata lint + package build target gate

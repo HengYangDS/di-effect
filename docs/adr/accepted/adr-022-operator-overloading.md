@@ -105,8 +105,9 @@ This ADR defines which budgets apply.
 - **Result Semantics**: Result laws follow [ADR-023](adr-023-result-type-definition.md).
 - **Thread Safety**: Operators do not alter concurrency strategy
   ([ADR-012](adr-012-thread-safety.md)).
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
@@ -477,3 +478,4 @@ Alternative is associative with an identity element but is generally not commuta
 [ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
+[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml

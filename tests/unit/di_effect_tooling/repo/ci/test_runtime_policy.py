@@ -91,3 +91,54 @@ def test_local_act_matrix_requires_authority_python_lanes() -> None:
         '.config/ci/emulators/act.matrix.yml: matrix job matrix python-version must be '
         '3.12, 3.13, 3.14'
     ]
+
+
+def test_active_runtime_guidance_rejects_tox_ini_ssot_claim(tmp_path: Path) -> None:
+    adr = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-example.md'
+    adr.parent.mkdir(parents=True)
+    adr.write_text(
+        '- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in '
+        '[`tox.ini`](../../../tox.ini) `envlist`\n',
+        encoding='utf-8',
+    )
+    issues: list[str] = []
+
+    runtime_policy._check_active_runtime_guidance_surfaces(issues, tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'docs/adr/accepted/adr-001-example.md: active runtime guidance must use '
+        '.config/tooling/repo/python_portability_authority.toml as Python '
+        "runtime/portability authority; remove obsolete marker 'CI matrix SSOT'"
+    ]
+
+
+def test_accepted_adr_python_compatibility_requires_authority_reference(tmp_path: Path) -> None:
+    adr = tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-example.md'
+    adr.parent.mkdir(parents=True)
+    adr.write_text('- **Compatibility**: Python 3.12 runtime floor.\n', encoding='utf-8')
+    issues: list[str] = []
+
+    runtime_policy._check_active_runtime_guidance_surfaces(issues, tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'docs/adr/accepted/adr-001-example.md: accepted ADR Python compatibility guidance '
+        'must reference .config/tooling/repo/python_portability_authority.toml'
+    ]
+
+
+def test_active_runtime_guidance_rejects_retired_ruff_runtime_floor(tmp_path: Path) -> None:
+    runbook = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
+    runbook.parent.mkdir(parents=True)
+    runbook.write_text(
+        '| RUN-91 | ruff | lint | stdout | Requires Python 3.7+. |\n',
+        encoding='utf-8',
+    )
+    issues: list[str] = []
+
+    runtime_policy._check_active_runtime_guidance_surfaces(issues, tmp_path)  # noqa: SLF001
+
+    assert issues == [
+        'docs/guides/reference/runbook-registry.md: active runtime guidance must use '
+        '.config/tooling/repo/python_portability_authority.toml as Python '
+        "runtime/portability authority; remove obsolete marker 'Requires Python 3.7+'"
+    ]

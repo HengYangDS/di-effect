@@ -130,8 +130,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-15]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Dependency Policy**: `pluggy`, `packaging`, and `lazy-object-proxy` are allowed in core.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
@@ -386,6 +387,7 @@ Notes:
 [ref-12]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-13]: ../../../packages/di-effect-core/src/di_effect_core/optional/core.py
 [ref-14]: https://docs.python.org/3/library/importlib.metadata.html
+[ref-15]: ../../../.config/tooling/repo/python_portability_authority.toml
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/optional.py
 [ref-3]: https://docs.python.org/3/library/importlib.metadata.html
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py

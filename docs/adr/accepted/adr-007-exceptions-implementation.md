@@ -120,8 +120,9 @@ This ADR defines which budgets apply.
   [ADR-023](adr-023-result-type-definition.md).
 - **Observability**: Exceptions support structured output and hooks
   ([ADR-011](adr-011-observability-strategy.md)).
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-10]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-2] for simple value objects; no dataclasses
@@ -341,6 +342,7 @@ Notes:
 | 1.0     | 2026-01-21 | Accepted     | Initial reuse decision                          | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py
+[ref-10]: ../../../.config/tooling/repo/python_portability_authority.toml
 [ref-2]: https://www.attrs.org/en/stable/api.html
 [ref-3]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/__init__.py

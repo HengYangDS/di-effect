@@ -112,8 +112,9 @@ This ADR defines which budgets apply.
   [ADR-007](adr-007-exceptions-implementation.md).
 - **Safe encoding**: Structured logs use [ADR-026](adr-026-serialization-strategy.md) safe encoding.
 - **Hook safety**: Hook errors are swallowed ([ADR-027](adr-027-hook-contracts.md)).
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-5]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
@@ -320,3 +321,4 @@ def price_handler() -> Result[Exception, int]:
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/base.py
+[ref-5]: ../../../.config/tooling/repo/python_portability_authority.toml

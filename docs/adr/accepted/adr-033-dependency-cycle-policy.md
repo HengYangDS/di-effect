@@ -110,8 +110,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-5]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9
   ([ADR-008](adr-008-backports-integration.md)).
 - **DepKey identity**: Dependency identity uses DepKey wrappers
@@ -302,3 +303,4 @@ def detect_cycles(edges: Iterable[Edge]) -> List[object]:
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/exceptions/resolution/cycle.py
+[ref-5]: ../../../.config/tooling/repo/python_portability_authority.toml

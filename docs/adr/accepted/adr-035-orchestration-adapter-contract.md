@@ -128,8 +128,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-7]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for value objects; no dataclasses
@@ -434,3 +435,4 @@ class OrchestrationAdapter(Protocol):
 [ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
 [ref-5]: adr-039-unified-subject-transition-kernel-and-docker-first-local-persistence.md
 [ref-6]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist
+[ref-7]: ../../../.config/tooling/repo/python_portability_authority.toml

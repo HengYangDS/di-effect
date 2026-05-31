@@ -111,8 +111,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Immutability**: Export must not modify graph state ([ADR-001](adr-001-immutability.md)).
 - **Scope semantics**: Scope naming follows [ADR-005](adr-005-scope-abstraction.md).
 - **DepKey identity**: Key metadata follows [ADR-030](adr-030-dependency-key-policy.md).
@@ -347,3 +348,4 @@ class GraphStatistics:
 [ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/graph/stats.py
+[ref-4]: ../../../.config/tooling/repo/python_portability_authority.toml

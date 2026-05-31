@@ -110,8 +110,9 @@ This ADR defines which budgets apply.
   [ADR-008](adr-008-backports-integration.md) (async-generator backport on Python < 3.7).
 - **Context propagation**: Request scope uses contextvars (stdlib or backport).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-6]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 
@@ -305,3 +306,4 @@ Notes:
 [ref-3]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/asyncio.py
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/concurrency/asyncio.py
+[ref-6]: ../../../.config/tooling/repo/python_portability_authority.toml

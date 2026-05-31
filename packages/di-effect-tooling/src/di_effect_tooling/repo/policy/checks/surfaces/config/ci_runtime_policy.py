@@ -99,6 +99,7 @@ _LOCAL_GITHUB_FAST_SURFACE = Path('.config/ci/emulators/act.yml')
 _LOCAL_GITHUB_MATRIX_SURFACE = Path('.config/ci/emulators/act.matrix.yml')
 _LOCAL_GITLAB_FAST_SURFACE = Path('.config/ci/emulators/gitlab.yml')
 _LOCAL_GITLAB_MATRIX_SURFACE = Path('.config/ci/emulators/gitlab.matrix.yml')
+_PYTHON_AUTHORITY_SURFACE = Path('.config/tooling/repo/python_portability_authority.toml')
 _REQUIRED_CI_ROLE_DIRS = frozenset({'emulators', 'policies', 'scripts', 'templates'})
 _CI_REQUIRED_ROLE_PATH_PARTS = 4
 _PYTHON_RUNTIME_CHECK = 'sh .config/ci/scripts/check_python_runtime.sh'
@@ -106,6 +107,26 @@ _MATRIX_RUNTIME_CHECK = (
     'DI_EFFECT_CI_PYTHON_MATRIX=1 PYTHON_VERSION="${{ matrix.python-version }}" '
     + _PYTHON_RUNTIME_CHECK
 )
+_ACTIVE_RUNTIME_GUIDANCE_GLOBS = (
+    'AGENTS.md',
+    'README.md',
+    'CONTRIBUTING.md',
+    '.aiassistant/rules/*.md',
+    'rules/**/*.md',
+    'docs/adr/accepted/*.md',
+    'docs/guides/**/*.md',
+    'docs/onboarding/**/*.md',
+    'docs/planning/ecosystem/*.md',
+    '.config/ci/README.md',
+)
+_OBSOLETE_RUNTIME_GUIDANCE_MARKERS = (
+    'CI matrix SSOT',
+    'CI matrix is SSOT',
+    'Python matrix SSOT',
+    '# Python 3.7+',
+    'Requires Python 3.7+',
+)
+_ACCEPTED_ADR_COMPATIBILITY_MARKER = '- **Compatibility**: Python 3.12'
 
 # ============================================================================
 # Public API
@@ -127,6 +148,7 @@ def collect_ci_runtime_policy_issues(root: Path) -> list[str]:
     _check_hosted_gitlab_surfaces(issues, root, default_python, portability_lanes)
     _check_hosted_github_surfaces(issues, root, default_python, portability_lanes)
     _check_local_emulator_surfaces(issues, root, default_python, portability_lanes)
+    _check_active_runtime_guidance_surfaces(issues, root)
     return issues
 
 
@@ -335,6 +357,63 @@ def _check_local_emulator_surfaces(
     _check_local_act_matrix(issues, root, portability_lanes)
     _check_local_gitlab_fast(issues, root, default_python)
     _check_local_gitlab_matrix(issues, root, portability_lanes)
+
+
+def _check_active_runtime_guidance_surfaces(issues: list[str], root: Path) -> None:
+    for rel_path in _iter_active_runtime_guidance_paths(root):
+        text = read_text(root / rel_path, encoding='utf-8')
+        if _check_obsolete_runtime_guidance_markers(issues, rel_path, text):
+            continue
+        _check_accepted_adr_runtime_authority(issues, rel_path, text)
+
+
+def _iter_active_runtime_guidance_paths(root: Path) -> tuple[Path, ...]:
+    seen: set[Path] = set()
+    paths: list[Path] = []
+    for pattern in _ACTIVE_RUNTIME_GUIDANCE_GLOBS:
+        for path in root.glob(pattern):
+            if not path.is_file():
+                continue
+            rel_path = path.relative_to(root)
+            if rel_path in seen:
+                continue
+            seen.add(rel_path)
+            paths.append(rel_path)
+    return tuple(sorted(paths))
+
+
+def _check_obsolete_runtime_guidance_markers(
+    issues: list[str],
+    rel_path: Path,
+    text: str,
+) -> bool:
+    found = False
+    for marker in _OBSOLETE_RUNTIME_GUIDANCE_MARKERS:
+        if marker not in text:
+            continue
+        found = True
+        issues.append(
+            f'{rel_path}: active runtime guidance must use {_PYTHON_AUTHORITY_SURFACE} '
+            f'as Python runtime/portability authority; remove obsolete marker {marker!r}'
+        )
+    return found
+
+
+def _check_accepted_adr_runtime_authority(
+    issues: list[str],
+    rel_path: Path,
+    text: str,
+) -> None:
+    if rel_path.parts[:3] != ('docs', 'adr', 'accepted'):
+        return
+    if _ACCEPTED_ADR_COMPATIBILITY_MARKER not in text:
+        return
+    if _PYTHON_AUTHORITY_SURFACE.as_posix() in text:
+        return
+    issues.append(
+        f'{rel_path}: accepted ADR Python compatibility guidance must reference '
+        f'{_PYTHON_AUTHORITY_SURFACE}'
+    )
 
 
 def _check_local_act_fast(issues: list[str], root: Path, default_python: str) -> None:

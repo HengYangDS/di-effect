@@ -110,8 +110,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12+; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist` (see
-  [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-10]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
   [ADR-008](adr-008-backports-integration.md).
@@ -308,6 +309,7 @@ semantics contract, diagnostics payload, and performance notes.
 | 1.0     | 2026-01-26 | Accepted     | Initial version                                                         | Establishes initial architecture authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision)         |
 
 [ref-1]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py
+[ref-10]: ../../../.config/tooling/repo/python_portability_authority.toml
 [ref-2]: https://www.attrs.org/en/stable/api.html
 [ref-3]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-4]: ../../../packages/di-effect-core/src/di_effect_core/runtime/maps/backend.py

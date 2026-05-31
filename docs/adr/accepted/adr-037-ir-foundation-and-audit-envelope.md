@@ -108,7 +108,9 @@ duplicate target values here.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix is SSOT in [`tox.ini`](../../../tox.ini).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-8]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Core boundary**: No changes to
   [`Result`](../../../packages/di-effect-core/src/di_effect_core/result/base.py) /
   [`Effect`](../../../packages/di-effect-core/src/di_effect_core/runtime/effect.py) /
@@ -236,3 +238,4 @@ switch; failures in IR emission are treated as errors.
 [ref-5]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-6]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
 [ref-7]: ../../guides/data-platform/spec-plan-runner.md
+[ref-8]: ../../../.config/tooling/repo/python_portability_authority.toml

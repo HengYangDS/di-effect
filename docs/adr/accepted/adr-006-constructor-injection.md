@@ -115,8 +115,9 @@ This ADR defines which budgets apply.
 - **Immutability**: Core objects favor [`attrs.frozen`][ref-2] where appropriate
   ([ADR-001](adr-001-immutability.md)).
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-5]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
@@ -299,3 +300,4 @@ Notes:
 [ref-2]: https://www.attrs.org/en/stable/api.html
 [ref-3]: https://www.attrs.org/en/stable/api.html
 [ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[ref-5]: ../../../.config/tooling/repo/python_portability_authority.toml

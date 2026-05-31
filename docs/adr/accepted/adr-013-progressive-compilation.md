@@ -108,8 +108,9 @@ This ADR defines which budgets apply.
 
 - **Immutability**: Core structures are immutable ([ADR-001](adr-001-immutability.md)).
 - **Hashability**: Execution plan tokens are canonical ([ADR-001](adr-001-immutability.md)).
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
   path) per [ADR-008](adr-008-backports-integration.md)/
   [ADR-032](adr-032-python-portability-boundary.md).
@@ -327,3 +328,4 @@ Notes:
 
 [ref-1]: https://www.attrs.org/en/stable/api.html
 [ref-2]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
+[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml

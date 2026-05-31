@@ -112,8 +112,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-8]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **DepKey identity**: Use DepKey wrappers ([ADR-030](adr-030-dependency-key-policy.md)).
 - **Error policy**: Framework failures are exceptions; business failures use Result
   ([ADR-028](adr-028-error-channel-policy.md), [ADR-023](adr-023-result-type-definition.md)).
@@ -301,3 +302,4 @@ Notes:
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/graph/core.py
 [ref-7]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
+[ref-8]: ../../../.config/tooling/repo/python_portability_authority.toml

@@ -112,8 +112,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-7]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
@@ -364,3 +365,4 @@ def emit_event(pm, event) -> None:
 [ref-4]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-5]: ../../../packages/di-effect-core/src/di_effect_core/optional/hooks.py
 [ref-6]: ../../../packages/di-effect-core/src/di_effect_core/hooks/core.py
+[ref-7]: ../../../.config/tooling/repo/python_portability_authority.toml

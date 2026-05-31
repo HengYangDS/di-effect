@@ -115,8 +115,9 @@ This ADR defines which budgets apply.
 
 ## Constraints
 
-- **Compatibility**: Python 3.12-3.14; CI matrix SSOT in [`tox.ini`](../../../tox.ini) `envlist`
-  (see [tox.ini](../../../tox.ini)).
+- **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
+  [Python portability authority][ref-18]; CI matrices and [tox.ini](../../../tox.ini) are
+  projections.
 - **Backports**: Allowed; typing-only backports use `typing_extensions`
   ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-8] for value objects; no dataclasses
@@ -341,6 +342,7 @@ class PipelineSpec:
 [ref-15]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-16]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys
 [ref-17]: ../../guides/data-platform/adapters.md#acceptance-gates---executable-checklist
+[ref-18]: ../../../.config/tooling/repo/python_portability_authority.toml
 [ref-2]: ../../../packages/di-effect-core/src/di_effect_core/injector/variants/core.py
 [ref-3]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-4]: ../../guides/data-platform/appendix.md#policy-dsl---metadata-keys

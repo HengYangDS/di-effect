@@ -37,6 +37,6 @@ di-effect policy run
 di-effect test run
 di-effect repo check layout module-layout
 di-effect repo epoch python312-readiness --output summary  # Python 3.12 epoch gate
-python -m ruff check packages tests examples tools docs conftest.py sitecustomize.py  # Python 3.7+
+python -m ruff check packages tests examples tools docs conftest.py sitecustomize.py  # Python 3.12 runtime floor
 python -m ruff format --check packages/di-effect-core/src/di_effect_core
 ```
