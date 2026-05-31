@@ -20,8 +20,8 @@ The checker scans active guidance surfaces only:
 - `.config/ci/README.md`.
 
 It does not rewrite or reject archived history, generated documents, release notes, lock files, or
-dependency-version examples. That preserves evidence history while still preventing current
-operator or agent guidance from naming retired runtime authorities.
+dependency-version examples. That preserves evidence history while still preventing current operator
+or agent guidance from naming retired runtime authorities.
 
 ## Invariants
 
