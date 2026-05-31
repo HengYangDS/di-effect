@@ -67,7 +67,7 @@ None.
   - `tests/unit/di_effect_cli/test_control_plane_commands.py`
   - `tests/unit/di_effect_cli/test_control_plane_core.py`
   - `rules/agents/agents.md`
-  - `rules/agents/coordination.md`
+  - `rules/agents/protocol/coordination.md`
   - `docs/guides/reference/ide-tooling.md`
 
 - Interfaces, migrations, or operational risks:

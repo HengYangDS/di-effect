@@ -73,8 +73,8 @@ description = "Agent protocols, coordination, and team model"
 entry_point = "rules/agents/agents.md"
 entries = [
   "rules/agents/agents.md",
-  "rules/agents/coordination.md",
-  "rules/agents/autonomy.md",
+  "rules/agents/protocol/coordination.md",
+  "rules/agents/protocol/autonomy.md",
 ]
 
 [[collection]]
@@ -113,8 +113,8 @@ entries = [
   "rules/README.md",
   "rules/guidelines.md",
   "rules/agents/agents.md",
-  "rules/agents/autonomy.md",
-  "rules/agents/coordination.md",
+  "rules/agents/protocol/autonomy.md",
+  "rules/agents/protocol/coordination.md",
   ".github/pull_request_template.md",
 ]
 

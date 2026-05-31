@@ -67,7 +67,7 @@ None.
 - `tests/unit/di_effect_cli/test_control_plane_cli.py`
 - `tests/unit/di_effect_cli/test_control_plane_commands.py`
 - `rules/agents/agents.md`
-- `rules/agents/coordination.md`
+- `rules/agents/protocol/coordination.md`
 
 Operationally, the local-first runtime becomes stricter before lease creation and blocked-state
 entry, while provider-backed `YouTrack` participation remains an explicit follow-up workflow rather

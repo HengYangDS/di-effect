@@ -37,9 +37,12 @@ When authorities conflict, read in this order:
 - [rules/README.md](../../rules/README.md): rule kernel, authority order, surface coverage, and
   mutation discipline.
 - [rules/agents/agents.md](../../rules/agents/agents.md): agent execution protocol.
-- [rules/agents/directives.md](../../rules/agents/directives.md): active repo-wide directives.
-- [rules/agents/autonomy.md](../../rules/agents/autonomy.md): autonomy defaults and reporting.
-- [rules/agents/coordination.md](../../rules/agents/coordination.md): control-plane coordination.
+- [rules/agents/directives/active.md](../../rules/agents/directives/active.md): active repo-wide
+  directives.
+- [rules/agents/protocol/autonomy.md](../../rules/agents/protocol/autonomy.md): autonomy defaults
+  and reporting.
+- [rules/agents/protocol/coordination.md](../../rules/agents/protocol/coordination.md):
+  control-plane coordination.
 - [rules/guidelines.md](../../rules/guidelines.md): engineering decision interface.
 - [rules/lint/README.md](../../rules/lint/README.md): lint schemas and prose policy.
 
@@ -64,9 +67,9 @@ Stop and resolve authority before continuing when:
 Agents should resolve the current execution protocol through:
 
 1. [Agent Guide](../../rules/agents/agents.md)
-1. [Active Agent Directives](../../rules/agents/directives.md)
-1. [Autonomy Defaults](../../rules/agents/autonomy.md)
-1. [Coordination](../../rules/agents/coordination.md)
+1. [Active Agent Directives](../../rules/agents/directives/active.md)
+1. [Autonomy Defaults](../../rules/agents/protocol/autonomy.md)
+1. [Coordination](../../rules/agents/protocol/coordination.md)
 1. Path-specific skill activation output from `di-effect control-plane check skill-activation`
 
 For docs paths, current skill activation resolves to SSOT doc governance. New or rewritten command
@@ -77,5 +80,5 @@ guidance must converge on the `di-effect` root command plane and avoid noncanoni
 ## See Also
 
 - [Guidelines Overview](guidelines-overview.md)
-- [Contributing](contributing.md)
+- [Contributing](../../CONTRIBUTING.md)
 - [Runbook Registry](../guides/reference/runbook-registry.md)

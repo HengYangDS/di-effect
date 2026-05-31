@@ -16,6 +16,9 @@ from attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.git.commands.files import git_ls_files
+from di_effect_tooling.repo.control_plane.checks.guidance.agent_rules_taxonomy import (
+    collect_agent_rules_taxonomy_issues,
+)
 from di_effect_tooling.repo.control_plane.checks.guidance.guideline_taxonomy import (
     collect_guideline_taxonomy_issues,
 )
@@ -712,6 +715,13 @@ def _collect_issues(root: Path) -> list[str]:
             *rule_contract_paths,
         )
     }
+    issues.extend(
+        collect_agent_rules_taxonomy_issues(
+            visible_paths=visible_paths,
+            documents=documents,
+            policy=policy,
+        )
+    )
     issues.extend(
         collect_guideline_taxonomy_issues(
             visible_paths=visible_paths,

@@ -30,7 +30,8 @@ map points to the domain map (or the parent document for split sections).
 - Module layout check:
   [RUN-95](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
   (`di-effect repo check layout module-layout`; [`module_layout.py`][implementation-module-layout])
-- Autonomy defaults registry: [`rules/agents/autonomy.md`](../../agents/autonomy.md)
+- Autonomy defaults registry:
+  [`rules/agents/protocol/autonomy.md`](../../agents/protocol/autonomy.md)
 - Ecosystem Plan (tier boundaries):
   [`docs/planning/archive/eco-001-ecosystem-plan.md`][planning-ecosystem]
 - REGISTRY: [`docs/operations/registry-guide.md`](../../../docs/operations/registry-guide.md)

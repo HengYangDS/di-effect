@@ -7,19 +7,19 @@ Machine facts live in the linked JSON payloads; this file is the human-readable 
 
 ## Contract
 
-| Field     | Resolution                                                                                                                                                                              |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [command-plane directive JSON][directive-command-plane-json], [DEC-011][decision-command-plane-convergence], [rules/README.md](../README.md), and [system/tao.md](../../system/tao.md). |
-| Trigger   | Task creation/update, lease acquisition, commit, handoff, closeout, projection, or any change touching directive-governed paths.                                                        |
-| Action    | Load the tracked JSON payload, project it into runtime state, align task metadata, and fail closed when active work drifts from revision.                                               |
-| Evidence  | `di-effect repo check governance agent-directives`, `di-effect control-plane sync-state`, directive projection, and task metadata fields.                                               |
-| Stop      | Stale directive acknowledgement, stale sync-state, missing governed metadata, deleted-path resurrection, or noncanonical command guidance.                                              |
+| Field     | Resolution                                                                                                                                                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [command-plane directive JSON][directive-command-plane-json], [DEC-011][decision-command-plane-convergence], [rules/README.md](../../README.md), and [system/tao.md](../../../system/tao.md). |
+| Trigger   | Task creation/update, lease acquisition, commit, handoff, closeout, projection, or any change touching directive-governed paths.                                                              |
+| Action    | Load the tracked JSON payload, project it into runtime state, align task metadata, and fail closed when active work drifts from revision.                                                     |
+| Evidence  | `di-effect repo check governance agent-directives`, `di-effect control-plane sync-state`, directive projection, and task metadata fields.                                                     |
+| Stop      | Stale directive acknowledgement, stale sync-state, missing governed metadata, deleted-path resurrection, or noncanonical command guidance.                                                    |
 
 ---
 
 ## Loading Order
 
-- Read this file after [rules/agents/agents.md](./agents.md).
+- Read this file after [rules/agents/agents.md](../agents.md).
 - Load the active machine payload from
   [docs/\_meta/agent_directives/command_plane_convergence.json][directive-command-plane-json].
 - Project the active revision into `var/tools/control_plane/directive.json`.
@@ -125,5 +125,5 @@ next validation command.
 - If the directive payload and this Markdown summary appear to disagree, obey the JSON payload and
   fix this summary.
 
-[decision-command-plane-convergence]: ../../docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md
-[directive-command-plane-json]: ../../docs/_meta/agent_directives/command_plane_convergence.json
+[decision-command-plane-convergence]: ../../../docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md
+[directive-command-plane-json]: ../../../docs/_meta/agent_directives/command_plane_convergence.json

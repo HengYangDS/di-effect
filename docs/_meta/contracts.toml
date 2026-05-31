@@ -242,7 +242,7 @@ warn_only = false
 [[contracts]]
 name = "rules-agent-autonomy-structure"
 level = "L2"
-patterns = ["rules/agents/autonomy.md"]
+patterns = ["rules/agents/protocol/autonomy.md"]
 required_fields = []
 required_headings = [
   "Contract",
@@ -274,7 +274,7 @@ warn_only = false
 [[contracts]]
 name = "rules-agent-directives-structure"
 level = "L2"
-patterns = ["rules/agents/directives.md"]
+patterns = ["rules/agents/directives/active.md"]
 required_fields = []
 required_headings = [
   "Contract",
@@ -300,7 +300,7 @@ warn_only = false
 [[contracts]]
 name = "rules-agent-coordination-structure"
 level = "L2"
-patterns = ["rules/agents/coordination.md"]
+patterns = ["rules/agents/protocol/coordination.md"]
 required_fields = []
 required_headings = [
   "Contract",

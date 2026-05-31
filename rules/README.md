@@ -182,14 +182,14 @@ changes activation, ownership, stop behavior, or reference lookup.
 
 <!-- DOC-AUTO: rules_placement_taxonomy -->
 
-| Surface                                           | Owns                                                                          | Must Not Own                                           |
-| ------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [rules/agents/](agents/agents.md)                 | agent loading, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
-| [rules/guidelines.md](guidelines.md)              | engineering decision interface and stable thresholds                          | volatile commands, generated inventories, version pins |
-| [rules/guidelines/](guidelines/)                  | engineering decision surfaces, rationale, compact examples, reference pages   | duplicate SSOT policy or historical migration plans    |
-| [rules/lint/](lint/README.md)                     | lint schemas and custom prose rules                                           | tracked debt baselines or tool configs                 |
-| [docs/](../docs/README.md)                        | SSOT policy, runbooks, ADR/DEC rationale, registries                          | chat-local operating defaults                          |
-| [.config/tooling/repo/](../.config/tooling/repo/) | machine-enforced repo policy facts                                            | explanatory prose-only rules                           |
+| Surface                                           | Owns                                                                                                | Must Not Own                                           |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [rules/agents/](agents/agents.md)                 | agent entrypoint, protocol taxonomy, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
+| [rules/guidelines.md](guidelines.md)              | engineering decision interface and stable thresholds                                                | volatile commands, generated inventories, version pins |
+| [rules/guidelines/](guidelines/)                  | engineering decision surfaces, rationale, compact examples, reference pages                         | duplicate SSOT policy or historical migration plans    |
+| [rules/lint/](lint/README.md)                     | lint schemas and custom prose rules                                                                 | tracked debt baselines or tool configs                 |
+| [docs/](../docs/README.md)                        | SSOT policy, runbooks, ADR/DEC rationale, registries                                                | chat-local operating defaults                          |
+| [.config/tooling/repo/](../.config/tooling/repo/) | machine-enforced repo policy facts                                                                  | explanatory prose-only rules                           |
 
 <!-- /DOC-AUTO -->
 
@@ -217,7 +217,7 @@ The lowercase root activation filename is prohibited. The neutral host activatio
 ## Coordination
 
 - Control-plane coordination is the standard protocol; see
-  [rules/agents/coordination.md](./agents/coordination.md).
+  [rules/agents/protocol/coordination.md](./agents/protocol/coordination.md).
 - Coordination runtime state lives under `var/tools/control_plane/`.
 - Active directive metadata is projected through
   [docs/\_meta/agent_manifest.json](../docs/_meta/agent_manifest.json); do not treat host-specific

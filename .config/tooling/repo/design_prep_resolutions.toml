@@ -343,7 +343,7 @@ decision = "absorbed"
 reason = "Retained design-prep rule facts are absorbed as agent-governance evidence; active rule files, directives, and agent-surface specs remain the executable coordination authority."
 evidence = [
   "rules/agents/agents.md",
-  "rules/agents/directives.md",
+  "rules/agents/directives/active.md",
   "docs/_meta/agent_manifest.json",
   "openspec/specs/agent-surface-contracts/spec.md",
 ]
@@ -472,10 +472,10 @@ date = "2026-05-18"
 [[resolution]]
 path = "docs/_meta/stable_paths.toml"
 decision = "rejected"
-reason = "Retained design-prep stable-path metadata removes current hard agent-directive paths and rewrites consumers toward stale DocOS helper names; current dev keeps directives.md and the active directive JSON as stable agent entrypoints."
+reason = "Retained design-prep stable-path metadata removes current hard agent-directive paths and rewrites consumers toward stale DocOS helper names; current dev keeps the active directive Markdown and JSON as stable agent entrypoints."
 evidence = [
   "AGENTS.md",
-  "rules/agents/directives.md",
+  "rules/agents/directives/active.md",
   "docs/_meta/stable_paths.toml",
   "docs/planning/design-prep/terminal-absorption.md",
 ]
@@ -489,7 +489,7 @@ reason = "Retained design-prep agent team README content is already represented 
 evidence = [
   ".config/tooling/control_plane/team/README.md",
   "skills/di-effect-agent-workspace-bootstrap/references/bootstrap_reference.md",
-  "rules/agents/coordination.md",
+  "rules/agents/protocol/coordination.md",
 ]
 resolved_by = "agentic-design-prep-stale-config-small-slices"
 date = "2026-05-18"
@@ -561,7 +561,7 @@ reason = "Retained design-prep agent guide contract removes Tao, directives, ret
 evidence = [
   ".config/tooling/repo/agent_guide_contract.toml",
   "AGENTS.md",
-  "rules/agents/directives.md",
+  "rules/agents/directives/active.md",
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
 ]
 resolved_by = "agentic-design-prep-stale-command-policy-configs"
@@ -674,7 +674,7 @@ reason = "Retained design-prep projection contracts add the absent and retired t
 evidence = [
   ".config/tooling/repo/meta/projection_contracts.toml",
   "docs/dec/accepted/dec-011-single-command-plane-and-directive-driven-convergence.md",
-  "rules/agents/directives.md",
+  "rules/agents/directives/active.md",
   "openspec/specs/taxonomy-governance/spec.md",
 ]
 resolved_by = "agentic-design-prep-meta-root-config-residue"

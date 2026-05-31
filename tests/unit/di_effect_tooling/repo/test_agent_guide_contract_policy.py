@@ -88,7 +88,7 @@ def test_defaults_are_loaded() -> None:
     assert not any(
         contract.path == 'rules/agents/agents.md' for contract in policy.RULE_SURFACE_CONTRACTS
     )
-    assert policy.RULE_SURFACE_CONTRACTS[0].path == 'rules/agents/autonomy.md'
+    assert policy.RULE_SURFACE_CONTRACTS[0].path == 'rules/agents/protocol/autonomy.md'
     assert 'Contract' in policy.RULE_SURFACE_CONTRACTS[0].sections
     assert policy.RULE_SURFACE_CONTRACTS[0].max_heading_level == 2
     assert policy.RULE_CONTRACT_PATH_GLOBS == (
@@ -195,6 +195,19 @@ def test_defaults_are_loaded() -> None:
         'skills/*/agents/interface.yaml',
         'skills/*/agents/interface.yaml.meta.toml',
     )
+    assert policy.AGENT_RULES_ENTRYPOINT_PATHS == ('rules/agents/agents.md',)
+    assert policy.AGENT_RULES_PROTOCOL_PATHS == (
+        'rules/agents/protocol/autonomy.md',
+        'rules/agents/protocol/coordination.md',
+    )
+    assert policy.AGENT_RULES_DIRECTIVE_PATHS == ('rules/agents/directives/active.md',)
+    assert policy.AGENT_RULES_MAX_ENTRYPOINT_LINES == 240
+    assert policy.AGENT_RULES_MAX_PROTOCOL_LINES == 420
+    assert policy.AGENT_RULES_MAX_DIRECTIVE_LINES == 180
+    assert policy.AGENT_RULES_ROLE_ROWS[0].name == 'Entry'
+    assert policy.AGENT_RULES_ROLE_ROWS[0].surface_path == 'rules/agents/agents.md'
+    assert policy.AGENT_RULES_ROLE_ROWS[1].surface_path == 'rules/agents/protocol/'
+    assert policy.AGENT_RULES_ROLE_ROWS[2].surface_path == 'rules/agents/directives/'
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -288,6 +301,10 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert policy.AGENT_PROTOCOL_SURFACE_EXACT_PATHS == ('AGENTS.md',)
         assert policy.AGENT_PROTOCOL_SURFACE_PREFIX_PATHS == ('rules/agents/',)
         assert policy.AGENT_PROTOCOL_SURFACE_GLOB_PATHS == ('skills/*/agents/interface.yaml',)
+        assert policy.AGENT_RULES_ENTRYPOINT_PATHS == ('rules/agents/agents.md',)
+        assert 'rules/agents/protocol/autonomy.md' in policy.AGENT_RULES_PROTOCOL_PATHS
+        assert policy.AGENT_RULES_DIRECTIVE_PATHS == ('rules/agents/directives/active.md',)
+        assert policy.AGENT_RULES_ROLE_ROWS[0].surface_path == 'rules/agents/agents.md'
         assert policy.RULE_CONTRACT_ALL_RULES_MAX_HEADING_LEVEL == 3
         assert policy.RULE_CONTRACT_DISALLOWED_PATH_PREFIXES == ('rules/lint/baselines/',)
         assert policy.GUIDELINE_ENTRYPOINT_PATH == 'rules/guidelines.md'

@@ -229,7 +229,7 @@ def test_design_prep_resolution_for_entry_supports_filtered_owner_surface_batche
     assert (
         module.resolution_for_entry(
             {
-                'path': 'rules/agents/coordination.md',
+                'path': 'rules/agents/protocol/coordination.md',
                 'classification': 'useful_design_fact',
                 'top_level': 'rules',
                 'requires_openspec': True,

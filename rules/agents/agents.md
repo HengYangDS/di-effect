@@ -57,15 +57,29 @@ If conflicts exist, obey the highest authority.
 1. [Tao](../../system/tao.md)
 1. [Rules System](../README.md)
 1. [Agent Guide](agents.md) (this file)
-1. [Active Agent Directives](directives.md)
-1. [Agent Autonomy](autonomy.md)
-1. [Agent Coordination](coordination.md)
+1. [Active Agent Directives](directives/active.md)
+1. [Agent Autonomy](protocol/autonomy.md)
+1. [Agent Coordination](protocol/coordination.md)
 1. [Development Guidelines](../guidelines.md)
 1. [Docs Index](../../docs/README.md)
 1. [ADR Index](../../docs/adr/adr-index.md)
 1. [Repo Layout](../../docs/guides/reference/repo-layout.md)
 1. [Autonomous Execution](../../docs/guides/reference/autonomous-execution.md)
 1. [Runbook Registry](../../docs/guides/reference/runbook-registry.md)
+
+<!-- /DOC-AUTO -->
+
+---
+
+## Rule Surface Taxonomy
+
+<!-- DOC-AUTO: agent_rules_taxonomy -->
+
+| Role      | Owns                                                                        | Physical Surface                      | Must Not Own                                                              |
+| --------- | --------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| Entry     | agent loading order, task-worktree discipline, and rule taxonomy projection | [Agent Guide](agents.md)              | directive payload truth or long-form coordination protocol detail         |
+| Protocol  | autonomy defaults and control-plane coordination behavior                   | [agent protocol rules](protocol/)     | active directive revision payloads or backend-specific wrapper roots      |
+| Directive | active directive loading, projection, enforcement, and failure triage       | [active directive rules](directives/) | command registry implementation or generated directive JSON payload facts |
 
 <!-- /DOC-AUTO -->
 
@@ -110,8 +124,8 @@ If conflicts exist, obey the highest authority.
   resolve them explicitly with `di-effect control-plane check skill-activation --working-tree-scope`
   or `di-effect control-plane check skill-activation [<paths> ...]`; when a contract matches, follow
   its pre-read, in-flight, and closeout requirements.
-- Load the active repo-wide directive from [rules/agents/directives.md](./directives.md) and its
-  linked JSON payload before task creation, task updates, or lease acquisition.
+- Load the active repo-wide directive from [rules/agents/directives/active.md](directives/active.md)
+  and its linked JSON payload before task creation, task updates, or lease acquisition.
 - Under the active command-plane directive, new public invocation guidance must converge on
   `di-effect ...`; do not add noncanonical root-command surfaces, wrapper aliases, or public
   direct-module script examples.
@@ -150,7 +164,8 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 
 ## Autonomy and Reporting
 
-- Follow defaults and output requirements in [rules/agents/autonomy.md](./autonomy.md).
+- Follow defaults and output requirements in
+  [rules/agents/protocol/autonomy.md](protocol/autonomy.md).
 - Use [docs/guides/reference/autonomous-execution.md][authority-autonomous-execution] for SSOT
   protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
@@ -167,7 +182,7 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 ## Coordination (Control Plane)
 
 - Control-plane coordination is the standard multi-agent workflow; see
-  [rules/agents/coordination.md](./coordination.md).
+  [rules/agents/protocol/coordination.md](protocol/coordination.md).
 - Role activation is dynamic; fixed seat counts are not canonical architecture.
 - `OpenSpec` owns normative change modeling; linked `task/*` worktrees plus the local control-plane
   runtime own executable task state; GitLab is the canonical remote projection surface.
@@ -176,7 +191,7 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
   alignment with the configured authority must be reported explicitly.
 - `var/tools/control_plane/directive.json` is the runtime projection of the tracked active
   directive; gated task and lease flows must keep it aligned with
-  [rules/agents/directives.md](./directives.md).
+  [rules/agents/directives/active.md](directives/active.md).
 - Provider-backed mutation remains explicit: local control-plane task/lease-acquire/lease-release
   commands mutate only the local control plane, GitLab review publication happens through
   `di-effect repo task-branch export-submit task/<task-id> --push`, and historical second-authority

@@ -427,7 +427,7 @@ expected_skills = [
   "di-effect-control-plane-task-coordination",
 ]
 expected_pre_reads = [
-  "rules/agents/coordination.md",
+  "rules/agents/protocol/coordination.md",
   "skills/di-effect-control-plane-task-coordination/SKILL.md",
 ]
 acceptance = [

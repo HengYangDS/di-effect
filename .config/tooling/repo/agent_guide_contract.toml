@@ -15,7 +15,7 @@ sections = [
 canonical_surfaces = [
   "system/tao.md",
   "rules/agents/agents.md",
-  "rules/agents/directives.md",
+  "rules/agents/directives/active.md",
   "skills/README.md",
   "docs/_meta/agent_manifest.json",
   "docs/_meta/agent_directives/command_plane_convergence.json",
@@ -24,7 +24,7 @@ canonical_surfaces = [
 ]
 operating_rule_markers = [
   "Treat [system/tao.md](system/tao.md) as the source text for judgment, compression, boundary, and evidence interpretation.",
-  "Treat [rules/agents/directives.md](rules/agents/directives.md) and `docs/_meta/agent_directives/*.json` as active repo-wide directives",
+  "Treat [rules/agents/directives/active.md](rules/agents/directives/active.md) and `docs/_meta/agent_directives/*.json` as active repo-wide directives",
   "linked `task/*` worktree",
   "Branch roles are part of the repo contract: `task/*` and `integration/*` stay local-only, and `submit/*` is the only developer-publishable remote branch.",
   "Do not suggest or perform remote publication of `task/*` or `integration/*`; for remote review use `di-effect repo task-branch export-submit task/<task-id> --push`, and for local closure use `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.",
@@ -189,7 +189,7 @@ stop = "Free-form table that duplicates TOML, JSON, schema, or runbook truth"
 [[rules_root.placement_rows]]
 surface_label = "rules/agents/"
 surface_path = "rules/agents/agents.md"
-owns = "agent loading, worktree discipline, autonomy, coordination, active directives"
+owns = "agent entrypoint, protocol taxonomy, worktree discipline, autonomy, coordination, active directives"
 must_not_own = "architecture facts, command registries, package policy"
 
 [[rules_root.placement_rows]]
@@ -245,6 +245,7 @@ sections = [
   "Scope",
   "Authority Order",
   "Required Reading (SSOT-first)",
+  "Rule Surface Taxonomy",
   "Execution Defaults",
   "Operating Kernel",
   "Autonomy and Reporting",
@@ -260,7 +261,7 @@ execution_markers = [
   "Branch-role contract: `task/*` is local execution state, `integration/*` is local proof state, and `submit/*` is the only developer-publishable remote review branch.",
   "Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use `di-effect repo task-branch export-submit task/<task-id> --push`, and for local closure, use `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.",
   "Public `di-effect ...` changed-scope workflows auto-frontload working-tree governance facts, active skills, and phase obligations, including untracked files. Outside that command plane, resolve them explicitly with `di-effect control-plane check skill-activation --working-tree-scope` or `di-effect control-plane check skill-activation [<paths> ...]`; when a contract matches, follow its pre-read, in-flight, and closeout requirements.",
-  "Load the active repo-wide directive from [rules/agents/directives.md](./directives.md) and its linked JSON payload before task creation, task updates, or lease acquisition.",
+  "Load the active repo-wide directive from [rules/agents/directives/active.md](directives/active.md) and its linked JSON payload before task creation, task updates, or lease acquisition.",
   "Under the active command-plane directive, new public invocation guidance must converge on `di-effect ...`; do not add noncanonical root-command surfaces, wrapper aliases, or public direct-module script examples.",
   "Python 3.12 is the active runtime floor. Do not add compatibility surfaces, split-authority modules, forwarding wrappers, or temporary exception budgets.",
   "Canonical symbol names are part of the contract. Do not import canonical map-backend helpers under removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain removed naming.",
@@ -319,15 +320,15 @@ label = "Agent Guide"
 detail = "this file"
 
 [[agent_guide.required_reading_rows]]
-path = "rules/agents/directives.md"
+path = "rules/agents/directives/active.md"
 label = "Active Agent Directives"
 
 [[agent_guide.required_reading_rows]]
-path = "rules/agents/autonomy.md"
+path = "rules/agents/protocol/autonomy.md"
 label = "Agent Autonomy"
 
 [[agent_guide.required_reading_rows]]
-path = "rules/agents/coordination.md"
+path = "rules/agents/protocol/coordination.md"
 label = "Agent Coordination"
 
 [[agent_guide.required_reading_rows]]
@@ -367,6 +368,42 @@ glob_paths = [
   "skills/*/agents/interface.yaml",
   "skills/*/agents/interface.yaml.meta.toml",
 ]
+
+[agent_rules_taxonomy]
+entrypoint_paths = [
+  "rules/agents/agents.md",
+]
+protocol_paths = [
+  "rules/agents/protocol/autonomy.md",
+  "rules/agents/protocol/coordination.md",
+]
+directive_paths = [
+  "rules/agents/directives/active.md",
+]
+max_entrypoint_lines = 240
+max_protocol_lines = 420
+max_directive_lines = 180
+
+[[agent_rules_taxonomy.roles]]
+name = "Entry"
+owns = "agent loading order, task-worktree discipline, and rule taxonomy projection"
+surface_label = "Agent Guide"
+surface_path = "rules/agents/agents.md"
+must_not_own = "directive payload truth or long-form coordination protocol detail"
+
+[[agent_rules_taxonomy.roles]]
+name = "Protocol"
+owns = "autonomy defaults and control-plane coordination behavior"
+surface_label = "agent protocol rules"
+surface_path = "rules/agents/protocol/"
+must_not_own = "active directive revision payloads or backend-specific wrapper roots"
+
+[[agent_rules_taxonomy.roles]]
+name = "Directive"
+owns = "active directive loading, projection, enforcement, and failure triage"
+surface_label = "active directive rules"
+surface_path = "rules/agents/directives/"
+must_not_own = "command registry implementation or generated directive JSON payload facts"
 
 [rule_contracts]
 path_globs = [
@@ -517,7 +554,7 @@ surface_path = "rules/guidelines/metadata/document-metadata.md"
 must_not_own = "domain ownership or registry facts"
 
 [[rule_surfaces]]
-path = "rules/agents/autonomy.md"
+path = "rules/agents/protocol/autonomy.md"
 sections = [
   "Contract",
   "Default Behaviors",
@@ -537,7 +574,7 @@ markers = [
 ]
 
 [[rule_surfaces]]
-path = "rules/agents/directives.md"
+path = "rules/agents/directives/active.md"
 sections = [
   "Contract",
   "Loading Order",
@@ -554,7 +591,7 @@ markers = [
 ]
 
 [[rule_surfaces]]
-path = "rules/agents/coordination.md"
+path = "rules/agents/protocol/coordination.md"
 sections = [
   "Contract",
   "Goals",

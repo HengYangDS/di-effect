@@ -295,6 +295,51 @@ def test_render_guideline_taxonomy_uses_policy_roles(
     assert 'policy authority' in rendered
 
 
+def test_render_agent_rules_taxonomy_uses_policy_roles(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            AGENT_RULES_ROLE_ROWS=(
+                TestNamespace(
+                    name='Entry',
+                    owns='agent loading order',
+                    surface_label='Agent Guide',
+                    surface_path='rules/agents/agents.md',
+                    must_not_own='directive payload truth',
+                ),
+                TestNamespace(
+                    name='Protocol',
+                    owns='coordination behavior',
+                    surface_label='agent protocol rules',
+                    surface_path='rules/agents/protocol/',
+                    must_not_own='active directive payloads',
+                ),
+            ),
+        ),
+    )
+    (tmp_path / 'rules' / 'agents' / 'protocol').mkdir(parents=True, exist_ok=True)
+    (tmp_path / 'rules' / 'agents' / 'agents.md').write_text('# Agent Guide\n', encoding='utf-8')
+
+    rendered = auto_blocks_render._render_agent_rules_taxonomy(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('rules/agents/agents.md'),
+    )
+
+    assert '| Role' in rendered
+    assert '| Entry' in rendered
+    assert 'agent loading order' in rendered
+    assert '[Agent Guide](agents.md)' in rendered
+    assert 'directive payload truth' in rendered
+    assert '| Protocol' in rendered
+    assert 'coordination behavior' in rendered
+    assert '[agent protocol rules](protocol/)' in rendered
+    assert 'active directive payloads' in rendered
+
+
 def test_render_guideline_index_uses_policy_taxonomy(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

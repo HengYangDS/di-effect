@@ -55,7 +55,7 @@ No new capabilities.
   - `.config/tooling/repo/agent_guide_contract.toml`
   - `rules/README.md`
   - `rules/agents/agents.md`
-  - `rules/agents/autonomy.md`
+  - `rules/agents/protocol/autonomy.md`
   - `docs/guides/reference/autonomous-execution.md`
   - `tests/unit/di_effect_tooling/repo/test_agent_guide_contract_policy.py`
   - `openspec/specs/agent-surface-contracts/spec.md`

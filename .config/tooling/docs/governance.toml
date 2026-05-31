@@ -103,3 +103,6 @@ doc_path = "rules/agents/agents.md"
 
 [auto_blocks.agent_guide_required_reading]
 doc_path = "rules/agents/agents.md"
+
+[auto_blocks.agent_rules_taxonomy]
+doc_path = "rules/agents/agents.md"

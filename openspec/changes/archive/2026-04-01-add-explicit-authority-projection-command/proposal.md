@@ -62,4 +62,4 @@ None.
 - `tests/unit/di_effect_cli/test_control_plane_cli.py`
 - `tests/unit/di_effect_cli/test_control_plane_authority_sync_commands.py`
 - `rules/agents/agents.md`
-- `rules/agents/coordination.md`
+- `rules/agents/protocol/coordination.md`

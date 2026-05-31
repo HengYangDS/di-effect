@@ -7,6 +7,7 @@
 from pathlib import Path
 from unittest.mock import patch
 
+import di_effect_tooling.repo.control_plane.checks.guidance.agent_rules_taxonomy as agent_rules_module
 import di_effect_tooling.repo.control_plane.checks.guidance.guide as module
 import di_effect_tooling.repo.control_plane.checks.guidance.guideline_taxonomy as taxonomy_module
 from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
@@ -61,6 +62,19 @@ def _guideline_policy(**overrides: object) -> TestNamespace:
             TestNamespace(step='Decide', paths=('rules/guidelines/decision/quick-reference.md',)),
             TestNamespace(step='Lookup', paths=('rules/guidelines/reference/glossary.md',)),
         ),
+    }
+    values.update(overrides)
+    return TestNamespace(**values)
+
+
+def _agent_rules_policy(**overrides: object) -> TestNamespace:
+    values = {
+        'AGENT_RULES_ENTRYPOINT_PATHS': ('rules/agents/agents.md',),
+        'AGENT_RULES_PROTOCOL_PATHS': ('rules/agents/protocol/autonomy.md',),
+        'AGENT_RULES_DIRECTIVE_PATHS': ('rules/agents/directives/active.md',),
+        'AGENT_RULES_MAX_ENTRYPOINT_LINES': 20,
+        'AGENT_RULES_MAX_PROTOCOL_LINES': 5,
+        'AGENT_RULES_MAX_DIRECTIVE_LINES': 5,
     }
     values.update(overrides)
     return TestNamespace(**values)
@@ -307,7 +321,7 @@ def test_check_rules_root_coverage_matrix_reports_drift() -> None:
 
 
 def test_classified_rule_paths_include_base_surfaces_and_contract_globs() -> None:
-    policy = _rule_policy('rules/agents/directives.md', 'rules/guidelines.md')
+    policy = _rule_policy('rules/agents/directives/active.md', 'rules/guidelines.md')
 
     classified = module._classified_rule_paths(  # noqa: SLF001
         rule_contract_paths=('rules/guidelines/decision/quick-reference.md',),
@@ -318,7 +332,7 @@ def test_classified_rule_paths_include_base_surfaces_and_contract_globs() -> Non
         {
             'rules/README.md',
             'rules/agents/agents.md',
-            'rules/agents/directives.md',
+            'rules/agents/directives/active.md',
             'rules/guidelines.md',
             'rules/guidelines/decision/quick-reference.md',
         }
@@ -611,6 +625,72 @@ def test_guideline_taxonomy_reports_line_limit() -> None:
     assert issues == [
         'rules/guidelines/decision/quick-reference.md: guideline decision document has 6 lines; '
         'max is 5. Split reference data, compact prose, or move facts to the owning SSOT'
+    ]
+
+
+def test_agent_rules_taxonomy_reports_unclassified_support_document() -> None:
+    issues = agent_rules_module.collect_agent_rules_taxonomy_issues(
+        visible_paths=(
+            'rules/agents/agents.md',
+            'rules/agents/protocol/autonomy.md',
+            'rules/agents/directives/active.md',
+            'rules/agents/notes.md',
+        ),
+        documents={},
+        policy=_agent_rules_policy(),
+    )
+
+    assert (
+        'rules/agents/notes.md: agent rule document is not classified by '
+        'agent_rules_taxonomy; add it to entrypoint_paths, protocol_paths, or directive_paths'
+    ) in issues
+    assert (
+        'rules/agents/notes.md: support agent rule documents must live under '
+        'rules/agents/protocol/ or rules/agents/directives/; keep only declared entrypoints '
+        'directly under rules/agents/'
+    ) in issues
+
+
+def test_agent_rules_taxonomy_reports_overlap_and_physical_drift() -> None:
+    issues = agent_rules_module.collect_agent_rules_taxonomy_issues(
+        visible_paths=(
+            'rules/agents/agents.md',
+            'rules/agents/directives/active.md',
+        ),
+        documents={},
+        policy=_agent_rules_policy(
+            AGENT_RULES_PROTOCOL_PATHS=('rules/agents/directives/active.md',),
+            AGENT_RULES_DIRECTIVE_PATHS=('rules/agents/directives/active.md',),
+        ),
+    )
+
+    assert (
+        'rules/agents/directives/active.md: agent rule document has overlapping '
+        "agent_rules_taxonomy categories ['protocol', 'directive']; keep each agent rule "
+        'document in exactly one category'
+    ) in issues
+    assert (
+        'rules/agents/directives/active.md: agent rule protocol document must live under '
+        'rules/agents/protocol/ to mirror agent_rules_taxonomy physical categories'
+    ) in issues
+
+
+def test_agent_rules_taxonomy_reports_line_limit() -> None:
+    issues = agent_rules_module.collect_agent_rules_taxonomy_issues(
+        visible_paths=(
+            'rules/agents/agents.md',
+            'rules/agents/protocol/autonomy.md',
+            'rules/agents/directives/active.md',
+        ),
+        documents={
+            'rules/agents/protocol/autonomy.md': '1\n2\n3\n4\n5\n6\n',
+        },
+        policy=_agent_rules_policy(),
+    )
+
+    assert issues == [
+        'rules/agents/protocol/autonomy.md: agent rule protocol document has 6 lines; '
+        'max is 5. Split protocol detail, compact prose, or move facts to the owning SSOT'
     ]
 
 

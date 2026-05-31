@@ -44,7 +44,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 
 CHECK_TITLE = 'Agent directives'
 CHECK_HINT = (
-    'keep docs/_meta/agent_directives/*.json as valid JSON, keep rules/agents/directives.md '
+    'keep docs/_meta/agent_directives/*.json as valid JSON, keep rules/agents/directives/active.md '
     'projected to the same directive revision, and keep directive owner seams on real semantic '
     'modules rather than deleted forwarding facades; keep sync-state contracts machine-readable '
     'and wired into CLI/MCP mutation gates'

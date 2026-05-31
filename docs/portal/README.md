@@ -15,14 +15,14 @@ Date: 2026-05-14
 
 ## By Role
 
-| I am a …                    | Start with                                                                                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| **New user / integrator**   | [Getting Started](../onboarding/getting-started.md) · [Contributing](../../CONTRIBUTING.md)                                                 |
-| **Developer / contributor** | [Architecture](../architecture/README.md) · [Repo Layout](../guides/reference/repo-layout.md)                                               |
-| **Operator / CI admin**     | [CI Contract](../operations/ci-contract.md) · [CI Checklist](../operations/ci-checklist.md)                                                 |
-| **AI Agent**                | [Agent Guide](../../rules/agents/agents.md) · [Coordination](../../rules/agents/coordination.md) · [Manifest](../_meta/agent_manifest.json) |
-| **Researcher**              | [Research Index](../studies/README.md)                                                                                                      |
-| **Spec Author**             | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Specs](../../openspec/specs/README.md)                                    |
+| I am a …                    | Start with                                                                                                                                           |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **New user / integrator**   | [Getting Started](../onboarding/getting-started.md) · [Contributing](../../CONTRIBUTING.md)                                                          |
+| **Developer / contributor** | [Architecture](../architecture/README.md) · [Repo Layout](../guides/reference/repo-layout.md)                                                        |
+| **Operator / CI admin**     | [CI Contract](../operations/ci-contract.md) · [CI Checklist](../operations/ci-checklist.md)                                                          |
+| **AI Agent**                | [Agent Guide](../../rules/agents/agents.md) · [Coordination](../../rules/agents/protocol/coordination.md) · [Manifest](../_meta/agent_manifest.json) |
+| **Researcher**              | [Research Index](../studies/README.md)                                                                                                               |
+| **Spec Author**             | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Specs](../../openspec/specs/README.md)                                             |
 
 ---
 

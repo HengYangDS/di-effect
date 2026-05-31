@@ -110,6 +110,6 @@ Details: [Context and Rationale](context-rationale.md).
 ## Agents
 
 - Execution protocol: [rules/agents/agents.md](../../agents/agents.md)
-- Autonomy defaults: [rules/agents/autonomy.md](../../agents/autonomy.md)
-- Coordination: [rules/agents/coordination.md](../../agents/coordination.md)
-- Active directive: [rules/agents/directives.md](../../agents/directives.md)
+- Autonomy defaults: [rules/agents/protocol/autonomy.md](../../agents/protocol/autonomy.md)
+- Coordination: [rules/agents/protocol/coordination.md](../../agents/protocol/coordination.md)
+- Active directive: [rules/agents/directives/active.md](../../agents/directives/active.md)

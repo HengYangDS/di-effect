@@ -176,6 +176,6 @@ def test_collect_autonomous_convergence_protocol_issues_flags_missing_rules_proj
     ) == [
         (
             'docs/_meta/agent_directives/command_plane_convergence.json: '
-            'rules/agents/directives.md is missing autonomous convergence projection'
+            'rules/agents/directives/active.md is missing autonomous convergence projection'
         )
     ]

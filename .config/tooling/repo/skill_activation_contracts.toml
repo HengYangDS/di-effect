@@ -91,7 +91,7 @@ path_globs = [
   "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/**",
 ]
 pre_reads = [
-  "rules/agents/coordination.md",
+  "rules/agents/protocol/coordination.md",
   "skills/di-effect-control-plane-task-coordination/SKILL.md",
 ]
 during_rules = [

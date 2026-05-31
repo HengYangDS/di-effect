@@ -33,7 +33,7 @@ def test_command_plane_registry_json_rejects_cli_check_callable_overrides() -> N
     """Registry JSON must not preserve check declarations through CLI_CHECK overrides."""
     issues = collect_command_registry_authority_issues(
         Path.cwd(),
-        Path('rules/agents/directives.md'),
+        Path('rules/agents/directives/active.md'),
         {
             'directive_id': 'repo.command_plane_convergence',
             'end_state': {

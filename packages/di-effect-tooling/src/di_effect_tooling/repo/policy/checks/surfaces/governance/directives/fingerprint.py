@@ -73,7 +73,7 @@ def _agent_directive_fingerprint_path_groups(
     required_paths.append(directive_root)
     if directive_root.exists():
         required_paths.extend(sorted(directive_root.glob('*.json')))
-    required_paths.append(root / 'rules/agents/directives.md')
+    required_paths.append(root / 'rules/agents/directives/active.md')
     required_paths.append(root / CLI_COMMAND_PLANE_REGISTRY_CATALOG_REL_PATH)
     required_paths.append(root / CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH)
     optional_paths.extend(_registry_extension_fingerprint_paths(root))

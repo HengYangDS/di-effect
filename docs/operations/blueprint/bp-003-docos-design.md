@@ -398,8 +398,8 @@ In addition to the existing registry, contracts, taxonomy, and redirects, DocOS 
 The stable-path set must include at least:
 
 1. [`rules/agents/agents.md`](../../../rules/agents/agents.md)
-1. [`rules/agents/autonomy.md`](../../../rules/agents/autonomy.md)
-1. [`rules/agents/coordination.md`](../../../rules/agents/coordination.md)
+1. [`rules/agents/protocol/autonomy.md`](../../../rules/agents/protocol/autonomy.md)
+1. [`rules/agents/protocol/coordination.md`][ref-3]
 1. [`rules/guidelines.md`](../../../rules/guidelines.md)
 1. [`docs/README.md`](../../README.md), with compatibility preserved if it ever moves
 1. key runbook, repo-layout, and autonomous-execution reference documents
@@ -547,3 +547,4 @@ Need / change intent
 
 [ref-1]: ../../guides/reference/documentation-operating-model.md
 [ref-2]: ../../guides/reference/documentation-system-adoption.md
+[ref-3]: ../../../rules/agents/protocol/coordination.md

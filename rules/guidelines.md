@@ -75,6 +75,6 @@ guideline file until that taxonomy has exactly one home for it.
 
 - Rules root: [rules/README.md](README.md)
 - Agent execution protocol: [rules/agents/agents.md](agents/agents.md)
-- Active directives: [rules/agents/directives.md](agents/directives.md)
+- Active directives: [rules/agents/directives/active.md](agents/directives/active.md)
 - Lint policy: [rules/lint/README.md](lint/README.md)
 - SSOT root: [docs/](../docs/)

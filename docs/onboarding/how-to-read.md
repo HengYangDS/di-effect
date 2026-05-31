@@ -86,9 +86,10 @@ when a remote review branch is needed.
 ### Agent
 
 Read [Agent Guide](../../rules/agents/agents.md),
-[Coordination](../../rules/agents/coordination.md), [Autonomy](../../rules/agents/autonomy.md), and
-the active directive from [Active Agent Directives](../../rules/agents/directives.md). Before
-tracked edits, resolve path-specific skill activation and keep control-plane sync-state current.
+[Coordination](../../rules/agents/protocol/coordination.md),
+[Autonomy](../../rules/agents/protocol/autonomy.md), and the active directive from
+[Active Agent Directives](../../rules/agents/directives/active.md). Before tracked edits, resolve
+path-specific skill activation and keep control-plane sync-state current.
 
 ### Architecture Reviewer
 

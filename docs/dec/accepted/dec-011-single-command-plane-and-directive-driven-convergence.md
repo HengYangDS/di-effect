@@ -14,7 +14,7 @@ links:
   - docs/dec/accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md
   - docs/dec/accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md
   - docs/operations/blueprint/bp-025-kernel-convergence-and-residue-erasure.md
-  - rules/agents/directives.md
+  - rules/agents/directives/active.md
   - docs/_meta/agent_directives/command_plane_convergence.json
 ---
 
@@ -106,7 +106,7 @@ end state instead of continuing to stabilize residue.
 
 ## Implementation Notes
 
-- Track the decision in `rules/agents/directives.md` and
+- Track the decision in `rules/agents/directives/active.md` and
   `docs/_meta/agent_directives/command_plane_convergence.json`.
 - Project the active directive into `var/tools/control_plane/directive.json`.
 - Stamp heartbeat files with `directive_id` and `directive_revision`.
@@ -122,7 +122,7 @@ end state instead of continuing to stabilize residue.
 - DECs: [DEC Index](../dec-index.md); related files:
   `../accepted/dec-009-worktree-first-local-collaboration-and-gitlab-projection.md`,
   `../accepted/dec-010-whole-repo-structural-compression-and-reuse-first-execution.md`
-- Rules: [rules/agents/directives.md](../../../rules/agents/directives.md)
+- Rules: [rules/agents/directives/active.md](../../../rules/agents/directives/active.md)
 - Runtime directive: `../../_meta/agent_directives/command_plane_convergence.json`
 
 ---

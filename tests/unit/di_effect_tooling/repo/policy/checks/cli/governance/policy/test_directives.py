@@ -237,7 +237,7 @@ def _write_rules(
     include_autonomous_convergence: bool = True,
 ) -> None:
     """Write one directive rules projection fixture."""
-    rules_path = root / 'rules' / 'agents' / 'directives.md'
+    rules_path = root / 'rules' / 'agents' / 'directives' / 'active.md'
     rules_path.parent.mkdir(parents=True, exist_ok=True)
     autonomous_projection = required_autonomous_convergence_rules_projection()
     rules_path.write_text(
@@ -601,7 +601,7 @@ def test_collect_agent_directive_issues_flags_rules_revision_drift(tmp_path: Pat
 
     assert surface.collect_agent_directive_issues(tmp_path) == [
         _directive_issue(
-            'rules/agents/directives.md is missing active directive heading '
+            'rules/agents/directives/active.md is missing active directive heading '
             "'### `repo.command_plane_convergence` rev 5'"
         )
     ]
@@ -609,16 +609,21 @@ def test_collect_agent_directive_issues_flags_rules_revision_drift(tmp_path: Pat
 
 def test_collect_agent_directive_issues_flags_empty_rules_projection(tmp_path: Path) -> None:
     _write_valid_directive_repo(tmp_path)
-    (tmp_path / 'rules' / 'agents' / 'directives.md').write_text('', encoding='utf-8')
+    (tmp_path / 'rules' / 'agents' / 'directives' / 'active.md').write_text(
+        '',
+        encoding='utf-8',
+    )
 
     assert surface.collect_agent_directive_issues(tmp_path) == [
         _directive_issue(
-            'rules/agents/directives.md is missing active directive heading '
+            'rules/agents/directives/active.md is missing active directive heading '
             "'### `repo.command_plane_convergence` rev 5'"
         ),
-        _directive_issue('rules/agents/directives.md is missing autonomous convergence projection'),
         _directive_issue(
-            'rules/agents/directives.md is missing collaboration arbitration projection'
+            'rules/agents/directives/active.md is missing autonomous convergence projection'
+        ),
+        _directive_issue(
+            'rules/agents/directives/active.md is missing collaboration arbitration projection'
         ),
     ]
 
@@ -673,7 +678,9 @@ def test_collect_agent_directive_issues_flags_missing_autonomous_convergence_pro
     _write_rules(tmp_path, include_autonomous_convergence=False)
 
     assert surface.collect_agent_directive_issues(tmp_path) == [
-        _directive_issue('rules/agents/directives.md is missing autonomous convergence projection')
+        _directive_issue(
+            'rules/agents/directives/active.md is missing autonomous convergence projection'
+        )
     ]
 
 

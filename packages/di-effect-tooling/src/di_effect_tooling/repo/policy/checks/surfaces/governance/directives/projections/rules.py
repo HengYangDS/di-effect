@@ -1,7 +1,7 @@
 """Rules-projection helpers for agent-directive governance.
 
 Responsibility: keep human rules projection checks fail-closed and reusable.
-Usage: import from directive validators that require rules/agents/directives.md tokens.
+Usage: import from directive validators that require rules/agents/directives/active.md tokens.
 Boundary: rules text token projection only; directive payload validation stays with each contract.
 """
 
@@ -19,7 +19,7 @@ from di_effect_stdlib.io.text import read_text
 # Types and Constants
 # ============================================================================
 
-DIRECTIVES_MD = Path('rules/agents/directives.md')
+DIRECTIVES_MD = Path('rules/agents/directives/active.md')
 
 # ============================================================================
 # Public API
@@ -54,7 +54,7 @@ def collect_active_directive_heading_issues(
     expected_heading = f'### `{directive_id}` rev {revision}'
     if expected_heading not in rules_text:
         issues.append(
-            f'{rel_path.as_posix()}: rules/agents/directives.md is missing active directive heading {expected_heading!r}'
+            f'{rel_path.as_posix()}: rules/agents/directives/active.md is missing active directive heading {expected_heading!r}'
         )
     return issues
 
@@ -71,7 +71,7 @@ def collect_missing_rules_projection_issues(
     if all(token.lower() in normalized_rules_text for token in required_tokens):
         return []
     return [
-        f'{rel_path.as_posix()}: rules/agents/directives.md is missing {projection_name} projection'
+        f'{rel_path.as_posix()}: rules/agents/directives/active.md is missing {projection_name} projection'
     ]
 
 

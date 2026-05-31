@@ -87,8 +87,8 @@ of the active operations blueprint set, so the quarry copies stay evidence-only.
 
 The 2026-05-18 docs-metadata stable-path decision rejects the retained
 `docs/_meta/stable_paths.toml` variant because it removes the current agent directive stable paths
-required by `AGENTS.md` and `rules/agents/directives.md`. Neighboring docs metadata paths remain
-queued until their larger navigation and redirect deltas are reviewed directly.
+required by `AGENTS.md` and `rules/agents/directives/active.md`. Neighboring docs metadata paths
+remain queued until their larger navigation and redirect deltas are reviewed directly.
 
 The 2026-05-18 stale-config-small-slice pack closes five retained `.config` paths. The old
 team-template role-matrix path family is already absorbed by canonical

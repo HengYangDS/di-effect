@@ -59,6 +59,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     rules_root = payload['rules_root']
     agent_guide = payload['agent_guide']
     agent_protocol_surfaces = payload['agent_protocol_surfaces']
+    agent_rules_taxonomy = payload.get('agent_rules_taxonomy', {})
     rule_contracts = payload.get('rule_contracts', {})
     guideline_taxonomy = payload.get('guideline_taxonomy', {})
     rule_surfaces = payload.get('rule_surfaces', [])
@@ -161,6 +162,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
         ),
         dedupe=True,
     )
+    _bind_agent_rules_taxonomy(module_globals, agent_rules_taxonomy)
     _bind_rule_contracts(module_globals, rule_contracts)
     _bind_guideline_taxonomy(module_globals, guideline_taxonomy)
     module_globals['RULE_SURFACE_CONTRACTS'] = _load_rule_surface_contracts(rule_surfaces)
@@ -204,6 +206,48 @@ def _bind_rule_contracts(namespace: dict[str, object], raw: object) -> None:
         _table_value(table, 'disallowed_path_prefixes'),
         field='rule_contracts.disallowed_path_prefixes',
         dedupe=True,
+    )
+
+
+def _bind_agent_rules_taxonomy(namespace: dict[str, object], raw: object) -> None:
+    if raw is None:
+        raw = {}
+    table = _require_string_keyed_table(raw, 'agent_rules_taxonomy')
+    namespace['AGENT_RULES_ENTRYPOINT_PATHS'] = require_string_tuple(
+        _table_value(table, 'entrypoint_paths', default=('rules/agents/agents.md',)),
+        field='agent_rules_taxonomy.entrypoint_paths',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['AGENT_RULES_PROTOCOL_PATHS'] = require_string_tuple(
+        _table_value(table, 'protocol_paths'),
+        field='agent_rules_taxonomy.protocol_paths',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['AGENT_RULES_DIRECTIVE_PATHS'] = require_string_tuple(
+        _table_value(table, 'directive_paths'),
+        field='agent_rules_taxonomy.directive_paths',
+        normalize_paths=True,
+        dedupe=True,
+    )
+    namespace['AGENT_RULES_MAX_ENTRYPOINT_LINES'] = require_int(
+        _table_value(table, 'max_entrypoint_lines', default=240),
+        field='agent_rules_taxonomy.max_entrypoint_lines',
+        minimum=1,
+    )
+    namespace['AGENT_RULES_MAX_PROTOCOL_LINES'] = require_int(
+        _table_value(table, 'max_protocol_lines', default=420),
+        field='agent_rules_taxonomy.max_protocol_lines',
+        minimum=1,
+    )
+    namespace['AGENT_RULES_MAX_DIRECTIVE_LINES'] = require_int(
+        _table_value(table, 'max_directive_lines', default=180),
+        field='agent_rules_taxonomy.max_directive_lines',
+        minimum=1,
+    )
+    namespace['AGENT_RULES_ROLE_ROWS'] = _load_agent_rules_role_rows(
+        _table_value(table, 'roles', default=()),
     )
 
 
@@ -479,6 +523,35 @@ def _load_guideline_role_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
     roles = []
     for index, item in enumerate(raw):
         field = f'guideline_taxonomy.roles[{index}]'
+        table = _require_string_keyed_table(item, field)
+        roles.append(
+            RuntimeNamespace(
+                name=require_string(table['name'], field=f'{field}.name'),
+                owns=require_string(table['owns'], field=f'{field}.owns'),
+                surface_label=require_string(
+                    table['surface_label'],
+                    field=f'{field}.surface_label',
+                ),
+                surface_path=require_string(
+                    table['surface_path'],
+                    field=f'{field}.surface_path',
+                    normalize_path=True,
+                ),
+                must_not_own=require_string(
+                    table['must_not_own'],
+                    field=f'{field}.must_not_own',
+                ),
+            )
+        )
+    return tuple(roles)
+
+
+def _load_agent_rules_role_rows(raw: object) -> tuple[RuntimeNamespace, ...]:
+    if not isinstance(raw, list | tuple):
+        raise TypeError(f'Expected agent_rules_taxonomy.roles list, got {type(raw).__name__}')
+    roles = []
+    for index, item in enumerate(raw):
+        field = f'agent_rules_taxonomy.roles[{index}]'
         table = _require_string_keyed_table(item, field)
         roles.append(
             RuntimeNamespace(

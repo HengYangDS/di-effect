@@ -6,12 +6,12 @@
 
 The remaining design-prep docs metadata bucket includes `docs/_meta/stable_paths.toml`. Comparing
 the retained quarry version with current `dev` shows that the quarry variant removes the hard stable
-paths for `rules/agents/directives.md` and
+paths for `rules/agents/directives/active.md` and
 `docs/_meta/agent_directives/command_plane_convergence.json`.
 
-Those paths are active canonical surfaces in `AGENTS.md` and `rules/agents/directives.md`. Absorbing
-the quarry version would regress agent startup and directive projection truth, so this exact path
-should close as rejected evidence.
+Those paths are active canonical surfaces in `AGENTS.md` and `rules/agents/directives/active.md`.
+Absorbing the quarry version would regress agent startup and directive projection truth, so this
+exact path should close as rejected evidence.
 
 ---
 

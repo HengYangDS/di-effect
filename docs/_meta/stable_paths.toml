@@ -22,7 +22,7 @@ freeze_level = "hard"
 description = "Primary entry point loaded at agent session start"
 
 [[stable_path]]
-path = "rules/agents/coordination.md"
+path = "rules/agents/protocol/coordination.md"
 reason = "Multi-agent coordination protocol"
 consumers = ["coordinator-agent"]
 audience = "agent"
@@ -30,7 +30,7 @@ freeze_level = "hard"
 description = "Defines how agents coordinate in multi-agent workflows"
 
 [[stable_path]]
-path = "rules/agents/autonomy.md"
+path = "rules/agents/protocol/autonomy.md"
 reason = "Agent autonomy boundaries"
 consumers = ["all-agents"]
 audience = "agent"
@@ -38,7 +38,7 @@ freeze_level = "hard"
 description = "Defines autonomy budget and guardrails for agent actions"
 
 [[stable_path]]
-path = "rules/agents/directives.md"
+path = "rules/agents/directives/active.md"
 reason = "Active repo-wide agent directives"
 consumers = ["all-agents"]
 audience = "agent"

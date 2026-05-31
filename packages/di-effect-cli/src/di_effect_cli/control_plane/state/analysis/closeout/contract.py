@@ -81,7 +81,7 @@ _KERNEL_CONVERGENCE_CLOSEOUT_NEXT_ACTION = (
 )
 _KERNEL_CONVERGENCE_CLOSEOUT_SPEC_REFS = (
     'docs/_meta/agent_directives/command_plane_convergence.json',
-    'rules/agents/directives.md',
+    'rules/agents/directives/active.md',
 )
 
 # ============================================================================

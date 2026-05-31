@@ -24,7 +24,7 @@
       "description": "Primary entry point loaded at agent session start"
     },
     {
-      "path": "rules/agents/coordination.md",
+      "path": "rules/agents/protocol/coordination.md",
       "reason": "Multi-agent coordination protocol",
       "consumers": [
         "coordinator-agent"
@@ -35,7 +35,7 @@
       "description": "Defines how agents coordinate in multi-agent workflows"
     },
     {
-      "path": "rules/agents/autonomy.md",
+      "path": "rules/agents/protocol/autonomy.md",
       "reason": "Agent autonomy boundaries",
       "consumers": [
         "all-agents"
@@ -46,7 +46,7 @@
       "description": "Defines autonomy budget and guardrails for agent actions"
     },
     {
-      "path": "rules/agents/directives.md",
+      "path": "rules/agents/directives/active.md",
       "reason": "Active repo-wide agent directives",
       "consumers": [
         "all-agents"
