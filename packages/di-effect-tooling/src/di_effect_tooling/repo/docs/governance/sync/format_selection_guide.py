@@ -74,6 +74,10 @@ FILE_METADATA: dict[str, tuple[str, str]] = {
         'Generated',
         'Export from TOML registry.',
     ),
+    'resources/locks/cli-help-contract.lock.json': (
+        'Lock',
+        'Tracked public CLI help semantics for framework migration parity.',
+    ),
     'resources/locks/format-compliance.lock.json': (
         'Lock',
         'Tracked format compliance reference snapshot.',

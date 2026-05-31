@@ -51,7 +51,7 @@ _EXPECTED_MIGRATION_PROOF_GATES: dict[str, tuple[tuple[str, ...], tuple[str, ...
     ),
     'help-exit-code-parity': (
         ('help-text-parity', 'exit-code-parity', 'public-command-smoke'),
-        ('repo.check.cli.smoke',),
+        ('repo.check.cli.smoke', 'repo.check.cli.help-contract'),
         'command-plane-registry',
     ),
     'shell-completion-parity': (
@@ -70,7 +70,7 @@ _CLICK_IMPORT_RE = re.compile(r'^\s*(import click|from click import)\b')
 _TYPER_IMPORT_RE = re.compile(r'^\s*(import typer|from typer import|from typer\.main import)\b')
 CACHE_ENV = 'DI_EFFECT_CLI_FRAMEWORK_CACHE'
 CACHE_PATH_ENV = 'DI_EFFECT_CLI_FRAMEWORK_CACHE_PATH'
-CACHE_VERSION = 1
+CACHE_VERSION = 2
 CACHE_KEY = 'cli_framework'
 DEFAULT_CACHE_PATH = Path('var/cache/cli_framework.json')
 

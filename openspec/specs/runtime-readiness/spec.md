@@ -739,6 +739,18 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND the benchmark evidence gate MUST reference the Python portability authority as its evidence
   scope rather than declaring a separate Python-version list
 
+#### Scenario: CLI framework help parity uses a tracked semantic lock
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` identifies Typer as the active CLI framework and
+  Cyclopts as a benchmark-required candidate
+- WHEN `di-effect repo check cli framework` evaluates the help and exit-code parity proof gate
+- THEN that proof gate MUST include both `repo.check.cli.smoke` and `repo.check.cli.help-contract`
+- AND `di-effect repo check cli help-contract` MUST compare public command help exit codes, long
+  options, short options, standalone `--version` advertisement, command identity, and source
+  identity against a tracked lock
+- AND the tracked lock MUST project from the command-plane inventory rather than redefining public
+  command authority
+
 #### Scenario: CI runtime policy composes CLI framework proof gates
 
 - GIVEN the CI runtime policy check composes existing runtime decision owners

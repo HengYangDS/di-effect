@@ -256,6 +256,11 @@ _POLICY_RUNTIME_STEP_POLICIES: tuple[PolicyRuntimeStepPolicy, ...] = (
         cache_env='DI_EFFECT_CLI_FRAMEWORK_CACHE',
     ),
     _step_policy(
+        policy_step_identity_cli.STEP_ID_CLI_HELP_CONTRACT,
+        fast_env=(('DI_EFFECT_CLI_COMMAND_CACHE', '1'),),
+        parallel_resource='cli',
+    ),
+    _step_policy(
         policy_step_identity_cli.STEP_ID_CLI_COMPLETIONS,
         fast_env=(
             ('DI_EFFECT_CLI_COMPLETIONS_CACHE', '1'),

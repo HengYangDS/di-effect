@@ -1,7 +1,7 @@
 # Quality Tooling Inventory
 
-- Policy steps: 201
-- Policy tools: 148
+- Policy steps: 202
+- Policy tools: 149
 - Pre-commit hooks: 66
 - Pre-commit tools: 62
 - just recipes (quality): 88
@@ -24,8 +24,8 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced surfaces: 326
-- transitively covered surfaces: 326
+- direct-referenced surfaces: 327
+- transitively covered surfaces: 327
 - uncovered check surfaces:
 - uncovered run surfaces:
 - principles tracked: 11
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          179 |            166 |
-| full      |          179 |            171 |
-| scheduled |          180 |            179 |
+| local     |          180 |            167 |
+| full      |          180 |            172 |
+| scheduled |          181 |            180 |
 
 ## Policy Steps
 
@@ -67,6 +67,7 @@
 | Check CLI completions                        | `repo.check.cli.completions`                             | `full,local,scheduled` | `cli_completions`                                     | `di-effect repo check cli completions`                                                                                                              |
 | Check CLI config wiring                      | `repo.check.cli.config`                                  | `full,local,scheduled` | `cli_apps`                                            | `di-effect repo check cli config`                                                                                                                   |
 | Check CLI framework                          | `repo.check.cli.framework`                               | `full,local,scheduled` | `cli_apps`                                            | `di-effect repo check cli framework`                                                                                                                |
+| Check CLI help contract                      | `repo.check.cli.help-contract`                           | `full,local,scheduled` | `cli_apps`                                            | `di-effect repo check cli help-contract`                                                                                                            |
 | Check CLI inventory                          | `docs.inventory.check`                                   | `full,local,scheduled` | `cli_inventory,docs_ssot`                             | `di-effect docs inventory check`                                                                                                                    |
 | Check CLI plugins                            | `doctor.plugins`                                         | `full,local,scheduled` | `cli_apps`                                            | `di-effect doctor plugins --check`                                                                                                                  |
 | Check CLI smoke                              | `repo.check.cli.smoke`                                   | `full,local,scheduled` | `cli_smoke`                                           | `di-effect repo check cli smoke --cache`                                                                                                            |

@@ -246,6 +246,12 @@ def build_baseline_steps(context: PolicyStepContext) -> list[PolicyStep]:
             if include_cli_checks
             else []
         ),
+        build_policy_tool_step(
+            'Check CLI help contract',
+            'repo.check.cli.help-contract',
+            requires=['cli_apps'],
+            step_id=policy_step_identity_cli.STEP_ID_CLI_HELP_CONTRACT,
+        ),
         build_policy_module_step(
             'Check CLI inventory',
             'di_effect_tooling.repo.docs.governance.cli.runbook_inventory_check',

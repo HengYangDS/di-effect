@@ -36,6 +36,12 @@ def test_defaults_are_loaded() -> None:
         for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES
         if gate.id == 'benchmark-evidence'
     )
+    help_gate = next(
+        gate
+        for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES
+        if gate.id == 'help-exit-code-parity'
+    )
+    assert help_gate.tool_ids == ('repo.check.cli.smoke', 'repo.check.cli.help-contract')
     assert benchmark_gate.tool_ids == (
         'test.benchmarks',
         'test.benchmark.baseline',

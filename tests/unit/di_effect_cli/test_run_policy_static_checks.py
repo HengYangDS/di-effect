@@ -182,6 +182,12 @@ def test_policy_steps_use_public_entrypoints_for_static_baseline_checks(tmp_path
                 python_executable=sys.executable,
             ),
         ],
+        'Check CLI help contract': [
+            *build_command_plane_tool_command(
+                'repo.check.cli.help-contract',
+                python_executable=sys.executable,
+            ),
+        ],
         'Check CLI inventory': [
             *build_command_plane_tool_command(
                 'docs.inventory.check',

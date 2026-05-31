@@ -89,6 +89,34 @@ def test_cli_framework_migration_gate_check_flags_missing_or_unregistered_tools(
     ) in issues
 
 
+def test_cli_framework_migration_gate_check_flags_help_contract_tool_regression(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gates_by_id = {gate.id: gate for gate in framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES}
+    monkeypatch.setattr(
+        inspection_module,
+        'CLI_FRAMEWORK_MIGRATION_PROOF_GATES',
+        (
+            gates_by_id['command-inventory-parity'],
+            framework_policy.CliFrameworkMigrationProofGate(
+                id='help-exit-code-parity',
+                covers=('help-text-parity', 'exit-code-parity', 'public-command-smoke'),
+                tool_ids=('repo.check.cli.smoke',),
+                evidence_scope='command-plane-registry',
+            ),
+            gates_by_id['shell-completion-parity'],
+            gates_by_id['benchmark-evidence'],
+        ),
+    )
+
+    issues = inspection_module.collect_cli_framework_migration_proof_gate_issues()
+
+    assert issues == [
+        ".config/tooling/repo/cli_framework.toml: gate 'help-exit-code-parity' "
+        'tool_ids missing: repo.check.cli.help-contract'
+    ]
+
+
 def test_collect_file_violations_flags_direct_click_import_in_enforced_prefix(
     tmp_path: Path,
 ) -> None:

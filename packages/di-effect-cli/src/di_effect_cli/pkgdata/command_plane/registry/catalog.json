@@ -1653,6 +1653,17 @@
         "repo",
         "check",
         "cli",
+        "help-contract"
+      ],
+      "module": "di_effect_tooling.repo.runtime.checks.cli.help_contract",
+      "help": "Validate the tracked CLI help contract lock.",
+      "example": "di-effect repo check cli help-contract"
+    },
+    {
+      "path": [
+        "repo",
+        "check",
+        "cli",
         "smoke"
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.smoke.control",

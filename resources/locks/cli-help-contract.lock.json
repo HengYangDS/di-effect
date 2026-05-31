@@ -1,0 +1,5620 @@
+{
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
+  "commands": [
+    {
+      "command": "di-effect ci act",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--event",
+        "--extra-arg",
+        "--help",
+        "--job",
+        "--log-json",
+        "--runtime",
+        "--workflow"
+      ],
+      "short_options": [
+        "-W",
+        "-j"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/act.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect ci emulation",
+      "help_exit_code": 0,
+      "options": [
+        "--act-actor",
+        "--act-dry-run",
+        "--act-event",
+        "--act-extra-arg",
+        "--act-job",
+        "--act-platform-image",
+        "--act-pull",
+        "--act-verbose",
+        "--act-workflow",
+        "--config",
+        "--config-section",
+        "--gitlab-dry-run",
+        "--gitlab-extra-arg",
+        "--gitlab-job",
+        "--gitlab-list-jobs",
+        "--gitlab-pipeline-file",
+        "--help",
+        "--log-json",
+        "--mode"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect ci evidence gitlab-pipelines",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--help",
+        "--include-failed-job-",
+        "--include-jobs",
+        "--log-json",
+        "--output",
+        "--per-page",
+        "--pipeline-id",
+        "--project",
+        "--ref"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/evidence/gitlab_pipelines.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect ci gitlab-local",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--extra-arg",
+        "--help",
+        "--job",
+        "--list-jobs",
+        "--log-json",
+        "--pipeline-file",
+        "--validate"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect ci pipeline",
+      "help_exit_code": 0,
+      "options": [
+        "--auto-fix-cross-platform",
+        "--auto-optimize-docs",
+        "--check-hosted-templates",
+        "--config",
+        "--config-section",
+        "--help",
+        "--hosted-templates-require-pre",
+        "--log-json",
+        "--mode",
+        "--skip-cross-platform-autofix",
+        "--skip-docs-opportunity-scan",
+        "--skip-g",
+        "--skip-hosted-ci-lint",
+        "--skip-policy",
+        "--skip-pre-commit",
+        "--skip-template-check",
+        "--skip-tests"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect ci templates sync",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--force",
+        "--help",
+        "--log-json",
+        "--require-present",
+        "--target"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect control-plane",
+      "help_exit_code": 0,
+      "options": [
+        "--agent",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-a"
+      ],
+      "source": "packages/di-effect-cli/src/di_effect_cli/control_plane/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect control-plane check backend",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/guidance/backend.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect control-plane check guide",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/guidance/guide.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect control-plane check handoff-recovery",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/handoff_recovery.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect control-plane check skill-activation",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-scope",
+        "--governance-facts-manifest",
+        "--head",
+        "--verbose",
+        "--working-tree-scope",
+        "--write-manifest"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/guidance/skill_activation.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect control-plane check workflow-summary",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/checks/runtime/workflow_summary.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect control-plane sync-state",
+      "help_exit_code": 0,
+      "options": [
+        "--help",
+        "--json-lines",
+        "--since-token"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/control_plane/commands/operations/sync_state.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs add-dates",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--file",
+        "--help",
+        "--include-archive",
+        "--log-json",
+        "--verbose"
+      ],
+      "short_options": [
+        "-v"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/metadata/add_dates.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs artifacts control",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/artifacts/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs artifacts toctree",
+      "help_exit_code": 0,
+      "options": [
+        "--catalog",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/artifacts/toctree.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs auto-blocks",
+      "help_exit_code": 0,
+      "options": [
+        "--block",
+        "--check",
+        "--config",
+        "--config-section",
+        "--governance-config",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/automation/auto_blocks/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs build",
+      "help_exit_code": 0,
+      "options": [
+        "--builder",
+        "--config",
+        "--config-section",
+        "--copy-source",
+        "--doctree-dir",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--log-json",
+        "--no-copy-source",
+        "--no-ssot-counts",
+        "--output-dir",
+        "--source-dir",
+        "--verbose-output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/cli/build.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs bundle-guidelines",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/guidelines/bundle.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs check content",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/content.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs check fast",
+      "help_exit_code": 0,
+      "options": [
+        "--auto-optimize",
+        "--base",
+        "--config",
+        "--config-section",
+        "--doc-jobs",
+        "--head",
+        "--help",
+        "--jobs",
+        "--log-json",
+        "--mermaid-cache",
+        "--mermaid-config",
+        "--mermaid-jobs",
+        "--no-auto-optimize",
+        "--no-mermaid-cache"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/fast.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs check governance",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/governance.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs check prose",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--include-ssot",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/quality/prose/vale.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs check quality",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs check run",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--doc-jobs",
+        "--docs-linkcheck-out",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--log-json",
+        "--markdown-root",
+        "--mermaid-cache",
+        "--mermaid-config",
+        "--mermaid-jobs",
+        "--no-mermaid-cache",
+        "--skip-docs-linkcheck",
+        "--skip-ssot",
+        "--verbose-output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs classify",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output",
+        "--output-md"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/changes/classify.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs create",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--doc-type",
+        "--domain",
+        "--dry-run",
+        "--force",
+        "--help",
+        "--log-json",
+        "--owner",
+        "--path",
+        "--registry",
+        "--ssot-root",
+        "--status",
+        "--taxonomy",
+        "--title"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/cli/create.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs decision",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/decisions/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs format markdown",
+      "help_exit_code": 0,
+      "options": [
+        "--cache",
+        "--cache-path",
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--include-ssot",
+        "--log-json",
+        "--no-cache",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/quality/markdown/formatting.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs inventory check",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/governance/cli/runbook_inventory_check.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs inventory sync",
+      "help_exit_code": 0,
+      "options": [
+        "--cache",
+        "--cache-path",
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--no-cache"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/governance/cli/runbook_inventory.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs mermaid gate",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--compare-cache",
+        "--compare-root",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json",
+        "--max-warnings",
+        "--max-workflow-s",
+        "--no-compare-ca",
+        "--run-workflow",
+        "--skip-workflow",
+        "--workflow-skip-",
+        "--workflow-with"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/ci_gate.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs mermaid layout-compare",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-inline-ne",
+        "--base-config",
+        "--cache",
+        "--config",
+        "--config-section",
+        "--forbid-inline-ne",
+        "--help",
+        "--jobs",
+        "--keep-default-re",
+        "--log-json",
+        "--no-cache",
+        "--output-root",
+        "--renderer-a",
+        "--renderer-b",
+        "--root",
+        "--strip-default-re"
+      ],
+      "short_options": [
+        "-j"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/mermaid/layout_compare.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs mermaid pipeline",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-pending",
+        "--apply",
+        "--checks",
+        "--compare-cache",
+        "--compare-root",
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--fail-on-pending",
+        "--help",
+        "--log-json",
+        "--manifest-path",
+        "--max-warnings",
+        "--max-workflow-s",
+        "--mermaid-config",
+        "--no-checks",
+        "--no-compare-ca",
+        "--pipeline-repor",
+        "--run-workflow",
+        "--skip-workflow",
+        "--workflow-repor",
+        "--workflow-skip-",
+        "--workflow-with"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/pipeline.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs mermaid render",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-inline-ne",
+        "--cache",
+        "--config",
+        "--config-section",
+        "--forbid-inline-ne",
+        "--help",
+        "--jobs",
+        "--keep-default-re",
+        "--log-json",
+        "--mermaid-config",
+        "--no-cache",
+        "--root",
+        "--strip-default-re"
+      ],
+      "short_options": [
+        "-j"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/mermaid/render.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs mermaid workflow",
+      "help_exit_code": 0,
+      "options": [
+        "--candidates-root",
+        "--compare-cache",
+        "--compare-jobs",
+        "--compare-root",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--manifest-path",
+        "--models-dir",
+        "--no-compare-cache",
+        "--no-skip-compare",
+        "--no-use-dot",
+        "--report-path",
+        "--selected-outdir",
+        "--showcase-path",
+        "--skip-compare",
+        "--skip-likec4",
+        "--use-dot"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/agentic/workflow/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize markdown compact-metrics",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--min-labels",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/markdown/compact_metrics.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize markdown eof",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/markdown/eof.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize markdown line-breaks",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--line-length",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/markdown/line_breaks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize markdown reference-breaks",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--footer-lines",
+        "--header-lines",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/markdown/reference_breaks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize markdown thematic-breaks",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/markdown/thematic_breaks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize mermaid inline-renderer",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--mermaid-config"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/mermaid/inline_renderer.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize mermaid long-labels",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--max-segment-len"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/mermaid/long_labels.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize mermaid spacing",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--mermaid-config"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/mermaid/spacing.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs normalize semantic-links",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/normalize/semantic_links.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs optimize",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-unfixed",
+        "--apply",
+        "--base",
+        "--checks",
+        "--compare-cache",
+        "--config",
+        "--config-section",
+        "--detect-only",
+        "--fail-on-unfixed",
+        "--fallback-full-",
+        "--head",
+        "--help",
+        "--lint-checks",
+        "--log-json",
+        "--max-warnings",
+        "--max-workflow-s",
+        "--no-checks",
+        "--no-compare-ca",
+        "--no-fallback-f",
+        "--no-lint-checks",
+        "--optimize-markd",
+        "--optimize-merma",
+        "--report-path",
+        "--run-workflow",
+        "--skip-markdown",
+        "--skip-mermaid",
+        "--skip-workflow",
+        "--workflow-skip-",
+        "--workflow-with"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/automation/optimize/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs placeholders",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-path",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--root",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/quality/placeholders.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs rebalance",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--exclude-glob",
+        "--fail-on-findings",
+        "--help",
+        "--log-json",
+        "--max-depth",
+        "--max-directory-depth",
+        "--max-flat-files",
+        "--max-flat-subdirs",
+        "--max-lines",
+        "--max-merge-headings",
+        "--min-chars",
+        "--min-lines",
+        "--output-json",
+        "--output-md",
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/structure/rebalance.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs release bump",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-downgrade",
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--help",
+        "--log-json",
+        "--no-update-root",
+        "--update-root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/release/bump.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs release prepare",
+      "help_exit_code": 0,
+      "options": [
+        "--build",
+        "--config",
+        "--config-section",
+        "--contract",
+        "--dry-run",
+        "--force",
+        "--help",
+        "--last-updated",
+        "--log-json",
+        "--markdown-lint",
+        "--merge-commit",
+        "--no-build",
+        "--no-contract",
+        "--no-markdown-lint",
+        "--no-refresh-docos",
+        "--no-scaffold",
+        "--refresh-docos",
+        "--release-date",
+        "--scaffold",
+        "--status"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/release/prepare.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs release rollout",
+      "help_exit_code": 0,
+      "options": [
+        "--cleanup",
+        "--config",
+        "--config-section",
+        "--contracts-fail",
+        "--contracts-strict-pa",
+        "--contracts-warn-only",
+        "--defaults",
+        "--fail-fast",
+        "--from",
+        "--help",
+        "--interactive",
+        "--log-json",
+        "--mode",
+        "--no-cleanup",
+        "--no-fail-fast",
+        "--non-interactive",
+        "--quality-root",
+        "--report-root",
+        "--to",
+        "--uniqueness-fail",
+        "--uniqueness-threshold",
+        "--uniqueness-warn-only"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/rollout/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs release scaffold",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--force",
+        "--help",
+        "--last-updated",
+        "--log-json",
+        "--merge-commit",
+        "--no-refresh-docos",
+        "--refresh-docos",
+        "--release-date",
+        "--status"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/release/scaffold.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs sync archive-candidate-queue",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--continue-on-failure",
+        "--fail-fast",
+        "--help",
+        "--log-json",
+        "--no-run-gates",
+        "--report-json",
+        "--run-gates"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/governance/archive_candidate_queue.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs sync design-doc-counts",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/governance/sync/design_doc_counts.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs sync format-selection-guide",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/docs/governance/sync/format_selection_guide.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs sync registry",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--no-prune",
+        "--prune",
+        "--redirects",
+        "--registry",
+        "--registry-md",
+        "--source",
+        "--ssot-root",
+        "--targets-file",
+        "--taxonomy"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/docos/registry/cli/sync.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect docs toctree",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/navigation/toctree.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect doctor",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "di_effect_cli.doctor",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect doctor config",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--command",
+        "--config",
+        "--config-section",
+        "--env-prefix",
+        "--export",
+        "--export-format",
+        "--export-output",
+        "--help",
+        "--json",
+        "--key",
+        "--set",
+        "--strict",
+        "--surface",
+        "--template",
+        "--template-format",
+        "--template-output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/config_command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect doctor format",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--help",
+        "--json",
+        "--path",
+        "--strict"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/format.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect doctor graph",
+      "help_exit_code": 0,
+      "options": [
+        "--edges-summary",
+        "--factory",
+        "--graph-json",
+        "--graph-mermaid",
+        "--help",
+        "--include-lazy",
+        "--json",
+        "--mermaid",
+        "--strong-only"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/graph.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect doctor plan",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--export",
+        "--factory",
+        "--filter",
+        "--help",
+        "--import",
+        "--json",
+        "--limit",
+        "--prune",
+        "--prune-strict",
+        "--strict"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/plan.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect doctor plugins",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--help",
+        "--json",
+        "--strict",
+        "--verbose"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/plugins.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect env apply",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--help",
+        "--host-env-manager",
+        "--ide",
+        "--log-json",
+        "--mcp-profile",
+        "--repo-root",
+        "--work-provider"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect env doctor",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--help",
+        "--host-env-manager",
+        "--ide",
+        "--log-json",
+        "--mcp-profile",
+        "--repo-root",
+        "--work-provider"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect env install",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--group",
+        "--help",
+        "--installer",
+        "--log-json",
+        "--prefer-txt",
+        "--python",
+        "--repo-root",
+        "--require-lock",
+        "--upgrade-pip"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect env python",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--ensure",
+        "--help",
+        "--host-env-manager",
+        "--log-json",
+        "--repo-root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/doctor/commands/bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect init",
+      "help_exit_code": 0,
+      "options": [
+        "--command",
+        "--completions",
+        "--completions-output",
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--env-prefix",
+        "--force",
+        "--help",
+        "--key",
+        "--plugin-dir",
+        "--plugin-name",
+        "--shell",
+        "--surface",
+        "--template-format"
+      ],
+      "short_options": [],
+      "source": "di_effect_cli.doctor",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect policy run",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--cli-changed-only",
+        "--cli-full",
+        "--config",
+        "--config-section",
+        "--docs-changed-only",
+        "--docs-full",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--fast",
+        "--governance-facts-m",
+        "--head",
+        "--help",
+        "--json",
+        "--list",
+        "--list-verbose",
+        "--log-json",
+        "--mermaid-cache",
+        "--mermaid-config",
+        "--mermaid-jobs",
+        "--mode",
+        "--mypy-changed-only",
+        "--mypy-full",
+        "--no-mermaid-cache",
+        "--profile",
+        "--verbose-output",
+        "--working-tree-scope"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/cli/run.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo architecture graphs",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--continue-on-error",
+        "--head",
+        "--help",
+        "--likec4-dir",
+        "--likec4-outdir",
+        "--log-json",
+        "--package",
+        "--skip-grimp",
+        "--skip-import-linter",
+        "--skip-likec4",
+        "--skip-pyan",
+        "--skip-pydeps",
+        "--skip-pyreverse",
+        "--source",
+        "--summary"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/architecture_graphs.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo architecture grimp",
+      "help_exit_code": 0,
+      "options": [
+        "--cache",
+        "--cache-dir",
+        "--config",
+        "--config-section",
+        "--dot",
+        "--graphviz",
+        "--help",
+        "--include-external",
+        "--include-type-checking",
+        "--log-json",
+        "--mermaid",
+        "--no-cache",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/grimp.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo architecture pyan",
+      "help_exit_code": 0,
+      "options": [
+        "--annotated",
+        "--colored",
+        "--config",
+        "--config-section",
+        "--defines",
+        "--exclude",
+        "--format",
+        "--grouped",
+        "--help",
+        "--log-json",
+        "--no-annotated",
+        "--no-colored",
+        "--no-defines",
+        "--no-grouped",
+        "--no-uses",
+        "--output",
+        "--uses"
+      ],
+      "short_options": [
+        "-o"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/pyan.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo architecture pydeps",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dot-output",
+        "--help",
+        "--log-json",
+        "--max-bacon",
+        "--max-module-depth",
+        "--no-output",
+        "--no-show",
+        "--pylib",
+        "--render",
+        "--show"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/pydeps.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo architecture pyreverse",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--format",
+        "--help",
+        "--log-json",
+        "--output-dir",
+        "--project"
+      ],
+      "short_options": [
+        "-o"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/cli/pyreverse.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy acceptance problem-triggered",
+      "help_exit_code": 0,
+      "options": [
+        "--archive-dir",
+        "--config",
+        "--config-section",
+        "--continue-on-failure",
+        "--env-file",
+        "--fail-fast",
+        "--help",
+        "--index-file",
+        "--log-json",
+        "--no-env-file",
+        "--no-mcp-auth-token",
+        "--output-json",
+        "--run-id",
+        "--source-provider",
+        "--target-provider",
+        "--trigger",
+        "--use-mcp-auth-token"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/acceptance/problem_triggered/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy container bootstrap",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/container/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy coordination-status",
+      "help_exit_code": 0,
+      "options": [
+        "--checkpoint-path",
+        "--help",
+        "--max-worktrees",
+        "--output"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/coordination_status.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy execution-capsule",
+      "help_exit_code": 0,
+      "options": [
+        "--help",
+        "--max-design-prep-slices",
+        "--max-worktrees",
+        "--output",
+        "--readiness-slice"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/execution_capsule.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy lifecycle-audit",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--strict",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/lifecycle_audit.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy longrun",
+      "help_exit_code": 0,
+      "options": [
+        "--active-phase",
+        "--allowed-path",
+        "--assumption",
+        "--blocker",
+        "--branch-ref",
+        "--capsule",
+        "--closeout-command",
+        "--commit-ref",
+        "--complete-phase",
+        "--events-log-path",
+        "--evidence-ref",
+        "--goal",
+        "--help",
+        "--next",
+        "--next-action",
+        "--no-autocontinue",
+        "--output",
+        "--owner-surface",
+        "--phase",
+        "--profile",
+        "--proof-command",
+        "--report-path",
+        "--required-evidence-ref",
+        "--resume-from",
+        "--role",
+        "--rollback-note",
+        "--status",
+        "--touched-path",
+        "--validation-command",
+        "--workcell-ref",
+        "--worktree-ref"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/longrun/cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy promotion-readiness",
+      "help_exit_code": 0,
+      "options": [
+        "--help",
+        "--max-output-lines",
+        "--output",
+        "--record-proof",
+        "--run-checks",
+        "--stage",
+        "--strict"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/promotion_readiness.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo autonomy single-agent",
+      "help_exit_code": 0,
+      "options": [
+        "--commit",
+        "--config",
+        "--config-section",
+        "--continue-on-failure",
+        "--disable-curator-ro",
+        "--disable-opportuni",
+        "--disable-scout-role",
+        "--dry-run",
+        "--enable-opportunity",
+        "--events-log-path",
+        "--executor-mode",
+        "--fail-fast",
+        "--help",
+        "--invocation-reason",
+        "--invocation-trigger",
+        "--log-json",
+        "--no-commit",
+        "--profile",
+        "--report-path",
+        "--stage",
+        "--verify-mode"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/runtime/single_agent/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo branch audit-forbidden-remote",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--no-strict",
+        "--output-json-path",
+        "--remote-name",
+        "--strict"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/audit_forbidden_remote_branches.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo branch commit-messages",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--range"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/commit_messages.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo branch fast-forward",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--no-push",
+        "--push",
+        "--source",
+        "--target"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/fast_forward_master.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo branch gitlab-admin",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--format",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/governance/gitlab/cli/branch_admin.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo branch gitlab-governance",
+      "help_exit_code": 0,
+      "options": [
+        "--commit-signature-json",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--project-json",
+        "--protected-branches-json",
+        "--require-remote-observation"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/gitlab_governance.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo branch promotion-policy",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/promotion_policy.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo changed-scope materialize-governance-facts",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json",
+        "--output",
+        "--path",
+        "--working-tree-scope"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/changed_scope/cli/materialize_governance_facts.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo changed-scope paths",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--match-regex",
+        "--require-bound"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/changed_scope/cli/paths.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check artifacts backup-residue",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/backup_residue.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check artifacts defaults",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/defaults.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check artifacts noncanonical",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/noncanonical.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check artifacts root",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/root.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries execution",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries execution-surface-private-access",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/surface_private_access.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries generic-private-slabs",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/privacy/generic_slabs.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries import-contracts",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/imports/contracts.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries package-imports",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/boundaries/imports.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries package-init",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/boundaries/init.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries private-imports",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/privacy/imports.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries private-symbol-access",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/privacy/symbol_access.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries require-callable",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/callables/requirements.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries text",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/content/text.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check boundaries typevars",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/types/typevars.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check cli completions",
+      "help_exit_code": 0,
+      "options": [
+        "--cache",
+        "--cache-path",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--no-cache",
+        "--output-dir",
+        "--shell"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/completions.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check cli config",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/interface/config.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check cli framework",
+      "help_exit_code": 0,
+      "options": [
+        "--path",
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/interface/framework.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check cli help-contract",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--jobs",
+        "--lock-path",
+        "--log-json",
+        "--timeout",
+        "--write"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/help_contract.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check cli smoke",
+      "help_exit_code": 0,
+      "options": [
+        "--cache",
+        "--cache-path",
+        "--config",
+        "--config-section",
+        "--help",
+        "--jobs",
+        "--log-json",
+        "--no-cache",
+        "--no-version",
+        "--timeout",
+        "--verbose",
+        "--version"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check config ci-runtime-policy",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/ci_runtime_policy.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check config format-style",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/format_style.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check config ini-syntax",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/ini_syntax.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check config layout",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check dependencies assembly-contracts",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/assembly_contracts.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check dependencies consistency",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/consistency.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check dependencies floor",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/floor.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check dependencies lock-markers",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/lock_markers.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check dependencies module-contracts",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/module_contracts.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check dependencies optional-extras",
+      "help_exit_code": 0,
+      "options": [
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/optional/extras.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check dependencies optional-usage",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--verbose"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/optional/usage.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance action-profile-contracts",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/action_profiles.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance agent-directives",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/directives.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance ai-signature-residue",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/ai_signature_residue.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance allowlist-runtime-adoption",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/migration/allowlist.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance changed-scope-access",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/scope/access.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance changed-scope-guidance",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/scope/guidance.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance control-plane-transport-access",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/access/facts.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance convergence-shape",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/convergence/shape.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance convergence-volume",
+      "help_exit_code": 0,
+      "options": [
+        "--strict"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/convergence/volume.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance exception-budget",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-increase",
+        "--base",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json",
+        "--policy"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/budget/exception.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance identifier-review",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/identifier_review.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance opportunity-discovery-scope",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/scope/opportunity_discovery.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance phase-selector-residue",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/phase_selector_residue.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance policy-registry",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/registry.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance policy-ssot",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/ssot.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance principle-coverage",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance principle-registry",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/authority/principles.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance public-api-registry",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--policy"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/public_api/registry.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance public-private-alias-boundary",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/boundaries/public_private_alias.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance residue-boundary",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--exclude-tests",
+        "--full-scope",
+        "--head",
+        "--help",
+        "--include-tests",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/boundaries/residue.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance retired-terms",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/retired_terms.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance root-sections",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--fix"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/root_sections.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance sections",
+      "help_exit_code": 0,
+      "options": [
+        "--atlas-out",
+        "--base",
+        "--changed-only",
+        "--check",
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--exceptions",
+        "--fail-on-regression",
+        "--fix",
+        "--head",
+        "--help",
+        "--init-missing-sections",
+        "--log-json",
+        "--policy-config",
+        "--profile",
+        "--trend-baseline",
+        "--warn-only"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/section_governance/cli/sections.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance semantic-naming",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/naming/semantic.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance stage-markers",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/stage_markers.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance surface-migration-closure",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/migration/closure.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance tooling-core-authority",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/authority/tooling_core.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check governance work-tracking-convergence",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/work_tracking_convergence.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check imports public",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/public.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check imports style",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/style.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout githooks",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/filesystem/githooks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout governed-python",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/python/governed_python.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout module-layout",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--cache",
+        "--cache-path",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json",
+        "--no-cache"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/module_layout.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout package-pyproject",
+      "help_exit_code": 0,
+      "options": [
+        "--package"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/pyproject/package_pyproject.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout python-blank-lines",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/python/python_blank_lines.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout repo-root",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout root-pyproject",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout tests",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check layout var",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check mcp render",
+      "help_exit_code": 0,
+      "options": [
+        "--mcp-python",
+        "--profile",
+        "--python",
+        "--shared-config",
+        "--skip-shared"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/render_contract.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check mcp service-evidence",
+      "help_exit_code": 0,
+      "options": [
+        "--any-age",
+        "--event-log",
+        "--max-age-hours",
+        "--refresh",
+        "--service"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/service_evidence.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check paths glob-selectors",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/paths/glob_selectors.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check paths resolution-wrappers",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/paths/resolution_wrappers.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check policy command-literals",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check policy entrypoint-bootstrap",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/entrypoint_bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check policy tool-shells",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/tool_shells.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check portability capability-authority",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/capability_authority.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check portability cross-platform",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--fix",
+        "--head",
+        "--report-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check portability imports",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/imports/portability.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check portability module-boundary",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/module_boundary.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check portability public-api",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/public_api.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality advisory",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--diff-coverage-json",
+        "--help",
+        "--log-json",
+        "--strict-fail",
+        "--warn-only"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/ci/quality/cli/advisory.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality bandit",
+      "help_exit_code": 0,
+      "options": [
+        "--bandit-config",
+        "--config",
+        "--config-section",
+        "--format",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [
+        "-f"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/lint/cli/bandit.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality bom",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/quality/bom.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality deptry",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json",
+        "--package"
+      ],
+      "short_options": [
+        "-p"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/lint/cli/deptry.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality diff-coverage",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--config",
+        "--config-section",
+        "--coverage-json",
+        "--fail-under",
+        "--head",
+        "--help",
+        "--log-json",
+        "--show-missing"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/quality/diff_coverage.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality docformatter",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/docformatter.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality docstr-coverage",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--docstr-config",
+        "--explain-policy",
+        "--help",
+        "--log-json",
+        "--output",
+        "--targets-file"
+      ],
+      "short_options": [
+        "-o"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/docstr_coverage.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality format-selection",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/selection.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality format-template-schema",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/format/template_schema.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality gitleaks",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--skip-binary",
+        "--skip-pre-commit"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/lint/cli/gitleaks_local.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality import-linter",
+      "help_exit_code": 0,
+      "options": [
+        "--cache",
+        "--cache-dir",
+        "--config",
+        "--config-section",
+        "--contract",
+        "--help",
+        "--import-linter-config",
+        "--log-json",
+        "--no-cache"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/lint/cli/import_linter.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality json-rendering",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/rendering/json.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality mypy",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--daemon",
+        "--help",
+        "--log-json",
+        "--no-daemon",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality pip-audit",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--cache-dir",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--format",
+        "--head",
+        "--help",
+        "--log-json",
+        "--no-deps",
+        "--output",
+        "--progress-spinner",
+        "--requirements",
+        "--resolve-deps",
+        "--service",
+        "--timeout"
+      ],
+      "short_options": [
+        "-f",
+        "-o",
+        "-r",
+        "-s"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/lint/cli/pip_audit.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality pydoclint",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--explain-policy",
+        "--help",
+        "--log-json",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/pydoclint.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality ruff",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/ruff.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality strict-audits",
+      "help_exit_code": 0,
+      "options": [
+        "--cache",
+        "--cache-path",
+        "--config",
+        "--config-section",
+        "--continue-on-failure",
+        "--fail-fast",
+        "--help",
+        "--log-json",
+        "--markdownlint-config",
+        "--mdformat-config",
+        "--mode",
+        "--no-cache",
+        "--refresh-baselines",
+        "--ruff-config",
+        "--vale-config"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/docs/quality/strict/cli/audits.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality taplo",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/format/cli/taplo_local.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check quality ty",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--targets-file",
+        "--warn-only"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check resources registry",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--lock",
+        "--log-json",
+        "--packs-root",
+        "--registry",
+        "--release"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/registry.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime agentic-toolchain",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/agentic_toolchain.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime dev-toolchain",
+      "help_exit_code": 0,
+      "options": [
+        "--repair"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/dev_toolchain.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime temporal domain-boundaries",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/temporal/domain_boundaries.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime temporal governance",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/temporal/governance.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime tool-stack-drift",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--head"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tool_stack_drift.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime tools-state",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/tools_state.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime work-tracking control-plane-lock",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--env-file",
+        "--help",
+        "--log-json",
+        "--no-env-file",
+        "--no-mcp-auth-token",
+        "--output-json",
+        "--strict-readiness",
+        "--use-mcp-auth-token"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime work-tracking provider-contract",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/provider_contract.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check runtime work-tracking provider-status",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-adapter-mode",
+        "--allow-non-master",
+        "--allow-runtime-unr",
+        "--config",
+        "--config-section",
+        "--disallow-adapter-",
+        "--enforce-single-mas",
+        "--env-file",
+        "--help",
+        "--json-output",
+        "--log-json",
+        "--mcp-profile",
+        "--no-env-file",
+        "--no-mcp-auth-token",
+        "--provider",
+        "--require-ready",
+        "--require-runtime",
+        "--runtime-timeout",
+        "--use-mcp-auth-token"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check worktree primary-branch",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--expected-branch",
+        "--help",
+        "--log-json",
+        "--repair"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/worktree/primary_branch.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check worktree primary-mutation",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/worktree/primary_mutation.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo check worktree single-writer",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/worktree/single_writer.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo cleanup artifacts",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--config",
+        "--config-section",
+        "--help",
+        "--include-tools",
+        "--include-var",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/artifacts/cleanup.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo cleanup worktree-residue",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output-json-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/cleanup/cli/worktree_residue.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo governance report compliance",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo governance report compliance-diff",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--current",
+        "--fail-on-new",
+        "--help",
+        "--log-json",
+        "--output",
+        "--reference"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo governance report format-migration",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output",
+        "--output-md",
+        "--owner",
+        "--path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo governance report handoff-recovery",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--handoff-root",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/control_plane/reports/handoff_recovery.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo integration stack",
+      "help_exit_code": 0,
+      "options": [
+        "--auto-down",
+        "--compose-file",
+        "--config",
+        "--config-section",
+        "--env-file",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--log-json",
+        "--parallel-limit",
+        "--profile",
+        "--tail"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/integration/cli/stack.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo integration suite",
+      "help_exit_code": 0,
+      "options": [
+        "--compose-file",
+        "--config",
+        "--config-section",
+        "--env-file",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--log-json",
+        "--no-docker",
+        "--parallel-limit",
+        "--profile",
+        "--pytest-args",
+        "--wait-timeout"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/integration/cli/suite.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo normalize layout-state-var",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/layout/normalization/var_state.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo normalize module-layout",
+      "help_exit_code": 0,
+      "options": [
+        "--all",
+        "--allow-large-migration",
+        "--apply",
+        "--base",
+        "--changed-only",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json",
+        "--rebuild"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/normalization/cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo ontology generate",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output",
+        "--output-md"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/repo_ontology/cli/generate.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec archive-layout",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/layout.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check artifact-paths",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check capability-profiles",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/capability_profiles.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check change-completeness",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check container-mcp-smoke",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--report-json",
+        "--service"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/container_mcp_smoke.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check live-spec-diff",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/live_spec_diff.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check spec-deltas",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec check toolchain-probe",
+      "help_exit_code": 0,
+      "options": [
+        "--command-timeout-",
+        "--config",
+        "--config-section",
+        "--continue-on-fail",
+        "--fail-fast",
+        "--help",
+        "--log-json",
+        "--report-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec full-chain-drill",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--continue-on-fail",
+        "--fail-fast",
+        "--help",
+        "--log-json",
+        "--output-json",
+        "--output-markdown",
+        "--timeout-seconds"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/full_chain_drill.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec official",
+      "help_exit_code": 0,
+      "options": [
+        "--changes"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/official.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec routing-signals",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output-json",
+        "--output-markdown"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/routing/signals.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec taxonomy check",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-m"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/check.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo openspec taxonomy sync",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/sync.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity collaboration-hardening",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--config",
+        "--config-section",
+        "--fail-on-open",
+        "--help",
+        "--log-json",
+        "--no-refresh-cli-me",
+        "--refresh-cli-metada"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity learning-tune",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity refactor-destructive-lane",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--opportunities",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity refactor-graph-index",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--opportunities",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity refactor-recommendations",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--opportunities",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity refactor-scan",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--markdown-output",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity refactor-sync",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--opportunities",
+        "--output",
+        "--provider"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity refactor-tune-sync-policy",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity refactor-tune-weights",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity skill-proof",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--fail-on-findings",
+        "--help",
+        "--log-json",
+        "--markdown-output",
+        "--output",
+        "--skills-root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity skill-proof-sync",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output",
+        "--proof-report",
+        "--provider"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity skill-scan",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--markdown-output",
+        "--output",
+        "--skills-root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity skill-sync",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--opportunities",
+        "--output",
+        "--provider"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity skill-tune-sync-policy",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity skill-tune-weights",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo opportunity style-autopilot",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package build",
+      "help_exit_code": 0,
+      "options": [
+        "--clean",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--no-clean",
+        "--no-isolation",
+        "--no-sdist",
+        "--no-wheel",
+        "--out-dir",
+        "--package",
+        "--sdist",
+        "--wheel"
+      ],
+      "short_options": [
+        "-p"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/build/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package build-targets",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/build/sync_targets.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package deployment-contract",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package layout pkgdata",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/layout/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package layout pyproject",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--package"
+      ],
+      "short_options": [
+        "-p"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/layout/pyproject.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package layout root",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/layout/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package metadata access",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package metadata build",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package metadata consistency",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/checks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package metadata policy",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--changed-only",
+        "--check",
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_policy.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package metadata sync",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/metadata/consistency/sync_metadata.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo package requirements",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output-dir",
+        "--package"
+      ],
+      "short_options": [
+        "-p"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/package/cli/metadata/requirements.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo pre-commit run",
+      "help_exit_code": 0,
+      "options": [
+        "--all-files",
+        "--color",
+        "--config",
+        "--config-section",
+        "--fail-fast",
+        "--help",
+        "--hook",
+        "--hook-stage",
+        "--log-json",
+        "--pre-commit-config",
+        "--show-diff-on-failure",
+        "--verbose"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/pre_commit/cli/run.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo pre-commit scoped",
+      "help_exit_code": 0,
+      "options": [
+        "--color",
+        "--config",
+        "--config-section",
+        "--fail-fast",
+        "--files",
+        "--help",
+        "--hook",
+        "--hook-stage",
+        "--log-json",
+        "--pre-commit-config",
+        "--show-diff-on-failure",
+        "--verbose"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/pre_commit/cli/scoped.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo quality-inventory check",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--inventory",
+        "--log-json",
+        "--max-uncovered-checks",
+        "--max-uncovered-runs",
+        "--warn-only"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory/cli/coverage.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo quality-inventory generate",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output",
+        "--output-md"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/quality_tool_inventory/cli/generate.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo requirements dev",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--include-internal",
+        "--log-json",
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/dev.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo requirements optional-groups",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/optional_groups.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo scaffold module",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--kind",
+        "--log-json",
+        "--overwrite",
+        "--public-symbol"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/scaffold/module.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch archive-refs",
+      "help_exit_code": 0,
+      "options": [
+        "--archive-root",
+        "--config",
+        "--config-section",
+        "--delete",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/archive_task_branch_refs.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch audit-closeout",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--no-strict",
+        "--output-json-path",
+        "--strict"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/audit_task_closeout.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch closeout",
+      "help_exit_code": 0,
+      "options": [
+        "--archive-root",
+        "--config",
+        "--config-section",
+        "--delete",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--path",
+        "--promote-master"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/closeout_task_branch.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch design-prep-deferred-packs",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--design-prep-root",
+        "--help",
+        "--log-json",
+        "--max-paths-per-pack",
+        "--output-json-path",
+        "--resolution-policy-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/deferred_packs.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch design-prep-ledger",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--design-prep-root",
+        "--help",
+        "--log-json",
+        "--max-entries",
+        "--output-json-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep_ledger.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch design-prep-resolutions",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--design-prep-root",
+        "--help",
+        "--log-json",
+        "--output-json-path",
+        "--policy-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/resolutions.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch design-prep-slices",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--design-prep-root",
+        "--disposition",
+        "--help",
+        "--include-closed",
+        "--log-json",
+        "--max-paths-per-slice",
+        "--max-slices",
+        "--output-json-path",
+        "--resolution-policy-path",
+        "--top-level"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/slices.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch design-prep-terminal",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--design-prep-root",
+        "--help",
+        "--log-json",
+        "--max-entries",
+        "--output-json-path",
+        "--resolution-policy-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/terminal.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch design-prep-triage",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--design-prep-root",
+        "--help",
+        "--include-closed",
+        "--log-json",
+        "--max-paths-per-bucket",
+        "--output-json-path",
+        "--resolution-policy-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/design_prep/triage.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch export-submit",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--no-push",
+        "--path",
+        "--push",
+        "--remote-branch",
+        "--submit-branch"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/export_submit_branch.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch integrate",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--no-push",
+        "--path",
+        "--promote-master",
+        "--push"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/integrate_task_branch.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch materialize-slice",
+      "help_exit_code": 0,
+      "options": [
+        "--body-line",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--message",
+        "--parent-ref",
+        "--pathspec-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/materialize_slice_branch.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch preservation-gc",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output-json-path",
+        "--preservation-root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/preservation_gc.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch probe-replay",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/probe_replay.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch promote-preserved-worktree",
+      "help_exit_code": 0,
+      "options": [
+        "--base-ref",
+        "--branch",
+        "--config",
+        "--config-section",
+        "--delete",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/promote_preserved_task_worktree.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch reconcile-executions",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_execution/cli/reconcile_task_executions.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-worktree create",
+      "help_exit_code": 0,
+      "options": [
+        "--base-ref",
+        "--config",
+        "--config-section",
+        "--help",
+        "--ide-apply",
+        "--log-json",
+        "--mcp-ensure-venv",
+        "--mcp-sync-local-clients",
+        "--open-pycharm",
+        "--path",
+        "--pycharm-launcher"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/cli/worktree/create.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-worktree handoff",
+      "help_exit_code": 0,
+      "options": [
+        "--base-ref",
+        "--branch",
+        "--config",
+        "--config-section",
+        "--delete",
+        "--drop-source",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--path",
+        "--retire-source"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/cli/worktree/handoff_task.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-worktree handoff-primary",
+      "help_exit_code": 0,
+      "options": [
+        "--base-ref",
+        "--branch",
+        "--config",
+        "--config-section",
+        "--drop-source",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--path",
+        "--repair-primary"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/cli/worktree/handoff_primary.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-worktree retire",
+      "help_exit_code": 0,
+      "options": [
+        "--archive-root",
+        "--config",
+        "--config-section",
+        "--delete",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--preserve-unlanded"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_worktree/cli/worktree/retire.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-worktree retire-landed",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--delete",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_closeout/cli/retire_landed_task_worktrees.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo temporal admin",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/admin/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo temporal cycle",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--events-path",
+        "--help",
+        "--log-json",
+        "--profile",
+        "--report-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/governance_cycle/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo temporal runtime",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo temporal schedules",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/schedules/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo temporal worker",
+      "help_exit_code": 0,
+      "options": [
+        "--address",
+        "--config",
+        "--config-section",
+        "--events-path",
+        "--heartbeat-path",
+        "--heartbeat-seconds",
+        "--help",
+        "--log-json",
+        "--report-path",
+        "--task-queue"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/temporal_runtime/worker/__main__.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo tool-stack sync-lists",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/sync/lists.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition explain-profile",
+      "help_exit_code": 0,
+      "options": [
+        "--help",
+        "--kind",
+        "--output",
+        "--pack",
+        "--profile",
+        "--strict"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition mutation-preflight",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-blocked",
+        "--effect-level",
+        "--filesystem-runtime",
+        "--help",
+        "--kind",
+        "--mode",
+        "--output",
+        "--pack",
+        "--profile"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/mutation/cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition packs",
+      "help_exit_code": 0,
+      "options": [
+        "--help",
+        "--output",
+        "--pack",
+        "--rail"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition plan",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-warnings",
+        "--help",
+        "--kind",
+        "--mode",
+        "--output",
+        "--pack",
+        "--profile"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/plan_cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition profile-check",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-warnings",
+        "--help",
+        "--kind",
+        "--output",
+        "--pack",
+        "--profile"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/check_cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition profile-template",
+      "help_exit_code": 0,
+      "options": [
+        "--command",
+        "--evidence",
+        "--help",
+        "--intervention",
+        "--mode",
+        "--output",
+        "--pack",
+        "--profile-id",
+        "--proof",
+        "--rail",
+        "--root",
+        "--scenario",
+        "--subject"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/template_cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition readiness",
+      "help_exit_code": 0,
+      "options": [
+        "--capsule",
+        "--help",
+        "--output",
+        "--pack",
+        "--rail",
+        "--slice"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/readiness/cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition run",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-blocked",
+        "--allow-warnings",
+        "--effect-level",
+        "--filesystem-runtime",
+        "--help",
+        "--kind",
+        "--mode",
+        "--output",
+        "--pack",
+        "--profile"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/run_cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo transition workcell",
+      "help_exit_code": 0,
+      "options": [
+        "--advice",
+        "--allow-blocked",
+        "--allow-warnings",
+        "--capsule",
+        "--effect-level",
+        "--filesystem-runtime",
+        "--help",
+        "--kind",
+        "--mode",
+        "--output",
+        "--pack",
+        "--profile"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/transition_packs/profile_flow/workcell/cli.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow agentic",
+      "help_exit_code": 0,
+      "options": [
+        "--agent-id",
+        "--allow-adapter-wor",
+        "--allow-non-master",
+        "--allow-work-provi",
+        "--autopilot-cycles",
+        "--autopilot-interval",
+        "--autopilot-sync-fi",
+        "--commit-execute",
+        "--commit-plan",
+        "--commit-push",
+        "--config",
+        "--config-section",
+        "--continue-on-failu",
+        "--disallow-adapter",
+        "--docs-mode",
+        "--enforce-mcp-gates",
+        "--enforce-single-ma",
+        "--evidence-tag",
+        "--git-config",
+        "--help",
+        "--log-json",
+        "--mcp-gate-basic",
+        "--mcp-gate-strict",
+        "--mcp-profile",
+        "--no-autopilot-syn",
+        "--no-commit-execute",
+        "--no-commit-plan",
+        "--no-commit-push",
+        "--no-enforce-mcp-g",
+        "--policy-mode",
+        "--profile",
+        "--require-work-prov",
+        "--runtime-provider",
+        "--stop-on-failure",
+        "--test-mode",
+        "--work-provider"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/agentic_workflow.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow daily-snapshot",
+      "help_exit_code": 0,
+      "options": [
+        "--artifacts-dir",
+        "--config",
+        "--config-section",
+        "--continue-on-failure",
+        "--env-file",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--fail-fast",
+        "--help",
+        "--include-e2e",
+        "--include-examples",
+        "--include-work-tracking-",
+        "--log-json",
+        "--skip-golden-path",
+        "--skip-policy",
+        "--snapshot-id",
+        "--verbose-output",
+        "--work-tracking-source-p",
+        "--work-tracking-target-p"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/snapshots/daily/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow data-platform",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/delivery/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow data-platform examples",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--env-file",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--include-e2e",
+        "--log-json",
+        "--verbose-output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/delivery/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow data-platform golden-path",
+      "help_exit_code": 0,
+      "options": [
+        "--artifacts-dir",
+        "--clean",
+        "--config",
+        "--config-section",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--log-json",
+        "--run-id",
+        "--verbose-output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/delivery/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow examples",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--example",
+        "--help",
+        "--log-json",
+        "--verbose-output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/examples.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow projection",
+      "help_exit_code": 0,
+      "options": [
+        "--apply",
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--env-file",
+        "--help",
+        "--keep-stale",
+        "--log-json",
+        "--no-env-file",
+        "--no-mcp-auth-token",
+        "--output-json",
+        "--prune-stale",
+        "--repo",
+        "--responsible-agent-",
+        "--source-provider",
+        "--target-provider",
+        "--use-mcp-auth-token"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/project.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow reconcile",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-drift",
+        "--config",
+        "--config-section",
+        "--env-file",
+        "--exit-on-drift",
+        "--help",
+        "--log-json",
+        "--max-diffs",
+        "--no-env-file",
+        "--no-mcp-auth-toke",
+        "--output-json",
+        "--rep",
+        "--source-provider",
+        "--target-provider",
+        "--use-mcp-auth-toke"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/reconcile.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workflow wsgi-service",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--host",
+        "--log-json",
+        "--port",
+        "--smoke-test",
+        "--timeout"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/orchestration/cli/web_flask.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workspace clean-branches",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--dry-run",
+        "--help",
+        "--log-json",
+        "--quiet"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/cli/clean_branches.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workspace completions",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--jobs",
+        "--log-json",
+        "--output-dir",
+        "--shell"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/cli/completions.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workspace recover-ide-shelf",
+      "help_exit_code": 0,
+      "options": [
+        "--base-ref",
+        "--branch",
+        "--config",
+        "--config-section",
+        "--drop-source",
+        "--expected-primary-branch",
+        "--help",
+        "--log-json",
+        "--path",
+        "--repair-primary"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/cli/recover_ide_shelf.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo workspace setup-git",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--global-prune",
+        "--help",
+        "--log-json",
+        "--skip-maintenance-register"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/cli/setup_git.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources add",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--content",
+        "--dialect",
+        "--domain",
+        "--filename",
+        "--help",
+        "--lock",
+        "--log-json",
+        "--name",
+        "--no-lock",
+        "--overwrite",
+        "--pack",
+        "--packs-root",
+        "--registry",
+        "--release",
+        "--scope",
+        "--type",
+        "--version"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources audit",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--group-by",
+        "--help",
+        "--log-json",
+        "--path",
+        "--top"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources check",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--lock",
+        "--log-json",
+        "--packs-root",
+        "--registry",
+        "--release"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources health",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--packs-root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources init-pack",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--description",
+        "--help",
+        "--log-json",
+        "--name",
+        "--no-metadata",
+        "--org",
+        "--overwrite",
+        "--owner",
+        "--packs-root",
+        "--registry",
+        "--tag",
+        "--type",
+        "--version",
+        "--with-metadata"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources locations",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/locations.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources lock",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--lock",
+        "--log-json",
+        "--packs-root",
+        "--registry",
+        "--release"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources metadata",
+      "help_exit_code": 0,
+      "options": [
+        "--add-tag",
+        "--config",
+        "--config-section",
+        "--deprecated",
+        "--help",
+        "--log-json",
+        "--no-deprecated",
+        "--owner",
+        "--pack",
+        "--packs-root",
+        "--path",
+        "--tag",
+        "--uri"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources plugin-manifest-schema",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/plugin_manifest_schema.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources resolve",
+      "help_exit_code": 0,
+      "options": [
+        "--help",
+        "--json",
+        "--no-strict",
+        "--no-verify",
+        "--packs-root",
+        "--registry",
+        "--root",
+        "--strict",
+        "--type",
+        "--verify"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-cli/src/di_effect_cli/resources/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources schema",
+      "help_exit_code": 0,
+      "options": [
+        "--help"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/schema/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources sources-add",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--mode",
+        "--name",
+        "--notes",
+        "--path",
+        "--readonly",
+        "--root",
+        "--trust",
+        "--writable"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources sources-list",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/tool/commands.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect resources uris",
+      "help_exit_code": 0,
+      "options": [
+        "--help",
+        "--targets-file"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/resource/cli/uris/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test benchmark baseline",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test benchmark compare",
+      "help_exit_code": 0,
+      "options": [
+        "--baseline",
+        "--current",
+        "--fail",
+        "--help",
+        "--threshold"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test benchmarks",
+      "help_exit_code": 0,
+      "options": [
+        "--benchmark-only",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--no-benchmark-only",
+        "--output",
+        "--print-only",
+        "--pytest-args"
+      ],
+      "short_options": [
+        "-o"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmarks.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test changed",
+      "help_exit_code": 0,
+      "options": [
+        "--base",
+        "--config",
+        "--config-section",
+        "--cov-epsilon",
+        "--cov-fail-under",
+        "--durations",
+        "--env-file",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--fallback",
+        "--fast",
+        "--governance-facts-manifest",
+        "--head",
+        "--help",
+        "--include-e2e",
+        "--include-integration",
+        "--log-json",
+        "--maxfail",
+        "--no-cov-fail",
+        "--no-coverage",
+        "--no-env-file",
+        "--no-report",
+        "--print-only",
+        "--pytest-args",
+        "--report-dir",
+        "--report-name",
+        "--skip-registry-sync",
+        "--verbose-output",
+        "--workers",
+        "--working-tree-scope"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/changed/cli/run.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test matrix",
+      "help_exit_code": 0,
+      "options": [
+        "--allure",
+        "--allure-single-file",
+        "--bootstrap",
+        "--bootstrap-requireme",
+        "--config",
+        "--config-section",
+        "--continue-on-missing",
+        "--cov-epsilon",
+        "--cov-fail-under",
+        "--durations",
+        "--env-file",
+        "--envlist",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--fast",
+        "--help",
+        "--log-json",
+        "--maxfail",
+        "--no-bootstrap",
+        "--no-cov-fail",
+        "--no-coverage",
+        "--no-env-file",
+        "--pytest-args",
+        "--python312",
+        "--python313",
+        "--python314",
+        "--reports-dir",
+        "--skip-registry-sync",
+        "--stop-on-failure",
+        "--verbose-output",
+        "--workers"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/matrix/cli/run.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test mutation",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--help",
+        "--log-json",
+        "--paths",
+        "--runner"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/mutation.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test run",
+      "help_exit_code": 0,
+      "options": [
+        "--allure",
+        "--allure-report-dir",
+        "--allure-results-dir",
+        "--allure-single-file",
+        "--basetemp",
+        "--config",
+        "--config-section",
+        "--cov-epsilon",
+        "--cov-fail-under",
+        "--coverage-json",
+        "--coverage-xml",
+        "--durations",
+        "--env-file",
+        "--evidence-dir",
+        "--evidence-tag",
+        "--fast",
+        "--help",
+        "--junit-xml",
+        "--kernel-convergence-close-fi",
+        "--log-json",
+        "--maxfail",
+        "--no-cov-fail",
+        "--no-coverage",
+        "--no-env-file",
+        "--no-report",
+        "--pytest-args",
+        "--report-dir",
+        "--report-name",
+        "--skip-registry-sync",
+        "--verbose-output",
+        "--workers"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/cli/run.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect test tox-matrix",
+      "help_exit_code": 0,
+      "options": [
+        "--allow-partial",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--pip-cache-dir",
+        "--pull",
+        "--report-path",
+        "--require-full-s",
+        "--stop-on-failure",
+        "--timeout-seconds",
+        "--tox-extra-arg",
+        "--versions"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tests/matrix/tox.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools airflow run",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/runtime/container.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools bi superset run",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/bi/superset/runtime/container.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools dagster exec",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/runtime/container.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools data-map",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--data-map-path",
+        "--datasets",
+        "--health-out",
+        "--health-template",
+        "--help",
+        "--host",
+        "--log-json",
+        "--out-dir",
+        "--port",
+        "--reload",
+        "--serve",
+        "--skip-overrides",
+        "--skip-snapshot"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/data_map/runtime/local.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools dbt run",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/dbt/runtime/container.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools dolphindb bootstrap-admin",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/dolphindb/admin/bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools dolphinscheduler bootstrap-admin",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/dolphinscheduler/admin/bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools dolphinscheduler quant-daily export",
+      "help_exit_code": 0,
+      "options": [
+        "--base-url",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output",
+        "--project-code",
+        "--token",
+        "--trade-date"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/dolphinscheduler/workflows/quant_daily/export.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools dolphinscheduler quant-daily register",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/dolphinscheduler/workflows/quant_daily/register.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools integration mysql bootstrap",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/integration/mysql/admin/bootstrap.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools likec4",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--cwd",
+        "--force-install",
+        "--help",
+        "--install",
+        "--log-json",
+        "--no-install"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/likec4/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools lineage emit-openlineage",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/lineage/emit_openlineage.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools prefect quant-daily deploy",
+      "help_exit_code": 0,
+      "options": [
+        "--output"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows/quant_daily/flow.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools prefect quant-daily run",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/workflows/quant_daily/flow.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools prefect server",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/runtime/server.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools prefect worker",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/prefect/runtime/worker.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect tools stacks",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/tools/stacks/command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace ide apply",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--ide-dir",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace ide sync",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--ide-dir",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/workspace/ide/control.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp construct-profile",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--ensure-venv",
+        "--help",
+        "--log-json",
+        "--mcp-python",
+        "--output",
+        "--profile",
+        "--python",
+        "--shared-config",
+        "--skip-shared",
+        "--target"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/construct_profile.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp explain-profile",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--profile"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/explain_profile.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp server control-plane",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/control_plane.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp server runbook",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp server spec-native",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp server ssot",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--root"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/ssot.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp smoke",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--ensure-venv",
+        "--help",
+        "--log-json",
+        "--mcp-config",
+        "--mcp-python",
+        "--python",
+        "--repo-root",
+        "--server",
+        "--servers",
+        "--timeout",
+        "--use-ai-config"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/operations/smoke_command.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp sync-examples",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/examples.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp sync-local-clients",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--ensure-venv",
+        "--help",
+        "--log-json",
+        "--mcp-python",
+        "--profile",
+        "--python",
+        "--shared-config",
+        "--skip-shared",
+        "--target"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/local_clients.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect workspace mcp sync-pkgdata",
+      "help_exit_code": 0,
+      "options": [
+        "--check",
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/mcp/runtime/configuration/projections/pkgdata.py",
+      "version_flag": false
+    }
+  ],
+  "contract": "public CLI help semantic contract for framework migration parity",
+  "version": 1
+}

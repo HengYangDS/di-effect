@@ -177,6 +177,10 @@ def test_policy_steps_use_public_command_plane_for_scope_bound_checks(tmp_path: 
         'packages/di-effect-cli',
         python_executable=sys.executable,
     )
+    assert by_label['Check CLI help contract']['command'] == build_command_plane_tool_command(
+        'repo.check.cli.help-contract',
+        python_executable=sys.executable,
+    )
     assert by_label['Check CLI completions']['command'] == build_command_plane_tool_command(
         'repo.check.cli.completions',
         'packages/di-effect-cli',
