@@ -8,7 +8,7 @@ All generated outputs live under the artifact root (`var/`). This map is project
 
 | Field     | Resolution                                                                                                                  |
 | --------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [rules/README.md](../../README.md), and repo artifact/root-layout policy.       |
+| Authority | [Development Guidelines](../../guidelines.md), [Rules System](../../README.md), and repo artifact/root-layout policy.       |
 | Trigger   | A generated output, cache, report, local runtime state, or scratch artifact path is chosen.                                 |
 | Action    | Treat this page as reference-only; write generated state under `var/` and follow the owning runbook/config for exact paths. |
 | Evidence  | Repo hygiene gates, artifact projection checks, and the runbook or config that owns the generated surface.                  |

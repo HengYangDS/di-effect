@@ -8,7 +8,7 @@ This folder stores lint schemas and custom prose rules. It does not store accept
 
 | Field     | Resolution                                                                                                                               |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/README.md](../README.md), [`module_layout.schema.json`](module_layout.schema.json), Vale rules, `.config/lint/`, and runbooks.    |
+| Authority | [Rules System](../README.md), [`module_layout.schema.json`](module_layout.schema.json), Vale rules, `.config/lint/`, and runbooks.       |
 | Trigger   | A lint schema, custom prose rule, formatting rule, debt policy, or lint-governed source layout changes.                                  |
 | Action    | Update the owning schema/style/config, keep debt explicit in machine policy when allowed, and remove diagnostics instead of hiding them. |
 | Evidence  | Lint/schema checks, markdown/style gates, rule-surface gates, and the runbook command named by the changed lint surface.                 |

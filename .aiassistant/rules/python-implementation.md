@@ -8,17 +8,16 @@ Use this rule for Python code paths such as `packages/**`, `tests/**`,
 [`conftest.py`](../../conftest.py), and [`sitecustomize.py`](../../sitecustomize.py).
 
 This file is a thin adapter for JetBrains AI Assistant. Canonical repo instructions stay in
-[`AGENTS.md`](../../AGENTS.md) and the linked Python/layout surfaces below.
+[Agent Entry Points](../../AGENTS.md) and the linked Python/layout surfaces below.
 
 ---
 
 ## Canonical sources
 
-- Read [`AGENTS.md`](../../AGENTS.md) first.
-- Follow authority order from [`rules/agents/agents.md`](../../rules/agents/agents.md).
-- Use [`rules/guidelines.md`](../../rules/guidelines.md) and
-  [`docs/guides/reference/repo-layout.md`](../../docs/guides/reference/repo-layout.md) for
-  engineering and layout constraints.
+- Read [Agent Entry Points](../../AGENTS.md) first.
+- Follow authority order from [Agent Guide](../../rules/agents/agents.md).
+- Use [Development Guidelines](../../rules/guidelines.md) and
+  [Repo Layout](../../docs/guides/reference/repo-layout.md) for engineering and layout constraints.
 
 ---
 

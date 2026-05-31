@@ -7,13 +7,13 @@ rule, threshold, command, or registry fact.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                            |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [Scope and Boundary](../decision/scope-boundary.md), and each linked owner in the matrix. |
-| Trigger   | A reader needs to route a concern to its owner after the quick decision pages are insufficient.                                       |
-| Action    | Use this reference page as a reference-only routing index; follow the linked owner before mutating facts.                             |
-| Evidence  | Guideline link check, bundle check, and the proof gate named by the selected owner.                                                   |
-| Stop      | Matrix decision diverging from owner page, stale link, reference page becoming a parallel policy owner, or missing owner proof.       |
+| Field     | Resolution                                                                                                                               |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Development Guidelines](../../guidelines.md), [Scope and Boundary](../decision/scope-boundary.md), and each linked owner in the matrix. |
+| Trigger   | A reader needs to route a concern to its owner after the quick decision pages are insufficient.                                          |
+| Action    | Use this reference page as a reference-only routing index; follow the linked owner before mutating facts.                                |
+| Evidence  | Guideline link check, bundle check, and the proof gate named by the selected owner.                                                      |
+| Stop      | Matrix decision diverging from owner page, stale link, reference page becoming a parallel policy owner, or missing owner proof.          |
 
 ---
 
@@ -21,7 +21,7 @@ rule, threshold, command, or registry fact.
 
 | Concern                | Trigger                                                             | Decision                                                                                       | Owner                                                                                                                       |
 | ---------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Tao alignment          | Judgment, boundary, compression, or evidence interpretation changed | Resolve through Tao before adding rules or policy prose                                        | [Tao](../../../system/tao.md)                                                                                               |
+| Tao alignment          | Judgment, boundary, compression, or evidence interpretation changed | Resolve through Tao before adding rules or policy prose                                        | [Tao source text](../../../system/tao.md)                                                                                   |
 | Subject ownership      | New file, package, command, skill, tool, or doc surface             | Resolve one semantic owner and proof closure before mutation                                   | [Coverage Contract](../../README.md#coverage-contract)                                                                      |
 | Transition lifecycle   | Governed change begins or changes public contract                   | Use OpenSpec/worktree/control-plane flow before implementation                                 | [Rules Root](../../README.md#tao-alignment)                                                                                 |
 | Rule placement         | A durable fact is being added or moved                              | Run the placement test before editing                                                          | [Scope and Boundary](../decision/scope-boundary.md)                                                                         |

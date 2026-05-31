@@ -7,13 +7,13 @@ entrypoint owns activation order; this directory owns placement clarity.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                                                                                     |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [Development Guidelines](../guidelines.md), [Rules System](../README.md), [Tao](../../system/tao.md), and [agent guide contract policy](../../.config/tooling/repo/agent_guide_contract.toml). |
-| Trigger   | A maintainer needs to place, move, or load a guideline document.                                                                                                                               |
-| Action    | Keep each document in exactly one taxonomy role and derive bundle order from the tracked policy.                                                                                               |
-| Evidence  | `di-effect control-plane check guide`, `di-effect docs bundle-guidelines --check`, and docs fast checks.                                                                                       |
-| Stop      | Duplicate entrypoints, catch-all decision pages, unclassified guideline files, or reference text becoming policy truth.                                                                        |
+| Field     | Resolution                                                                                                                                                                                                 |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Development Guidelines](../guidelines.md), [Rules System](../README.md), [Tao source text](../../system/tao.md), and [agent guide contract policy](../../.config/tooling/repo/agent_guide_contract.toml). |
+| Trigger   | A maintainer needs to place, move, or load a guideline document.                                                                                                                                           |
+| Action    | Keep each document in exactly one taxonomy role and derive bundle order from the tracked policy.                                                                                                           |
+| Evidence  | `di-effect control-plane check guide`, `di-effect docs bundle-guidelines --check`, and docs fast checks.                                                                                                   |
+| Stop      | Duplicate entrypoints, catch-all decision pages, unclassified guideline files, or reference text becoming policy truth.                                                                                    |
 
 ---
 

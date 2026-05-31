@@ -26,6 +26,7 @@ from di_effect_tooling.docs.content.markdown.reference_labels.validation import 
 from di_effect_tooling.docs.content.markdown.reference_labels.validation import (
     load_reference_label_policy,
 )
+from di_effect_tooling.repo.runtime.markdown.reference_labels import CanonicalTargetLabel
 from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
 from di_effect_tooling.repo.runtime.markdown.reference_labels import (
     collect_reference_label_line_findings,
@@ -240,6 +241,108 @@ def test_collect_line_findings_accepts_prefix_qualified_reference_keys_in_semant
     assert findings == []
 
 
+def test_collect_line_findings_rejects_noncanonical_target_label(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'rules' / 'example.md'
+    lines = ['Use [system/tao.md](../system/tao.md) for judgment.\n']
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        canonical_target_label_path_globs=('rules/**/*.md',),
+        canonical_target_labels=(
+            CanonicalTargetLabel(
+                target_path='system/tao.md',
+                labels=('Tao source text',),
+            ),
+        ),
+    )
+
+    findings = _collect_test_line_findings(path, lines, policy=policy, root=tmp_path)
+
+    assert findings == [
+        f'{path}:1: replace link label "system/tao.md" for target "system/tao.md" '
+        'with "Tao source text"',
+    ]
+
+
+def test_collect_line_findings_checks_reference_style_target_labels(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'rules' / 'example.md'
+    lines = [
+        'Use [rules/README.md][policy-rules] for placement.\n',
+        '\n',
+        '[policy-rules]: README.md\n',
+    ]
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        canonical_target_label_path_globs=('rules/**/*.md',),
+        canonical_target_labels=(
+            CanonicalTargetLabel(
+                target_path='rules/README.md',
+                labels=('Rules System',),
+            ),
+        ),
+    )
+
+    findings = _collect_test_line_findings(path, lines, policy=policy, root=tmp_path)
+
+    assert findings == [
+        f'{path}:1: replace link label "rules/readme.md" for target "rules/README.md" '
+        'with "Rules System"',
+    ]
+
+
+def test_collect_line_findings_keeps_canonical_target_scope_bounded(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'docs' / 'example.md'
+    lines = ['Use [system/tao.md](../system/tao.md) for judgment.\n']
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        canonical_target_label_path_globs=('rules/**/*.md',),
+        canonical_target_labels=(
+            CanonicalTargetLabel(
+                target_path='system/tao.md',
+                labels=('Tao source text',),
+            ),
+        ),
+    )
+
+    findings = _collect_test_line_findings(path, lines, policy=policy, root=tmp_path)
+
+    assert findings == []
+
+
+def test_collect_line_findings_allows_anchor_specific_labels(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'rules' / 'example.md'
+    lines = ['Use [Coverage Contract](README.md#coverage-contract) for rule closure.\n']
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        canonical_target_label_path_globs=('rules/**/*.md',),
+        canonical_target_labels=(
+            CanonicalTargetLabel(
+                target_path='rules/README.md',
+                labels=('Rules System',),
+            ),
+        ),
+    )
+
+    findings = _collect_test_line_findings(path, lines, policy=policy, root=tmp_path)
+
+    assert findings == []
+
+
 def test_default_policy_rejects_generic_keys_on_active_repository_surfaces() -> None:
     policy = load_reference_label_policy()
     root = Path.cwd()
@@ -329,8 +432,12 @@ def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> 
                 'generic_definition_label_patterns = ["^ref-[0-9]+$"]',
                 'semantic_definition_label_path_globs = ["rules/**/*.md"]',
                 'semantic_definition_label_prefixes = ["authority", "proof"]',
+                'canonical_target_label_path_globs = ["rules/**/*.md"]',
                 'suggested_role_labels = ["authority", "proof"]',
                 'archive_path_segments = ["records"]',
+                '[[reference_labels.canonical_target_labels]]',
+                'target = "system/tao.md"',
+                'labels = ["Tao source text"]',
                 '',
             ]
         )
@@ -350,6 +457,10 @@ def test_reference_label_policy_loads_native_markdown_policy(tmp_path: Path) -> 
     assert policy.generic_definition_label_patterns[0].pattern == '^ref-[0-9]+$'
     assert policy.semantic_definition_label_path_globs == ('rules/**/*.md',)
     assert policy.semantic_definition_label_prefixes == ('authority', 'proof')
+    assert policy.canonical_target_label_path_globs == ('rules/**/*.md',)
+    assert policy.canonical_target_labels == (
+        CanonicalTargetLabel(target_path='system/tao.md', labels=('Tao source text',)),
+    )
     assert 'authority, proof' in _fix_hint(policy)
     assert findings == [f'{tmp_path / "guide.md"}:1: replace generic link label "placeholder"']
     assert _collect_reference_label_findings([archived_path], policy=policy) == []

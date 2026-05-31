@@ -12,7 +12,7 @@
 
 | Field     | Resolution                                                                                                                          |
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [docs/README.md](../../../docs/README.md), [rules/guidelines.md](../../guidelines.md), and SSOT metadata checks.                    |
+| Authority | [Docs Index](../../../docs/README.md), [Development Guidelines](../../guidelines.md), and SSOT metadata checks.                     |
 | Trigger   | A governed SSOT markdown document is created, split, moved, or edited in a way that changes metadata.                               |
 | Action    | Keep exactly one parser-stable metadata block immediately after H1 and keep reference-map ownership explicit.                       |
 | Evidence  | `di-effect docs check quality ssot-metadata`, `di-effect docs check fast`, and registry/catalog projection checks when docs change. |

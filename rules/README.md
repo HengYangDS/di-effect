@@ -54,7 +54,7 @@ tao -> subject -> contract -> ir -> transition -> inscription -> chronicle -> ev
 
 | Order | Authority          | Resolution                                                                                                    |
 | ----- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
-| 1     | Tao source         | [Tao](../system/tao.md)                                                                                       |
+| 1     | Tao source         | [Tao source text](../system/tao.md)                                                                           |
 | 2     | SSOT and decisions | [Docs Index](../docs/README.md), [ADR Index](../docs/adr/adr-index.md), [DEC Index](../docs/dec/dec-index.md) |
 | 3     | Machine policy     | [Doc metadata](../docs/_meta/), [Repo policy](../.config/tooling/repo/), tracked schemas/manifests            |
 | 4     | Rules              | [Rules System](README.md)                                                                                     |
@@ -184,18 +184,18 @@ changes activation, ownership, stop behavior, or reference lookup.
 
 | Surface                                           | Owns                                                                                                | Must Not Own                                           |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [rules/agents/](agents/agents.md)                 | agent entrypoint, protocol taxonomy, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
-| [rules/guidelines.md](guidelines.md)              | engineering decision interface and stable thresholds                                                | volatile commands, generated inventories, version pins |
+| [Agent Guide](agents/agents.md)                   | agent entrypoint, protocol taxonomy, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
+| [Development Guidelines](guidelines.md)           | engineering decision interface and stable thresholds                                                | volatile commands, generated inventories, version pins |
 | [rules/guidelines/](guidelines/)                  | engineering decision surfaces, rationale, compact examples, reference pages                         | duplicate SSOT policy or historical migration plans    |
-| [rules/lint/](lint/README.md)                     | lint schemas and custom prose rules                                                                 | tracked debt baselines or tool configs                 |
-| [docs/](../docs/README.md)                        | SSOT policy, runbooks, ADR/DEC rationale, registries                                                | chat-local operating defaults                          |
+| [Lint Policy Rules](lint/README.md)               | lint schemas and custom prose rules                                                                 | tracked debt baselines or tool configs                 |
+| [Docs Index](../docs/README.md)                   | SSOT policy, runbooks, ADR/DEC rationale, registries                                                | chat-local operating defaults                          |
 | [.config/tooling/repo/](../.config/tooling/repo/) | machine-enforced repo policy facts                                                                  | explanatory prose-only rules                           |
 
 <!-- /DOC-AUTO -->
 
 The lowercase root activation filename is prohibited. The neutral host activation entrypoint is
-[AGENTS.md](../AGENTS.md), and the rules-based agent entrypoint lives in
-[rules/agents/agents.md](./agents/agents.md).
+[Agent Entry Points](../AGENTS.md), and the rules-based agent entrypoint lives in
+[Agent Guide](./agents/agents.md).
 
 ---
 
@@ -217,7 +217,7 @@ The lowercase root activation filename is prohibited. The neutral host activatio
 ## Coordination
 
 - Control-plane coordination is the standard protocol; see
-  [rules/agents/protocol/coordination.md](./agents/protocol/coordination.md).
+  [Agent Coordination](./agents/protocol/coordination.md).
 - Coordination runtime state lives under `var/tools/control_plane/`.
 - Active directive metadata is projected through
   [docs/\_meta/agent_manifest.json](../docs/_meta/agent_manifest.json); do not treat host-specific
@@ -236,7 +236,7 @@ The lowercase root activation filename is prohibited. The neutral host activatio
 1. Remove parallel wording from every lower-authority file touched by the change.
 1. Run the narrow rule-surface gates: guideline link checks, bundle check when guideline content
    changes, agent-guide contract checks when agent entrypoints change, directive checks when
-   directives change, and lint/schema checks when [rules/lint/](./lint/README.md) changes.
+   directives change, and lint/schema checks when [Lint Policy Rules](./lint/README.md) changes.
 
 Do not land rule changes that create a second source of truth, expand an exception budget, or make a
 retired surface look supported.

@@ -9,7 +9,7 @@ reference material into a parallel policy owner.
 
 | Field     | Resolution                                                                                                                   |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [rules/README.md](../../README.md), and the linked owner of each reference fact. |
+| Authority | [Development Guidelines](../../guidelines.md), [Rules System](../../README.md), and the linked owner of each reference fact. |
 | Trigger   | A reader needs reference data, examples, fallback commands, glossary terms, or SSOT pointers after choosing an owner page.   |
 | Action    | Use reference pages as aids and follow the linked owner for any rule, threshold, command, or exception.                      |
 | Evidence  | Guideline link check, bundle check, and the gate owned by the linked SSOT/config/runbook surface.                            |

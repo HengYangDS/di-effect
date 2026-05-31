@@ -33,7 +33,7 @@ executable task state, and GitLab is the canonical remote projection surface.
 - Human interacts through IDE Agent surfaces.
 - `OpenSpec` change modeling happens before tracked execution work begins.
 - Linked `task/*` worktrees are the canonical local mutation substrate.
-- Tracked directives under [rules/agents/directives/active.md](../directives/active.md) and
+- Tracked directives under [Active Agent Directives](../directives/active.md) and
   `docs/_meta/agent_directives/*.json` are normative; runtime
   `var/tools/control_plane/directive.json` is only their local projection.
 - `var/tools/control_plane/*` is the local runtime coordination surface for leases, telemetry,

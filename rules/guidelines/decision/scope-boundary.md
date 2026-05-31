@@ -9,7 +9,7 @@ parallel SSOT.
 
 | Field     | Resolution                                                                                                                         |
 | --------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/README.md](../../README.md), [rules/guidelines.md](../../guidelines.md), and [system/tao.md](../../../system/tao.md).       |
+| Authority | [Rules System](../../README.md), [Development Guidelines](../../guidelines.md), and [Tao source text](../../../system/tao.md).     |
 | Trigger   | A rule, fact, threshold, command, config, or exception is added, moved, or disputed.                                               |
 | Action    | Classify the fact by owner before editing; place volatile or machine facts in their SSOT/config owner and keep rules as interface. |
 | Evidence  | Linked owner file, updated machine policy for changed machine facts, guideline link check, and the gate named by the owner.        |
@@ -25,24 +25,24 @@ parallel SSOT.
 1. Consistency
 1. Convenience
 
-Authority order is [rules/README.md](../../README.md#authority-order). If a lower authority
-conflicts with a higher authority, obey the higher authority and fix the lower projection.
+Authority order is [Rules System](../../README.md#authority-order). If a lower authority conflicts
+with a higher authority, obey the higher authority and fix the lower projection.
 
 ---
 
 ## Placement Test
 
-| Fact Type                                                      | Home                                                                                                 |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Tao constitution, kernel interpretation, judgment, compression | [system/tao.md](../../../system/tao.md)                                                              |
-| Architecture, public API, package topology, durable policy     | [docs/](../../../docs/README.md) or ADR/DEC                                                          |
-| Machine-enforced paths, budgets, registries, manifests         | [`.config/tooling/repo/`](../../../.config/tooling/repo/) or `docs/_meta/`                           |
-| Governed change lifecycle and spec deltas                      | [OpenSpec changes](../../../openspec/changes/README.md)                                              |
-| Agent loading, worktree, autonomy, coordination, directives    | [rules/agents/](../../agents/agents.md)                                                              |
-| Skill activation and MCP bridge contracts                      | [skills/README.md](../../../skills/README.md) or [tools/mcp/README.md](../../../tools/mcp/README.md) |
-| Stable engineering decision rules and thresholds               | [rules/guidelines/](./)                                                                              |
-| Lint schemas and Vale styles                                   | [rules/lint/](../../lint/README.md)                                                                  |
-| Commands and runtime procedures                                | [runbook registry](../../../docs/guides/reference/runbook-registry.md)                               |
+| Fact Type                                                      | Home                                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Tao constitution, kernel interpretation, judgment, compression | [Tao source text](../../../system/tao.md)                                                              |
+| Architecture, public API, package topology, durable policy     | [Docs Index](../../../docs/README.md) or ADR/DEC                                                       |
+| Machine-enforced paths, budgets, registries, manifests         | [`.config/tooling/repo/`](../../../.config/tooling/repo/) or `docs/_meta/`                             |
+| Governed change lifecycle and spec deltas                      | [OpenSpec change workflow](../../../openspec/changes/README.md)                                        |
+| Agent loading, worktree, autonomy, coordination, directives    | [Agent Guide](../../agents/agents.md)                                                                  |
+| Skill activation and MCP bridge contracts                      | [Skills](../../../skills/README.md) or [MCP runtime and bridge guidance](../../../tools/mcp/README.md) |
+| Stable engineering decision rules and thresholds               | [rules/guidelines/](./)                                                                                |
+| Lint schemas and Vale styles                                   | [Lint Policy Rules](../../lint/README.md)                                                              |
+| Commands and runtime procedures                                | [runbook registry](../../../docs/guides/reference/runbook-registry.md)                                 |
 
 If a fact changes with environment, tool version, provider, or command implementation, keep it out
 of guidelines and link to the owning runbook/config instead.

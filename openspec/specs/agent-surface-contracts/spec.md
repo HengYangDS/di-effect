@@ -19,7 +19,10 @@ without requiring a vendor-specific wrapper root as repository truth. Rules-root
 taxonomies MUST project from the guide contract owner when they encode authority order, rule kernel
 fields, coverage axes, header grammar, placement taxonomy, or entrypoint rows. Agent-guide closed
 lookup taxonomies MUST project from the same guide contract owner when they encode authority order,
-required-reading rows, agent rule surface taxonomy rows, or host wrapper rule projection rows.
+required-reading rows, agent rule surface taxonomy rows, or host wrapper rule projection rows. Agent
+activation surfaces checked by the guide contract MUST reuse the native Markdown semantic
+reference-label runtime for generic labels, semantic reference keys, and configured authority-target
+labels.
 
 #### Scenario: Python 3.12 epoch guidance does not preserve Python 3.12 epoch as active policy
 
@@ -179,6 +182,19 @@ required-reading rows, agent rule surface taxonomy rows, or host wrapper rule pr
   hand-maintained Markdown list
 - AND docs auto-block validation MUST report drift before merge when the rendered wrapper README no
   longer matches the guide contract owner
+
+#### Scenario: active agent activation surfaces use canonical authority link labels
+
+- GIVEN an active Markdown document is a root agent entrypoint, a live `rules/` document,
+  `skills/README.md`, or a `.aiassistant/rules` host projection
+- AND the document links to a target that has configured canonical visible labels in
+  `.config/tooling/repo/doc_native_markdown.toml`
+- WHEN `di-effect control-plane check guide` evaluates the repository
+- THEN it MUST report raw path labels or other noncanonical visible labels for that target
+- AND it MUST reuse the shared semantic reference-label runtime rather than adding a guide-local
+  parser
+- AND `.aiassistant/rules` documents MUST remain host projections that point back to canonical repo
+  instructions instead of becoming authority surfaces
 
 ### Requirement: Neutral Skill Interface Contract
 

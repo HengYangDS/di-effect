@@ -11,7 +11,7 @@ map points to the domain map (or the parent document for split sections).
 
 | Field     | Resolution                                                                                                                  |
 | --------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [docs/README.md](../../../docs/README.md), and each linked SSOT/config/runbook. |
+| Authority | [Development Guidelines](../../guidelines.md), [Docs Index](../../../docs/README.md), and each linked SSOT/config/runbook.  |
 | Trigger   | A guideline needs a stable pointer to an owner path, runbook id, registry, policy payload, or package contract.             |
 | Action    | Use this map as reference-only routing; update the linked owner first when a fact changes.                                  |
 | Evidence  | Guideline link check, bundle check, registry/catalog gates when docs move, and the owner gate for changed payloads.         |
@@ -21,17 +21,16 @@ map points to the domain map (or the parent document for split sections).
 
 ## Canonical Pointers
 
-- SSOT root: [`docs/`](../../../docs/README.md)
+- SSOT root: [Docs Index](../../../docs/README.md)
 - [ADR-032 Python Portability Boundary][adr-python-portability]
 - Package Metadata Policy:
   [`docs/guides/reference/package-metadata-policy.md`][policy-package-metadata]
 - CLI Config Precedence: [`docs/guides/reference/cli-config-precedence.md`][policy-cli-config]
-- Runbook Registry: [`docs/guides/reference/runbook-registry.md`][runbook-registry]
+- Runbook Registry: [Runbook Registry][runbook-registry]
 - Module layout check:
   [RUN-95](../../../docs/guides/reference/runbook-registry.md#code-quality-local)
   (`di-effect repo check layout module-layout`; [`module_layout.py`][implementation-module-layout])
-- Autonomy defaults registry:
-  [`rules/agents/protocol/autonomy.md`](../../agents/protocol/autonomy.md)
+- Autonomy defaults registry: [Agent Autonomy](../../agents/protocol/autonomy.md)
 - Ecosystem Plan (tier boundaries):
   [`docs/planning/archive/eco-001-ecosystem-plan.md`][planning-ecosystem]
 - REGISTRY: [`docs/operations/registry-guide.md`](../../../docs/operations/registry-guide.md)

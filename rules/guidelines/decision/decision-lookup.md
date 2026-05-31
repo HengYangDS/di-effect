@@ -8,7 +8,7 @@ Fast route for common engineering choices. Use linked owners for detail and auth
 
 | Field     | Resolution                                                                                                                |
 | --------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [Scope and Boundary](scope-boundary.md), and linked SSOT/runbook owners.      |
+| Authority | [Development Guidelines](../../guidelines.md), [Scope and Boundary](scope-boundary.md), and linked SSOT/runbook owners.   |
 | Trigger   | A common design, gate, commit, or implementation route must be selected quickly.                                          |
 | Action    | Choose the smallest owner-preserving route, then run the narrowest gate that proves the selected risk surface.            |
 | Evidence  | Gate output from the runbook, changed-scope proof, and control-plane task/commit state when committing.                   |
@@ -73,4 +73,4 @@ Use the control-plane git automation to keep commits small, isolated, and tracea
 - For multi-agent safety, use `branch_strategy=agent` or `branch_strategy=task`.
 - Run policy/test gates before merge or release; commit automation is not a substitute.
 
-[config-control-plane-git]: ../../.config/tooling/control_plane/git.toml
+[config-control-plane-git]: ../../../.config/tooling/control_plane/git.toml

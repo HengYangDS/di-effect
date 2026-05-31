@@ -163,7 +163,7 @@ Extract repeated behavior into the semantic owner. Do not preserve old names thr
 
 ### Documentation and SSOT
 
-- SSOT docs live under [docs root](../../../docs/README.md) and are registered in
+- SSOT docs live under [Docs Index](../../../docs/README.md) and are registered in
   [docs metadata registry](../../../docs/_meta/registry.toml).
 - Governed SSOT markdown uses the metadata block defined in
   [Document Metadata](../metadata/document-metadata.md).

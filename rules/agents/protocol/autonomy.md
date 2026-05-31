@@ -8,13 +8,13 @@ protocol.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                                                      |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [Autonomous execution][authority-autonomous-execution], [rules/agents/agents.md](../agents.md), [system/tao.md](../../../system/tao.md), and active directives. |
-| Trigger   | The user asks to continue, the session has safe defaults, or an unattended/long-running agent cycle is executing.                                               |
-| Action    | Proceed under safe defaults, batch related work, log assumptions, and escalate only on the defined stop conditions.                                             |
-| Evidence  | `var/evidence/<tag>/assumptions.json`, gate output, runtime artifacts, and a closeout summary that names assumptions and blockers.                              |
-| Stop      | Destructive action outside scope, security-sensitive authority changes, unresolved target ambiguity, missing ADR/SSOT, or bad proof.                            |
+| Field     | Resolution                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Authority | [Autonomous execution][authority-autonomous-execution], [Agent Guide](../agents.md), [Tao source text](../../../system/tao.md), and active directives. |
+| Trigger   | The user asks to continue, the session has safe defaults, or an unattended/long-running agent cycle is executing.                                      |
+| Action    | Proceed under safe defaults, batch related work, log assumptions, and escalate only on the defined stop conditions.                                    |
+| Evidence  | `var/evidence/<tag>/assumptions.json`, gate output, runtime artifacts, and a closeout summary that names assumptions and blockers.                     |
+| Stop      | Destructive action outside scope, security-sensitive authority changes, unresolved target ambiguity, missing ADR/SSOT, or bad proof.                   |
 
 ---
 
@@ -34,7 +34,7 @@ protocol.
   ambiguous.
 - Edit existing owner files before adding files; add new files only when required by policy.
 - Place normative guidance in SSOT, exploratory notes in research, and agent defaults in
-  [`rules/agents/agents.md`](../agents.md).
+  [Agent Guide](../agents.md).
 - Use existing naming conventions; otherwise use snake_case for filenames and Title Case for H1.
 - Write evidence under `var/evidence/<tag>/` when producing logs or snapshots.
 - Run [SSOT-09](../../../docs/guides/reference/runbook-registry.md#ssot-checks-direct) after SSOT or

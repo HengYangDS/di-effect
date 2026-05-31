@@ -32,8 +32,8 @@ layer for this repository.
 - The activation contract is also the subject-ownership SSOT. Each active governed skill subject has
   exactly one `authority = "primary"` owner, while `may_coactivate`, `supports`, and `excludes`
   declare all allowed composition between skills.
-- The neutral repo entrypoint is root [`AGENTS.md`](../AGENTS.md), which points hosts here plus the
-  workflow docs and machine manifest.
+- The neutral repo entrypoint is root [Agent Entry Points](../AGENTS.md), which points hosts here
+  plus the workflow docs and machine manifest.
 - Do not treat backend-specific wrapper roots as repository truth; the canonical OpenSpec skill
   entries in [Available Skills](#available-skills) carry the full tracked OpenSpec workflow bodies.
 - Shared OpenSpec action skills stay anchored on official `openspec` CLI surfaces such as `status`,

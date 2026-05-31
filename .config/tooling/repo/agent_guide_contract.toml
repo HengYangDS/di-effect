@@ -23,8 +23,8 @@ canonical_surfaces = [
   "tools/mcp/README.md",
 ]
 operating_rule_markers = [
-  "Treat [system/tao.md](system/tao.md) as the source text for judgment, compression, boundary, and evidence interpretation.",
-  "Treat [rules/agents/directives/active.md](rules/agents/directives/active.md) and `docs/_meta/agent_directives/*.json` as active repo-wide directives",
+  "Treat [Tao source text](system/tao.md) as the source text for judgment, compression, boundary, and evidence interpretation.",
+  "Treat [Active Agent Directives](rules/agents/directives/active.md) and `docs/_meta/agent_directives/*.json` as active repo-wide directives",
   "linked `task/*` worktree",
   "Branch roles are part of the repo contract: `task/*` and `integration/*` stay local-only, and `submit/*` is the only developer-publishable remote branch.",
   "Do not suggest or perform remote publication of `task/*` or `integration/*`; for remote review use `di-effect repo task-branch export-submit task/<task-id> --push`, and for local closure use `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.",
@@ -85,7 +85,7 @@ coverage_surface_markers = [
 [[rules_root.authority_rows]]
 label = "Tao source"
 paths = ["system/tao.md"]
-path_labels = ["Tao"]
+path_labels = ["Tao source text"]
 
 [[rules_root.authority_rows]]
 label = "SSOT and decisions"
@@ -187,13 +187,13 @@ meaning = "Closed taxonomy or decision map"
 stop = "Free-form table that duplicates TOML, JSON, schema, or runbook truth"
 
 [[rules_root.placement_rows]]
-surface_label = "rules/agents/"
+surface_label = "Agent Guide"
 surface_path = "rules/agents/agents.md"
 owns = "agent entrypoint, protocol taxonomy, worktree discipline, autonomy, coordination, active directives"
 must_not_own = "architecture facts, command registries, package policy"
 
 [[rules_root.placement_rows]]
-surface_label = "rules/guidelines.md"
+surface_label = "Development Guidelines"
 surface_path = "rules/guidelines.md"
 owns = "engineering decision interface and stable thresholds"
 must_not_own = "volatile commands, generated inventories, version pins"
@@ -205,13 +205,13 @@ owns = "engineering decision surfaces, rationale, compact examples, reference pa
 must_not_own = "duplicate SSOT policy or historical migration plans"
 
 [[rules_root.placement_rows]]
-surface_label = "rules/lint/"
+surface_label = "Lint Policy Rules"
 surface_path = "rules/lint/README.md"
 owns = "lint schemas and custom prose rules"
 must_not_own = "tracked debt baselines or tool configs"
 
 [[rules_root.placement_rows]]
-surface_label = "docs/"
+surface_label = "Docs Index"
 surface_path = "docs/README.md"
 owns = "SSOT policy, runbooks, ADR/DEC rationale, registries"
 must_not_own = "chat-local operating defaults"
@@ -261,7 +261,7 @@ execution_markers = [
   "Branch-role contract: `task/*` is local execution state, `integration/*` is local proof state, and `submit/*` is the only developer-publishable remote review branch.",
   "Never suggest or perform remote publication of `task/*` or `integration/*`; for remote review, use `di-effect repo task-branch export-submit task/<task-id> --push`, and for local closure, use `di-effect repo task-branch closeout task/<task-id> [--delete] [--promote-master]`.",
   "Public `di-effect ...` changed-scope workflows auto-frontload working-tree governance facts, active skills, and phase obligations, including untracked files. Outside that command plane, resolve them explicitly with `di-effect control-plane check skill-activation --working-tree-scope` or `di-effect control-plane check skill-activation [<paths> ...]`; when a contract matches, follow its pre-read, in-flight, and closeout requirements.",
-  "Load the active repo-wide directive from [rules/agents/directives/active.md](directives/active.md) and its linked JSON payload before task creation, task updates, or lease acquisition.",
+  "Load the active repo-wide directive from [Active Agent Directives](directives/active.md) and its linked JSON payload before task creation, task updates, or lease acquisition.",
   "Under the active command-plane directive, new public invocation guidance must converge on `di-effect ...`; do not add noncanonical root-command surfaces, wrapper aliases, or public direct-module script examples.",
   "Python 3.12 is the active runtime floor. Do not add compatibility surfaces, split-authority modules, forwarding wrappers, or temporary exception budgets.",
   "Canonical symbol names are part of the contract. Do not import canonical map-backend helpers under removed aliases such as `MapBackend as PMap`, `map_backend as pmap`, or module aliases that retain removed naming.",
@@ -278,7 +278,7 @@ reporting_markers = [
 [[agent_guide.authority_rows]]
 label = "Tao"
 paths = ["system/tao.md"]
-path_labels = ["Tao"]
+path_labels = ["Tao source text"]
 
 [[agent_guide.authority_rows]]
 label = "Architecture & Guides"
@@ -308,7 +308,7 @@ detail = "package, tool, or team-local notes"
 
 [[agent_guide.required_reading_rows]]
 path = "system/tao.md"
-label = "Tao"
+label = "Tao source text"
 
 [[agent_guide.required_reading_rows]]
 path = "rules/README.md"

@@ -8,7 +8,7 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
 
 | Field     | Resolution                                                                                                                     |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Authority | [rules/guidelines.md](../../guidelines.md), [rules/README.md](../../README.md), and the linked owner for each term.            |
+| Authority | [Development Guidelines](../../guidelines.md), [Rules System](../../README.md), and the linked owner for each term.            |
 | Trigger   | A reader needs a stable term meaning while reading rules, docs, gates, or package guidance.                                    |
 | Action    | Use definitions as reference-only language aids and resolve obligations through linked owner pages.                            |
 | Evidence  | Guideline link check, bundle check, and the owning SSOT/ADR/DEC reference for terms that imply policy.                         |
@@ -30,7 +30,7 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
 - **Runbook**: A canonical, versioned set of commands for repeatable ops and verification; see the
   [Runbook Registry](../../../docs/guides/reference/runbook-registry.md).
 - **SSOT**: Single Source of Truth; one authoritative place for a fact or policy; see
-  [docs/](../../../docs/README.md).
+  [Docs Index](../../../docs/README.md).
 - **TypeVar registry**: The central registry for shared TypeVars to prevent redefinition and drift;
   see [`packages/di-effect-core/src/di_effect_core/types.py`][registry-typevars].
 

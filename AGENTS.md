@@ -5,28 +5,27 @@ without making any vendor-specific wrapper root canonical.
 
 ## Canonical Surfaces
 
-- Tao source text: [system/tao.md](system/tao.md)
-- Core agent workflow rules: [rules/agents/agents.md](rules/agents/agents.md)
-- Active repo-wide directives:
-  [rules/agents/directives/active.md](rules/agents/directives/active.md)
-- Shared and repo-local tracked skills: [skills/README.md](skills/README.md)
+- Tao source text: [Tao source text](system/tao.md)
+- Core agent workflow rules: [Agent Guide](rules/agents/agents.md)
+- Active repo-wide directives: [Active Agent Directives](rules/agents/directives/active.md)
+- Shared and repo-local tracked skills: [Skills](skills/README.md)
 - Machine-readable agent manifest: [docs/\_meta/agent_manifest.json](docs/_meta/agent_manifest.json)
 - Active directive payload:
   [docs/\_meta/agent_directives/command_plane_convergence.json][directive-command-plane]
 - OpenSpec change workflow and lifecycle guidance:
-  [openspec/changes/README.md](openspec/changes/README.md)
-- MCP runtime and bridge guidance: [tools/mcp/README.md](tools/mcp/README.md)
+  [OpenSpec change workflow](openspec/changes/README.md)
+- MCP runtime and bridge guidance: [MCP runtime and bridge guidance](tools/mcp/README.md)
 
 ---
 
 ## Operating Rules
 
-- Treat [system/tao.md](system/tao.md) as the source text for judgment, compression, boundary, and
+- Treat [Tao source text](system/tao.md) as the source text for judgment, compression, boundary, and
   evidence interpretation.
 - Treat official OpenSpec CLI semantics as primary for change lifecycle operations.
-- Treat [skills/README.md](skills/README.md) and `skills/<skill>/agents/interface.yaml` as the
-  tracked shared skill layer.
-- Treat [rules/agents/directives/active.md](rules/agents/directives/active.md) and
+- Treat [Skills](skills/README.md) and `skills/<skill>/agents/interface.yaml` as the tracked shared
+  skill layer.
+- Treat [Active Agent Directives](rules/agents/directives/active.md) and
   `docs/_meta/agent_directives/*.json` as active repo-wide directives; project the active revision
   into `var/tools/control_plane/directive.json` and obey it.
 - If a task requires tracked repo changes, create or reuse a linked `task/*` worktree first; keep

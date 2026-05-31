@@ -6,13 +6,13 @@ Decision-speed surface. Open the linked owner when a decision is ambiguous.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                             |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [system/tao.md](../../../system/tao.md), SSOT owners, and linked reference owner maps.     |
-| Trigger   | A common implementation, worktree, gate, threshold, or agent decision needs the shortest safe rule.                                    |
-| Action    | Apply only the non-negotiable rule, then jump to the linked owner for detail or exception handling.                                    |
-| Evidence  | The linked owner gate, changed-scope checks, and `di-effect docs bundle-guidelines --check` after edits.                               |
-| Stop      | Ambiguous owner, threshold dispute, public contract change, missing gate evidence, or any need to copy reference facts into this page. |
+| Field     | Resolution                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Development Guidelines](../../guidelines.md), [Tao source text](../../../system/tao.md), SSOT owners, and linked reference owner maps. |
+| Trigger   | A common implementation, worktree, gate, threshold, or agent decision needs the shortest safe rule.                                     |
+| Action    | Apply only the non-negotiable rule, then jump to the linked owner for detail or exception handling.                                     |
+| Evidence  | The linked owner gate, changed-scope checks, and `di-effect docs bundle-guidelines --check` after edits.                                |
+| Stop      | Ambiguous owner, threshold dispute, public contract change, missing gate evidence, or any need to copy reference facts into this page.  |
 
 ---
 
@@ -109,7 +109,7 @@ Details: [Context and Rationale](context-rationale.md).
 
 ## Agents
 
-- Execution protocol: [rules/agents/agents.md](../../agents/agents.md)
-- Autonomy defaults: [rules/agents/protocol/autonomy.md](../../agents/protocol/autonomy.md)
-- Coordination: [rules/agents/protocol/coordination.md](../../agents/protocol/coordination.md)
-- Active directive: [rules/agents/directives/active.md](../../agents/directives/active.md)
+- Execution protocol: [Agent Guide](../../agents/agents.md)
+- Autonomy defaults: [Agent Autonomy](../../agents/protocol/autonomy.md)
+- Coordination: [Agent Coordination](../../agents/protocol/coordination.md)
+- Active directive: [Active Agent Directives](../../agents/directives/active.md)

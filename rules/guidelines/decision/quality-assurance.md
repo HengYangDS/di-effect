@@ -7,13 +7,13 @@ variance is represented in governed policy data.
 
 ## Contract
 
-| Field     | Resolution                                                                                                                          |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [runbook registry](../../../docs/guides/reference/runbook-registry.md), and SSOT gates. |
-| Trigger   | Merge, handoff, refactor closeout, rule-surface change, public API change, or proof claim.                                          |
-| Action    | Prove each affected surface with the narrowest sufficient gate, then record evidence and unresolved risks explicitly.               |
-| Evidence  | Gate output, coverage/lint/type results, bundle/link checks for rules, and machine-followable evidence paths.                       |
-| Stop      | Missing proof closure, policy variance outside governed data, recreated debt baselines, untested critical path, or stale docs.      |
+| Field     | Resolution                                                                                                                             |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Development Guidelines](../../guidelines.md), [runbook registry](../../../docs/guides/reference/runbook-registry.md), and SSOT gates. |
+| Trigger   | Merge, handoff, refactor closeout, rule-surface change, public API change, or proof claim.                                             |
+| Action    | Prove each affected surface with the narrowest sufficient gate, then record evidence and unresolved risks explicitly.                  |
+| Evidence  | Gate output, coverage/lint/type results, bundle/link checks for rules, and machine-followable evidence paths.                          |
+| Stop      | Missing proof closure, policy variance outside governed data, recreated debt baselines, untested critical path, or stale docs.         |
 
 ---
 

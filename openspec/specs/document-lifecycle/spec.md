@@ -79,8 +79,8 @@ configured for repository governance.
 
 Generated CLI inventory synchronization MUST update only the designated generated block in the
 runbook surface, and governed Markdown surfaces MUST avoid dead Markdown links for non-tracked local
-or runtime paths while preserving semantic visible link labels and semantic reference keys across
-live records.
+or runtime paths while preserving semantic visible link labels, configured authority-target labels,
+and semantic reference keys across live records.
 
 #### Scenario: governed docs render non-tracked local and runtime paths as literals
 
@@ -127,7 +127,8 @@ live records.
 
 - GIVEN the repository validates semantic Markdown reference labels
 - WHEN `di-effect docs check content reference-labels` evaluates live governed Markdown
-- THEN the checker MUST load disallowed generic labels from the tracked native Markdown policy
+- THEN the checker MUST load disallowed generic labels, canonical target label scope, and canonical
+  target label rows from the tracked native Markdown policy
 - AND diagnostics SHOULD derive suggested semantic role labels from that same policy
 - AND cache fingerprints MUST include the policy file so policy-only changes rerun the check
 - AND the checker MUST NOT introduce a separate reference-label policy file or second rules engine
@@ -190,6 +191,17 @@ live records.
 - AND ordinary prose that uses the same word without labeling a linked or path-like target MUST NOT
   be reported
 - AND archived Markdown records MUST remain excluded unless explicitly included
+
+#### Scenario: configured authority targets use canonical visible labels
+
+- GIVEN the native Markdown policy declares canonical visible labels for a tracked authority target
+- AND a live governed Markdown document inside the configured canonical-target scope links to that
+  target with an inline or reference-style link
+- WHEN `di-effect docs check content reference-labels` evaluates the document
+- THEN the checker MUST report visible labels that are not accepted for that target
+- AND the diagnostic MUST name the resolved target path and the preferred canonical label
+- AND the canonical target label scope and label rows MUST come from
+  `.config/tooling/repo/doc_native_markdown.toml`
 
 ### Requirement: DocOS And RepoOS Stay Separate
 

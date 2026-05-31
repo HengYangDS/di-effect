@@ -68,6 +68,7 @@ from di_effect_tooling.repo.runtime.policy.paths import normalize_rel_path
 ROOT_AGENTS_PATH = Path('AGENTS.md')
 RULES_ROOT_PATH = Path('rules/README.md')
 AGENT_GUIDE_PATH = Path('rules/agents/agents.md')
+SKILLS_README_PATH = Path('skills/README.md')
 HEADING_RE = re.compile(r'^(?P<level>#{1,6})\s+(?P<title>.+?)\s*$')
 SECTION_RE = re.compile(r'^##\s+(?P<title>.+?)\s*$')
 LINK_RE = re.compile(r'\[[^\]]+\]\((?P<target>[^)#]+)(?:#[^)]+)?\)')
@@ -717,6 +718,7 @@ def _collect_issues(root: Path) -> list[str]:
             ROOT_AGENTS_PATH.as_posix(),
             RULES_ROOT_PATH.as_posix(),
             AGENT_GUIDE_PATH.as_posix(),
+            SKILLS_README_PATH.as_posix(),
             *(str(contract.path) for contract in policy.RULE_SURFACE_CONTRACTS),
             *rule_contract_paths,
             *aiassistant_rule_paths(visible_paths),
@@ -785,7 +787,7 @@ main = RootIssueCheck(
         (
             'Entrypoints',
             'AGENTS.md, rules/README.md, rules/agents/*.md, rules/guidelines.md, '
-            'rules/lint/README.md, .aiassistant/rules/*.md',
+            'rules/lint/README.md, skills/README.md, .aiassistant/rules/*.md',
         ),
     ),
     hint='update the tracked entrypoint docs and .config/tooling/repo/agent_guide_contract.toml together',

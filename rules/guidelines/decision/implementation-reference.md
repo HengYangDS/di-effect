@@ -7,13 +7,13 @@
 
 ## Contract
 
-| Field     | Resolution                                                                                                                      |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/guidelines.md](../../guidelines.md), [Context and Rationale](context-rationale.md), SSOT owners, and package contracts.  |
-| Trigger   | A code shape, pattern, DI boundary, Result/Effect contract, or dependency marker decision is needed.                            |
-| Action    | Use the smallest pattern that preserves explicit contracts; keep examples illustrative and resolve real imports from owners.    |
-| Evidence  | Focused tests, type/lint gates, module-layout check, and linked owner references for any project-specific path or symbol.       |
-| Stop      | Copying example paths as authority, adding wrappers instead of owners, implicit DI markers, unclear error channel, or no tests. |
+| Field     | Resolution                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Development Guidelines](../../guidelines.md), [Context and Rationale](context-rationale.md), SSOT owners, and package contracts. |
+| Trigger   | A code shape, pattern, DI boundary, Result/Effect contract, or dependency marker decision is needed.                              |
+| Action    | Use the smallest pattern that preserves explicit contracts; keep examples illustrative and resolve real imports from owners.      |
+| Evidence  | Focused tests, type/lint gates, module-layout check, and linked owner references for any project-specific path or symbol.         |
+| Stop      | Copying example paths as authority, adding wrappers instead of owners, implicit DI markers, unclear error channel, or no tests.   |
 
 ---
 

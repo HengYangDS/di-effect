@@ -11,6 +11,7 @@ import di_effect_tooling.repo.control_plane.checks.guidance.agent_rules_taxonomy
 import di_effect_tooling.repo.control_plane.checks.guidance.aiassistant_rules_taxonomy as aiassistant_rules_module
 import di_effect_tooling.repo.control_plane.checks.guidance.guide as module
 import di_effect_tooling.repo.control_plane.checks.guidance.guideline_taxonomy as taxonomy_module
+from di_effect_tooling.repo.runtime.markdown.reference_labels import CanonicalTargetLabel
 from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
 from tests._namespace import TestNamespace
 
@@ -885,6 +886,34 @@ def test_collect_semantic_reference_label_issues_rejects_non_semantic_reference_
     assert issues == [
         'rules/example.md:5: replace non-semantic reference key "policy" with "<prefix>-<meaning>"',
         'rules/example.md:7: replace non-semantic reference key "policy" with "<prefix>-<meaning>"',
+    ]
+
+
+def test_collect_semantic_reference_label_issues_rejects_noncanonical_target_labels() -> None:
+    policy = ReferenceLabelPolicy(
+        generic_labels=frozenset({'source'}),
+        suggested_role_labels=('authority',),
+        archive_path_segments=frozenset({'archive'}),
+        canonical_target_label_path_globs=('skills/README.md',),
+        canonical_target_labels=(
+            CanonicalTargetLabel(
+                target_path='system/tao.md',
+                labels=('Tao source text',),
+            ),
+        ),
+    )
+    documents = {
+        'skills/README.md': ('# Skills\n\nUse [system/tao.md](../system/tao.md) for activation.\n'),
+    }
+
+    issues = module._collect_semantic_reference_label_issues(  # noqa: SLF001
+        documents,
+        policy,
+    )
+
+    assert issues == [
+        'skills/README.md:3: replace link label "system/tao.md" for target "system/tao.md" '
+        'with "Tao source text"',
     ]
 
 

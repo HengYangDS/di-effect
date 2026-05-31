@@ -8,13 +8,13 @@ Human-facing engineering guidance entrypoint. This page routes decisions; split 
 
 ## Contract
 
-| Field     | Resolution                                                                                                                                                                         |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [rules/README.md](README.md), [system/tao.md](../system/tao.md), [agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml), and linked SSOT/ADR/DEC owners. |
-| Trigger   | A code, docs, config, package, API, test, command, rule, or quality decision needs stable engineering guidance.                                                                    |
-| Action    | Resolve placement, load the smallest relevant guideline role, link to the owning machine/SSOT surface, and remove parallel wording.                                                |
-| Evidence  | `di-effect control-plane check guide`, `di-effect docs bundle-guidelines --check`, focused gates, and the owner proof named by the decision.                                       |
-| Stop      | Duplicate SSOT facts, prose-only exceptions, wrapper/deprecation shims, baseline resurrection, missing owner truth, or missing proof closure.                                      |
+| Field     | Resolution                                                                                                                                                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Authority | [Rules System](README.md), [Tao source text](../system/tao.md), [agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml), and linked SSOT/ADR/DEC owners. |
+| Trigger   | A code, docs, config, package, API, test, command, rule, or quality decision needs stable engineering guidance.                                                                   |
+| Action    | Resolve placement, load the smallest relevant guideline role, link to the owning machine/SSOT surface, and remove parallel wording.                                               |
+| Evidence  | `di-effect control-plane check guide`, `di-effect docs bundle-guidelines --check`, focused gates, and the owner proof named by the decision.                                      |
+| Stop      | Duplicate SSOT facts, prose-only exceptions, wrapper/deprecation shims, baseline resurrection, missing owner truth, or missing proof closure.                                     |
 
 ---
 
@@ -73,8 +73,8 @@ guideline file until that taxonomy has exactly one home for it.
 
 ## Related Entry Points
 
-- Rules root: [rules/README.md](README.md)
-- Agent execution protocol: [rules/agents/agents.md](agents/agents.md)
-- Active directives: [rules/agents/directives/active.md](agents/directives/active.md)
-- Lint policy: [rules/lint/README.md](lint/README.md)
+- Rules root: [Rules System](README.md)
+- Agent execution protocol: [Agent Guide](agents/agents.md)
+- Active directives: [Active Agent Directives](agents/directives/active.md)
+- Lint policy: [Lint Policy Rules](lint/README.md)
 - SSOT root: [docs/](../docs/)

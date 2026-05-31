@@ -8,15 +8,15 @@ Use this rule for `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`, and
 `packages/di-effect-tooling/src/di_effect_tooling/mcp/**`.
 
 This file is a thin adapter for JetBrains AI Assistant. Canonical repo instructions stay in
-[`AGENTS.md`](../../AGENTS.md) and the linked MCP surfaces below.
+[Agent Entry Points](../../AGENTS.md) and the linked MCP surfaces below.
 
 ---
 
 ## Canonical sources
 
-- Read [`AGENTS.md`](../../AGENTS.md) first.
-- Use [`tools/mcp/README.md`](../../tools/mcp/README.md) for MCP truth surfaces and operational
-  boundaries.
+- Read [Agent Entry Points](../../AGENTS.md) first.
+- Use [MCP runtime and bridge guidance](../../tools/mcp/README.md) for MCP truth surfaces and
+  operational boundaries.
 - Treat [`.config/tooling/mcp/assembly.toml`](../../.config/tooling/mcp/assembly.toml),
   [`.config/tooling/mcp/catalog.toml`](../../.config/tooling/mcp/catalog.toml),
   [`.config/tooling/mcp/targets.toml`](../../.config/tooling/mcp/targets.toml), and

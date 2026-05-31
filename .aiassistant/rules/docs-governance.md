@@ -7,18 +7,16 @@ apply: always
 Use this rule for `docs/**` and `rules/**`.
 
 This file is a thin adapter for JetBrains AI Assistant. Canonical repo instructions stay in
-[`AGENTS.md`](../../AGENTS.md) and the linked docs/rules surfaces below.
+[Agent Entry Points](../../AGENTS.md) and the linked docs/rules surfaces below.
 
 ---
 
 ## Canonical sources
 
-- Read [`AGENTS.md`](../../AGENTS.md) first.
-- Treat [`docs/README.md`](../../docs/README.md),
-  [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md), and
-  [`rules/README.md`](../../rules/README.md) as the authority order described there.
-- Use [`docs/guides/reference/repo-layout.md`](../../docs/guides/reference/repo-layout.md) for path
-  and artifact policy.
+- Read [Agent Entry Points](../../AGENTS.md) first.
+- Treat [Docs Index](../../docs/README.md), [ADR Index](../../docs/adr/adr-index.md), and
+  [Rules System](../../rules/README.md) as the authority order described there.
+- Use [Repo Layout](../../docs/guides/reference/repo-layout.md) for path and artifact policy.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Purpose: execution entrypoint for agents working in this repo. This file defines how to operate, not
 the architecture itself. For engineering principles and system contracts, use SSOT and
-[rules/guidelines.md](../guidelines.md) (content under [rules/guidelines/](../guidelines/)).
+[Development Guidelines](../guidelines.md) (content under [rules/guidelines/](../guidelines/)).
 
 ---
 
@@ -10,7 +10,7 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 | Field     | Resolution                                                                                                                                  |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authority | [system/tao.md](../../system/tao.md), [rules/README.md](../README.md), active directive JSON, and the relevant SSOT/ADR/DEC owner.          |
+| Authority | [Tao source text](../../system/tao.md), [Rules System](../README.md), active directive JSON, and the relevant SSOT/ADR/DEC owner.           |
 | Trigger   | Any agent session that reads repo state, mutates tracked files, opens tasks, acquires leases, publishes review branches, or closes work.    |
 | Action    | Resolve the subject, load required authority, use the linked task worktree/control plane when mutating, and apply the rule kernel.          |
 | Evidence  | Concrete file refs, `di-effect control-plane sync-state`, task/lease state, gate output, and `var/evidence/<tag>/` when artifacts are made. |
@@ -29,8 +29,7 @@ the architecture itself. For engineering principles and system contracts, use SS
   well-scoped packages.
 - Package boundaries: core stays minimal; extension-only features belong in extension packages
   unless an ADR explicitly moves them into core.
-- Repo hygiene and layout: follow
-  [docs/guides/reference/repo-layout.md](../../docs/guides/reference/repo-layout.md).
+- Repo hygiene and layout: follow [Repo Layout](../../docs/guides/reference/repo-layout.md).
 
 ---
 
@@ -38,7 +37,7 @@ the architecture itself. For engineering principles and system contracts, use SS
 
 <!-- DOC-AUTO: agent_guide_authority_order -->
 
-1. Tao: [Tao](../../system/tao.md)
+1. Tao: [Tao source text](../../system/tao.md)
 1. Architecture & Guides: [Docs Index](../../docs/README.md)
 1. ADRs/DECs: [ADR Index](../../docs/adr/adr-index.md), [DEC Index](../../docs/dec/dec-index.md)
 1. Rules: [Rules System](../README.md), this file is the agent entrypoint
@@ -54,7 +53,7 @@ If conflicts exist, obey the highest authority.
 
 <!-- DOC-AUTO: agent_guide_required_reading -->
 
-1. [Tao](../../system/tao.md)
+1. [Tao source text](../../system/tao.md)
 1. [Rules System](../README.md)
 1. [Agent Guide](agents.md) (this file)
 1. [Active Agent Directives](directives/active.md)
@@ -124,8 +123,8 @@ If conflicts exist, obey the highest authority.
   resolve them explicitly with `di-effect control-plane check skill-activation --working-tree-scope`
   or `di-effect control-plane check skill-activation [<paths> ...]`; when a contract matches, follow
   its pre-read, in-flight, and closeout requirements.
-- Load the active repo-wide directive from [rules/agents/directives/active.md](directives/active.md)
-  and its linked JSON payload before task creation, task updates, or lease acquisition.
+- Load the active repo-wide directive from [Active Agent Directives](directives/active.md) and its
+  linked JSON payload before task creation, task updates, or lease acquisition.
 - Under the active command-plane directive, new public invocation guidance must converge on
   `di-effect ...`; do not add noncanonical root-command surfaces, wrapper aliases, or public
   direct-module script examples.
@@ -164,8 +163,7 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 
 ## Autonomy and Reporting
 
-- Follow defaults and output requirements in
-  [rules/agents/protocol/autonomy.md](protocol/autonomy.md).
+- Follow defaults and output requirements in [Agent Autonomy](protocol/autonomy.md).
 - Use [docs/guides/reference/autonomous-execution.md][authority-autonomous-execution] for SSOT
   protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
@@ -182,7 +180,7 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 ## Coordination (Control Plane)
 
 - Control-plane coordination is the standard multi-agent workflow; see
-  [rules/agents/protocol/coordination.md](protocol/coordination.md).
+  [Agent Coordination](protocol/coordination.md).
 - Role activation is dynamic; fixed seat counts are not canonical architecture.
 - `OpenSpec` owns normative change modeling; linked `task/*` worktrees plus the local control-plane
   runtime own executable task state; GitLab is the canonical remote projection surface.
@@ -191,7 +189,7 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
   alignment with the configured authority must be reported explicitly.
 - `var/tools/control_plane/directive.json` is the runtime projection of the tracked active
   directive; gated task and lease flows must keep it aligned with
-  [rules/agents/directives/active.md](directives/active.md).
+  [Active Agent Directives](directives/active.md).
 - Provider-backed mutation remains explicit: local control-plane task/lease-acquire/lease-release
   commands mutate only the local control plane, GitLab review publication happens through
   `di-effect repo task-branch export-submit task/<task-id> --push`, and historical second-authority
@@ -209,7 +207,7 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 
 ## Engineering Authority
 
-- Engineering principles and decision frameworks live in [rules/guidelines.md](../guidelines.md).
+- Engineering principles and decision frameworks live in [Development Guidelines](../guidelines.md).
 - Core architecture contracts live in SSOT; do not restate them here.
 
 [authority-autonomous-execution]: ../../docs/guides/reference/autonomous-execution.md

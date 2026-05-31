@@ -4,17 +4,16 @@ apply: always
 
 # Repo Baseline
 
-Canonical repo instructions live in [`AGENTS.md`](../../AGENTS.md). Use this rule as a thin adapter
-for AI Assistant, not as an additional source of truth.
+Canonical repo instructions live in [Agent Entry Points](../../AGENTS.md). Use this rule as a thin
+adapter for AI Assistant, not as an additional source of truth.
 
 ---
 
 ## Required baseline
 
-- Read and follow [`AGENTS.md`](../../AGENTS.md) first.
-- Treat [`docs/README.md`](../../docs/README.md),
-  [`docs/adr/adr-index.md`](../../docs/adr/adr-index.md), and
-  [`rules/README.md`](../../rules/README.md) as the authority order described there.
+- Read and follow [Agent Entry Points](../../AGENTS.md) first.
+- Treat [Docs Index](../../docs/README.md), [ADR Index](../../docs/adr/adr-index.md), and
+  [Rules System](../../rules/README.md) as the authority order described there.
 - If this checkout is the primary `dev` checkout and the task needs tracked repo changes, stop and
   create or reuse a linked `task/*` worktree first
   (`di-effect repo task-worktree create <task-id> --ide-apply --open-pycharm`).
@@ -34,7 +33,7 @@ for AI Assistant, not as an additional source of truth.
 ## Working focus
 
 - For code changes, prefer [`packages/`](../../packages/) sources (`packages/*/src`), command-plane
-  entries, [`tests/`](../../tests/), [`docs/`](../../docs/README.md), and
+  entries, [`tests/`](../../tests/), [Docs Index](../../docs/README.md), and
   [`tools/`](../../tools/README.md).
 - When changing APIs or architecture contracts, update SSOT/ADR first.
 - Do not treat vendor-specific roots such as `.codex/` or `.aiassistant/` as canonical repo truth.

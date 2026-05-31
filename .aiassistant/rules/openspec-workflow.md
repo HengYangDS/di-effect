@@ -7,16 +7,16 @@ apply: always
 Use this rule for `openspec/**`.
 
 This file is a thin adapter for JetBrains AI Assistant. Canonical repo instructions stay in
-[`AGENTS.md`](../../AGENTS.md) and the linked OpenSpec surfaces below.
+[Agent Entry Points](../../AGENTS.md) and the linked OpenSpec surfaces below.
 
 ---
 
 ## Canonical sources
 
-- Read [`AGENTS.md`](../../AGENTS.md) first.
+- Read [Agent Entry Points](../../AGENTS.md) first.
 - Treat official OpenSpec CLI semantics as primary.
-- Use [`openspec/changes/README.md`](../../openspec/changes/README.md) for repo-local change
-  lifecycle guidance.
+- Use [OpenSpec change workflow](../../openspec/changes/README.md) for repo-local change lifecycle
+  guidance.
 
 ---
 
