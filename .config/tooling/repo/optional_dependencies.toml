@@ -24,6 +24,24 @@ promotion_requires = [
   "a dependency and lockfile impact benchmark for all supported Python minors",
 ]
 
+[pydantic.lock_policy]
+lock_glob = ".config/requirements/requirements-optional-pydantic*.lock"
+base_group = "optional-pydantic"
+profile_group_prefix = "optional-pydantic-"
+base_min_version = "2.13.4"
+profile_runtime_family = "pydantic2"
+retired_group_stems = [
+  "requirements-optional-pydantic1",
+  "requirements-optional-pydantic2",
+]
+
+[[pydantic.lock_policy.profile_floor_exception]]
+group = "optional-pydantic-governance"
+dependency = "openmetadata-ingestion"
+allowed_version_prefix = "2.11."
+reason = "The latest stable openmetadata-ingestion release available to the resolver, 1.12.9.0, declares pydantic>=2.7.0,<2.12."
+expires_when = "A stable openmetadata-ingestion release supports the base optional pydantic floor."
+
 # Ignore-list for dependency checks that are intentionally optional/unreferenced.
 [[ignore_unused]]
 # Package containing optional dependency declarations.

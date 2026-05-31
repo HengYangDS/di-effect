@@ -43,6 +43,9 @@ from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
 from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
     OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY,
 )
+from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
+    collect_pydantic_lock_policy_issues,
+)
 from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
     CLI_FRAMEWORK_ACTIVE_ADAPTER,
 )
@@ -116,7 +119,7 @@ def collect_ci_runtime_policy_issues(root: Path) -> list[str]:
 
     _check_python_policy(issues, python_policy, runtime_authority=runtime_authority)
     _check_ci_layout_policy(issues, root)
-    _check_pydantic_policy(issues)
+    _check_pydantic_policy(issues, root)
     _check_cli_framework_policy(issues)
     _check_hosted_gitlab_surfaces(issues, root, default_python, portability_lanes)
     _check_hosted_github_surfaces(issues, root, default_python, portability_lanes)
@@ -197,7 +200,7 @@ def _check_ci_layout_policy(issues: list[str], root: Path) -> None:
             issues.append(f'{rel_path}: retired flat CI path exists')
 
 
-def _check_pydantic_policy(issues: list[str]) -> None:
+def _check_pydantic_policy(issues: list[str], root: Path) -> None:
     expected = {
         'mode': OPTIONAL_DEPENDENCIES_PYDANTIC_MODE,
         'owner_package': OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE,
@@ -224,6 +227,7 @@ def _check_pydantic_policy(issues: list[str]) -> None:
                 '.config/tooling/repo/optional_dependencies.toml: '
                 f'pydantic promotion gate missing {fragment!r}'
             )
+    issues.extend(collect_pydantic_lock_policy_issues(root))
 
 
 def _check_cli_framework_policy(issues: list[str]) -> None:

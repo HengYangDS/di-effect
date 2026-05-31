@@ -709,3 +709,23 @@ boundary for the authority fields they consume.
   validation
 - AND the checker MUST NOT use a broad `Any` parameter or strict-audit suppression to consume the
   authority object
+
+#### Scenario: optional pydantic lock family is policy-owned
+
+- GIVEN `.config/tooling/repo/optional_dependencies.toml` declares Pydantic as an optional Pydantic
+  2 runtime-present validation surface
+- WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
+- THEN the base optional Pydantic lock MUST pin Pydantic at or above the policy-declared base floor
+- AND every optional Pydantic profile lock that pins Pydantic MUST stay in the Pydantic 2 runtime
+  family
+- AND retired `optional-pydantic1` or `optional-pydantic2` requirement and lock artifacts MUST be
+  rejected before merge
+
+#### Scenario: optional pydantic profile floor exceptions are bounded
+
+- GIVEN an optional Pydantic profile lock pins Pydantic below the base optional Pydantic floor
+- WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
+- THEN the lower pin MUST match a policy-declared `profile_floor_exception`
+- AND that exception MUST identify the optional profile group, the upstream dependency imposing the
+  lower cap, the accepted version prefix, a rationale, and an expiry condition
+- AND a declared exception without a matching lock file MUST be reported before merge
