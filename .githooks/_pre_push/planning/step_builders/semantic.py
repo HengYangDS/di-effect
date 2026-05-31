@@ -72,7 +72,8 @@ def _strict_semantic_steps(
     *,
     policy_enabled: bool,
     tests_enabled: bool,
-    detail: str,
+    policy_detail: str,
+    tests_detail: str,
     commands: _PrePushSemanticCommands,
     host_safe: Callable[[str], bool],
 ) -> list[_HookStep]:
@@ -83,7 +84,7 @@ def _strict_semantic_steps(
             label='policy changed-only check',
             group='semantic',
             enabled=policy_enabled,
-            detail=detail,
+            detail=policy_detail,
             stage_key='serial_steps',
             runtime=_HookStepRuntime(host_safe=host_safe('policy_fast_changed_only')),
             commands=_HookStepCommands(
@@ -96,7 +97,7 @@ def _strict_semantic_steps(
             label='changed tests fast check',
             group='semantic',
             enabled=tests_enabled,
-            detail=detail,
+            detail=tests_detail,
             stage_key='serial_steps',
             runtime=_HookStepRuntime(host_safe=host_safe('changed_tests_fast')),
             commands=_HookStepCommands(

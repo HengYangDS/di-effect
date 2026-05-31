@@ -3076,7 +3076,9 @@ strict-audit modes to reuse prior clean cache evidence for unchanged scoped file
 
 Tracked Git hook entrypoints MUST resolve the canonical Python 3.12 runtime before importing
 repository hook modules so commit, checkout, merge, rewrite, and push stages fail closed with an
-actionable runtime-floor diagnosis instead of crashing on old-interpreter import errors.
+actionable runtime-floor diagnosis instead of crashing on old-interpreter import errors. Local
+branch-publication proof lanes MUST include changed-test coverage for governance-critical githook
+entrypoint edits before hosted portability lanes become the first structural test execution.
 
 #### Scenario: old outer Python re-execs into the canonical host env
 
@@ -3097,6 +3099,16 @@ actionable runtime-floor diagnosis instead of crashing on old-interpreter import
 - THEN the entrypoint MUST fail before importing repo hook modules
 - AND stderr MUST name the Python 3.12 floor and direct the operator to
   `di-effect env python --ensure`
+
+#### Scenario: governance-critical branch publication runs changed githook tests
+
+- GIVEN a branch publication changes a tracked top-level `.githooks/<hook-name>` entrypoint
+- AND the diff triggers the governance-critical full-policy pre-push path
+- WHEN the standard branch pre-push plan is assembled
+- THEN `policy_full_triggered` MUST run
+- AND `changed_tests_fast` MUST also run even when strict mode is not requested
+- AND the selected changed tests MUST include the githook entrypoint shape regression before remote
+  hosted portability lanes execute
 
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py

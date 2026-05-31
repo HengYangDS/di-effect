@@ -83,28 +83,38 @@ def _assert_bootstrapped_entrypoint_shape(
     body = _body_without_docstring(module)
 
     assert len(body) == 3
-    repo_loading_import, main_node, guard_node = body
-    assert isinstance(repo_loading_import, ast.Import)
-    assert [(alias.name, alias.asname) for alias in repo_loading_import.names] == [
-        ('_hook.repo.loading', 'repo_loading')
+    interpreter_import, main_node, guard_node = body
+    assert isinstance(interpreter_import, ast.Import)
+    assert [(alias.name, alias.asname) for alias in interpreter_import.names] == [
+        ('_hook.repo.interpreter', 'hook_interpreter')
     ]
     assert isinstance(main_node, ast.FunctionDef)
     assert main_node.name == 'main'
 
     main_body = _statements_without_docstring(list(main_node.body))
-    assert len(main_body) == 3
-    bootstrap_call, import_node, return_node = main_body
+    assert len(main_body) == 5
+    runtime_guard_call, repo_loading_import, bootstrap_call, target_import, return_node = main_body
+    assert isinstance(runtime_guard_call, ast.Expr)
+    assert isinstance(runtime_guard_call.value, ast.Call)
+    assert isinstance(runtime_guard_call.value.func, ast.Attribute)
+    assert runtime_guard_call.value.func.attr == 'ensure_hook_runtime'
+    assert isinstance(runtime_guard_call.value.func.value, ast.Name)
+    assert runtime_guard_call.value.func.value.id == 'hook_interpreter'
+    assert isinstance(repo_loading_import, ast.Import)
+    assert [(alias.name, alias.asname) for alias in repo_loading_import.names] == [
+        ('_hook.repo.loading', 'repo_loading')
+    ]
     assert isinstance(bootstrap_call, ast.Expr)
     assert isinstance(bootstrap_call.value, ast.Call)
     assert isinstance(bootstrap_call.value.func, ast.Attribute)
     assert bootstrap_call.value.func.attr == 'ensure_repo_import_paths'
     assert isinstance(bootstrap_call.value.func.value, ast.Name)
     assert bootstrap_call.value.func.value.id == 'repo_loading'
-    assert isinstance(import_node, ast.ImportFrom)
-    assert import_node.level == 0
-    assert import_node.module == target_module
-    assert len(import_node.names) == 1
-    imported_alias = import_node.names[0]
+    assert isinstance(target_import, ast.ImportFrom)
+    assert target_import.level == 0
+    assert target_import.module == target_module
+    assert len(target_import.names) == 1
+    imported_alias = target_import.names[0]
     assert imported_alias.name == imported_name
     assert imported_alias.asname is None
     assert isinstance(return_node, ast.Return)

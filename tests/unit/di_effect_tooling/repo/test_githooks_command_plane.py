@@ -20,6 +20,7 @@ _PRE_PUSH_COMMANDS_MODULE_PATH = Path('.githooks/_pre_push/planning/commands.py'
 _PRE_PUSH_SEMANTIC_STEP_BUILDERS_MODULE_PATH = Path(
     '.githooks/_pre_push/planning/step_builders/semantic.py'
 )
+_PRE_PUSH_STEP_ASSEMBLY_MODULE_PATH = Path('.githooks/_pre_push/planning/step_builders/assembly.py')
 _PRE_COMMIT_CONFIG_MODULE_PATH = Path('.githooks/_pre_commit/planning/config.py')
 _PRE_COMMIT_PRE_COMMIT_MODULE_PATH = Path(
     '.githooks/_pre_commit/runtime/step_runners/pre_commit/command.py'
@@ -115,6 +116,27 @@ def test_pre_push_full_policy_step_uses_dedicated_timing_stage() -> None:
 
     assert step['step_id'] == 'policy_full_triggered'
     assert step['stage_key'] == 'policy_full'
+
+
+def test_pre_push_full_policy_trigger_also_runs_changed_tests() -> None:
+    module = load_repo_githook_module(
+        '_test_pre_push_step_assembly',
+        _PRE_PUSH_STEP_ASSEMBLY_MODULE_PATH,
+    )
+
+    steps = module._build_pre_push_steps(  # noqa: SLF001
+        strict_mode=False,
+        run_hardening=False,
+        template_checks_required=False,
+        full_policy_required=True,
+        governance_manifest_rel_path='var/reports/governance.json',
+    )
+    steps_by_id = {step['step_id']: step for step in steps}
+
+    assert steps_by_id['policy_fast_changed_only']['enabled'] is False
+    assert steps_by_id['policy_full_triggered']['enabled'] is True
+    assert steps_by_id['changed_tests_fast']['enabled'] is True
+    assert steps_by_id['changed_tests_fast']['detail'] == 'governance-critical path changed'
 
 
 def test_pre_commit_command_prefers_public_pre_commit_executable(

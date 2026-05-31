@@ -72,8 +72,13 @@ def _optional_pre_push_steps(
     return [
         *_strict_semantic_steps(
             policy_enabled=context.strict_mode and not context.full_policy_required,
-            tests_enabled=context.strict_mode,
-            detail=context.details.strict,
+            tests_enabled=context.strict_mode or context.full_policy_required,
+            policy_detail=context.details.strict,
+            tests_detail=(
+                context.details.full_policy
+                if context.full_policy_required
+                else context.details.strict
+            ),
             commands=context.commands,
             host_safe=context.host_safe,
         ),
