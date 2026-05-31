@@ -17,6 +17,7 @@ from typing import cast
 from attrs import frozen
 
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
+from di_effect_tooling.repo.runtime.policy.loading import load_parsed_toml_policy
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
@@ -32,7 +33,46 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES',
     'PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS',
     'PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP',
+    'PYTHON_PORTABILITY_RUNTIME_FLOOR',
+    'PYTHON_PORTABILITY_RUNTIME_DEFAULT',
+    'PYTHON_PORTABILITY_RUNTIME_PORTABILITY_LANES',
+    'PYTHON_PORTABILITY_RUNTIME_TOOL_TARGETS',
 )
+_PYTHON_PORTABILITY_AUTHORITY_POLICY_ENV = 'DI_EFFECT_PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH'
+_PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH = Path(
+    '.config/tooling/repo/python_portability_authority.toml'
+)
+PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH = (
+    _PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH.as_posix()
+)
+_PORTABILITY_PACKAGE_MODULE_PREFIX = 'di_effect_core.'
+_PORTABILITY_PACKAGE_NAME = 'di-effect-core'
+_PORTABILITY_SRC_ROOT = 'packages/di-effect-core/src'
+_AUTHORITY_KINDS = frozenset({'python_portability', 'stdlib_same_name'})
+_DOTTED_MODULE_NAME_RE = re.compile(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$')
+_PYTHON_VERSION_RE = re.compile(r'^[0-9]+\.[0-9]+$')
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def load_python_portability_runtime_policy(
+    root: Path | None = None,
+) -> '_PythonPortabilityRuntimePolicy':
+    """Load the Python runtime epoch declared by the portability authority policy."""
+    return load_parsed_toml_policy(
+        root=root,
+        env_key=_PYTHON_PORTABILITY_AUTHORITY_POLICY_ENV,
+        default_rel=_PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH,
+        parse_policy=_parse_runtime_policy_payload,
+        error_label='python portability authority policy',
+    )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
 
 
 @frozen
@@ -54,6 +94,14 @@ class _PythonPortabilityAuthority:
     import_policy: _PythonPortabilityAuthorityImportPolicy
 
 
+@frozen
+class _PythonPortabilityRuntimePolicy:
+    floor: str
+    default: str
+    portability_lanes: tuple[str, ...]
+    tool_targets: tuple[str, ...]
+
+
 if TYPE_CHECKING:
     PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS: tuple[str, ...]
     PYTHON_PORTABILITY_AUTHORITY_SCAN_SUFFIXES: tuple[str, ...]
@@ -62,10 +110,73 @@ if TYPE_CHECKING:
     PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES: tuple[str, ...]
     PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS: tuple[str, ...]
     PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP: dict[str, tuple[str, str]]
+    PYTHON_PORTABILITY_RUNTIME_FLOOR: str
+    PYTHON_PORTABILITY_RUNTIME_DEFAULT: str
+    PYTHON_PORTABILITY_RUNTIME_PORTABILITY_LANES: tuple[str, ...]
+    PYTHON_PORTABILITY_RUNTIME_TOOL_TARGETS: tuple[str, ...]
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
+
+def _as_python_version(raw: object, *, field: str) -> str:
+    value = require_string(raw, field=field)
+    if not _PYTHON_VERSION_RE.fullmatch(value):
+        raise ValueError(f'{field} must use major.minor Python version text: {value!r}')
+    return value
+
+
+def _python_version_parts(value: str) -> tuple[int, int]:
+    major, minor = value.split('.', maxsplit=1)
+    return int(major), int(minor)
+
+
+def _parse_python_version_tuple(raw: object, *, field: str) -> tuple[str, ...]:
+    values = tuple(
+        _as_python_version(item, field=field) for item in require_string_tuple(raw, field=field)
+    )
+    if not values:
+        raise ValueError(f'{field} must include at least one version')
+    if len(set(values)) != len(values):
+        raise ValueError(f'{field} must not contain duplicate versions')
+    sorted_values = tuple(sorted(values, key=_python_version_parts))
+    if values != sorted_values:
+        raise ValueError(f'{field} must be sorted from oldest to newest')
+    return values
+
+
+def _parse_runtime_policy(raw: object) -> _PythonPortabilityRuntimePolicy:
+    if not isinstance(raw, dict):
+        message = f'Expected runtime table, got {type(raw).__name__}'
+        raise TypeError(message)
+    row = cast(dict[str, object], raw)
+    floor = _as_python_version(row.get('floor'), field='runtime.floor')
+    default = _as_python_version(row.get('default'), field='runtime.default')
+    portability_lanes = _parse_python_version_tuple(
+        row.get('portability_lanes'),
+        field='runtime.portability_lanes',
+    )
+    tool_targets = require_string_tuple(
+        row.get('tool_targets'),
+        field='runtime.tool_targets',
+        dedupe=True,
+    )
+    if not tool_targets:
+        raise ValueError('runtime.tool_targets must include at least one pyproject tool key')
+    if default != floor:
+        raise ValueError('runtime.default must match runtime.floor for the active epoch')
+    if portability_lanes[0] != floor:
+        raise ValueError('runtime.portability_lanes must start with runtime.floor')
+    if default not in portability_lanes:
+        raise ValueError('runtime.portability_lanes must include runtime.default')
+    return _PythonPortabilityRuntimePolicy(
+        floor=floor,
+        default=default,
+        portability_lanes=portability_lanes,
+        tool_targets=tool_targets,
+    )
+
+
+def _parse_runtime_policy_payload(payload: dict) -> _PythonPortabilityRuntimePolicy:
+    _reject_obsolete_payload_fields(cast(dict[str, object], payload))
+    return _parse_runtime_policy(payload.get('runtime'))
 
 
 def _as_module_symbol_pairs(raw: object, *, field: str) -> tuple[tuple[str, str], ...]:
@@ -295,6 +406,12 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     _reject_obsolete_payload_fields(payload)
 
     module_globals = namespace
+    runtime = _parse_runtime_policy(payload.get('runtime'))
+    module_globals['PYTHON_PORTABILITY_RUNTIME_FLOOR'] = runtime.floor
+    module_globals['PYTHON_PORTABILITY_RUNTIME_DEFAULT'] = runtime.default
+    module_globals['PYTHON_PORTABILITY_RUNTIME_PORTABILITY_LANES'] = runtime.portability_lanes
+    module_globals['PYTHON_PORTABILITY_RUNTIME_TOOL_TARGETS'] = runtime.tool_targets
+
     scan = cast(dict[str, object], payload['scan'])
     module_globals['PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS'] = require_string_tuple(
         scan['roots'],
@@ -331,18 +448,6 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
 # Module State
 # ============================================================================
 
-_PYTHON_PORTABILITY_AUTHORITY_POLICY_ENV = 'DI_EFFECT_PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH'
-_PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH = Path(
-    '.config/tooling/repo/python_portability_authority.toml'
-)
-PYTHON_PORTABILITY_AUTHORITY_POLICY_PATH = (
-    _PYTHON_PORTABILITY_AUTHORITY_POLICY_DEFAULT_PATH.as_posix()
-)
-_PORTABILITY_PACKAGE_MODULE_PREFIX = 'di_effect_core.'
-_PORTABILITY_PACKAGE_NAME = 'di-effect-core'
-_PORTABILITY_SRC_ROOT = 'packages/di-effect-core/src'
-_AUTHORITY_KINDS = frozenset({'python_portability', 'stdlib_same_name'})
-_DOTTED_MODULE_NAME_RE = re.compile(r'^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$')
 _BOUND_POLICY_VALUES = bind_lazy_toml_policy_attributes(
     globals(),
     names=_LAZY_POLICY_ATTRIBUTE_NAMES,

@@ -16,11 +16,30 @@ if [ -z "${expected}" ]; then
 from pathlib import Path
 import tomllib
 
-payload = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))
-print(payload['tool']['di_effect']['python']['default'])
+payload = tomllib.loads(
+    Path('.config/tooling/repo/python_portability_authority.toml').read_text(encoding='utf-8')
+)
+print(payload['runtime']['default'])
 PY
     )"
   fi
+fi
+
+if [ "${DI_EFFECT_CI_PYTHON_MATRIX:-0}" = "1" ]; then
+  python - "${expected}" <<'PY'
+from pathlib import Path
+import sys
+import tomllib
+
+expected = sys.argv[1]
+payload = tomllib.loads(
+    Path('.config/tooling/repo/python_portability_authority.toml').read_text(encoding='utf-8')
+)
+lanes = tuple(payload['runtime']['portability_lanes'])
+if expected not in lanes:
+    joined = ', '.join(lanes)
+    raise SystemExit(f'PYTHON_VERSION {expected} is not declared in runtime portability lanes: {joined}.')
+PY
 fi
 
 actual="$(

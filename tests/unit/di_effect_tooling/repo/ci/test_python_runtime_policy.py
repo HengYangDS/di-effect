@@ -30,6 +30,11 @@ _GITLAB_PYTHON_PORTABILITY_MATRIX_JOBS = [
     (Path('.gitlab-ci.yml'), 'python-portability'),
     (Path('.config/ci/emulators/gitlab.matrix.yml'), 'python_portability_matrix'),
 ]
+_GITHUB_PYTHON_PORTABILITY_MATRIX_JOBS = [
+    (Path('.config/ci/templates/hosted/github-actions.yml'), 'python-portability-matrix'),
+    (Path('.github/workflows/ci.yml'), 'python-portability-matrix'),
+    (Path('.config/ci/emulators/act.matrix.yml'), 'python-portability-matrix'),
+]
 _CI_PYTHON_RUNTIME_CHECK = Path('.config/ci/scripts/check_python_runtime.sh')
 
 # ============================================================================
@@ -53,6 +58,21 @@ def _python_policy_default() -> str:
     return str(policy['default'])
 
 
+def _runtime_authority() -> dict[str, Any]:
+    payload = tomllib.loads(
+        _read_surface(Path('.config/tooling/repo/python_portability_authority.toml'))
+    )
+    runtime = payload['runtime']
+    assert isinstance(runtime, dict)
+    return runtime
+
+
+def _runtime_authority_lanes() -> list[str]:
+    lanes = _runtime_authority()['portability_lanes']
+    assert isinstance(lanes, list)
+    return [str(item) for item in lanes]
+
+
 def _joined_script_lines(value: object) -> str:
     if isinstance(value, list):
         return '\n'.join(str(item) for item in value)
@@ -67,9 +87,11 @@ def _joined_script_lines(value: object) -> str:
 def test_ci_python_runtime_check_uses_root_default_and_matrix_override() -> None:
     content = _read_surface(_CI_PYTHON_RUNTIME_CHECK)
 
-    assert "payload['tool']['di_effect']['python']['default']" in content
+    assert "payload['runtime']['default']" in content
+    assert "payload['runtime']['portability_lanes']" in content
     assert 'DI_EFFECT_CI_PYTHON_MATRIX' in content
     assert 'PYTHON_VERSION is required when DI_EFFECT_CI_PYTHON_MATRIX=1.' in content
+    assert 'is not declared in runtime portability lanes' in content
     assert 'DI_EFFECT_PYTHON' in content
     assert 'python resolves to ${actual}, expected ${expected}.' in content
     assert 'DI_EFFECT_PYTHON resolves to ${di_effect_actual}, expected ${expected}.' in content
@@ -144,9 +166,25 @@ def test_gitlab_python_portability_matrix_asserts_matrix_python(
     job = payload[job_name]
 
     assert job['variables']['DI_EFFECT_CI_PYTHON_MATRIX'] == '1'
+    matrix_versions = [item['PYTHON_VERSION'] for item in job['parallel']['matrix']]
+    assert matrix_versions == _runtime_authority_lanes()
     if surface == Path('.config/ci/emulators/gitlab.matrix.yml'):
         script = _joined_script_lines(job['script'])
         assert 'sh .config/ci/scripts/check_python_runtime.sh' in script
+
+
+@pytest.mark.parametrize(
+    ('surface', 'job_name'),
+    _GITHUB_PYTHON_PORTABILITY_MATRIX_JOBS,
+)
+def test_github_python_portability_matrix_versions_match_authority(
+    surface: Path,
+    job_name: str,
+) -> None:
+    payload = _read_yaml_surface(surface)
+    job = payload['jobs'][job_name]
+
+    assert job['strategy']['matrix']['python-version'] == _runtime_authority_lanes()
 
 
 def test_local_gitlab_fast_asserts_default_python() -> None:

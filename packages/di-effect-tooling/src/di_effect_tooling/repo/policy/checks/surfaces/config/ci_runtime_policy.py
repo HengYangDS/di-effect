@@ -57,6 +57,9 @@ from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import 
 from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
     CLI_FRAMEWORK_MIGRATION_REQUIRES,
 )
+from di_effect_tooling.repo.python_portability.capability_authority_policy import (
+    load_python_portability_runtime_policy,
+)
 
 # ============================================================================
 # Types and Constants
@@ -98,15 +101,17 @@ def collect_ci_runtime_policy_issues(root: Path) -> list[str]:
     """Collect CI runtime policy issues for one repository root."""
     issues: list[str] = []
     python_policy = load_python_config(root)
-    default_python = require_python_config_value(python_policy, key='default')
+    runtime_authority = load_python_portability_runtime_policy(root)
+    default_python = runtime_authority.default
+    portability_lanes = runtime_authority.portability_lanes
 
-    _check_python_policy(issues, python_policy)
+    _check_python_policy(issues, python_policy, runtime_authority=runtime_authority)
     _check_ci_layout_policy(issues, root)
     _check_pydantic_policy(issues)
     _check_cli_framework_policy(issues)
-    _check_hosted_gitlab_surfaces(issues, root, default_python)
-    _check_hosted_github_surfaces(issues, root, default_python)
-    _check_local_emulator_surfaces(issues, root, default_python)
+    _check_hosted_gitlab_surfaces(issues, root, default_python, portability_lanes)
+    _check_hosted_github_surfaces(issues, root, default_python, portability_lanes)
+    _check_local_emulator_surfaces(issues, root, default_python, portability_lanes)
     return issues
 
 
@@ -115,15 +120,46 @@ def collect_ci_runtime_policy_issues(root: Path) -> list[str]:
 # ============================================================================
 
 
-def _check_python_policy(issues: list[str], python_policy: Mapping[str, str]) -> None:
+def _check_python_policy(
+    issues: list[str],
+    python_policy: Mapping[str, str],
+    *,
+    runtime_authority: Any,
+) -> None:
     minimum = require_python_config_value(python_policy, key='min')
     maximum = require_python_config_value(python_policy, key='max')
     default = require_python_config_value(python_policy, key='default')
+    floor = runtime_authority.floor
+    authority_default = runtime_authority.default
+    portability_lanes = runtime_authority.portability_lanes
+    tool_targets = runtime_authority.tool_targets
     min_version = parse_python_major_minor(minimum, label='tool.di_effect.python.min')
     max_version = parse_python_major_minor(maximum, label='tool.di_effect.python.max')
     default_version = parse_python_major_minor(default, label='tool.di_effect.python.default')
     if not min_version <= default_version <= max_version:
         issues.append('pyproject.toml: tool.di_effect.python.default must be inside min/max range')
+    if minimum != floor:
+        issues.append(
+            'pyproject.toml: tool.di_effect.python.min must match '
+            '.config/tooling/repo/python_portability_authority.toml runtime.floor'
+        )
+    if default != authority_default:
+        issues.append(
+            'pyproject.toml: tool.di_effect.python.default must match '
+            '.config/tooling/repo/python_portability_authority.toml runtime.default'
+        )
+    if maximum != portability_lanes[-1]:
+        issues.append(
+            'pyproject.toml: tool.di_effect.python.max must match the highest '
+            '.config/tooling/repo/python_portability_authority.toml runtime.portability_lanes entry'
+        )
+    for key in tool_targets:
+        value = require_python_config_value(python_policy, key=str(key))
+        if value != floor:
+            issues.append(
+                f'pyproject.toml: tool.di_effect.python.{key} must match '
+                '.config/tooling/repo/python_portability_authority.toml runtime.floor'
+            )
 
 
 def _check_ci_layout_policy(issues: list[str], root: Path) -> None:
@@ -212,6 +248,7 @@ def _check_hosted_gitlab_surfaces(
     issues: list[str],
     root: Path,
     default_python: str,
+    portability_lanes: tuple[str, ...],
 ) -> None:
     expected_image = f'python:{default_python}-slim'
     for rel_path in _HOSTED_GITLAB_SURFACES:
@@ -229,6 +266,7 @@ def _check_hosted_gitlab_surfaces(
             rel_path,
             payload,
             job_name='python-portability',
+            portability_lanes=portability_lanes,
             inherited_commands=_joined_lines(payload.get('before_script')),
         )
 
@@ -237,6 +275,7 @@ def _check_hosted_github_surfaces(
     issues: list[str],
     root: Path,
     default_python: str,
+    portability_lanes: tuple[str, ...],
 ) -> None:
     for rel_path in _HOSTED_GITHUB_SURFACES:
         payload = _read_yaml_mapping(root / rel_path)
@@ -247,6 +286,17 @@ def _check_hosted_github_surfaces(
         if _PYTHON_RUNTIME_CHECK not in content:
             issues.append(f'{rel_path}: jobs must run check_python_runtime.sh')
         jobs = _mapping(payload.get('jobs'))
+        matrix_job = _mapping(jobs.get('python-portability-matrix'))
+        if not matrix_job:
+            issues.append(f'{rel_path}: missing python-portability-matrix matrix job')
+        else:
+            _check_github_matrix_job(
+                issues,
+                rel_path,
+                matrix_job,
+                job_label='python-portability-matrix',
+                portability_lanes=portability_lanes,
+            )
         for job_name, job_payload in jobs.items():
             if job_name == 'python-portability-matrix':
                 continue
@@ -262,11 +312,12 @@ def _check_local_emulator_surfaces(
     issues: list[str],
     root: Path,
     default_python: str,
+    portability_lanes: tuple[str, ...],
 ) -> None:
     _check_local_act_fast(issues, root, default_python)
-    _check_local_act_matrix(issues, root)
+    _check_local_act_matrix(issues, root, portability_lanes)
     _check_local_gitlab_fast(issues, root, default_python)
-    _check_local_gitlab_matrix(issues, root)
+    _check_local_gitlab_matrix(issues, root, portability_lanes)
 
 
 def _check_local_act_fast(issues: list[str], root: Path, default_python: str) -> None:
@@ -281,24 +332,50 @@ def _check_local_act_fast(issues: list[str], root: Path, default_python: str) ->
         issues.append(f'{rel_path}: ci-fast must run check_python_runtime.sh')
 
 
-def _check_local_act_matrix(issues: list[str], root: Path) -> None:
+def _check_local_act_matrix(
+    issues: list[str],
+    root: Path,
+    portability_lanes: tuple[str, ...],
+) -> None:
     rel_path = _LOCAL_GITHUB_MATRIX_SURFACE
     payload = _read_yaml_mapping(root / rel_path)
     jobs = _mapping(payload.get('jobs'))
     job = _mapping(jobs.get('python-portability-matrix'))
-    _check_local_act_matrix_job(issues, rel_path, job)
+    _check_local_act_matrix_job(issues, rel_path, job, portability_lanes)
 
 
 def _check_local_act_matrix_job(
     issues: list[str],
     rel_path: Path,
     job: Mapping[str, object],
+    portability_lanes: tuple[str, ...],
 ) -> None:
+    _check_github_matrix_job(
+        issues,
+        rel_path,
+        job,
+        job_label='matrix job',
+        portability_lanes=portability_lanes,
+    )
+
+
+def _check_github_matrix_job(
+    issues: list[str],
+    rel_path: Path,
+    job: Mapping[str, object],
+    *,
+    job_label: str,
+    portability_lanes: tuple[str, ...],
+) -> None:
+    matrix_versions = _github_strategy_python_versions(job)
+    if matrix_versions != list(portability_lanes):
+        expected = ', '.join(portability_lanes)
+        issues.append(f'{rel_path}: {job_label} matrix python-version must be {expected}')
     versions = _github_setup_python_versions(job)
     if versions != ['${{ matrix.python-version }}']:
-        issues.append(f'{rel_path}: matrix setup-python must use matrix.python-version')
+        issues.append(f'{rel_path}: {job_label} setup-python must use matrix.python-version')
     if _MATRIX_RUNTIME_CHECK not in _joined_github_runs(job):
-        issues.append(f'{rel_path}: matrix job must run check_python_runtime.sh in matrix mode')
+        issues.append(f'{rel_path}: {job_label} must run check_python_runtime.sh in matrix mode')
 
 
 def _check_local_gitlab_fast(issues: list[str], root: Path, default_python: str) -> None:
@@ -315,10 +392,20 @@ def _check_local_gitlab_fast(issues: list[str], root: Path, default_python: str)
         issues.append(f'{rel_path}: ci_fast before_script must run check_python_runtime.sh')
 
 
-def _check_local_gitlab_matrix(issues: list[str], root: Path) -> None:
+def _check_local_gitlab_matrix(
+    issues: list[str],
+    root: Path,
+    portability_lanes: tuple[str, ...],
+) -> None:
     rel_path = _LOCAL_GITLAB_MATRIX_SURFACE
     payload = _read_yaml_mapping(root / rel_path)
-    _check_gitlab_matrix_job(issues, rel_path, payload, job_name='python_portability_matrix')
+    _check_gitlab_matrix_job(
+        issues,
+        rel_path,
+        payload,
+        job_name='python_portability_matrix',
+        portability_lanes=portability_lanes,
+    )
 
 
 def _check_gitlab_python_images(
@@ -342,6 +429,7 @@ def _check_gitlab_matrix_job(
     payload: YamlMap,
     *,
     job_name: str,
+    portability_lanes: tuple[str, ...],
     inherited_commands: str = '',
 ) -> None:
     job = _mapping(payload.get(job_name))
@@ -351,9 +439,36 @@ def _check_gitlab_matrix_job(
     variables = _mapping(job.get('variables'))
     if variables.get('DI_EFFECT_CI_PYTHON_MATRIX') != '1':
         issues.append(f'{rel_path}: {job_name} must set DI_EFFECT_CI_PYTHON_MATRIX=1')
+    matrix_versions = _gitlab_matrix_python_versions(job)
+    if matrix_versions != list(portability_lanes):
+        expected = ', '.join(portability_lanes)
+        issues.append(f'{rel_path}: {job_name} matrix PYTHON_VERSION must be {expected}')
     commands = inherited_commands + '\n' + _joined_lines(job.get('script'))
     if _PYTHON_RUNTIME_CHECK not in commands:
         issues.append(f'{rel_path}: {job_name} must run check_python_runtime.sh')
+
+
+def _gitlab_matrix_python_versions(job: Mapping[str, object]) -> list[str]:
+    parallel = _mapping(job.get('parallel'))
+    matrix = parallel.get('matrix')
+    if not isinstance(matrix, list):
+        return []
+    versions: list[str] = []
+    for raw_item in matrix:
+        item = _mapping(raw_item)
+        version = item.get('PYTHON_VERSION')
+        if isinstance(version, str):
+            versions.append(version)
+    return versions
+
+
+def _github_strategy_python_versions(job: Mapping[str, object]) -> list[str]:
+    strategy = _mapping(job.get('strategy'))
+    matrix = _mapping(strategy.get('matrix'))
+    versions = matrix.get('python-version')
+    if not isinstance(versions, list):
+        return []
+    return [version for version in versions if isinstance(version, str)]
 
 
 def _github_setup_python_versions(job: Mapping[str, object]) -> list[str]:

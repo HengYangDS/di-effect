@@ -1895,10 +1895,9 @@ binaries under a registered stable runtime subject instead of disposable temp st
 ### Requirement: Hosted Python Portability Lanes Stay Version-Compatible
 
 Hosted Python portability lanes MUST bootstrap and execute with dependencies and planning behavior
-that are compatible with the active matrix interpreter, and MUST reserve host-only tool failures for
-the proof lanes that actually execute those tools. Hosted and local CI portability matrices MUST
-cover every active Python minor from `tool.di_effect.python.min` through
-`tool.di_effect.python.max`.
+that match the proof lanes that actually execute those tools. Hosted and local CI portability
+matrices MUST derive their Python lane set from the runtime lanes declared by
+`.config/tooling/repo/python_portability_authority.toml`.
 
 #### Scenario: retired Python lanes do not define active host-only dev tools
 
@@ -1967,6 +1966,15 @@ cover every active Python minor from `tool.di_effect.python.min` through
 - THEN `docformatter` MUST be marked for Python `>=3.12,<3.14`
 - AND its `untokenize` transitive dependency MUST be excluded from Python 3.14 installation
 - AND Python 3.14 portability lanes MUST NOT need to build `untokenize`
+
+#### Scenario: portability matrices include exactly the authority-declared Python versions
+
+- GIVEN `.config/tooling/repo/python_portability_authority.toml` declares portability lanes Python
+  3.12, Python 3.13, and Python 3.14
+- WHEN hosted GitHub, hosted GitLab, local GitHub emulator, and local GitLab emulator portability
+  matrix jobs are evaluated
+- THEN every portability matrix MUST include exactly Python 3.12, Python 3.13, and Python 3.14
+- AND no non-portability default job MAY use Python 3.13 or Python 3.14 as its default runtime
 
 ### Requirement: Emulator Bootstrap Warnings Are Owned Or Classified
 

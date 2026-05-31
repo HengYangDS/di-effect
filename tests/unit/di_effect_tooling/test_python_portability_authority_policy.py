@@ -24,6 +24,19 @@ def test_defaults_are_loaded() -> None:
     assert 'tools' in policy_module.PYTHON_PORTABILITY_AUTHORITY_SCAN_ROOTS
     assert policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_MODULES == ()
     assert policy_module.PYTHON_PORTABILITY_AUTHORITY_CANONICAL_SOURCE_PATHS == ()
+    assert policy_module.PYTHON_PORTABILITY_RUNTIME_FLOOR == '3.12'
+    assert policy_module.PYTHON_PORTABILITY_RUNTIME_DEFAULT == '3.12'
+    assert policy_module.PYTHON_PORTABILITY_RUNTIME_PORTABILITY_LANES == ('3.12', '3.13', '3.14')
+    assert policy_module.PYTHON_PORTABILITY_RUNTIME_TOOL_TARGETS == ('ruff', 'mypy', 'ty')
+
+
+def test_runtime_authority_loader_reads_defaults() -> None:
+    runtime = policy_module.load_python_portability_runtime_policy()
+
+    assert runtime.floor == '3.12'
+    assert runtime.default == '3.12'
+    assert runtime.portability_lanes == ('3.12', '3.13', '3.14')
+    assert runtime.tool_targets == ('ruff', 'mypy', 'ty')
 
 
 def test_policy_can_load_external_toml_without_exception_channels(
@@ -65,6 +78,8 @@ def test_policy_can_load_external_toml_without_exception_channels(
         assert module.PYTHON_PORTABILITY_AUTHORITY_EXTERNAL_DEPENDENCY_OWNERSHIP == {
             'demo-backport': ('di-effect-core', 'python_portability.sample')
         }
+        assert module.PYTHON_PORTABILITY_RUNTIME_DEFAULT == '3.12'
+        assert module.PYTHON_PORTABILITY_RUNTIME_PORTABILITY_LANES == ('3.12', '3.13', '3.14')
         assert len(module.PYTHON_PORTABILITY_AUTHORITIES) == 1
         authority = module.PYTHON_PORTABILITY_AUTHORITIES[0]
         assert authority.name == 'python_portability.sample'
@@ -84,6 +99,30 @@ def test_policy_rejects_obsolete_governance_section(
     with pytest.raises(ValueError, match='governance.review_window_days is obsolete'):
         policy_module._reject_obsolete_payload_fields(  # noqa: SLF001
             {'governance': {'review_window_days': 30}}
+        )
+
+
+def test_policy_rejects_runtime_default_that_differs_from_floor() -> None:
+    with pytest.raises(ValueError, match='runtime.default must match runtime.floor'):
+        policy_module._parse_runtime_policy(  # noqa: SLF001
+            {
+                'floor': '3.12',
+                'default': '3.13',
+                'portability_lanes': ['3.12', '3.13', '3.14'],
+                'tool_targets': ['ruff', 'mypy', 'ty'],
+            }
+        )
+
+
+def test_policy_rejects_unsorted_runtime_portability_lanes() -> None:
+    with pytest.raises(ValueError, match='runtime.portability_lanes must be sorted'):
+        policy_module._parse_runtime_policy(  # noqa: SLF001
+            {
+                'floor': '3.12',
+                'default': '3.12',
+                'portability_lanes': ['3.12', '3.14', '3.13'],
+                'tool_targets': ['ruff', 'mypy', 'ty'],
+            }
         )
 
 
