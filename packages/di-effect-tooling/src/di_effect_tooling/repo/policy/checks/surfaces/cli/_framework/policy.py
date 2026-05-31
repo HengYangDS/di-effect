@@ -9,6 +9,7 @@ Boundary: parse policy file with strict validation only.
 # Imports
 # ============================================================================
 
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
@@ -17,6 +18,7 @@ from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
+from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
 # ============================================================================
 # Type Checking
@@ -31,6 +33,7 @@ if TYPE_CHECKING:
     CLI_FRAMEWORK_CANDIDATE_FRAMEWORK: str
     CLI_FRAMEWORK_CANDIDATE_STATUS: str
     CLI_FRAMEWORK_MIGRATION_REQUIRES: tuple[str, ...]
+    CLI_FRAMEWORK_MIGRATION_PROOF_GATES: tuple['CliFrameworkMigrationProofGate', ...]
 
 # ============================================================================
 # Types and Constants
@@ -48,11 +51,57 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CLI_FRAMEWORK_CANDIDATE_FRAMEWORK',
     'CLI_FRAMEWORK_CANDIDATE_STATUS',
     'CLI_FRAMEWORK_MIGRATION_REQUIRES',
+    'CLI_FRAMEWORK_MIGRATION_PROOF_GATES',
 )
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+@dataclass(frozen=True)
+class CliFrameworkMigrationProofGate:
+    """One structured proof gate required before a CLI framework migration."""
+
+    id: str
+    covers: tuple[str, ...]
+    tool_ids: tuple[str, ...]
+    evidence_scope: str
+
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _parse_migration_proof_gates(
+    raw: object,
+) -> tuple[CliFrameworkMigrationProofGate, ...]:
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected decision.migration_proof_gate list, got {type(raw).__name__}')
+    parsed: list[CliFrameworkMigrationProofGate] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise TypeError('decision.migration_proof_gate rows must be TOML tables')
+        row = cast(dict[str, object], item)
+        parsed.append(
+            CliFrameworkMigrationProofGate(
+                id=require_string(row.get('id'), field='decision.migration_proof_gate.id'),
+                covers=require_string_tuple(
+                    row.get('covers'),
+                    field='decision.migration_proof_gate.covers',
+                ),
+                tool_ids=require_string_tuple(
+                    row.get('tool_ids'),
+                    field='decision.migration_proof_gate.tool_ids',
+                ),
+                evidence_scope=require_string(
+                    row.get('evidence_scope'),
+                    field='decision.migration_proof_gate.evidence_scope',
+                ),
+            )
+        )
+    return tuple(parsed)
 
 
 def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> None:
@@ -94,6 +143,9 @@ def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> 
         decision,
         section='decision',
         bindings=(('CLI_FRAMEWORK_MIGRATION_REQUIRES', 'migration_requires'),),
+    )
+    namespace['CLI_FRAMEWORK_MIGRATION_PROOF_GATES'] = _parse_migration_proof_gates(
+        decision.get('migration_proof_gate')
     )
 
 

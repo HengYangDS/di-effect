@@ -26,6 +26,9 @@ from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import CHECK_HI
 from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import CHECK_TITLE
 from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import DEFAULT_CACHE_PATH
 from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
+    collect_cli_framework_migration_proof_gate_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
     collect_cli_framework_violations,
 )
 from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
@@ -73,10 +76,11 @@ def _run_cli_framework_import_check(args: RuntimeNamespace) -> int:
 
 
 def _framework_issues(root: Path, pathspecs: Sequence[str]) -> tuple[str, ...]:
-    return tuple(
+    import_issues = tuple(
         f'{rel_path}:{lineno}: {line}'
         for rel_path, lineno, line in collect_cli_framework_violations(root, pathspecs)
     )
+    return import_issues + tuple(collect_cli_framework_migration_proof_gate_issues())
 
 
 # ============================================================================

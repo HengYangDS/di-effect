@@ -24,6 +24,24 @@ def test_defaults_are_loaded() -> None:
     )
     assert 'packages/di-effect-cli' in cli_framework_policy.CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES
     assert cli_framework_policy.CLI_FRAMEWORK_EXCLUDED_DIRS
+    gate_ids = {gate.id for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES}
+    assert gate_ids == {
+        'benchmark-evidence',
+        'command-inventory-parity',
+        'help-exit-code-parity',
+        'shell-completion-parity',
+    }
+    benchmark_gate = next(
+        gate
+        for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES
+        if gate.id == 'benchmark-evidence'
+    )
+    assert benchmark_gate.tool_ids == (
+        'test.benchmarks',
+        'test.benchmark.baseline',
+        'test.benchmark.compare',
+    )
+    assert benchmark_gate.evidence_scope == 'python-portability-authority.runtime.portability-lanes'
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

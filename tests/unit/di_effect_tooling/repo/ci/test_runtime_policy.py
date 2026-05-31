@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.policy.checks.cli.config.ci_runtime_policy as cli_module
 import di_effect_tooling.repo.policy.checks.surfaces.config.ci_runtime_policy as runtime_policy
 from tests._factories import repository_root
@@ -21,6 +23,21 @@ def test_ci_runtime_policy_passes_for_repository_surfaces() -> None:
 
 def test_ci_runtime_policy_cli_passes_for_repository_surfaces() -> None:
     assert cli_module.main([]) == 0
+
+
+def test_ci_runtime_policy_composes_cli_framework_proof_gate_issues(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        runtime_policy,
+        'collect_cli_framework_migration_proof_gate_issues',
+        lambda: ['cli proof gate issue'],
+    )
+    issues: list[str] = []
+
+    runtime_policy._check_cli_framework_policy(issues)  # noqa: SLF001
+
+    assert 'cli proof gate issue' in issues
 
 
 def test_local_act_matrix_requires_python_runtime_check() -> None:

@@ -20,9 +20,15 @@ from di_effect_core.runtime.fingerprints.filesystem_content import append_path_c
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.git.commands.files import git_ls_files
+from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
+    resolve_command_plane_command_spec_for_tool,
+)
 
 from ._framework.policy import CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES
 from ._framework.policy import CLI_FRAMEWORK_EXCLUDED_DIRS
+from ._framework.policy import CLI_FRAMEWORK_MIGRATION_PROOF_GATES
+from ._framework.policy import CLI_FRAMEWORK_POLICY_DEFAULT_PATH
+from ._framework.policy import CliFrameworkMigrationProofGate
 
 # ============================================================================
 # Types and Constants
@@ -32,10 +38,33 @@ CHECK_TITLE = 'CLI framework'
 CHECK_HINT = (
     'use framework CLI adapters instead of direct argparse/click/typer imports in enforced surfaces'
 )
+POLICY_PATH = CLI_FRAMEWORK_POLICY_DEFAULT_PATH.as_posix()
 _ADAPTER_ENFORCED_PREFIXES = tuple(
     str(prefix) for prefix in cast(Sequence[object], CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES)
 )
 _EXCLUDED_DIRS = {str(part) for part in cast(Sequence[object], CLI_FRAMEWORK_EXCLUDED_DIRS)}
+_EXPECTED_MIGRATION_PROOF_GATES: dict[str, tuple[tuple[str, ...], tuple[str, ...], str]] = {
+    'command-inventory-parity': (
+        ('command-inventory-parity',),
+        ('docs.inventory.check',),
+        'command-plane-registry',
+    ),
+    'help-exit-code-parity': (
+        ('help-text-parity', 'exit-code-parity', 'public-command-smoke'),
+        ('repo.check.cli.smoke',),
+        'command-plane-registry',
+    ),
+    'shell-completion-parity': (
+        ('shell-completion-parity',),
+        ('repo.check.cli.completions',),
+        'generated-completion-artifacts',
+    ),
+    'benchmark-evidence': (
+        ('cold-start-benchmark', 'command-dispatch-benchmark', 'python-minor-portability'),
+        ('test.benchmarks', 'test.benchmark.baseline', 'test.benchmark.compare'),
+        'python-portability-authority.runtime.portability-lanes',
+    ),
+}
 _ARGPARSE_RE = re.compile(r'^\s*(import argparse|from argparse import)\b')
 _CLICK_IMPORT_RE = re.compile(r'^\s*(import click|from click import)\b')
 _TYPER_IMPORT_RE = re.compile(r'^\s*(import typer|from typer import|from typer\.main import)\b')
@@ -65,6 +94,45 @@ def compute_cli_framework_fingerprint(
 ) -> str | None:
     """Compute a cache fingerprint for CLI framework inspection inputs."""
     return _compute_fingerprint(root, _collect_candidates(root, pathspecs))
+
+
+def collect_cli_framework_migration_proof_gate_issues() -> list[str]:
+    """Return structured Cyclopts migration proof gate issues."""
+    gates = tuple(
+        cast(Sequence[CliFrameworkMigrationProofGate], CLI_FRAMEWORK_MIGRATION_PROOF_GATES)
+    )
+    issues: list[str] = []
+    _check_expected_gate_ids(issues, gates)
+    for gate in gates:
+        expected = _EXPECTED_MIGRATION_PROOF_GATES.get(gate.id)
+        if expected is None:
+            continue
+        expected_covers, expected_tool_ids, expected_scope = expected
+        _check_exact_tokens(
+            issues,
+            gate_id=gate.id,
+            label='covers',
+            actual=gate.covers,
+            expected=expected_covers,
+        )
+        _check_exact_tokens(
+            issues,
+            gate_id=gate.id,
+            label='tool_ids',
+            actual=gate.tool_ids,
+            expected=expected_tool_ids,
+        )
+        if gate.evidence_scope != expected_scope:
+            issues.append(
+                f'{POLICY_PATH}: gate {gate.id!r} evidence_scope must be {expected_scope!r}'
+            )
+        for tool_id in gate.tool_ids:
+            if resolve_command_plane_command_spec_for_tool(tool_id) is None:
+                issues.append(
+                    f'{POLICY_PATH}: gate {gate.id!r} references unregistered '
+                    f'command-plane tool id {tool_id!r}'
+                )
+    return issues
 
 
 # ============================================================================
@@ -117,7 +185,11 @@ def _collect_file_violations(root: Path, files: Iterable[Path]) -> list[tuple[st
 
 def _compute_fingerprint(root: Path, candidates: Sequence[Path]) -> str | None:
     tokens = [f'version:{CACHE_VERSION}']
-    if not append_path_content_tokens(tokens, [Path(__file__).resolve()], root=root):
+    if not append_path_content_tokens(
+        tokens,
+        [Path(__file__).resolve(), root / CLI_FRAMEWORK_POLICY_DEFAULT_PATH],
+        root=root,
+    ):
         return None
     if candidates and not append_path_content_tokens(
         tokens,
@@ -128,3 +200,52 @@ def _compute_fingerprint(root: Path, candidates: Sequence[Path]) -> str | None:
     if not candidates:
         tokens.append('sources:none')
     return fingerprint_tokens(tokens)
+
+
+def _check_expected_gate_ids(
+    issues: list[str],
+    gates: Sequence[CliFrameworkMigrationProofGate],
+) -> None:
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for gate in gates:
+        if gate.id in seen:
+            duplicates.add(gate.id)
+        seen.add(gate.id)
+    expected = set(_EXPECTED_MIGRATION_PROOF_GATES)
+    missing = sorted(expected - seen)
+    extra = sorted(seen - expected)
+    if missing:
+        issues.append(
+            f'{POLICY_PATH}: missing Cyclopts migration proof gates: ' + ', '.join(missing)
+        )
+    if extra:
+        issues.append(f'{POLICY_PATH}: unknown Cyclopts migration proof gates: ' + ', '.join(extra))
+    if duplicates:
+        issues.append(
+            f'{POLICY_PATH}: duplicate Cyclopts migration proof gates: '
+            + ', '.join(sorted(duplicates))
+        )
+
+
+def _check_exact_tokens(
+    issues: list[str],
+    *,
+    gate_id: str,
+    label: str,
+    actual: Sequence[str],
+    expected: Sequence[str],
+) -> None:
+    actual_set = set(actual)
+    expected_set = set(expected)
+    duplicates = sorted({token for token in actual if actual.count(token) > 1})
+    missing = sorted(expected_set - actual_set)
+    extra = sorted(actual_set - expected_set)
+    if missing:
+        issues.append(f'{POLICY_PATH}: gate {gate_id!r} {label} missing: ' + ', '.join(missing))
+    if extra:
+        issues.append(f'{POLICY_PATH}: gate {gate_id!r} {label} unknown: ' + ', '.join(extra))
+    if duplicates:
+        issues.append(
+            f'{POLICY_PATH}: gate {gate_id!r} {label} duplicates: ' + ', '.join(duplicates)
+        )

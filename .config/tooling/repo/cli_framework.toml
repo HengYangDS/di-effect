@@ -44,3 +44,49 @@ migration_requires = [
   "help text, shell-completion, exit-code, and test-runner parity evidence",
   "cold-start and command-dispatch benchmark evidence on Python 3.12, 3.13, and 3.14",
 ]
+
+[[decision.migration_proof_gate]]
+id = "command-inventory-parity"
+covers = [
+  "command-inventory-parity",
+]
+tool_ids = [
+  "docs.inventory.check",
+]
+evidence_scope = "command-plane-registry"
+
+[[decision.migration_proof_gate]]
+id = "help-exit-code-parity"
+covers = [
+  "help-text-parity",
+  "exit-code-parity",
+  "public-command-smoke",
+]
+tool_ids = [
+  "repo.check.cli.smoke",
+]
+evidence_scope = "command-plane-registry"
+
+[[decision.migration_proof_gate]]
+id = "shell-completion-parity"
+covers = [
+  "shell-completion-parity",
+]
+tool_ids = [
+  "repo.check.cli.completions",
+]
+evidence_scope = "generated-completion-artifacts"
+
+[[decision.migration_proof_gate]]
+id = "benchmark-evidence"
+covers = [
+  "cold-start-benchmark",
+  "command-dispatch-benchmark",
+  "python-minor-portability",
+]
+tool_ids = [
+  "test.benchmarks",
+  "test.benchmark.baseline",
+  "test.benchmark.compare",
+]
+evidence_scope = "python-portability-authority.runtime.portability-lanes"

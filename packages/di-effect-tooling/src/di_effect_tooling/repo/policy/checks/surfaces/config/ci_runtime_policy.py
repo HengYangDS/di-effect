@@ -61,6 +61,9 @@ from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import 
 from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
     CLI_FRAMEWORK_MIGRATION_REQUIRES,
 )
+from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
+    collect_cli_framework_migration_proof_gate_issues,
+)
 from di_effect_tooling.repo.python_portability.capability_authority_policy import (
     load_python_portability_runtime_policy,
 )
@@ -255,6 +258,7 @@ def _check_cli_framework_policy(issues: list[str]) -> None:
                 '.config/tooling/repo/cli_framework.toml: '
                 f'cyclopts migration gate missing {fragment!r}'
             )
+    issues.extend(collect_cli_framework_migration_proof_gate_issues())
 
 
 def _check_hosted_gitlab_surfaces(

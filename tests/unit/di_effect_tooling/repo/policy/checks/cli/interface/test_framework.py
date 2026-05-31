@@ -46,6 +46,47 @@ def test_cli_framework_decision_keeps_cyclopts_as_benchmark_candidate() -> None:
         'command registry inventory parity' in item
         for item in framework_policy.CLI_FRAMEWORK_MIGRATION_REQUIRES
     )
+    assert inspection_module.collect_cli_framework_migration_proof_gate_issues() == []
+
+
+def test_cli_framework_migration_gate_check_flags_missing_or_unregistered_tools(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        inspection_module,
+        'CLI_FRAMEWORK_MIGRATION_PROOF_GATES',
+        (
+            framework_policy.CliFrameworkMigrationProofGate(
+                id='command-inventory-parity',
+                covers=('wrong-coverage',),
+                tool_ids=('docs.inventory.check', 'missing.tool'),
+                evidence_scope='wrong-scope',
+            ),
+        ),
+    )
+
+    issues = inspection_module.collect_cli_framework_migration_proof_gate_issues()
+
+    assert (
+        '.config/tooling/repo/cli_framework.toml: missing Cyclopts migration proof gates: '
+        'benchmark-evidence, help-exit-code-parity, shell-completion-parity'
+    ) in issues
+    assert (
+        ".config/tooling/repo/cli_framework.toml: gate 'command-inventory-parity' "
+        'covers missing: command-inventory-parity'
+    ) in issues
+    assert (
+        ".config/tooling/repo/cli_framework.toml: gate 'command-inventory-parity' "
+        'tool_ids unknown: missing.tool'
+    ) in issues
+    assert (
+        ".config/tooling/repo/cli_framework.toml: gate 'command-inventory-parity' "
+        "evidence_scope must be 'command-plane-registry'"
+    ) in issues
+    assert (
+        ".config/tooling/repo/cli_framework.toml: gate 'command-inventory-parity' "
+        "references unregistered command-plane tool id 'missing.tool'"
+    ) in issues
 
 
 def test_collect_file_violations_flags_direct_click_import_in_enforced_prefix(
