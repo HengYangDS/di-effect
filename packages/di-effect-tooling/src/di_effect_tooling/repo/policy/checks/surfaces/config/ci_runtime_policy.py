@@ -12,6 +12,7 @@ Boundary: read-only policy and YAML projection inspection.
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+from typing import Protocol
 from typing import cast
 
 import yaml
@@ -66,6 +67,14 @@ from di_effect_tooling.repo.python_portability.capability_authority_policy impor
 # ============================================================================
 
 type YamlMap = dict[str, Any]
+
+
+class _PythonRuntimeAuthorityProtocol(Protocol):
+    floor: str
+    default: str
+    portability_lanes: tuple[str, ...]
+    tool_targets: tuple[str, ...]
+
 
 CHECK_TITLE = 'CI runtime policy'
 CHECK_HINT = (
@@ -124,7 +133,7 @@ def _check_python_policy(
     issues: list[str],
     python_policy: Mapping[str, str],
     *,
-    runtime_authority: Any,
+    runtime_authority: _PythonRuntimeAuthorityProtocol,
 ) -> None:
     minimum = require_python_config_value(python_policy, key='min')
     maximum = require_python_config_value(python_policy, key='max')
