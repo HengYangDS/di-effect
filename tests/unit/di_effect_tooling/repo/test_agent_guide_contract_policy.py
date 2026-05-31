@@ -63,7 +63,7 @@ def test_defaults_are_loaded() -> None:
     )
     assert policy.RULES_ROOT_AUTHORITY_ROWS[0].label == 'Tao source'
     assert policy.RULES_ROOT_AUTHORITY_ROWS[0].paths == ('system/tao.md',)
-    assert policy.RULES_ROOT_AUTHORITY_ROWS[0].path_labels == ('Tao',)
+    assert policy.RULES_ROOT_AUTHORITY_ROWS[0].path_labels == ('Tao source text',)
     assert policy.RULES_ROOT_AUTHORITY_ROWS[2].label == 'Machine policy'
     assert policy.RULES_ROOT_AUTHORITY_ROWS[2].detail == 'tracked schemas/manifests'
     assert policy.RULES_ROOT_AUTHORITY_ROWS[2].path_labels == (
@@ -174,9 +174,9 @@ def test_defaults_are_loaded() -> None:
     )
     assert 'system/tao.md' in policy.AGENT_GUIDE_AUTHORITY_ORDER
     assert policy.AGENT_GUIDE_AUTHORITY_ROWS[0].label == 'Tao'
-    assert policy.AGENT_GUIDE_AUTHORITY_ROWS[0].path_labels == ('Tao',)
+    assert policy.AGENT_GUIDE_AUTHORITY_ROWS[0].path_labels == ('Tao source text',)
     assert 'system/tao.md' in policy.AGENT_GUIDE_REQUIRED_READING
-    assert policy.AGENT_GUIDE_REQUIRED_READING_ROWS[0].label == 'Tao'
+    assert policy.AGENT_GUIDE_REQUIRED_READING_ROWS[0].label == 'Tao source text'
     assert 'rules/README.md' in policy.AGENT_GUIDE_REQUIRED_READING
     assert 'Make session output state-sensitive' in policy.AGENT_GUIDE_REPORTING_MARKERS
     assert not any(

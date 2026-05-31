@@ -2144,6 +2144,14 @@ MUST name at least one load target, and activation routes MUST remain MECE over 
 - AND reference paths MAY appear as optional lookup targets only when they remain unique and
   taxonomy-owned
 
+#### Scenario: guide contract default tests cover canonical path labels
+
+- GIVEN `.config/tooling/repo/agent_guide_contract.toml` declares canonical path labels for guide
+  authority rows
+- WHEN the default guide contract policy loading test evaluates those rows
+- THEN the test MUST assert the configured canonical path labels rather than pre-convergence labels
+- AND stale path-label expectations MUST fail in Python portability lanes before merge
+
 [guide-guidelines-entrypoint]: ../../../rules/guidelines.md
 [guide-guidelines-index]: ../../../rules/guidelines/README.md
 [guide-guidelines-reference-index]: ../../../rules/guidelines/reference/README.md
