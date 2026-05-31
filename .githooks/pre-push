@@ -5,7 +5,7 @@
 # Imports
 # ============================================================================
 
-import _hook.repo.loading as repo_loading
+import _hook.repo.interpreter as hook_interpreter
 
 # Boundary markers: DOCKER_GATE_SERVICE, coordination.ensure_docker_gate,
 # hook_settings.hook_pre_push_proof.
@@ -17,6 +17,10 @@ import _hook.repo.loading as repo_loading
 
 def main() -> int:
     """Run the pre-push hook with repository import roots available."""
+    hook_interpreter.ensure_hook_runtime(__file__)
+
+    import _hook.repo.loading as repo_loading
+
     repo_loading.ensure_repo_import_paths()
     from _pre_push.entrypoint import run_pre_push_hook
 

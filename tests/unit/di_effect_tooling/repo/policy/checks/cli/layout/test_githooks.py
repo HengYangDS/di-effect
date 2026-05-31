@@ -20,10 +20,27 @@ from tests._policy_check_cli_reporting_support import capture_reports
 # ============================================================================
 
 
+def _hook_entrypoint_text() -> str:
+    return '\n'.join(
+        (
+            '#!/usr/bin/env python',
+            'import _hook.repo.interpreter as hook_interpreter',
+            'def main() -> int:',
+            '    hook_interpreter.ensure_hook_runtime(__file__)',
+            '    import _hook.repo.loading as repo_loading',
+            '    repo_loading.ensure_repo_import_paths()',
+            '    return 0',
+            "if __name__ == '__main__':",
+            '    raise SystemExit(main())',
+            '',
+        )
+    )
+
+
 def test_collect_issues_allows_extensionless_entrypoints_and_private_modules(
     tmp_path: Path,
 ) -> None:
-    write_text_fixture(tmp_path / '.githooks' / 'pre-commit', '#!/usr/bin/env python\n')
+    write_text_fixture(tmp_path / '.githooks' / 'pre-commit', _hook_entrypoint_text())
     write_text_fixture(tmp_path / '.githooks' / '_pre_commit' / 'entrypoint.py')
     write_text_fixture(tmp_path / '.githooks' / '_hook' / 'repo' / 'env.py')
 
@@ -71,6 +88,44 @@ def test_collect_issues_flags_retired_top_level_hook_python_module(tmp_path: Pat
     ]
 
 
+def test_collect_issues_flags_extensionless_entrypoint_without_runtime_guard(
+    tmp_path: Path,
+) -> None:
+    write_text_fixture(tmp_path / '.githooks' / 'pre-commit', '#!/usr/bin/env python\n')
+
+    issues = module.collect_githook_layout_issues(tmp_path)
+
+    assert issues == [
+        (
+            '.githooks/pre-commit: top-level Git hook entrypoints must call the shared Python '
+            '3.12 runtime-floor guard before importing repo hook modules'
+        )
+    ]
+
+
+def test_collect_issues_flags_extensionless_entrypoint_with_late_runtime_guard(
+    tmp_path: Path,
+) -> None:
+    write_text_fixture(
+        tmp_path / '.githooks' / 'pre-commit',
+        '\n'.join(
+            (
+                '#!/usr/bin/env python',
+                'import _hook.repo.interpreter as hook_interpreter',
+                'import _hook.repo.loading as repo_loading',
+                'hook_interpreter.ensure_hook_runtime(__file__)',
+                '',
+            )
+        ),
+    )
+
+    issues = module.collect_githook_layout_issues(tmp_path)
+
+    assert issues == [
+        '.githooks/pre-commit: runtime-floor guard must run before importing `_hook.repo.loading`'
+    ]
+
+
 def test_collect_issues_flags_private_githook_module_with_python_shebang(tmp_path: Path) -> None:
     write_text_fixture(
         tmp_path / '.githooks' / '_pre_commit' / 'entrypoint.py', '#!/usr/bin/env python\n'
@@ -110,7 +165,8 @@ def test_resolve_target_files_includes_changed_governed_githook_surfaces(
     offender = write_text_fixture(tmp_path / '.githooks' / 'support.py')
     private_module = write_text_fixture(tmp_path / '.githooks' / '_hook' / 'repo' / 'env.py')
     entrypoint = write_text_fixture(
-        tmp_path / '.githooks' / 'pre-commit', '#!/usr/bin/env python\n'
+        tmp_path / '.githooks' / 'pre-commit',
+        _hook_entrypoint_text(),
     )
     monkeypatch.setattr(
         surface_module,
@@ -178,7 +234,7 @@ def test_run_emits_success_when_no_top_level_githook_python_files_exist(
     tmp_path: Path,
 ) -> None:
     messages = capture_lines(monkeypatch)
-    write_text_fixture(tmp_path / '.githooks' / 'pre-commit', '#!/usr/bin/env python\n')
+    write_text_fixture(tmp_path / '.githooks' / 'pre-commit', _hook_entrypoint_text())
     write_text_fixture(tmp_path / '.githooks' / '_pre_commit' / 'entrypoint.py')
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)

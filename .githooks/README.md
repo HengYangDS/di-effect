@@ -48,6 +48,9 @@ uses [`.pre-commit-config.yaml`](../.pre-commit-config.yaml).
 ### Ownership
 
 - `.githooks/<hook-name>` is the only public executable surface Git invokes directly.
+- Each top-level hook runs the shared Python 3.12 runtime-floor guard before importing repo hook
+  modules. If the caller's `python` is stale, the guard re-execs into the canonical host env or
+  fails with `di-effect env python --ensure` guidance.
 - Each hook family owns one private package: [`.githooks/_branch_cleanup`](./_branch_cleanup/),
   [`.githooks/_commit_msg`](./_commit_msg/), [`.githooks/_post_checkout`](./_post_checkout/),
   [`.githooks/_pre_commit`](./_pre_commit/), [`.githooks/_pre_push`](./_pre_push/), and

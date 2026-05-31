@@ -5,7 +5,7 @@
 # Imports
 # ============================================================================
 
-import _hook.repo.loading as repo_loading
+import _hook.repo.interpreter as hook_interpreter
 
 # ============================================================================
 # Public API
@@ -14,6 +14,10 @@ import _hook.repo.loading as repo_loading
 
 def main() -> int:
     """Run post-merge cleanup with repository import roots available."""
+    hook_interpreter.ensure_hook_runtime(__file__)
+
+    import _hook.repo.loading as repo_loading
+
     repo_loading.ensure_repo_import_paths()
     from _branch_cleanup.entrypoint import run_branch_cleanup
 

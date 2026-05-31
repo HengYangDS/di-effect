@@ -11,6 +11,7 @@ Boundary: repository issue collection only; no CLI bootstrap or terminal emissio
 
 from pathlib import Path
 
+from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_PATHS
 from di_effect_tooling.repo.layout.githooks import GITHOOKS_DIRNAME
@@ -29,6 +30,9 @@ CHECK_HINT = (
     'top-level `.githooks/*.py` modules are retired and private `.githooks/**/*.py` '
     'modules are import-only'
 )
+_INTERPRETER_IMPORT = 'import _hook.repo.interpreter as hook_interpreter'
+_RUNTIME_GUARD_CALL = 'hook_interpreter.ensure_hook_runtime(__file__)'
+_REPO_LOADING_IMPORT = 'import _hook.repo.loading as repo_loading'
 
 # ============================================================================
 # Public API
@@ -108,6 +112,8 @@ def collect_githook_layout_issues(
 
 
 def _surface_layout_issue(path: Path, rel_path: str) -> str | None:
+    if is_extensionless_githook_entrypoint_path(rel_path):
+        return _extensionless_entrypoint_runtime_guard_issue(path, rel_path)
     if is_top_level_githook_python_module_path(rel_path) and path.name.startswith('_'):
         return (
             f'{rel_path}: top-level `.githooks/_*.py` helper modules are retired; use `.githooks/_hook/` '
@@ -123,4 +129,18 @@ def _surface_layout_issue(path: Path, rel_path: str) -> str | None:
             f'{rel_path}: private `.githooks/**/*.py` modules are import-only; remove the Python '
             'shebang and keep executable hook entrypoints at top-level extensionless paths'
         )
+    return None
+
+
+def _extensionless_entrypoint_runtime_guard_issue(path: Path, rel_path: str) -> str | None:
+    text = read_text(path)
+    if _INTERPRETER_IMPORT not in text or _RUNTIME_GUARD_CALL not in text:
+        return (
+            f'{rel_path}: top-level Git hook entrypoints must call the shared Python 3.12 '
+            'runtime-floor guard before importing repo hook modules'
+        )
+    guard_index = text.index(_RUNTIME_GUARD_CALL)
+    loading_index = text.find(_REPO_LOADING_IMPORT)
+    if loading_index != -1 and loading_index < guard_index:
+        return f'{rel_path}: runtime-floor guard must run before importing `_hook.repo.loading`'
     return None
