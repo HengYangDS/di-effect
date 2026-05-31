@@ -20,3 +20,16 @@ These files are thin adapters for JetBrains AI Assistant project rules.
   - [`openspec-workflow.md`](openspec-workflow.md): `openspec/**`
   - [`mcp-tooling.md`](mcp-tooling.md): `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`,
     `packages/di-effect-tooling/src/di_effect_tooling/mcp/**`
+
+## Projection Taxonomy
+
+<!-- DOC-AUTO: aiassistant_rules_taxonomy -->
+
+| Role     | Owns                                                                    | Physical Surface                  | Must Not Own                                                      |
+| -------- | ----------------------------------------------------------------------- | --------------------------------- | ----------------------------------------------------------------- |
+| Index    | host setup projection and file-pattern routing summary                  | [AI Assistant Rules](README.md)   | canonical repo instructions or duplicated rule truth              |
+| Baseline | repo-wide always-on host adapter                                        | [Repo Baseline](repo-baseline.md) | branch policy, worktree lifecycle, or package boundary authority  |
+| Review   | AI Assistant self-review output shape and finding priority              | [Self Review](self-review.md)     | primary review policy or quality gate implementation              |
+| Scoped   | path-pattern host adapters for Python, docs, OpenSpec, and MCP surfaces | [scoped AI Assistant rules](./)   | source-of-truth policy, version floors, or generated MCP payloads |
+
+<!-- /DOC-AUTO -->

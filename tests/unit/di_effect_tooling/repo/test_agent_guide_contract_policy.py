@@ -208,6 +208,25 @@ def test_defaults_are_loaded() -> None:
     assert policy.AGENT_RULES_ROLE_ROWS[0].surface_path == 'rules/agents/agents.md'
     assert policy.AGENT_RULES_ROLE_ROWS[1].surface_path == 'rules/agents/protocol/'
     assert policy.AGENT_RULES_ROLE_ROWS[2].surface_path == 'rules/agents/directives/'
+    assert policy.AIASSISTANT_RULES_INDEX_PATHS == ('.aiassistant/rules/README.md',)
+    assert policy.AIASSISTANT_RULES_BASELINE_PATHS == ('.aiassistant/rules/repo-baseline.md',)
+    assert policy.AIASSISTANT_RULES_REVIEW_PATHS == ('.aiassistant/rules/self-review.md',)
+    assert policy.AIASSISTANT_RULES_SCOPED_PATHS == (
+        '.aiassistant/rules/python-implementation.md',
+        '.aiassistant/rules/docs-governance.md',
+        '.aiassistant/rules/openspec-workflow.md',
+        '.aiassistant/rules/mcp-tooling.md',
+    )
+    assert policy.AIASSISTANT_RULES_MAX_INDEX_LINES == 90
+    assert policy.AIASSISTANT_RULES_MAX_BASELINE_LINES == 90
+    assert policy.AIASSISTANT_RULES_MAX_REVIEW_LINES == 90
+    assert policy.AIASSISTANT_RULES_MAX_SCOPED_LINES == 70
+    assert policy.AIASSISTANT_RULES_REQUIRED_MARKERS == ('thin adapter', 'AGENTS.md')
+    assert 'Preserve Python 3.6 compatibility' in policy.AIASSISTANT_RULES_FORBIDDEN_MARKERS
+    assert policy.AIASSISTANT_RULES_ROLE_ROWS[0].name == 'Index'
+    assert policy.AIASSISTANT_RULES_ROLE_ROWS[0].surface_path == '.aiassistant/rules/README.md'
+    assert policy.AIASSISTANT_RULES_ROLE_ROWS[-1].name == 'Scoped'
+    assert policy.AIASSISTANT_RULES_ROLE_ROWS[-1].surface_path == '.aiassistant/rules/'
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

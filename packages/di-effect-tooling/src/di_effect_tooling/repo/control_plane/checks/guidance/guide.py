@@ -19,6 +19,12 @@ from di_effect_tooling.git.commands.files import git_ls_files
 from di_effect_tooling.repo.control_plane.checks.guidance.agent_rules_taxonomy import (
     collect_agent_rules_taxonomy_issues,
 )
+from di_effect_tooling.repo.control_plane.checks.guidance.aiassistant_rules_taxonomy import (
+    aiassistant_rule_paths,
+)
+from di_effect_tooling.repo.control_plane.checks.guidance.aiassistant_rules_taxonomy import (
+    collect_aiassistant_rules_taxonomy_issues,
+)
 from di_effect_tooling.repo.control_plane.checks.guidance.guideline_taxonomy import (
     collect_guideline_taxonomy_issues,
 )
@@ -713,6 +719,7 @@ def _collect_issues(root: Path) -> list[str]:
             AGENT_GUIDE_PATH.as_posix(),
             *(str(contract.path) for contract in policy.RULE_SURFACE_CONTRACTS),
             *rule_contract_paths,
+            *aiassistant_rule_paths(visible_paths),
         )
     }
     issues.extend(
@@ -724,6 +731,13 @@ def _collect_issues(root: Path) -> list[str]:
     )
     issues.extend(
         collect_guideline_taxonomy_issues(
+            visible_paths=visible_paths,
+            documents=documents,
+            policy=policy,
+        )
+    )
+    issues.extend(
+        collect_aiassistant_rules_taxonomy_issues(
             visible_paths=visible_paths,
             documents=documents,
             policy=policy,
@@ -770,7 +784,8 @@ main = RootIssueCheck(
         ('Policy', AGENT_GUIDE_CONTRACT_POLICY_PATH),
         (
             'Entrypoints',
-            'AGENTS.md, rules/README.md, rules/agents/*.md, rules/guidelines.md, rules/lint/README.md',
+            'AGENTS.md, rules/README.md, rules/agents/*.md, rules/guidelines.md, '
+            'rules/lint/README.md, .aiassistant/rules/*.md',
         ),
     ),
     hint='update the tracked entrypoint docs and .config/tooling/repo/agent_guide_contract.toml together',

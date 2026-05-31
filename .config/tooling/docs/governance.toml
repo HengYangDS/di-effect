@@ -106,3 +106,6 @@ doc_path = "rules/agents/agents.md"
 
 [auto_blocks.agent_rules_taxonomy]
 doc_path = "rules/agents/agents.md"
+
+[auto_blocks.aiassistant_rules_taxonomy]
+doc_path = ".aiassistant/rules/README.md"

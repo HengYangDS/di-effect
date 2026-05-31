@@ -340,6 +340,54 @@ def test_render_agent_rules_taxonomy_uses_policy_roles(
     assert 'active directive payloads' in rendered
 
 
+def test_render_aiassistant_rules_taxonomy_uses_policy_roles(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        auto_blocks_render,
+        'load_agent_guide_contract_policy',
+        lambda: TestNamespace(
+            AIASSISTANT_RULES_ROLE_ROWS=(
+                TestNamespace(
+                    name='Index',
+                    owns='host setup projection',
+                    surface_label='AI Assistant Rules',
+                    surface_path='.aiassistant/rules/README.md',
+                    must_not_own='canonical repo instructions',
+                ),
+                TestNamespace(
+                    name='Scoped',
+                    owns='path-pattern host adapters',
+                    surface_label='scoped AI Assistant rules',
+                    surface_path='.aiassistant/rules/',
+                    must_not_own='source-of-truth policy',
+                ),
+            ),
+        ),
+    )
+    (tmp_path / '.aiassistant' / 'rules').mkdir(parents=True, exist_ok=True)
+    (tmp_path / '.aiassistant' / 'rules' / 'README.md').write_text(
+        '# AI Assistant Project Rules\n',
+        encoding='utf-8',
+    )
+
+    rendered = auto_blocks_render._render_aiassistant_rules_taxonomy(  # noqa: SLF001
+        tmp_path,
+        doc_path=Path('.aiassistant/rules/README.md'),
+    )
+
+    assert '| Role' in rendered
+    assert '| Index' in rendered
+    assert 'host setup projection' in rendered
+    assert '[AI Assistant Rules](README.md)' in rendered
+    assert 'canonical repo instructions' in rendered
+    assert '| Scoped' in rendered
+    assert 'path-pattern host adapters' in rendered
+    assert '[scoped AI Assistant rules](./)' in rendered
+    assert 'source-of-truth policy' in rendered
+
+
 def test_render_guideline_index_uses_policy_taxonomy(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

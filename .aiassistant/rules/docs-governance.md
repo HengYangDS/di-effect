@@ -6,6 +6,9 @@ apply: always
 
 Use this rule for `docs/**` and `rules/**`.
 
+This file is a thin adapter for JetBrains AI Assistant. Canonical repo instructions stay in
+[`AGENTS.md`](../../AGENTS.md) and the linked docs/rules surfaces below.
+
 ---
 
 ## Canonical sources

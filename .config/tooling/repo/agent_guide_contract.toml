@@ -405,6 +405,63 @@ surface_label = "active directive rules"
 surface_path = "rules/agents/directives/"
 must_not_own = "command registry implementation or generated directive JSON payload facts"
 
+[aiassistant_rules_taxonomy]
+index_paths = [
+  ".aiassistant/rules/README.md",
+]
+baseline_paths = [
+  ".aiassistant/rules/repo-baseline.md",
+]
+review_paths = [
+  ".aiassistant/rules/self-review.md",
+]
+scoped_paths = [
+  ".aiassistant/rules/python-implementation.md",
+  ".aiassistant/rules/docs-governance.md",
+  ".aiassistant/rules/openspec-workflow.md",
+  ".aiassistant/rules/mcp-tooling.md",
+]
+max_index_lines = 90
+max_baseline_lines = 90
+max_review_lines = 90
+max_scoped_lines = 70
+required_markers = [
+  "thin adapter",
+  "AGENTS.md",
+]
+forbidden_markers = [
+  "Preserve Python 3.6 compatibility",
+  "Python 3.6 compatibility where repo policy still requires it",
+]
+
+[[aiassistant_rules_taxonomy.roles]]
+name = "Index"
+owns = "host setup projection and file-pattern routing summary"
+surface_label = "AI Assistant Rules"
+surface_path = ".aiassistant/rules/README.md"
+must_not_own = "canonical repo instructions or duplicated rule truth"
+
+[[aiassistant_rules_taxonomy.roles]]
+name = "Baseline"
+owns = "repo-wide always-on host adapter"
+surface_label = "Repo Baseline"
+surface_path = ".aiassistant/rules/repo-baseline.md"
+must_not_own = "branch policy, worktree lifecycle, or package boundary authority"
+
+[[aiassistant_rules_taxonomy.roles]]
+name = "Review"
+owns = "AI Assistant self-review output shape and finding priority"
+surface_label = "Self Review"
+surface_path = ".aiassistant/rules/self-review.md"
+must_not_own = "primary review policy or quality gate implementation"
+
+[[aiassistant_rules_taxonomy.roles]]
+name = "Scoped"
+owns = "path-pattern host adapters for Python, docs, OpenSpec, and MCP surfaces"
+surface_label = "scoped AI Assistant rules"
+surface_path = ".aiassistant/rules/"
+must_not_own = "source-of-truth policy, version floors, or generated MCP payloads"
+
 [rule_contracts]
 path_globs = [
   "rules/guidelines/*.md",

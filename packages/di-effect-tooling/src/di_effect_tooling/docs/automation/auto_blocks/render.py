@@ -97,6 +97,10 @@ def _agent_rules_taxonomy_block(root: Path, _policy: dict, doc_path: Path) -> st
     return _render_agent_rules_taxonomy(root, doc_path=doc_path)
 
 
+def _aiassistant_rules_taxonomy_block(root: Path, _policy: dict, doc_path: Path) -> str:
+    return _render_aiassistant_rules_taxonomy(root, doc_path=doc_path)
+
+
 def _guideline_activation_route_block(root: Path, _policy: dict, doc_path: Path) -> str:
     return _render_guideline_activation_route(root, doc_path=doc_path)
 
@@ -277,6 +281,26 @@ def _render_agent_rules_taxonomy(root: Path, *, doc_path: Path) -> str:
             role.must_not_own,
         )
         for role in tuple(policy.AGENT_RULES_ROLE_ROWS)
+    ]
+    return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
+
+
+def _render_aiassistant_rules_taxonomy(root: Path, *, doc_path: Path) -> str:
+    policy = load_agent_guide_contract_policy()
+    headers = ('Role', 'Owns', 'Physical Surface', 'Must Not Own')
+    rows = [
+        (
+            role.name,
+            role.owns,
+            _markdown_target_link(
+                root,
+                doc_path=doc_path,
+                rel_path=role.surface_path,
+                label=role.surface_label,
+            ),
+            role.must_not_own,
+        )
+        for role in tuple(policy.AIASSISTANT_RULES_ROLE_ROWS)
     ]
     return '\n'.join(_format_markdown_table(headers, rows)) + '\n'
 
@@ -630,6 +654,7 @@ _AUTO_BLOCK_RENDERERS: dict[str, AutoBlockRenderer] = {
     'agent_guide_authority_order': _agent_guide_authority_order_block,
     'agent_guide_required_reading': _agent_guide_required_reading_block,
     'agent_rules_taxonomy': _agent_rules_taxonomy_block,
+    'aiassistant_rules_taxonomy': _aiassistant_rules_taxonomy_block,
     'guideline_activation_route': _guideline_activation_route_block,
     'guideline_taxonomy': _guideline_taxonomy_block,
     'guideline_index': _guideline_index_block,

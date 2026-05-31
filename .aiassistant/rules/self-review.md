@@ -6,6 +6,9 @@ apply: always
 
 Use this rule file for AI Assistant Self-Review only.
 
+This file is a thin adapter for JetBrains AI Assistant review output. Canonical repo instructions
+stay in [`AGENTS.md`](../../AGENTS.md) and the linked repo surfaces below.
+
 ---
 
 ## Review priorities

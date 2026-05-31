@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import di_effect_tooling.repo.control_plane.checks.guidance.agent_rules_taxonomy as agent_rules_module
+import di_effect_tooling.repo.control_plane.checks.guidance.aiassistant_rules_taxonomy as aiassistant_rules_module
 import di_effect_tooling.repo.control_plane.checks.guidance.guide as module
 import di_effect_tooling.repo.control_plane.checks.guidance.guideline_taxonomy as taxonomy_module
 from di_effect_tooling.repo.runtime.markdown.reference_labels import ReferenceLabelPolicy
@@ -75,6 +76,26 @@ def _agent_rules_policy(**overrides: object) -> TestNamespace:
         'AGENT_RULES_MAX_ENTRYPOINT_LINES': 20,
         'AGENT_RULES_MAX_PROTOCOL_LINES': 5,
         'AGENT_RULES_MAX_DIRECTIVE_LINES': 5,
+    }
+    values.update(overrides)
+    return TestNamespace(**values)
+
+
+def _aiassistant_rules_policy(**overrides: object) -> TestNamespace:
+    values = {
+        'AIASSISTANT_RULES_INDEX_PATHS': ('.aiassistant/rules/README.md',),
+        'AIASSISTANT_RULES_BASELINE_PATHS': ('.aiassistant/rules/repo-baseline.md',),
+        'AIASSISTANT_RULES_REVIEW_PATHS': ('.aiassistant/rules/self-review.md',),
+        'AIASSISTANT_RULES_SCOPED_PATHS': (
+            '.aiassistant/rules/python-implementation.md',
+            '.aiassistant/rules/docs-governance.md',
+        ),
+        'AIASSISTANT_RULES_MAX_INDEX_LINES': 20,
+        'AIASSISTANT_RULES_MAX_BASELINE_LINES': 20,
+        'AIASSISTANT_RULES_MAX_REVIEW_LINES': 20,
+        'AIASSISTANT_RULES_MAX_SCOPED_LINES': 5,
+        'AIASSISTANT_RULES_REQUIRED_MARKERS': ('thin adapter', 'AGENTS.md'),
+        'AIASSISTANT_RULES_FORBIDDEN_MARKERS': ('Preserve Python 3.6 compatibility',),
     }
     values.update(overrides)
     return TestNamespace(**values)
@@ -691,6 +712,107 @@ def test_agent_rules_taxonomy_reports_line_limit() -> None:
     assert issues == [
         'rules/agents/protocol/autonomy.md: agent rule protocol document has 6 lines; '
         'max is 5. Split protocol detail, compact prose, or move facts to the owning SSOT'
+    ]
+
+
+def test_aiassistant_rules_taxonomy_reports_unclassified_projection() -> None:
+    issues = aiassistant_rules_module.collect_aiassistant_rules_taxonomy_issues(
+        visible_paths=(
+            '.aiassistant/rules/README.md',
+            '.aiassistant/rules/repo-baseline.md',
+            '.aiassistant/rules/unknown.md',
+        ),
+        documents={},
+        policy=_aiassistant_rules_policy(),
+    )
+
+    assert (
+        '.aiassistant/rules/unknown.md: AI Assistant rule document is not classified by '
+        'aiassistant_rules_taxonomy; add it to index_paths, baseline_paths, review_paths, '
+        'or scoped_paths'
+    ) in issues
+
+
+def test_aiassistant_rules_taxonomy_reports_overlap_and_missing_projection() -> None:
+    issues = aiassistant_rules_module.collect_aiassistant_rules_taxonomy_issues(
+        visible_paths=(
+            '.aiassistant/rules/README.md',
+            '.aiassistant/rules/self-review.md',
+        ),
+        documents={},
+        policy=_aiassistant_rules_policy(
+            AIASSISTANT_RULES_REVIEW_PATHS=('.aiassistant/rules/README.md',),
+        ),
+    )
+
+    assert (
+        '.aiassistant/rules/README.md: AI Assistant rule document has overlapping '
+        "aiassistant_rules_taxonomy categories ['index', 'review']; keep each host rule "
+        'projection in exactly one category'
+    ) in issues
+    assert (
+        '.aiassistant/rules/repo-baseline.md: aiassistant_rules_taxonomy declares a missing '
+        'AI Assistant rule document'
+    ) in issues
+
+
+def test_aiassistant_rules_taxonomy_reports_wrapper_shape_drift() -> None:
+    issues = aiassistant_rules_module.collect_aiassistant_rules_taxonomy_issues(
+        visible_paths=('.aiassistant/rules/python-implementation.md',),
+        documents={
+            '.aiassistant/rules/python-implementation.md': (
+                '---\napply: by-pattern\n---\n'
+                '# Python\n\n'
+                'This file says to Preserve Python 3.6 compatibility.\n'
+            ),
+        },
+        policy=_aiassistant_rules_policy(),
+    )
+
+    assert (
+        '.aiassistant/rules/python-implementation.md: AI Assistant rule frontmatter must declare '
+        'apply: always'
+    ) in issues
+    assert (
+        '.aiassistant/rules/python-implementation.md: AI Assistant rule projection missing marker '
+        "'thin adapter'"
+    ) in issues
+    assert (
+        '.aiassistant/rules/python-implementation.md: AI Assistant rule projection missing marker '
+        "'AGENTS.md'"
+    ) in issues
+    assert (
+        '.aiassistant/rules/python-implementation.md: AI Assistant rule projection contains '
+        "retired marker 'Preserve Python 3.6 compatibility'"
+    ) in issues
+    assert (
+        '.aiassistant/rules/python-implementation.md:6 contains retired Python compatibility '
+        'guidance; use the active Python 3.12 floor'
+    ) in issues
+
+
+def test_aiassistant_rules_taxonomy_reports_line_limit() -> None:
+    issues = aiassistant_rules_module.collect_aiassistant_rules_taxonomy_issues(
+        visible_paths=('.aiassistant/rules/python-implementation.md',),
+        documents={
+            '.aiassistant/rules/python-implementation.md': (
+                '---\napply: always\n---\n'
+                '# Python\n\n'
+                'This thin adapter points to AGENTS.md.\n'
+                '1\n2\n3\n'
+            ),
+        },
+        policy=_aiassistant_rules_policy(
+            AIASSISTANT_RULES_INDEX_PATHS=(),
+            AIASSISTANT_RULES_BASELINE_PATHS=(),
+            AIASSISTANT_RULES_REVIEW_PATHS=(),
+            AIASSISTANT_RULES_SCOPED_PATHS=('.aiassistant/rules/python-implementation.md',),
+        ),
+    )
+
+    assert issues == [
+        '.aiassistant/rules/python-implementation.md: AI Assistant rule scoped document has 9 lines; '
+        'max is 5. Keep host wrappers thin and move durable truth to the canonical repo surface'
     ]
 
 

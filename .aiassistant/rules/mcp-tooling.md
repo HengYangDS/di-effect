@@ -7,6 +7,9 @@ apply: always
 Use this rule for `.config/tooling/mcp/**`, `tools/mcp/**`, `.ai/mcp/**`, and
 `packages/di-effect-tooling/src/di_effect_tooling/mcp/**`.
 
+This file is a thin adapter for JetBrains AI Assistant. Canonical repo instructions stay in
+[`AGENTS.md`](../../AGENTS.md) and the linked MCP surfaces below.
+
 ---
 
 ## Canonical sources
