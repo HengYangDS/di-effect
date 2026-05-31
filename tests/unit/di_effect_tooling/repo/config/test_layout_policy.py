@@ -8,6 +8,7 @@ import importlib
 from pathlib import Path
 
 import pytest
+import yaml
 
 import di_effect_tooling.repo.config.layout_policy as config_layout_policy
 from di_effect_stdlib.config.loaders.formats.toml import write_toml_mapping
@@ -141,3 +142,22 @@ def test_tooling_config_tree_uses_toml_except_explicit_json_templates() -> None:
 
 def test_config_layout_check_enforces_ci_role_directories() -> None:
     assert collect_config_layout_issues(repository_root()) == []
+
+
+def test_pre_commit_lanes_frontload_config_layout_for_config_changes() -> None:
+    root = repository_root()
+    for rel_path in ('.pre-commit-fast.yaml', '.pre-commit-config.yaml'):
+        payload = yaml.safe_load((root / rel_path).read_text(encoding='utf-8'))
+        hooks = {
+            hook['id']: hook
+            for repo in payload['repos']
+            if repo.get('repo') == 'local'
+            for hook in repo.get('hooks', [])
+        }
+
+        hook = hooks['repo.check.config.layout']
+
+        assert hook['name'] == 'Check config layout'
+        assert hook['entry'] == 'di-effect repo check config layout'
+        assert hook['pass_filenames'] is False
+        assert hook['files'] == r'^\.config/'

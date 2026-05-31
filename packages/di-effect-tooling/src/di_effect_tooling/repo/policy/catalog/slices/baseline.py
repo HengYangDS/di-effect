@@ -160,6 +160,11 @@ def build_baseline_steps(context: PolicyStepContext) -> list[PolicyStep]:
             requires=['packages'],
         ),
         build_policy_tool_step(
+            'Check config layout',
+            'repo.check.config.layout',
+            requires=['config'],
+        ),
+        build_policy_tool_step(
             'Check CI runtime policy',
             'repo.check.config.ci-runtime-policy',
             requires=['ci_templates', 'config', 'pyproject', 'requirements', 'cli_apps'],

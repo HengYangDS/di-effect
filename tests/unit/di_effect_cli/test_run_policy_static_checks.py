@@ -141,6 +141,12 @@ def test_policy_steps_use_public_entrypoints_for_static_baseline_checks(tmp_path
         'Check optional extras': [
             *build_repo_dependency_check_command('optional-extras'),
         ],
+        'Check config layout': [
+            *build_command_plane_tool_command(
+                'repo.check.config.layout',
+                python_executable=sys.executable,
+            ),
+        ],
         'Check pyproject layout': [
             *build_command_plane_tool_command(
                 'repo.check.layout.package-pyproject',
@@ -443,5 +449,41 @@ def test_fast_policy_runs_openspec_live_spec_diff_guard(tmp_path: Path) -> None:
         changed_only=True,
         flags={},
         changed_files=['openspec/specs/change-lifecycle/spec.md'],
+        policy_mode='fast',
+    )
+
+
+def test_fast_policy_runs_config_layout_for_config_changes(tmp_path: Path) -> None:
+    changed_files = ['.config/ci/scripts/new_bootstrap.sh']
+    steps = run_policy_module.policy_step_builder._policy_steps(  # noqa: SLF001
+        changed_only=True,
+        base=None,
+        head=None,
+        root=tmp_path,
+        changed_files=changed_files,
+        docs_scoped_files=None,
+        docs_changed_only=False,
+        mypy_changed_only=False,
+        cli_changed_only=False,
+        flags={'config': True, 'ci_templates': True},
+        policy_mode='fast',
+        mermaid_jobs=None,
+        mermaid_cache=None,
+        mermaid_config=None,
+    )
+    step = next(row for row in steps if row['label'] == 'Check config layout')
+
+    assert step['command'] == [
+        *build_command_plane_tool_command(
+            'repo.check.config.layout',
+            python_executable=sys.executable,
+        ),
+    ]
+    assert step['requires'] == ['config']
+    assert should_run_step(
+        step,
+        changed_only=True,
+        flags={'config': True, 'ci_templates': True},
+        changed_files=changed_files,
         policy_mode='fast',
     )

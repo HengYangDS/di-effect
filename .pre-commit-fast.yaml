@@ -102,6 +102,12 @@ repos:
     language: system
     pass_filenames: false
     always_run: true
+  - id: repo.check.config.layout
+    name: Check config layout
+    entry: di-effect repo check config layout
+    language: system
+    pass_filenames: false
+    files: ^\.config/
   - id: check-agent-guide-contract
     name: Check agent guide contract
     entry: di-effect control-plane check guide

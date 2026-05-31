@@ -1,9 +1,9 @@
 # Quality Tooling Inventory
 
-- Policy steps: 202
-- Policy tools: 149
-- Pre-commit hooks: 66
-- Pre-commit tools: 62
+- Policy steps: 203
+- Policy tools: 150
+- Pre-commit hooks: 67
+- Pre-commit tools: 63
 - just recipes (quality): 88
 - just commands (quality): 194
 - lint config files: 24
@@ -46,9 +46,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          180 |            167 |
-| full      |          180 |            172 |
-| scheduled |          181 |            180 |
+| local     |          181 |            168 |
+| full      |          181 |            173 |
+| scheduled |          182 |            181 |
 
 ## Policy Steps
 
@@ -110,6 +110,7 @@
 | Check command literals                       | `repo.check.policy.command-literals`                     | `local`                | `text`                                                | `di-effect repo check policy command-literals --changed-only`                                                                                       |
 | Check compact metric lines                   | `docs.normalize.markdown.compact-metrics`                | `full,local,scheduled` | `markdown`                                            | `di-effect docs normalize markdown compact-metrics --check`                                                                                         |
 | Check compliance diff                        | `repo.governance.report.compliance-diff`                 | `scheduled`            | `text`                                                | `di-effect repo governance report compliance-diff --reference resources/locks/format-compliance.lock.json --fail-on-new`                            |
+| Check config layout                          | `repo.check.config.layout`                               | `full,local,scheduled` | `config`                                              | `di-effect repo check config layout`                                                                                                                |
 | Check control-plane transport access         | `repo.check.governance.control-plane-transport-access`   | `full,local,scheduled` | `text`                                                | `di-effect repo check governance control-plane-transport-access`                                                                                    |
 | Check convergence shape                      | `repo.check.governance.convergence-shape`                | `full,local,scheduled` | `python`                                              | `di-effect repo check governance convergence-shape --strict`                                                                                        |
 | Check convergence volume                     | `repo.check.governance.convergence-volume`               | `full,local,scheduled` | `python`                                              | `di-effect repo check governance convergence-volume --max-net-lines 222237 --max-changed-files 9801 --max-owner-net-lines 219572`                   |
@@ -436,6 +437,7 @@ Launcher
 | local                                                               | `normalize-markdown-thematic-breaks`  | `docs.normalize.markdown.thematic-breaks`             | \`\`     | `di-effect docs normalize markdown thematic-breaks`                                     |
 | local                                                               | `normalize-module-layout`             | `repo.normalize.module-layout`                        | \`\`     | `di-effect repo normalize module-layout --apply --changed-only`                         |
 | local                                                               | `pydoclint`                           | `repo.check.quality.pydoclint`                        | \`\`     | `di-effect repo check quality pydoclint`                                                |
+| local                                                               | `repo.check.config.layout`            | `repo.check.config.layout`                            | \`\`     | `di-effect repo check config layout`                                                    |
 | local                                                               | `repo.check.layout.repo-root`         | `repo.check.layout.repo-root`                         | \`\`     | `di-effect repo check layout repo-root`                                                 |
 | local                                                               | `run-compliance-report`               | `repo.governance.report.compliance`                   | \`\`     | `di-effect repo governance report compliance --check`                                   |
 | local                                                               | `run-package-metadata-policy`         | `repo.package.metadata.policy`                        | \`\`     | `di-effect repo package metadata policy --check --changed-only`                         |
