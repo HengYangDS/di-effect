@@ -545,6 +545,7 @@ _INCLUDE_PREFIXES: Sequence[str] = (
     'examples/',
     'tests/',
     'skills/',
+    '.config/ci/',
     '.githooks/',
     'docs/adr/accepted/',
     'docs/guides/data-platform/',

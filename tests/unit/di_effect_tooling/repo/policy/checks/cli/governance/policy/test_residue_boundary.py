@@ -93,6 +93,36 @@ def test_collect_issues_flags_active_epoch_residue_markers() -> None:
     ]
 
 
+def test_collect_issues_flags_ci_pydantic_epoch_residue() -> None:
+    line_map = {
+        '.config/ci/README.md': [
+            (12, 'Additional jobs validate ' + 'pydantic v1 vs v2' + ' behavior.'),
+        ]
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        '.config/ci/README.md:12 contains retired Pydantic 1 support marker',
+    ]
+
+
+def test_filter_scan_paths_includes_ci_guidance() -> None:
+    paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
+        [
+            '.config/ci/README.md',
+            '.config/ci/templates/hosted/gitlab-ci.yml',
+            '.config/tooling/repo/optional_dependencies.toml',
+        ],
+        include_tests=True,
+    )
+
+    assert paths == [
+        '.config/ci/README.md',
+        '.config/ci/templates/hosted/gitlab-ci.yml',
+    ]
+
+
 def test_collect_issues_checks_active_docs_for_epoch_residue_without_generic_noise() -> None:
     line_map = {
         'docs/adr/accepted/adr-example.md': [

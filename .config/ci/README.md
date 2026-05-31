@@ -175,11 +175,11 @@ first failing gate has already been classified and fixed.
    di-effect ci gitlab-local --pipeline-file .config/ci/emulators/gitlab.matrix.yml --job python_portability_matrix
    ```
 
-   Scan the matrix logs for warnings as well as failures. Py36/old-container signals such as
-   module-level `__getattr__`, `subprocess.run` kwargs, old Git option support, stale worktree
-   metadata, and pip root-user warnings should be fixed in shared helpers or classified before
-   closeout. If an optional-service import test fails across every matrix interpreter, verify that
-   the test patches a repo-owned lazy import boundary instead of a module-level implementation
+   Scan the matrix logs for warnings as well as failures. Retired epoch or old-container signals
+   such as module-level `__getattr__`, `subprocess.run` kwargs, old Git option support, stale
+   worktree metadata, and pip root-user warnings should be fixed in shared helpers or classified
+   before closeout. If an optional-service import test fails across every matrix interpreter, verify
+   that the test patches a repo-owned lazy import boundary instead of a module-level implementation
    detail such as `importlib`.
 
 1. Run the GitHub Actions local fast emulator:
@@ -375,9 +375,9 @@ instead of pushing a task branch.
 - The default hosted test job keeps coverage XML/JUnit artifacts but runs
   `di-effect test run --no-cov-fail`; repository-wide coverage fail-under is not a hosted test-stage
   gate until a dedicated coverage lane owns that threshold.
-- Additional jobs validate pydantic v1 vs v2 behavior using optional lockfiles in an isolated smoke
-  venv. Optional dependency lockfiles must not mutate the interpreter that runs the `di-effect`
-  command plane.
+- Additional jobs validate terminal `optional-pydantic{,-profile}` behavior against the Pydantic 2
+  optional runtime family using isolated smoke venvs. Optional dependency lockfiles must not mutate
+  the interpreter that runs the `di-effect` command plane.
 - Pydantic profiles (orchestration/governance/db/dataeng) are isolated; enable them explicitly in CI
   to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with

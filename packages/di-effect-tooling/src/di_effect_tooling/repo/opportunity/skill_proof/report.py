@@ -168,7 +168,7 @@ def render_skill_proof_markdown(payload: Mapping[str, object]) -> str:
         '- Recommended relation gaps: {}'.format(
             summary.get('recommended_relation_uncovered_count', 0)
         ),
-        '- Primary-owner conflicts: {}'.format(summary.get('primary_owner_conflict_count', 0)),
+        '- Primary-authority conflicts: {}'.format(summary.get('primary_owner_conflict_count', 0)),
         '- Retired-name residue: {}'.format(summary.get('retired_name_residue_count', 0)),
         '',
         '| Skill | Case | Kind | Status | Findings |',

@@ -454,6 +454,9 @@ def test_build_skill_proof_report_scores_clean_proof_suite(tmp_path: Path) -> No
         }
     ]
     markdown = render_skill_proof_markdown(payload)
+    assert '- Primary-authority conflicts: 0' in markdown
+    retired_label = 'Primary-' + ''.join(('own', 'er')) + ' conflicts'
+    assert retired_label not in markdown
     assert '| `demo` | `should-trigger` | positive_activation | pass | 0 |' in markdown
     assert '| `demo` | covered |  | governed_path_scope | skills/demo/SKILL.md |' in markdown
     assert '## Relation Coverage' in markdown

@@ -253,6 +253,24 @@ supported backend can consume.
 - WHEN hardened full-policy closure is required
 - THEN guidance SHOULD prefer `di-effect policy run --profile full-cached`
 
+#### Scenario: skill proof summary uses authority terminology for primary conflicts
+
+- GIVEN `di-effect repo opportunity skill-proof` renders its Markdown summary
+- WHEN it reports activation-contract conflicts among primary skill authorities
+- THEN the visible summary label MUST use primary-authority terminology
+- AND the machine summary MAY preserve existing stable JSON keys for compatibility until a governed
+  schema migration changes them
+
+#### Scenario: relation proof acceptance does not require bare owner wording
+
+- GIVEN `.config/tooling/repo/skill_proofs.toml` includes a `composition_activation` or
+  `conflict_resolution` case with acceptance statements
+- WHEN skill-scan or skill-proof validates the proof suite
+- THEN relation-boundary acceptance MAY satisfy the primary boundary requirement through `primary`
+  or `authority` wording
+- AND the proof-strength predicate MUST NOT require a bare `owner` token in active proof-surface
+  code
+
 ### Requirement: Shared OpenSpec Workflow Skills Stay Agent-Agnostic
 
 Tracked OpenSpec workflow execution MUST use official CLI semantics plus tracked shared workflow

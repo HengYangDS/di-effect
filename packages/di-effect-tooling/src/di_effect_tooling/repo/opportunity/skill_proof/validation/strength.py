@@ -21,7 +21,6 @@ PROOF_COMPOSITION_CASE_KINDS = (
 )
 _PRIMARY_BOUNDARY_TOKENS = (
     'primary',
-    'owner',
     'authority',
 )
 _SUPPORT_BOUNDARY_TOKENS = (
