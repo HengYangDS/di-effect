@@ -3151,6 +3151,15 @@ Mermaid render checks.
 - THEN the tests MUST assert that the runtime check precedes the script invocation
 - AND they MUST NOT depend on private inline shell markers from the installer body
 
+#### Scenario: tracked installer scripts are registered by config layout
+
+- GIVEN hosted GitLab Mermaid browser bootstrap is represented by a tracked script under
+  `.config/ci/scripts`
+- WHEN config-layout policy checks evaluate `.config/ci`
+- THEN the script MUST be registered in `.config/tooling/repo/config_layout.toml` as an allowed
+  script file
+- AND the script MUST be covered by required-file inventory when hosted CI depends on it
+
 [config-control-plane-interactive-profile]: ../../../.config/tooling/control_plane/profiles/interactive.toml
 [implementation-changed-tests-runtime]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tests/changed/runtime.py
 [implementation-collaboration-hardening]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/collaboration_hardening.py
