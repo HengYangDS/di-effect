@@ -281,6 +281,7 @@ def test_skill_proof_report_ignores_nonpassing_relation_cases(tmp_path: Path) ->
 
     assert payload['summary']['required_relation_count'] == 1
     assert payload['summary']['required_relation_uncovered_count'] == 1
+    assert payload['summary']['failing_finding_count'] == 1
     assert payload['relation_coverage'] == [
         {
             'relation': 'may_coactivate',
@@ -307,6 +308,7 @@ def test_skill_proof_report_ignores_nonpassing_relation_cases(tmp_path: Path) ->
         'proof_case_weak_relation_acceptance',
         'proof_relation_uncovered',
     ]
+    assert [finding['status'] for finding in payload['findings']] == ['fail', 'warn']
 
 
 def test_skill_proof_task_projection_projects_relation_findings(tmp_path: Path) -> None:

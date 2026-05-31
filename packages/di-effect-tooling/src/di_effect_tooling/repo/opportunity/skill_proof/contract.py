@@ -457,8 +457,8 @@ def _proof_case_relation_strength_rows(
             _row(
                 skill_name,
                 'proof_case_weak_relation_acceptance',
-                15,
-                f'{proof_rel} suite cases[{index}] should name the relation proof boundary',
+                35,
+                f'{proof_rel} suite cases[{index}] must name the relation proof boundary',
                 path=proof_rel,
             )
         )

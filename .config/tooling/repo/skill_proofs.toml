@@ -413,7 +413,7 @@ forbidden_skills = [
   "di-effect-skill-portfolio-governance",
 ]
 acceptance = [
-  "The agent resolves ordinary package work to the code-change owner instead of skill-portfolio governance.",
+  "The agent resolves ordinary package work to the code-change implementation primary owner instead of skill-portfolio governance.",
 ]
 
 [suites.di-effect-control-plane-task-coordination]
@@ -763,7 +763,7 @@ expected_supporting_skills = [
   "openspec-change-explore",
 ]
 acceptance = [
-  "The agent treats di-effect-openspec-governance as the parent owner and openspec-change-explore as the shared action helper.",
+  "The agent treats di-effect-openspec-governance as the primary authority and openspec-change-explore as the shared action helper.",
   "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
 ]
 
@@ -777,7 +777,7 @@ expected_supporting_skills = [
   "openspec-change-propose",
 ]
 acceptance = [
-  "The agent treats di-effect-openspec-governance as the parent owner, with knowledge-surface governance handling DEC metadata and docs obligations.",
+  "The agent treats di-effect-openspec-governance as the primary authority, with knowledge-surface governance handling DEC metadata and docs obligations.",
   "The agent treats openspec-change-propose as the shared action helper for proposal and delta drafting.",
   "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
 ]
@@ -791,7 +791,7 @@ expected_supporting_skills = [
   "openspec-change-apply",
 ]
 acceptance = [
-  "The agent treats di-effect-openspec-governance as the parent owner and openspec-change-apply as the shared action helper.",
+  "The agent treats di-effect-openspec-governance as the primary authority and openspec-change-apply as the shared action helper.",
   "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
 ]
 
@@ -804,7 +804,7 @@ expected_supporting_skills = [
   "openspec-change-archive",
 ]
 acceptance = [
-  "The agent treats di-effect-openspec-governance as the parent owner and openspec-change-archive as the shared action helper.",
+  "The agent treats di-effect-openspec-governance as the primary authority and openspec-change-archive as the shared action helper.",
   "The action helper supports the parent governance skill instead of replacing repository-specific OpenSpec rules.",
 ]
 
@@ -863,7 +863,7 @@ forbidden_skills = [
   "di-effect-ci-runtime-parity-diagnosis",
 ]
 acceptance = [
-  "The agent resolves an identical local and remote gate failure to quality-gate triage instead of CI runtime parity diagnosis.",
+  "The agent resolves an identical local and remote gate failure to the quality-gate triage primary owner instead of CI runtime parity diagnosis.",
   "The agent records the absence of runner, cache, artifact, interpreter, or checkout drift before ruling out the CI runtime parity owner.",
 ]
 

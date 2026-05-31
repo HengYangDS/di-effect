@@ -321,7 +321,7 @@ def test_build_skill_proof_report_counts_composition_and_conflict_cases(tmp_path
     assert payload['findings'] == []
 
 
-def test_build_skill_proof_report_warns_for_weak_relation_proof_strength(
+def test_build_skill_proof_report_fails_for_weak_relation_proof_strength(
     tmp_path: Path,
 ) -> None:
     _write_clean_skill(tmp_path, 'demo')
@@ -365,13 +365,15 @@ def test_build_skill_proof_report_warns_for_weak_relation_proof_strength(
 
     payload = build_skill_proof_report(root=tmp_path, skills_root=Path('skills'))
 
-    assert payload['summary']['warn'] == 1
-    assert payload['summary']['fail'] == 0
-    assert payload['summary']['warning_finding_count'] == 2
+    assert payload['summary']['warn'] == 0
+    assert payload['summary']['fail'] == 1
+    assert payload['summary']['failing_finding_count'] == 1
+    assert payload['summary']['warning_finding_count'] == 1
     assert [finding['check'] for finding in payload['findings']] == [
         'proof_case_primary_suite_mismatch',
         'proof_case_weak_relation_acceptance',
     ]
+    assert [finding['status'] for finding in payload['findings']] == ['warn', 'fail']
 
 
 def test_build_skill_proof_report_flags_missing_post_check_command_coverage(

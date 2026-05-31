@@ -322,7 +322,7 @@ def _case_expectation_findings(
                 case_id,
                 'proof_case_weak_relation_acceptance',
                 f'{kind} acceptance should name the primary/supporting or conflict boundary',
-                status=STATUS_WARN,
+                status=STATUS_FAIL,
             )
         )
     return findings
