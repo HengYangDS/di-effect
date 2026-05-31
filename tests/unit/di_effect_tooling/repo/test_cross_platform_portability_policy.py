@@ -22,6 +22,17 @@ def test_defaults_are_loaded() -> None:
 
     assert defaults.scan_suffixes
     assert defaults.root_scan_globs == ('justfile',)
+    assert set(defaults.scan_ignore_prefixes) >= {
+        'var/',
+        'docs/_build/',
+        '.ai/',
+        '.junie/',
+        '.claude/',
+        '.codex/',
+        '.vscode/',
+        '.idea/',
+        '.history/',
+    }
     assert defaults.default_report_path == 'var/reports/compliance/cross-platform-portability.json'
     assert defaults.retired_literal_fix_pairs == ()
 

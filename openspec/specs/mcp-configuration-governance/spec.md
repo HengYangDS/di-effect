@@ -98,6 +98,15 @@ the rendered local-client payload.
 - AND local sanitization MUST keep the explicit transport args
 - AND local sanitization MUST NOT restore a duplicated compatibility-provider `env` transport block
 
+#### Scenario: cross-platform scans ignore ignored host-local client projections
+
+- GIVEN ignored host-local client projection roots such as `.ai/`, `.junie/`, `.claude/`, `.codex/`,
+  `.vscode/`, `.idea/`, and `.history/` may contain workstation-specific MCP or IDE payloads
+- WHEN the cross-platform portability gate performs a full scan or evaluates explicit changed-scope
+  candidates
+- THEN files under those ignored host-local roots MUST be out of scan scope
+- AND tracked MCP templates, package data, examples, and docs MUST remain in scan scope
+
 ### Requirement: Compatibility-Provider MCP Projections Reuse The Canonical Env Contract
 
 Tracked compatibility-provider MCP template variables MUST reuse the canonical

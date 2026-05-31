@@ -122,6 +122,48 @@ def test_collect_issues_ignores_generated_prefixes(tmp_path: Path) -> None:
     assert issues == []
 
 
+@pytest.mark.parametrize(
+    'root_name',
+    ['.ai', '.junie', '.claude', '.codex', '.vscode', '.idea', '.history'],
+)
+def test_collect_issues_ignores_host_local_projection_roots(
+    tmp_path: Path,
+    root_name: str,
+) -> None:
+    path = tmp_path / root_name / 'mcp' / 'mcp.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    user_path = '/Users/alice/projects/di-effect/.venv/bin/mcp-server'
+    path.write_text(f'{{"command": "{user_path}"}}\n', encoding='utf-8')
+
+    issues = check_cross_platform_portability._collect_issues(  # noqa: SLF001
+        tmp_path,
+        candidates=[path],
+    )
+    assert issues == []
+
+
+def test_collect_issues_keeps_tracked_mcp_payloads_in_scope(tmp_path: Path) -> None:
+    path = (
+        tmp_path
+        / 'packages'
+        / 'di-effect-tooling'
+        / 'src'
+        / 'di_effect_tooling'
+        / 'pkgdata'
+        / 'mcp'
+        / 'mcp.json'
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    user_path = '/Users/alice/projects/di-effect/.venv/bin/mcp-server'
+    path.write_text(f'{{"command": "{user_path}"}}\n', encoding='utf-8')
+
+    issues = check_cross_platform_portability._collect_issues(  # noqa: SLF001
+        tmp_path,
+        candidates=[path],
+    )
+    assert any('machine-specific absolute path' in issue for issue in issues)
+
+
 def test_collect_file_issues_requires_dual_platform_gitleaks_hints(tmp_path: Path) -> None:
     path = tmp_path / check_cross_platform_portability.DEFAULT_RULES['gitleaks_hints_rel_path']  # noqa: SLF001
     path.parent.mkdir(parents=True, exist_ok=True)
