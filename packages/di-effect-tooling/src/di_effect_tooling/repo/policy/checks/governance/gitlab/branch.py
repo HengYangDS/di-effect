@@ -14,7 +14,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
-from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
+import di_effect_tooling.repo.policy.checks.governance.gitlab.admin_projection as admin_projection
+import di_effect_tooling.repo.policy.checks.governance.gitlab.remote_observation as remote_observation
 from di_effect_tooling.repo.branch_naming import normalize_branch_name
 from di_effect_tooling.repo.branch_naming import normalize_branch_prefix
 from di_effect_tooling.repo.branch_naming import normalize_branch_tuple
@@ -22,6 +23,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_bool_fields
+from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_int_fields
 from di_effect_tooling.repo.runtime.policy.bind.scalars import bind_string_fields
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
@@ -41,11 +43,13 @@ if TYPE_CHECKING:
     GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES: tuple[str, ...]
     GITLAB_BRANCH_GOVERNANCE_CANONICAL_INTEGRATION_BRANCH: str
     GITLAB_BRANCH_GOVERNANCE_INTEGRATION_DIRECT_PUSH_ALLOWED: bool
+    GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MAINTAINER_CLOSEOUT_PUSH_ALLOWED: bool
     GITLAB_BRANCH_INTEGRATION_SOURCE_PREFIXES: tuple[str, ...]
     GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MERGE_AUTHORITY: str
     GITLAB_BRANCH_GOVERNANCE_INTEGRATION_APPROVAL_REQUIRED: bool
     GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES: tuple[str, ...]
     GITLAB_BRANCH_GOVERNANCE_RELEASE_DIRECT_PUSH_ALLOWED: bool
+    GITLAB_BRANCH_GOVERNANCE_RELEASE_MAINTAINER_CLOSEOUT_PUSH_ALLOWED: bool
     GITLAB_BRANCH_GOVERNANCE_RELEASE_ALLOWED_SOURCE_BRANCHES: tuple[str, ...]
     GITLAB_BRANCH_GOVERNANCE_RELEASE_MERGE_AUTHORITY: str
     GITLAB_BRANCH_GOVERNANCE_RELEASE_APPROVAL_REQUIRED: bool
@@ -53,6 +57,16 @@ if TYPE_CHECKING:
     GITLAB_BRANCH_GOVERNANCE_DISCUSSIONS_MUST_BE_RESOLVED: bool
     GITLAB_BRANCH_GOVERNANCE_SQUASH_POLICY: str
     GITLAB_BRANCH_GOVERNANCE_DELETE_SOURCE_BRANCH_POLICY: str
+    GITLAB_BRANCH_GOVERNANCE_PROJECT_DEFAULT_BRANCH: str
+    GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_FEATURE_FLAGS: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_URL_FIELDS: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_PROJECT_LICENSE_KEY: str
+    GITLAB_BRANCH_GOVERNANCE_PROJECT_COMMIT_SIGNATURE_STATUS: str
+    GITLAB_BRANCH_GOVERNANCE_PROJECT_ACCEPTED_SIGNATURE_TYPES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_PROJECT_UNVERIFIED_TRIAGE_SURFACES: tuple[str, ...]
+    GITLAB_BRANCH_GOVERNANCE_REMOTE_DEVELOPER_ACCESS_LEVEL_MAX: int
+    GITLAB_BRANCH_GOVERNANCE_REMOTE_MAINTAINER_ACCESS_LEVEL: int
+    GITLAB_BRANCH_GOVERNANCE_REMOTE_FORCE_PUSH_ALLOWED: bool
 
 # ============================================================================
 # Types and Constants
@@ -80,11 +94,13 @@ _PUBLIC_POLICY_ATTRIBUTE_NAMES = (
     'GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES',
     'GITLAB_BRANCH_GOVERNANCE_CANONICAL_INTEGRATION_BRANCH',
     'GITLAB_BRANCH_GOVERNANCE_INTEGRATION_DIRECT_PUSH_ALLOWED',
+    'GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MAINTAINER_CLOSEOUT_PUSH_ALLOWED',
     'GITLAB_BRANCH_INTEGRATION_SOURCE_PREFIXES',
     'GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MERGE_AUTHORITY',
     'GITLAB_BRANCH_GOVERNANCE_INTEGRATION_APPROVAL_REQUIRED',
     'GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES',
     'GITLAB_BRANCH_GOVERNANCE_RELEASE_DIRECT_PUSH_ALLOWED',
+    'GITLAB_BRANCH_GOVERNANCE_RELEASE_MAINTAINER_CLOSEOUT_PUSH_ALLOWED',
     'GITLAB_BRANCH_GOVERNANCE_RELEASE_ALLOWED_SOURCE_BRANCHES',
     'GITLAB_BRANCH_GOVERNANCE_RELEASE_MERGE_AUTHORITY',
     'GITLAB_BRANCH_GOVERNANCE_RELEASE_APPROVAL_REQUIRED',
@@ -92,8 +108,17 @@ _PUBLIC_POLICY_ATTRIBUTE_NAMES = (
     'GITLAB_BRANCH_GOVERNANCE_DISCUSSIONS_MUST_BE_RESOLVED',
     'GITLAB_BRANCH_GOVERNANCE_SQUASH_POLICY',
     'GITLAB_BRANCH_GOVERNANCE_DELETE_SOURCE_BRANCH_POLICY',
+    'GITLAB_BRANCH_GOVERNANCE_PROJECT_DEFAULT_BRANCH',
+    'GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_FEATURE_FLAGS',
+    'GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_URL_FIELDS',
+    'GITLAB_BRANCH_GOVERNANCE_PROJECT_LICENSE_KEY',
+    'GITLAB_BRANCH_GOVERNANCE_PROJECT_COMMIT_SIGNATURE_STATUS',
+    'GITLAB_BRANCH_GOVERNANCE_PROJECT_ACCEPTED_SIGNATURE_TYPES',
+    'GITLAB_BRANCH_GOVERNANCE_PROJECT_UNVERIFIED_TRIAGE_SURFACES',
+    'GITLAB_BRANCH_GOVERNANCE_REMOTE_DEVELOPER_ACCESS_LEVEL_MAX',
+    'GITLAB_BRANCH_GOVERNANCE_REMOTE_MAINTAINER_ACCESS_LEVEL',
+    'GITLAB_BRANCH_GOVERNANCE_REMOTE_FORCE_PUSH_ALLOWED',
 )
-_SUPPORTED_EXPORT_FORMATS = ('markdown', 'json')
 
 # ============================================================================
 # Public API
@@ -102,214 +127,34 @@ _SUPPORTED_EXPORT_FORMATS = ('markdown', 'json')
 
 def render_gitlab_admin_baseline_markdown() -> str:
     """Render the checked contributor-facing GitLab admin baseline block."""
-    payload = build_gitlab_admin_baseline_payload()
-    task_patterns = _format_code_list(tuple(payload['local_only']['task_patterns']))
-    proof_patterns = _format_code_list(tuple(payload['local_only']['proof_patterns']))
-    review_patterns = _format_code_list(tuple(payload['review']['patterns']))
-    integration_branches = _format_code_list(tuple(payload['integration']['branches']))
-    release_branches = _format_code_list(tuple(payload['release']['branches']))
-    release_sources = _format_code_list(tuple(payload['release']['allowed_source_branches']))
-    lines = [
-        '- Canonical contract: `{}`.'.format(payload['meta']['policy_path']),
-        '- Validate locally: `{}`.'.format(payload['meta']['validation_command']),
-        '- Export locally: `{} --format markdown|json [--output <path>]`.'.format(
-            payload['meta']['export_command']
-        ),
-        (
-            f'- Protect local-only execution branches {task_patterns} with no developer push and no merge. '
-            'Those branches are local execution state and stay off the canonical remote.'
-        ),
-        (
-            f'- Protect local-only proof branches {proof_patterns} with no developer push and no merge. '
-            'Those branches are local proof state and stay off the canonical remote.'
-        ),
-        (
-            '- Keep {0} as the only developer-publishable review branch surface. Developers may '
-            'push it, but merging {0} into `{1}` still requires `{2}` authority and approval.'
-        ).format(
-            review_patterns,
-            payload['review']['target_integration_branch'],
-            payload['review']['target_merge_authority'],
-        ),
-        (
-            '- Protect integration branches {} with no direct push. The canonical shared branch '
-            'is `{}`; allow merges only from {}, set merge authority to `{}`, and require '
-            'approval.'
-        ).format(
-            integration_branches,
-            payload['integration']['canonical_branch'],
-            review_patterns,
-            payload['integration']['merge_authority'],
-        ),
-        (
-            '- Protect release branches {} with no direct push. Allow merges only from {}, set '
-            'merge authority to `{}`, and require approval.'
-        ).format(
-            release_branches,
-            release_sources,
-            payload['release']['merge_authority'],
-        ),
-        (
-            '- Enable merge checks that are edition-agnostic: pipeline must pass, discussions '
-            'must be resolved, squash-on-merge is `{}`, and source-branch deletion is `{}`.'
-        ).format(
-            payload['merge_checks']['squash_policy'],
-            payload['merge_checks']['delete_source_branch_policy'],
-        ),
-    ]
-    return '\n'.join(lines)
+    return admin_projection.render_gitlab_admin_baseline_markdown(
+        build_gitlab_admin_baseline_payload()
+    )
 
 
-def build_gitlab_admin_baseline_payload() -> dict:
+def build_gitlab_admin_baseline_payload() -> admin_projection.GitLabAdminPayload:
     """Return one JSON-serializable GitLab admin payload derived from policy."""
-    policy = _default_policy_values()
-    return {
-        'meta': {
-            'policy_path': GITLAB_BRANCH_GOVERNANCE_POLICY_PATH,
-            'validation_command': GITLAB_BRANCH_GOVERNANCE_VALIDATE_COMMAND,
-            'export_command': GITLAB_BRANCH_GOVERNANCE_EXPORT_COMMAND,
-        },
-        'local_only': _policy_payload_section(
-            policy,
-            (
-                ('task_patterns', 'patterns', 'LOCAL_ONLY_TASK_PREFIXES'),
-                ('proof_patterns', 'patterns', 'LOCAL_ONLY_PROOF_PREFIXES'),
-                ('remote_push_allowed', 'bool', 'LOCAL_ONLY_REMOTE_PUSH_ALLOWED'),
-                ('remote_merge_allowed', 'bool', 'LOCAL_ONLY_REMOTE_MERGE_ALLOWED'),
-            ),
-            (('task_purpose', 'local execution state'), ('proof_purpose', 'local proof state')),
-        ),
-        'review': _policy_payload_section(
-            policy,
-            (
-                ('patterns', 'patterns', 'REVIEW_PREFIXES'),
-                ('developer_push_allowed', 'bool', 'REVIEW_DEVELOPER_PUSH_ALLOWED'),
-                (
-                    'approval_required_into_integration',
-                    'bool',
-                    'BRANCH_REVIEW_INTEGRATION_APPROVAL_REQUIRED',
-                ),
-                ('target_integration_branch', 'str', 'CANONICAL_INTEGRATION_BRANCH'),
-                ('target_merge_authority', 'str', 'INTEGRATION_MERGE_AUTHORITY'),
-            ),
-            (('purpose', 'developer-publishable review surface'),),
-        ),
-        'integration': _policy_payload_section(
-            policy,
-            (
-                ('branches', 'list', 'INTEGRATION_BRANCHES'),
-                ('canonical_branch', 'str', 'CANONICAL_INTEGRATION_BRANCH'),
-                ('direct_push_allowed', 'bool', 'INTEGRATION_DIRECT_PUSH_ALLOWED'),
-                ('allowed_source_patterns', 'patterns', 'BRANCH_INTEGRATION_SOURCE_PREFIXES'),
-                ('merge_authority', 'str', 'INTEGRATION_MERGE_AUTHORITY'),
-                ('approval_required', 'bool', 'INTEGRATION_APPROVAL_REQUIRED'),
-            ),
-            (('purpose', 'shared integration branch'),),
-        ),
-        'release': _policy_payload_section(
-            policy,
-            (
-                ('branches', 'list', 'RELEASE_BRANCHES'),
-                ('direct_push_allowed', 'bool', 'RELEASE_DIRECT_PUSH_ALLOWED'),
-                ('allowed_source_branches', 'list', 'RELEASE_ALLOWED_SOURCE_BRANCHES'),
-                ('merge_authority', 'str', 'RELEASE_MERGE_AUTHORITY'),
-                ('approval_required', 'bool', 'RELEASE_APPROVAL_REQUIRED'),
-            ),
-            (('purpose', 'shared release branch'),),
-        ),
-        'merge_checks': _policy_payload_section(
-            policy,
-            (
-                ('pipeline_must_pass', 'bool', 'PIPELINE_MUST_PASS'),
-                (
-                    'discussions_must_be_resolved',
-                    'bool',
-                    'DISCUSSIONS_MUST_BE_RESOLVED',
-                ),
-                ('squash_policy', 'str', 'SQUASH_POLICY'),
-                ('delete_source_branch_policy', 'str', 'DELETE_SOURCE_BRANCH_POLICY'),
-            ),
-        ),
-    }
+    return admin_projection.build_gitlab_admin_baseline_payload(
+        _default_policy_values(),
+        policy_path=GITLAB_BRANCH_GOVERNANCE_POLICY_PATH,
+        validation_command=GITLAB_BRANCH_GOVERNANCE_VALIDATE_COMMAND,
+        export_command=GITLAB_BRANCH_GOVERNANCE_EXPORT_COMMAND,
+    )
 
 
 def render_gitlab_admin_checklist_markdown() -> str:
     """Render one operator-facing GitLab admin checklist from policy state."""
-    payload = build_gitlab_admin_baseline_payload()
-    review = payload['review']
-    integration = payload['integration']
-    release = payload['release']
-    merge_checks = payload['merge_checks']
-    lines = [
-        '# GitLab Branch Governance Admin Checklist',
-        '',
-        '- Canonical contract: `{}`'.format(payload['meta']['policy_path']),
-        '- Validation command: `{}`'.format(payload['meta']['validation_command']),
-        '- Export command: `{}`'.format(payload['meta']['export_command']),
-        '',
-        '## Local-Only Roles',
-        '',
-        '- `task/*`: remote push = no; remote merge = no; purpose = local execution state.',
-        '- `integration/*`: remote push = no; remote merge = no; purpose = local proof state.',
-        '',
-        '## Review Surface',
-        '',
-        (
-            '- `submit/*`: developer push = {}; target integration branch = `{}`; target merge '
-            'authority = `{}`; approval into integration = {}.'
-        ).format(
-            _bool_word(review['developer_push_allowed']),
-            review['target_integration_branch'],
-            review['target_merge_authority'],
-            _bool_word(review['approval_required_into_integration']),
-        ),
-        '',
-        '## Integration Branches',
-        '',
-        (
-            '- Branches: {}; canonical = `{}`; direct push = {}; allowed MR sources = {}; '
-            'merge authority = `{}`; approval required = {}.'
-        ).format(
-            _format_code_list(tuple(integration['branches'])),
-            integration['canonical_branch'],
-            _bool_word(integration['direct_push_allowed']),
-            _format_code_list(tuple(integration['allowed_source_patterns'])),
-            integration['merge_authority'],
-            _bool_word(integration['approval_required']),
-        ),
-        '',
-        '## Release Branches',
-        '',
-        (
-            '- Branches: {}; direct push = {}; allowed MR sources = {}; merge authority = '
-            '`{}`; approval required = {}.'
-        ).format(
-            _format_code_list(tuple(release['branches'])),
-            _bool_word(release['direct_push_allowed']),
-            _format_code_list(tuple(release['allowed_source_branches'])),
-            release['merge_authority'],
-            _bool_word(release['approval_required']),
-        ),
-        '',
-        '## Merge Checks',
-        '',
-        '- Pipeline must pass: {}.'.format(_bool_word(merge_checks['pipeline_must_pass'])),
-        '- Discussions must be resolved: {}.'.format(
-            _bool_word(merge_checks['discussions_must_be_resolved'])
-        ),
-        '- Squash policy: `{}`.'.format(merge_checks['squash_policy']),
-        '- Delete source branch policy: `{}`.'.format(merge_checks['delete_source_branch_policy']),
-    ]
-    return '\n'.join(lines)
+    return admin_projection.render_gitlab_admin_checklist_markdown(
+        build_gitlab_admin_baseline_payload()
+    )
 
 
 def render_gitlab_admin_export(format_name: str) -> str:
     """Render one GitLab admin export in the selected format."""
-    export_format = _normalize_export_format(format_name)
-    if export_format == 'markdown':
-        return render_gitlab_admin_checklist_markdown().rstrip('\n') + '\n'
-    payload = _json_value(build_gitlab_admin_baseline_payload())
-    return dump_json_document(payload, indent=2, sort_keys=True) + '\n'
+    return admin_projection.render_gitlab_admin_export(
+        build_gitlab_admin_baseline_payload(),
+        format_name,
+    )
 
 
 def resolve_gitlab_admin_output_path(root: Path, output: Path | None) -> Path | None:
@@ -317,27 +162,95 @@ def resolve_gitlab_admin_output_path(root: Path, output: Path | None) -> Path | 
     return None if output is None else output if output.is_absolute() else (root / output).resolve()
 
 
+def read_gitlab_observation_payload(path: Path) -> object:
+    """Read one retained GitLab API payload JSON document."""
+    return remote_observation.read_gitlab_observation_payload(path)
+
+
+def validate_gitlab_remote_observation(
+    *,
+    project_payload: object | None = None,
+    protected_branches_payload: object | None = None,
+    commit_signature_payload: object | None = None,
+    require_observation: bool = False,
+) -> list[str]:
+    """Validate optional read-only GitLab API observation payloads against policy."""
+    return remote_observation.validate_gitlab_remote_observation(
+        policy=build_gitlab_remote_observation_policy(),
+        project_payload=project_payload,
+        protected_branches_payload=protected_branches_payload,
+        commit_signature_payload=commit_signature_payload,
+        require_observation=require_observation,
+    )
+
+
+def build_gitlab_remote_observation_policy() -> remote_observation.GitLabRemoteObservationPolicy:
+    """Return the typed policy used to interpret retained GitLab API payloads."""
+    values = _default_policy_values()
+    return remote_observation.GitLabRemoteObservationPolicy(
+        canonical_integration_branch=cast(
+            str,
+            values['GITLAB_BRANCH_GOVERNANCE_CANONICAL_INTEGRATION_BRANCH'],
+        ),
+        integration_branches=cast(
+            tuple[str, ...],
+            values['GITLAB_BRANCH_GOVERNANCE_INTEGRATION_BRANCHES'],
+        ),
+        release_branches=cast(tuple[str, ...], values['GITLAB_BRANCH_GOVERNANCE_RELEASE_BRANCHES']),
+        integration_maintainer_closeout_push_allowed=(
+            cast(
+                bool,
+                values['GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MAINTAINER_CLOSEOUT_PUSH_ALLOWED'],
+            )
+        ),
+        release_maintainer_closeout_push_allowed=(
+            cast(
+                bool,
+                values['GITLAB_BRANCH_GOVERNANCE_RELEASE_MAINTAINER_CLOSEOUT_PUSH_ALLOWED'],
+            )
+        ),
+        project_default_branch=cast(
+            str,
+            values['GITLAB_BRANCH_GOVERNANCE_PROJECT_DEFAULT_BRANCH'],
+        ),
+        project_required_feature_flags=cast(
+            tuple[str, ...],
+            values['GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_FEATURE_FLAGS'],
+        ),
+        project_required_url_fields=cast(
+            tuple[str, ...],
+            values['GITLAB_BRANCH_GOVERNANCE_PROJECT_REQUIRED_URL_FIELDS'],
+        ),
+        project_license_key=cast(
+            str,
+            values['GITLAB_BRANCH_GOVERNANCE_PROJECT_LICENSE_KEY'],
+        ),
+        project_commit_signature_status=cast(
+            str,
+            values['GITLAB_BRANCH_GOVERNANCE_PROJECT_COMMIT_SIGNATURE_STATUS'],
+        ),
+        project_accepted_signature_types=cast(
+            tuple[str, ...],
+            values['GITLAB_BRANCH_GOVERNANCE_PROJECT_ACCEPTED_SIGNATURE_TYPES'],
+        ),
+        remote_developer_access_level_max=cast(
+            int,
+            values['GITLAB_BRANCH_GOVERNANCE_REMOTE_DEVELOPER_ACCESS_LEVEL_MAX'],
+        ),
+        remote_maintainer_access_level=cast(
+            int,
+            values['GITLAB_BRANCH_GOVERNANCE_REMOTE_MAINTAINER_ACCESS_LEVEL'],
+        ),
+        remote_force_push_allowed=cast(
+            bool,
+            values['GITLAB_BRANCH_GOVERNANCE_REMOTE_FORCE_PUSH_ALLOWED'],
+        ),
+    )
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _json_value(value: object) -> object:
-    if isinstance(value, dict):
-        return {str(key): _json_value(value[key]) for key in sorted(value)}
-    if isinstance(value, (list, tuple)):
-        return [_json_value(item) for item in value]
-    return value
-
-
-def _normalize_export_format(value: str) -> str:
-    export_format = value.strip().lower()
-    if export_format not in _SUPPORTED_EXPORT_FORMATS:
-        message = 'unsupported format {!r}; expected one of: {}'.format(
-            value, ', '.join(_SUPPORTED_EXPORT_FORMATS)
-        )
-        raise ValueError(message)
-    return export_format
 
 
 def _as_prefix_tuple(raw: object, *, label: str) -> tuple[str, ...]:
@@ -350,6 +263,17 @@ def _as_prefix_tuple(raw: object, *, label: str) -> tuple[str, ...]:
         raise ValueError(f'{label} must contain at least one prefix')
     if len(set(values)) != len(values):
         raise ValueError(f'{label} must not contain duplicate prefixes')
+    return values
+
+
+def _as_string_tuple(raw: object, *, label: str) -> tuple[str, ...]:
+    if not isinstance(raw, list):
+        raise TypeError(f'Expected {label} list, got {type(raw).__name__}')
+    values = tuple(require_string(item, field=label) for item in raw)
+    if not values:
+        raise ValueError(f'{label} must contain at least one value')
+    if len(set(values)) != len(values):
+        raise ValueError(f'{label} must not contain duplicate values')
     return values
 
 
@@ -370,44 +294,21 @@ def _bind_tuple_fields(
         )
 
 
-def _format_code_list(values: tuple[str, ...]) -> str:
-    return ', '.join(f'`{value}`' for value in values)
-
-
-def _pattern_list(prefixes: tuple[str, ...]) -> list[str]:
-    return [f'{prefix}*' for prefix in prefixes]
-
-
-def _policy_payload_section(
-    policy: dict[str, object],
-    fields: tuple[tuple[str, str, str], ...],
-    extras: tuple[tuple[str, object], ...] = (),
-) -> dict[str, object]:
-    payload: dict[str, object] = {}
-    for output_key, value_kind, policy_key in fields:
-        value = policy[_policy_key(policy_key)]
-        if value_kind == 'patterns':
-            payload[output_key] = _pattern_list(cast(tuple[str, ...], value))
-        elif value_kind == 'list':
-            payload[output_key] = list(cast(tuple[str, ...], value))
-        elif value_kind == 'bool':
-            payload[output_key] = cast(bool, value)
-        elif value_kind == 'str':
-            payload[output_key] = cast(str, value)
-        else:
-            raise ValueError(f'unsupported GitLab policy payload field kind: {value_kind}')
-    payload.update(extras)
-    return payload
+def _bind_string_tuple_fields(
+    namespace: dict,
+    table: dict,
+    *,
+    section: str,
+    bindings: tuple[tuple[str, str], ...],
+) -> None:
+    for target_name, key in bindings:
+        namespace[target_name] = _as_string_tuple(table[key], label=f'{section}.{key}')
 
 
 def _policy_key(name: str) -> str:
     if name.startswith('GITLAB_'):
         return name
     return f'GITLAB_{name}' if name.startswith('BRANCH_') else f'GITLAB_BRANCH_GOVERNANCE_{name}'
-
-
-def _bool_word(value: bool) -> str:
-    return 'yes' if value else 'no'
 
 
 def _policy_table(payload: dict[str, object], key: str) -> dict[str, object]:
@@ -443,6 +344,22 @@ def _bind_policy_table_fields(
     for bindings, binder in ((bools, bind_bool_fields), (strings, bind_string_fields)):
         if bindings:
             binder(namespace, table, section=section, bindings=_policy_bindings(bindings))
+
+
+def _bind_policy_string_tuple_fields(
+    namespace: dict,
+    table: dict,
+    *,
+    section: str,
+    bindings: tuple[tuple[str, str], ...],
+) -> None:
+    if bindings:
+        _bind_string_tuple_fields(
+            namespace,
+            table,
+            section=section,
+            bindings=_policy_bindings(bindings),
+        )
 
 
 def _apply_payload(
@@ -507,6 +424,10 @@ def _apply_payload(
         prefixes=(('BRANCH_INTEGRATION_SOURCE_PREFIXES', 'allowed_source_prefixes'),),
         bools=(
             ('INTEGRATION_DIRECT_PUSH_ALLOWED', 'direct_push_allowed'),
+            (
+                'INTEGRATION_MAINTAINER_CLOSEOUT_PUSH_ALLOWED',
+                'maintainer_closeout_push_allowed',
+            ),
             ('INTEGRATION_APPROVAL_REQUIRED', 'approval_required'),
         ),
         strings=(('INTEGRATION_MERGE_AUTHORITY', 'merge_authority'),),
@@ -523,6 +444,10 @@ def _apply_payload(
         ),
         bools=(
             ('RELEASE_DIRECT_PUSH_ALLOWED', 'direct_push_allowed'),
+            (
+                'RELEASE_MAINTAINER_CLOSEOUT_PUSH_ALLOWED',
+                'maintainer_closeout_push_allowed',
+            ),
             ('RELEASE_APPROVAL_REQUIRED', 'approval_required'),
         ),
         strings=(('RELEASE_MERGE_AUTHORITY', 'merge_authority'),),
@@ -541,6 +466,54 @@ def _apply_payload(
             ('SQUASH_POLICY', 'squash_policy'),
             ('DELETE_SOURCE_BRANCH_POLICY', 'delete_source_branch_policy'),
         ),
+    )
+
+    project_surface = _policy_table(policy_payload, 'project_surface')
+    _bind_policy_table_fields(
+        namespace,
+        project_surface,
+        section='project_surface',
+        strings=(
+            ('PROJECT_DEFAULT_BRANCH', 'default_branch'),
+            ('PROJECT_LICENSE_KEY', 'license_key'),
+            ('PROJECT_COMMIT_SIGNATURE_STATUS', 'commit_signature_status'),
+        ),
+    )
+    _bind_policy_string_tuple_fields(
+        namespace,
+        project_surface,
+        section='project_surface',
+        bindings=(
+            ('PROJECT_REQUIRED_FEATURE_FLAGS', 'required_feature_flags'),
+            ('PROJECT_REQUIRED_URL_FIELDS', 'required_url_fields'),
+            ('PROJECT_ACCEPTED_SIGNATURE_TYPES', 'accepted_signature_types'),
+            ('PROJECT_UNVERIFIED_TRIAGE_SURFACES', 'unverified_triage_surfaces'),
+        ),
+    )
+
+    remote_observation = _policy_table(policy_payload, 'remote_observation')
+    bind_int_fields(
+        namespace,
+        remote_observation,
+        section='remote_observation',
+        bindings=(
+            (
+                'GITLAB_BRANCH_GOVERNANCE_REMOTE_DEVELOPER_ACCESS_LEVEL_MAX',
+                'developer_access_level_max',
+                0,
+            ),
+            (
+                'GITLAB_BRANCH_GOVERNANCE_REMOTE_MAINTAINER_ACCESS_LEVEL',
+                'maintainer_access_level',
+                0,
+            ),
+        ),
+    )
+    bind_bool_fields(
+        namespace,
+        remote_observation,
+        section='remote_observation',
+        bindings=(('GITLAB_BRANCH_GOVERNANCE_REMOTE_FORCE_PUSH_ALLOWED', 'force_push_allowed'),),
     )
 
 

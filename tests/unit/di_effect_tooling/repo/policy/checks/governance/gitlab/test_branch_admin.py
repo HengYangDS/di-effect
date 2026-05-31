@@ -22,6 +22,8 @@ def test_render_gitlab_admin_export_json_is_machine_readable() -> None:
     assert payload['review']['patterns'] == ['submit/*']
     assert payload['integration']['canonical_branch'] == 'dev'
     assert payload['merge_checks']['pipeline_must_pass'] is True
+    assert payload['project_surface']['license_key'] == 'apache-2.0'
+    assert payload['remote_observation']['maintainer_access_level'] == 40
 
 
 def test_render_gitlab_admin_export_markdown_includes_admin_checklist_title() -> None:
@@ -30,6 +32,7 @@ def test_render_gitlab_admin_export_markdown_includes_admin_checklist_title() ->
     assert rendered.startswith('# GitLab Branch Governance Admin Checklist\n')
     assert 'Export command:' in rendered
     assert '## Integration Branches' in rendered
+    assert '## Project Surface Observation' in rendered
 
 
 def test_resolve_gitlab_admin_output_path_resolves_relative_to_repo_root(tmp_path: Path) -> None:

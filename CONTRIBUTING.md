@@ -40,12 +40,16 @@ Open the merge request as `submit/<task-id> -> dev`. Release promotion remains `
 - Keep `submit/*` as the only developer-publishable review branch surface. Developers may push it,
   but merging `submit/*` into `dev` still requires `maintainer` authority and approval.
 - Protect integration branches `dev`, `develop` with no direct push. The canonical shared branch is
-  `dev`; allow merges only from `submit/*`, set merge authority to `maintainer`, and require
-  approval.
-- Protect release branches `master` with no direct push. Allow merges only from `dev`, `develop`,
-  set merge authority to `maintainer`, and require approval.
+  `dev`; maintainer closeout push is `yes`; allow merges only from `submit/*`, set merge authority
+  to `maintainer`, and require approval.
+- Protect release branches `master` with no direct push. Maintainer closeout push is `yes`. Allow
+  merges only from `dev`, `develop`, set merge authority to `maintainer`, and require approval.
 - Enable merge checks that are edition-agnostic: pipeline must pass, discussions must be resolved,
   squash-on-merge is `required_or_strongly_preferred`, and source-branch deletion is `preferred`.
+- Classify GitLab project-surface observations in this order: `project_metadata`,
+  `branch_protection`, `commit_signature`, `license_detection`. Require default branch `master`,
+  license key `apache-2.0`, and commit signature status `verified` when retained API payloads are
+  supplied.
 
 <!-- gitlab-branch-governance:end -->
 

@@ -22,6 +22,7 @@ approval_required_into_integration = true
 branches = ["dev", "develop"]
 canonical_branch = "dev"
 direct_push_allowed = false
+maintainer_closeout_push_allowed = true
 allowed_source_prefixes = ["submit/"]
 merge_authority = "maintainer"
 approval_required = true
@@ -29,6 +30,7 @@ approval_required = true
 [release]
 branches = ["master"]
 direct_push_allowed = false
+maintainer_closeout_push_allowed = true
 allowed_source_branches = ["dev", "develop"]
 merge_authority = "maintainer"
 approval_required = true
@@ -38,3 +40,22 @@ pipeline_must_pass = true
 discussions_must_be_resolved = true
 squash_policy = "required_or_strongly_preferred"
 delete_source_branch_policy = "preferred"
+
+[project_surface]
+default_branch = "master"
+required_feature_flags = ["merge_requests_enabled", "wiki_enabled", "jobs_enabled"]
+required_url_fields = ["readme_url", "license_url"]
+license_key = "apache-2.0"
+commit_signature_status = "verified"
+accepted_signature_types = ["SSH", "GPG", "X509"]
+unverified_triage_surfaces = [
+  "project_metadata",
+  "branch_protection",
+  "commit_signature",
+  "license_detection",
+]
+
+[remote_observation]
+developer_access_level_max = 30
+maintainer_access_level = 40
+force_push_allowed = false

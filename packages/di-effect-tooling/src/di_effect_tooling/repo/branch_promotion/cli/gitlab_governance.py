@@ -36,6 +36,30 @@ EXPECTED_DELETE_SOURCE_BRANCH_POLICY = 'preferred'
 # CLI
 # ============================================================================
 
+PROJECT_JSON_OPTION = typer.Option(
+    None,
+    '--project-json',
+    help='Retained GitLab project API JSON payload, captured with license=true.',
+)
+
+PROTECTED_BRANCHES_JSON_OPTION = typer.Option(
+    None,
+    '--protected-branches-json',
+    help='Retained GitLab protected branches API JSON payload.',
+)
+
+COMMIT_SIGNATURE_JSON_OPTION = typer.Option(
+    None,
+    '--commit-signature-json',
+    help='Retained GitLab commit signature API JSON payload.',
+)
+
+REQUIRE_REMOTE_OBSERVATION_OPTION = typer.Option(
+    False,
+    '--require-remote-observation',
+    help='Fail when any GitLab remote-observation payload is omitted.',
+)
+
 app = typer.Typer(
     help='Validate the tracked GitLab branch governance contract.',
     add_completion=False,
@@ -45,6 +69,10 @@ app = typer.Typer(
 @app.command()
 def run(
     ctx: typer.Context,
+    project_json: str | None = PROJECT_JSON_OPTION,
+    protected_branches_json: str | None = PROTECTED_BRANCHES_JSON_OPTION,
+    commit_signature_json: str | None = COMMIT_SIGNATURE_JSON_OPTION,
+    require_remote_observation: bool = REQUIRE_REMOTE_OBSERVATION_OPTION,
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -58,11 +86,23 @@ def run(
 # ============================================================================
 
 
-def _run_gitlab_governance_check(_args: object) -> int:
-    return main()
+def _run_gitlab_governance_check(args: object) -> int:
+    return main(
+        project_json=_optional_attr(args, 'project_json'),
+        protected_branches_json=_optional_attr(args, 'protected_branches_json'),
+        commit_signature_json=_optional_attr(args, 'commit_signature_json'),
+        require_remote_observation=bool(getattr(args, 'require_remote_observation', False)),
+    )
 
 
-def _collect_issues(root: Path) -> list[str]:
+def _collect_issues(
+    root: Path,
+    *,
+    project_json: str | None = None,
+    protected_branches_json: str | None = None,
+    commit_signature_json: str | None = None,
+    require_remote_observation: bool = False,
+) -> list[str]:
     issues: list[str] = []
     _validate_local_only_contract(issues)
     _validate_review_contract(issues)
@@ -70,6 +110,14 @@ def _collect_issues(root: Path) -> list[str]:
     _validate_release_contract(issues)
     _validate_merge_checks(issues)
     _validate_doc_contract(root, issues)
+    _validate_remote_observation_contract(
+        root,
+        issues,
+        project_json=project_json,
+        protected_branches_json=protected_branches_json,
+        commit_signature_json=commit_signature_json,
+        require_remote_observation=require_remote_observation,
+    )
     return issues
 
 
@@ -141,6 +189,14 @@ def _validate_integration_contract(issues: list[str]) -> None:
         False,
         issues,
     )
+    _expect_bool(
+        'integration.maintainer_closeout_push_allowed',
+        (
+            gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_INTEGRATION_MAINTAINER_CLOSEOUT_PUSH_ALLOWED
+        ),
+        True,
+        issues,
+    )
     _expect_tuple(
         'integration.allowed_source_prefixes',
         (gitlab_branch_governance_policy.GITLAB_BRANCH_INTEGRATION_SOURCE_PREFIXES),
@@ -172,6 +228,14 @@ def _validate_release_contract(issues: list[str]) -> None:
         'release.direct_push_allowed',
         gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_RELEASE_DIRECT_PUSH_ALLOWED,
         False,
+        issues,
+    )
+    _expect_bool(
+        'release.maintainer_closeout_push_allowed',
+        (
+            gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_RELEASE_MAINTAINER_CLOSEOUT_PUSH_ALLOWED
+        ),
+        True,
         issues,
     )
     _expect_tuple(
@@ -255,6 +319,63 @@ def _validate_doc_contract(root: Path, issues: list[str]) -> None:
         )
 
 
+def _validate_remote_observation_contract(
+    root: Path,
+    issues: list[str],
+    *,
+    project_json: str | None,
+    protected_branches_json: str | None,
+    commit_signature_json: str | None,
+    require_remote_observation: bool,
+) -> None:
+    project_payload = _read_observation_payload(root, project_json, 'project_metadata', issues)
+    branches_payload = _read_observation_payload(
+        root,
+        protected_branches_json,
+        'branch_protection',
+        issues,
+    )
+    signature_payload = _read_observation_payload(
+        root,
+        commit_signature_json,
+        'commit_signature',
+        issues,
+    )
+    issues.extend(
+        gitlab_branch_governance_policy.validate_gitlab_remote_observation(
+            project_payload=project_payload,
+            protected_branches_payload=branches_payload,
+            commit_signature_payload=signature_payload,
+            require_observation=require_remote_observation,
+        )
+    )
+
+
+def _read_observation_payload(
+    root: Path,
+    path_value: str | None,
+    label: str,
+    issues: list[str],
+) -> object | None:
+    if path_value is None:
+        return None
+    path = Path(path_value)
+    resolved = path if path.is_absolute() else root / path
+    if not resolved.is_file():
+        issues.append(f'{label} observation payload is missing: {path_value}')
+        return None
+    try:
+        return gitlab_branch_governance_policy.read_gitlab_observation_payload(resolved)
+    except (OSError, TypeError, ValueError) as exc:
+        issues.append(f'{label} observation payload could not be read: {exc}')
+        return None
+
+
+def _optional_attr(args: object, name: str) -> str | None:
+    value = getattr(args, name, None)
+    return value if isinstance(value, str) and value else None
+
+
 def _extract_marked_block(content: str) -> str | None:
     marker_begin = gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_DOC_MARKER_BEGIN
     marker_end = gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_DOC_MARKER_END
@@ -321,9 +442,21 @@ def _tuple_text(values: tuple[str, ...]) -> str:
 # ============================================================================
 
 
-def main() -> int:
+def main(
+    *,
+    project_json: str | None = None,
+    protected_branches_json: str | None = None,
+    commit_signature_json: str | None = None,
+    require_remote_observation: bool = False,
+) -> int:
     """Evaluate the tracked GitLab governance contract surfaces."""
-    issues = _collect_issues(repo_root())
+    issues = _collect_issues(
+        repo_root(),
+        project_json=project_json,
+        protected_branches_json=protected_branches_json,
+        commit_signature_json=commit_signature_json,
+        require_remote_observation=require_remote_observation,
+    )
     return emit_issue_check_outcome(
         CHECK_TITLE,
         rows=[
@@ -343,6 +476,10 @@ def main() -> int:
                 _tuple_text(
                     gitlab_branch_governance_policy.GITLAB_BRANCH_GOVERNANCE_REVIEW_PREFIXES
                 ),
+            ),
+            (
+                'Remote observation',
+                'optional GitLab API payloads; use --require-remote-observation for closeout',
             ),
         ],
         issues=issues,
