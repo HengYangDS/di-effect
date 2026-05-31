@@ -389,7 +389,11 @@ instead of pushing a task branch.
   fail-closed.
 - Hosted GitLab installs the Chromium-compatible Mermaid browser only when full/scheduled proof,
   unavailable diff, CI/Mermaid runtime changes, or changed Markdown containing Mermaid fences make
-  Mermaid rendering possible; unrelated fast diffs skip that browser bootstrap.
+  Mermaid rendering possible; unrelated fast diffs skip that browser bootstrap. When a shallow
+  checkout is missing the diff base, the browser bootstrap first attempts a bounded fetch before it
+  falls back to fail-closed proof. Browser installation prefers the smaller headless Chromium shell
+  package before the full Chromium package so hosted Linux/arm64 runners do not make Mermaid proof
+  depend on a heavyweight desktop browser install.
 - Hosted GitLab heavy lanes set `needs: []` so relevant validation can start when the pipeline is
   created instead of waiting for the policy stage. Hosted GitHub mirrors that non-serialized shape
   by avoiding unnecessary `needs: policy` edges and cancelling obsolete runs for the same ref.

@@ -60,6 +60,7 @@ _CI_DOWNLOAD_HELPER = Path('.config/ci/scripts/download_file.sh')
 _CI_NODESOURCE_INSTALLER = Path('.config/ci/scripts/install_node_from_nodesource.sh')
 _CI_PYTHON_INSTALLER = Path('.config/ci/scripts/install_python_dependencies.sh')
 _CI_SHELLCHECK_INSTALLER = Path('.config/ci/scripts/install_shellcheck.sh')
+_CI_MERMAID_BROWSER_INSTALLER = Path('.config/ci/scripts/install_mermaid_browser.sh')
 _PRE_COMMIT_SURFACES = (
     Path('.pre-commit-config.yaml'),
     Path('.pre-commit-fast.yaml'),
@@ -518,6 +519,13 @@ def test_hosted_gitlab_fast_policy_uses_cached_profile(surface: Path) -> None:
 def test_hosted_gitlab_mermaid_browser_bootstrap_is_diff_aware(surface: Path) -> None:
     content = _read_surface(surface)
 
+    assert 'sh .config/ci/scripts/install_mermaid_browser.sh' in content
+    assert 'apt-get install -y --no-install-recommends chromium' not in content
+
+
+def test_hosted_gitlab_mermaid_browser_installer_is_diff_aware() -> None:
+    content = _read_surface(_CI_MERMAID_BROWSER_INSTALLER)
+
     assert 'install_mermaid_browser="0"' in content
     assert (
         'Skipping Mermaid browser bootstrap: Mermaid render is not selected for this diff.'
@@ -526,6 +534,15 @@ def test_hosted_gitlab_mermaid_browser_bootstrap_is_diff_aware(surface: Path) ->
     assert "grep -E '\\.(md|markdown)$'" in content
     assert '(```|~~~)[[:space:]]*mermaid' in content
     assert 'installing Mermaid browser fail-closed' in content
+    assert 'git fetch --no-tags --depth=64 origin "${CI_COMMIT_REF_NAME}"' in content
+
+
+def test_hosted_gitlab_mermaid_browser_installer_prefers_headless_shell() -> None:
+    content = _read_surface(_CI_MERMAID_BROWSER_INSTALLER)
+
+    assert 'DI_EFFECT_MERMAID_BROWSER_APT_PACKAGES:-chromium-headless-shell chromium' in content
+    assert 'for candidate in chromium-headless-shell chromium chromium-browser' in content
+    assert 'di_effect_ci_package_retry di_effect_ci_apt_get install' in content
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
