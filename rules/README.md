@@ -220,8 +220,8 @@ The lowercase root activation filename is prohibited. The neutral host activatio
   [Agent Coordination](./agents/protocol/coordination.md).
 - Coordination runtime state lives under `var/tools/control_plane/`.
 - Active directive metadata is projected through
-  [docs/\_meta/agent_manifest.json](../docs/_meta/agent_manifest.json); do not treat host-specific
-  wrapper roots as coordination authority.
+  [agent manifest](../docs/_meta/agent_manifest.json); do not treat host-specific wrapper roots as
+  coordination authority.
 
 ---
 

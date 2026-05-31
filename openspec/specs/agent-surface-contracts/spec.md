@@ -196,6 +196,16 @@ labels.
 - AND `.aiassistant/rules` documents MUST remain host projections that point back to canonical repo
   instructions instead of becoming authority surfaces
 
+#### Scenario: machine-readable authority targets use semantic role labels
+
+- GIVEN active agent and rules entrypoints link to machine-readable authority targets such as the
+  tracked agent manifest or active directive payload
+- WHEN `di-effect control-plane check guide` evaluates those surfaces
+- THEN those targets MUST have configured canonical visible labels in
+  `.config/tooling/repo/doc_native_markdown.toml`
+- AND raw JSON path labels for those targets MUST be reported before merge
+- AND the check MUST reuse the shared native Markdown reference-label runtime
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any

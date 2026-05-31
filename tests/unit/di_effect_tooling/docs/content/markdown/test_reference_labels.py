@@ -343,6 +343,36 @@ def test_collect_line_findings_allows_anchor_specific_labels(
     assert findings == []
 
 
+def test_default_policy_rejects_raw_machine_authority_target_labels() -> None:
+    root = Path.cwd()
+    path = root / 'AGENTS.md'
+    lines = [
+        '- Machine-readable agent manifest: '
+        '[docs/_meta/agent_manifest.json](docs/_meta/agent_manifest.json)\n',
+        '- Active directive payload: '
+        '[docs/_meta/agent_directives/command_plane_convergence.json]'
+        '[directive-command-plane]\n',
+        '\n',
+        '[directive-command-plane]: docs/_meta/agent_directives/command_plane_convergence.json\n',
+    ]
+
+    findings = _collect_test_line_findings(
+        path,
+        lines,
+        policy=load_reference_label_policy(root),
+        root=root,
+    )
+
+    assert findings == [
+        f'{path}:1: replace link label "docs/_meta/agent_manifest.json" for target '
+        '"docs/_meta/agent_manifest.json" with "agent manifest"',
+        f'{path}:2: replace link label '
+        '"docs/_meta/agent_directives/command_plane_convergence.json" for target '
+        '"docs/_meta/agent_directives/command_plane_convergence.json" with '
+        '"command-plane directive JSON"',
+    ]
+
+
 def test_default_policy_rejects_generic_keys_on_active_repository_surfaces() -> None:
     policy = load_reference_label_policy()
     root = Path.cwd()

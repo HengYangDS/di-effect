@@ -113,6 +113,14 @@ target = "docs/dec/dec-index.md"
 labels = ["DEC Index"]
 
 [[reference_labels.canonical_target_labels]]
+target = "docs/_meta/agent_manifest.json"
+labels = ["agent manifest"]
+
+[[reference_labels.canonical_target_labels]]
+target = "docs/_meta/agent_directives/command_plane_convergence.json"
+labels = ["command-plane directive JSON"]
+
+[[reference_labels.canonical_target_labels]]
 target = "docs/guides/reference/repo-layout.md"
 labels = ["Repo Layout"]
 

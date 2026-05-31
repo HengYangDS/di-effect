@@ -51,6 +51,14 @@ def test_defaults_are_loaded() -> None:
         doc_native_markdown_policy.load_reference_label_policy().archive_path_segments
         == frozenset({'archive'})
     )
+    canonical_targets = {
+        row.target_path: row.labels
+        for row in doc_native_markdown_policy.load_reference_label_policy().canonical_target_labels
+    }
+    assert canonical_targets['docs/_meta/agent_manifest.json'] == ('agent manifest',)
+    assert canonical_targets['docs/_meta/agent_directives/command_plane_convergence.json'] == (
+        'command-plane directive JSON',
+    )
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

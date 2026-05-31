@@ -9,9 +9,8 @@ without making any vendor-specific wrapper root canonical.
 - Core agent workflow rules: [Agent Guide](rules/agents/agents.md)
 - Active repo-wide directives: [Active Agent Directives](rules/agents/directives/active.md)
 - Shared and repo-local tracked skills: [Skills](skills/README.md)
-- Machine-readable agent manifest: [docs/\_meta/agent_manifest.json](docs/_meta/agent_manifest.json)
-- Active directive payload:
-  [docs/\_meta/agent_directives/command_plane_convergence.json][directive-command-plane]
+- Machine-readable agent manifest: [agent manifest](docs/_meta/agent_manifest.json)
+- Active directive payload: [command-plane directive JSON][directive-command-plane]
 - OpenSpec change workflow and lifecycle guidance:
   [OpenSpec change workflow](openspec/changes/README.md)
 - MCP runtime and bridge guidance: [MCP runtime and bridge guidance](tools/mcp/README.md)

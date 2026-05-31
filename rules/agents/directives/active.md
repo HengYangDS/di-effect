@@ -20,8 +20,7 @@ Machine facts live in the linked JSON payloads; this file is the human-readable 
 ## Loading Order
 
 - Read this file after [Agent Guide](../agents.md).
-- Load the active machine payload from
-  [docs/\_meta/agent_directives/command_plane_convergence.json][directive-command-plane-json].
+- Load the active machine payload from [command-plane directive JSON][directive-command-plane-json].
 - Project the active revision into `var/tools/control_plane/directive.json`.
 - Heartbeats, task metadata, changed-scope governance facts, and lease flows must reflect the active
   directive revision.
@@ -74,8 +73,7 @@ next validation command.
 
 ### `repo.command_plane_convergence` rev 28
 
-- Authority:
-  [docs/\_meta/agent_directives/command_plane_convergence.json][directive-command-plane-json]
+- Authority: [command-plane directive JSON][directive-command-plane-json]
 - Durable rationale: [DEC-011][decision-command-plane-convergence]
 - Summary: converge governed command surfaces on the `di-effect` root CLI; package-owned command
   modules are implementation, not public entrypoints.
