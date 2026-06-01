@@ -71,7 +71,7 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
         (
             ['repo', 'branch', 'audit-forbidden-remote', '--help'],
             (
-                'Run the forbidden remote-branch audit.',
+                'Audit local remote-tracking refs for published task/* and integration/* residue.',
                 '--output-json-path',
             ),
         ),

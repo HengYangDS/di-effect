@@ -42,6 +42,7 @@ candidate_status = "global-replacement-benchmark-required"
 pilot_framework = "cyclopts"
 pilot_status = "leaf-command-active"
 pilot_command_tool_ids = [
+  "repo.branch.audit-forbidden-remote",
   "repo.branch.gitlab-admin",
   "repo.branch.promotion-policy",
 ]

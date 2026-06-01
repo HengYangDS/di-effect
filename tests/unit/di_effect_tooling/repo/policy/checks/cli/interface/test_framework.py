@@ -47,6 +47,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
     assert framework_policy.CLI_FRAMEWORK_PILOT_FRAMEWORK == 'cyclopts'
     assert framework_policy.CLI_FRAMEWORK_PILOT_STATUS == 'leaf-command-active'
     assert framework_policy.CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS == (
+        'repo.branch.audit-forbidden-remote',
         'repo.branch.gitlab-admin',
         'repo.branch.promotion-policy',
     )

@@ -10,15 +10,17 @@ Boundary: CLI parsing, report rendering, and delegation to remote-audit helpers 
 # ============================================================================
 
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.branch_promotion.remote_audit import ForbiddenRemoteBranchAuditEntry
 from di_effect_tooling.repo.branch_promotion.remote_audit import audit_forbidden_remote_branches
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 
@@ -27,45 +29,82 @@ from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 # ============================================================================
 
 _DEFAULT_OUTPUT_JSON_PATH = 'var/artifacts/coordination/forbidden_remote_branch_audit.json'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.branch.audit-forbidden-remote')
+_EXPLICIT_OPTIONS = {
+    'output_json_path': ('--output-json-path',),
+    'remote_name': ('--remote-name',),
+    'strict': ('--strict', '--no-strict'),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Audit local remote-tracking refs for published task/* and integration/* residue.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
+@app.default
 def run(
-    ctx: typer.Context,
-    output_json_path: str = typer.Option(
-        _DEFAULT_OUTPUT_JSON_PATH,
-        '--output-json-path',
-        help='JSON audit report path.',
-    ),
-    remote_name: str | None = typer.Option(
-        None,
-        '--remote-name',
-        help='Optional remote-name filter (default: all locally tracked remotes).',
-    ),
-    strict: bool = typer.Option(
-        False,
-        '--strict/--no-strict',
-        help='Return non-zero when forbidden published remote branches remain.',
-    ),
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *,
+    output_json_path: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--output-json-path',
+            help='JSON audit report path.',
+        ),
+    ] = _DEFAULT_OUTPUT_JSON_PATH,
+    remote_name: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--remote-name',
+            help='Optional remote-name filter (default: all locally tracked remotes).',
+            show_default=False,
+        ),
+    ] = None,
+    strict: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--strict',
+            help='Return non-zero when forbidden published remote branches remain.',
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the forbidden remote-branch audit."""
-    return run_local_prepared_command(
+    args = prepare_cyclopts_callback_args(
         locals(),
-        runner_kwargs={'current_root': repo_root()},
-        runner=_run,
+        explicit_options=_EXPLICIT_OPTIONS,
     )
+    return _run(args, current_root=repo_root())
 
 
 # ============================================================================
@@ -133,3 +172,10 @@ def _summary(entries: tuple[ForbiddenRemoteBranchAuditEntry, ...]) -> dict[str, 
         if role in counts:
             counts[role] += 1
     return counts
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = cyclopts_app_main(app)

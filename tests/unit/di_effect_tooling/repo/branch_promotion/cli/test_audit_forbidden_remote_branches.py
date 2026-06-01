@@ -11,9 +11,9 @@ import pytest
 import di_effect_tooling.repo.branch_promotion.cli.audit_forbidden_remote_branches as module
 from di_effect_tooling.repo.branch_promotion.remote_audit import ForbiddenRemoteBranchAuditEntry
 from di_effect_tooling.repo.branch_promotion.remote_audit import ForbiddenRemoteBranchAuditResult
-from tests._factories import capture_run_local_prepared_command
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
+from tests._toml import write_toml_text_file
 from tests._tooling_reporting_support import capture_emit_lines
 from tests._tooling_reporting_support import silence_emit_lines
 
@@ -146,36 +146,84 @@ def test_run_returns_non_zero_in_strict_mode_when_forbidden_refs_remain(
     assert code == 1
 
 
-def test_run_delegates_to_run_local_prepared_command(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
-) -> None:
+def test_main_applies_config_defaults(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     calls = {}
-    ctx = object()
-
-    monkeypatch.setattr(
-        module,
-        'run_local_prepared_command',
-        capture_run_local_prepared_command(calls, return_code=13, payload_key='locals'),
+    config_path = tmp_path / 'tooling.toml'
+    write_toml_text_file(
+        config_path,
+        '\n'.join(
+            [
+                '[tools.forbidden_remote]',
+                'output_json_path = "var/configured.json"',
+                'remote_name = "origin"',
+                'strict = false',
+            ]
+        )
+        + '\n',
     )
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
-    code = module.run(
-        ctx=ctx,
-        output_json_path='var/out.json',
-        remote_name='origin',
-        strict=True,
-        config_path='config.toml',
-        config_section='tools.audit',
-        log_json=True,
+    def _fake_audit(current_root: Path, *, remote_name: str | None = None) -> object:
+        calls['current_root'] = current_root
+        calls['remote_name'] = remote_name
+        return _result(remote_name=remote_name, scanned_remote_names=('origin',))
+
+    monkeypatch.setattr(module, 'audit_forbidden_remote_branches', _fake_audit)
+    silence_emit_lines(monkeypatch, module)
+
+    code = module.main(['--config', str(config_path), '--config-section', 'tools.forbidden_remote'])
+
+    assert code == 0
+    assert calls == {
+        'current_root': tmp_path,
+        'remote_name': 'origin',
+    }
+    assert (tmp_path / 'var' / 'configured.json').is_file()
+
+
+def test_main_preserves_explicit_cli_options_over_config(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    calls = {}
+    config_path = tmp_path / 'tooling.toml'
+    write_toml_text_file(
+        config_path,
+        '\n'.join(
+            [
+                '[tools.forbidden_remote]',
+                'output_json_path = "var/configured.json"',
+                'remote_name = "origin"',
+            ]
+        )
+        + '\n',
+    )
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    def _fake_audit(current_root: Path, *, remote_name: str | None = None) -> object:
+        calls['current_root'] = current_root
+        calls['remote_name'] = remote_name
+        return _result(remote_name=remote_name, scanned_remote_names=('upstream',))
+
+    monkeypatch.setattr(module, 'audit_forbidden_remote_branches', _fake_audit)
+    silence_emit_lines(monkeypatch, module)
+
+    code = module.main(
+        [
+            '--config',
+            str(config_path),
+            '--config-section',
+            'tools.forbidden_remote',
+            '--output-json-path',
+            'var/explicit.json',
+            '--remote-name',
+            'upstream',
+        ]
     )
 
-    assert code == 13
-    assert calls['locals']['ctx'] is ctx
-    assert calls['locals']['output_json_path'] == 'var/out.json'
-    assert calls['locals']['remote_name'] == 'origin'
-    assert calls['locals']['strict'] is True
-    assert calls['locals']['config_path'] == 'config.toml'
-    assert calls['locals']['config_section'] == 'tools.audit'
-    assert calls['locals']['log_json'] is True
-    assert calls['kwargs']['runner'] is module._run
-    assert calls['kwargs']['runner_kwargs'] == {'current_root': tmp_path}
+    assert code == 0
+    assert calls == {
+        'current_root': tmp_path,
+        'remote_name': 'upstream',
+    }
+    assert (tmp_path / 'var' / 'explicit.json').is_file()
+    assert not (tmp_path / 'var' / 'configured.json').exists()

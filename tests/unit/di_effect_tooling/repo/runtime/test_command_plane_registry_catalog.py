@@ -341,6 +341,14 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
     assert run_spec.kind == 'callable'
 
     cyclopts_spec = _tool_spec(
+        'repo.branch.audit-forbidden-remote',
+        path=('repo', 'branch', 'audit-forbidden-remote'),
+        module='di_effect_tooling.repo.branch_promotion.cli.audit_forbidden_remote_branches',
+        importable=True,
+    )
+    assert cyclopts_spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+    cyclopts_spec = _tool_spec(
         'repo.branch.gitlab-admin',
         path=('repo', 'branch', 'gitlab-admin'),
         module='di_effect_tooling.repo.policy.checks.governance.gitlab.cli.branch_admin',
