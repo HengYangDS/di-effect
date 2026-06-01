@@ -34,6 +34,7 @@ def test_defaults_are_loaded() -> None:
         'repo.branch.promotion-policy',
         'repo.changed-scope.paths',
         'repo.check.artifacts.defaults',
+        'repo.check.artifacts.noncanonical',
     )
     gate_ids = {gate.id for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES}
     assert gate_ids == {

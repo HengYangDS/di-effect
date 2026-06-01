@@ -1726,7 +1726,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/noncanonical.py",
       "version_flag": false
     },

@@ -49,6 +49,7 @@ pilot_command_tool_ids = [
   "repo.branch.promotion-policy",
   "repo.changed-scope.paths",
   "repo.check.artifacts.defaults",
+  "repo.check.artifacts.noncanonical",
 ]
 migration_requires = [
   "command registry inventory parity for every public di-effect command",
