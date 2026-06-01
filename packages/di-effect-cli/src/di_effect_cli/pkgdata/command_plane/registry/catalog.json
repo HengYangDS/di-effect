@@ -1708,7 +1708,8 @@
         "floor"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.floor",
-      "help": "Check dependency floor coverage for tracked requirements files."
+      "help": "Check dependency floor coverage for tracked requirements files.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

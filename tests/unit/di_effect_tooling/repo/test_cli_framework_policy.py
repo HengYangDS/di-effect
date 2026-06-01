@@ -35,6 +35,7 @@ def test_defaults_are_loaded() -> None:
         'repo.changed-scope.paths',
         'repo.check.cli.config',
         'repo.check.dependencies.consistency',
+        'repo.check.dependencies.floor',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
     )

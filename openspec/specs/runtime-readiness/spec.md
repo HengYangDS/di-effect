@@ -997,3 +997,17 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   governed Cyclopts prepared-callback helper
 - AND command registry, root-help, and help-contract proof gates MUST prove the migrated command
   without adding a new executable surface
+
+#### Scenario: Cyclopts dependency-floor policy leaf preserves requirements floor validation
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set
+- WHEN `repo.check.dependencies.floor` is migrated to `kind = "cyclopts_app"`
+- THEN the command tool id MUST be present in the declared pilot command set
+- AND the command MUST remain a read-only policy check over tracked non-lock requirements files
+- AND lock-file exclusion, no-input skip behavior, invalid requirement findings, and missing
+  minimum-version findings MUST continue to be reported through the existing dependency-floor
+  outcome
+- AND shared `--config`, `--config-section`, and `--log-json` controls MUST be applied through the
+  governed Cyclopts prepared-callback helper
+- AND command registry, root-help, and help-contract proof gates MUST prove the migrated command
+  without adding a new executable surface
