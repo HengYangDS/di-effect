@@ -79,8 +79,6 @@ _ROOT_CASE_ROWS = (
         'boundaries.execution.surface_private_access',
         ('packages/demo/src/demo.py',),
     ),
-    ('command_surfaces.entrypoint_bootstrap', 'command_surfaces.entrypoint_bootstrap', ()),
-    ('command_surfaces.tool_shells', 'command_surfaces.tool_shells', ()),
     ('governance.access.facts', 'governance.access.facts', ()),
     ('governance.authority.tooling_core', 'governance.authority.tooling_core', ()),
     (

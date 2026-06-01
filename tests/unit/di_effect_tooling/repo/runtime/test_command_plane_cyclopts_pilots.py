@@ -113,3 +113,24 @@ def test_path_resolution_wrappers_is_registered_as_cyclopts_pilot() -> None:
     assert spec.path == ('repo', 'check', 'paths', 'resolution-wrappers')
     assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers'
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_policy_entrypoint_bootstrap_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.policy.entrypoint-bootstrap')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'policy', 'entrypoint-bootstrap')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_policy_tool_shells_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.policy.tool-shells')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'policy', 'tool-shells')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP

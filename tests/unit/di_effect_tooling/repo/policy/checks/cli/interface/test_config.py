@@ -9,6 +9,8 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.cli.reporting.output as output_module
+import di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap as command_surface_entrypoint_bootstrap_module
+import di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells as command_surface_tool_shells_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.consistency as dependency_consistency_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.floor as dependency_floor_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers as dependency_lock_markers_module
@@ -118,6 +120,22 @@ def test_dependency_floor_module_satisfies_cyclopts_config_contract() -> None:
 
 def test_dependency_lock_markers_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(dependency_lock_markers_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_command_surface_entrypoint_bootstrap_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(command_surface_entrypoint_bootstrap_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_command_surface_tool_shells_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(command_surface_tool_shells_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

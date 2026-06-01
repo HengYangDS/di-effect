@@ -56,6 +56,8 @@ pilot_command_tool_ids = [
   "repo.check.artifacts.noncanonical",
   "repo.check.paths.glob-selectors",
   "repo.check.paths.resolution-wrappers",
+  "repo.check.policy.entrypoint-bootstrap",
+  "repo.check.policy.tool-shells",
 ]
 migration_requires = [
   "command registry inventory parity for every public di-effect command",

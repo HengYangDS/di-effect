@@ -2288,8 +2288,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap",
       "help": "Validate noncanonical direct-run entrypoint bootstrap residue.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -2300,8 +2299,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells",
       "help": "Validate remaining tool shell surfaces are projection-only.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [

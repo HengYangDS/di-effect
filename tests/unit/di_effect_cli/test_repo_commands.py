@@ -407,6 +407,20 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'check', 'policy', 'entrypoint-bootstrap', '--help'],
+            (
+                'Reject governed noncanonical direct-run entrypoints',
+                '--log-json',
+            ),
+        ),
+        (
+            ['repo', 'check', 'policy', 'tool-shells', '--help'],
+            (
+                'Validate package-owned tool-shell surface classification.',
+                '--log-json',
+            ),
+        ),
+        (
             ['repo', 'workflow', 'examples', '--help'],
             (
                 'Run the repository examples sweep.',
