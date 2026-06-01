@@ -1697,7 +1697,8 @@
         "consistency"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.consistency",
-      "help": "Check dependency version consistency across tracked package metadata."
+      "help": "Check dependency version consistency across tracked package metadata.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

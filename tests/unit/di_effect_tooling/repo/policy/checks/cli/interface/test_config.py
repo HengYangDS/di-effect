@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.cli.reporting.output as output_module
+import di_effect_tooling.repo.policy.checks.cli.dependencies.consistency as dependency_consistency_module
 import di_effect_tooling.repo.policy.checks.cli.interface.config as module
 import di_effect_tooling.repo.policy.checks.surfaces.cli._config.policy as policy_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli.config as inspection_module
@@ -89,6 +90,14 @@ def test_missing_tokens_requires_cyclopts_config_tokens() -> None:
 
 def test_cli_config_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_dependency_consistency_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(dependency_consistency_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

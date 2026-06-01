@@ -54,6 +54,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.branch.promotion-policy',
         'repo.changed-scope.paths',
         'repo.check.cli.config',
+        'repo.check.dependencies.consistency',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
     )

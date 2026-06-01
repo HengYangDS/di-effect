@@ -11,6 +11,7 @@ Boundary: package metadata scanning and report emission only; dependency invento
 
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
@@ -18,7 +19,9 @@ from di_effect_tooling.cli.metadata.package import collect_package_records_or_ra
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.command import build_prepared_command_entrypoint
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.package.inventory.dependencies import collect_internal_package_names
 from di_effect_tooling.repo.package.inventory.dependencies import extract_package_dependencies
 from di_effect_tooling.repo.package.inventory.dependencies import (
@@ -27,6 +30,9 @@ from di_effect_tooling.repo.package.inventory.dependencies import (
 from di_effect_tooling.repo.package.inventory.dependencies import has_minimum_version
 from di_effect_tooling.repo.package.inventory.dependencies import parse_dependency_requirement
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -37,11 +43,57 @@ CHECK_TITLE = 'Dependency consistency'
 Entry = tuple[str, str]
 MarkerSet = set[str | None]
 GroupMarkerUsage = dict[str, dict[str, dict[str, MarkerSet]]]
-app, run, _run_app = build_prepared_command_entrypoint(
-    app_help='Check dependency version consistency across tracked package metadata.',
-    runner_attr='_run_dependency_consistency_check',
-    namespace=globals(),
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.dependencies.consistency')
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check dependency version consistency across tracked package metadata.',
+    help_formatter='plain',
+    version_flags=[],
 )
+
+
+@app.default
+def run(
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Run the dependency consistency check."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_dependency_consistency_check(args)
+
 
 # ============================================================================
 # Private Helpers
@@ -49,7 +101,47 @@ app, run, _run_app = build_prepared_command_entrypoint(
 
 
 def _run_dependency_consistency_check(_args: object) -> int:
-    return main()
+    root = repo_root()
+    try:
+        (
+            package_count,
+            seen,
+            marker_usage,
+            group_marker_usage,
+            invalid_requirements,
+            missing_min_versions,
+        ) = _collect_dependency_state(root)
+    except (TypeError, ValueError) as exc:
+        emit_check_error(CHECK_TITLE, reason=str(exc))
+        return PACKAGE_METADATA_ERROR_EXIT_CODE
+    conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
+    marker_mismatches = _find_marker_mismatches(marker_usage)
+    group_marker_mismatches = _find_group_marker_mismatches(group_marker_usage)
+
+    failed = (
+        conflicts
+        or marker_mismatches
+        or group_marker_mismatches
+        or invalid_requirements
+        or missing_min_versions
+    )
+    return emit_structured_check_outcome(
+        CHECK_TITLE,
+        failed=bool(failed),
+        sections=(
+            _failure_report_sections(
+                package_count=package_count,
+                conflicts=conflicts,
+                marker_mismatches=marker_mismatches,
+                group_marker_mismatches=group_marker_mismatches,
+                invalid_requirements=invalid_requirements,
+                missing_min_versions=missing_min_versions,
+            )
+            if failed
+            else ()
+        ),
+        report_type='dependency_consistency',
+    )
 
 
 class _RequirementState:
@@ -314,47 +406,4 @@ def _failure_report_sections(
 # Main
 # ============================================================================
 
-
-def main() -> int:
-    """CLI entrypoint."""
-    root = repo_root()
-    try:
-        (
-            package_count,
-            seen,
-            marker_usage,
-            group_marker_usage,
-            invalid_requirements,
-            missing_min_versions,
-        ) = _collect_dependency_state(root)
-    except (TypeError, ValueError) as exc:
-        emit_check_error(CHECK_TITLE, reason=str(exc))
-        return PACKAGE_METADATA_ERROR_EXIT_CODE
-    conflicts = {key: specs for key, specs in seen.items() if len(specs) > 1}
-    marker_mismatches = _find_marker_mismatches(marker_usage)
-    group_marker_mismatches = _find_group_marker_mismatches(group_marker_usage)
-
-    failed = (
-        conflicts
-        or marker_mismatches
-        or group_marker_mismatches
-        or invalid_requirements
-        or missing_min_versions
-    )
-    return emit_structured_check_outcome(
-        CHECK_TITLE,
-        failed=bool(failed),
-        sections=(
-            _failure_report_sections(
-                package_count=package_count,
-                conflicts=conflicts,
-                marker_mismatches=marker_mismatches,
-                group_marker_mismatches=group_marker_mismatches,
-                invalid_requirements=invalid_requirements,
-                missing_min_versions=missing_min_versions,
-            )
-            if failed
-            else ()
-        ),
-        report_type='dependency_consistency',
-    )
+main = cyclopts_app_main(app)
