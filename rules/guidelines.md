@@ -1,7 +1,7 @@
 # Development Guidelines
 
 Human-facing engineering guidance entrypoint. This page routes decisions; split content under
-[rules/guidelines/](guidelines/) owns the details, and the taxonomy is governed by
+[Guidelines Index](guidelines/) owns the details, and the taxonomy is governed by
 [agent guide contract policy](../.config/tooling/repo/agent_guide_contract.toml).
 
 ---
@@ -77,4 +77,4 @@ guideline file until that taxonomy has exactly one home for it.
 - Agent execution protocol: [Agent Guide](agents/agents.md)
 - Active directives: [Active Agent Directives](agents/directives/active.md)
 - Lint policy: [Lint Policy Rules](lint/README.md)
-- SSOT root: [docs/](../docs/)
+- SSOT root: [Docs Index](../docs/README.md)

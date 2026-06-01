@@ -16,6 +16,9 @@ from attrs import frozen
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.git.commands.files import git_ls_files
+from di_effect_tooling.repo.control_plane.checks.guidance._authority_link_labels import (
+    collect_canonical_target_label_policy_issues,
+)
 from di_effect_tooling.repo.control_plane.checks.guidance.agent_rules_taxonomy import (
     collect_agent_rules_taxonomy_issues,
 )
@@ -746,10 +749,12 @@ def _collect_issues(root: Path) -> list[str]:
         )
     )
     issues.extend(_collect_rule_tree_contract_issues(root, documents, visible_paths, policy))
+    reference_label_policy = load_reference_label_policy(root)
+    issues.extend(collect_canonical_target_label_policy_issues(policy, reference_label_policy))
     issues.extend(
         _collect_semantic_reference_label_issues(
             documents,
-            load_reference_label_policy(root),
+            reference_label_policy,
         )
     )
     document_contracts = (

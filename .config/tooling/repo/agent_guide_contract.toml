@@ -199,7 +199,7 @@ owns = "engineering decision interface and stable thresholds"
 must_not_own = "volatile commands, generated inventories, version pins"
 
 [[rules_root.placement_rows]]
-surface_label = "rules/guidelines/"
+surface_label = "Guidelines Index"
 surface_path = "rules/guidelines"
 owns = "engineering decision surfaces, rationale, compact examples, reference pages"
 must_not_own = "duplicate SSOT policy or historical migration plans"
@@ -217,7 +217,7 @@ owns = "SSOT policy, runbooks, ADR/DEC rationale, registries"
 must_not_own = "chat-local operating defaults"
 
 [[rules_root.placement_rows]]
-surface_label = ".config/tooling/repo/"
+surface_label = "Repo policy"
 surface_path = ".config/tooling/repo"
 owns = "machine-enforced repo policy facts"
 must_not_own = "explanatory prose-only rules"

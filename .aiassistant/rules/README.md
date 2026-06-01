@@ -10,8 +10,8 @@ These files are thin adapters for JetBrains AI Assistant project rules.
   [Docs Index](../../docs/README.md), [Rules System](../../rules/README.md),
   [OpenSpec change workflow](../../openspec/changes/README.md), and
   [MCP runtime and bridge guidance](../../tools/mcp/README.md).
-- Use [`repo-baseline.md`](repo-baseline.md) as the repo-wide **Always** rule.
-- Use [`self-review.md`](self-review.md) as the **Path to rules for AI Self-Review** target.
+- Use [Repo Baseline](repo-baseline.md) as the repo-wide **Always** rule.
+- Use [Self Review](self-review.md) as the **Path to rules for AI Self-Review** target.
 - Attach the scoped rule files below via **By file patterns** in PyCharm AI Assistant settings:
 
   - [`python-implementation.md`](python-implementation.md): `packages/**`, `tests/**`,

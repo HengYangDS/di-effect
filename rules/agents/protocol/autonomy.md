@@ -1,8 +1,7 @@
 # Agent Autonomy Defaults
 
 Purpose: reduce agent back-and-forth by codifying safe defaults for execution. See
-[`docs/guides/reference/autonomous-execution.md`][authority-autonomous-execution] for the SSOT
-protocol.
+[Autonomous Execution][authority-autonomous-execution] for the SSOT protocol.
 
 ---
 
@@ -107,9 +106,8 @@ protocol.
 - Capture 2-3 Option Cards in `var/evidence/<tag>/options/` before convergence.
 - Update SSOT/ADR before code when contracts change.
 - Run policy + test gates after convergence; summarize outcomes.
-- Apply default convergence gates from
-  [`docs/guides/reference/autonomous-execution.md`][authority-autonomous-execution] unless the brief
-  overrides them.
+- Apply default convergence gates from [Autonomous Execution][authority-autonomous-execution] unless
+  the brief overrides them.
 
 ---
 

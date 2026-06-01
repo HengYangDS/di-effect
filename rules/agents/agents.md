@@ -2,7 +2,7 @@
 
 Purpose: execution entrypoint for agents working in this repo. This file defines how to operate, not
 the architecture itself. For engineering principles and system contracts, use SSOT and
-[Development Guidelines](../guidelines.md) (content under [rules/guidelines/](../guidelines/)).
+[Development Guidelines](../guidelines.md) (content under [Guidelines Index](../guidelines/)).
 
 ---
 
@@ -164,8 +164,7 @@ collapse steps only when no tracked mutation, coordination debt, or validation g
 ## Autonomy and Reporting
 
 - Follow defaults and output requirements in [Agent Autonomy](protocol/autonomy.md).
-- Use [docs/guides/reference/autonomous-execution.md][authority-autonomous-execution] for SSOT
-  protocol.
+- Use [Autonomous Execution][authority-autonomous-execution] for SSOT protocol.
 - Store evidence under `var/evidence/<tag>/` when required.
 - When providing planning guidance or Next Steps for remaining work, present a complete multi-phase
   plan for the remaining scope (short-, mid-, long-term) rather than a single incremental step. Keep

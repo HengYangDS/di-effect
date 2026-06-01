@@ -117,12 +117,20 @@ target = "docs/_meta/agent_manifest.json"
 labels = ["agent manifest"]
 
 [[reference_labels.canonical_target_labels]]
+target = "docs/_meta"
+labels = ["Doc metadata"]
+
+[[reference_labels.canonical_target_labels]]
 target = "docs/_meta/agent_directives/command_plane_convergence.json"
 labels = ["command-plane directive JSON"]
 
 [[reference_labels.canonical_target_labels]]
 target = "docs/guides/reference/repo-layout.md"
 labels = ["Repo Layout"]
+
+[[reference_labels.canonical_target_labels]]
+target = "docs/guides/reference/autonomous-execution.md"
+labels = ["Autonomous Execution"]
 
 [[reference_labels.canonical_target_labels]]
 target = "docs/guides/reference/runbook-registry.md"
@@ -149,6 +157,10 @@ target = "rules/agents/protocol/autonomy.md"
 labels = ["Agent Autonomy"]
 
 [[reference_labels.canonical_target_labels]]
+target = "rules/agents/protocol"
+labels = ["agent protocol rules"]
+
+[[reference_labels.canonical_target_labels]]
 target = "rules/agents/protocol/coordination.md"
 labels = ["Agent Coordination"]
 
@@ -157,12 +169,32 @@ target = "rules/guidelines.md"
 labels = ["Development Guidelines"]
 
 [[reference_labels.canonical_target_labels]]
+target = "rules/agents/directives"
+labels = ["active directive rules"]
+
+[[reference_labels.canonical_target_labels]]
 target = "rules/guidelines/README.md"
 labels = ["Guidelines Index"]
 
 [[reference_labels.canonical_target_labels]]
+target = "rules/guidelines"
+labels = ["Guidelines Index"]
+
+[[reference_labels.canonical_target_labels]]
+target = "rules/guidelines/decision"
+labels = ["decision pages"]
+
+[[reference_labels.canonical_target_labels]]
 target = "rules/guidelines/reference/README.md"
 labels = ["Reference Index"]
+
+[[reference_labels.canonical_target_labels]]
+target = "rules/guidelines/reference"
+labels = ["reference pages"]
+
+[[reference_labels.canonical_target_labels]]
+target = "rules/guidelines/metadata/document-metadata.md"
+labels = ["Document Metadata"]
 
 [[reference_labels.canonical_target_labels]]
 target = "rules/lint/README.md"
@@ -181,9 +213,29 @@ target = "tools/mcp/README.md"
 labels = ["MCP runtime and bridge guidance"]
 
 [[reference_labels.canonical_target_labels]]
+target = ".aiassistant/rules/README.md"
+labels = ["AI Assistant Rules"]
+
+[[reference_labels.canonical_target_labels]]
+target = ".aiassistant/rules/repo-baseline.md"
+labels = ["Repo Baseline"]
+
+[[reference_labels.canonical_target_labels]]
+target = ".aiassistant/rules/self-review.md"
+labels = ["Self Review"]
+
+[[reference_labels.canonical_target_labels]]
+target = ".aiassistant/rules"
+labels = ["scoped AI Assistant rules"]
+
+[[reference_labels.canonical_target_labels]]
 target = ".config/tooling/repo/agent_guide_contract.toml"
 labels = ["agent guide contract policy"]
 
 [[reference_labels.canonical_target_labels]]
 target = ".config/tooling/repo/doc_native_markdown.toml"
 labels = ["native Markdown policy"]
+
+[[reference_labels.canonical_target_labels]]
+target = ".config/tooling/repo"
+labels = ["Repo policy"]

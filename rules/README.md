@@ -182,14 +182,14 @@ changes activation, ownership, stop behavior, or reference lookup.
 
 <!-- DOC-AUTO: rules_placement_taxonomy -->
 
-| Surface                                           | Owns                                                                                                | Must Not Own                                           |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| [Agent Guide](agents/agents.md)                   | agent entrypoint, protocol taxonomy, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
-| [Development Guidelines](guidelines.md)           | engineering decision interface and stable thresholds                                                | volatile commands, generated inventories, version pins |
-| [rules/guidelines/](guidelines/)                  | engineering decision surfaces, rationale, compact examples, reference pages                         | duplicate SSOT policy or historical migration plans    |
-| [Lint Policy Rules](lint/README.md)               | lint schemas and custom prose rules                                                                 | tracked debt baselines or tool configs                 |
-| [Docs Index](../docs/README.md)                   | SSOT policy, runbooks, ADR/DEC rationale, registries                                                | chat-local operating defaults                          |
-| [.config/tooling/repo/](../.config/tooling/repo/) | machine-enforced repo policy facts                                                                  | explanatory prose-only rules                           |
+| Surface                                 | Owns                                                                                                | Must Not Own                                           |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [Agent Guide](agents/agents.md)         | agent entrypoint, protocol taxonomy, worktree discipline, autonomy, coordination, active directives | architecture facts, command registries, package policy |
+| [Development Guidelines](guidelines.md) | engineering decision interface and stable thresholds                                                | volatile commands, generated inventories, version pins |
+| [Guidelines Index](guidelines/)         | engineering decision surfaces, rationale, compact examples, reference pages                         | duplicate SSOT policy or historical migration plans    |
+| [Lint Policy Rules](lint/README.md)     | lint schemas and custom prose rules                                                                 | tracked debt baselines or tool configs                 |
+| [Docs Index](../docs/README.md)         | SSOT policy, runbooks, ADR/DEC rationale, registries                                                | chat-local operating defaults                          |
+| [Repo policy](../.config/tooling/repo/) | machine-enforced repo policy facts                                                                  | explanatory prose-only rules                           |
 
 <!-- /DOC-AUTO -->
 

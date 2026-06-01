@@ -59,6 +59,12 @@ def test_defaults_are_loaded() -> None:
     assert canonical_targets['docs/_meta/agent_directives/command_plane_convergence.json'] == (
         'command-plane directive JSON',
     )
+    assert canonical_targets['docs/_meta'] == ('Doc metadata',)
+    assert canonical_targets['.config/tooling/repo'] == ('Repo policy',)
+    assert canonical_targets['rules/guidelines'] == ('Guidelines Index',)
+    assert canonical_targets['rules/guidelines/decision'] == ('decision pages',)
+    assert canonical_targets['rules/guidelines/reference'] == ('reference pages',)
+    assert canonical_targets['.aiassistant/rules'] == ('scoped AI Assistant rules',)
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

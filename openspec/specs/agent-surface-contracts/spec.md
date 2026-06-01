@@ -206,6 +206,17 @@ labels.
 - AND raw JSON path labels for those targets MUST be reported before merge
 - AND the check MUST reuse the shared native Markdown reference-label runtime
 
+#### Scenario: guide-contract authority labels are covered by canonical target policy
+
+- GIVEN `.config/tooling/repo/agent_guide_contract.toml` declares authority rows, required-reading
+  rows, placement rows, or role rows with a target path and visible label
+- WHEN `di-effect control-plane check guide` evaluates the repository
+- THEN every declared target/label pair MUST be present in
+  `.config/tooling/repo/doc_native_markdown.toml` canonical target-label policy
+- AND missing target rows or missing labels for an existing target MUST be reported before merge
+- AND the checker MUST reuse the shared native Markdown reference-label policy rather than adding a
+  guide-local link-label registry
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any

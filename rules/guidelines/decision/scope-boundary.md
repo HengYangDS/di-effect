@@ -36,11 +36,11 @@ with a higher authority, obey the higher authority and fix the lower projection.
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Tao constitution, kernel interpretation, judgment, compression | [Tao source text](../../../system/tao.md)                                                              |
 | Architecture, public API, package topology, durable policy     | [Docs Index](../../../docs/README.md) or ADR/DEC                                                       |
-| Machine-enforced paths, budgets, registries, manifests         | [`.config/tooling/repo/`](../../../.config/tooling/repo/) or `docs/_meta/`                             |
+| Machine-enforced paths, budgets, registries, manifests         | [Repo policy](../../../.config/tooling/repo/) or `docs/_meta/`                                         |
 | Governed change lifecycle and spec deltas                      | [OpenSpec change workflow](../../../openspec/changes/README.md)                                        |
 | Agent loading, worktree, autonomy, coordination, directives    | [Agent Guide](../../agents/agents.md)                                                                  |
 | Skill activation and MCP bridge contracts                      | [Skills](../../../skills/README.md) or [MCP runtime and bridge guidance](../../../tools/mcp/README.md) |
-| Stable engineering decision rules and thresholds               | [rules/guidelines/](./)                                                                                |
+| Stable engineering decision rules and thresholds               | [Guidelines Index](../)                                                                                |
 | Lint schemas and Vale styles                                   | [Lint Policy Rules](../../lint/README.md)                                                              |
 | Commands and runtime procedures                                | [runbook registry](../../../docs/guides/reference/runbook-registry.md)                                 |
 
