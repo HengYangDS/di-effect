@@ -97,6 +97,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'branch', 'gitlab-governance', '--help'],
+            (
+                'Validate the tracked GitLab branch governance contract.',
+                '--project-json',
+            ),
+        ),
+        (
             ['repo', 'task-branch', 'closeout', '--help'],
             (
                 'Close out one task branch.',

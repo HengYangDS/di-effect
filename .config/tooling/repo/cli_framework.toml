@@ -44,6 +44,7 @@ pilot_status = "leaf-command-active"
 pilot_command_tool_ids = [
   "repo.branch.audit-forbidden-remote",
   "repo.branch.gitlab-admin",
+  "repo.branch.gitlab-governance",
   "repo.branch.promotion-policy",
 ]
 migration_requires = [

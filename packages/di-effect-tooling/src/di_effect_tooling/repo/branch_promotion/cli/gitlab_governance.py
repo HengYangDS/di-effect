@@ -10,16 +10,18 @@ Boundary: reads tracked branch-governance policy and contributor docs only; it d
 # ============================================================================
 
 from pathlib import Path
+from typing import Annotated
 
 import di_effect_tooling.repo.branch_promotion.policy as branch_promotion_policy
 import di_effect_tooling.repo.policy.checks.governance.gitlab.branch as gitlab_branch_governance_policy
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -31,54 +33,94 @@ CONTRIBUTING_DOC_REL = Path('CONTRIBUTING.md')
 EXPECTED_MERGE_AUTHORITY = 'maintainer'
 EXPECTED_SQUASH_POLICY = 'required_or_strongly_preferred'
 EXPECTED_DELETE_SOURCE_BRANCH_POLICY = 'preferred'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.branch.gitlab-governance')
+_EXPLICIT_OPTIONS = {
+    'project_json': ('--project-json',),
+    'protected_branches_json': ('--protected-branches-json',),
+    'commit_signature_json': ('--commit-signature-json',),
+    'require_remote_observation': ('--require-remote-observation',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-PROJECT_JSON_OPTION = typer.Option(
-    None,
-    '--project-json',
-    help='Retained GitLab project API JSON payload, captured with license=true.',
-)
-
-PROTECTED_BRANCHES_JSON_OPTION = typer.Option(
-    None,
-    '--protected-branches-json',
-    help='Retained GitLab protected branches API JSON payload.',
-)
-
-COMMIT_SIGNATURE_JSON_OPTION = typer.Option(
-    None,
-    '--commit-signature-json',
-    help='Retained GitLab commit signature API JSON payload.',
-)
-
-REQUIRE_REMOTE_OBSERVATION_OPTION = typer.Option(
-    False,
-    '--require-remote-observation',
-    help='Fail when any GitLab remote-observation payload is omitted.',
-)
-
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Validate the tracked GitLab branch governance contract.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
+@app.default
 def run(
-    ctx: typer.Context,
-    project_json: str | None = PROJECT_JSON_OPTION,
-    protected_branches_json: str | None = PROTECTED_BRANCHES_JSON_OPTION,
-    commit_signature_json: str | None = COMMIT_SIGNATURE_JSON_OPTION,
-    require_remote_observation: bool = REQUIRE_REMOTE_OBSERVATION_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *,
+    project_json: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--project-json',
+            help='Retained GitLab project API JSON payload, captured with license=true.',
+            show_default=False,
+        ),
+    ] = None,
+    protected_branches_json: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--protected-branches-json',
+            help='Retained GitLab protected branches API JSON payload.',
+            show_default=False,
+        ),
+    ] = None,
+    commit_signature_json: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--commit-signature-json',
+            help='Retained GitLab commit signature API JSON payload.',
+            show_default=False,
+        ),
+    ] = None,
+    require_remote_observation: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--require-remote-observation',
+            negative=False,
+            help='Fail when any GitLab remote-observation payload is omitted.',
+            show_default=False,
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the GitLab branch governance contract check."""
-    return run_local_prepared_command(locals(), runner=_run_gitlab_governance_check)
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_gitlab_governance_check(args)
 
 
 # ============================================================================
@@ -87,7 +129,7 @@ def run(
 
 
 def _run_gitlab_governance_check(args: object) -> int:
-    return main(
+    return _evaluate_gitlab_governance_check(
         project_json=_optional_attr(args, 'project_json'),
         protected_branches_json=_optional_attr(args, 'protected_branches_json'),
         commit_signature_json=_optional_attr(args, 'commit_signature_json'),
@@ -437,12 +479,7 @@ def _tuple_text(values: tuple[str, ...]) -> str:
     return ', '.join(values)
 
 
-# ============================================================================
-# Main
-# ============================================================================
-
-
-def main(
+def _evaluate_gitlab_governance_check(
     *,
     project_json: str | None = None,
     protected_branches_json: str | None = None,
@@ -488,3 +525,10 @@ def main(
             'baseline block aligned with task/* -> integration/* -> submit/* -> dev -> master'
         ),
     )
+
+
+# ============================================================================
+# Main
+# ============================================================================
+
+main = cyclopts_app_main(app)

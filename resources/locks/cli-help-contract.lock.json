@@ -1636,7 +1636,9 @@
         "--protected-branches-json",
         "--require-remote-observation"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/gitlab_governance.py",
       "version_flag": false
     },

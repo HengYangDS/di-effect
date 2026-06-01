@@ -1382,6 +1382,7 @@
         "branch",
         "gitlab-governance"
       ],
+      "kind": "cyclopts_app",
       "module": "di_effect_tooling.repo.branch_promotion.cli.gitlab_governance",
       "help": "Validate the tracked GitLab branch governance contract."
     },

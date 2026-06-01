@@ -29,6 +29,7 @@ def test_defaults_are_loaded() -> None:
     assert cli_framework_policy.CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS == (
         'repo.branch.audit-forbidden-remote',
         'repo.branch.gitlab-admin',
+        'repo.branch.gitlab-governance',
         'repo.branch.promotion-policy',
     )
     gate_ids = {gate.id for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES}

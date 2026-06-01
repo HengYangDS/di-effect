@@ -1,0 +1,25 @@
+"""Tests for Cyclopts command-plane pilot bindings."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_KIND_CYCLOPTS_APP,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
+    resolve_command_plane_command_spec_for_tool,
+)
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_gitlab_governance_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.branch.gitlab-governance')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'branch', 'gitlab-governance')
+    assert spec.module == 'di_effect_tooling.repo.branch_promotion.cli.gitlab_governance'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
