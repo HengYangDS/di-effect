@@ -5,28 +5,61 @@
 # ============================================================================
 
 import importlib
+import sys
 from typing import Any
 from typing import cast
 
 import pytest
 
-from di_effect_tooling.python.pydoclint.runner import install_docstring_parser_yields_compat
+from di_effect_tooling.python.pydoclint.runner import install_docstring_parser_pydoclint_compat
 
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_docstring_parser_yields_compat_supports_pydoclint_import() -> None:
-    install_docstring_parser_yields_compat()
+def test_docstring_parser_pydoclint_compat_supports_pydoclint_import() -> None:
+    install_docstring_parser_pydoclint_compat()
 
     doc_module = importlib.import_module('pydoclint.utils.doc')
 
     assert hasattr(doc_module, 'Doc')
 
 
-def test_docstring_parser_yields_compat_projects_generator_returns() -> None:
-    install_docstring_parser_yields_compat()
+def test_docstring_parser_pydoclint_compat_projects_attr_type() -> None:
+    install_docstring_parser_pydoclint_compat()
+    from docstring_parser.common import DocstringAttr
+
+    attr = DocstringAttr(
+        args=['attribute', 'name'],
+        description='Attribute description.',
+        arg_name='name',
+        type_name='str',
+        is_optional=False,
+        default=None,
+    )
+
+    assert attr.arg_name == 'name'
+    assert attr.type_name == 'str'
+
+
+def test_pydoclint_cli_import_has_no_docstring_parser_side_effect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import docstring_parser.common as common
+
+    monkeypatch.delattr(common, 'DocstringAttr', raising=False)
+    monkeypatch.delattr(common, 'DocstringYields', raising=False)
+    sys.modules.pop('di_effect_tooling.python.cli.pydoclint', None)
+
+    importlib.import_module('di_effect_tooling.python.cli.pydoclint')
+
+    assert not hasattr(common, 'DocstringAttr')
+    assert not hasattr(common, 'DocstringYields')
+
+
+def test_docstring_parser_pydoclint_compat_projects_generator_returns() -> None:
+    install_docstring_parser_pydoclint_compat()
     from docstring_parser.common import Docstring
     from docstring_parser.common import DocstringReturns
 
@@ -51,14 +84,14 @@ def test_docstring_parser_yields_compat_projects_generator_returns() -> None:
     assert first_yield.yield_name == 'value'
 
 
-def test_docstring_parser_yields_compat_replaces_incompatible_yields_property(
+def test_docstring_parser_pydoclint_compat_replaces_incompatible_yields_property(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import docstring_parser.common as common
 
     monkeypatch.setattr(common.Docstring, 'many_yields', property(lambda _self: []), raising=False)
 
-    install_docstring_parser_yields_compat()
+    install_docstring_parser_pydoclint_compat()
 
     parsed = common.Docstring()
     item = common.DocstringReturns(

@@ -34,11 +34,13 @@ class _DocstringProbe(Protocol):
 # ============================================================================
 
 
-def install_docstring_parser_yields_compat() -> None:
-    """Provide the yield API expected by pydoclint when official docstring-parser is installed."""
+def install_docstring_parser_pydoclint_compat() -> None:
+    """Provide the parser metadata API expected by pydoclint."""
     import docstring_parser.common as common
 
     returns_type = common.DocstringReturns
+    if not hasattr(common, 'DocstringAttr'):
+        setattr(common, 'DocstringAttr', common.DocstringParam)  # noqa: B010
     needs_yields_adapter = _needs_yields_adapter(common.Docstring, returns_type)
     if not hasattr(returns_type, 'yield_name'):
         setattr(returns_type, 'yield_name', property(lambda self: self.return_name))  # noqa: B010
@@ -56,7 +58,7 @@ def install_docstring_parser_yields_compat() -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run pydoclint with the repository compatibility adapter installed."""
-    install_docstring_parser_yields_compat()
+    install_docstring_parser_pydoclint_compat()
     pydoclint_main = import_module('pydoclint.main').main
 
     try:

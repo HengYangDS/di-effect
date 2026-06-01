@@ -371,6 +371,20 @@ def test_run_explain_policy_prints_live_policy_without_requiring_pydoclint(
     assert any('^(?:docs|scripts)(?:[\\\\/]|$)' in line for line in lines)
 
 
+def test_run_installs_docstring_parser_compat_after_module_check(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    import docstring_parser.common as common
+
+    monkeypatch.delattr(common, 'DocstringAttr', raising=False)
+    monkeypatch.delattr(common, 'DocstringYields', raising=False)
+    _patch_runtime(monkeypatch, tmp_path, targets=[])
+
+    assert run_pydoclint.run(TestNamespace(paths=None, explain_policy=False)) == 0
+    assert hasattr(common, 'DocstringAttr')
+    assert hasattr(common, 'DocstringYields')
+
+
 def test_run_skips_scoped_targets_on_cache_hit(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

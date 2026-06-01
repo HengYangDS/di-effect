@@ -12,6 +12,7 @@ Boundary: inspects interpreter readiness and optional repair commands only; it d
 # Imports
 # ============================================================================
 
+import importlib
 import importlib.util
 import sys
 from functools import partial
@@ -46,6 +47,7 @@ _HOST_ENV_PYTHON_ENSURE_COMMAND = build_command_plane_tool_text('env.python', '-
 DEV_REQUIREMENTS_LOCK = Path('.config/requirements/requirements-dev.lock')
 DEV_REQUIREMENTS_TXT = Path('.config/requirements/requirements-dev.txt')
 _EXTERNALLY_MANAGED_MARKERS = ('externally-managed-environment', 'externally managed')
+_PYDOCLINT_COMPAT_LABEL = 'pydoclint command-plane compatibility'
 REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
     ('pytest', 'pytest'),
     ('mypy', 'mypy'),
@@ -54,6 +56,12 @@ VERSIONED_REQUIRED_MODULES: tuple[tuple[str, str, tuple[int, int]], ...] = (
     ('ruff', 'ruff', (3, 7)),
     ('build', 'build', (3, 9)),
     ('pre_commit', 'pre_commit', (3, 10)),
+)
+RUNTIME_IMPORT_PROBES: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (
+        _PYDOCLINT_COMPAT_LABEL,
+        ('pydoclint.utils.doc', 'di_effect_tooling.python.cli.pydoclint'),
+    ),
 )
 MDFORMAT_MIN_PYTHON = (3, 9)
 
@@ -83,6 +91,32 @@ def _check_mdformat_runtime(root: Path) -> str | None:
     return None
 
 
+def _prepare_runtime_import_probe(label: str) -> str | None:
+    if label != _PYDOCLINT_COMPAT_LABEL:
+        return None
+    try:
+        from di_effect_tooling.python.pydoclint.runner import (
+            install_docstring_parser_pydoclint_compat,
+        )
+
+        install_docstring_parser_pydoclint_compat()
+    except Exception as exc:  # noqa: BLE001
+        return f'import failed for {label}: compatibility adapter: {exc}'
+    return None
+
+
+def _runtime_import_issue(label: str, module_names: Sequence[str]) -> str | None:
+    prepare_issue = _prepare_runtime_import_probe(label)
+    if prepare_issue:
+        return prepare_issue
+    for module_name in module_names:
+        try:
+            importlib.import_module(module_name)
+        except Exception as exc:  # noqa: BLE001
+            return f'import failed for {label}: {module_name}: {exc}'
+    return None
+
+
 def _active_python_version() -> tuple[int, int]:
     """Return the active interpreter major/minor version."""
     return sys.version_info[:2]
@@ -108,6 +142,10 @@ def _collect_issues(root: Path) -> list[str]:
         if _module_available(module_name):
             continue
         issues.append(f'missing module for {label}: {module_name}')
+    for label, module_names in RUNTIME_IMPORT_PROBES:
+        issue = _runtime_import_issue(label, module_names)
+        if issue:
+            issues.append(issue)
     mdformat_issue = _check_mdformat_runtime(root)
     if mdformat_issue:
         issues.append(mdformat_issue)

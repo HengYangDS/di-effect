@@ -38,6 +38,7 @@ from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_stderr
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.process.modules import require_module
+from di_effect_tooling.python.pydoclint.runner import install_docstring_parser_pydoclint_compat
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_paths
 from di_effect_tooling.repo.runtime.paths.root import repo_root
@@ -128,6 +129,7 @@ def run(args: object) -> int:
         install_hint='pydoclint not installed; install dev requirements to enable',
     ):
         return 1
+    install_docstring_parser_pydoclint_compat()
     targets = _resolve_targets(root, list(getattr(args, 'paths', None) or []))
     if not targets:
         emit_line('No Python files to lint.')

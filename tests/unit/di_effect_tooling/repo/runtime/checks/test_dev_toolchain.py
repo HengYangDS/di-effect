@@ -56,3 +56,39 @@ def test_mdformat_probe_reports_modern_runtime_errors(monkeypatch: pytest.Monkey
     assert dev_toolchain._check_mdformat_runtime(Path('/repo')) == (
         'mdformat runtime unavailable: missing mdformat'
     )
+
+
+def test_collect_issues_reports_runtime_import_probe_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(dev_toolchain, '_required_modules_for_version', lambda _version: ())
+    monkeypatch.setattr(dev_toolchain, '_active_python_version', lambda: (3, 12))
+    monkeypatch.setattr(dev_toolchain, '_check_mdformat_runtime', lambda _root: None)
+    monkeypatch.setattr(
+        dev_toolchain,
+        'RUNTIME_IMPORT_PROBES',
+        (('broken probe', ('missing_runtime_probe_module',)),),
+    )
+
+    assert dev_toolchain._collect_issues(Path('/repo')) == [
+        'import failed for broken probe: missing_runtime_probe_module: '
+        "No module named 'missing_runtime_probe_module'"
+    ]
+
+
+def test_pydoclint_runtime_import_probe_prepares_adapter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import docstring_parser.common as common
+
+    monkeypatch.delattr(common, 'DocstringAttr', raising=False)
+    monkeypatch.delattr(common, 'DocstringYields', raising=False)
+
+    issue = dev_toolchain._runtime_import_issue(
+        dev_toolchain._PYDOCLINT_COMPAT_LABEL,
+        ('pydoclint.utils.doc',),
+    )
+
+    assert issue is None
+    assert hasattr(common, 'DocstringAttr')
+    assert hasattr(common, 'DocstringYields')
