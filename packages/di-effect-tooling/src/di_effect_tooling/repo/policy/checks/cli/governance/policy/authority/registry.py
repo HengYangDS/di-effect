@@ -5,13 +5,14 @@
 # ============================================================================
 
 from collections.abc import Callable
+from typing import Annotated
 from typing import Any
 
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
-from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -24,25 +25,70 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 CHECK_TITLE = 'Policy registry'
 CHECK_USAGE = build_command_plane_tool_text('repo.check.governance.policy-registry') + ' [PATH]'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.governance.policy-registry')
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Validate the policy registry TOML.',
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            help='Optional policy registry TOML path.',
+            show_default=False,
+        ),
+    ] = None,
+    /,
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Validate the policy registry TOML."""
+    prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+        ignore=('path',),
+    )
+    return _run(str(path) if path is not None else None)
+
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _run_policy_registry_check(args: object) -> int:
-    cli_args = require_runtime_namespace(args)
-    return _run(cli_args.path)
-
-
-def _optional_single_path(value: object) -> str | None:
-    paths = tuple(value) if isinstance(value, tuple) else (value,)
-    if not paths:
-        return None
-    if len(paths) > 1:
-        message = f'unexpected argument: {paths[1]}'
-        raise ValueError(message)
-    return str(paths[0])
 
 
 def _bootstrap_paths() -> None:
@@ -84,14 +130,4 @@ def _run(path: str | None) -> int:
 # Main
 # ============================================================================
 
-main = parsed_check_main(
-    CHECK_TITLE,
-    usage=CHECK_USAGE,
-    description='Validate the policy registry TOML.',
-    parse_args=compact_namespace_parser(
-        allow_positionals=True,
-        positional_name='path',
-        value_converters={'path': _optional_single_path},
-    ),
-    run_check=lambda args: _run_policy_registry_check(require_runtime_namespace(args)),
-)
+main = cyclopts_app_main(app)

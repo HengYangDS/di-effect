@@ -187,7 +187,9 @@ def test_governance_command_plane_specs_use_importable_command_owners() -> None:
     ):
         spec = _tool_spec(tool_id)
         module = importlib.import_module(spec.load_module or spec.module)
-        expected_attr = spec.app_attr if spec.kind == 'typer_app' else spec.callable_attr
+        expected_attr = (
+            spec.app_attr if spec.kind in {'cyclopts_app', 'typer_app'} else spec.callable_attr
+        )
         assert hasattr(module, expected_attr)
 
 

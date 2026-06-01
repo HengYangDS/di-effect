@@ -694,9 +694,6 @@ def test_callable_policy_check_specs_do_not_require_typer_apps() -> None:
     tool_ids = (
         'repo.check.boundaries.typevars',
         'repo.check.cli.framework',
-        'repo.check.governance.policy-registry',
-        'repo.check.governance.principle-coverage',
-        'repo.check.governance.principle-registry',
         'repo.check.layout.githooks',
         'repo.check.layout.governed-python',
         'repo.check.layout.package-pyproject',

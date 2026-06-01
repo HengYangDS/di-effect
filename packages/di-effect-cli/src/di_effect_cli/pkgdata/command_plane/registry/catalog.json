@@ -1915,7 +1915,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.registry",
       "help": "Validate the policy registry TOML.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": []
     },
     {
@@ -1939,8 +1939,10 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles",
       "help": "Validate tracked governance principle coverage metadata.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": [],
+      "app_attr": "coverage_app",
+      "callable_attr": "coverage_main",
       "example": "di-effect repo check governance principle-coverage"
     },
     {
@@ -1952,8 +1954,10 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles",
       "help": "Validate tracked governance principle registry metadata.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": [],
+      "app_attr": "registry_app",
+      "callable_attr": "registry_main",
       "example": "di-effect repo check governance principle-registry"
     },
     {

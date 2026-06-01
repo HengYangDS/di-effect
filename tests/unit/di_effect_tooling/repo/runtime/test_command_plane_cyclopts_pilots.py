@@ -115,6 +115,44 @@ def test_artifact_noncanonical_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_governance_policy_registry_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.policy-registry')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'policy-registry')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.registry'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_governance_principle_coverage_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.principle-coverage')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'principle-coverage')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+    assert spec.app_attr == 'coverage_app'
+
+
+def test_governance_principle_registry_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.principle-registry')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'principle-registry')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.policy.authority.principles'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+    assert spec.app_attr == 'registry_app'
+
+
 def test_path_glob_selectors_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.paths.glob-selectors')
 
