@@ -1438,6 +1438,7 @@
         "changed-scope",
         "paths"
       ],
+      "kind": "cyclopts_app",
       "module": "di_effect_tooling.repo.changed_scope.cli.paths",
       "help": "Print paths from a bound governance-facts changed scope.",
       "example": "di-effect repo changed-scope paths --match-regex '\\.(md|rst)$' --require-bound"

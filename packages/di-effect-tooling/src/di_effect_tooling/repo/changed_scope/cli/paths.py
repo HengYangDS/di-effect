@@ -14,57 +14,98 @@ import re
 import sys
 from collections.abc import Sequence
 from re import Pattern
+from typing import Annotated
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     load_bound_changed_scope_paths,
 )
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     require_frontloaded_changed_scope_paths,
 )
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.changed-scope.paths')
+_EXPLICIT_OPTIONS = {
+    'match_regex': ('--match-regex',),
+    'require_bound': ('--require-bound',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-MATCH_REGEX_OPTION = typer.Option(
-    '',
-    '--match-regex',
-    help='Optional Python regular expression used to filter repo-relative paths.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Print bound changed-scope paths.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
-REQUIRE_BOUND_OPTION = typer.Option(
-    False,
-    '--require-bound',
-    help='Fail when no governance-facts changed scope is bound.',
-)
 
-app = typer.Typer(help='Print bound changed-scope paths.', add_completion=False)
-
-
-@app.command()
+@app.default
 def run(
-    ctx: typer.Context,
     *,
-    match_regex: str = MATCH_REGEX_OPTION,
-    require_bound: bool = REQUIRE_BOUND_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    match_regex: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--match-regex',
+            help='Optional Python regular expression used to filter repo-relative paths.',
+            show_default=False,
+        ),
+    ] = '',
+    require_bound: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--require-bound',
+            negative=False,
+            help='Fail when no governance-facts changed scope is bound.',
+            show_default=False,
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Print bound changed-scope paths."""
-    return run_local_prepared_command(
+    args = prepare_cyclopts_callback_args(
         locals(),
-        runner=_run,
+        explicit_options=_EXPLICIT_OPTIONS,
     )
+    return _run(args)
 
 
 # ============================================================================
@@ -121,4 +162,4 @@ def _matching_paths(paths: Sequence[str], pattern: Pattern[str] | None) -> Seque
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

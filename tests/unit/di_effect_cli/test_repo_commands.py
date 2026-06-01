@@ -343,6 +343,14 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'changed-scope', 'paths', '--help'],
+            (
+                'Print bound changed-scope paths.',
+                '--match-regex',
+                '--require-bound',
+            ),
+        ),
+        (
             ['repo', 'workflow', 'examples', '--help'],
             (
                 'Run the repository examples sweep.',
