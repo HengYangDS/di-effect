@@ -10,6 +10,12 @@ from pathlib import Path
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.layout.githooks import githook_surface_tags
 from di_effect_tooling.repo.layout.workspace import TESTS_DIRNAME
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
+    CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH,
+)
 from di_effect_tooling.tests.changed.common import unique_existing_paths
 
 # ============================================================================
@@ -30,6 +36,33 @@ _EXECUTABLE_SURFACE_ALIAS_SHELL_TESTS = (
     / 'di_effect_tooling'
     / 'repo'
     / 'test_executable_surface_alias_shells.py',
+)
+_CLI_FRAMEWORK_POLICY_PATH = Path('.config') / 'tooling' / 'repo' / 'cli_framework.toml'
+_CLI_FRAMEWORK_POLICY_TESTS = (
+    Path('tests') / 'unit' / 'di_effect_tooling' / 'repo' / 'test_cli_framework_policy.py',
+    Path('tests')
+    / 'unit'
+    / 'di_effect_tooling'
+    / 'repo'
+    / 'policy'
+    / 'checks'
+    / 'cli'
+    / 'interface'
+    / 'test_framework.py',
+)
+_COMMAND_PLANE_REGISTRY_CONTRACT_TESTS = (
+    Path('tests')
+    / 'unit'
+    / 'di_effect_tooling'
+    / 'repo'
+    / 'runtime'
+    / 'test_command_plane_registry_catalog.py',
+    Path('tests')
+    / 'unit'
+    / 'di_effect_tooling'
+    / 'repo'
+    / 'runtime'
+    / 'test_command_plane_cyclopts_pilots.py',
 )
 _GITHOOK_TESTS_BY_SURFACE_TAG: dict[str, tuple[Path, ...]] = {
     'tracked_surface': _GITHOOK_CORE_REPO_TESTS,
@@ -115,4 +148,26 @@ def _collect_executable_surface_tests(root: Path, path: str) -> list[Path]:
         return []
     return unique_existing_paths(
         root / relative for relative in _EXECUTABLE_SURFACE_ALIAS_SHELL_TESTS
+    )
+
+
+def _collect_command_plane_contract_tests(root: Path, path: str) -> list[Path]:
+    normalized = Path(path)
+    selected: list[Path] = []
+    if normalized == _CLI_FRAMEWORK_POLICY_PATH:
+        selected.extend(root / relative for relative in _CLI_FRAMEWORK_POLICY_TESTS)
+        selected.extend(root / relative for relative in _COMMAND_PLANE_REGISTRY_CONTRACT_TESTS)
+    if _is_command_plane_registry_payload(normalized):
+        selected.extend(root / relative for relative in _COMMAND_PLANE_REGISTRY_CONTRACT_TESTS)
+    return unique_existing_paths(selected)
+
+
+def _is_command_plane_registry_payload(path: Path) -> bool:
+    if path == CLI_COMMAND_PLANE_REGISTRY_MANIFEST_REL_PATH:
+        return True
+    return (
+        path.suffix == '.json'
+        and len(path.parts) > len(CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH.parts)
+        and path.parts[: len(CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH.parts)]
+        == CLI_COMMAND_PLANE_REGISTRY_EXTENSION_DIR_REL_PATH.parts
     )

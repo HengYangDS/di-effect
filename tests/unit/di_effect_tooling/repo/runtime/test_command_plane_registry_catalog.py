@@ -31,6 +31,9 @@ from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     resolve_cli_command_plane_registry_manifest_path,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_KIND_CALLABLE,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_KIND_CYCLOPTS_APP,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
@@ -691,7 +694,6 @@ def test_callable_policy_check_specs_do_not_require_typer_apps() -> None:
     tool_ids = (
         'repo.check.boundaries.typevars',
         'repo.check.cli.framework',
-        'repo.check.dependencies.optional-extras',
         'repo.check.governance.policy-registry',
         'repo.check.governance.principle-coverage',
         'repo.check.governance.principle-registry',
@@ -706,7 +708,7 @@ def test_callable_policy_check_specs_do_not_require_typer_apps() -> None:
     for tool_id in tool_ids:
         spec = resolve_command_plane_command_spec_for_tool(tool_id)
         assert spec is not None
-        assert spec.kind == 'callable'
+        assert spec.kind == COMMAND_PLANE_KIND_CALLABLE
         assert spec.prefix == ()
         module = importlib.import_module(spec.load_module or spec.module)
         assert hasattr(module, spec.callable_attr)

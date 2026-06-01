@@ -21,6 +21,7 @@ from .common import normalize_path
 from .common import unique_existing_paths
 from .targets.package import _collect_package_test_files
 from .targets.package import _package_test_roots
+from .targets.surface import _collect_command_plane_contract_tests
 from .targets.surface import _collect_executable_surface_tests
 from .targets.surface import _collect_hook_tests
 from .targets.surface import _collect_test_path_targets
@@ -37,6 +38,7 @@ def _collect_precise_targets(root: Path, path: str) -> list[Path]:
     selected.extend(_collect_test_path_targets(root, path))
     selected.extend(_collect_hook_tests(root, path))
     selected.extend(_collect_executable_surface_tests(root, path))
+    selected.extend(_collect_command_plane_contract_tests(root, path))
     selected.extend(_collect_package_test_files(root, path))
     selected.extend(_collect_tool_test_files(root, path))
     return unique_existing_paths(selected)
