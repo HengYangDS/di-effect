@@ -2252,8 +2252,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors",
       "help": "Validate repo path-glob selector policy.",
-      "kind": "callable",
-      "prefix": [],
+      "kind": "cyclopts_app",
       "example": "di-effect repo check paths glob-selectors"
     },
     {
@@ -2265,8 +2264,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers",
       "help": "Validate path-resolution wrappers.",
-      "kind": "callable",
-      "prefix": [],
+      "kind": "cyclopts_app",
       "example": "di-effect repo check paths resolution-wrappers"
     },
     {

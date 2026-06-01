@@ -59,6 +59,8 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.dependencies.lock-markers',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
+        'repo.check.paths.glob-selectors',
+        'repo.check.paths.resolution-wrappers',
     )
     assert any(
         'command registry inventory parity' in item

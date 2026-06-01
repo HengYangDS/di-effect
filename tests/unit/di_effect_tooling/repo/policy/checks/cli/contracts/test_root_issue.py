@@ -109,8 +109,6 @@ _ROOT_CASE_ROWS = (
         (),
     ),
     ('governance.scope.access', 'governance.scope.access', ()),
-    ('paths.glob_selectors', 'paths.glob_selectors', ()),
-    ('paths.resolution_wrappers', 'paths.resolution_wrappers', ()),
     ('imports.public', 'imports.public', ('demo.py',)),
     ('imports.style', 'imports.style', ('demo.py',)),
     ('portability.capability_authority', 'portability.capability_authority', ()),

@@ -13,6 +13,8 @@ import di_effect_tooling.repo.policy.checks.cli.dependencies.consistency as depe
 import di_effect_tooling.repo.policy.checks.cli.dependencies.floor as dependency_floor_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers as dependency_lock_markers_module
 import di_effect_tooling.repo.policy.checks.cli.interface.config as module
+import di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors as path_glob_selectors_module
+import di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers as path_resolution_wrappers_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli._config.policy as policy_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli.config as inspection_module
 from tests._policy_check_cli_reporting_support import assert_failure_report
@@ -116,6 +118,22 @@ def test_dependency_floor_module_satisfies_cyclopts_config_contract() -> None:
 
 def test_dependency_lock_markers_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(dependency_lock_markers_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_path_glob_selectors_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(path_glob_selectors_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_path_resolution_wrappers_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(path_resolution_wrappers_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

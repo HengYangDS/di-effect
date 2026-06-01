@@ -393,6 +393,20 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'check', 'paths', 'glob-selectors', '--help'],
+            (
+                'Enforce shared repo-relative path-glob selector runtime usage',
+                '--log-json',
+            ),
+        ),
+        (
+            ['repo', 'check', 'paths', 'resolution-wrappers', '--help'],
+            (
+                'Validate path-resolution wrappers against canonical resolver helpers.',
+                '--log-json',
+            ),
+        ),
+        (
             ['repo', 'workflow', 'examples', '--help'],
             (
                 'Run the repository examples sweep.',

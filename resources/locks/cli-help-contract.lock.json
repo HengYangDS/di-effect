@@ -2476,16 +2476,30 @@
     {
       "command": "di-effect repo check paths glob-selectors",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/paths/glob_selectors.py",
       "version_flag": false
     },
     {
       "command": "di-effect repo check paths resolution-wrappers",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/paths/resolution_wrappers.py",
       "version_flag": false
     },

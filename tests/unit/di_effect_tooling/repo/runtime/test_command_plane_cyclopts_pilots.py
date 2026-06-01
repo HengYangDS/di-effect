@@ -95,3 +95,21 @@ def test_artifact_noncanonical_is_registered_as_cyclopts_pilot() -> None:
     assert spec.path == ('repo', 'check', 'artifacts', 'noncanonical')
     assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.artifacts.noncanonical'
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_path_glob_selectors_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.paths.glob-selectors')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'paths', 'glob-selectors')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_path_resolution_wrappers_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.paths.resolution-wrappers')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'paths', 'resolution-wrappers')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP

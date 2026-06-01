@@ -54,6 +54,8 @@ pilot_command_tool_ids = [
   "repo.check.dependencies.lock-markers",
   "repo.check.artifacts.defaults",
   "repo.check.artifacts.noncanonical",
+  "repo.check.paths.glob-selectors",
+  "repo.check.paths.resolution-wrappers",
 ]
 migration_requires = [
   "command registry inventory parity for every public di-effect command",
