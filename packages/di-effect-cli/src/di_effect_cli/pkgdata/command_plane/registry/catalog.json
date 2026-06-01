@@ -1720,8 +1720,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers",
       "help": "Ensure platform-specific packages in lock files include platform markers.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [

@@ -56,6 +56,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.cli.config',
         'repo.check.dependencies.consistency',
         'repo.check.dependencies.floor',
+        'repo.check.dependencies.lock-markers',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
     )

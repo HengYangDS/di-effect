@@ -2004,8 +2004,15 @@
     {
       "command": "di-effect repo check dependencies lock-markers",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/lock_markers.py",
       "version_flag": false
     },

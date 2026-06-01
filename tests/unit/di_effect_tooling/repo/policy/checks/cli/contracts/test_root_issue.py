@@ -81,7 +81,6 @@ _ROOT_CASE_ROWS = (
     ),
     ('command_surfaces.entrypoint_bootstrap', 'command_surfaces.entrypoint_bootstrap', ()),
     ('command_surfaces.tool_shells', 'command_surfaces.tool_shells', ()),
-    ('dependencies.lock_markers', 'dependencies.lock_markers', ()),
     ('governance.access.facts', 'governance.access.facts', ()),
     ('governance.authority.tooling_core', 'governance.authority.tooling_core', ()),
     (

@@ -51,6 +51,7 @@ pilot_command_tool_ids = [
   "repo.check.cli.config",
   "repo.check.dependencies.consistency",
   "repo.check.dependencies.floor",
+  "repo.check.dependencies.lock-markers",
   "repo.check.artifacts.defaults",
   "repo.check.artifacts.noncanonical",
 ]

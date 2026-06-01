@@ -70,6 +70,15 @@ def test_dependency_floor_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_dependency_lock_markers_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.dependencies.lock-markers')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'dependencies', 'lock-markers')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_artifact_defaults_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.artifacts.defaults')
 

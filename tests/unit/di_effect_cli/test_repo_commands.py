@@ -372,6 +372,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'check', 'dependencies', 'lock-markers', '--help'],
+            (
+                'Ensure platform-specific packages in lock files include platform markers.',
+                '--log-json',
+            ),
+        ),
+        (
             ['repo', 'check', 'artifacts', 'defaults', '--help'],
             (
                 'Enforce shared artifact-path defaults',
