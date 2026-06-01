@@ -10,10 +10,24 @@ Boundary: pydoclint process adaptation only; lint policy and target selection li
 # ============================================================================
 
 import sys
+from collections.abc import Callable
 from collections.abc import Sequence
 from importlib import import_module
+from typing import Protocol
 from typing import SupportsInt
 from typing import cast
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+
+class _DocstringProbe(Protocol):
+    """Minimal docstring shape needed to test parser yield compatibility."""
+
+    meta: list[object]
+    many_yields: Sequence[object]
+
 
 # ============================================================================
 # Public API
@@ -25,6 +39,7 @@ def install_docstring_parser_yields_compat() -> None:
     import docstring_parser.common as common
 
     returns_type = common.DocstringReturns
+    needs_yields_adapter = _needs_yields_adapter(common.Docstring, returns_type)
     if not hasattr(returns_type, 'yield_name'):
         setattr(returns_type, 'yield_name', property(lambda self: self.return_name))  # noqa: B010
     if not hasattr(common, 'DocstringYields'):
@@ -33,9 +48,9 @@ def install_docstring_parser_yields_compat() -> None:
         setattr(common.Docstring, 'attrs', property(lambda _self: []))  # noqa: B010
     if not hasattr(common.Docstring, 'size'):
         setattr(common.Docstring, 'size', property(_docstring_size))  # noqa: B010
-    if not hasattr(common.Docstring, 'many_yields'):
+    if needs_yields_adapter:
         setattr(common.Docstring, 'many_yields', property(_many_yields))  # noqa: B010
-    if not hasattr(common.Docstring, 'yields'):
+    if needs_yields_adapter or not hasattr(common.Docstring, 'yields'):
         setattr(common.Docstring, 'yields', property(_first_yield))  # noqa: B010
 
 
@@ -56,6 +71,24 @@ def main(argv: Sequence[str] | None = None) -> int:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _needs_yields_adapter(docstring_type: type[object], returns_type: type[object]) -> bool:
+    if not hasattr(docstring_type, 'many_yields'):
+        return True
+    try:
+        parsed = cast(_DocstringProbe, cast(Callable[[], object], docstring_type)())
+        item = cast(Callable[..., object], returns_type)(
+            args=['yields'],
+            description='generated values',
+            type_name='int',
+            is_generator=True,
+            return_name='value',
+        )
+        parsed.meta.append(item)
+        return list(parsed.many_yields) != [item]
+    except Exception:  # noqa: BLE001
+        return True
 
 
 def _many_yields(docstring: object) -> list[object]:

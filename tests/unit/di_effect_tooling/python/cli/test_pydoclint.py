@@ -4,7 +4,10 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -18,6 +21,12 @@ from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._namespace import command_result
 from tests._tooling_reporting_support import capture_check_skips
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+PYDOCLINT_RUNNER_MODULE = 'di_effect_tooling.python.pydoclint.runner'
 
 # ============================================================================
 # Private Helpers
@@ -58,8 +67,10 @@ def _write_cache(root: Path, entries: object) -> Path:
     return cache_path
 
 
-def _read_cache(root: Path) -> object:
-    return load_json_mapping_file(root / run_pydoclint.DEFAULT_CACHE_PATH)
+def _read_cache(root: Path) -> Mapping[str, object]:
+    return cast(
+        Mapping[str, object], load_json_mapping_file(root / run_pydoclint.DEFAULT_CACHE_PATH)
+    )
 
 
 # ============================================================================
@@ -135,7 +146,7 @@ def test_run_pydoclint_targets_batches_changed_files_by_package(
             [
                 run_pydoclint.sys.executable,
                 '-m',
-                'pydoclint.main',
+                PYDOCLINT_RUNNER_MODULE,
                 '--config',
                 'pyproject.toml',
                 'packages/di-effect-cli/src/di_effect_cli/app.py',
@@ -147,7 +158,7 @@ def test_run_pydoclint_targets_batches_changed_files_by_package(
             [
                 run_pydoclint.sys.executable,
                 '-m',
-                'pydoclint.main',
+                PYDOCLINT_RUNNER_MODULE,
                 '--config',
                 'pyproject.toml',
                 'packages/di-effect-tooling/src/di_effect_tooling/repo/defaults.py',
@@ -195,7 +206,7 @@ def test_run_pydoclint_targets_ignores_missing_targets(
             [
                 run_pydoclint.sys.executable,
                 '-m',
-                'pydoclint.main',
+                PYDOCLINT_RUNNER_MODULE,
                 '--config',
                 'pyproject.toml',
                 target,
@@ -442,8 +453,8 @@ def test_run_runs_only_uncached_batches(monkeypatch: pytest.MonkeyPatch, tmp_pat
     _patch_runtime(monkeypatch, tmp_path, targets=[package_target, package_target_two])
     _write_cache(tmp_path, {_cache_key(package_target): {'fingerprint': 'pkg-fingerprint'}})
 
-    def _fake_fingerprint(_root: object, targets: object) -> object:  # noqa: ANN001
-        fingerprints = {
+    def _fake_fingerprint(_root: object, targets: Sequence[str]) -> str:
+        fingerprints: dict[tuple[str, ...], str] = {
             (package_target, package_target_two): 'full-fingerprint',
             (package_target,): 'pkg-fingerprint',
             (package_target_two,): 'pkg-two-fingerprint',
