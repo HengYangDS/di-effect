@@ -57,6 +57,9 @@ WORKERS_ENV = 'DI_EFFECT_PYDOCLINT_WORKERS'
 CACHE_VERSION = 1
 DEFAULT_CACHE_PATH = Path('var/cache/quality/pydoclint.json')
 _CONFIG_PATH = Path('pyproject.toml')
+_PYDOCLINT_RUNNER_PATH = Path(
+    'packages/di-effect-tooling/src/di_effect_tooling/python/pydoclint/runner.py'
+)
 _SCOPED_CACHE = ScopedBatchCacheSpec(
     CACHE_ENV,
     CACHE_PATH_ENV,
@@ -328,8 +331,7 @@ def _run_pydoclint_batch(root: Path, batch: list[str]) -> dict:
     result = run_process_command(
         [
             sys.executable,
-            '-m',
-            'di_effect_tooling.python.pydoclint.runner',
+            str(root / _PYDOCLINT_RUNNER_PATH),
             '--config',
             'pyproject.toml',
             *batch,

@@ -23,12 +23,6 @@ from tests._namespace import command_result
 from tests._tooling_reporting_support import capture_check_skips
 
 # ============================================================================
-# Test Data
-# ============================================================================
-
-PYDOCLINT_RUNNER_MODULE = 'di_effect_tooling.python.pydoclint.runner'
-
-# ============================================================================
 # Private Helpers
 # ============================================================================
 
@@ -145,8 +139,7 @@ def test_run_pydoclint_targets_batches_changed_files_by_package(
         (
             [
                 run_pydoclint.sys.executable,
-                '-m',
-                PYDOCLINT_RUNNER_MODULE,
+                str(tmp_path / run_pydoclint._PYDOCLINT_RUNNER_PATH),  # noqa: SLF001
                 '--config',
                 'pyproject.toml',
                 'packages/di-effect-cli/src/di_effect_cli/app.py',
@@ -157,8 +150,7 @@ def test_run_pydoclint_targets_batches_changed_files_by_package(
         (
             [
                 run_pydoclint.sys.executable,
-                '-m',
-                PYDOCLINT_RUNNER_MODULE,
+                str(tmp_path / run_pydoclint._PYDOCLINT_RUNNER_PATH),  # noqa: SLF001
                 '--config',
                 'pyproject.toml',
                 'packages/di-effect-tooling/src/di_effect_tooling/repo/defaults.py',
@@ -205,8 +197,7 @@ def test_run_pydoclint_targets_ignores_missing_targets(
         (
             [
                 run_pydoclint.sys.executable,
-                '-m',
-                PYDOCLINT_RUNNER_MODULE,
+                str(tmp_path / run_pydoclint._PYDOCLINT_RUNNER_PATH),  # noqa: SLF001
                 '--config',
                 'pyproject.toml',
                 target,

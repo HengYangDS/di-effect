@@ -1,7 +1,7 @@
 """Pydoclint compatibility runner.
 
 Responsibility: run pydoclint after applying repo-owned dependency compatibility adapters.
-Usage: invoked as ``python -m di_effect_tooling.python.pydoclint.runner`` by the pydoclint CLI wrapper.
+Usage: invoked as a repo-local subprocess by the pydoclint CLI wrapper.
 Boundary: pydoclint process adaptation only; lint policy and target selection live in the CLI wrapper.
 """
 
