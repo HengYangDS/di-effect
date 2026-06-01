@@ -20,6 +20,12 @@ from di_effect_core.runtime.fingerprints.filesystem_content import append_path_c
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.git.commands.files import git_ls_files
+from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
+    iter_command_plane_command_specs,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_KIND_CYCLOPTS_APP,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
 )
@@ -27,6 +33,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup imp
 from ._framework.policy import CLI_FRAMEWORK_ADAPTER_ENFORCED_PREFIXES
 from ._framework.policy import CLI_FRAMEWORK_EXCLUDED_DIRS
 from ._framework.policy import CLI_FRAMEWORK_MIGRATION_PROOF_GATES
+from ._framework.policy import CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS
 from ._framework.policy import CLI_FRAMEWORK_POLICY_DEFAULT_PATH
 from ._framework.policy import CliFrameworkMigrationProofGate
 
@@ -132,6 +139,46 @@ def collect_cli_framework_migration_proof_gate_issues() -> list[str]:
                     f'{POLICY_PATH}: gate {gate.id!r} references unregistered '
                     f'command-plane tool id {tool_id!r}'
                 )
+    issues.extend(collect_cli_framework_pilot_issues())
+    return issues
+
+
+def collect_cli_framework_pilot_issues() -> list[str]:
+    """Return Cyclopts pilot command binding issues."""
+    declared = tuple(str(tool_id) for tool_id in CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS)
+    issues: list[str] = []
+    if not declared:
+        issues.append(f'{POLICY_PATH}: Cyclopts pilot command list must not be empty')
+        return issues
+    duplicates = sorted({tool_id for tool_id in declared if declared.count(tool_id) > 1})
+    if duplicates:
+        issues.append(
+            f'{POLICY_PATH}: duplicate Cyclopts pilot command tool ids: ' + ', '.join(duplicates)
+        )
+    declared_set = set(declared)
+    actual_cyclopts_tool_ids = {
+        spec.tool_id
+        for spec in iter_command_plane_command_specs()
+        if spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+    }
+    for tool_id in sorted(declared_set):
+        spec = resolve_command_plane_command_spec_for_tool(tool_id)
+        if spec is None:
+            issues.append(
+                f'{POLICY_PATH}: Cyclopts pilot command {tool_id!r} is not registered '
+                'on the command plane'
+            )
+            continue
+        if spec.kind != COMMAND_PLANE_KIND_CYCLOPTS_APP:
+            issues.append(
+                f'{POLICY_PATH}: Cyclopts pilot command {tool_id!r} must use '
+                f'{COMMAND_PLANE_KIND_CYCLOPTS_APP!r} binding'
+            )
+    extra = sorted(actual_cyclopts_tool_ids - declared_set)
+    if extra:
+        issues.append(
+            f'{POLICY_PATH}: undeclared Cyclopts command-plane bindings: ' + ', '.join(extra)
+        )
     return issues
 
 

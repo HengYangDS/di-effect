@@ -31,6 +31,9 @@ from di_effect_tooling.repo.runtime.command_plane_registry.manifest import (
     resolve_cli_command_plane_registry_manifest_path,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_KIND_CYCLOPTS_APP,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.argv import (
@@ -336,6 +339,14 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
         importable=True,
     )
     assert run_spec.kind == 'callable'
+
+    cyclopts_spec = _tool_spec(
+        'repo.branch.promotion-policy',
+        path=('repo', 'branch', 'promotion-policy'),
+        module='di_effect_tooling.repo.branch_promotion.cli.promotion_policy',
+        importable=True,
+    )
+    assert cyclopts_spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
 def test_command_plane_manifest_loader_reuses_payload_cache(

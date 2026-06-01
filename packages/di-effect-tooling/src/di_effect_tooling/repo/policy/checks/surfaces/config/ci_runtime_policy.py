@@ -61,6 +61,15 @@ from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import 
 from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
     CLI_FRAMEWORK_MIGRATION_REQUIRES,
 )
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_PILOT_FRAMEWORK,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
+    CLI_FRAMEWORK_PILOT_STATUS,
+)
 from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
     collect_cli_framework_migration_proof_gate_issues,
 )
@@ -276,10 +285,24 @@ def _check_cli_framework_policy(issues: list[str]) -> None:
         issues.append(
             '.config/tooling/repo/cli_framework.toml: candidate framework must remain cyclopts'
         )
-    if CLI_FRAMEWORK_CANDIDATE_STATUS != 'benchmark-required':
+    if CLI_FRAMEWORK_CANDIDATE_STATUS != 'global-replacement-benchmark-required':
         issues.append(
             '.config/tooling/repo/cli_framework.toml: cyclopts candidate status must remain '
-            'benchmark-required'
+            'global-replacement-benchmark-required'
+        )
+    if CLI_FRAMEWORK_PILOT_FRAMEWORK != 'cyclopts':
+        issues.append(
+            '.config/tooling/repo/cli_framework.toml: pilot framework must remain cyclopts'
+        )
+    if CLI_FRAMEWORK_PILOT_STATUS != 'leaf-command-active':
+        issues.append(
+            '.config/tooling/repo/cli_framework.toml: cyclopts pilot status must remain '
+            'leaf-command-active'
+        )
+    if 'repo.branch.promotion-policy' not in CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS:
+        issues.append(
+            '.config/tooling/repo/cli_framework.toml: cyclopts pilot commands must include '
+            'repo.branch.promotion-policy'
         )
     required_fragments = ('inventory parity', 'help', 'benchmark evidence')
     migration_text = '\n'.join(CLI_FRAMEWORK_MIGRATION_REQUIRES)

@@ -1,0 +1,96 @@
+"""Pydoclint compatibility runner.
+
+Responsibility: run pydoclint after applying repo-owned dependency compatibility adapters.
+Usage: invoked as ``python -m di_effect_tooling.python.pydoclint.runner`` by the pydoclint CLI wrapper.
+Boundary: pydoclint process adaptation only; lint policy and target selection live in the CLI wrapper.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+import sys
+from collections.abc import Sequence
+from importlib import import_module
+from typing import SupportsInt
+from typing import cast
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def install_docstring_parser_yields_compat() -> None:
+    """Provide the yield API expected by pydoclint when official docstring-parser is installed."""
+    import docstring_parser.common as common
+
+    returns_type = common.DocstringReturns
+    if not hasattr(returns_type, 'yield_name'):
+        setattr(returns_type, 'yield_name', property(lambda self: self.return_name))  # noqa: B010
+    if not hasattr(common, 'DocstringYields'):
+        setattr(common, 'DocstringYields', returns_type)  # noqa: B010
+    if not hasattr(common.Docstring, 'attrs'):
+        setattr(common.Docstring, 'attrs', property(lambda _self: []))  # noqa: B010
+    if not hasattr(common.Docstring, 'size'):
+        setattr(common.Docstring, 'size', property(_docstring_size))  # noqa: B010
+    if not hasattr(common.Docstring, 'many_yields'):
+        setattr(common.Docstring, 'many_yields', property(_many_yields))  # noqa: B010
+    if not hasattr(common.Docstring, 'yields'):
+        setattr(common.Docstring, 'yields', property(_first_yield))  # noqa: B010
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Run pydoclint with the repository compatibility adapter installed."""
+    install_docstring_parser_yields_compat()
+    pydoclint_main = import_module('pydoclint.main').main
+
+    try:
+        result = pydoclint_main(
+            args=list(sys.argv[1:] if argv is None else argv), standalone_mode=False
+        )
+    except SystemExit as exc:
+        return _normalize_exit_code(exc.code)
+    return _normalize_exit_code(result)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _many_yields(docstring: object) -> list[object]:
+    many_returns = getattr(docstring, 'many_returns', ())
+    return [item for item in many_returns if bool(getattr(item, 'is_generator', False))]
+
+
+def _first_yield(docstring: object) -> object | None:
+    for item in _many_yields(docstring):
+        return item
+    return None
+
+
+def _docstring_size(docstring: object) -> int:
+    meta = getattr(docstring, 'meta', ())
+    return (
+        int(getattr(docstring, 'short_description', None) is not None)
+        + int(getattr(docstring, 'long_description', None) is not None)
+        + len(meta) * 10
+    )
+
+
+def _normalize_exit_code(value: object) -> int:
+    if value is None:
+        return 0
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str):
+        return int(value.strip() or 0)
+    return int(cast(SupportsInt, value))
+
+
+# ============================================================================
+# Entrypoint
+# ============================================================================
+
+if __name__ == '__main__':
+    raise SystemExit(main())

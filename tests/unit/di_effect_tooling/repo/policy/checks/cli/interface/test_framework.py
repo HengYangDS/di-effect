@@ -35,13 +35,20 @@ def test_path_matches_prefix_accepts_exact_and_nested() -> None:
     )
 
 
-def test_cli_framework_decision_keeps_cyclopts_as_benchmark_candidate() -> None:
+def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
     assert framework_policy.CLI_FRAMEWORK_ACTIVE_FRAMEWORK == 'typer'
     assert framework_policy.CLI_FRAMEWORK_ACTIVE_ADAPTER == (
         'di_effect_tooling.cli.runtime_support.entrypoint'
     )
     assert framework_policy.CLI_FRAMEWORK_CANDIDATE_FRAMEWORK == 'cyclopts'
-    assert framework_policy.CLI_FRAMEWORK_CANDIDATE_STATUS == 'benchmark-required'
+    assert (
+        framework_policy.CLI_FRAMEWORK_CANDIDATE_STATUS == 'global-replacement-benchmark-required'
+    )
+    assert framework_policy.CLI_FRAMEWORK_PILOT_FRAMEWORK == 'cyclopts'
+    assert framework_policy.CLI_FRAMEWORK_PILOT_STATUS == 'leaf-command-active'
+    assert framework_policy.CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS == (
+        'repo.branch.promotion-policy',
+    )
     assert any(
         'command registry inventory parity' in item
         for item in framework_policy.CLI_FRAMEWORK_MIGRATION_REQUIRES
@@ -115,6 +122,32 @@ def test_cli_framework_migration_gate_check_flags_help_contract_tool_regression(
         ".config/tooling/repo/cli_framework.toml: gate 'help-exit-code-parity' "
         'tool_ids missing: repo.check.cli.help-contract'
     ]
+
+
+def test_cli_framework_pilot_check_rejects_undeclared_cyclopts_binding(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    specs = tuple(inspection_module.iter_command_plane_command_specs())
+    extra_spec = specs[0].__class__(
+        path=('demo',),
+        module='demo',
+        help='Demo.',
+        kind='cyclopts_app',
+        prefix=(),
+        tool_id='demo.cyclopts',
+    )
+    monkeypatch.setattr(
+        inspection_module,
+        'iter_command_plane_command_specs',
+        lambda: (*specs, extra_spec),
+    )
+
+    issues = inspection_module.collect_cli_framework_pilot_issues()
+
+    assert (
+        '.config/tooling/repo/cli_framework.toml: undeclared Cyclopts command-plane bindings: '
+        'demo.cyclopts'
+    ) in issues
 
 
 def test_collect_file_violations_flags_direct_click_import_in_enforced_prefix(

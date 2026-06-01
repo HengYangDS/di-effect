@@ -51,6 +51,7 @@ MAIN_FACTORY_CALL_NAMES = {
     'RootIssueCheck',
     'ScopedIssueCheck',
     'container_plan_main',
+    'cyclopts_app_main',
     'issue_check_dispatch_main',
     'parsed_check_main',
     'typer_app_main',

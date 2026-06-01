@@ -26,11 +26,15 @@ from di_effect_cli.command_plane.registry.catalog import iter_command_plane_comm
 from di_effect_cli.command_plane.registry.catalog import iter_command_plane_group_specs
 from di_effect_tooling.cli.runtime_support.entrypoint import CLIError
 from di_effect_tooling.cli.runtime_support.entrypoint import report_cli_error
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_app
 from di_effect_tooling.repo.runtime.command_plane_registry.model.command_spec import (
     CommandPlaneCommandSpec,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_KIND_CALLABLE,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
+    COMMAND_PLANE_KIND_CYCLOPTS_APP,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_KIND_TYPER_APP,
@@ -140,6 +144,12 @@ class _TyperExit(Protocol):
         ...
 
 
+class _CycloptsApp(Protocol):
+    def __call__(self, tokens: Sequence[str] | None = None, **kwargs: object) -> object:
+        """Run the Cyclopts app."""
+        ...
+
+
 def _register_group(
     groups: dict[tuple[str, ...], _TyperApp],
     group_spec: CommandPlaneGroupSpec,
@@ -200,6 +210,8 @@ def _build_command_callback(
     """Return the bound callback for one command-plane spec."""
     if command_spec.kind == COMMAND_PLANE_KIND_TYPER_APP:
         return _build_typer_app_callback(command_spec, typer)
+    if command_spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP:
+        return _build_cyclopts_app_callback(command_spec, typer)
     if command_spec.kind == COMMAND_PLANE_KIND_CALLABLE:
         return _build_callable_callback(command_spec, typer)
     message = f'Unsupported command-plane binding kind {command_spec.kind!r}'
@@ -222,6 +234,22 @@ def _build_typer_app_callback(
                 command_app=command_app,
                 prefix=command_spec.prefix,
             )
+            _raise_for_exit_code(result, typer)
+
+    return _with_typer_context_annotation(command, typer)
+
+
+def _build_cyclopts_app_callback(
+    command_spec: CommandPlaneCommandSpec,
+    typer: _TyperModule,
+) -> _CommandCallback:
+    """Return one Cyclopts-app passthrough callback."""
+
+    def command(ctx: _TyperContext) -> None:
+        with frontloaded_governance_context(command_spec, ctx):
+            load_module = command_spec.load_module or command_spec.module
+            command_app = cast(_CycloptsApp, _load_module_attr(load_module, command_spec.app_attr))
+            result = _invoke_cyclopts_app(ctx, command_app=command_app)
             _raise_for_exit_code(result, typer)
 
     return _with_typer_context_annotation(command, typer)
@@ -423,6 +451,16 @@ def _invoke_typer_app(
     except CLIError as exc:
         return report_cli_error(exc.message, exit_code=exc.exit_code, hint=exc.hint)
     return _coerce_exit_code(result)
+
+
+def _invoke_cyclopts_app(
+    ctx: _TyperContext,
+    *,
+    command_app: _CycloptsApp,
+) -> int:
+    """Invoke one canonical Cyclopts app behind a unified root command."""
+    args = list(getattr(ctx, 'args', ()) or ())
+    return run_cyclopts_app(command_app, args)
 
 
 def _resolve_prefixed_click_command(

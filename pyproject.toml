@@ -337,6 +337,8 @@ module = [
   "click.*",
   "coverage",
   "coverage.*",
+  "cyclopts",
+  "cyclopts.*",
   "contextvars",
   "contextvars.*",
   "defusedxml",

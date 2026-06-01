@@ -85,7 +85,7 @@ def test_report_cli_error_plain(
     assert 'log' in captured
 
 
-def test_runtime_defers_click_and_typer_imports_until_used() -> None:
+def test_runtime_defers_cli_framework_imports_until_used() -> None:
     real_import_module = importlib.import_module
     calls = []
 

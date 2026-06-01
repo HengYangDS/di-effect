@@ -1390,6 +1390,7 @@
         "branch",
         "promotion-policy"
       ],
+      "kind": "cyclopts_app",
       "module": "di_effect_tooling.repo.branch_promotion.cli.promotion_policy",
       "help": "Validate the canonical promotion path into integration and release branches."
     },

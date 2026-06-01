@@ -326,7 +326,14 @@ def _run_pydoclint_batches(root: Path, batches: list[list[str]]) -> int:
 def _run_pydoclint_batch(root: Path, batch: list[str]) -> dict:
     started = perf_counter()
     result = run_process_command(
-        [sys.executable, '-m', 'pydoclint.main', '--config', 'pyproject.toml', *batch],
+        [
+            sys.executable,
+            '-m',
+            'di_effect_tooling.python.pydoclint.runner',
+            '--config',
+            'pyproject.toml',
+            *batch,
+        ],
         cwd=root,
         capture_output=True,
     )

@@ -90,6 +90,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'branch', 'promotion-policy', '--help'],
+            (
+                'Validate the canonical branch promotion path.',
+                '--log-json',
+            ),
+        ),
+        (
             ['repo', 'task-branch', 'closeout', '--help'],
             (
                 'Close out one task branch.',

@@ -32,6 +32,9 @@ if TYPE_CHECKING:
     CLI_FRAMEWORK_ACTIVE_ADAPTER: str
     CLI_FRAMEWORK_CANDIDATE_FRAMEWORK: str
     CLI_FRAMEWORK_CANDIDATE_STATUS: str
+    CLI_FRAMEWORK_PILOT_FRAMEWORK: str
+    CLI_FRAMEWORK_PILOT_STATUS: str
+    CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS: tuple[str, ...]
     CLI_FRAMEWORK_MIGRATION_REQUIRES: tuple[str, ...]
     CLI_FRAMEWORK_MIGRATION_PROOF_GATES: tuple['CliFrameworkMigrationProofGate', ...]
 
@@ -50,6 +53,9 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CLI_FRAMEWORK_ACTIVE_ADAPTER',
     'CLI_FRAMEWORK_CANDIDATE_FRAMEWORK',
     'CLI_FRAMEWORK_CANDIDATE_STATUS',
+    'CLI_FRAMEWORK_PILOT_FRAMEWORK',
+    'CLI_FRAMEWORK_PILOT_STATUS',
+    'CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS',
     'CLI_FRAMEWORK_MIGRATION_REQUIRES',
     'CLI_FRAMEWORK_MIGRATION_PROOF_GATES',
 )
@@ -138,11 +144,22 @@ def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> 
         decision.get('candidate_status'),
         field='decision.candidate_status',
     )
+    namespace['CLI_FRAMEWORK_PILOT_FRAMEWORK'] = require_string(
+        decision.get('pilot_framework'),
+        field='decision.pilot_framework',
+    )
+    namespace['CLI_FRAMEWORK_PILOT_STATUS'] = require_string(
+        decision.get('pilot_status'),
+        field='decision.pilot_status',
+    )
     bind_string_tuple_fields(
         namespace,
         decision,
         section='decision',
-        bindings=(('CLI_FRAMEWORK_MIGRATION_REQUIRES', 'migration_requires'),),
+        bindings=(
+            ('CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS', 'pilot_command_tool_ids'),
+            ('CLI_FRAMEWORK_MIGRATION_REQUIRES', 'migration_requires'),
+        ),
     )
     namespace['CLI_FRAMEWORK_MIGRATION_PROOF_GATES'] = _parse_migration_proof_gates(
         decision.get('migration_proof_gate')

@@ -11,20 +11,22 @@ Boundary: reads CI env vars and repository policy; does not modify repository st
 
 import os
 from collections.abc import Mapping
+from typing import Annotated
 
 from attrs import frozen
 
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
+from di_effect_tooling.cli.reporting.output import configure_logging
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
 from di_effect_tooling.repo.branch_promotion.evaluator import RELEASE_TARGETS_TEXT
 from di_effect_tooling.repo.branch_promotion.evaluator import BranchPromotionEvaluation
 from di_effect_tooling.repo.branch_promotion.evaluator import evaluate_hosted_branch_promotion
 from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 
 # ============================================================================
 # Types and Constants
@@ -32,23 +34,53 @@ from di_effect_tooling.repo.branch_promotion.policy import normalize_branch_name
 
 CHECK_TITLE = 'Branch promotion policy'
 CHECK_HINT = 'export submit/* into dev first, then promote dev into master'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.branch.promotion-policy')
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Validate the canonical branch promotion path.', add_completion=False)
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Validate the canonical branch promotion path.',
+    help_formatter='plain',
+    version_flags=[],
+)
 
 
-@app.command()
+@app.default
 def run(
-    ctx: typer.Context,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the branch promotion validation."""
-    return run_local_prepared_command(locals(), runner=_run_promotion_policy_check)
+    _ = (config_path, config_section)
+    configure_logging(log_json)
+    return _run_current_environment()
 
 
 # ============================================================================
@@ -68,10 +100,6 @@ class PromotionContext:
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _run_promotion_policy_check(_args: object) -> int:
-    return main()
 
 
 def _resolve_gitlab_context(env: Mapping[str, str]) -> tuple[PromotionContext | None, str]:
@@ -150,11 +178,13 @@ def _evaluate(env: Mapping[str, str]) -> StatusCheckResult:
     )
 
 
+def _run_current_environment() -> int:
+    """Evaluate the active hosted merge/pull request context."""
+    return run_status_check(CHECK_TITLE, _evaluate, os.environ, hint=CHECK_HINT)
+
+
 # ============================================================================
 # Main
 # ============================================================================
 
-
-def main() -> int:
-    """Evaluate the active hosted merge/pull request context."""
-    return run_status_check(CHECK_TITLE, _evaluate, os.environ, hint=CHECK_HINT)
+main = cyclopts_app_main(app)
