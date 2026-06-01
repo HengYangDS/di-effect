@@ -351,6 +351,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'check', 'artifacts', 'defaults', '--help'],
+            (
+                'Enforce shared artifact-path defaults',
+                '--log-json',
+            ),
+        ),
+        (
             ['repo', 'workflow', 'examples', '--help'],
             (
                 'Run the repository examples sweep.',

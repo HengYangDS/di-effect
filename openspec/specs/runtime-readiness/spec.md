@@ -946,3 +946,14 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND it MUST include command-plane Cyclopts pilot registration tests for the migrated command
 - AND hosted portability suites MUST NOT be the first proof lane to discover stale policy-loader
   expectations for that pilot set
+
+#### Scenario: Cyclopts artifact-defaults policy leaf preserves check behavior
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set
+- WHEN `repo.check.artifacts.defaults` is migrated to `kind = "cyclopts_app"`
+- THEN the command tool id MUST be present in the declared pilot command set
+- AND the command MUST remain a read-only policy check over artifact-default target policies
+- AND shared `--config`, `--config-section`, and `--log-json` controls MUST be applied through the
+  governed Cyclopts prepared-callback helper
+- AND command registry, root-help, and help-contract proof gates MUST prove the migrated command
+  without adding a new executable surface

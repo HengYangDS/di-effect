@@ -53,6 +53,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.branch.gitlab-governance',
         'repo.branch.promotion-policy',
         'repo.changed-scope.paths',
+        'repo.check.artifacts.defaults',
     )
     assert any(
         'command registry inventory parity' in item

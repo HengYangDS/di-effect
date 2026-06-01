@@ -41,3 +41,12 @@ def test_changed_scope_paths_is_registered_as_cyclopts_pilot() -> None:
     assert spec.path == ('repo', 'changed-scope', 'paths')
     assert spec.module == 'di_effect_tooling.repo.changed_scope.cli.paths'
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_artifact_defaults_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.artifacts.defaults')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'artifacts', 'defaults')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.artifacts.defaults'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP

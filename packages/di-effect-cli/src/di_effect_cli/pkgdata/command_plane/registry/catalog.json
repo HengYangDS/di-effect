@@ -1463,7 +1463,8 @@
         "defaults"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.defaults",
-      "help": "Enforce shared artifact-path defaults for migrated autonomy and opportunity code."
+      "help": "Enforce shared artifact-path defaults for migrated autonomy and opportunity code.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

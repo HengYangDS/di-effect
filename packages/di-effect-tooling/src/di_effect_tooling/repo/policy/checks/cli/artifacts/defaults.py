@@ -11,10 +11,16 @@ Boundary: target scanning and report emission only; artifact policy constants st
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import build_prepared_command_entrypoint
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.entrypoints.delegation import extract_delegated_main_module
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -41,11 +47,57 @@ _TARGET_POLICIES: dict[str, dict[str, Sequence[str]]] = {
         for rel in _AUTONOMY_TARGETS
     },
 }
-app, run, _run_app = build_prepared_command_entrypoint(
-    app_help='Enforce shared artifact-path defaults for migrated autonomy code.',
-    runner_attr='_run_artifact_path_defaults_check',
-    namespace=globals(),
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.artifacts.defaults')
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Enforce shared artifact-path defaults for migrated autonomy and opportunity code.',
+    help_formatter='plain',
+    version_flags=[],
 )
+
+
+@app.default
+def run(
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Enforce shared artifact-path defaults."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_artifact_path_defaults_check(args)
+
 
 # ============================================================================
 # Private Helpers
@@ -158,7 +210,4 @@ def _run_artifact_path_defaults() -> int:
 # Main
 # ============================================================================
 
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entrypoint."""
-    return _run_app(argv)
+main = cyclopts_app_main(app)
