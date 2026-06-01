@@ -57,6 +57,8 @@ requirements as one readiness boundary for repo command-plane startup.
 - AND the prepared module MUST expose the fork parser symbols needed by pydoclint, including
   `ATTR_KEYWORDS`, `DocstringAttr`, and `DocstringYields`
 - AND fork-style yield metadata construction with `yield_name` MUST be accepted
+- AND existing fork-style `DocstringYields` metadata that is not a `DocstringReturns` subclass MUST
+  remain visible through normalized `many_yields`
 - AND the dev-toolchain check MUST report the interpreter ready when the locked requirements are
   otherwise installed and import-ready
 

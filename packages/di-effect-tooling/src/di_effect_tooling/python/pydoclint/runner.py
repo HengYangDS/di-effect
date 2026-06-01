@@ -134,8 +134,8 @@ def _needs_yields_adapter(docstring_type: type[object], returns_type: type[objec
 
 
 def _many_yields(docstring: object) -> list[object]:
-    many_returns = getattr(docstring, 'many_returns', ())
-    return [item for item in many_returns if bool(getattr(item, 'is_generator', False))]
+    meta = getattr(docstring, 'meta', ())
+    return [item for item in meta if bool(getattr(item, 'is_generator', False))]
 
 
 def _first_yield(docstring: object) -> object | None:

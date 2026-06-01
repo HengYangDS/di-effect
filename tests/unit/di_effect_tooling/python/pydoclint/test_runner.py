@@ -108,6 +108,56 @@ def test_docstring_parser_pydoclint_compat_projects_generator_returns() -> None:
     assert many_yields[1].yield_name == 'generated'
 
 
+def test_docstring_parser_pydoclint_compat_includes_existing_yields_type(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import docstring_parser.common as common
+
+    class ExistingDocstringYields:
+        def __init__(
+            self,
+            args: list[str],
+            description: str | None,
+            type_name: str | None,
+            is_generator: bool,
+            yield_name: str | None = None,
+        ) -> None:
+            self.args = args
+            self.description = description
+            self.type_name = type_name
+            self.is_generator = is_generator
+            self.yield_name = yield_name
+
+    monkeypatch.setattr(common, 'DocstringYields', ExistingDocstringYields, raising=False)
+    monkeypatch.setattr(common.Docstring, 'many_yields', property(lambda _self: []), raising=False)
+
+    install_docstring_parser_pydoclint_compat()
+
+    parsed = common.Docstring()
+    parsed.meta.append(
+        common.DocstringReturns(
+            args=['yields'],
+            description='generated values',
+            type_name='int',
+            is_generator=True,
+            return_name='value',
+        )
+    )
+    parsed.meta.append(
+        common.DocstringYields(
+            args=['yields'],
+            description='generated values',
+            type_name='int',
+            is_generator=True,
+            yield_name='generated',
+        )
+    )
+
+    patched = cast(Any, parsed)
+
+    assert [item.yield_name for item in patched.many_yields] == ['value', 'generated']
+
+
 def test_docstring_parser_pydoclint_compat_replaces_incompatible_yields_property(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
