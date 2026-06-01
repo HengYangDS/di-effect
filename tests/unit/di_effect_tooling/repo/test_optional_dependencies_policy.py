@@ -45,6 +45,16 @@ def test_defaults_are_loaded() -> None:
         for item in optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES
     )
     assert (
+        optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES[0].id
+        == 'core-invariant'
+    )
+    assert (
+        'repo.check.config.ci-runtime-policy'
+        in optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES[
+            0
+        ].tool_ids
+    )
+    assert (
         optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_GLOB
         == '.config/requirements/requirements-optional-pydantic*.lock'
     )
@@ -101,6 +111,12 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 'required_validator = "model_validate"',
                 'promotion_requires = ["benchmark"]',
                 '',
+                '[[pydantic.promotion_proof_gate]]',
+                'id = "core-invariant"',
+                'covers = ["live-core-invariant"]',
+                'tool_ids = ["repo.check.config.ci-runtime-policy"]',
+                'evidence_scope = "runtime-readiness.pydantic-optionality"',
+                '',
                 '[pydantic.lock_policy]',
                 'lock_glob = ".config/requirements/requirements-optional-pydantic*.lock"',
                 'base_group = "optional-pydantic"',
@@ -133,6 +149,9 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         )
         assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE == 'pkg-a'
         assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES == ('benchmark',)
+        assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES[0].id == (
+            'core-invariant'
+        )
         assert module.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS == (
             'requirements-optional-pydantic1',
         )
@@ -154,6 +173,53 @@ def test_pydantic_optional_boundary_passes_for_repository() -> None:
     issues = optional_dependencies_policy.collect_pydantic_optional_boundary_issues(Path.cwd())
 
     assert issues == []
+
+
+def test_pydantic_promotion_gate_policy_passes_for_repository() -> None:
+    issues = optional_dependencies_policy.collect_pydantic_promotion_gate_issues()
+
+    assert issues == []
+
+
+def test_pydantic_promotion_gate_policy_rejects_missing_or_unregistered_tools(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        optional_dependencies_policy,
+        'OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES',
+        (
+            optional_dependencies_policy.PydanticPromotionProofGate(
+                id='core-invariant',
+                covers=('wrong-coverage',),
+                tool_ids=('repo.check.config.ci-runtime-policy', 'missing.tool'),
+                evidence_scope='wrong-scope',
+            ),
+        ),
+    )
+
+    issues = optional_dependencies_policy.collect_pydantic_promotion_gate_issues()
+
+    assert (
+        '.config/tooling/repo/optional_dependencies.toml: missing pydantic promotion proof '
+        'gates: dependency-impact-benchmark, import-baseline'
+    ) in issues
+    assert (
+        '.config/tooling/repo/optional_dependencies.toml: pydantic promotion gate '
+        "'core-invariant' covers missing: live-core-invariant, optional-extra-boundary, "
+        'owner-package-boundary'
+    ) in issues
+    assert (
+        '.config/tooling/repo/optional_dependencies.toml: pydantic promotion gate '
+        "'core-invariant' tool_ids unknown: missing.tool"
+    ) in issues
+    assert (
+        '.config/tooling/repo/optional_dependencies.toml: pydantic promotion gate '
+        "'core-invariant' evidence_scope must be 'runtime-readiness.pydantic-optionality'"
+    ) in issues
+    assert (
+        '.config/tooling/repo/optional_dependencies.toml: pydantic promotion gate '
+        "'core-invariant' references unregistered command-plane tool id 'missing.tool'"
+    ) in issues
 
 
 def test_pydantic_optional_boundary_rejects_owner_mandatory_dependency(tmp_path: Path) -> None:

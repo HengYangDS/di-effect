@@ -858,3 +858,14 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   semantics synchronized with the tracked help lock
 - AND `di-effect repo check cli smoke` MUST remain the public command behavior proof for the
   migrated leaf command
+
+#### Scenario: pydantic optionality promotion gates are structured
+
+- GIVEN `.config/tooling/repo/optional_dependencies.toml` keeps Pydantic optional for
+  runtime-present validation
+- WHEN optional dependency policy is checked
+- THEN the policy MUST declare structured promotion proof gates for core invariants, import
+  baseline, and dependency impact benchmarking
+- AND each gate MUST declare coverage tokens, command-plane tool ids, and an evidence scope
+- AND every declared tool id MUST resolve to a registered command-plane command
+- AND Pydantic MUST NOT become mandatory until those promotion gates provide passing evidence

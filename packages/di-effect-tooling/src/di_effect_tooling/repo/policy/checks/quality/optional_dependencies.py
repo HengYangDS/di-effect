@@ -24,6 +24,12 @@ from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
+from .optional_dependency.pydantic_promotion_gates import PydanticPromotionProofGate
+from .optional_dependency.pydantic_promotion_gates import (
+    collect_pydantic_promotion_proof_gate_issues,
+)
+from .optional_dependency.pydantic_promotion_gates import parse_pydantic_promotion_proof_gates
+
 # ============================================================================
 # Type Checking
 # ============================================================================
@@ -37,6 +43,7 @@ if TYPE_CHECKING:
     OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY: str
     OPTIONAL_DEPENDENCIES_PYDANTIC_REQUIRED_VALIDATOR: str
     OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES: tuple[str, ...]
+    OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES: tuple['PydanticPromotionProofGate', ...]
     OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_GLOB: str
     OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_GROUP: str
     OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_GROUP_PREFIX: str
@@ -63,6 +70,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_REQUIRED_VALIDATOR',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES',
+    'OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_GLOB',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_GROUP',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_GROUP_PREFIX',
@@ -152,10 +160,23 @@ def collect_pydantic_optional_boundary_issues(root: Path) -> list[str]:
     root = root.resolve()
     lock_policy = _pydantic_lock_policy()
 
+    issues.extend(collect_pydantic_promotion_gate_issues())
     _check_pydantic_owner_package(issues, root, lock_policy=lock_policy)
     _check_pydantic_requirement_artifacts(issues, root, lock_policy=lock_policy)
     issues.extend(collect_pydantic_lock_policy_issues(root))
     return issues
+
+
+def collect_pydantic_promotion_gate_issues() -> list[str]:
+    """Return structured optional-to-mandatory Pydantic promotion proof issues."""
+    gates = cast(
+        tuple[PydanticPromotionProofGate, ...],
+        globals()['OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES'],
+    )
+    return collect_pydantic_promotion_proof_gate_issues(
+        gates,
+        policy_path=OPTIONAL_DEPENDENCIES_POLICY_PATH,
+    )
 
 
 # ============================================================================
@@ -380,6 +401,9 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     module_globals['OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES'] = require_string_tuple(
         pydantic.get('promotion_requires'),
         field='pydantic.promotion_requires',
+    )
+    module_globals['OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_PROOF_GATES'] = (
+        parse_pydantic_promotion_proof_gates(pydantic.get('promotion_proof_gate'))
     )
     lock_policy = pydantic.get('lock_policy')
     if not isinstance(lock_policy, dict):
