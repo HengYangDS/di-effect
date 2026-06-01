@@ -970,3 +970,16 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   governed Cyclopts prepared-callback helper
 - AND command registry, root-help, and help-contract proof gates MUST prove the migrated command
   without adding a new executable surface
+
+#### Scenario: Cyclopts CLI config self-check leaf preserves config wiring enforcement
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set
+- WHEN `repo.check.cli.config` is migrated to `kind = "cyclopts_app"`
+- THEN the command tool id MUST be present in the declared pilot command set
+- AND the command MUST remain a read-only self-check over command-plane config wiring sources
+- AND fingerprint/cache-backed issue-check behavior MUST remain owned by the existing policy helpers
+- AND the migrated self-check MUST satisfy the same governed Cyclopts prepared-callback helper
+  contract that it enforces for other migrated commands
+- AND it MUST continue to reject migrated Cyclopts config surfaces that bypass the helper contract
+- AND command registry, root-help, and help-contract proof gates MUST prove the migrated command
+  without adding a new executable surface

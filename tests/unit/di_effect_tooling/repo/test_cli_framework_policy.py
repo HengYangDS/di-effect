@@ -33,6 +33,7 @@ def test_defaults_are_loaded() -> None:
         'repo.branch.gitlab-governance',
         'repo.branch.promotion-policy',
         'repo.changed-scope.paths',
+        'repo.check.cli.config',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
     )

@@ -48,6 +48,7 @@ pilot_command_tool_ids = [
   "repo.branch.gitlab-governance",
   "repo.branch.promotion-policy",
   "repo.changed-scope.paths",
+  "repo.check.cli.config",
   "repo.check.artifacts.defaults",
   "repo.check.artifacts.noncanonical",
 ]

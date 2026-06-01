@@ -351,6 +351,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'check', 'cli', 'config', '--help'],
+            (
+                'Check CLI config option wiring.',
+                '--log-json',
+            ),
+        ),
+        (
             ['repo', 'check', 'artifacts', 'defaults', '--help'],
             (
                 'Enforce shared artifact-path defaults',

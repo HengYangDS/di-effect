@@ -87,6 +87,14 @@ def test_missing_tokens_requires_cyclopts_config_tokens() -> None:
     ]
 
 
+def test_cli_config_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
 def test_missing_tokens_accepts_mcp_server_callback_kernel() -> None:
     text = '\n'.join(
         [*policy_module.CLI_CONFIG_REQUIRED_TOKENS, 'run_cli_mcp_server_callback(mcp=mcp)']
