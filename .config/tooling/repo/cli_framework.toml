@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-06-01"
 
 [scan]
 default_paths = [
@@ -42,6 +42,7 @@ candidate_status = "global-replacement-benchmark-required"
 pilot_framework = "cyclopts"
 pilot_status = "leaf-command-active"
 pilot_command_tool_ids = [
+  "repo.branch.gitlab-admin",
   "repo.branch.promotion-policy",
 ]
 migration_requires = [

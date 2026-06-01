@@ -37,7 +37,7 @@ def test_missing_tokens_only_requires_shared_cli_tokens() -> None:
     assert missing == [
         'one of: prepare_cli_args, prepare_callback_args, run_local_prepared_command, '
         'run_prepared_command, run_cli_mcp_server_callback, run_cli_mcp_server_entrypoint, '
-        'build_check_command, build_prepared_command_entrypoint'
+        'build_check_command, build_prepared_command_entrypoint, prepare_cyclopts_callback_args'
     ]
     assert inspection_module.CLI_CONFIG_SCRIPT_PATH_GUIDANCE not in missing
 
@@ -64,6 +64,27 @@ def test_missing_tokens_accepts_prepare_callback_args_kernel() -> None:
     missing = inspection_module.missing_cli_config_tokens(text)
 
     assert missing == []
+
+
+def test_missing_tokens_accepts_cyclopts_prepare_kernel() -> None:
+    text = '\n'.join(policy_module.CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS)
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_missing_tokens_requires_cyclopts_config_tokens() -> None:
+    text = 'prepare_cyclopts_callback_args(locals())'
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == [
+        "name='--config'",
+        "name='--config-section'",
+        "name='--log-json'",
+        'explicit_options',
+    ]
 
 
 def test_missing_tokens_accepts_mcp_server_callback_kernel() -> None:

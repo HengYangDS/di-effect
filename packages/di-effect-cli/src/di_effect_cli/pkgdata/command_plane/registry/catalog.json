@@ -1372,6 +1372,7 @@
         "branch",
         "gitlab-admin"
       ],
+      "kind": "cyclopts_app",
       "module": "di_effect_tooling.repo.policy.checks.governance.gitlab.cli.branch_admin",
       "help": "Render the GitLab branch governance admin baseline."
     },

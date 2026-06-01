@@ -26,6 +26,7 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 if TYPE_CHECKING:
     CLI_CONFIG_REQUIRED_TOKENS: tuple[str, ...]
     CLI_CONFIG_ENTRYPOINT_TOKENS: tuple[str, ...]
+    CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS: tuple[str, ...]
     CLI_CONFIG_SCRIPT_PATH_GUIDANCE: str
     CLI_CONFIG_DOC_PATH: str
     CLI_CONFIG_CACHE_ENABLE_ENV: str
@@ -43,6 +44,7 @@ CLI_CONFIG_POLICY_PATH = CLI_CONFIG_POLICY_DEFAULT_PATH.as_posix()
 _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'CLI_CONFIG_REQUIRED_TOKENS',
     'CLI_CONFIG_ENTRYPOINT_TOKENS',
+    'CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS',
     'CLI_CONFIG_SCRIPT_PATH_GUIDANCE',
     'CLI_CONFIG_DOC_PATH',
     'CLI_CONFIG_CACHE_ENABLE_ENV',
@@ -65,6 +67,7 @@ def _apply_payload(namespace: dict[str, object], payload: dict[str, object]) -> 
         bindings=(
             ('CLI_CONFIG_REQUIRED_TOKENS', 'required_tokens'),
             ('CLI_CONFIG_ENTRYPOINT_TOKENS', 'entrypoint_tokens'),
+            ('CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS', 'cyclopts_required_tokens'),
         ),
     )
     bind_string_fields(

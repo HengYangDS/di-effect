@@ -840,3 +840,21 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND runner guidance strings MUST NOT document repo-owned `python -m` invocation
 - AND execution-boundary checks MUST remain clean for the runner callsite
 - AND the runner MUST remain internal to `di-effect repo check quality pydoclint`
+
+#### Scenario: Cyclopts pilot expansion is policy-bound
+
+- GIVEN Typer remains the active root command-plane framework
+- AND `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set
+- WHEN a command-plane command is migrated to `kind = "cyclopts_app"`
+- THEN that command tool id MUST be present in the declared Cyclopts pilot command set
+- AND `di-effect repo check cli framework` MUST report any undeclared Cyclopts command-plane binding
+  before merge
+- AND any migrated Cyclopts command that exposes `--config`, `--config-section`, or `--log-json`
+  MUST use the governed Cyclopts prepared-callback helper so file/env defaults do not override
+  explicit CLI tokens
+- AND `di-effect repo check cli config` MUST reject migrated Cyclopts config surfaces that bypass
+  that helper contract
+- AND `di-effect repo check cli help-contract` MUST keep the migrated command's public help
+  semantics synchronized with the tracked help lock
+- AND `di-effect repo check cli smoke` MUST remain the public command behavior proof for the
+  migrated leaf command

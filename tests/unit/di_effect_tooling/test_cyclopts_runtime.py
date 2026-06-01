@@ -41,7 +41,7 @@ def test_run_cyclopts_app_passes_argv_and_normalizes_exit() -> None:
     captured = []
 
     def app(tokens: object = None, **kwargs: object) -> int:
-        captured.append((tokens, kwargs))
+        captured.append((tokens, kwargs, runtime_module.active_cyclopts_tokens()))
         return 7
 
     assert runtime_module.run_cyclopts_app(app, ['--demo']) == 7
@@ -53,5 +53,18 @@ def test_run_cyclopts_app_passes_argv_and_normalizes_exit() -> None:
                 'print_error': False,
                 'result_action': 'return_int_as_exit_code_else_zero',
             },
+            ('--demo',),
         )
     ]
+
+
+def test_explicit_cyclopts_keys_accepts_split_and_equals_options() -> None:
+    options = {
+        'format_name': ('--format',),
+        'output': ('--output',),
+    }
+
+    assert runtime_module.explicit_cyclopts_keys(
+        options,
+        tokens=['--format=json', '--other', '--output', 'target.md'],
+    ) == {'format_name', 'output'}

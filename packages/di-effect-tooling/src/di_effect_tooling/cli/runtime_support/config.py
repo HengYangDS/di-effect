@@ -75,10 +75,35 @@ def apply_config(
     ignore: Iterable[str] | None = None,
 ) -> dict[str, str]:
     """Apply config and env defaults to CLI args."""
-    values = vars(args)
-    ignored = set(ignore or ())
-    keys = [key for key in values if key not in ignored]
+    keys = _configurable_keys(args, ignore=ignore)
     explicit = _explicit_params(ctx, keys)
+    return apply_config_defaults(
+        args,
+        explicit_keys=explicit,
+        config_path=config_path,
+        config_section=config_section,
+        env_prefix=env_prefix,
+        script_path=script_path,
+        base_dir=base_dir,
+        ignore=ignore,
+    )
+
+
+def apply_config_defaults(
+    args: object,
+    *,
+    explicit_keys: Iterable[str],
+    config_path: str | None,
+    config_section: str | None,
+    env_prefix: str | None = None,
+    script_path: Path | None = None,
+    base_dir: Path | None = None,
+    ignore: Iterable[str] | None = None,
+) -> dict[str, str]:
+    """Apply config and env defaults while preserving explicitly provided CLI keys."""
+    values = vars(args)
+    keys = _configurable_keys(args, ignore=ignore)
+    explicit = set(explicit_keys)
 
     config_values: dict[str, object] = {}
     if config_path:
@@ -201,6 +226,12 @@ def _explicit_params(ctx: typer.Context, keys: Iterable[str]) -> set[str]:
         if not param_uses_default(ctx, key):
             explicit.add(key)
     return explicit
+
+
+def _configurable_keys(args: object, *, ignore: Iterable[str] | None) -> list[str]:
+    values = vars(args)
+    ignored = set(ignore or ())
+    return [key for key in values if key not in ignored]
 
 
 def _profile_env_key_from_source(path: Path) -> str | None:

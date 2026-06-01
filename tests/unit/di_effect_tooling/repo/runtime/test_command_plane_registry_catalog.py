@@ -341,6 +341,14 @@ def test_command_plane_manifest_defaults_apply_to_catalog_and_extensions() -> No
     assert run_spec.kind == 'callable'
 
     cyclopts_spec = _tool_spec(
+        'repo.branch.gitlab-admin',
+        path=('repo', 'branch', 'gitlab-admin'),
+        module='di_effect_tooling.repo.policy.checks.governance.gitlab.cli.branch_admin',
+        importable=True,
+    )
+    assert cyclopts_spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+    cyclopts_spec = _tool_spec(
         'repo.branch.promotion-policy',
         path=('repo', 'branch', 'promotion-policy'),
         module='di_effect_tooling.repo.branch_promotion.cli.promotion_policy',

@@ -25,6 +25,7 @@ from di_effect_tooling.repo.module.import_surface import resolve_module_file
 from ._config.policy import CLI_CONFIG_CACHE_ENABLE_ENV
 from ._config.policy import CLI_CONFIG_CACHE_PATH_ENV
 from ._config.policy import CLI_CONFIG_CACHE_VERSION
+from ._config.policy import CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS
 from ._config.policy import CLI_CONFIG_DEFAULT_CACHE_PATH
 from ._config.policy import CLI_CONFIG_DOC_PATH
 from ._config.policy import CLI_CONFIG_ENTRYPOINT_TOKENS
@@ -52,6 +53,9 @@ _ENTRYPOINT_TOKENS = tuple(
     str(token) for token in cast(Sequence[object], CLI_CONFIG_ENTRYPOINT_TOKENS)
 )
 _REQUIRED_TOKENS = tuple(str(token) for token in cast(Sequence[object], CLI_CONFIG_REQUIRED_TOKENS))
+_CYCLOPTS_REQUIRED_TOKENS = tuple(
+    str(token) for token in cast(Sequence[object], CLI_CONFIG_CYCLOPTS_REQUIRED_TOKENS)
+)
 _WRAPPER_BOOTSTRAP_TOKEN = 'bootstrap_entrypoint('  # noqa: S105
 
 # ============================================================================
@@ -69,6 +73,8 @@ def missing_cli_config_tokens(text: str) -> list[str]:
         if _has_missing_explicit_runner(text, call_name='build_check_command'):
             return ['explicit runner= or runner_attr= for build_check_command']
         return []
+    if 'prepare_cyclopts_callback_args' in text:
+        return [token for token in _CYCLOPTS_REQUIRED_TOKENS if token not in text]
     missing = [token for token in _REQUIRED_TOKENS if token not in text]
     if not any(token in text for token in _ENTRYPOINT_TOKENS):
         missing.append('one of: {}'.format(', '.join(_ENTRYPOINT_TOKENS)))

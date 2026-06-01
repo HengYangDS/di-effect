@@ -1615,7 +1615,9 @@
         "--log-json",
         "--output"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/governance/gitlab/cli/branch_admin.py",
       "version_flag": false
     },
