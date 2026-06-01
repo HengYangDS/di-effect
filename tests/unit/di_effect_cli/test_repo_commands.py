@@ -76,6 +76,13 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'branch', 'commit-messages', '--help'],
+            (
+                'Validate commit subjects against Conventional Commit rules.',
+                '--range',
+            ),
+        ),
+        (
             ['repo', 'branch', 'fast-forward', '--help'],
             (
                 'Run the fast-forward synchronization CLI.',

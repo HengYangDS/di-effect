@@ -15,47 +15,89 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 from re import Pattern
+from typing import Annotated
 
-from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.policy.checks.governance.commit_messages import COMMIT_SUBJECT_MAX
 from di_effect_tooling.repo.policy.checks.governance.commit_messages import COMMIT_TYPES
 from di_effect_tooling.repo.policy.checks.governance.commit_messages import MR_TITLE_DRAFT_PREFIXES
 from di_effect_tooling.repo.policy.checks.governance.commit_messages import PROJECT_OVERRIDE_FILE
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.branch.commit-messages')
+_EXPLICIT_OPTIONS = {
+    'range_value': ('--range',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Validate commit subjects against Conventional Commit rules.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
-RANGE_OPT = typer.Option('', '--range', help='Git rev range override (default: auto).')
 
-
-@app.command()
+@app.default
 def run(
-    ctx: typer.Context,
-    range_value: str = RANGE_OPT,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *,
+    range_value: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--range',
+            help='Git rev range override (default: auto).',
+            show_default=False,
+        ),
+    ] = '',
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Validate commit subjects against Conventional Commit rules."""
-    return run_local_prepared_command(locals(), runner=_run_commit_message_check)
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_commit_message_check(args)
 
 
 # ============================================================================
@@ -63,8 +105,8 @@ def run(
 # ============================================================================
 
 
-def _run_commit_message_check(args: DynamicValue) -> int:
-    return _run(args.range_value)
+def _run_commit_message_check(args: object) -> int:
+    return _run(str(getattr(args, 'range_value', '') or ''))
 
 
 def _repo_root() -> Path:
@@ -237,4 +279,4 @@ def _run(range_value: str) -> int:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

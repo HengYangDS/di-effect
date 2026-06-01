@@ -1363,6 +1363,7 @@
         "branch",
         "commit-messages"
       ],
+      "kind": "cyclopts_app",
       "module": "di_effect_tooling.repo.branch_promotion.cli.commit_messages",
       "help": "Validate commit subjects against Conventional Commit rules."
     },

@@ -1584,7 +1584,9 @@
         "--log-json",
         "--range"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/branch_promotion/cli/commit_messages.py",
       "version_flag": false
     },

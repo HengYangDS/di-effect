@@ -23,3 +23,12 @@ def test_gitlab_governance_is_registered_as_cyclopts_pilot() -> None:
     assert spec.path == ('repo', 'branch', 'gitlab-governance')
     assert spec.module == 'di_effect_tooling.repo.branch_promotion.cli.gitlab_governance'
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_commit_messages_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.branch.commit-messages')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'branch', 'commit-messages')
+    assert spec.module == 'di_effect_tooling.repo.branch_promotion.cli.commit_messages'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
