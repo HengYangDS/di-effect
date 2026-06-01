@@ -29,6 +29,8 @@ class _DocstringProbe(Protocol):
     many_yields: Sequence[object]
 
 
+ATTR_KEYWORDS = frozenset(('attr', 'attribute'))
+
 # ============================================================================
 # Public API
 # ============================================================================
@@ -39,15 +41,17 @@ def install_docstring_parser_pydoclint_compat() -> None:
     import docstring_parser.common as common
 
     returns_type = common.DocstringReturns
+    if not hasattr(common, 'ATTR_KEYWORDS'):
+        setattr(common, 'ATTR_KEYWORDS', set(ATTR_KEYWORDS))  # noqa: B010
     if not hasattr(common, 'DocstringAttr'):
-        setattr(common, 'DocstringAttr', common.DocstringParam)  # noqa: B010
+        setattr(common, 'DocstringAttr', _build_docstring_attr(common.DocstringParam))  # noqa: B010
     needs_yields_adapter = _needs_yields_adapter(common.Docstring, returns_type)
     if not hasattr(returns_type, 'yield_name'):
         setattr(returns_type, 'yield_name', property(lambda self: self.return_name))  # noqa: B010
     if not hasattr(common, 'DocstringYields'):
-        setattr(common, 'DocstringYields', returns_type)  # noqa: B010
+        setattr(common, 'DocstringYields', _build_docstring_yields(returns_type))  # noqa: B010
     if not hasattr(common.Docstring, 'attrs'):
-        setattr(common.Docstring, 'attrs', property(lambda _self: []))  # noqa: B010
+        setattr(common.Docstring, 'attrs', property(_docstring_attrs))  # noqa: B010
     if not hasattr(common.Docstring, 'size'):
         setattr(common.Docstring, 'size', property(_docstring_size))  # noqa: B010
     if needs_yields_adapter:
@@ -73,6 +77,42 @@ def main(argv: Sequence[str] | None = None) -> int:
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _build_docstring_attr(param_type: type[object]) -> type[object]:
+    return type(
+        'DocstringAttr',
+        (param_type,),
+        {'__doc__': 'Compatibility DocstringAttr metadata type.'},
+    )
+
+
+def _build_docstring_yields(returns_type: type[object]) -> type[object]:
+    def _init_docstring_yields(
+        self: object,
+        args: list[str],
+        description: str | None,
+        type_name: str | None,
+        is_generator: bool,
+        yield_name: str | None = None,
+    ) -> None:
+        cast(Callable[..., None], returns_type.__init__)(
+            self,
+            args=args,
+            description=description,
+            type_name=type_name,
+            is_generator=is_generator,
+            return_name=yield_name,
+        )
+
+    return type(
+        'DocstringYields',
+        (returns_type,),
+        {
+            '__doc__': 'Compatibility DocstringYields metadata type.',
+            '__init__': _init_docstring_yields,
+        },
+    )
 
 
 def _needs_yields_adapter(docstring_type: type[object], returns_type: type[object]) -> bool:
@@ -102,6 +142,17 @@ def _first_yield(docstring: object) -> object | None:
     for item in _many_yields(docstring):
         return item
     return None
+
+
+def _docstring_attrs(docstring: object) -> list[object]:
+    meta = getattr(docstring, 'meta', ())
+    return [item for item in meta if _is_attr_meta(item)]
+
+
+def _is_attr_meta(item: object) -> bool:
+    args = getattr(item, 'args', ())
+    first_arg = args[0] if args else None
+    return first_arg in ATTR_KEYWORDS
 
 
 def _docstring_size(docstring: object) -> int:

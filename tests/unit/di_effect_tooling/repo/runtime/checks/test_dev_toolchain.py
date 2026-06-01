@@ -81,6 +81,7 @@ def test_pydoclint_runtime_import_probe_prepares_adapter(
 ) -> None:
     import docstring_parser.common as common
 
+    monkeypatch.delattr(common, 'ATTR_KEYWORDS', raising=False)
     monkeypatch.delattr(common, 'DocstringAttr', raising=False)
     monkeypatch.delattr(common, 'DocstringYields', raising=False)
 
@@ -90,5 +91,6 @@ def test_pydoclint_runtime_import_probe_prepares_adapter(
     )
 
     assert issue is None
+    assert hasattr(common, 'ATTR_KEYWORDS')
     assert hasattr(common, 'DocstringAttr')
     assert hasattr(common, 'DocstringYields')

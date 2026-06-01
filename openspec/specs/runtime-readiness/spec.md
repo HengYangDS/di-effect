@@ -46,6 +46,20 @@ requirements as one readiness boundary for repo command-plane startup.
 - AND it MUST fail with a clear canonical host-env error if the env remains not import-ready
 - AND it MUST NOT silently execute repo command-plane code under system `python3`
 
+#### Scenario: dev-toolchain pydoclint probe prepares overlapping parser distributions before import
+
+- GIVEN the locked dev requirements install both `docstring-parser` and `docstring-parser-fork`
+- AND those distributions may materialize a mixed top-level `docstring_parser` package depending on
+  installer order
+- WHEN `di-effect repo check runtime dev-toolchain` evaluates pydoclint command-plane compatibility
+- THEN the repo-owned pydoclint compatibility adapter MUST prepare the active
+  `docstring_parser.common` module before importing pydoclint modules
+- AND the prepared module MUST expose the fork parser symbols needed by pydoclint, including
+  `ATTR_KEYWORDS`, `DocstringAttr`, and `DocstringYields`
+- AND fork-style yield metadata construction with `yield_name` MUST be accepted
+- AND the dev-toolchain check MUST report the interpreter ready when the locked requirements are
+  otherwise installed and import-ready
+
 ### Requirement: Temporal Runtime Doctor Poller Readiness Controls
 
 Temporal runtime doctor MUST allow callers to set Temporal address and task-queue probe inputs

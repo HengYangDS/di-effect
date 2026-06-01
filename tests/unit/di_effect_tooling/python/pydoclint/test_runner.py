@@ -28,6 +28,7 @@ def test_docstring_parser_pydoclint_compat_supports_pydoclint_import() -> None:
 
 def test_docstring_parser_pydoclint_compat_projects_attr_type() -> None:
     install_docstring_parser_pydoclint_compat()
+    from docstring_parser.common import ATTR_KEYWORDS
     from docstring_parser.common import DocstringAttr
 
     attr = DocstringAttr(
@@ -39,6 +40,7 @@ def test_docstring_parser_pydoclint_compat_projects_attr_type() -> None:
         default=None,
     )
 
+    assert {'attr', 'attribute'} == ATTR_KEYWORDS
     assert attr.arg_name == 'name'
     assert attr.type_name == 'str'
 
@@ -61,7 +63,9 @@ def test_pydoclint_cli_import_has_no_docstring_parser_side_effect(
 def test_docstring_parser_pydoclint_compat_projects_generator_returns() -> None:
     install_docstring_parser_pydoclint_compat()
     from docstring_parser.common import Docstring
+    from docstring_parser.common import DocstringAttr
     from docstring_parser.common import DocstringReturns
+    from docstring_parser.common import DocstringYields
 
     parsed = Docstring()
     parsed.meta.append(
@@ -73,15 +77,35 @@ def test_docstring_parser_pydoclint_compat_projects_generator_returns() -> None:
             return_name='value',
         )
     )
+    parsed.meta.append(
+        DocstringYields(
+            args=['yields'],
+            description='generated values',
+            type_name='int',
+            is_generator=True,
+            yield_name='generated',
+        )
+    )
+    parsed.meta.append(
+        DocstringAttr(
+            args=['attribute', 'name'],
+            description='Attribute description.',
+            arg_name='name',
+            type_name='str',
+            is_optional=False,
+            default=None,
+        )
+    )
 
     patched = cast(Any, parsed)
     many_yields = patched.many_yields
     first_yield = patched.yields
 
-    assert patched.attrs == []
-    assert patched.size == 10
+    assert [item.arg_name for item in patched.attrs] == ['name']
+    assert patched.size == 30
     assert first_yield is many_yields[0]
     assert first_yield.yield_name == 'value'
+    assert many_yields[1].yield_name == 'generated'
 
 
 def test_docstring_parser_pydoclint_compat_replaces_incompatible_yields_property(
