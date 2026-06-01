@@ -12,14 +12,16 @@ Boundary: pyproject scanning and report emission only; optional-dependency polic
 from collections.abc import Iterable
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.packaging.project_dependencies import extract_project_optional_dependencies
 from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
@@ -37,10 +39,72 @@ CHECK_TITLE = 'Optional extras'
 CHECK_USAGE = (
     build_command_plane_tool_text('repo.check.dependencies.optional-extras') + ' [--root PATH]'
 )
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.dependencies.optional-extras')
 CHECK_HINT = (
     'keep optional-dependencies groups mutually exclusive and keep the all extra '
     'aligned with declared extras'
 )
+CHECK_DESCRIPTION = 'Validate optional dependency groups for SSOT/MECE.'
+_EXPLICIT_OPTIONS = {
+    'root': ('--root',),
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help=CHECK_DESCRIPTION,
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *,
+    root: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--root',
+            help='Repository root override.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Validate optional dependency groups for SSOT/MECE."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_optional_extras_check(args)
+
 
 # ============================================================================
 # Private Helpers
@@ -215,13 +279,4 @@ def _run_optional_extras_check(args: object) -> int:
 # Main
 # ============================================================================
 
-main = parsed_check_main(
-    CHECK_TITLE,
-    usage=CHECK_USAGE,
-    description='Validate optional dependency groups for SSOT/MECE.',
-    parse_args=compact_namespace_parser(
-        value_options={'--root': 'root'},
-        defaults={'root': None},
-    ),
-    run_check=lambda args: _run_optional_extras_check(require_runtime_namespace(args)),
-)
+main = cyclopts_app_main(app)

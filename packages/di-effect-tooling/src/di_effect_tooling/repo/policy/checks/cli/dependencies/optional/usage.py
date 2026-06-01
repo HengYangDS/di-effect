@@ -11,6 +11,7 @@ Boundary: package source scanning and report emission only; optional-dependency 
 
 import ast
 from pathlib import Path
+from typing import Annotated
 
 import di_effect_core.optional.catalog as optional_catalog
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -20,12 +21,9 @@ from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_C
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.package.inventory.dependencies import (
     extract_package_optional_dependencies,
 )
@@ -38,6 +36,9 @@ from di_effect_tooling.repo.policy.checks.quality.optional_dependencies import (
 )
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -45,35 +46,72 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'Optional dependency usage'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.dependencies.optional-usage')
 OPTIONAL_SOURCE_HINTS = OPTIONAL_DEPENDENCIES_SOURCE_HINTS
 IGNORE_UNUSED = {
     package_name: set(entries)
     for package_name, entries in OPTIONAL_DEPENDENCIES_IGNORE_UNUSED.items()
+}
+_EXPLICIT_OPTIONS = {
+    'verbose': ('--verbose',),
 }
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Check optional() usage matches optional-dependencies.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
+@app.default
 def run(
-    ctx: typer.Context,
-    verbose: bool = typer.Option(False, '--verbose', help='Emit blank lines between packages.'),
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *,
+    verbose: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--verbose',
+            negative=False,
+            help='Emit blank lines between packages.',
+            show_default=False,
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Validate optional() usage against package optional-dependencies."""
-    return run_local_prepared_command(
+    args = prepare_cyclopts_callback_args(
         locals(),
-        runner=_run_optional_dependency_usage_check,
+        explicit_options=_EXPLICIT_OPTIONS,
     )
+    return _run_optional_dependency_usage_check(args)
 
 
 # ============================================================================
@@ -356,4 +394,4 @@ def _run_optional_dependency_usage_check(args: object) -> int:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

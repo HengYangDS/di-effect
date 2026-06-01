@@ -1743,8 +1743,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.optional.extras",
       "help": "Validate optional dependency groups for SSOT/MECE.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -1754,7 +1753,8 @@
         "optional-usage"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.dependencies.optional.usage",
-      "help": "Validate optional() usage against package optional-dependencies."
+      "help": "Validate optional() usage against package optional-dependencies.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

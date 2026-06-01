@@ -79,6 +79,24 @@ def test_dependency_lock_markers_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_dependency_optional_extras_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.dependencies.optional-extras')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'dependencies', 'optional-extras')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.dependencies.optional.extras'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_dependency_optional_usage_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.dependencies.optional-usage')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'dependencies', 'optional-usage')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.dependencies.optional.usage'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_artifact_defaults_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.artifacts.defaults')
 

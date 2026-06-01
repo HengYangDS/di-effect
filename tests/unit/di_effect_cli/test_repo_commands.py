@@ -379,6 +379,20 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'check', 'dependencies', 'optional-extras', '--help'],
+            (
+                'Validate optional dependency groups for SSOT/MECE.',
+                '--root',
+            ),
+        ),
+        (
+            ['repo', 'check', 'dependencies', 'optional-usage', '--help'],
+            (
+                'Check optional() usage matches optional-dependencies.',
+                '--verbose',
+            ),
+        ),
+        (
             ['repo', 'check', 'artifacts', 'defaults', '--help'],
             (
                 'Enforce shared artifact-path defaults',

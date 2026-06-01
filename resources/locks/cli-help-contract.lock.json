@@ -2032,9 +2032,15 @@
       "command": "di-effect repo check dependencies optional-extras",
       "help_exit_code": 0,
       "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
         "--root"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/optional/extras.py",
       "version_flag": false
     },
@@ -2048,7 +2054,9 @@
         "--log-json",
         "--verbose"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/dependencies/optional/usage.py",
       "version_flag": false
     },
