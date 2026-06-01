@@ -934,3 +934,15 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   explicit CLI tokens continue to win
 - AND public help and smoke gates MUST prove the migrated command without adding a new executable
   surface
+
+#### Scenario: Cyclopts pilot command set changes include policy loader proof
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` changes the bounded Cyclopts pilot command set
+- WHEN maintainers validate the CLI framework migration proof
+- THEN the validation scope MUST include the policy loader default snapshot for
+  `CLI_FRAMEWORK_PILOT_COMMAND_TOOL_IDS`
+- AND it MUST include the CLI framework policy interface checks that reject undeclared or
+  misregistered Cyclopts command-plane bindings
+- AND it MUST include command-plane Cyclopts pilot registration tests for the migrated command
+- AND hosted portability suites MUST NOT be the first proof lane to discover stale policy-loader
+  expectations for that pilot set

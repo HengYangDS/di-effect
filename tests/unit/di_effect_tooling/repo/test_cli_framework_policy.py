@@ -32,6 +32,7 @@ def test_defaults_are_loaded() -> None:
         'repo.branch.gitlab-admin',
         'repo.branch.gitlab-governance',
         'repo.branch.promotion-policy',
+        'repo.changed-scope.paths',
     )
     gate_ids = {gate.id for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES}
     assert gate_ids == {
