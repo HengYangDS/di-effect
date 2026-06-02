@@ -24,6 +24,7 @@ variables:
   PIP_CACHE_DIR: "var/cache/pip"
   UV_CACHE_DIR: "var/cache/uv"
   DI_EFFECT_CI_NODE_CACHE_DIR: "var/cache/node"
+  DI_EFFECT_CI_APT_CACHE_DIR: "var/cache/apt"
   UV_LINK_MODE: "copy"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
@@ -59,6 +60,7 @@ variables:
   - var/cache/pip
   - var/cache/uv
   - var/cache/node
+  - var/cache/apt
 
 .policy_result_cache: &policy_result_cache
   key:

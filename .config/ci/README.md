@@ -416,8 +416,9 @@ instead of pushing a task branch.
   controls, temp-file staging, and non-empty output checks before archive extraction or GPG dearmor.
   Missing system packages are installed through
   [`.config/ci/scripts/install_system_packages.sh`](scripts/install_system_packages.sh), which
-  retries supported package managers and treats partial apt index updates as retryable failures.
-  Node bootstrap is centralized in
+  retries supported package managers, stores apt lists and archives under `var/cache/apt`, and
+  treats partial apt index updates as retryable failures unless a restored apt list cache is already
+  available for package install. Node bootstrap is centralized in
   [`.config/ci/scripts/install_node_from_nodesource.sh`][implementation-node-bootstrap]: it caches
   verified official Node archives under `var/cache/node`, links tools into `var/tools/ci/bin`, and
   keeps NodeSource apt setup as fallback so CI YAML does not stream partial HTTPS responses directly
@@ -496,11 +497,11 @@ These templates rely on repo tooling (see
   `di-effect ci gitlab-local` before falling back to in-container git diffs. Synthetic git baselines
   are for copied-worktree repair only; they must not expand a changed-only docs lane into an
   accidental full-repo docs check.
-- GitLab CI keeps dependency download cache paths (`var/cache/pip`, `var/cache/uv`) separate from
-  repo-owned policy result cache paths. It bootstraps both cache groups before the first pip
-  invocation, restores cache ownership for the current container user, avoids the deprecated pip
-  python-version-warning switch, and sets `UV_LINK_MODE=copy` so cache/filesystem topology warnings
-  do not hide real job failures.
+- GitLab CI keeps dependency download cache paths (`var/cache/pip`, `var/cache/uv`,
+  `var/cache/node`, `var/cache/apt`) separate from repo-owned policy result cache paths. It
+  bootstraps both cache groups before the first pip invocation, restores cache ownership for the
+  current container user, avoids the deprecated pip python-version-warning switch, and sets
+  `UV_LINK_MODE=copy` so cache/filesystem topology warnings do not hide real job failures.
 - Hosted GitLab policy cache effectiveness depends on deterministic Runner cache storage. A
   local-only Runner cache with fragmented Docker volumes can restore and save cache archives while
   still starving policy preflight of the cache entries written by a different runner slot.

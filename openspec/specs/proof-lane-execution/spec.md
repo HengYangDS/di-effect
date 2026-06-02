@@ -2023,8 +2023,12 @@ artifacts, and keep generated CI projections aligned with the tracked template.
 - WHEN the shared GitLab bootstrap detects missing system packages
 - THEN it MUST invoke the repo-owned system package helper
 - AND the helper MUST retry supported package managers with a bounded attempt budget
+- AND the helper MUST preserve failed command exit status across retry logging and final exit
+- AND the helper MUST persist apt lists and package archives under the hosted dependency cache
 - AND apt index warnings such as failed fetches or ignored index files MUST be treated as retryable
-  failures before package install proceeds
+  failures before package install proceeds when no restored apt list cache exists
+- AND a restored apt list cache MAY be used after transient apt index warnings so warm hosted jobs
+  do not fail solely because the package index endpoint is temporarily unreachable
 - AND generated `.gitlab-ci.yml` and local GitLab emulator surfaces MUST preserve the same package
   bootstrap contract
 
@@ -2856,7 +2860,7 @@ third-party tool runtime cache directories as hosted policy cache paths.
 
 - GIVEN hosted GitLab jobs restore dependency and policy result caches
 - WHEN cache keys and path sets are inspected
-- THEN the pip/uv dependency download cache MUST use a separate key and path set from repo-owned
+- THEN the pip/uv/Node/apt dependency cache MUST use a separate key and path set from repo-owned
   policy result caches
 - AND normal hosted GitLab jobs MAY write back the dependency download cache after dependency
   bootstrap
