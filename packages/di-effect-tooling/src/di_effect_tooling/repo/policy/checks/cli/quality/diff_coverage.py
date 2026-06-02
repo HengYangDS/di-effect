@@ -13,6 +13,7 @@ import json
 import subprocess
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Annotated
 
 from attrs import frozen
 
@@ -20,16 +21,11 @@ from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import base_ref_option
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import head_ref_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.git.commands.changes import resolve_diff_base
-from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.execution.run import run_command as run_process_command
 from di_effect_tooling.process.commands.results.access import EXTERNAL_TEXT_ERRORS
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
@@ -47,45 +43,124 @@ from di_effect_tooling.repo.policy.checks.quality.diff_coverage import (
     DIFF_COVERAGE_IGNORED_PREFIXES,
 )
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import mapping_or_empty
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+_EXPLICIT_OPTIONS = {
+    'coverage_json': ('--coverage-json',),
+    'base': ('--base',),
+    'head': ('--head',),
+    'fail_under': ('--fail-under',),
+    'show_missing': ('--show-missing',),
+}
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.diff-coverage')
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Check diff coverage using coverage JSON.', add_completion=False)
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check coverage on changed lines using one coverage JSON report.',
+    help_formatter='plain',
+    version_flags=[],
+)
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    coverage_json: str = typer.Option(
-        DIFF_COVERAGE_DEFAULT_COVERAGE_JSON,
-        '--coverage-json',
-        help='Coverage JSON report path.',
-    ),
-    base: str | None = base_ref_option('Base git ref for diff.', default=None),
-    head: str = head_ref_option('Head git ref for diff.', default=DIFF_COVERAGE_DEFAULT_HEAD),
-    fail_under: float = typer.Option(
-        DIFF_COVERAGE_DEFAULT_FAIL_UNDER,
-        '--fail-under',
-        help='Fail when coverage percentage is below this value.',
-    ),
-    show_missing: bool = typer.Option(
-        DIFF_COVERAGE_DEFAULT_SHOW_MISSING,
-        '--show-missing',
-        help='Show missing lines for changed files.',
-    ),
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    *,
+    coverage_json: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--coverage-json',
+            help='Coverage JSON report path.',
+            show_default=True,
+        ),
+    ] = DIFF_COVERAGE_DEFAULT_COVERAGE_JSON,
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Base git ref for diff.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--head',
+            help='Head git ref for diff.',
+            show_default=True,
+        ),
+    ] = DIFF_COVERAGE_DEFAULT_HEAD,
+    fail_under: Annotated[
+        float,
+        cyclopts.Parameter(
+            name='--fail-under',
+            help='Fail when coverage percentage is below this value.',
+            show_default=True,
+        ),
+    ] = DIFF_COVERAGE_DEFAULT_FAIL_UNDER,
+    show_missing: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--show-missing',
+            negative=False,
+            help='Show missing lines for changed files.',
+            show_default=True,
+        ),
+    ] = DIFF_COVERAGE_DEFAULT_SHOW_MISSING,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Check diff coverage using a coverage JSON report."""
-    return run_local_prepared_command(
-        locals(),
-        runner=_run_diff_coverage_check,
+    return run(
+        prepare_cyclopts_callback_args(
+            locals(),
+            explicit_options=_EXPLICIT_OPTIONS,
+        )
     )
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: RuntimeNamespace) -> int:
+    """Run the diff-coverage check from a prepared namespace."""
+    return _run_diff_coverage_check(args)
 
 
 # ============================================================================
@@ -107,7 +182,7 @@ def _resolve_base(root: Path, base: str | None) -> str:
 
 
 def _git_diff(base: str, head: str) -> str:
-    result = run_command(
+    result = run_process_command(
         ['git', 'diff', '--unified=0', f'{base}...{head}'],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -300,4 +375,4 @@ _DEFAULTS = _DiffCoverageDefaults()
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

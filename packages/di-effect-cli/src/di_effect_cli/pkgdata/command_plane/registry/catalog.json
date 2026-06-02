@@ -2418,7 +2418,8 @@
         "diff-coverage"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.quality.diff_coverage",
-      "help": "Check coverage on changed lines using one coverage JSON report."
+      "help": "Check coverage on changed lines using one coverage JSON report.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

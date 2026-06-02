@@ -2842,7 +2842,9 @@
         "--log-json",
         "--show-missing"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/quality/diff_coverage.py",
       "version_flag": false
     },

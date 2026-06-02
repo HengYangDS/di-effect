@@ -73,6 +73,7 @@ def test_defaults_are_loaded() -> None:
         'repo.check.policy.entrypoint-bootstrap',
         'repo.check.policy.tool-shells',
         'repo.check.quality.bom',
+        'repo.check.quality.diff-coverage',
         'repo.check.worktree.primary-branch',
         'repo.check.worktree.primary-mutation',
         'repo.check.worktree.single-writer',
