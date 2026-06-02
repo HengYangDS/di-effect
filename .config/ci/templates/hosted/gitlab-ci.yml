@@ -23,6 +23,7 @@ variables:
   PIP_ROOT_USER_ACTION: "ignore"
   PIP_CACHE_DIR: "var/cache/pip"
   UV_CACHE_DIR: "var/cache/uv"
+  DI_EFFECT_CI_NODE_CACHE_DIR: "var/cache/node"
   UV_LINK_MODE: "copy"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
@@ -57,6 +58,7 @@ variables:
   paths:
   - var/cache/pip
   - var/cache/uv
+  - var/cache/node
 
 .policy_result_cache: &policy_result_cache
   key:
@@ -105,17 +107,8 @@ cache:
   fi
   if [ -z "${missing_packages}" ]; then
     :
-  elif command -v apt-get >/dev/null 2>&1; then
-    export DEBIAN_FRONTEND=noninteractive
-    apt-get update
-    apt-get install -y --no-install-recommends ${missing_packages}
-  elif command -v apk >/dev/null 2>&1; then
-    apk add --no-cache ${missing_packages}
-  elif command -v microdnf >/dev/null 2>&1; then
-    microdnf install -y ${missing_packages}
   else
-    echo "git and CA certificates are required but no supported package manager was found." >&2
-    exit 1
+    sh .config/ci/scripts/install_system_packages.sh ${missing_packages}
   fi
   if ! command -v git >/dev/null 2>&1; then
     echo "git is required but could not be installed." >&2

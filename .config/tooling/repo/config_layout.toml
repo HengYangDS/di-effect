@@ -138,6 +138,7 @@ required_files = [
   ".config/ci/scripts/install_node_from_nodesource.sh",
   ".config/ci/scripts/install_python_dependencies.sh",
   ".config/ci/scripts/install_shellcheck.sh",
+  ".config/ci/scripts/install_system_packages.sh",
   ".config/ci/scripts/run_optional_pydantic_smoke.sh",
   ".config/ci/templates/hosted/github-actions.yml",
   ".config/ci/templates/hosted/gitlab-ci.yml",
@@ -172,6 +173,7 @@ allowed_files = [
   "install_node_from_nodesource.sh",
   "install_python_dependencies.sh",
   "install_shellcheck.sh",
+  "install_system_packages.sh",
   "run_optional_pydantic_smoke.sh",
 ]
 

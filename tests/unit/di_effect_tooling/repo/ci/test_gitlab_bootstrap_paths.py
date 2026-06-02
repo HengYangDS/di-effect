@@ -59,6 +59,7 @@ _CI_EXTERNAL_DOWNLOAD_SURFACES = (
 _CI_DOWNLOAD_HELPER = Path('.config/ci/scripts/download_file.sh')
 _CI_NODESOURCE_INSTALLER = Path('.config/ci/scripts/install_node_from_nodesource.sh')
 _CI_PYTHON_INSTALLER = Path('.config/ci/scripts/install_python_dependencies.sh')
+_CI_SYSTEM_PACKAGE_INSTALLER = Path('.config/ci/scripts/install_system_packages.sh')
 _CI_SHELLCHECK_INSTALLER = Path('.config/ci/scripts/install_shellcheck.sh')
 _CI_MERMAID_BROWSER_INSTALLER = Path('.config/ci/scripts/install_mermaid_browser.sh')
 _PRE_COMMIT_SURFACES = (
@@ -254,6 +255,7 @@ def test_ci_config_root_is_split_by_artifact_role() -> None:
     assert (ci_root / 'emulators/gitlab.yml').is_file()
     assert (ci_root / 'policies/cross-platform-portability.toml').is_file()
     assert (ci_root / 'scripts/install_python_dependencies.sh').is_file()
+    assert (ci_root / 'scripts/install_system_packages.sh').is_file()
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
@@ -312,13 +314,47 @@ def test_ci_external_download_helper_has_bounded_retry_contract() -> None:
 def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> None:
     content = _read_surface(_CI_NODESOURCE_INSTALLER)
 
+    assert 'DI_EFFECT_CI_NODE_CACHE_DIR:-var/cache/node' in content
+    assert 'Official Node binary cache bootstrap requires a Linux container runner.' in content
+    assert 'https://nodejs.org/dist/${node_dist_path}/SHASUMS256.txt' in content
+    assert 'verify_node_archive' in content
+    assert 'sha256sum -c -' in content
+    assert 'tar -xzf "${archive_path}"' in content
+    assert 'ln -sf "$(pwd)/${node_prefix}/bin/${tool}" "${ci_bin_dir}/${tool}"' in content
     assert 'sh .config/ci/scripts/download_file.sh \\' in content
     assert 'nodesource-repo.gpg.key' in content
     assert 'gpg --batch --yes --dearmor' in content
-    assert 'di_effect_ci_apt_retry apt-get update' in content
-    assert 'di_effect_ci_apt_retry apt-get install' in content
+    assert 'sh .config/ci/scripts/install_system_packages.sh ca-certificates curl' in content
+    assert 'sh .config/ci/scripts/install_system_packages.sh ca-certificates curl gnupg' in content
+    assert 'sh .config/ci/scripts/install_system_packages.sh nodejs' in content
+    assert 'apt-get update' not in content
+    assert 'apt-get install' not in content
     assert 'curl -fsSL' not in content
     assert '| gpg --dearmor' not in content
+
+
+def test_ci_system_package_installer_owns_strict_package_retry() -> None:
+    content = _read_surface(_CI_SYSTEM_PACKAGE_INSTALLER)
+
+    assert 'DI_EFFECT_CI_PACKAGE_ATTEMPTS' in content
+    assert 'di_effect_ci_package_retry()' in content
+    assert '-o Acquire::Retries=3' in content
+    assert 'di_effect_ci_apt_update_strict()' in content
+    assert "grep -Eq '^(W: Failed to fetch|W: Some index files failed|E:)'" in content
+    assert 'install -y --no-install-recommends "$@"' in content
+    assert 'apk add --no-cache "$@"' in content
+    assert 'microdnf install -y "$@"' in content
+
+
+@pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
+def test_gitlab_ci_package_bootstrap_uses_shared_system_package_installer(
+    surface: Path,
+) -> None:
+    content = _read_surface(surface)
+
+    assert 'sh .config/ci/scripts/install_system_packages.sh ${missing_packages}' in content
+    assert 'apt-get update' not in content
+    assert 'apt-get install -y --no-install-recommends ${missing_packages}' not in content
 
 
 def test_ci_shellcheck_bootstrap_uses_package_retry_not_hook_build_download() -> None:
@@ -471,6 +507,8 @@ def test_hosted_policy_cache_surface_script_initializes_declared_files() -> None
     assert 'entry_digest=' in content
     assert 'Policy cache fingerprint summary' in content
     assert 'key=agent-directives' in content
+    assert 'node_cache_dir="${DI_EFFECT_CI_NODE_CACHE_DIR:-var/cache/node}"' in content
+    assert ': >"${node_cache_dir}/gitlab-cache.keep"' in content
     for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
         assert f': >{cache_root}/hosted-policy-cache.keep' in normalized_content
     for cache_file, cache_version in _HOSTED_POLICY_CACHE_FILE_VERSIONS.items():
@@ -601,7 +639,7 @@ def test_hosted_gitlab_dependency_cache_is_separate_from_policy_results(
 
     assert default_dependency_cache['policy'] == 'pull-push'
     assert policy_dependency_cache['policy'] == 'pull-push'
-    assert dependency_paths == {'var/cache/pip', 'var/cache/uv'}
+    assert dependency_paths == {'var/cache/pip', 'var/cache/uv', 'var/cache/node'}
     assert 'var/cache/pip' not in policy_paths
     assert 'var/cache/uv' not in policy_paths
     assert not dependency_paths & policy_paths

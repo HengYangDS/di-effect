@@ -25,9 +25,7 @@ python_portability_matrix:
       missing_packages="${missing_packages} git"
     fi
     if [ -n "${missing_packages}" ]; then
-      export DEBIAN_FRONTEND=noninteractive
-      apt-get update
-      apt-get install -y --no-install-recommends ${missing_packages}
+      sh .config/ci/scripts/install_system_packages.sh ${missing_packages}
     fi
     if ! command -v git >/dev/null 2>&1; then
       echo "git is required but could not be installed." >&2

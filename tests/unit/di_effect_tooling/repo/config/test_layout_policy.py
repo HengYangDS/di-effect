@@ -60,6 +60,7 @@ def test_defaults_are_loaded() -> None:
         'install_node_from_nodesource.sh',
         'install_python_dependencies.sh',
         'install_shellcheck.sh',
+        'install_system_packages.sh',
         'run_optional_pydantic_smoke.sh',
     )
     assert config_layout_policy.CI_ALLOWED_SUBDIR_DIRS['templates'] == ('hosted', 'project')

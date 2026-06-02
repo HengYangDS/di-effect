@@ -3,6 +3,7 @@ set -eu
 
 pip_cache_dir="${PIP_CACHE_DIR:-var/cache/pip}"
 uv_cache_dir="${UV_CACHE_DIR:-var/cache/uv}"
+node_cache_dir="${DI_EFFECT_CI_NODE_CACHE_DIR:-var/cache/node}"
 
 policy_cache_surface_diagnostics_enabled() {
   case "${DI_EFFECT_POLICY_CACHE_SURFACE_DIAGNOSTICS:-}" in
@@ -143,17 +144,19 @@ PY
 mkdir -p \
   "${pip_cache_dir}" \
   "${uv_cache_dir}" \
+  "${node_cache_dir}" \
   var/cache \
   var/cache/docs \
   var/cache/quality \
   var/cache/repo
 
 if command -v chown >/dev/null 2>&1; then
-  chown -R "$(id -u):$(id -g)" "${pip_cache_dir}" "${uv_cache_dir}" var/cache 2>/dev/null || true
+  chown -R "$(id -u):$(id -g)" "${pip_cache_dir}" "${uv_cache_dir}" "${node_cache_dir}" var/cache 2>/dev/null || true
 fi
 
 : >"${pip_cache_dir}/gitlab-cache.keep"
 : >"${uv_cache_dir}/gitlab-cache.keep"
+: >"${node_cache_dir}/gitlab-cache.keep"
 : >var/cache/docs/hosted-policy-cache.keep
 : >var/cache/quality/hosted-policy-cache.keep
 : >var/cache/repo/hosted-policy-cache.keep

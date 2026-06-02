@@ -408,14 +408,20 @@ instead of pushing a task branch.
   retired `test-impact-map` config surface no longer participates in changed-test routing.
 - LikeC4 Mermaid generation is opt-in via `DI_EFFECT_LIKEC4=1`; outputs land in
   `var/artifacts/likec4`. Use `DI_EFFECT_LIKEC4_CLEAN=0` to keep prior outputs and
-  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates install Node
-  from [`.node-version`](../../.node-version) (NodeSource) to avoid distro-package drift.
+  `DI_EFFECT_LIKEC4_REQUIRED=1` to fail when Node/npm is unavailable. GitLab templates resolve Node
+  from [`.node-version`](../../.node-version) through the repo-owned binary-cache bootstrap first,
+  with NodeSource retained only as a fallback path.
 - Hosted and emulator bootstrap downloads use
   [`.config/ci/scripts/download_file.sh`](scripts/download_file.sh) for bounded retries, timeout
   controls, temp-file staging, and non-empty output checks before archive extraction or GPG dearmor.
-  NodeSource apt setup is centralized in
-  [`.config/ci/scripts/install_node_from_nodesource.sh`](scripts/install_node_from_nodesource.sh) so
-  CI YAML does not stream partial HTTPS responses directly into `gpg`, `tar`, or `gzip`.
+  Missing system packages are installed through
+  [`.config/ci/scripts/install_system_packages.sh`](scripts/install_system_packages.sh), which
+  retries supported package managers and treats partial apt index updates as retryable failures.
+  Node bootstrap is centralized in
+  [`.config/ci/scripts/install_node_from_nodesource.sh`][implementation-node-bootstrap]: it caches
+  verified official Node archives under `var/cache/node`, links tools into `var/tools/ci/bin`, and
+  keeps NodeSource apt setup as fallback so CI YAML does not stream partial HTTPS responses directly
+  into `gpg`, `tar`, or `gzip`.
 - Docs jobs run `di-effect docs check run` via
   [`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py`][implementation-run]
   (linkcheck only on schedules) and
@@ -527,6 +533,7 @@ These templates rely on repo tooling (see
 [implementation-cross-platform]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/portability/cross_platform.py
 [implementation-defaults]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/tool_stack/defaults.py
 [implementation-gitlab-local]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/emulation/gitlab_local.py
+[implementation-node-bootstrap]: scripts/install_node_from_nodesource.sh
 [implementation-quality]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py
 [implementation-run]: ../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py
 [implementation-templates]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/ci/cli/templates.py

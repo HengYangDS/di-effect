@@ -22,9 +22,7 @@ ci_fast:
       missing_packages="${missing_packages} ca-certificates"
     fi
     if [ -n "${missing_packages}" ]; then
-      export DEBIAN_FRONTEND=noninteractive
-      apt-get update
-      apt-get install -y --no-install-recommends ${missing_packages}
+      sh .config/ci/scripts/install_system_packages.sh ${missing_packages}
     fi
     if ! command -v git >/dev/null 2>&1; then
       echo "git is required but could not be installed." >&2
@@ -85,6 +83,7 @@ ci_fast:
         if ! command -v npm >/dev/null 2>&1; then
           sh .config/ci/scripts/install_node_from_nodesource.sh
         fi
+        export PATH="$(pwd)/var/tools/ci/bin:${PATH}"
         node --version
         npm --version
       fi

@@ -76,6 +76,7 @@ jobs:
             if ! command -v npm >/dev/null 2>&1; then
               sh .config/ci/scripts/install_node_from_nodesource.sh
             fi
+            export PATH="$(pwd)/var/tools/ci/bin:${PATH}"
             node --version
             npm --version
           fi
