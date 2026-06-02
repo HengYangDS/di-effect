@@ -46,7 +46,7 @@ FULL_SCOPE_DEFAULTS: tuple[tuple[str, bool], ...] = (
         True,
     ),
     (
-        'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.run.include_tests',
+        'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.run_command.include_tests',
         True,
     ),
 )
@@ -126,7 +126,11 @@ def _covers_required_surface(*, prefixes: Sequence[str], required: str) -> bool:
 
 
 def _residue_boundary_include_tests_default() -> bool:
-    option = signature(residue_boundary_check.run).parameters['include_tests'].default
+    callback = getattr(residue_boundary_check, 'run_command', residue_boundary_check.run)
+    parameter = signature(callback).parameters.get('include_tests')
+    if parameter is None:
+        return False
+    option = parameter.default
     return bool(getattr(option, 'default', option))
 
 
@@ -162,7 +166,7 @@ def _collect_issues(
             bool(AUDIT_PROCESS_LIFECYCLE_DEFAULT_INCLUDE_TESTS),
         ),
         (
-            'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.run.include_tests',
+            'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue.run_command.include_tests',
             _residue_boundary_include_tests_default(),
         ),
     )

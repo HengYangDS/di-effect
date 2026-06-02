@@ -50,6 +50,26 @@ def test_collect_issues_detects_include_tests_default_regression(
     )
 
 
+def test_collect_issues_detects_residue_boundary_include_tests_default_regression(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def fake_run_command(*, include_tests: bool = False) -> int:
+        return int(include_tests)
+
+    monkeypatch.setattr(check_scope.residue_boundary_check, 'run_command', fake_run_command)
+
+    issues = check_scope._collect_issues()  # noqa: SLF001
+
+    assert any(
+        (
+            'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.'
+            'residue.run_command.include_tests must be True'
+        )
+        in issue
+        for issue in issues
+    )
+
+
 def test_main_emits_failure_report(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
