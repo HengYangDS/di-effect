@@ -12,11 +12,14 @@ Boundary: root-artifact collection and reporting only; policy data stays in pack
 import os
 import subprocess
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_stdlib.io.path_scan import iter_paths_by_root_glob
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import build_prepared_command_entrypoint
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.process.changed_scope import is_volatile_chat_handoff_artifact_path
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -62,11 +65,57 @@ _WORKSPACE_IDE_APPLY_COMMAND = build_command_plane_tool_text(
     '--ide-dir',
     '.idea',
 )
-app, run, _run_app = build_prepared_command_entrypoint(
-    app_help='Fail when repo-root artifacts or tracked-under-ignored drift violate hygiene.',
-    runner_attr='_run_root_artifact_check',
-    namespace=globals(),
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.artifacts.root')
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Fail when repo-root artifacts or tracked-under-ignored drift violate hygiene.',
+    help_formatter='plain',
+    version_flags=[],
 )
+
+
+@app.default
+def run(
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Run the root-artifact hygiene check."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_root_artifact_check(args)
+
 
 # ============================================================================
 # Private Helpers
@@ -74,7 +123,36 @@ app, run, _run_app = build_prepared_command_entrypoint(
 
 
 def _run_root_artifact_check(_args: object) -> int:
-    return main()
+    root = repo_root()
+    offenders = _collect_root_artifacts(root)
+    hard_fail, deferred = _split_offenders(offenders)
+    try:
+        tracked_ignored = _collect_tracked_ignored_paths(root)
+    except RuntimeError as exc:
+        return emit_issue_check_outcome(
+            'Root artifact check',
+            issues=['unable to audit tracked-under-ignored paths'],
+            hint=str(exc),
+        )
+    cleaned_tracked_ignored, tracked_ignored = _auto_unstage_volatile_chat_handoffs(
+        tracked_ignored,
+        root,
+    )
+    if hard_fail or tracked_ignored:
+        return emit_issue_check_outcome(
+            'Root artifact check',
+            issues=_render_failure_issues(hard_fail, tracked_ignored, root),
+            hint=_combined_failure_hint(hard_fail, tracked_ignored, root),
+        )
+    if cleaned_tracked_ignored:
+        emit_check_notice(
+            'Root artifact check',
+            notice=_volatile_chat_handoff_notice(cleaned_tracked_ignored, root),
+        )
+    if deferred:
+        emit_check_notice('Root artifact check', notice=_deferred_notice(deferred, root))
+        return 0
+    return emit_issue_check_outcome('Root artifact check', issues=())
 
 
 def _collect_root_artifacts(root: Path) -> list[Path]:
@@ -316,36 +394,4 @@ def _format_command_list(commands: tuple[str, ...]) -> str:
 # Main
 # ============================================================================
 
-
-def main() -> int:
-    """CLI entrypoint."""
-    root = repo_root()
-    offenders = _collect_root_artifacts(root)
-    hard_fail, deferred = _split_offenders(offenders)
-    try:
-        tracked_ignored = _collect_tracked_ignored_paths(root)
-    except RuntimeError as exc:
-        return emit_issue_check_outcome(
-            'Root artifact check',
-            issues=['unable to audit tracked-under-ignored paths'],
-            hint=str(exc),
-        )
-    cleaned_tracked_ignored, tracked_ignored = _auto_unstage_volatile_chat_handoffs(
-        tracked_ignored,
-        root,
-    )
-    if hard_fail or tracked_ignored:
-        return emit_issue_check_outcome(
-            'Root artifact check',
-            issues=_render_failure_issues(hard_fail, tracked_ignored, root),
-            hint=_combined_failure_hint(hard_fail, tracked_ignored, root),
-        )
-    if cleaned_tracked_ignored:
-        emit_check_notice(
-            'Root artifact check',
-            notice=_volatile_chat_handoff_notice(cleaned_tracked_ignored, root),
-        )
-    if deferred:
-        emit_check_notice('Root artifact check', notice=_deferred_notice(deferred, root))
-        return 0
-    return emit_issue_check_outcome('Root artifact check', issues=())
+main = cyclopts_app_main(app)

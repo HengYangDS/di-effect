@@ -1485,7 +1485,8 @@
         "root"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.root",
-      "help": "Fail when repo-root artifacts or tracked-under-ignored drift violate hygiene."
+      "help": "Fail when repo-root artifacts or tracked-under-ignored drift violate hygiene.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

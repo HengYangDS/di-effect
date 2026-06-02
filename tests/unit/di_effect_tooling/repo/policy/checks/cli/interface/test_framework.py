@@ -73,6 +73,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.layout.var',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
+        'repo.check.artifacts.root',
         'repo.check.paths.glob-selectors',
         'repo.check.paths.resolution-wrappers',
         'repo.check.policy.entrypoint-bootstrap',

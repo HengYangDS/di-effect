@@ -53,6 +53,7 @@ def test_defaults_are_loaded() -> None:
         'repo.check.layout.var',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
+        'repo.check.artifacts.root',
         'repo.check.paths.glob-selectors',
         'repo.check.paths.resolution-wrappers',
         'repo.check.policy.entrypoint-bootstrap',

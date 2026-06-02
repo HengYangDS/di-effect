@@ -1138,6 +1138,20 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - THEN the proof token MUST come from the stable Cyclopts public help text
 - AND the proof MUST NOT require legacy `RootIssueCheck` title text to appear as the help summary
 
+#### Scenario: Cyclopts artifact-root policy leaf preserves root hygiene behavior
+
+- GIVEN Typer remains the active root command-plane framework
+- AND `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set
+- WHEN `repo.check.artifacts.root` is migrated to `kind = "cyclopts_app"`
+- THEN the command tool id MUST be present in the declared pilot command set
+- AND the migrated command MUST keep its prior public `di-effect repo check artifacts root` path
+- AND root-artifact collection, tracked-under-ignored auditing, transient root-pycache cleanup, and
+  volatile host chat handoff index cleanup MUST remain owned by the existing package module
+- AND shared `--config`, `--config-section`, and `--log-json` controls MUST be applied through the
+  governed Cyclopts prepared-callback helper
+- AND command registry, root-help, help-contract, and smoke proof gates MUST prove the migrated
+  command without adding a new executable surface
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes

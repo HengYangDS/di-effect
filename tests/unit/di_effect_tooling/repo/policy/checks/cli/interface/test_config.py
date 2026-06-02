@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 import di_effect_tooling.cli.reporting.output as output_module
+import di_effect_tooling.repo.policy.checks.cli.artifacts.root as artifact_root_module
 import di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap as command_surface_entrypoint_bootstrap_module
 import di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells as command_surface_tool_shells_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.consistency as dependency_consistency_module
@@ -170,6 +171,14 @@ def test_path_glob_selectors_module_satisfies_cyclopts_config_contract() -> None
 
 def test_path_resolution_wrappers_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(path_resolution_wrappers_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_artifact_root_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(artifact_root_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 
