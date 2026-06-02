@@ -2699,7 +2699,9 @@
         "primary-branch"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.worktree.primary_branch",
-      "help": "Check that the primary worktree stays on the canonical integration branch."
+      "help": "Check that the primary worktree stays on the canonical integration branch.",
+      "kind": "cyclopts_app",
+      "prefix": []
     },
     {
       "path": [
@@ -2709,7 +2711,9 @@
         "primary-mutation"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.worktree.primary_mutation",
-      "help": "Check that tracked repo changes are not committed from the primary checkout."
+      "help": "Check that tracked repo changes are not committed from the primary checkout.",
+      "kind": "cyclopts_app",
+      "prefix": []
     },
     {
       "path": [
@@ -2719,7 +2723,9 @@
         "single-writer"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.worktree.single_writer",
-      "help": "Check that one checkout root has at most one active local agent session."
+      "help": "Check that one checkout root has at most one active local agent session.",
+      "kind": "cyclopts_app",
+      "prefix": []
     },
     {
       "path": [

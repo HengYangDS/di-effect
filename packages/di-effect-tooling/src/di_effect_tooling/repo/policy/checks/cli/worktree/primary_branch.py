@@ -12,16 +12,16 @@ Boundary: may mutate git state only when `--repair` is requested.
 import os
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_tooling.cli.reporting.checks.result.status import StatusCheckResult
 from di_effect_tooling.cli.reporting.checks.result.status import run_status_check
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.env.hosted_ci import is_hosted_ci_environment
+from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
+from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_str
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -35,50 +35,89 @@ from di_effect_tooling.repo.task_worktree.primary.status import evaluate_primary
 # ============================================================================
 
 CHECK_TITLE = 'Primary worktree branch'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.worktree.primary-branch')
 _HANDOFF_COMMAND = build_command_plane_tool_text('repo.task-worktree.handoff-primary')
 CHECK_HINT = (
     'Keep the primary checkout on dev, move implementation branches into dedicated '
     f'worktrees, use `{_HANDOFF_COMMAND}` to preserve dirty primary scope, '
     'or run --repair from an already clean primary checkout.'
 )
+_EXPLICIT_OPTIONS = {
+    'repair': ('--repair',),
+    'expected_branch': ('--expected-branch',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Check that the primary worktree stays on the canonical integration branch.',
-    add_completion=False,
-)
-
-_REPAIR_OPTION = typer.Option(
-    False,
-    '--repair',
-    help='Repair the primary worktree back to the canonical integration branch when safe.',
-)
-
-_EXPECTED_BRANCH_OPTION = typer.Option(
-    None,
-    '--expected-branch',
-    help='Override the expected primary-worktree branch (default: first integration branch).',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    repair: bool = _REPAIR_OPTION,
-    expected_branch: str | None = _EXPECTED_BRANCH_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    *,
+    repair: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--repair',
+            negative=False,
+            help='Repair the primary worktree back to the canonical integration branch when safe.',
+            show_default=False,
+        ),
+    ] = False,
+    expected_branch: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--expected-branch',
+            help='Override the expected primary-worktree branch (default: first integration branch).',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the primary-worktree branch check."""
-    return run_local_prepared_command(
-        locals(),
-        runner=_run_primary_worktree_branch_check,
-        runner_kwargs={'root': repo_root(), 'env': os.environ},
-    )
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the primary-worktree branch check from a prepared namespace."""
+    return _run_primary_worktree_branch_check(args, root=repo_root(), env=os.environ)
 
 
 # ============================================================================
@@ -97,8 +136,8 @@ def _run_primary_worktree_branch_check(
         _evaluate_or_repair,
         root=root,
         env=env,
-        repair=bool(getattr(args, 'repair', False)),
-        expected_branch=str(getattr(args, 'expected_branch', '') or '').strip() or None,
+        repair=namespace_bool(args, 'repair'),
+        expected_branch=namespace_optional_str(args, 'expected_branch'),
         hint=CHECK_HINT,
     )
 
@@ -195,4 +234,4 @@ def _pass_detail(status: PrimaryWorktreeStatus, *, repaired: bool) -> str:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

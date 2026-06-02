@@ -384,6 +384,33 @@ def test_layout_python_blank_lines_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_worktree_primary_branch_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.worktree.primary-branch')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'worktree', 'primary-branch')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.worktree.primary_branch'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_worktree_primary_mutation_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.worktree.primary-mutation')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'worktree', 'primary-mutation')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.worktree.primary_mutation'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_worktree_single_writer_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.worktree.single-writer')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'worktree', 'single-writer')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.worktree.single_writer'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_layout_package_pyproject_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.package-pyproject')
 

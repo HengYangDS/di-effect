@@ -32,6 +32,9 @@ import di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python as
 import di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines as layout_python_blank_lines_module
 import di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors as path_glob_selectors_module
 import di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers as path_resolution_wrappers_module
+import di_effect_tooling.repo.policy.checks.cli.worktree.primary_branch as worktree_primary_branch_module
+import di_effect_tooling.repo.policy.checks.cli.worktree.primary_mutation as worktree_primary_mutation_module
+import di_effect_tooling.repo.policy.checks.cli.worktree.single_writer as worktree_single_writer_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli._config.policy as policy_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli.config as inspection_module
 from tests._policy_check_cli_reporting_support import assert_failure_report
@@ -291,6 +294,30 @@ def test_layout_python_blank_lines_module_satisfies_cyclopts_config_contract() -
 
 def test_layout_package_pyproject_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(layout_package_pyproject_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_worktree_primary_branch_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(worktree_primary_branch_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_worktree_primary_mutation_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(worktree_primary_mutation_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_worktree_single_writer_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(worktree_single_writer_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

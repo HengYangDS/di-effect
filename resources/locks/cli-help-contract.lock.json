@@ -3203,7 +3203,9 @@
         "--log-json",
         "--repair"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/worktree/primary_branch.py",
       "version_flag": false
     },
@@ -3216,7 +3218,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/worktree/primary_mutation.py",
       "version_flag": false
     },
@@ -3229,7 +3233,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/worktree/single_writer.py",
       "version_flag": false
     },
