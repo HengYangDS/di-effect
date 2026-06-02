@@ -6,10 +6,15 @@
 # Imports
 # ============================================================================
 
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
+from typing import Annotated
+
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -31,12 +36,63 @@ TARGET_PATHS = (
     '.config/env/tools/README.md',
     'justfile',
 )
+CHECK_TITLE = 'Phase selector residue'
+CHECK_USAGE = build_command_plane_tool_text('repo.check.governance.phase-selector-residue')
+CHECK_DESCRIPTION = 'Block phase-selector residue in active autonomy execution surfaces.'
+CHECK_HINT = 'replace phase selectors with stage terminology in active autonomy execution surfaces'
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
 FORBIDDEN_TOKENS = (
     ('--phase', 'replace with --stage'),
     ('--cycle-phase', 'replace with --cycle-stage'),
     ('AUTONOMY_CYCLE_PHASE', 'replace with AUTONOMY_CYCLE_STAGE'),
     ('cycle_phase', 'replace with cycle_stage'),
 )
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=CHECK_USAGE,
+    help=CHECK_DESCRIPTION,
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Block phase-selector residue in active autonomy execution surfaces."""
+    prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    return _CHECK.run(usage=CHECK_USAGE)
+
 
 # ============================================================================
 # Private Helpers
@@ -76,13 +132,19 @@ def _target_source_paths(path: Path) -> list[Path]:
 
 
 # ============================================================================
+# Module State
+# ============================================================================
+
+_CHECK = RootIssueCheck(
+    CHECK_TITLE,
+    collect_issues=_collect_issues,
+    hint=CHECK_HINT,
+    usage=CHECK_USAGE,
+    description=CHECK_DESCRIPTION,
+)
+
+# ============================================================================
 # Main
 # ============================================================================
 
-main = RootIssueCheck(
-    'Phase selector residue',
-    collect_issues=_collect_issues,
-    hint='replace phase selectors with stage terminology in active autonomy execution surfaces',
-    usage=build_command_plane_tool_text('repo.check.governance.phase-selector-residue'),
-    description='Block phase-selector residue in active autonomy execution surfaces.',
-)
+main = cyclopts_app_main(app)

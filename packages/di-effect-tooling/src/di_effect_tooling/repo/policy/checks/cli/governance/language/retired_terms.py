@@ -9,10 +9,13 @@
 from pathlib import Path
 from re import Pattern
 from collections.abc import Sequence
+from typing import Annotated
 from typing import cast
 from di_effect_stdlib.io.text import read_lines
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import run_no_arg_check_cli
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -26,6 +29,53 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 CHECK_TITLE = 'Active-scope retired term'
 CHECK_USAGE = build_command_plane_tool_text('repo.check.governance.retired-terms')
 CHECK_DESCRIPTION = 'Block retired kernel terms in active canonical surfaces.'
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=CHECK_USAGE,
+    help=CHECK_DESCRIPTION,
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Block retired kernel terms in active canonical surfaces."""
+    prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    return _run()
+
 
 # ============================================================================
 # Private Helpers
@@ -189,13 +239,4 @@ def _run() -> int:
 # Main
 # ============================================================================
 
-
-def main(argv: Sequence[str] | None = None) -> int:
-    """CLI entrypoint."""
-    return run_no_arg_check_cli(
-        CHECK_TITLE,
-        argv=argv,
-        usage=CHECK_USAGE,
-        description=CHECK_DESCRIPTION,
-        run_check=_run,
-    )
+main = cyclopts_app_main(app)

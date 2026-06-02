@@ -153,6 +153,68 @@ def test_governance_principle_registry_is_registered_as_cyclopts_pilot() -> None
     assert spec.app_attr == 'registry_app'
 
 
+def test_governance_ai_signature_residue_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.ai-signature-residue')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'ai-signature-residue')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.language.ai_signature_residue'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_governance_phase_selector_residue_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool(
+        'repo.check.governance.phase-selector-residue'
+    )
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'phase-selector-residue')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.language.phase_selector_residue'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_governance_retired_terms_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.retired-terms')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'retired-terms')
+    assert (
+        spec.module == 'di_effect_tooling.repo.policy.checks.cli.governance.language.retired_terms'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_governance_stage_markers_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.stage-markers')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'stage-markers')
+    assert (
+        spec.module == 'di_effect_tooling.repo.policy.checks.cli.governance.language.stage_markers'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_governance_work_tracking_convergence_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool(
+        'repo.check.governance.work-tracking-convergence'
+    )
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'work-tracking-convergence')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.language.work_tracking_convergence'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_layout_repo_root_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.repo-root')
 

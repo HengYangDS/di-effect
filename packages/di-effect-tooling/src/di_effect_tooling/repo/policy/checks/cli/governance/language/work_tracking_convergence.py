@@ -9,8 +9,13 @@
 from pathlib import Path
 from collections.abc import Iterable
 from collections.abc import Sequence
+from typing import Annotated
+
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -19,6 +24,11 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
+CHECK_TITLE = 'Work-Tracking Convergence Residue'
+CHECK_USAGE = build_command_plane_tool_text('repo.check.governance.work-tracking-convergence')
+CHECK_DESCRIPTION = 'Block historical second-authority residue, split-authority residue, non-canonical MCP profile names, and delegated launcher residue in active canonical surfaces.'
+CHECK_HINT = 'keep active canonical surfaces on control_plane/gitlab plus reconcile/projection only'
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
 TARGET_PATHS = (
     'AGENTS.md',
     'README.md',
@@ -91,6 +101,52 @@ FORBIDDEN_TOKENS = (
 )
 
 # ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=CHECK_USAGE,
+    help=CHECK_DESCRIPTION,
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Block historical second-authority and split-authority residue."""
+    prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    return _CHECK.run(usage=CHECK_USAGE)
+
+
+# ============================================================================
 # Private Helpers
 # ============================================================================
 
@@ -155,15 +211,19 @@ def _is_scannable_source(path: Path) -> bool:
 
 
 # ============================================================================
+# Module State
+# ============================================================================
+
+_CHECK = RootIssueCheck(
+    CHECK_TITLE,
+    collect_issues=_collect_issues,
+    hint=CHECK_HINT,
+    usage=CHECK_USAGE,
+    description=CHECK_DESCRIPTION,
+)
+
+# ============================================================================
 # Main
 # ============================================================================
 
-main = RootIssueCheck(
-    'Work-Tracking Convergence Residue',
-    collect_issues=_collect_issues,
-    hint='keep active canonical surfaces on control_plane/gitlab plus reconcile/projection only',
-    usage=build_command_plane_tool_text('repo.check.governance.work-tracking-convergence'),
-    description=(
-        'Block historical second-authority residue, split-authority residue, non-canonical MCP profile names, and delegated launcher residue in active canonical surfaces.'
-    ),
-)
+main = cyclopts_app_main(app)

@@ -196,21 +196,18 @@ def test_collect_findings_records_observe_only_term_without_failure(tmp_path: Pa
     assert 'subject-native routing' in observations[0]
 
 
-def test_main_emits_usage_on_help(monkeypatch: pytest.MonkeyPatch) -> None:
-    reports = []
-
-    monkeypatch.setattr(
-        reporting_module,
-        'emit_report',
-        lambda report, **kwargs: reports.append((report, kwargs)),
-    )
+def test_main_emits_usage_on_help(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     monkeypatch.setattr(
         module, '_collect_findings', lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError)
     )
 
     assert module.main(['--help']) == 0
-    assert reports[0][1]['report_type'] == 'check_usage'
-    assert reports[0][1]['report_title'] == module.CHECK_TITLE
+    captured = capsys.readouterr()
+    assert 'Usage: di-effect repo check governance retired-terms [OPTIONS]' in captured.out
+    assert module.CHECK_DESCRIPTION in captured.out
 
 
 def test_allows_historical_context_requires_explicit_context() -> None:
@@ -325,7 +322,7 @@ def test_main_emits_failure_report_when_active_scope_uses_retired_terms(
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 1
     assert len(reports) == 1
@@ -349,7 +346,7 @@ def test_main_emits_success_when_active_scope_is_clean(
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)  # noqa: SLF001
     monkeypatch.setattr(module, '_collect_findings', lambda _root: ([], []))  # noqa: SLF001
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 0
     assert messages == ['Active-scope retired term passed.']
@@ -369,7 +366,7 @@ def test_main_emits_success_detail_when_observe_only_terms_remain(
             ['docs/active.md:1: observe-only retired term "pivot" in active scope'],
         ),
     )  # noqa: SLF001
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 0
     assert messages == [

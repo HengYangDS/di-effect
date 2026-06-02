@@ -1789,7 +1789,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.ai_signature_residue",
       "help": "Fail when tracked AI-signature residue appears in repository files.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": []
     },
     {
@@ -1903,7 +1903,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.phase_selector_residue",
       "help": "Block phase-selector residue in active autonomy execution surfaces.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": []
     },
     {
@@ -2001,7 +2001,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.retired_terms",
       "help": "Block retired kernel terms in active canonical surfaces.",
-      "kind": "callable"
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -2044,7 +2044,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.stage_markers",
       "help": "Block opaque stage markers in active governance control-plane documents.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": []
     },
     {
@@ -2080,7 +2080,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.language.work_tracking_convergence",
       "help": "Block retired work-tracking and MCP convergence residue in active canonical surfaces.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": []
     },
     {

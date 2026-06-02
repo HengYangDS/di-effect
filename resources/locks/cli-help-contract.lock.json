@@ -2079,8 +2079,15 @@
     {
       "command": "di-effect repo check governance ai-signature-residue",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/ai_signature_residue.py",
       "version_flag": false
     },
@@ -2176,8 +2183,15 @@
     {
       "command": "di-effect repo check governance phase-selector-residue",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/phase_selector_residue.py",
       "version_flag": false
     },
@@ -2278,8 +2292,15 @@
     {
       "command": "di-effect repo check governance retired-terms",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/retired_terms.py",
       "version_flag": false
     },
@@ -2332,8 +2353,15 @@
     {
       "command": "di-effect repo check governance stage-markers",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/stage_markers.py",
       "version_flag": false
     },
@@ -2356,8 +2384,15 @@
     {
       "command": "di-effect repo check governance work-tracking-convergence",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/language/work_tracking_convergence.py",
       "version_flag": false
     },

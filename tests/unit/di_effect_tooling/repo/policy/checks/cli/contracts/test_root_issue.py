@@ -85,12 +85,14 @@ _ROOT_CASE_ROWS = (
         'governance.language.phase_selector_residue',
         'governance.language.phase_selector_residue',
         (),
+        '_CHECK',
     ),
-    ('governance.language.stage_markers', 'governance.language.stage_markers', ()),
+    ('governance.language.stage_markers', 'governance.language.stage_markers', (), '_CHECK'),
     (
         'governance.language.work_tracking_convergence',
         'governance.language.work_tracking_convergence',
         (),
+        '_CHECK',
     ),
     ('governance.migration.allowlist', 'governance.migration.allowlist', ()),
     ('governance.migration.closure', 'governance.migration.closure', ()),
@@ -115,12 +117,16 @@ _ROOT_CASE_ROWS = (
 )
 CASES = tuple(
     RootIssueCliCase(
-        name,
-        f'{_CLI_ROOT}.{module_suffix}',
-        check_attr='_CHECK' if module_suffix == 'artifacts.backup_residue' else 'main',
-        argv=argv,
+        row[0],
+        f'{_CLI_ROOT}.{row[1]}',
+        check_attr=(
+            row[3]
+            if len(row) > 3
+            else ('_CHECK' if row[1] == 'artifacts.backup_residue' else 'main')
+        ),
+        argv=row[2],
     )
-    for name, module_suffix, argv in _ROOT_CASE_ROWS
+    for row in _ROOT_CASE_ROWS
 )
 SCOPED_CASES = (
     ScopedIssueCliCase(

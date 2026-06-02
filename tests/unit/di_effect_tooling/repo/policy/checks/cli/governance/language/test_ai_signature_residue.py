@@ -12,7 +12,7 @@ import di_effect_tooling.cli.reporting.checks.rendering as rendering_module
 import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.policy.checks.cli.governance.language.ai_signature_residue as module
 from tests._policy_check_cli_reporting_support import capture_lines
-from tests._policy_check_cli_reporting_support import patch_main_check
+from tests._policy_check_cli_reporting_support import patch_declared_check
 
 # ============================================================================
 # Tests
@@ -104,7 +104,7 @@ def test_main_emits_failure_report_when_signature_residue_exists(
         "(generated-with signature): 'Generated with Example Assistant'"
     )
 
-    patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
+    patch_declared_check(monkeypatch, module, '_CHECK', resolve_root=lambda: tmp_path)
     monkeypatch.setattr(
         module.ai_signature_residue,
         'tracked_paths',
@@ -117,7 +117,7 @@ def test_main_emits_failure_report_when_signature_residue_exists(
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 1
     assert len(reports) == 1
@@ -139,10 +139,10 @@ def test_main_emits_success_when_no_signature_residue_exists(
 ) -> None:
     messages = capture_lines(monkeypatch)
 
-    patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
+    patch_declared_check(monkeypatch, module, '_CHECK', resolve_root=lambda: tmp_path)
     monkeypatch.setattr(module.ai_signature_residue, 'tracked_paths', lambda _root: [])
 
-    exit_code = module.main()
+    exit_code = module.main([])
 
     assert exit_code == 0
     assert messages == ['AI signature residue passed.']
