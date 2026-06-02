@@ -1225,6 +1225,18 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND command registry, root-help, help-contract, smoke, and focused positional callback tests MUST
   prove the migrated command without adding a new executable surface
 
+#### Scenario: Cyclopts boundary path leaf tests preserve wrapper/check split
+
+- GIVEN `repo.check.boundaries.execution-surface-private-access` exposes `main` as a Cyclopts app
+  entrypoint
+- AND the semantic root issue-check declaration remains available as `_CHECK`
+- WHEN focused tests patch collector behavior or root resolution for the path-scope regression
+- THEN they MUST patch the semantic `_CHECK` declaration
+- AND they MUST still invoke the public `main` entrypoint with positional path arguments
+- AND they MUST prove those path arguments reach the existing execution-surface private-access
+  collector adapter
+- AND they MUST NOT require `main` to become a `RootIssueCheck` facade again
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes

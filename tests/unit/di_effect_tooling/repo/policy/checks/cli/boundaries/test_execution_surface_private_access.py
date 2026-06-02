@@ -5,13 +5,14 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access as module
 from tests._policy_check_cli_reporting_support import assert_failure_report
 from tests._policy_check_cli_reporting_support import capture_reports
-from tests._policy_check_cli_reporting_support import patch_main_check
+from tests._policy_check_cli_reporting_support import patch_declared_check
 
 # ============================================================================
 # Tests
@@ -33,7 +34,7 @@ def test_main_scopes_to_requested_paths(monkeypatch: pytest.MonkeyPatch, tmp_pat
         observed['requested_paths'] = requested_paths
         return issues
 
-    patch_main_check(monkeypatch, module, resolve_root=lambda: tmp_path)
+    patched = patch_declared_check(monkeypatch, module, '_CHECK', resolve_root=lambda: tmp_path)
     monkeypatch.setattr(
         module,
         'collect_execution_surface_private_access_issues',
@@ -53,4 +54,4 @@ def test_main_scopes_to_requested_paths(monkeypatch: pytest.MonkeyPatch, tmp_pat
             ),
         ),
     }
-    assert_failure_report(reports, module, issues)
+    assert_failure_report(reports, SimpleNamespace(main=patched), issues)
