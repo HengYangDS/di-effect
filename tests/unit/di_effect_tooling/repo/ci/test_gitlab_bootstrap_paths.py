@@ -314,6 +314,7 @@ def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> No
     content = _read_surface(_CI_NODESOURCE_INSTALLER)
 
     assert 'DI_EFFECT_CI_NODE_CACHE_DIR:-var/cache/node' in content
+    assert 'install_missing_system_packages()' in content
     assert 'Official Node binary cache bootstrap requires a Linux container runner.' in content
     assert 'https://nodejs.org/dist/${node_dist_path}/SHASUMS256.txt' in content
     assert 'verify_node_archive' in content
@@ -323,8 +324,8 @@ def test_ci_nodesource_bootstrap_uses_download_helper_not_streaming_pipe() -> No
     assert 'sh .config/ci/scripts/download_file.sh \\' in content
     assert 'nodesource-repo.gpg.key' in content
     assert 'gpg --batch --yes --dearmor' in content
-    assert 'sh .config/ci/scripts/install_system_packages.sh ca-certificates curl' in content
-    assert 'sh .config/ci/scripts/install_system_packages.sh ca-certificates curl gnupg' in content
+    assert 'install_missing_system_packages ca-certificates curl' in content
+    assert 'install_missing_system_packages ca-certificates curl gnupg' in content
     assert 'sh .config/ci/scripts/install_system_packages.sh nodejs' in content
     assert 'apt-get update' not in content
     assert 'apt-get install' not in content
@@ -343,9 +344,16 @@ def test_gitlab_ci_package_bootstrap_uses_shared_system_package_installer(
     assert 'apt-get install -y --no-install-recommends ${missing_packages}' not in content
 
 
-def test_ci_shellcheck_bootstrap_uses_package_retry_not_hook_build_download() -> None:
+def test_ci_shellcheck_bootstrap_prefers_cached_official_binary() -> None:
     content = _read_surface(_CI_SHELLCHECK_INSTALLER)
 
+    assert 'SHELLCHECK_VERSION:-0.11.0' in content
+    assert 'DI_EFFECT_CI_SHELLCHECK_CACHE_DIR:-var/cache/shellcheck' in content
+    assert 'install_shellcheck_binary()' in content
+    assert 'shellcheck-v${shellcheck_version}.linux.${shellcheck_arch}.tar.xz' in content
+    assert 'github.com/koalaman/shellcheck/releases/download/v${shellcheck_version}' in content
+    assert 'sh .config/ci/scripts/download_file.sh \\' in content
+    assert 'ln -sf "$(pwd)/${shellcheck_path}" "${ci_bin_dir}/shellcheck"' in content
     assert 'di_effect_ci_package_retry' in content
     assert 'di_effect_ci_package_retry di_effect_ci_apt_get update' in content
     assert (
@@ -357,7 +365,6 @@ def test_ci_shellcheck_bootstrap_uses_package_retry_not_hook_build_download() ->
     assert 'shellcheck --version' in content
     assert 'shellcheck-py' not in content
     assert 'curl -fsSL' not in content
-    assert 'github.com/koalaman/shellcheck' not in content
 
 
 @pytest.mark.parametrize('surface', _PRE_COMMIT_SURFACES)
@@ -494,8 +501,13 @@ def test_hosted_policy_cache_surface_script_initializes_declared_files() -> None
     assert 'Policy cache fingerprint summary' in content
     assert 'key=agent-directives' in content
     assert 'node_cache_dir="${DI_EFFECT_CI_NODE_CACHE_DIR:-var/cache/node}"' in content
+    assert (
+        'shellcheck_cache_dir="${DI_EFFECT_CI_SHELLCHECK_CACHE_DIR:-var/cache/shellcheck}"'
+        in content
+    )
     assert 'apt_cache_dir="${DI_EFFECT_CI_APT_CACHE_DIR:-var/cache/apt}"' in content
     assert ': >"${node_cache_dir}/gitlab-cache.keep"' in content
+    assert ': >"${shellcheck_cache_dir}/gitlab-cache.keep"' in content
     assert ': >"${apt_cache_dir}/gitlab-cache.keep"' in content
     for cache_root in _HOSTED_POLICY_CACHE_ROOTS:
         assert f': >{cache_root}/hosted-policy-cache.keep' in normalized_content
@@ -561,6 +573,7 @@ def test_hosted_gitlab_mermaid_browser_installer_is_diff_aware() -> None:
     assert '(```|~~~)[[:space:]]*mermaid' in content
     assert 'installing Mermaid browser fail-closed' in content
     assert 'git fetch --no-tags --depth=64 origin "${CI_COMMIT_REF_NAME}"' in content
+    assert r'^(\.config/ci/|' not in content
 
 
 def test_hosted_gitlab_mermaid_browser_installer_prefers_headless_shell() -> None:
@@ -631,6 +644,7 @@ def test_hosted_gitlab_dependency_cache_is_separate_from_policy_results(
         'var/cache/pip',
         'var/cache/uv',
         'var/cache/node',
+        'var/cache/shellcheck',
         'var/cache/apt',
     }
     assert 'var/cache/pip' not in policy_paths

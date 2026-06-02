@@ -102,13 +102,13 @@ def test_hosted_gitlab_non_matrix_jobs_inherit_default_python_image(surface: Pat
     payload = _read_yaml_surface(surface)
     default = _python_policy_default()
 
-    assert payload['image'] == f'python:{default}-slim'
+    assert payload['image'] == f'python:{default}'
     for job_name, job in payload.items():
         if job_name == 'python-portability' or not isinstance(job, dict):
             continue
         image = job.get('image')
         if isinstance(image, str) and image.startswith('python:'):
-            assert image == f'python:{default}-slim'
+            assert image == f'python:{default}'
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)

@@ -64,6 +64,18 @@ requirements as one readiness boundary for repo command-plane startup.
 - AND the dev-toolchain check MUST report the interpreter ready when the locked requirements are
   otherwise installed and import-ready
 
+#### Scenario: hosted non-portability jobs stay on the authority default Python
+
+- GIVEN `.config/tooling/repo/python_portability_authority.toml` declares runtime default Python
+  3.12
+- AND a hosted GitLab or GitHub CI job is not an explicit Python portability matrix job
+- WHEN CI template policy tests evaluate hosted job runtime setup
+- THEN GitLab default jobs MUST inherit the authority default Python container image
+- AND the hosted GitLab default image MAY use the non-slim authority default image when bootstrap
+  tool availability is part of the proof-lane contract
+- AND GitHub non-matrix jobs that set up Python MUST use the authority default Python version
+- AND only explicit portability matrix jobs MAY use the authority-declared portability lanes
+
 ### Requirement: Temporal Runtime Doctor Poller Readiness Controls
 
 Temporal runtime doctor MUST allow callers to set Temporal address and task-queue probe inputs

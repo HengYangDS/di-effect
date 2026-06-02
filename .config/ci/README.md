@@ -387,13 +387,16 @@ instead of pushing a task branch.
   `rules:changes` so unrelated pushes do not pay runner startup, dependency bootstrap, or artifact
   upload cost for those lanes. Schedules, manual/API/triggered runs, and tags run the heavy lanes
   fail-closed.
+- Hosted GitLab default proof lanes use `python:3.12` rather than the slim image so checkout
+  bootstrap starts with `git`, `curl`, and CA certificates already available. Python 3.12 remains
+  the runtime floor; the 3.13 and 3.14 images are portability lanes only.
 - Hosted GitLab installs the Chromium-compatible Mermaid browser only when full/scheduled proof,
-  unavailable diff, CI/Mermaid runtime changes, or changed Markdown containing Mermaid fences make
-  Mermaid rendering possible; unrelated fast diffs skip that browser bootstrap. When a shallow
-  checkout is missing the diff base, the browser bootstrap first attempts a bounded fetch before it
-  falls back to fail-closed proof. Browser installation prefers the smaller headless Chromium shell
-  package before the full Chromium package so hosted Linux/arm64 runners do not make Mermaid proof
-  depend on a heavyweight desktop browser install.
+  unavailable diff, Mermaid runtime changes, or changed Markdown containing Mermaid fences make
+  Mermaid rendering possible; unrelated fast diffs and generic CI bootstrap edits skip that browser
+  bootstrap. When a shallow checkout is missing the diff base, the browser bootstrap first attempts
+  a bounded fetch before it falls back to fail-closed proof. Browser installation prefers the
+  smaller headless Chromium shell package before the full Chromium package so hosted Linux/arm64
+  runners do not make Mermaid proof depend on a heavyweight desktop browser install.
 - Hosted GitLab heavy lanes set `needs: []` so relevant validation can start when the pipeline is
   created instead of waiting for the policy stage. Hosted GitHub mirrors that non-serialized shape
   by avoiding unnecessary `needs: policy` edges and cancelling obsolete runs for the same ref.
@@ -421,8 +424,10 @@ instead of pushing a task branch.
   available for package install. Node bootstrap is centralized in
   [`.config/ci/scripts/install_node_from_nodesource.sh`][implementation-node-bootstrap]: it caches
   verified official Node archives under `var/cache/node`, links tools into `var/tools/ci/bin`, and
-  keeps NodeSource apt setup as fallback so CI YAML does not stream partial HTTPS responses directly
-  into `gpg`, `tar`, or `gzip`.
+  invokes system-package installation only for missing prerequisite tools before keeping NodeSource
+  apt setup as fallback. ShellCheck bootstrap prefers the official Linux release archive cached
+  under `var/cache/shellcheck` and uses apt/apk only as fallback, so pre-commit does not cold-depend
+  on Debian apt when the hosted default image already provides the download prerequisites.
 - Docs jobs run `di-effect docs check run` via
   [`packages/di-effect-tooling/src/di_effect_tooling/docs/checks/cli/run.py`][implementation-run]
   (linkcheck only on schedules) and
@@ -498,10 +503,10 @@ These templates rely on repo tooling (see
   are for copied-worktree repair only; they must not expand a changed-only docs lane into an
   accidental full-repo docs check.
 - GitLab CI keeps dependency download cache paths (`var/cache/pip`, `var/cache/uv`,
-  `var/cache/node`, `var/cache/apt`) separate from repo-owned policy result cache paths. It
-  bootstraps both cache groups before the first pip invocation, restores cache ownership for the
-  current container user, avoids the deprecated pip python-version-warning switch, and sets
-  `UV_LINK_MODE=copy` so cache/filesystem topology warnings do not hide real job failures.
+  `var/cache/node`, `var/cache/shellcheck`, `var/cache/apt`) separate from repo-owned policy result
+  cache paths. It bootstraps both cache groups before the first pip invocation, restores cache
+  ownership for the current container user, avoids the deprecated pip python-version-warning switch,
+  and sets `UV_LINK_MODE=copy` so cache/filesystem topology warnings do not hide real job failures.
 - Hosted GitLab policy cache effectiveness depends on deterministic Runner cache storage. A
   local-only Runner cache with fragmented Docker volumes can restore and save cache archives while
   still starving policy preflight of the cache entries written by a different runner slot.

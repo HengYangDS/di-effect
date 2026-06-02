@@ -41,7 +41,7 @@ if [ "${policy_mode}" != "fast" ] || [ -z "${base}" ]; then
   install_mermaid_browser="1"
 else
   if changed_paths="$(git diff --name-only --diff-filter=ACMRT "${base}" "${head}")"; then
-    if printf '%s\n' "${changed_paths}" | grep -E '^(\.config/ci/|\.config/lint/markdown/mermaid\.json|packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality\.py|packages/di-effect-tooling/src/di_effect_tooling/docs/mermaid/|packages/di-effect-tooling/src/di_effect_tooling/docs/quality/|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog/step_builder/context\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/preflight/docs\.py)' >/dev/null 2>&1; then
+    if printf '%s\n' "${changed_paths}" | grep -E '^(\.config/lint/markdown/mermaid\.json|packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality\.py|packages/di-effect-tooling/src/di_effect_tooling/docs/mermaid/|packages/di-effect-tooling/src/di_effect_tooling/docs/quality/|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/catalog/step_builder/context\.py|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/runtime/preflight/docs\.py)' >/dev/null 2>&1; then
       install_mermaid_browser="1"
     else
       mermaid_markdown_paths="$(printf '%s\n' "${changed_paths}" | grep -E '\.(md|markdown)$' || true)"

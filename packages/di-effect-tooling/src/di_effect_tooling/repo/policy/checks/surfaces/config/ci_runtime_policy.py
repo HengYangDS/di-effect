@@ -321,7 +321,7 @@ def _check_hosted_gitlab_surfaces(
     default_python: str,
     portability_lanes: tuple[str, ...],
 ) -> None:
-    expected_image = f'python:{default_python}-slim'
+    expected_image = f'python:{default_python}'
     for rel_path in _HOSTED_GITLAB_SURFACES:
         payload = _read_yaml_mapping(root / rel_path)
         if payload.get('image') != expected_image:

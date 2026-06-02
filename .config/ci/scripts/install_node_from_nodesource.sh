@@ -39,6 +39,36 @@ installed_node_matches() {
   esac
 }
 
+install_missing_system_packages() {
+  missing_packages=""
+  for package in "$@"; do
+    case "${package}" in
+      ca-certificates)
+        if [ ! -f /etc/ssl/certs/ca-certificates.crt ]; then
+          missing_packages="${missing_packages} ${package}"
+        fi
+        ;;
+      curl)
+        if ! command -v curl >/dev/null 2>&1; then
+          missing_packages="${missing_packages} ${package}"
+        fi
+        ;;
+      gnupg)
+        if ! command -v gpg >/dev/null 2>&1; then
+          missing_packages="${missing_packages} ${package}"
+        fi
+        ;;
+      *)
+        missing_packages="${missing_packages} ${package}"
+        ;;
+    esac
+  done
+  if [ -n "${missing_packages}" ]; then
+    # shellcheck disable=SC2086
+    sh .config/ci/scripts/install_system_packages.sh ${missing_packages}
+  fi
+}
+
 link_node_tools() {
   node_prefix="$1"
   mkdir -p "${ci_bin_dir}"
@@ -51,7 +81,8 @@ link_node_tools() {
     fi
   done
   ci_bin_path="$(pwd)/${ci_bin_dir}"
-  export PATH="${ci_bin_path}:${PATH}"
+  PATH="${ci_bin_path}:${PATH}"
+  export PATH
 }
 
 resolve_node_archive() {
@@ -103,7 +134,7 @@ install_node_binary() {
       ;;
   esac
 
-  sh .config/ci/scripts/install_system_packages.sh ca-certificates curl
+  install_missing_system_packages ca-certificates curl
 
   mkdir -p "${node_cache_dir}" "${node_tool_dir}" var/tmp/ci
   if [ -n "${node_exact_version}" ]; then
@@ -157,7 +188,7 @@ install_node_nodesource() {
 
   export DEBIAN_FRONTEND=noninteractive
 
-  sh .config/ci/scripts/install_system_packages.sh ca-certificates curl gnupg
+  install_missing_system_packages ca-certificates curl gnupg
 
   install -d -m 0755 /etc/apt/keyrings
   mkdir -p var/tmp/ci
