@@ -78,6 +78,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.governance.stage-markers',
         'repo.check.governance.work-tracking-convergence',
         'repo.check.layout.governed-python',
+        'repo.check.layout.module-layout',
         'repo.check.layout.package-pyproject',
         'repo.check.layout.python-blank-lines',
         'repo.check.layout.repo-root',

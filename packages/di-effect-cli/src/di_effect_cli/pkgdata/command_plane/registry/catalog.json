@@ -2148,7 +2148,8 @@
         "module-layout"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.module_layout",
-      "help": "Fail if module layout rules are violated in key paths."
+      "help": "Fail if module layout rules are violated in key paths.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

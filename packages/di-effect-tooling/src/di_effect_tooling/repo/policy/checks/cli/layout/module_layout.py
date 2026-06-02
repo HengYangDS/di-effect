@@ -10,6 +10,7 @@ Boundary: validate module layout with zero accepted baseline debt.
 # ============================================================================
 
 from pathlib import Path
+from typing import Annotated
 
 import di_effect_tooling.repo.module_layout.cache as module_layout_cache
 import di_effect_tooling.repo.module_layout.normalization.control as module_layout_normalization
@@ -19,17 +20,9 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
-from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
-from di_effect_tooling.cli.runtime_support.cache import cache_option
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import BASE_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import HEAD_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import changed_only_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.git.commands.changes import git_changed_files
 from di_effect_tooling.repo.module_layout.checker import check_file
 from di_effect_tooling.repo.module_layout.checker import load_schema as runtime_load_schema
@@ -37,7 +30,11 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_str
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_path_list
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.entrypoints.bootstrap import configure_pycache_prefix
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -48,50 +45,122 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 _ENTRYPOINT_PATH = Path(__file__).resolve()
 SCHEMA_PATH = repo_root() / 'rules' / 'lint' / 'module_layout.schema.json'
 _MODULE_LAYOUT_PACKAGE_ROOT = Path(module_layout_runtime.__file__).resolve().parent
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.layout.module-layout')
+_EXPLICIT_OPTIONS = {
+    'changed_only': ('--changed-only',),
+    'base': ('--base',),
+    'head': ('--head',),
+    'cache': ('--cache', '--no-cache'),
+    'cache_path': ('--cache-path',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Fail if module layout rules are violated in key paths.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Explicit Python files or directories to check.',
-)
 
-CHANGED_ONLY_OPT = changed_only_option(
-    'Check only changed files (default unless DI_EFFECT_MODULE_LAYOUT_FULL=1).'
-)
-
-BASE_OPT = BASE_SCAN_OPTION
-
-HEAD_OPT = HEAD_SCAN_OPTION
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    changed_only: bool = CHANGED_ONLY_OPT,
-    base: str | None = BASE_OPT,
-    head: str | None = HEAD_OPT,
-    cache: bool | None = cache_option(
-        'Use cache to skip module layout checks when inputs are unchanged.',
-    ),
-    cache_path: str | None = CACHE_PATH_OPTION,
-    paths: list[Path] = PATHS_ARGUMENT,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    paths: Annotated[
+        tuple[Path, ...],
+        cyclopts.Parameter(
+            name='*',
+            help='Explicit Python files or directories to check.',
+            show_default=False,
+        ),
+    ] = (),
+    *,
+    changed_only: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--changed-only',
+            negative=False,
+            help='Check only changed files (default unless DI_EFFECT_MODULE_LAYOUT_FULL=1).',
+            show_default=False,
+        ),
+    ] = False,
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Git base ref for changed-only scans.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--head',
+            help='Git head ref for changed-only scans.',
+            show_default=False,
+        ),
+    ] = None,
+    cache: Annotated[
+        bool | None,
+        cyclopts.Parameter(
+            name='--cache',
+            negative='--no-cache',
+            help='Use cache to skip module layout checks when inputs are unchanged.',
+            show_default=False,
+        ),
+    ] = None,
+    cache_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--cache-path',
+            help='Cache file path override.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the module layout check."""
-    return run_local_prepared_command(
-        locals(),
-        runner=_run_module_layout_check,
-    )
+    raw_paths = tuple(paths)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    if raw_paths:
+        args.paths = raw_paths
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the module layout check from a prepared namespace."""
+    return _run_module_layout_check(require_runtime_namespace(args))
 
 
 # ============================================================================
@@ -242,4 +311,4 @@ _POLICY_INPUT_PATHS = tuple(_module_layout_policy_input_paths())
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

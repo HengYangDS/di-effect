@@ -38,7 +38,6 @@ from di_effect_tooling.repo.module_layout.topology.targets.context import (
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
 from tests._policy_check_cli_reporting_support import capture_lines
-from tests._tooling_command_kernel_support import assert_run_passes_explicit_runner
 
 # ============================================================================
 # Private Helpers
@@ -48,10 +47,6 @@ from tests._tooling_command_kernel_support import assert_run_passes_explicit_run
 def _schema() -> dict:
     """Load the canonical module-layout schema."""
     return check_module_layout.runtime_load_schema(check_module_layout.SCHEMA_PATH)
-
-
-def _prepare_cli_args(_ctx: object, **kwargs: object) -> object:
-    return TestNamespace(**kwargs)
 
 
 def _run_module_layout(**overrides: object) -> int:
@@ -67,7 +62,7 @@ def _run_module_layout(**overrides: object) -> int:
         'log_json': False,
     }
     kwargs.update(overrides)
-    return check_module_layout.run(None, **kwargs)  # type: ignore[misc]
+    return check_module_layout.run(TestNamespace(**kwargs))
 
 
 # ============================================================================
@@ -423,7 +418,6 @@ def test_run_emits_failure_report(
 ) -> None:
     offender = tmp_path / 'packages' / 'demo.py'
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, 'runtime_load_schema', lambda path, root=None: {})
@@ -458,28 +452,33 @@ def test_run_emits_failure_report(
     assert 'Missing section dividers for module structure' in output
 
 
-def test_run_passes_explicit_module_layout_runner(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert_run_passes_explicit_runner(
-        monkeypatch,
-        check_module_layout,
-        run_kwargs={
-            'changed_only': False,
-            'base': None,
-            'head': None,
-            'cache': False,
-            'cache_path': None,
-            'paths': [],
-        },
-        expected_fields={
-            'changed_only': False,
-            'base': None,
-            'head': None,
-            'cache': False,
-            'cache_path': None,
-            'paths': [],
-        },
-        runner_attr='_run_module_layout_check',
+def test_run_dispatches_prepared_namespace(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = []
+
+    def _fake_runtime(args: object) -> int:
+        captured.append(args)
+        return 17
+
+    args = TestNamespace(
+        changed_only=False,
+        base=None,
+        head=None,
+        cache=False,
+        cache_path=None,
+        paths=[],
     )
+    monkeypatch.setattr(check_module_layout, '_run_module_layout_check', _fake_runtime)
+
+    exit_code = check_module_layout.run(args)
+
+    assert exit_code == 17
+    assert len(captured) == 1
+    assert captured[0].changed_only is False
+    assert captured[0].base is None
+    assert captured[0].head is None
+    assert captured[0].cache is False
+    assert captured[0].cache_path is None
+    assert captured[0].paths == []
 
 
 def test_run_skips_when_no_explicit_governed_code_files(
@@ -487,7 +486,6 @@ def test_run_skips_when_no_explicit_governed_code_files(
 ) -> None:
     messages = capture_lines(monkeypatch)
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, 'runtime_load_schema', lambda path, root=None: {})
@@ -514,7 +512,6 @@ def test_run_changed_only_skips_full_target_resolution(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, 'runtime_load_schema', lambda path, root=None: {})
@@ -561,7 +558,6 @@ def test_run_full_scan_uses_cache(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
     target = write_text_fixture(tmp_path / 'packages' / 'demo.py', 'VALUE = 1\n')
     calls = []
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, 'runtime_load_schema', lambda path, root=None: {})
@@ -834,7 +830,6 @@ def test_run_emits_error_when_schema_is_not_a_json_object(
     )
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, 'SCHEMA_PATH', schema_path)
@@ -852,7 +847,6 @@ def test_run_fails_when_module_layout_findings_exist(
 ) -> None:
     messages = capture_lines(monkeypatch)
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(check_module_layout, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(check_module_layout, 'configure_pycache_prefix', lambda root: None)
     monkeypatch.setattr(check_module_layout, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(check_module_layout, 'runtime_load_schema', lambda path, root=None: {})

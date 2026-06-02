@@ -58,6 +58,7 @@ def test_defaults_are_loaded() -> None:
         'repo.check.governance.stage-markers',
         'repo.check.governance.work-tracking-convergence',
         'repo.check.layout.governed-python',
+        'repo.check.layout.module-layout',
         'repo.check.layout.package-pyproject',
         'repo.check.layout.python-blank-lines',
         'repo.check.layout.repo-root',

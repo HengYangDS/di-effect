@@ -2511,7 +2511,9 @@
         "--log-json",
         "--no-cache"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/module_layout.py",
       "version_flag": false
     },

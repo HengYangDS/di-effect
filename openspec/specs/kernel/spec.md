@@ -172,6 +172,18 @@ parser frameworks.
 - AND portability-import runtime behavior MUST remain callable without requiring root command-plane
   composition
 
+#### Scenario: cyclopts pilot module-layout leaf binding preserves parity
+
+- GIVEN the public `repo.check.layout.module-layout` leaf command is migrated to the Cyclopts pilot
+  binding
+- WHEN the command registry entry declares the command as `cyclopts_app`
+- THEN the migrated command tool id MUST also be listed in the tracked CLI framework pilot authority
+- AND the CLI framework check MUST reject undeclared or stale Cyclopts pilot command declarations
+- AND focused tests MUST invoke the migrated command through its Cyclopts `main(...)` entrypoint
+- AND positional scan paths, changed-scope refs, and cache controls MUST remain available
+- AND module-layout runtime behavior MUST remain callable without requiring root command-plane
+  composition
+
 ### Requirement: Host Env Contract And Manager Are Self-Hosting
 
 The repository kernel MUST keep the canonical host-env contract loader and manager runnable from a
