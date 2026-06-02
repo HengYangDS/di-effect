@@ -273,6 +273,37 @@ def test_layout_var_is_registered_as_cyclopts_pilot() -> None:
     assert spec.app_attr == 'var_app'
 
 
+def test_layout_governed_python_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.governed-python')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'layout', 'governed-python')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_layout_python_blank_lines_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.python-blank-lines')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'layout', 'python-blank-lines')
+    assert (
+        spec.module == 'di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_layout_package_pyproject_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.package-pyproject')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'layout', 'package-pyproject')
+    assert (
+        spec.module == 'di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_path_glob_selectors_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.paths.glob-selectors')
 

@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines as module
 from tests._factories import write_text_fixture
 
@@ -66,3 +68,25 @@ def test_resolve_explicit_python_files_expands_directories(tmp_path: Path) -> No
     targets = module._resolve_explicit_python_files(tmp_path, [Path('pkg')])  # noqa: SLF001
 
     assert targets == [target.resolve()]
+
+
+def test_run_projects_cyclopts_payload_to_changed_scope_args(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = []
+
+    def _fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, '_run_python_blank_lines_check', _fake_run)
+
+    exit_code = module.run(Path('pkg'), changed_only=True, base='origin/dev', head='HEAD')
+
+    assert exit_code == 0
+    assert len(captured) == 1
+    args = captured[0]
+    assert args.changed_only is True
+    assert args.base == 'origin/dev'
+    assert args.head == 'HEAD'
+    assert args.paths == ('pkg',)

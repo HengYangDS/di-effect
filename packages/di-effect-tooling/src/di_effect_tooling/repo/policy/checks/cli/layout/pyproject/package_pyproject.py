@@ -12,19 +12,20 @@ Boundary: CLI binding only; package layout normalization lives in packaging help
 
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_stdlib.io.text import read_text_optional
 from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_CODE
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
 from di_effect_tooling.cli.metadata.package import resolve_package_records_or_raise
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.packaging.pyproject_layout.normalization import load_ecosystem_order
 from di_effect_tooling.packaging.pyproject_layout.normalization import render_pyproject
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
-from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -41,6 +42,67 @@ CHECK_USAGE = (
     build_command_plane_tool_text('repo.check.layout.package-pyproject')
     + ' [--package NAME_OR_DIR]...'
 )
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.layout.package-pyproject')
+_EXPLICIT_OPTIONS = {
+    'package': ('--package', '-p'),
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check package pyproject.toml layout ordering against the canonical formatter.',
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *,
+    package: Annotated[
+        list[str] | None,
+        cyclopts.Parameter(
+            name=('--package', '-p'),
+            help='Package name or directory to check.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Check package pyproject.toml layout against the canonical formatter."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_package_pyproject_layout_check(args)
+
 
 # ============================================================================
 # Private Helpers
@@ -91,13 +153,4 @@ def _run_package_pyproject_layout_check(args: RuntimeNamespace) -> int:
 # Main
 # ============================================================================
 
-main = parsed_check_main(
-    CHECK_TITLE,
-    usage=CHECK_USAGE,
-    description='Check package pyproject.toml layout against the canonical formatter.',
-    parse_args=compact_namespace_parser(
-        append_value_options={'--package': 'package', '-p': 'package'},
-        defaults={'package': ()},
-    ),
-    run_check=lambda args: _run_package_pyproject_layout_check(require_runtime_namespace(args)),
-)
+main = cyclopts_app_main(app)

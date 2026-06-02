@@ -11,15 +11,18 @@ Boundary: target coverage validation only; module-layout rule evaluation stays i
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
 from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.paths import stable_paths
-from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.module_layout.checker import load_schema
 from di_effect_tooling.repo.module_layout.normalization.control import DEFAULT_SCHEMA_RELATIVE_PATH
@@ -41,6 +44,92 @@ CHECK_USAGE = (
     build_command_plane_tool_text('repo.check.layout.governed-python')
     + ' [--changed-only] [--base REF] [--head REF]'
 )
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.layout.governed-python')
+_EXPLICIT_OPTIONS = {
+    'changed_only': ('--changed-only',),
+    'base': ('--base',),
+    'head': ('--head',),
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check that Python files are covered by module-layout governance.',
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *,
+    changed_only: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--changed-only',
+            negative=False,
+            help='Limit the check to changed Python files.',
+            show_default=False,
+        ),
+    ] = False,
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Base ref for changed-scope resolution.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--head',
+            help='Head ref for changed-scope resolution.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Check that Python files are covered by module-layout governance."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_governed_python_check(
+        ChangedScopeCliArgs(
+            changed_only=bool(args.changed_only),
+            base=args.base,
+            head=args.head,
+        )
+    )
+
 
 # ============================================================================
 # Private Helpers
@@ -137,13 +226,7 @@ def _collect_ungoverned_python_files(
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
-main = changed_scope_check_main(
-    CHECK_TITLE,
-    usage=CHECK_USAGE,
-    description='Check that Python files are covered by module-layout governance.',
-    run_check=_run_governed_python_check,
-    allow_positionals=False,
-)
+main = cyclopts_app_main(app)

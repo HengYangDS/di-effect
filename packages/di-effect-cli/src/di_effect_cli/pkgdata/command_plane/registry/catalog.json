@@ -2130,8 +2130,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python",
       "help": "Check that Python files are covered by module-layout governance.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -2152,8 +2151,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines",
       "help": "Check Python files for excessive consecutive blank lines.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -2164,8 +2162,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject",
       "help": "Check package pyproject.toml layout ordering against the canonical formatter.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [

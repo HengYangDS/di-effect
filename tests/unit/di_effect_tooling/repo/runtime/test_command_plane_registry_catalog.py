@@ -695,9 +695,6 @@ def test_callable_policy_check_specs_do_not_require_typer_apps() -> None:
         'repo.check.boundaries.typevars',
         'repo.check.cli.framework',
         'repo.check.layout.githooks',
-        'repo.check.layout.governed-python',
-        'repo.check.layout.package-pyproject',
-        'repo.check.layout.python-blank-lines',
         'repo.check.quality.format-selection',
         'repo.check.quality.format-template-schema',
     )

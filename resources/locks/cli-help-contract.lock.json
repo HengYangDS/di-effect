@@ -2439,9 +2439,15 @@
       "options": [
         "--base",
         "--changed-only",
-        "--head"
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/python/governed_python.py",
       "version_flag": false
     },
@@ -2468,9 +2474,17 @@
       "command": "di-effect repo check layout package-pyproject",
       "help_exit_code": 0,
       "options": [
+        "--config",
+        "--config-section",
+        "--empty-package",
+        "--help",
+        "--log-json",
         "--package"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h",
+        "-p"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/pyproject/package_pyproject.py",
       "version_flag": false
     },
@@ -2480,9 +2494,15 @@
       "options": [
         "--base",
         "--changed-only",
-        "--head"
+        "--config",
+        "--config-section",
+        "--head",
+        "--help",
+        "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/layout/python/python_blank_lines.py",
       "version_flag": false
     },

@@ -19,6 +19,9 @@ import di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers as dep
 import di_effect_tooling.repo.policy.checks.cli.dependencies.optional.extras as dependency_optional_extras_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.optional.usage as dependency_optional_usage_module
 import di_effect_tooling.repo.policy.checks.cli.interface.config as module
+import di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject as layout_package_pyproject_module
+import di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python as layout_governed_python_module
+import di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines as layout_python_blank_lines_module
 import di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors as path_glob_selectors_module
 import di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers as path_resolution_wrappers_module
 import di_effect_tooling.repo.policy.checks.surfaces.cli._config.policy as policy_module
@@ -188,6 +191,30 @@ def test_artifact_root_module_satisfies_cyclopts_config_contract() -> None:
 
 def test_artifact_backup_residue_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(artifact_backup_residue_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_layout_governed_python_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(layout_governed_python_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_layout_python_blank_lines_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(layout_python_blank_lines_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_layout_package_pyproject_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(layout_package_pyproject_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

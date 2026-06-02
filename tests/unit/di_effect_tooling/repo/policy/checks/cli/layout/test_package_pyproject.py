@@ -116,3 +116,21 @@ def test_run_emits_error_when_package_selection_is_invalid(
 
     assert exit_code == 2
     assert messages == ['Pyproject.toml layout error: Unknown package(s): missing.']
+
+
+def test_run_projects_cyclopts_payload_to_package_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = []
+
+    def _fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, '_run_package_pyproject_layout_check', _fake_run)
+
+    exit_code = module.run(package=['di-effect-core', 'di-effect-tooling'])
+
+    assert exit_code == 0
+    assert len(captured) == 1
+    assert captured[0].package == ['di-effect-core', 'di-effect-tooling']

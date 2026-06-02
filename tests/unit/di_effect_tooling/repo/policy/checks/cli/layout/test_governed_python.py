@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python as module
 
 # ============================================================================
@@ -39,3 +41,25 @@ def test_collect_ungoverned_python_files_reports_files_outside_schema(
     )
 
     assert issues == ['loose.py']
+
+
+def test_run_projects_cyclopts_payload_to_changed_scope_args(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = []
+
+    def _fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, '_run_governed_python_check', _fake_run)
+
+    exit_code = module.run(changed_only=True, base='origin/dev', head='HEAD')
+
+    assert exit_code == 0
+    assert len(captured) == 1
+    args = captured[0]
+    assert args.changed_only is True
+    assert args.base == 'origin/dev'
+    assert args.head == 'HEAD'
+    assert args.paths == ()

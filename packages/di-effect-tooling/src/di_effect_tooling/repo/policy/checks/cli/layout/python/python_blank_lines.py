@@ -11,6 +11,7 @@ Boundary: consecutive blank-line detection only; module section taxonomy stays i
 
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_ROOTS
@@ -18,10 +19,12 @@ from di_effect_stdlib.io.path_scan import iter_paths_by_suffix
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.paths import stable_paths
 from di_effect_stdlib.io.text import read_text_lines
-from di_effect_tooling.cli.reporting.checks.lifecycle.changed_scope import changed_scope_check_main
 from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.cli.runtime_support.parsing.changed_scope import ChangedScopeCliArgs
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     resolve_changed_scope_paths,
@@ -41,7 +44,94 @@ CHECK_USAGE = (
     build_command_plane_tool_text('repo.check.layout.python-blank-lines')
     + ' [--changed-only] [--base REF] [--head REF] [PATH ...]'
 )
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.layout.python-blank-lines')
 MAX_CONSECUTIVE_BLANK_LINES = 2
+_EXPLICIT_OPTIONS = {
+    'changed_only': ('--changed-only',),
+    'base': ('--base',),
+    'head': ('--head',),
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check Python files for excessive consecutive blank lines.',
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *paths: Path,
+    changed_only: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--changed-only',
+            negative=False,
+            help='Limit the check to changed Python files.',
+            show_default=False,
+        ),
+    ] = False,
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Base ref for changed-scope resolution.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--head',
+            help='Head ref for changed-scope resolution.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Check Python files for excessive consecutive blank lines."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_python_blank_lines_check(
+        ChangedScopeCliArgs(
+            changed_only=bool(args.changed_only),
+            base=args.base,
+            head=args.head,
+            paths=tuple(str(path) for path in paths),
+        )
+    )
+
 
 # ============================================================================
 # Private Helpers
@@ -178,12 +268,7 @@ def _file_blank_line_issues(root: Path, path: Path, lines: Sequence[str]) -> lis
 
 
 # ============================================================================
-# Module State
+# Main
 # ============================================================================
 
-main = changed_scope_check_main(
-    CHECK_TITLE,
-    usage=CHECK_USAGE,
-    description='Check Python files for excessive consecutive blank lines.',
-    run_check=_run_python_blank_lines_check,
-)
+main = cyclopts_app_main(app)
