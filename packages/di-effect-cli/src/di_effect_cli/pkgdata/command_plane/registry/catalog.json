@@ -2397,6 +2397,7 @@
         "bom"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.quality.bom",
+      "kind": "cyclopts_app",
       "help": "Fail on UTF-8 BOM markers and CRLF/CR line endings in governed text files."
     },
     {

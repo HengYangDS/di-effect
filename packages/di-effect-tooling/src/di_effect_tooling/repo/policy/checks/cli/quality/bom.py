@@ -11,6 +11,7 @@ Boundary: scan planning, cache handling, and reporting only; policy defaults sta
 
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
@@ -20,13 +21,9 @@ from di_effect_stdlib.io.path_scan import iter_paths_by_glob
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_outcome
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.lint.text_suffixes import TEXT_SUFFIXES
 from di_effect_tooling.repo.policy.checks.quality.bom import BOM_CACHE_ENABLE_ENV
 from di_effect_tooling.repo.policy.checks.quality.bom import BOM_CACHE_PATH_ENV
@@ -35,6 +32,9 @@ from di_effect_tooling.repo.policy.checks.quality.bom import BOM_DEFAULT_CACHE_P
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_strings
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -46,34 +46,84 @@ CACHE_ENV = BOM_CACHE_ENABLE_ENV
 CACHE_PATH_ENV = BOM_CACHE_PATH_ENV
 CACHE_VERSION = BOM_CACHE_VERSION
 DEFAULT_CACHE_PATH = Path(BOM_DEFAULT_CACHE_PATH)
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.bom')
+_EXPLICIT_OPTIONS = {
+    'targets_file': ('--targets-file',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Fail on UTF-8 BOM markers and CRLF/CR line endings in governed text files.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
-PATHS_ARGUMENT = typer.Argument(None, help='Optional files or directories to scan.')
 
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    paths: list[str] = PATHS_ARGUMENT,
-    targets_file: Path | None = TARGETS_FILE_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    paths: Annotated[
+        tuple[str, ...],
+        cyclopts.Parameter(
+            name='*',
+            help='Optional files or directories to scan.',
+            show_default=False,
+        ),
+    ] = (),
+    *,
+    targets_file: Annotated[
+        Path | None,
+        cyclopts.Parameter(
+            name='--targets-file',
+            help='Read additional scoped targets from a newline-delimited file.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Fail on UTF-8 BOM markers and CRLF/CR line endings in governed text files."""
-    return run_local_prepared_command(
-        locals(),
-        post_prepare=apply_scoped_target_strings,
-        runner=_run_bom_check,
-    )
+    raw_paths = tuple(paths)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    if raw_paths:
+        args.paths = raw_paths
+    return run(apply_scoped_target_strings(args))
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the BOM and line-ending check from a prepared namespace."""
+    return _run_bom_check(args)
 
 
 # ============================================================================
@@ -250,4 +300,4 @@ def _run_bom_scan(root: Path, paths: Iterable[Path]) -> int:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

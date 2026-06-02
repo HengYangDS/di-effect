@@ -92,6 +92,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.paths.resolution-wrappers',
         'repo.check.policy.entrypoint-bootstrap',
         'repo.check.policy.tool-shells',
+        'repo.check.quality.bom',
         'repo.check.worktree.primary-branch',
         'repo.check.worktree.primary-mutation',
         'repo.check.worktree.single-writer',

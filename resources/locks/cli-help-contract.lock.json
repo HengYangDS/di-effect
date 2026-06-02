@@ -2803,7 +2803,9 @@
         "--log-json",
         "--targets-file"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/quality/bom.py",
       "version_flag": false
     },
