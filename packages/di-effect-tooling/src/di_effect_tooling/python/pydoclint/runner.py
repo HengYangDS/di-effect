@@ -13,6 +13,9 @@ import sys
 from collections.abc import Callable
 from collections.abc import Sequence
 from importlib import import_module
+from importlib import machinery
+from importlib import util
+from types import ModuleType
 from typing import Protocol
 from typing import SupportsInt
 from typing import cast
@@ -38,7 +41,7 @@ ATTR_KEYWORDS = frozenset(('attr', 'attribute'))
 
 def install_docstring_parser_pydoclint_compat() -> None:
     """Provide the parser metadata API expected by pydoclint."""
-    import docstring_parser.common as common
+    common = _load_docstring_parser_common()
 
     returns_type = common.DocstringReturns
     if not hasattr(common, 'ATTR_KEYWORDS'):
@@ -113,6 +116,47 @@ def _build_docstring_yields(returns_type: type[object]) -> type[object]:
             '__init__': _init_docstring_yields,
         },
     )
+
+
+def _load_docstring_parser_common() -> ModuleType:
+    try:
+        return import_module('docstring_parser.common')
+    except ImportError as exc:
+        if not _is_docstring_parser_bootstrap_error(exc):
+            raise
+    common = _load_common_without_package_init()
+    _reset_failed_docstring_parser_import(common)
+    return common
+
+
+def _is_docstring_parser_bootstrap_error(exc: ImportError) -> bool:
+    message = str(exc)
+    return (
+        exc.name == 'docstring_parser.common'
+        or "from 'docstring_parser.common'" in message
+        or 'docstring_parser.common' in message
+    )
+
+
+def _load_common_without_package_init() -> ModuleType:
+    package_spec = machinery.PathFinder.find_spec('docstring_parser', sys.path)
+    search_locations = tuple(package_spec.submodule_search_locations or ()) if package_spec else ()
+    common_spec = machinery.PathFinder.find_spec('docstring_parser.common', search_locations)
+    if common_spec is None or common_spec.loader is None:
+        raise ModuleNotFoundError("No module named 'docstring_parser.common'")
+    module = util.module_from_spec(common_spec)
+    sys.modules['docstring_parser.common'] = module
+    common_spec.loader.exec_module(module)
+    return module
+
+
+def _reset_failed_docstring_parser_import(common: ModuleType) -> None:
+    for name in tuple(sys.modules):
+        if name == 'docstring_parser' or (
+            name.startswith('docstring_parser.') and name != 'docstring_parser.common'
+        ):
+            sys.modules.pop(name, None)
+    sys.modules['docstring_parser.common'] = common
 
 
 def _needs_yields_adapter(docstring_type: type[object], returns_type: type[object]) -> bool:

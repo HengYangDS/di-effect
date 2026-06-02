@@ -51,6 +51,8 @@ requirements as one readiness boundary for repo command-plane startup.
 - GIVEN the locked dev requirements install both `docstring-parser` and `docstring-parser-fork`
 - AND those distributions may materialize a mixed top-level `docstring_parser` package depending on
   installer order
+- AND package initialization may import a fork-style parser module before `docstring_parser.common`
+  has been patched
 - WHEN `di-effect repo check runtime dev-toolchain` evaluates pydoclint command-plane compatibility
 - THEN the repo-owned pydoclint compatibility adapter MUST prepare the active
   `docstring_parser.common` module before importing pydoclint modules

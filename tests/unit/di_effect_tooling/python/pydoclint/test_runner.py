@@ -6,6 +6,9 @@
 
 import importlib
 import sys
+from pathlib import Path
+from textwrap import dedent
+from types import ModuleType
 from typing import Any
 from typing import cast
 
@@ -24,6 +27,45 @@ def test_docstring_parser_pydoclint_compat_supports_pydoclint_import() -> None:
     doc_module = importlib.import_module('pydoclint.utils.doc')
 
     assert hasattr(doc_module, 'Doc')
+
+
+def test_docstring_parser_pydoclint_compat_bootstraps_common_before_package_init(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _write_mixed_docstring_parser_package(tmp_path)
+    saved_modules = _pop_docstring_parser_modules()
+    try:
+        monkeypatch.syspath_prepend(str(tmp_path))
+
+        install_docstring_parser_pydoclint_compat()
+        parser_module = importlib.import_module('docstring_parser.parser')
+        from docstring_parser.common import ATTR_KEYWORDS
+        from docstring_parser.common import DocstringAttr
+        from docstring_parser.common import DocstringYields
+
+        attr = DocstringAttr(
+            args=['attribute', 'name'],
+            description='Attribute description.',
+            arg_name='name',
+            type_name='str',
+            is_optional=False,
+            default=None,
+        )
+        yields = DocstringYields(
+            args=['yields'],
+            description='generated values',
+            type_name='int',
+            is_generator=True,
+            yield_name='generated',
+        )
+
+        assert parser_module.DocstringAttr is DocstringAttr
+        assert {'attr', 'attribute'} == ATTR_KEYWORDS
+        assert attr.arg_name == 'name'
+        assert yields.yield_name == 'generated'
+    finally:
+        _restore_docstring_parser_modules(saved_modules)
 
 
 def test_docstring_parser_pydoclint_compat_projects_attr_type() -> None:
@@ -181,3 +223,85 @@ def test_docstring_parser_pydoclint_compat_replaces_incompatible_yields_property
 
     assert patched.many_yields == [item]
     assert patched.yields is item
+
+
+def _write_mixed_docstring_parser_package(root: Path) -> None:
+    package = root / 'docstring_parser'
+    package.mkdir()
+    (package / '__init__.py').write_text(
+        dedent(
+            """
+            from .common import Docstring, DocstringParam, DocstringReturns
+            from .parser import DocstringAttr
+            """
+        ).lstrip(),
+        encoding='utf-8',
+    )
+    (package / 'common.py').write_text(
+        dedent(
+            """
+            class Docstring:
+                def __init__(self):
+                    self.short_description = None
+                    self.long_description = None
+                    self.meta = []
+
+
+            class DocstringParam:
+                def __init__(
+                    self,
+                    args,
+                    description,
+                    arg_name,
+                    type_name,
+                    is_optional,
+                    default,
+                ):
+                    self.args = args
+                    self.description = description
+                    self.arg_name = arg_name
+                    self.type_name = type_name
+                    self.is_optional = is_optional
+                    self.default = default
+
+
+            class DocstringReturns:
+                def __init__(
+                    self,
+                    args,
+                    description,
+                    type_name,
+                    is_generator,
+                    return_name=None,
+                ):
+                    self.args = args
+                    self.description = description
+                    self.type_name = type_name
+                    self.is_generator = is_generator
+                    self.return_name = return_name
+            """
+        ).lstrip(),
+        encoding='utf-8',
+    )
+    (package / 'parser.py').write_text(
+        'from docstring_parser.common import DocstringAttr\n',
+        encoding='utf-8',
+    )
+
+
+def _pop_docstring_parser_modules() -> dict[str, ModuleType]:
+    saved = {
+        name: module
+        for name, module in sys.modules.items()
+        if name == 'docstring_parser' or name.startswith('docstring_parser.')
+    }
+    for name in saved:
+        sys.modules.pop(name, None)
+    return saved
+
+
+def _restore_docstring_parser_modules(saved: dict[str, ModuleType]) -> None:
+    for name in tuple(sys.modules):
+        if name == 'docstring_parser' or name.startswith('docstring_parser.'):
+            sys.modules.pop(name, None)
+    sys.modules.update(saved)
