@@ -3515,16 +3515,18 @@
       "command": "di-effect repo openspec check toolchain-probe",
       "help_exit_code": 0,
       "options": [
-        "--command-timeout-",
+        "--command-timeout-seconds",
         "--config",
         "--config-section",
-        "--continue-on-fail",
+        "--continue-on-failure",
         "--fail-fast",
         "--help",
         "--log-json",
         "--report-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/toolchain_probe.py",
       "version_flag": false
     },

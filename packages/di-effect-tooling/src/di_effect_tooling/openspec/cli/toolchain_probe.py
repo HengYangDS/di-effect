@@ -9,16 +9,18 @@ Boundary: CLI/reporting orchestration only; probe execution logic stays in sibli
 # Imports
 # ============================================================================
 
+from typing import Annotated
+
 import di_effect_tooling.openspec.runtime.probe as probe
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.artifact_defaults import OPENSPEC_ARTIFACTS
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.runtime.process.json_report import write_json_report
 from di_effect_tooling.runtime.shape import int_value
@@ -30,46 +32,83 @@ from di_effect_tooling.runtime.shape import mapping_or_empty
 
 DEFAULT_REPORT_JSON = OPENSPEC_ARTIFACTS.toolchain_probe.report_json
 DEFAULT_COMMAND_TIMEOUT_SECONDS = probe.DEFAULT_COMMAND_TIMEOUT_SECONDS
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.openspec.check.toolchain-probe')
+_EXPLICIT_OPTIONS = {
+    'continue_on_failure': ('--continue-on-failure', '--fail-fast'),
+    'report_json': ('--report-json',),
+    'command_timeout_seconds': ('--command-timeout-seconds',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Probe OpenSpec toolchain.', add_completion=False)
-
-REPORT_JSON_OPTION = typer.Option(
-    DEFAULT_REPORT_JSON,
-    '--report-json',
-    help='Output JSON report path.',
-)
-
-COMMAND_TIMEOUT_OPTION = typer.Option(
-    DEFAULT_COMMAND_TIMEOUT_SECONDS,
-    '--command-timeout-seconds',
-    help='Per-command timeout for each probe step.',
-    min=1,
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Probe OpenSpec toolchain.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command('run')
+@app.default
 def run_command(
-    ctx: typer.Context,
-    continue_on_failure: bool = typer.Option(
-        True,
-        '--continue-on-failure/--fail-fast',
-        help='Continue probe even when one command fails.',
-    ),
-    report_json: str = REPORT_JSON_OPTION,
-    command_timeout_seconds: int = COMMAND_TIMEOUT_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *,
+    continue_on_failure: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--continue-on-failure',
+            negative='--fail-fast',
+            help='Continue probe even when one command fails.',
+        ),
+    ] = True,
+    report_json: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--report-json',
+            help='Output JSON report path.',
+        ),
+    ] = DEFAULT_REPORT_JSON,
+    command_timeout_seconds: Annotated[
+        int,
+        cyclopts.Parameter(
+            name='--command-timeout-seconds',
+            validator=cyclopts.validators.Number(gte=1),
+            help='Per-command timeout for each probe step.',
+        ),
+    ] = DEFAULT_COMMAND_TIMEOUT_SECONDS,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run toolchain probe and write JSON report."""
-    return run_local_prepared_command(
+    args = prepare_cyclopts_callback_args(
         locals(),
-        runner=run,
+        explicit_options=_EXPLICIT_OPTIONS,
     )
+    return run(args)
 
 
 # ============================================================================
@@ -108,4 +147,4 @@ def run(args: DynamicValue) -> int:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

@@ -52,8 +52,8 @@ package-owned control or management modules instead of owning standalone logic.
 
 ### Requirement: Kernel CLI Runtime Defers Framework Imports Outside CLI Paths
 
-The repository kernel MUST defer `click` and `typer` imports until CLI-only code paths actually use
-those frameworks. Non-CLI runtime helpers exported from
+The repository kernel MUST defer `click`, `typer`, and `cyclopts` imports until CLI-only code paths
+actually use those frameworks. Non-CLI runtime helpers exported from
 `di_effect_tooling.cli.runtime_support.runtime` MUST remain importable without eagerly loading
 parser frameworks.
 
@@ -71,6 +71,15 @@ parser frameworks.
 - WHEN the script constructs CLI commands or handles click-specific runtime exceptions
 - THEN the runtime surface MUST resolve the real framework modules on first use
 - AND existing CLI behavior MUST stay intact
+
+#### Scenario: cyclopts pilot leaf command bindings are declared and behavior-proved
+
+- GIVEN a public command-plane leaf command is migrated to the Cyclopts pilot binding
+- WHEN the command registry declares the command as `cyclopts_app`
+- THEN the command tool id MUST also be listed in the tracked CLI framework pilot authority
+- AND the CLI framework check MUST reject undeclared `cyclopts_app` command-plane bindings
+- AND focused tests MUST invoke the migrated command through its Cyclopts `main(...)` entrypoint
+- AND the command runtime API MUST remain callable without requiring root command-plane composition
 
 ### Requirement: Host Env Contract And Manager Are Self-Hosting
 

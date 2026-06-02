@@ -87,6 +87,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.paths.resolution-wrappers',
         'repo.check.policy.entrypoint-bootstrap',
         'repo.check.policy.tool-shells',
+        'repo.openspec.check.toolchain-probe',
     )
     assert any(
         'command registry inventory parity' in item

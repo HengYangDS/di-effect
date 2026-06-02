@@ -3008,6 +3008,7 @@
         "toolchain-probe"
       ],
       "module": "di_effect_tooling.openspec.cli.toolchain_probe",
+      "kind": "cyclopts_app",
       "help": "Probe the OpenSpec toolchain from the canonical command plane.",
       "example": "di-effect repo openspec check toolchain-probe --report-json var/artifacts/openspec/spec_toolchain_probe.live.json"
     },
