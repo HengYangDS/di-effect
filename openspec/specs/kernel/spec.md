@@ -81,6 +81,18 @@ parser frameworks.
 - AND focused tests MUST invoke the migrated command through its Cyclopts `main(...)` entrypoint
 - AND the command runtime API MUST remain callable without requiring root command-plane composition
 
+#### Scenario: cyclopts pilot semantic-family leaf bindings preserve parity
+
+- GIVEN a bounded semantic family of public command-plane leaf commands is migrated to the Cyclopts
+  pilot binding
+- WHEN each command registry entry declares the command as `cyclopts_app`
+- THEN every migrated command tool id MUST also be listed in the tracked CLI framework pilot
+  authority
+- AND the CLI framework check MUST reject undeclared or stale Cyclopts pilot command declarations
+- AND focused tests MUST invoke every migrated command through its Cyclopts `main(...)` entrypoint
+- AND each command's runtime check behavior MUST remain callable without requiring root
+  command-plane composition
+
 ### Requirement: Host Env Contract And Manager Are Self-Hosting
 
 The repository kernel MUST keep the canonical host-env contract loader and manager runnable from a

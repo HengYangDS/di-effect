@@ -56,6 +56,8 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.boundaries.execution',
         'repo.check.boundaries.execution-surface-private-access',
         'repo.check.boundaries.generic-private-slabs',
+        'repo.check.boundaries.private-imports',
+        'repo.check.boundaries.private-symbol-access',
         'repo.check.boundaries.require-callable',
         'repo.check.boundaries.text',
         'repo.check.cli.config',

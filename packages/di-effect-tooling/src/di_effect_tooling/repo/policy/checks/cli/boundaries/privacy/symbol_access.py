@@ -13,6 +13,7 @@ import ast
 import re
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
 import di_effect_tooling.repo.policy.checks.surfaces.boundaries.private_symbol_access as private_symbol_cache
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
@@ -25,18 +26,15 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_notice
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import BASE_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import CHANGED_ONLY_PYTHON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import HEAD_SCAN_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.changed_scope.scope_materialization import (
     resolve_changed_scope_paths,
+)
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -45,35 +43,91 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 CHECK_TITLE = 'Private symbol access'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.boundaries.private-symbol-access')
 CACHE_ENV = private_symbol_cache.CACHE_ENV
 CACHE_PATH_ENV = private_symbol_cache.CACHE_PATH_ENV
 CACHE_VERSION = private_symbol_cache.CACHE_VERSION
 CACHE_KEY = private_symbol_cache.CACHE_KEY
 DEFAULT_CACHE_PATH = private_symbol_cache.DEFAULT_CACHE_PATH
 _PRIVATE_ATTRIBUTE_TOKEN_RE = re.compile(r'\.\s*_(?!_)')
+_EXPLICIT_OPTIONS = {
+    'changed_only': ('--changed-only',),
+    'base': ('--base',),
+    'head': ('--head',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Check cross-package private symbol access through imported aliases.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    changed_only: bool = CHANGED_ONLY_PYTHON_OPTION,
-    base: str | None = BASE_SCAN_OPTION,
-    head: str | None = HEAD_SCAN_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    *,
+    changed_only: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--changed-only',
+            negative=False,
+            help='Limit the check to changed Python files.',
+            show_default=False,
+        ),
+    ] = False,
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Base ref for changed-scope resolution.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--head',
+            help='Head ref for changed-scope resolution.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the private symbol access check."""
-    return run_local_prepared_command(locals(), runner=_run_private_symbol_access_check)
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return run(args)
 
 
 # ============================================================================
@@ -99,6 +153,11 @@ def compute_private_symbol_access_fingerprint(
         base=base,
         head=head,
     )
+
+
+def run(args: object) -> int:
+    """Run the private symbol access check from a prepared runtime namespace."""
+    return _run_private_symbol_access_check(args)
 
 
 # ============================================================================
@@ -324,4 +383,4 @@ def _owning_package(path: Path, package_roots: dict[str, Path]) -> str | None:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

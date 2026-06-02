@@ -1572,7 +1572,8 @@
         "private-imports"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.imports",
-      "help": "Check for private module imports across packages."
+      "help": "Check for private module imports across packages.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -1582,7 +1583,8 @@
         "private-symbol-access"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.symbol_access",
-      "help": "Check cross-package private symbol access through imported module aliases."
+      "help": "Check cross-package private symbol access through imported module aliases.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

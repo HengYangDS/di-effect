@@ -1835,7 +1835,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/privacy/imports.py",
       "version_flag": false
     },
@@ -1851,7 +1853,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/privacy/symbol_access.py",
       "version_flag": false
     },

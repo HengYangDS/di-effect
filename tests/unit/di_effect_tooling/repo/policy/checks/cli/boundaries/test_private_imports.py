@@ -17,19 +17,6 @@ from tests._namespace import TestNamespace
 from tests._policy_check_cli_reporting_support import capture_lines
 
 # ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _prepare_cli_args(_ctx: object, **kwargs: object) -> object:
-    return TestNamespace(
-        changed_only=kwargs['changed_only'],
-        base=kwargs['base'],
-        head=kwargs['head'],
-    )
-
-
-# ============================================================================
 # Tests
 # ============================================================================
 
@@ -92,19 +79,10 @@ def test_run_skips_when_no_changed_python_files(
 ) -> None:
     messages = capture_lines(monkeypatch)
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
     monkeypatch.setattr(module, '_resolve_target_files', lambda root, base, head: [])
-    exit_code = module.run(  # type: ignore[misc]
-        None,
-        changed_only=True,
-        base=None,
-        head=None,
-        config_path=None,
-        config_section=None,
-        log_json=False,
-    )
+    exit_code = module.run(TestNamespace(changed_only=True, base=None, head=None))
 
     assert exit_code == 0
     assert messages == ['Private import boundary skipped: no changed Python files under packages/.']
@@ -119,7 +97,6 @@ def test_run_emits_failure_report_for_private_import_violations(
     file_path.write_text('', encoding='utf-8')
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
     monkeypatch.setattr(
@@ -138,15 +115,7 @@ def test_run_emits_failure_report_for_private_import_violations(
         lambda report, **kwargs: reports.append((report, kwargs)),
     )
 
-    exit_code = module.run(  # type: ignore[misc]
-        None,
-        changed_only=False,
-        base=None,
-        head=None,
-        config_path=None,
-        config_section=None,
-        log_json=False,
-    )
+    exit_code = module.run(TestNamespace(changed_only=False, base=None, head=None))
 
     assert exit_code == 1
     assert len(reports) == 1
@@ -170,20 +139,11 @@ def test_run_emits_success_when_no_private_import_violations_exist(
     messages = capture_lines(monkeypatch)
 
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_resolve_package_roots', lambda root: {})
     monkeypatch.setattr(module, '_collect_violations', lambda _roots, _targets: [])  # noqa: SLF001
 
-    exit_code = module.run(  # type: ignore[misc]
-        None,
-        changed_only=False,
-        base=None,
-        head=None,
-        config_path=None,
-        config_section=None,
-        log_json=False,
-    )
+    exit_code = module.run(TestNamespace(changed_only=False, base=None, head=None))
 
     assert exit_code == 0
     assert messages == ['Private import boundary passed.']
@@ -194,18 +154,28 @@ def test_run_returns_metadata_error_exit_code_when_package_catalog_load_fails(
     tmp_path: Path,
 ) -> None:
     monkeypatch.delenv(output_module.LOG_JSON_ENV, raising=False)
-    monkeypatch.setattr(module, 'prepare_cli_args', _prepare_cli_args, raising=False)
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_resolve_package_roots', lambda root: None)  # noqa: ARG005,SLF001
 
-    exit_code = module.run(  # type: ignore[misc]
-        None,
-        changed_only=False,
-        base=None,
-        head=None,
-        config_path=None,
-        config_section=None,
-        log_json=False,
-    )
+    exit_code = module.run(TestNamespace(changed_only=False, base=None, head=None))
 
     assert exit_code == module.PACKAGE_METADATA_ERROR_EXIT_CODE
+
+
+def test_main_parses_cyclopts_changed_scope_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = []
+
+    def _fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, 'run', _fake_run)
+
+    exit_code = module.main(['--changed-only', '--base', 'origin/dev', '--head', 'HEAD'])
+
+    assert exit_code == 0
+    assert len(captured) == 1
+    args = captured[0]
+    assert args.changed_only is True
+    assert args.base == 'origin/dev'
+    assert args.head == 'HEAD'

@@ -185,3 +185,22 @@ def test_run_skips_full_scope_private_symbol_access_on_cache_hit(
 
     assert code == 0
     assert messages == ['Private symbol access skipped: cache hit.']
+
+
+def test_main_parses_cyclopts_changed_scope_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = []
+
+    def _fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, 'run', _fake_run)
+
+    exit_code = module.main(['--changed-only', '--base', 'origin/dev', '--head', 'HEAD'])
+
+    assert exit_code == 0
+    assert len(captured) == 1
+    args = captured[0]
+    assert args.changed_only is True
+    assert args.base == 'origin/dev'
+    assert args.head == 'HEAD'
