@@ -66,6 +66,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.dependencies.lock-markers',
         'repo.check.dependencies.optional-extras',
         'repo.check.dependencies.optional-usage',
+        'repo.check.governance.exception-budget',
         'repo.check.governance.policy-registry',
         'repo.check.governance.principle-coverage',
         'repo.check.governance.principle-registry',

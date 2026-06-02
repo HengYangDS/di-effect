@@ -1872,7 +1872,9 @@
         "exception-budget"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.budget.exception",
-      "help": "Check that baseline, allowlist, and exemption budgets do not grow without explicit approval."
+      "help": "Check that baseline, allowlist, and exemption budgets do not grow without explicit approval.",
+      "kind": "cyclopts_app",
+      "prefix": []
     },
     {
       "path": [

@@ -2202,7 +2202,9 @@
         "--log-json",
         "--policy"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/budget/exception.py",
       "version_flag": false
     },

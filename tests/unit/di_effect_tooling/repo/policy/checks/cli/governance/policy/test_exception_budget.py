@@ -6,11 +6,44 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.policy.checks.cli.governance.policy.budget.exception as module
 
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_main_invokes_cyclopts_entrypoint_with_budget_options(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = []
+
+    def fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, 'run', fake_run)
+
+    exit_code = module.main(
+        [
+            '--policy',
+            'custom.toml',
+            '--base',
+            'origin/dev',
+            '--head',
+            'HEAD',
+            '--allow-increase',
+        ]
+    )
+
+    assert exit_code == 0
+    assert captured
+    assert captured[0].policy == 'custom.toml'
+    assert captured[0].base == 'origin/dev'
+    assert captured[0].head == 'HEAD'
+    assert captured[0].allow_increase is True
 
 
 def test_parse_added_lines_reports_protected_budget_growth() -> None:

@@ -14,27 +14,27 @@ from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import BASE_DIFF_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import HEAD_DIFF_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
-from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
+from di_effect_tooling.process.commands.execution.run import run_command as execute_process_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.process.commands.results.access import command_output
 from di_effect_tooling.repo.runtime.arguments.access import namespace_bool
 from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_str
 from di_effect_tooling.repo.runtime.arguments.access import namespace_str
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -45,37 +45,101 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 CHECK_TITLE = 'Exception budget'
 DEFAULT_POLICY_PATH = Path('.config/tooling/repo/exception_budget.toml')
 ALLOW_ENV = 'DI_EFFECT_ALLOW_EXCEPTION_BUDGET_INCREASE'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.governance.exception-budget')
+_EXPLICIT_OPTIONS = {
+    'policy': ('--policy',),
+    'base': ('--base',),
+    'head': ('--head',),
+    'allow_increase': ('--allow-increase',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Check exception-budget additions in policy diffs.', add_completion=False)
-
-POLICY_OPTION = typer.Option(
-    str(DEFAULT_POLICY_PATH), '--policy', help='Exception-budget policy path.'
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check exception-budget additions in policy diffs.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
-BASE_OPTION = BASE_DIFF_OPTION
 
-HEAD_OPTION = HEAD_DIFF_OPTION
-
-ALLOW_OPTION = typer.Option(False, '--allow-increase', help='Allow new exception-budget entries.')
-
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    policy: str = POLICY_OPTION,
-    base: str | None = BASE_OPTION,
-    head: str | None = HEAD_OPTION,
-    allow_increase: bool = ALLOW_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    *,
+    policy: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--policy',
+            help='Exception-budget policy path.',
+            show_default=False,
+        ),
+    ] = str(DEFAULT_POLICY_PATH),
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Base git ref for diff scans.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--head',
+            help='Head git ref for diff scans.',
+            show_default=False,
+        ),
+    ] = None,
+    allow_increase: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--allow-increase',
+            negative=False,
+            help='Allow new exception-budget entries.',
+            show_default=False,
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the exception-budget growth check."""
-    return run_local_prepared_command(locals(), runner=_run_exception_budget_check)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the exception-budget growth check from a prepared namespace."""
+    return _run_exception_budget_check(require_runtime_namespace(args))
 
 
 # ============================================================================
@@ -222,7 +286,7 @@ def _collect_diff_additions(
     *,
     protected_patterns: Sequence[str],
 ) -> list[tuple[str, int, str]]:
-    result = run_command(
+    result = execute_process_command(
         list(diff_args),
         cwd=root,
         check=False,
@@ -251,7 +315,7 @@ def _collect_untracked_budget_lines(
     *,
     protected_patterns: Sequence[str],
 ) -> list[tuple[str, int, str]]:
-    result = run_command(
+    result = execute_process_command(
         [
             'git',
             'ls-files',
@@ -354,4 +418,4 @@ def _is_budget_line(text: str) -> bool:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)
