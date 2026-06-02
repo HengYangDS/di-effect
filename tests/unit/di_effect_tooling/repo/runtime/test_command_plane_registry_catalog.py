@@ -628,6 +628,10 @@ def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> Non
             ('repo', 'check', 'boundaries', 'generic-private-slabs'),
             'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs',
         ),
+        'repo.check.boundaries.require-callable': (
+            ('repo', 'check', 'boundaries', 'require-callable'),
+            'di_effect_tooling.repo.policy.checks.cli.boundaries.callables.requirements',
+        ),
         'repo.check.boundaries.text': (
             ('repo', 'check', 'boundaries', 'text'),
             'di_effect_tooling.repo.policy.checks.cli.boundaries.content.text',

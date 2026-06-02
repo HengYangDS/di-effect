@@ -1496,7 +1496,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary",
       "help": "Validate the governed execution boundary for repo workflows.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": [],
       "example": "di-effect repo check boundaries execution"
     },
@@ -1522,7 +1522,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs",
       "help": "Validate generic private-slab boundaries.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": [],
       "example": "di-effect repo check boundaries generic-private-slabs"
     },
@@ -1593,7 +1593,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.callables.requirements",
       "help": "Enforce require_callable usage in adapters/plugins.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": []
     },
     {
@@ -1605,7 +1605,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.content.text",
       "help": "Validate text-boundary usage.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": [],
       "example": "di-effect repo check boundaries text"
     },

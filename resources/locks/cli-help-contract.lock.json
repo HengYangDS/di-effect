@@ -1757,8 +1757,15 @@
     {
       "command": "di-effect repo check boundaries execution",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/boundary.py",
       "version_flag": false
     },
@@ -1773,8 +1780,15 @@
     {
       "command": "di-effect repo check boundaries generic-private-slabs",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/privacy/generic_slabs.py",
       "version_flag": false
     },
@@ -1837,16 +1851,30 @@
     {
       "command": "di-effect repo check boundaries require-callable",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/callables/requirements.py",
       "version_flag": false
     },
     {
       "command": "di-effect repo check boundaries text",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/content/text.py",
       "version_flag": false
     },

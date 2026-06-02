@@ -43,6 +43,48 @@ def test_changed_scope_paths_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_boundary_execution_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.boundaries.execution')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'boundaries', 'execution')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_boundary_generic_private_slabs_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool(
+        'repo.check.boundaries.generic-private-slabs'
+    )
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'boundaries', 'generic-private-slabs')
+    assert (
+        spec.module == 'di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_boundary_require_callable_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.boundaries.require-callable')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'boundaries', 'require-callable')
+    assert (
+        spec.module == 'di_effect_tooling.repo.policy.checks.cli.boundaries.callables.requirements'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_boundary_text_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.boundaries.text')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'boundaries', 'text')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.boundaries.content.text'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_cli_config_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.cli.config')
 

@@ -70,10 +70,10 @@ class ScopedIssueCliResult:
 _CLI_ROOT = 'di_effect_tooling.repo.policy.checks.cli'
 _ROOT_CASE_ROWS = (
     ('artifacts.backup_residue', 'artifacts.backup_residue', ()),
-    ('boundaries.generic_private_slabs', 'boundaries.privacy.generic_slabs', ()),
-    ('boundaries.require_callable', 'boundaries.callables.requirements', ()),
-    ('boundaries.text', 'boundaries.content.text', ()),
-    ('boundaries.execution', 'boundaries.execution.boundary', ()),
+    ('boundaries.generic_private_slabs', 'boundaries.privacy.generic_slabs', (), '_CHECK'),
+    ('boundaries.require_callable', 'boundaries.callables.requirements', (), '_CHECK'),
+    ('boundaries.text', 'boundaries.content.text', (), '_CHECK'),
+    ('boundaries.execution', 'boundaries.execution.boundary', (), '_CHECK'),
     (
         'boundaries.execution_surface_private_access',
         'boundaries.execution.surface_private_access',
