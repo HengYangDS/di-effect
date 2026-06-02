@@ -465,7 +465,7 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
         (
             ['repo', 'check', 'governance', 'work-tracking-convergence', '--help'],
             (
-                'Work-Tracking Convergence Residue',
+                'Block historical second-authority residue',
                 'non-canonical MCP profile names',
             ),
         ),

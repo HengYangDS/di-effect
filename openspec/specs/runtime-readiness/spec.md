@@ -1131,6 +1131,13 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND public help and smoke gates MUST prove the migrated command without adding a new executable
   surface
 
+#### Scenario: Cyclopts governance language help delegation proof uses public help text
+
+- GIVEN a governance language check leaf has been migrated to `kind = "cyclopts_app"`
+- WHEN repo command help delegation tests assert the public `--help` output
+- THEN the proof token MUST come from the stable Cyclopts public help text
+- AND the proof MUST NOT require legacy `RootIssueCheck` title text to appear as the help summary
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes
