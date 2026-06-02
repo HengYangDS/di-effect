@@ -153,6 +153,46 @@ def test_governance_principle_registry_is_registered_as_cyclopts_pilot() -> None
     assert spec.app_attr == 'registry_app'
 
 
+def test_layout_repo_root_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.repo-root')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'layout', 'repo-root')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.layout.checks'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+    assert spec.app_attr == 'repo_root_app'
+
+
+def test_layout_root_pyproject_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.root-pyproject')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'layout', 'root-pyproject')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.layout.checks'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+    assert spec.app_attr == 'root_pyproject_app'
+
+
+def test_layout_tests_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.tests')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'layout', 'tests')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.layout.checks'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+    assert spec.app_attr == 'tests_app'
+
+
+def test_layout_var_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.layout.var')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'layout', 'var')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.layout.checks'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+    assert spec.app_attr == 'var_app'
+
+
 def test_path_glob_selectors_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.paths.glob-selectors')
 
