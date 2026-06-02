@@ -52,6 +52,20 @@ def test_boundary_execution_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_boundary_execution_surface_private_access_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool(
+        'repo.check.boundaries.execution-surface-private-access'
+    )
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'boundaries', 'execution-surface-private-access')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_boundary_generic_private_slabs_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool(
         'repo.check.boundaries.generic-private-slabs'

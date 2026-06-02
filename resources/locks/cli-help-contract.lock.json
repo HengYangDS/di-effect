@@ -1772,8 +1772,15 @@
     {
       "command": "di-effect repo check boundaries execution-surface-private-access",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/boundaries/execution/surface_private_access.py",
       "version_flag": false
     },

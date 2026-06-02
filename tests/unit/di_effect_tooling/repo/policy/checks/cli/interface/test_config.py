@@ -14,6 +14,7 @@ import di_effect_tooling.repo.policy.checks.cli.artifacts.root as artifact_root_
 import di_effect_tooling.repo.policy.checks.cli.boundaries.callables.requirements as boundary_require_callable_module
 import di_effect_tooling.repo.policy.checks.cli.boundaries.content.text as boundary_text_module
 import di_effect_tooling.repo.policy.checks.cli.boundaries.execution.boundary as boundary_execution_module
+import di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access as boundary_execution_surface_private_access_module
 import di_effect_tooling.repo.policy.checks.cli.boundaries.privacy.generic_slabs as boundary_generic_private_slabs_module
 import di_effect_tooling.repo.policy.checks.cli.command_surfaces.entrypoint_bootstrap as command_surface_entrypoint_bootstrap_module
 import di_effect_tooling.repo.policy.checks.cli.command_surfaces.tool_shells as command_surface_tool_shells_module
@@ -203,6 +204,18 @@ def test_artifact_backup_residue_module_satisfies_cyclopts_config_contract() -> 
 
 def test_boundary_execution_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(boundary_execution_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_boundary_execution_surface_private_access_module_satisfies_cyclopts_config_contract() -> (
+    None
+):
+    text = Path(boundary_execution_surface_private_access_module.__file__).read_text(
+        encoding='utf-8'
+    )
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

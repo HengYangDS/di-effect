@@ -1509,7 +1509,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.boundaries.execution.surface_private_access",
       "help": "Validate execution-surface private-access boundaries.",
-      "kind": "callable",
+      "kind": "cyclopts_app",
       "prefix": [],
       "example": "di-effect repo check boundaries execution-surface-private-access"
     },

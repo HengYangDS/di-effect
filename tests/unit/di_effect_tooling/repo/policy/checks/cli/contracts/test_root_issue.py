@@ -78,6 +78,7 @@ _ROOT_CASE_ROWS = (
         'boundaries.execution_surface_private_access',
         'boundaries.execution.surface_private_access',
         ('packages/demo/src/demo.py',),
+        '_CHECK',
     ),
     ('governance.access.facts', 'governance.access.facts', ()),
     ('governance.authority.tooling_core', 'governance.authority.tooling_core', ()),
@@ -337,6 +338,54 @@ def test_declared_root_issue_cli_rejects_unexpected_arguments_without_scanning(
             reason='unsupported option(s): --unknown',
         )
     ]
+
+
+def test_execution_surface_private_access_cyclopts_main_passes_positional_paths(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """The Cyclopts wrapper preserves the RootIssueCheck positional path contract."""
+    module = import_module(f'{_CLI_ROOT}.boundaries.execution.surface_private_access')
+    check = _declared_check(module, '_CHECK')
+    messages = capture_lines(monkeypatch)
+    captured: dict[str, object] = {}
+
+    def _collect(root: Path, paths: tuple[str, ...]) -> list[str]:
+        captured['root'] = root
+        captured['paths'] = paths
+        return []
+
+    patched = evolve(
+        check,
+        collect_issues=None,
+        collect_issues_with_args=_collect,
+        resolve_root=lambda: tmp_path,
+    )
+    monkeypatch.setattr(module, '_CHECK', patched)
+
+    assert module.main(('packages/demo/src/demo.py', 'tests/demo/test_demo.py')) == 0
+    assert captured == {
+        'root': tmp_path,
+        'paths': ('packages/demo/src/demo.py', 'tests/demo/test_demo.py'),
+    }
+    assert messages == [
+        rendering_module.render_check_success(
+            check.success_title or _expected_title(check),
+            detail=check.success_detail,
+        )
+    ]
+
+
+def test_execution_surface_private_access_cyclopts_main_rejects_path_option_alias(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The path scope remains positional and does not grow a PATH option alias."""
+    module = import_module(f'{_CLI_ROOT}.boundaries.execution.surface_private_access')
+
+    assert module.main(('--PATH', 'packages/demo/src/demo.py')) == 2
+
+    captured = capsys.readouterr()
+    assert 'Unknown option: --PATH' in f'{captured.out}\n{captured.err}'
 
 
 def test_root_issue_check_cache_skips_collector(
