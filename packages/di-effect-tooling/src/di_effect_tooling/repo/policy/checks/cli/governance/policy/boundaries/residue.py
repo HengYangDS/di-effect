@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 from re import Pattern
 from collections.abc import Iterable, Sequence
+from typing import Annotated
 
 from di_effect_core.runtime.fingerprints.content import fingerprint_tokens
 from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
@@ -18,63 +19,116 @@ from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import (
-    CONFIG_OPTION,
-    CONFIG_SECTION_OPTION,
-    LOG_JSON_OPTION,
-)
-from di_effect_tooling.cli.runtime_support.contracts.changed_scope import (
-    base_ref_option,
-    changed_only_option,
-    head_ref_option,
-)
-from di_effect_tooling.cli.runtime_support.entrypoint import typer, typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.git.commands.changes import git_changed_files, resolve_diff_base
-from di_effect_tooling.process.commands.execution.run import run_command
+from di_effect_tooling.process.commands.execution.run import run_command as execute_process_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Check residue-boundary markers.', add_completion=False)
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.governance.residue-boundary')
+_EXPLICIT_OPTIONS = {
+    'changed_only': ('--changed-only', '--full-scope'),
+    'base': ('--base',),
+    'head': ('--head',),
+    'include_tests': ('--include-tests', '--exclude-tests'),
+}
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check residue-boundary markers.',
+    help_formatter='plain',
+    version_flags=[],
+)
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    changed_only: bool = changed_only_option(
-        'Check added lines only (default) or full file scope.',
-        default=True,
-        flags='--changed-only/--full-scope',
-    ),
-    base: str | None = base_ref_option(
-        'Base git ref when --changed-only is enabled.',
-        default=None,
-    ),
-    head: str | None = head_ref_option(
-        'Head git ref when --changed-only is enabled.',
-        default='HEAD',
-    ),
-    include_tests: bool = typer.Option(
-        True,
-        '--include-tests/--exclude-tests',
-        help='Include tests/ targets in scope.',
-    ),
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    *,
+    changed_only: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--changed-only',
+            negative='--full-scope',
+            help='Check added lines only (default) or full file scope.',
+            show_default=False,
+        ),
+    ] = True,
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Base git ref when --changed-only is enabled.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--head',
+            help='Head git ref when --changed-only is enabled.',
+            show_default=False,
+        ),
+    ] = 'HEAD',
+    include_tests: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--include-tests',
+            negative='--exclude-tests',
+            help='Include tests/ targets in scope.',
+            show_default=False,
+        ),
+    ] = True,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run residue-boundary marker policy check."""
-    return run_local_prepared_command(
-        locals(),
-        runner=_run_residue_boundary_check,
-    )
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the residue-boundary marker policy check from a prepared namespace."""
+    return _run_residue_boundary_check(args)
 
 
 def _run_residue_boundary_check(args: object) -> int:
@@ -435,7 +489,7 @@ def _git_diff_output(
     if pathspecs:
         command.append('--')
         command.extend(pathspecs)
-    result = run_command(command, cwd=root, check=False, capture_output=True)
+    result = execute_process_command(command, cwd=root, check=False, capture_output=True)
     if int(command_exit_code(result)) != 0:
         return ''
     return str(result.stdout or '')
@@ -618,4 +672,4 @@ _HUNK_NEW_LINE_RE = re.compile(r'\+(\d+)(?:,\d+)?')
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

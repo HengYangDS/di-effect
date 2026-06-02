@@ -14,6 +14,7 @@ from collections.abc import Mapping
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -23,14 +24,14 @@ from di_effect_tooling.cli.metadata.package import PACKAGE_METADATA_ERROR_EXIT_C
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_emit_check_error
 from di_effect_tooling.cli.metadata.package import package_module_roots
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.package.inventory.records import PackageRecord
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -39,30 +40,73 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 CHECK_TITLE = 'Public API registry'
 DEFAULT_POLICY_PATH = Path('.config/tooling/repo/public_api_registry.toml')
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.governance.public-api-registry')
+_EXPLICIT_OPTIONS = {
+    'policy': ('--policy',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Check public API registry coverage.', add_completion=False)
-
-POLICY_OPTION = typer.Option(
-    str(DEFAULT_POLICY_PATH),
-    '--policy',
-    help='Public API registry policy path.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check public API registry coverage.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    policy: str = POLICY_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    *,
+    policy: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--policy',
+            help='Public API registry policy path.',
+            show_default=False,
+        ),
+    ] = str(DEFAULT_POLICY_PATH),
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the public API registry coverage check."""
-    return run_local_prepared_command(locals(), runner=_run_public_api_registry_check)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the public API registry coverage check from a prepared namespace."""
+    return _run_public_api_registry_check(args)
 
 
 # ============================================================================
@@ -165,4 +209,4 @@ def _has_all_assignment(path: Path) -> bool:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

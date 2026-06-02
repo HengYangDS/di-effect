@@ -19,6 +19,61 @@ from tests._policy_check_cli_reporting_support import capture_lines
 # ============================================================================
 
 
+def test_main_invokes_cyclopts_entrypoint_with_changed_scope_options(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = []
+
+    def fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(check_residue_boundary, 'run', fake_run)
+
+    exit_code = check_residue_boundary.main(
+        ['--full-scope', '--base', 'origin/dev', '--head', 'HEAD', '--exclude-tests']
+    )
+
+    assert exit_code == 0
+    assert captured
+    assert captured[0].changed_only is False
+    assert captured[0].base == 'origin/dev'
+    assert captured[0].head == 'HEAD'
+    assert captured[0].include_tests is False
+
+
+def test_git_diff_output_uses_process_runner_with_working_directory(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = []
+
+    def fake_execute_process_command(command: object, **kwargs: object) -> object:
+        calls.append((command, kwargs))
+        return TestNamespace(returncode=0, stdout='diff payload')
+
+    monkeypatch.setattr(
+        check_residue_boundary,
+        'execute_process_command',
+        fake_execute_process_command,
+    )
+
+    output = check_residue_boundary._git_diff_output(  # noqa: SLF001
+        root=tmp_path,
+        options=('--raw',),
+        base=None,
+        head=None,
+        cached=False,
+        pathspecs=('packages/**',),
+    )
+
+    assert output == 'diff payload'
+    assert calls
+    command, kwargs = calls[0]
+    assert command == ['git', 'diff', '--raw', '--', 'packages/**']
+    assert kwargs == {'cwd': tmp_path, 'check': False, 'capture_output': True}
+
+
 def test_collect_issues_flags_banned_markers() -> None:
     shim_line = ''.join(
         (

@@ -2306,7 +2306,9 @@
         "--log-json",
         "--policy"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/public_api/registry.py",
       "version_flag": false
     },
@@ -2333,7 +2335,9 @@
         "--include-tests",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/policy/boundaries/residue.py",
       "version_flag": false
     },

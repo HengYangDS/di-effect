@@ -227,6 +227,18 @@ def test_governance_principle_registry_is_registered_as_cyclopts_pilot() -> None
     assert spec.app_attr == 'registry_app'
 
 
+def test_governance_public_api_registry_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.public-api-registry')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'public-api-registry')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.policy.public_api.registry'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_governance_ai_signature_residue_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.ai-signature-residue')
 
@@ -249,6 +261,18 @@ def test_governance_phase_selector_residue_is_registered_as_cyclopts_pilot() -> 
     assert (
         spec.module
         == 'di_effect_tooling.repo.policy.checks.cli.governance.language.phase_selector_residue'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_governance_residue_boundary_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.residue-boundary')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'residue-boundary')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue'
     )
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 

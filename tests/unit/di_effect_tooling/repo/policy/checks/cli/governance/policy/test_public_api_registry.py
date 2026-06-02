@@ -6,6 +6,8 @@
 
 from pathlib import Path
 
+import pytest
+
 import di_effect_tooling.repo.policy.checks.cli.governance.policy.public_api.registry as module
 from tests._factories import write_text_fixture
 from tests._namespace import TestNamespace
@@ -13,6 +15,22 @@ from tests._namespace import TestNamespace
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_main_invokes_cyclopts_entrypoint_with_policy_option(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = []
+
+    def fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, 'run', fake_run)
+
+    assert module.main(['--policy', 'custom.toml']) == 0
+    assert captured
+    assert captured[0].policy == 'custom.toml'
 
 
 def test_collect_registry_issues_rejects_legacy_export_shell(tmp_path: Path) -> None:

@@ -23,6 +23,8 @@ import di_effect_tooling.repo.policy.checks.cli.dependencies.floor as dependency
 import di_effect_tooling.repo.policy.checks.cli.dependencies.lock_markers as dependency_lock_markers_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.optional.extras as dependency_optional_extras_module
 import di_effect_tooling.repo.policy.checks.cli.dependencies.optional.usage as dependency_optional_usage_module
+import di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue as governance_residue_boundary_module
+import di_effect_tooling.repo.policy.checks.cli.governance.policy.public_api.registry as governance_public_api_registry_module
 import di_effect_tooling.repo.policy.checks.cli.interface.config as module
 import di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject as layout_package_pyproject_module
 import di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python as layout_governed_python_module
@@ -240,6 +242,22 @@ def test_boundary_require_callable_module_satisfies_cyclopts_config_contract() -
 
 def test_boundary_text_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(boundary_text_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_governance_public_api_registry_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(governance_public_api_registry_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_governance_residue_boundary_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(governance_residue_boundary_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

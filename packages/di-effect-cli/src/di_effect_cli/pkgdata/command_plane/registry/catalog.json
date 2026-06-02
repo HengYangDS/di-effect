@@ -1970,7 +1970,9 @@
         "public-api-registry"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.public_api.registry",
-      "help": "Check that public Python export contracts are registered to an owning public API surface."
+      "help": "Check that public Python export contracts are registered to an owning public API surface.",
+      "kind": "cyclopts_app",
+      "prefix": []
     },
     {
       "path": [
@@ -1992,7 +1994,9 @@
         "residue-boundary"
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue",
-      "help": "Fail when residue-boundary markers are introduced."
+      "help": "Fail when residue-boundary markers are introduced.",
+      "kind": "cyclopts_app",
+      "prefix": []
     },
     {
       "path": [
