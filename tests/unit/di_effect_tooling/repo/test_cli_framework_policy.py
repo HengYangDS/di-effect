@@ -51,6 +51,7 @@ def test_defaults_are_loaded() -> None:
         'repo.check.layout.root-pyproject',
         'repo.check.layout.tests',
         'repo.check.layout.var',
+        'repo.check.artifacts.backup-residue',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
         'repo.check.artifacts.root',

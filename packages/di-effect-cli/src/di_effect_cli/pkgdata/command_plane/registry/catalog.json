@@ -1452,8 +1452,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.artifacts.backup_residue",
       "help": "Fail when tracked backup artifacts or runtime residue remain in the repository.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [

@@ -71,6 +71,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.layout.root-pyproject',
         'repo.check.layout.tests',
         'repo.check.layout.var',
+        'repo.check.artifacts.backup-residue',
         'repo.check.artifacts.defaults',
         'repo.check.artifacts.noncanonical',
         'repo.check.artifacts.root',

@@ -106,6 +106,15 @@ def test_artifact_defaults_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_artifact_backup_residue_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.artifacts.backup-residue')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'artifacts', 'backup-residue')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.artifacts.backup_residue'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_artifact_noncanonical_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.artifacts.noncanonical')
 

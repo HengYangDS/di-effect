@@ -1152,6 +1152,21 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND command registry, root-help, help-contract, and smoke proof gates MUST prove the migrated
   command without adding a new executable surface
 
+#### Scenario: Cyclopts backup-residue policy leaf preserves residue hygiene behavior
+
+- GIVEN Typer remains the active root command-plane framework
+- AND `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set
+- WHEN `repo.check.artifacts.backup-residue` is migrated to `kind = "cyclopts_app"`
+- THEN the command tool id MUST be present in the declared pilot command set
+- AND the migrated command MUST keep its prior public
+  `di-effect repo check artifacts backup-residue` path
+- AND tracked backup-artifact detection, runtime residue cleanup, disposable `var/` cleanup, and
+  git-stash residue reporting MUST remain owned by the existing package module
+- AND shared `--config`, `--config-section`, and `--log-json` controls MUST be applied through the
+  governed Cyclopts prepared-callback helper
+- AND command registry, root-help, help-contract, and smoke proof gates MUST prove the migrated
+  command without adding a new executable surface
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes

@@ -1697,8 +1697,15 @@
     {
       "command": "di-effect repo check artifacts backup-residue",
       "help_exit_code": 0,
-      "options": [],
-      "short_options": [],
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/artifacts/backup_residue.py",
       "version_flag": false
     },
