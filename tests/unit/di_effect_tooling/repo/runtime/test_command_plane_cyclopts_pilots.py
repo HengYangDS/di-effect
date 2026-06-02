@@ -207,6 +207,15 @@ def test_quality_diff_coverage_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_portability_imports_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.portability.imports')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'portability', 'imports')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.imports.portability'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_governance_policy_registry_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.policy-registry')
 

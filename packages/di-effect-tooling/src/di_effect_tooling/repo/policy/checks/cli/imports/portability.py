@@ -11,18 +11,15 @@ scan and cache logic lives in repo.python_portability.imports.
 # ============================================================================
 
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.report import emit_structured_check_report
 from di_effect_tooling.cli.runtime_support.binding import resolve_runtime_path
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python_portability.imports.report import CHECK_TITLE
 from di_effect_tooling.repo.python_portability.imports.report import build_failure_report_sections
@@ -34,35 +31,93 @@ from di_effect_tooling.repo.python_portability.imports.runtime import (
 )
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_path_list
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.portability.imports')
+_EXPLICIT_OPTIONS = {
+    'targets_file': ('--targets-file',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Optional files or directories to scan instead of the default repo scope.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Validate tracked portability-import rules.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
-app = typer.Typer(help='Reject disallowed di_effect_foundation import paths.', add_completion=False)
 
-
-@app.command()
-def run(
-    ctx: typer.Context,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-    targets_file: Path | None = TARGETS_FILE_OPTION,
-    paths: list[Path] | None = PATHS_ARGUMENT,
+@app.default
+def run_command(
+    paths: Annotated[
+        tuple[Path, ...],
+        cyclopts.Parameter(
+            name='*',
+            help='Optional files or directories to scan instead of the default repo scope.',
+            show_default=False,
+        ),
+    ] = (),
+    *,
+    targets_file: Annotated[
+        Path | None,
+        cyclopts.Parameter(
+            name='--targets-file',
+            help='File containing newline-delimited target paths.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the portability import policy check."""
-    return run_local_prepared_command(
-        locals(),
-        post_prepare=apply_scoped_target_paths,
-        runner=_run_portability_import_check,
-    )
+    raw_paths = tuple(paths)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    if raw_paths:
+        args.paths = raw_paths
+    return run(apply_scoped_target_paths(args))
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the portability import policy check from a prepared namespace."""
+    return _run_portability_import_check(args)
 
 
 # ============================================================================
@@ -111,4 +166,4 @@ def _entrypoint_script_path() -> Path:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)
