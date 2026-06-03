@@ -3420,7 +3420,9 @@
         "--log-json",
         "--rebuild"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/module_layout/normalization/cli.py",
       "version_flag": false
     },

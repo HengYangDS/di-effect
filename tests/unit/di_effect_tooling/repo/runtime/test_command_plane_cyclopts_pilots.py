@@ -225,6 +225,15 @@ def test_layout_module_layout_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_normalize_module_layout_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.normalize.module-layout')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'normalize', 'module-layout')
+    assert spec.module == 'di_effect_tooling.repo.module_layout.normalization.cli'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_governance_policy_registry_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.policy-registry')
 

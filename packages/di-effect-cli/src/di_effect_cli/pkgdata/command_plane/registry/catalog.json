@@ -2930,7 +2930,8 @@
         "module-layout"
       ],
       "module": "di_effect_tooling.repo.module_layout.normalization.cli",
-      "help": "Normalize module layout sections."
+      "help": "Normalize module layout sections.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

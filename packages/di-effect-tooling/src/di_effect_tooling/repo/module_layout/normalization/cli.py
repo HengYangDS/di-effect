@@ -9,19 +9,23 @@ Boundary: CLI reporting only; normalization decisions stay in normalization cont
 # Imports
 # ============================================================================
 
+import sys
 from pathlib import Path
+from typing import Annotated
 
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.reporting.output import emit_line
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.module_layout.normalization.control import load_module_layout_schema
 from di_effect_tooling.repo.module_layout.normalization.control import (
     normalize_module_layout_targets,
 )
 from di_effect_tooling.repo.module_layout.normalization.control import resolve_module_layout_targets
+from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.entrypoints.bootstrap import configure_pycache_prefix
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -32,55 +36,143 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 FULL_APPLY_DRIFT_LIMIT = 200
 _NORMALIZATION_POLICY_KEY = 'normalization'
 _FULL_APPLY_DRIFT_LIMIT_KEY = 'full_apply_drift_limit'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.normalize.module-layout')
+_EXPLICIT_OPTIONS = {
+    'apply': ('--apply',),
+    'changed_only': ('--changed-only',),
+    'all_files': ('--all',),
+    'base': ('--base',),
+    'head': ('--head',),
+    'rebuild': ('--rebuild',),
+    'allow_large_migration': ('--allow-large-migration',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Normalize module layout section ordering and divider spacing.',
-    add_completion=False,
-)
-
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Explicit Python files or directories to normalize.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
-def run(  # noqa: PLR0913
-    ctx: typer.Context,
-    apply: bool = typer.Option(False, '--apply', help='Rewrite files in place.'),
-    changed_only: bool = typer.Option(
-        False,
-        '--changed-only',
-        help='Normalize only git-changed governed Python files.',
-    ),
-    all_files: bool = typer.Option(
-        False,
-        '--all',
-        help='Normalize all governed Python files.',
-    ),
-    base: str | None = typer.Option(None, '--base', help='Git base ref for changed-only scans.'),
-    head: str | None = typer.Option(None, '--head', help='Git head ref for changed-only scans.'),
-    rebuild: bool = typer.Option(
-        False,
-        '--rebuild',
-        help='Rebuild section scaffolding from AST before rendering.',
-    ),
-    allow_large_migration: bool = typer.Option(
-        False,
-        '--allow-large-migration',
-        help='Allow --apply --all to rewrite more than the full-apply drift budget.',
-    ),
-    paths: list[Path] = PATHS_ARGUMENT,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(  # noqa: PLR0913
+    paths: Annotated[
+        tuple[Path, ...],
+        cyclopts.Parameter(
+            name='*',
+            help='Explicit Python files or directories to normalize.',
+            show_default=False,
+        ),
+    ] = (),
+    *,
+    apply: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--apply',
+            negative=False,
+            help='Rewrite files in place.',
+            show_default=False,
+        ),
+    ] = False,
+    changed_only: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--changed-only',
+            negative=False,
+            help='Normalize only git-changed governed Python files.',
+            show_default=False,
+        ),
+    ] = False,
+    all_files: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--all',
+            negative=False,
+            help='Normalize all governed Python files.',
+            show_default=False,
+        ),
+    ] = False,
+    base: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--base',
+            help='Git base ref for changed-only scans.',
+            show_default=False,
+        ),
+    ] = None,
+    head: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--head',
+            help='Git head ref for changed-only scans.',
+            show_default=False,
+        ),
+    ] = None,
+    rebuild: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--rebuild',
+            negative=False,
+            help='Rebuild section scaffolding from AST before rendering.',
+            show_default=False,
+        ),
+    ] = False,
+    allow_large_migration: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--allow-large-migration',
+            negative=False,
+            help='Allow --apply --all to rewrite more than the full-apply drift budget.',
+            show_default=False,
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run module-layout normalization."""
-    return run_local_prepared_command(locals(), runner=_run_normalize_module_layout)
+    raw_paths = tuple(paths)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    if raw_paths:
+        args.paths = raw_paths
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run module-layout normalization from a prepared namespace."""
+    return _run_normalize_module_layout(require_runtime_namespace(args))
 
 
 # ============================================================================
@@ -94,7 +186,7 @@ def _run_normalize_module_layout(args: object) -> int:
     all_files = bool(getattr(args, 'all_files', False))
     changed_only = bool(getattr(args, 'changed_only', False))
     if all_files and changed_only:
-        typer.echo('Use either --all or --changed-only, not both.', err=True)
+        emit_line('Use either --all or --changed-only, not both.', file=sys.stderr)
         return 2
     schema = load_module_layout_schema(root=root)
     effective_changed_only = changed_only or not all_files
@@ -108,7 +200,7 @@ def _run_normalize_module_layout(args: object) -> int:
             head=getattr(args, 'head', None),
         )
     except RuntimeError as exc:
-        typer.echo(str(exc), err=True)
+        emit_line(str(exc), file=sys.stderr)
         return 2
     apply_changes = bool(getattr(args, 'apply', False))
     rebuild = bool(getattr(args, 'rebuild', False))
@@ -125,7 +217,7 @@ def _run_normalize_module_layout(args: object) -> int:
         _emit_warnings(warnings)
         return 1
     if not changes:
-        typer.echo('No normalization needed.')
+        emit_line('No normalization needed.')
         return 0
     _emit_changes(changes, apply=apply_changes)
     return 0 if apply_changes else 1
@@ -150,7 +242,7 @@ def _run_full_apply_with_drift_budget(
         _emit_warnings(warnings)
         return 1
     if not dry_changes:
-        typer.echo('No normalization needed.')
+        emit_line('No normalization needed.')
         return 0
     allow_large_migration = bool(getattr(args, 'allow_large_migration', False))
     drift_limit = _full_apply_drift_limit(schema)
@@ -185,41 +277,41 @@ def _full_apply_drift_limit(schema: dict) -> int:
 
 def _emit_changes(changes: list[str], *, apply: bool) -> None:
     verb = 'Normalized' if apply else 'Normalization needed'
-    typer.echo(f'{verb} {len(changes)} module-layout file(s):')
+    emit_line(f'{verb} {len(changes)} module-layout file(s):')
     for path in changes:
-        typer.echo(f'  - {path}')
+        emit_line(f'  - {path}')
 
 
 def _emit_large_drift_guard(changes: list[str], *, drift_limit: int) -> None:
-    typer.echo(
+    emit_line(
         (
             'Refusing full-repo module-layout apply: '
             f'{len(changes)} files exceed drift budget {drift_limit}.'
         ),
-        err=True,
+        file=sys.stderr,
     )
-    typer.echo(
+    emit_line(
         'Re-run without --apply to inspect drift, or pass --allow-large-migration '
         'for an intentional repository-wide migration.',
-        err=True,
+        file=sys.stderr,
     )
     preview = changes[:10]
     if preview:
-        typer.echo('First drift files:', err=True)
+        emit_line('First drift files:', file=sys.stderr)
         for path in preview:
-            typer.echo(f'  - {path}', err=True)
+            emit_line(f'  - {path}', file=sys.stderr)
 
 
 def _emit_warnings(warnings: dict) -> None:
-    typer.echo('Module-layout normalization skipped files:', err=True)
+    emit_line('Module-layout normalization skipped files:', file=sys.stderr)
     for path in sorted(warnings):
-        typer.echo(f'  - {path}', err=True)
+        emit_line(f'  - {path}', file=sys.stderr)
         for issue in warnings[path]:
-            typer.echo(f'    - {issue}', err=True)
+            emit_line(f'    - {issue}', file=sys.stderr)
 
 
 # ============================================================================
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

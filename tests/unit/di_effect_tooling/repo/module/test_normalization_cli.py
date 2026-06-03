@@ -66,6 +66,22 @@ def test_full_apply_refuses_large_unreviewed_migration(
     assert 'Refusing full-repo module-layout apply' in capsys.readouterr().err
 
 
+def test_run_accepts_prepared_namespace(monkeypatch: pytest.MonkeyPatch) -> None:
+    captured = []
+
+    def _fake_runtime(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, '_run_normalize_module_layout', _fake_runtime)
+
+    exit_code = module.run({'all_files': True, 'paths': []})
+
+    assert exit_code == 0
+    assert captured
+    assert captured[0].all_files is True
+
+
 def test_full_apply_allows_explicit_large_migration(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

@@ -79,6 +79,7 @@ def test_defaults_are_loaded() -> None:
         'repo.check.worktree.primary-branch',
         'repo.check.worktree.primary-mutation',
         'repo.check.worktree.single-writer',
+        'repo.normalize.module-layout',
         'repo.openspec.check.toolchain-probe',
     )
     gate_ids = {gate.id for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES}
