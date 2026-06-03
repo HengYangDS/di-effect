@@ -1631,7 +1631,8 @@
         "completions"
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.completions",
-      "help": "Validate generated CLI completion artifacts with cache-aware freshness checks."
+      "help": "Validate generated CLI completion artifacts with cache-aware freshness checks.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -1667,7 +1668,8 @@
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.help_contract",
       "help": "Validate the tracked CLI help contract lock.",
-      "example": "di-effect repo check cli help-contract"
+      "example": "di-effect repo check cli help-contract",
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -1677,7 +1679,8 @@
         "smoke"
       ],
       "module": "di_effect_tooling.repo.runtime.checks.cli.smoke.control",
-      "help": "Smoke test tracked CLI entrypoints."
+      "help": "Smoke test tracked CLI entrypoints.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [

@@ -1911,7 +1911,9 @@
         "--output-dir",
         "--shell"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/completions.py",
       "version_flag": false
     },
@@ -1954,7 +1956,9 @@
         "--timeout",
         "--write"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/help_contract.py",
       "version_flag": false
     },
@@ -1975,7 +1979,9 @@
         "--verbose",
         "--version"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/smoke/control.py",
       "version_flag": false
     },

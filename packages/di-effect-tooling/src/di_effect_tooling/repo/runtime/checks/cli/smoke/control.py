@@ -10,6 +10,7 @@ Boundary: CLI binding and orchestration only; execution, cache, and reporting li
 # ============================================================================
 
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_tooling.cli.metadata.inventory.build import build_cli_inventory
 from di_effect_tooling.cli.metadata.inventory.build import filter_cli_inventory_entries
@@ -18,21 +19,20 @@ from di_effect_tooling.cli.metadata.smoke_cache import resolve_smoke_cache_enabl
 from di_effect_tooling.cli.metadata.smoke_cache import resolve_smoke_cache_path
 from di_effect_tooling.cli.metadata.smoke_cache import update_smoke_cache
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
-from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
-from di_effect_tooling.cli.runtime_support.cache import cache_option
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
+from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import check_entries
 from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import resolve_check_version
 from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import resolve_jobs
 from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import resolve_timeout
 from di_effect_tooling.repo.runtime.checks.cli.smoke.reporting import emit_logs
 from di_effect_tooling.repo.runtime.checks.cli.smoke.reporting import emit_results
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -40,44 +40,128 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Smoke test command-plane CLI surfaces.', add_completion=False)
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.cli.smoke')
+_EXPLICIT_OPTIONS = {
+    'verbose': ('--verbose',),
+    'jobs': ('--jobs',),
+    'timeout': ('--timeout',),
+    'check_version': ('--version', '--no-version'),
+    'cache': ('--cache', '--no-cache'),
+    'cache_path': ('--cache-path',),
+}
 
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='CLI command source files or directories to limit smoke checks.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Smoke test command-plane CLI surfaces.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    verbose: bool = typer.Option(False, '--verbose', help='Print command output.'),
-    jobs: int | None = typer.Option(
-        None,
-        '--jobs',
-        help='Parallel worker count (defaults to CPU-based).',
-    ),
-    timeout: float | None = typer.Option(
-        None,
-        '--timeout',
-        help='Timeout in seconds for each CLI call.',
-    ),
-    check_version: bool = typer.Option(
-        True,
-        '--version/--no-version',
-        help='Enable or disable --version smoke checks.',
-    ),
-    cache: bool | None = cache_option(
-        'Use cached CLI smoke results when available.',
-    ),
-    cache_path: str | None = CACHE_PATH_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-    paths: list[Path] = PATHS_ARGUMENT,
+@app.default
+def run_command(
+    paths: Annotated[
+        tuple[Path, ...],
+        cyclopts.Parameter(
+            name='*',
+            help='CLI command source files or directories to limit smoke checks.',
+            show_default=False,
+        ),
+    ] = (),
+    *,
+    verbose: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--verbose',
+            negative=False,
+            help='Print command output.',
+            show_default=False,
+        ),
+    ] = False,
+    jobs: Annotated[
+        int | None,
+        cyclopts.Parameter(
+            name='--jobs',
+            help='Parallel worker count (defaults to CPU-based).',
+            show_default=False,
+        ),
+    ] = None,
+    timeout: Annotated[
+        float | None,
+        cyclopts.Parameter(
+            name='--timeout',
+            help='Timeout in seconds for each CLI call.',
+            show_default=False,
+        ),
+    ] = None,
+    check_version: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--version',
+            negative='--no-version',
+            help='Enable or disable --version smoke checks.',
+            show_default=True,
+        ),
+    ] = True,
+    cache: Annotated[
+        bool | None,
+        cyclopts.Parameter(
+            name='--cache',
+            negative='--no-cache',
+            help='Use cached CLI smoke results when available.',
+            show_default=False,
+        ),
+    ] = None,
+    cache_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--cache-path',
+            help='Cache file path override.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run CLI smoke checks."""
-    return run_local_prepared_command(locals(), runner=_run_cli_smoke_check)
+    raw_paths = tuple(paths)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    if raw_paths:
+        args.paths = raw_paths
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the CLI smoke check from a prepared namespace."""
+    return _run_cli_smoke_check(require_runtime_namespace(args))
 
 
 # ============================================================================
@@ -122,4 +206,4 @@ def _run_cli_smoke_check(args: RuntimeNamespace) -> int:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

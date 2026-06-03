@@ -10,6 +10,7 @@ Boundary: validates completion outputs and cache state only; generation logic st
 # ============================================================================
 
 from pathlib import Path
+from typing import Annotated
 
 import di_effect_tooling.repo.workspace.cli.completions as generate_completions_module
 from di_effect_core.runtime.fingerprints.filesystem_content import path_content_fingerprint
@@ -19,14 +20,9 @@ from di_effect_stdlib.io.paths import normalize_path
 from di_effect_tooling.cli.metadata.inventory.discovery import is_completion_cli_command_source
 from di_effect_tooling.cli.metadata.inventory.discovery import iter_cli_command_sources
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
-from di_effect_tooling.cli.runtime_support.cache import CACHE_PATH_OPTION
-from di_effect_tooling.cli.runtime_support.cache import cache_option
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.artifact_defaults import COMPLETIONS_ARTIFACTS_ROOT
 from di_effect_tooling.repo.layout.packages import CLI_PACKAGE
 from di_effect_tooling.repo.paths.packages import package_module_path
@@ -36,6 +32,9 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_str
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_path_list
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -46,52 +45,113 @@ CLI_COMPLETIONS_CACHE_ENV = 'DI_EFFECT_CLI_COMPLETIONS_CACHE'
 CLI_COMPLETIONS_CACHE_PATH_ENV = 'DI_EFFECT_CLI_COMPLETIONS_CACHE_PATH'
 CLI_COMPLETIONS_CACHE_VERSION = 1
 CLI_COMPLETIONS_CACHE_DEFAULT = Path('var/cache/cli_completions.json')
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.cli.completions')
+_EXPLICIT_OPTIONS = {
+    'output_dir': ('--output-dir',),
+    'shells': ('--shell',),
+    'cache': ('--cache', '--no-cache'),
+    'cache_path': ('--cache-path',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Check generated CLI completion artifacts.', add_completion=False)
-
-OUTPUT_DIR_OPT = typer.Option(
-    COMPLETIONS_ARTIFACTS_ROOT,
-    '--output-dir',
-    help='Completion output directory.',
-)
-
-SHELLS_OPT = typer.Option(
-    None,
-    '--shell',
-    help='Shells to generate (repeat or comma-separated).',
-)
-
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='CLI command source files or directories to limit completion checks.',
-)
-
-CACHE_OPTION = cache_option(
-    'Use cache to skip completion checks when unchanged.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Check generated CLI completion artifacts.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
-    output_dir: str = OUTPUT_DIR_OPT,
-    shells: list[str] | None = SHELLS_OPT,
-    paths: list[Path] = PATHS_ARGUMENT,
-    cache: bool | None = CACHE_OPTION,
-    cache_path: str | None = CACHE_PATH_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+@app.default
+def run_command(
+    paths: Annotated[
+        tuple[Path, ...],
+        cyclopts.Parameter(
+            name='*',
+            help='CLI command source files or directories to limit completion checks.',
+            show_default=False,
+        ),
+    ] = (),
+    *,
+    output_dir: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--output-dir',
+            help='Completion output directory.',
+            show_default=True,
+        ),
+    ] = COMPLETIONS_ARTIFACTS_ROOT,
+    shells: Annotated[
+        list[str] | None,
+        cyclopts.Parameter(
+            name='--shell',
+            negative_iterable=(),
+            help='Shells to generate (repeat or comma-separated).',
+            show_default=False,
+        ),
+    ] = None,
+    cache: Annotated[
+        bool | None,
+        cyclopts.Parameter(
+            name='--cache',
+            negative='--no-cache',
+            help='Use cache to skip completion checks when unchanged.',
+            show_default=False,
+        ),
+    ] = None,
+    cache_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--cache-path',
+            help='Cache file path override.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the CLI completion freshness check."""
-    return run_local_prepared_command(
-        locals(),
-        runner=_run_cli_completions_check,
-    )
+    raw_paths = tuple(paths)
+    args = prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS)
+    if raw_paths:
+        args.paths = raw_paths
+    return run(args)
+
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run(args: object) -> int:
+    """Run the CLI completion freshness check from a prepared namespace."""
+    return _run_cli_completions_check(require_runtime_namespace(args))
 
 
 # ============================================================================
@@ -222,4 +282,4 @@ def _compute_fingerprint(root: Path, paths: list[Path]) -> str | None:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

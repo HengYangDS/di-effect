@@ -15,6 +15,7 @@ import shlex
 import sys
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Annotated
 from typing import Any
 from typing import cast
 
@@ -25,12 +26,9 @@ from di_effect_tooling.cli.metadata.inventory.build import build_cli_inventory
 from di_effect_tooling.cli.metadata.inventory.entry import CliEntry
 from di_effect_tooling.cli.reporting.checks.report import emit_check_failure_report
 from di_effect_tooling.cli.reporting.checks.report import emit_check_success
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.process.commands.argv import build_repo_local_di_effect_command
 from di_effect_tooling.process.commands.execution.timed import run_timed_command
 from di_effect_tooling.process.commands.results.access import command_exit_code
@@ -39,6 +37,9 @@ from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_f
 from di_effect_tooling.repo.runtime.arguments.access import namespace_str
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.checks.cli.smoke.execution import should_check_version
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.model.constants import (
     COMMAND_PLANE_PUBLIC_ENTRYPOINT,
 )
@@ -54,47 +55,93 @@ CHECK_TITLE = 'CLI help contract'
 DEFAULT_LOCK_PATH = Path('resources/locks/cli-help-contract.lock.json')
 LOCK_VERSION = 1
 DEFAULT_TIMEOUT_SECONDS = 10.0
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.cli.help-contract')
 OPTION_RE = re.compile(r'(?<![\w-])--[A-Za-z][A-Za-z0-9-]*')
 SHORT_OPTION_RE = re.compile(r'(?<![\w-])-[A-Za-z](?![\w-])')
 ANSI_RE = re.compile(r'\x1b\[[0-9;?]*[ -/]*[@-~]')
+_EXPLICIT_OPTIONS = {
+    'write': ('--write',),
+    'lock_path': ('--lock-path',),
+    'jobs': ('--jobs',),
+    'timeout': ('--timeout',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Validate the CLI help contract lock.', add_completion=False)
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Validate the CLI help contract lock.',
+    help_formatter='plain',
+    version_flags=[],
+)
 
 
-@app.command()
-def run(
-    ctx: typer.Context,
+@app.default
+def run_command(
     *,
-    write: bool = typer.Option(
-        False,
-        '--write',
-        help='Rewrite the tracked CLI help contract lock.',
-    ),
-    lock_path: str = typer.Option(
-        DEFAULT_LOCK_PATH.as_posix(),
-        '--lock-path',
-        help='Tracked CLI help contract lock path.',
-    ),
-    jobs: int | None = typer.Option(
-        None,
-        '--jobs',
-        help='Parallel worker count.',
-    ),
-    timeout: float = typer.Option(
-        DEFAULT_TIMEOUT_SECONDS,
-        '--timeout',
-        help='Timeout in seconds for each help command.',
-    ),
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    write: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--write',
+            negative=False,
+            help='Rewrite the tracked CLI help contract lock.',
+            show_default=False,
+        ),
+    ] = False,
+    lock_path: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='--lock-path',
+            help='Tracked CLI help contract lock path.',
+            show_default=True,
+        ),
+    ] = DEFAULT_LOCK_PATH.as_posix(),
+    jobs: Annotated[
+        int | None,
+        cyclopts.Parameter(
+            name='--jobs',
+            help='Parallel worker count.',
+            show_default=False,
+        ),
+    ] = None,
+    timeout: Annotated[
+        float,
+        cyclopts.Parameter(
+            name='--timeout',
+            help='Timeout in seconds for each help command.',
+            show_default=True,
+        ),
+    ] = DEFAULT_TIMEOUT_SECONDS,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Validate or rewrite the CLI help contract lock."""
-    return run_local_prepared_command(locals(), runner=_run_help_contract_check)
+    return run(prepare_cyclopts_callback_args(locals(), explicit_options=_EXPLICIT_OPTIONS))
 
 
 # ============================================================================
@@ -150,6 +197,11 @@ def compare_help_contracts(expected: object, actual: object) -> list[str]:
             if expected_row.get(field) != actual_row.get(field):
                 issues.append(f'{command}: {field} changed')
     return issues
+
+
+def run(args: object) -> int:
+    """Run the CLI help contract check from a prepared namespace."""
+    return _run_help_contract_check(require_runtime_namespace(args))
 
 
 # ============================================================================
@@ -301,4 +353,4 @@ def _resolve_jobs(entry_count: int, requested: int | None) -> int:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

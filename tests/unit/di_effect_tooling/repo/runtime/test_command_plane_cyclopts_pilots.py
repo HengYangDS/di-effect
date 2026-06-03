@@ -108,6 +108,33 @@ def test_cli_config_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_cli_completions_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.cli.completions')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'cli', 'completions')
+    assert spec.module == 'di_effect_tooling.repo.runtime.checks.cli.completions'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_cli_help_contract_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.cli.help-contract')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'cli', 'help-contract')
+    assert spec.module == 'di_effect_tooling.repo.runtime.checks.cli.help_contract'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
+def test_cli_smoke_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.cli.smoke')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'cli', 'smoke')
+    assert spec.module == 'di_effect_tooling.repo.runtime.checks.cli.smoke.control'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_dependency_consistency_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.dependencies.consistency')
 
