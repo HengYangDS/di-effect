@@ -345,6 +345,57 @@ def test_pydantic_lock_policy_accepts_bounded_governance_profile_exception(
     assert issues == []
 
 
+def test_pydantic_lock_policy_rejects_profile_exception_without_lock_dependency(
+    tmp_path: Path,
+) -> None:
+    requirements_dir = tmp_path / '.config' / 'requirements'
+    requirements_dir.mkdir(parents=True)
+    (requirements_dir / 'requirements-optional-pydantic.lock').write_text(
+        'pydantic==2.13.4\n',
+        encoding='utf-8',
+    )
+    (requirements_dir / 'requirements-optional-pydantic-governance.lock').write_text(
+        'governance-vendor==1.0.0\npydantic==2.11.10\n',
+        encoding='utf-8',
+    )
+
+    issues = optional_dependencies_policy.collect_pydantic_lock_policy_issues(tmp_path)
+
+    assert issues == [
+        '.config/requirements/requirements-optional-pydantic-governance.lock: profile optional '
+        'pydantic lock pins pydantic==2.11.10 below the base floor 2.13.4; declare a bounded '
+        'profile_floor_exception or update the upstream dependency profile',
+        '.config/tooling/repo/optional_dependencies.toml: pydantic profile exception '
+        "'optional-pydantic-governance' depends on 'openmetadata-ingestion', but "
+        '.config/requirements/requirements-optional-pydantic-governance.lock does not lock that '
+        'dependency',
+    ]
+
+
+def test_pydantic_lock_policy_rejects_stale_profile_exception(
+    tmp_path: Path,
+) -> None:
+    requirements_dir = tmp_path / '.config' / 'requirements'
+    requirements_dir.mkdir(parents=True)
+    (requirements_dir / 'requirements-optional-pydantic.lock').write_text(
+        'pydantic==2.13.4\n',
+        encoding='utf-8',
+    )
+    (requirements_dir / 'requirements-optional-pydantic-governance.lock').write_text(
+        'openmetadata-ingestion==1.12.9.0\npydantic==2.13.4\n',
+        encoding='utf-8',
+    )
+
+    issues = optional_dependencies_policy.collect_pydantic_lock_policy_issues(tmp_path)
+
+    assert issues == [
+        '.config/tooling/repo/optional_dependencies.toml: pydantic profile exception '
+        "'optional-pydantic-governance' is stale; "
+        '.config/requirements/requirements-optional-pydantic-governance.lock pins '
+        'pydantic==2.13.4 at or above the base floor 2.13.4'
+    ]
+
+
 def _write_minimal_pydantic_boundary(root: Path) -> None:
     (root / 'packages' / 'di-effect-stdlib').mkdir(parents=True)
     (root / '.config' / 'requirements').mkdir(parents=True)

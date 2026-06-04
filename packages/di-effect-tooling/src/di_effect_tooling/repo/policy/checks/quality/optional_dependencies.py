@@ -11,19 +11,23 @@ Boundary: Parse policy file with strict validation.
 
 import re
 from collections.abc import Mapping as MappingABC
-from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
 from di_effect_stdlib.io.text import read_lines
-from di_effect_stdlib.io.text import read_text
 from di_effect_stdlib.packaging.requirements import parse_requirement_name
 from di_effect_tooling.packaging.pyproject_io import load_pyproject
 from di_effect_tooling.repo.runtime.policy.loading import bind_lazy_toml_policy_attributes
 from di_effect_tooling.repo.runtime.policy.require_scalar import require_string
 from di_effect_tooling.repo.runtime.policy.require_sequence import require_string_tuple
 
+from .optional_dependency.pydantic_lock_policy import PydanticLockPolicy
+from .optional_dependency.pydantic_lock_policy import PydanticProfileFloorException
+from .optional_dependency.pydantic_lock_policy import (
+    collect_pydantic_lock_policy_issues as collect_pydantic_lock_policy_issues_for_policy,
+)
+from .optional_dependency.pydantic_lock_policy import compare_pydantic_versions
 from .optional_dependency.pydantic_promotion_gates import PydanticPromotionProofGate
 from .optional_dependency.pydantic_promotion_gates import (
     collect_pydantic_promotion_proof_gate_issues,
@@ -79,79 +83,19 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS',
     'OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS',
 )
-_LOCKED_REQUIREMENT_RE = re.compile(r'^([A-Za-z0-9_.-]+)==([^\s;]+)')
-_VERSION_PART_RE = re.compile(r'\d+')
 
 # ============================================================================
 # Public API
 # ============================================================================
 
 
-@dataclass(frozen=True)
-class PydanticProfileFloorException:
-    """Bounded exception for a vendor profile that caps Pydantic below the base floor."""
-
-    group: str
-    dependency: str
-    allowed_version_prefix: str
-    reason: str
-    expires_when: str
-
-
 def collect_pydantic_lock_policy_issues(root: Path) -> list[str]:
     """Return optional Pydantic lock-family boundary issues."""
-    issues: list[str] = []
-    root = root.resolve()
-    lock_policy = _pydantic_lock_policy()
-    _check_retired_pydantic_lock_groups(
+    return collect_pydantic_lock_policy_issues_for_policy(
         root,
-        issues,
-        retired_group_stems=lock_policy.retired_group_stems,
+        lock_policy=_pydantic_lock_policy(),
+        policy_path=OPTIONAL_DEPENDENCIES_POLICY_PATH,
     )
-
-    lock_paths = sorted(root.glob(lock_policy.lock_glob))
-    if not lock_paths:
-        return [
-            '.config/tooling/repo/optional_dependencies.toml: pydantic lock policy '
-            'matched no lock files'
-        ]
-
-    seen_groups: set[str] = set()
-    for path in lock_paths:
-        rel_path = _rel_path(root, path)
-        group = _pydantic_lock_group(path)
-        if group is None:
-            issues.append(f'{rel_path}: optional pydantic lock filename is not group-shaped')
-            continue
-        seen_groups.add(group)
-        locked = _locked_versions(read_text(path, encoding='utf-8'))
-        pydantic_version = locked.get('pydantic')
-        if group == lock_policy.base_group:
-            _check_base_pydantic_lock(
-                issues,
-                rel_path,
-                pydantic_version,
-                base_min_version=lock_policy.base_min_version,
-            )
-            continue
-        if group.startswith(lock_policy.profile_group_prefix):
-            _check_profile_pydantic_lock(
-                issues,
-                rel_path,
-                group=group,
-                pydantic_version=pydantic_version,
-                locked=locked,
-                base_min_version=lock_policy.base_min_version,
-                profile_floor_exceptions=lock_policy.profile_floor_exceptions,
-            )
-
-    for exception in lock_policy.profile_floor_exceptions:
-        if exception.group not in seen_groups:
-            issues.append(
-                '.config/tooling/repo/optional_dependencies.toml: '
-                f'pydantic profile exception {exception.group!r} has no matching lock file'
-            )
-    return issues
 
 
 def collect_pydantic_optional_boundary_issues(root: Path) -> list[str]:
@@ -184,21 +128,11 @@ def collect_pydantic_promotion_gate_issues() -> list[str]:
 # ============================================================================
 
 
-@dataclass(frozen=True)
-class _PydanticLockPolicy:
-    lock_glob: str
-    base_group: str
-    profile_group_prefix: str
-    base_min_version: str
-    retired_group_stems: tuple[str, ...]
-    profile_floor_exceptions: tuple[PydanticProfileFloorException, ...]
-
-
 def _check_pydantic_owner_package(
     issues: list[str],
     root: Path,
     *,
-    lock_policy: _PydanticLockPolicy,
+    lock_policy: PydanticLockPolicy,
 ) -> None:
     values = _BOUND_POLICY_VALUES()
     owner_package = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE'])
@@ -248,7 +182,7 @@ def _check_pydantic_requirement_artifacts(
     issues: list[str],
     root: Path,
     *,
-    lock_policy: _PydanticLockPolicy,
+    lock_policy: PydanticLockPolicy,
 ) -> None:
     profiles = _pydantic_profile_names(root)
     expected_groups = (
@@ -440,9 +374,9 @@ def _apply_payload(namespace: dict[str, object], payload: dict) -> None:
     )
 
 
-def _pydantic_lock_policy() -> _PydanticLockPolicy:
+def _pydantic_lock_policy() -> PydanticLockPolicy:
     values = _BOUND_POLICY_VALUES()
-    return _PydanticLockPolicy(
+    return PydanticLockPolicy(
         lock_glob=cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_GLOB']),
         base_group=cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_BASE_GROUP']),
         profile_group_prefix=cast(
@@ -462,141 +396,6 @@ def _pydantic_lock_policy() -> _PydanticLockPolicy:
             values['OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_FLOOR_EXCEPTIONS'],
         ),
     )
-
-
-def _check_retired_pydantic_lock_groups(
-    root: Path,
-    issues: list[str],
-    *,
-    retired_group_stems: tuple[str, ...],
-) -> None:
-    for stem in retired_group_stems:
-        for suffix in ('.txt', '.lock'):
-            rel_path = Path('.config/requirements') / f'{stem}{suffix}'
-            if (root / rel_path).exists():
-                issues.append(
-                    f'{rel_path.as_posix()}: retired optional pydantic split group exists'
-                )
-
-
-def _check_base_pydantic_lock(
-    issues: list[str],
-    rel_path: str,
-    pydantic_version: str | None,
-    *,
-    base_min_version: str,
-) -> None:
-    if pydantic_version is None:
-        issues.append(f'{rel_path}: base optional pydantic lock must include pydantic')
-        return
-    if (
-        _compare_versions(
-            pydantic_version,
-            base_min_version,
-        )
-        < 0
-    ):
-        issues.append(
-            f'{rel_path}: base optional pydantic lock pins pydantic=={pydantic_version}; '
-            f'expected at least {base_min_version}'
-        )
-
-
-def _check_profile_pydantic_lock(
-    issues: list[str],
-    rel_path: str,
-    *,
-    group: str,
-    pydantic_version: str | None,
-    locked: dict[str, str],
-    base_min_version: str,
-    profile_floor_exceptions: tuple[PydanticProfileFloorException, ...],
-) -> None:
-    if pydantic_version is None:
-        issues.append(f'{rel_path}: profile optional pydantic lock must include pydantic')
-        return
-    if not pydantic_version.startswith('2.'):
-        issues.append(
-            f'{rel_path}: profile optional pydantic lock pins pydantic=={pydantic_version}; '
-            'expected Pydantic 2 runtime family'
-        )
-        return
-    if (
-        _compare_versions(
-            pydantic_version,
-            base_min_version,
-        )
-        >= 0
-    ):
-        return
-    if _profile_floor_exception_applies(
-        group,
-        pydantic_version,
-        locked=locked,
-        profile_floor_exceptions=profile_floor_exceptions,
-    ):
-        return
-    issues.append(
-        f'{rel_path}: profile optional pydantic lock pins pydantic=={pydantic_version} below '
-        f'the base floor {base_min_version}; declare a '
-        'bounded profile_floor_exception or update the upstream dependency profile'
-    )
-
-
-def _profile_floor_exception_applies(
-    group: str,
-    pydantic_version: str,
-    *,
-    locked: dict[str, str],
-    profile_floor_exceptions: tuple[PydanticProfileFloorException, ...],
-) -> bool:
-    for exception in profile_floor_exceptions:
-        if exception.group != group:
-            continue
-        dependency_name = _normalize_requirement_name(exception.dependency)
-        if dependency_name not in locked:
-            return False
-        return pydantic_version.startswith(exception.allowed_version_prefix)
-    return False
-
-
-def _locked_versions(text: str) -> dict[str, str]:
-    versions: dict[str, str] = {}
-    for line in text.splitlines():
-        match = _LOCKED_REQUIREMENT_RE.match(line)
-        if match is None:
-            continue
-        versions[_normalize_requirement_name(match.group(1))] = match.group(2)
-    return versions
-
-
-def _normalize_requirement_name(value: str) -> str:
-    return value.strip().lower().replace('_', '-')
-
-
-def _pydantic_lock_group(path: Path) -> str | None:
-    name = path.name
-    prefix = 'requirements-'
-    suffix = '.lock'
-    if not name.startswith(prefix) or not name.endswith(suffix):
-        return None
-    return name[len(prefix) : -len(suffix)]
-
-
-def _compare_versions(left: str, right: str) -> int:
-    left_key = _version_key(left)
-    right_key = _version_key(right)
-    if left_key < right_key:
-        return -1
-    if left_key > right_key:
-        return 1
-    return 0
-
-
-def _version_key(value: str) -> tuple[int, int, int]:
-    parts = [int(match.group(0)) for match in _VERSION_PART_RE.finditer(value)]
-    padded = [*parts[:3], 0, 0, 0]
-    return (padded[0], padded[1], padded[2])
 
 
 def _rel_path(root: Path, path: Path) -> str:
@@ -626,7 +425,7 @@ def _requirement_has_floor(requirement: str, minimum: str) -> bool:
     match = re.search(r'>=\s*([0-9][^,;\s]*)', requirement)
     if match is None:
         return False
-    return _compare_versions(match.group(1), minimum) >= 0
+    return compare_pydantic_versions(match.group(1), minimum) >= 0
 
 
 # ============================================================================

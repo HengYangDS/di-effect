@@ -1251,6 +1251,18 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
   collector adapter
 - AND they MUST NOT require `main` to become a `RootIssueCheck` facade again
 
+#### Scenario: optional pydantic profile floor exceptions are active and bounded
+
+- GIVEN `.config/tooling/repo/optional_dependencies.toml` declares a
+  `pydantic.lock_policy.profile_floor_exception`
+- WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
+- THEN the exception MUST identify an optional Pydantic profile lock group
+- AND the matching profile lock MUST pin Pydantic below the base optional Pydantic floor with the
+  declared accepted version prefix
+- AND the matching profile lock MUST lock the upstream dependency named by the exception
+- AND an exception whose matching profile lock pins Pydantic at or above the base floor MUST be
+  reported as stale before merge
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes
