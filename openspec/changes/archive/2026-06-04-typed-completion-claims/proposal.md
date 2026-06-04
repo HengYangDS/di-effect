@@ -23,8 +23,8 @@ In scope:
 - Define an initial local task completion claim from existing closeout-plan readiness.
 - Define an initial publication completion claim that remains not-ready until explicit publication
   proof is wired.
-- Add focused unit coverage for complete closeout, missing closeout fields, and stronger
-  publication residual reporting.
+- Add focused unit coverage for complete closeout, missing closeout fields, and stronger publication
+  residual reporting.
 
 Out of scope:
 

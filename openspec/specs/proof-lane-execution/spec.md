@@ -1778,8 +1778,8 @@ smoke command before policy gates inspect service evidence.
 
 ### Requirement: Pre-Push Strict Quality Audits Block Branch Publication
 
-Protected branch publication proof lanes MUST run strict quality audits before remote ref mutation
-and MUST leave the remote unchanged when strict audit failures remain.
+Protected branch publication proof lanes MUST run the full strict quality audit before remote ref
+mutation when the changed range touches governance-critical repository surfaces.
 
 #### Scenario: strict audit fails before remote mutation
 
@@ -1798,6 +1798,15 @@ and MUST leave the remote unchanged when strict audit failures remain.
 - THEN the next publication attempt MAY proceed to the remaining pre-push gates
 - AND the retry MUST NOT rely on a Ruff exception or skipped strict-audit lane for a fixable code
   diagnostic
+
+#### Scenario: strict audit rejects stale annotation and Markdown formatter residue
+
+- GIVEN the protected publication range includes changed tests and archived OpenSpec Markdown
+- WHEN the full pre-push strict-quality audit runs
+- THEN Ruff annotation rules MUST reject untyped local helper functions in changed tests
+- AND Markdown formatter checks MUST reject archived OpenSpec proposals that drift from the
+  repository Markdown formatter
+- AND both findings MUST be repaired before remote branch publication proceeds
 
 ### Requirement: Pre-Push Portability Imports Block Branch Publication
 

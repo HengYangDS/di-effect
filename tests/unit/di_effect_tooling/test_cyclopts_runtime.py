@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib
+from collections.abc import Mapping
 
 import pytest
 
@@ -76,18 +77,18 @@ def test_explicit_cyclopts_keys_accepts_split_and_equals_options() -> None:
 def test_run_cyclopts_prepared_command_applies_post_prepare_and_dispatches(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    calls = {}
+    calls: dict[str, object] = {}
 
-    def _fake_prepare(command_locals, **kwargs):
+    def _fake_prepare(command_locals: Mapping[str, object], **kwargs: object) -> TestNamespace:
         calls['command_locals'] = dict(command_locals)
         calls['prepare_kwargs'] = dict(kwargs)
         return TestNamespace(paths=['direct.py'], targets_file='targets.txt')
 
-    def _post_prepare(args):
+    def _post_prepare(args: TestNamespace) -> TestNamespace:
         args.paths = [*args.paths, 'from-file.py']
         return args
 
-    def _runner(args):
+    def _runner(args: TestNamespace) -> int:
         calls['runner_args'] = args
         return 17
 
