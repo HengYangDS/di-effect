@@ -1655,8 +1655,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.interface.framework",
       "help": "Validate tracked CLI framework rules.",
-      "kind": "callable",
-      "prefix": [],
+      "kind": "cyclopts_app",
       "example": "di-effect repo check cli framework"
     },
     {

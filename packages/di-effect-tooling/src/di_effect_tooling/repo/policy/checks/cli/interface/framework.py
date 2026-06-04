@@ -9,12 +9,13 @@ Boundary: CLI option binding and report emission only; inspection logic lives in
 # Imports
 # ============================================================================
 
-from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
-from di_effect_tooling.cli.reporting.checks.command_lifecycle import parsed_check_main
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_issue_check
-from di_effect_tooling.cli.runtime_support.parsing.arguments import compact_namespace_parser
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.policy.checks.surfaces.cli._framework.policy import (
     CLI_FRAMEWORK_DEFAULT_PATHS,
 )
@@ -36,7 +37,6 @@ from di_effect_tooling.repo.policy.checks.surfaces.cli.framework import (
 )
 from di_effect_tooling.repo.runtime.arguments.access import namespace_optional_str
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
-from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.arguments.sequences import namespace_str_list
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -50,6 +50,77 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 CHECK_USAGE = (
     build_command_plane_tool_text('repo.check.cli.framework') + ' [--root PATH] [--path PATH]...'
 )
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.cli.framework')
+_EXPLICIT_OPTIONS = {
+    'root': ('--root',),
+    'paths': ('--path',),
+}
+
+# ============================================================================
+# CLI
+# ============================================================================
+
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Ensure CLI modules avoid argparse and direct click/typer imports.',
+    help_formatter='plain',
+    version_flags=[],
+)
+
+
+@app.default
+def run(
+    *,
+    root: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--root',
+            help='Repository root override.',
+            show_default=False,
+        ),
+    ] = None,
+    paths: Annotated[
+        list[str] | None,
+        cyclopts.Parameter(
+            name='--path',
+            negative_iterable=(),
+            help='Pathspec to scan; repeat for multiple pathspecs.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
+) -> int:
+    """Ensure CLI modules avoid argparse and direct click/typer imports."""
+    args = prepare_cyclopts_callback_args(
+        locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run_cli_framework_import_check(args)
+
 
 # ============================================================================
 # Private Helpers
@@ -75,7 +146,7 @@ def _run_cli_framework_import_check(args: RuntimeNamespace) -> int:
     )
 
 
-def _framework_issues(root: Path, pathspecs: Sequence[str]) -> tuple[str, ...]:
+def _framework_issues(root: Path, pathspecs: tuple[str, ...]) -> tuple[str, ...]:
     import_issues = tuple(
         f'{rel_path}:{lineno}: {line}'
         for rel_path, lineno, line in collect_cli_framework_violations(root, pathspecs)
@@ -87,14 +158,4 @@ def _framework_issues(root: Path, pathspecs: Sequence[str]) -> tuple[str, ...]:
 # Main
 # ============================================================================
 
-main = parsed_check_main(
-    CHECK_TITLE,
-    usage=CHECK_USAGE,
-    description='Ensure CLI modules avoid argparse and direct click/typer imports.',
-    parse_args=compact_namespace_parser(
-        value_options={'--root': 'root'},
-        append_value_options={'--path': 'paths'},
-        defaults={'root': None, 'paths': ()},
-    ),
-    run_check=lambda args: _run_cli_framework_import_check(require_runtime_namespace(args)),
-)
+main = cyclopts_app_main(app)

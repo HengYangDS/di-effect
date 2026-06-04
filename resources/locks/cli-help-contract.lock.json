@@ -1936,10 +1936,16 @@
       "command": "di-effect repo check cli framework",
       "help_exit_code": 0,
       "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
         "--path",
         "--root"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/interface/framework.py",
       "version_flag": false
     },

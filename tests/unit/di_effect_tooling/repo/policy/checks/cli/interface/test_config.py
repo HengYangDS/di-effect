@@ -27,6 +27,7 @@ import di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.res
 import di_effect_tooling.repo.policy.checks.cli.governance.policy.budget.exception as governance_exception_budget_module
 import di_effect_tooling.repo.policy.checks.cli.governance.policy.public_api.registry as governance_public_api_registry_module
 import di_effect_tooling.repo.policy.checks.cli.interface.config as module
+import di_effect_tooling.repo.policy.checks.cli.interface.framework as cli_framework_module
 import di_effect_tooling.repo.policy.checks.cli.layout.pyproject.package_pyproject as layout_package_pyproject_module
 import di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python as layout_governed_python_module
 import di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines as layout_python_blank_lines_module
@@ -114,6 +115,14 @@ def test_missing_tokens_requires_cyclopts_config_tokens() -> None:
 
 def test_cli_config_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_cli_framework_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(cli_framework_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

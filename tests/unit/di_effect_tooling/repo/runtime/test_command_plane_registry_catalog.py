@@ -697,7 +697,6 @@ def test_root_issue_family_command_plane_specs_use_semantic_cli_modules() -> Non
 def test_callable_policy_check_specs_do_not_require_typer_apps() -> None:
     tool_ids = (
         'repo.check.boundaries.typevars',
-        'repo.check.cli.framework',
         'repo.check.layout.githooks',
         'repo.check.quality.format-selection',
         'repo.check.quality.format-template-schema',

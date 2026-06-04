@@ -1014,6 +1014,19 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND command registry, root-help, and help-contract proof gates MUST prove the migrated command
   without adding a new executable surface
 
+#### Scenario: Cyclopts CLI framework self-check leaf preserves migration governance
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set
+- WHEN `repo.check.cli.framework` is migrated to `kind = "cyclopts_app"`
+- THEN the command tool id MUST be present in the declared pilot command set
+- AND the command MUST remain a read-only self-check over CLI framework policy, command-plane
+  binding kind, and migration proof-gate structure
+- AND repeated `--path` inputs plus optional `--root` inputs MUST apply config/env defaults through
+  the governed Cyclopts prepared-callback helper
+- AND explicit CLI tokens MUST continue to override config/env defaults
+- AND command registry, root-help, and help-contract proof gates MUST prove the migrated command
+  without adding a new executable surface
+
 #### Scenario: Cyclopts dependency-consistency policy leaf preserves package metadata validation
 
 - GIVEN `.config/tooling/repo/cli_framework.toml` declares a bounded Cyclopts pilot command set

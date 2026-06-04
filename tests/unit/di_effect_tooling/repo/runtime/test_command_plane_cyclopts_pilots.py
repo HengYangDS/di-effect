@@ -108,6 +108,15 @@ def test_cli_config_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_cli_framework_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.cli.framework')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'cli', 'framework')
+    assert spec.module == 'di_effect_tooling.repo.policy.checks.cli.interface.framework'
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_cli_completions_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.cli.completions')
 

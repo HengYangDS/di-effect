@@ -18,6 +18,7 @@ from tests._policy_check_cli_reporting_support import assert_failure_report
 from tests._policy_check_cli_reporting_support import capture_lines
 from tests._policy_check_cli_reporting_support import capture_reports
 from tests._policy_check_cli_reporting_support import patch_fingerprint_cache_hit
+from tests._toml import write_toml_text_file
 
 # ============================================================================
 # Tests
@@ -61,6 +62,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.boundaries.require-callable',
         'repo.check.boundaries.text',
         'repo.check.cli.config',
+        'repo.check.cli.framework',
         'repo.check.cli.completions',
         'repo.check.cli.help-contract',
         'repo.check.cli.smoke',
@@ -230,6 +232,75 @@ def test_collect_file_violations_allows_click_import_outside_enforced_prefix(
     violations = inspection_module._collect_file_violations(root, [target])  # noqa: SLF001
 
     assert violations == []
+
+
+def test_main_invokes_cyclopts_entrypoint_with_root_and_paths(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    captured = []
+
+    def fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, '_run_cli_framework_import_check', fake_run)
+
+    exit_code = module.main(
+        [
+            '--root',
+            '/tmp/repo',
+            '--path',
+            'packages/di-effect-cli',
+            '--path',
+            'tools',
+        ]
+    )
+
+    assert exit_code == 0
+    assert captured
+    assert captured[0].root == '/tmp/repo'
+    assert captured[0].paths == ['packages/di-effect-cli', 'tools']
+
+
+def test_main_applies_cyclopts_config_defaults(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    captured = []
+    config_path = tmp_path / 'tooling.toml'
+    write_toml_text_file(
+        config_path,
+        '\n'.join(
+            [
+                '[tools.cli_framework]',
+                'root = "/tmp/config-root"',
+                'paths = ["packages/di-effect-cli"]',
+            ]
+        )
+        + '\n',
+    )
+
+    def fake_run(args: object) -> int:
+        captured.append(args)
+        return 0
+
+    monkeypatch.setattr(module, '_run_cli_framework_import_check', fake_run)
+
+    exit_code = module.main(
+        [
+            '--config',
+            str(config_path),
+            '--config-section',
+            'tools.cli_framework',
+            '--path',
+            'tools',
+        ]
+    )
+
+    assert exit_code == 0
+    assert captured
+    assert captured[0].root == '/tmp/config-root'
+    assert captured[0].paths == ['tools']
 
 
 def test_run_emits_cache_skip(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
