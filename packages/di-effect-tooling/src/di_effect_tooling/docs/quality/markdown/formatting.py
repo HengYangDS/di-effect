@@ -19,6 +19,7 @@ from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.contracts.targets import TARGETS_FILE_OPTION
 from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.docs.quality.scan_runtime import default_markdown_roots
 from di_effect_tooling.docs.quality.scan_runtime import selected_markdown_paths
 from di_effect_tooling.docs.quality.strict.modes.mdformat import apply_strict_mdformat
 from di_effect_tooling.docs.quality.strict.modes.mdformat import run_strict_mdformat_check
@@ -71,7 +72,14 @@ def _run_markdown_conventions_scan(args: object) -> int:
     matcher = getattr(args, 'path_glob_matcher', matches_any_path_glob)
     if not callable(matcher):
         matcher = matches_any_path_glob
-    paths = selected_markdown_paths(raw_paths, root=root, path_glob_matcher=matcher)
+    paths = selected_markdown_paths(
+        raw_paths,
+        default_roots=default_markdown_roots(
+            include_ssot=bool(getattr(args, 'include_ssot', False))
+        ),
+        root=root,
+        path_glob_matcher=matcher,
+    )
     if not paths:
         emit_check_skip('Markdown conventions', reason='no markdown files selected')
         return 0

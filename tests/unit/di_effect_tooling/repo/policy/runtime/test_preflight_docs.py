@@ -95,6 +95,110 @@ def test_markdown_mdformat_preflight_uses_explicit_paths(tmp_path: Path) -> None
     )
 
 
+def test_markdown_mdformat_preflight_include_ssot_default_scans_live_openspec_specs(
+    tmp_path: Path,
+) -> None:
+    doc = tmp_path / 'docs/guide.md'
+    spec = tmp_path / 'openspec/specs/runtime-readiness/spec.md'
+    doc.parent.mkdir(parents=True)
+    spec.parent.mkdir(parents=True)
+    doc.write_text('# Guide\n', encoding='utf-8')
+    spec.write_text('# Runtime Readiness\n', encoding='utf-8')
+    cache_spec = markdown_cache.cache_spec_for_key(markdown_cache.KEY_MARKDOWN_MDFORMAT)
+    assert cache_spec is not None
+    selected_paths = scan_runtime.selected_markdown_paths(
+        (),
+        default_roots=scan_runtime.default_markdown_roots(include_ssot=True),
+        root=tmp_path,
+    )
+    fingerprint = markdown_cache.compute_markdown_check_fingerprint(
+        tmp_path,
+        key=cache_spec.key,
+        selected_paths=selected_paths,
+        option_tokens=('check=True', 'include_ssot=True'),
+    )
+    cache_path = tmp_path / 'markdown_mdformat.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=cache_spec.version,
+        key=cache_spec.key,
+        fingerprint=str(fingerprint),
+    )
+
+    assert module.markdown_mdformat_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'docs',
+                'format',
+                'markdown',
+                '--check',
+                '--include-ssot',
+            ]
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=cache_spec.cache_env,
+            path_env=cache_spec.cache_path_env,
+        ),
+    )
+
+
+def test_markdown_mdformat_preflight_expands_targets_file(tmp_path: Path) -> None:
+    doc = tmp_path / 'docs/guide.md'
+    spec = tmp_path / 'openspec/specs/runtime-readiness/spec.md'
+    targets_file = tmp_path / 'var/cache/policy/scoped_targets/markdown-checks.txt'
+    doc.parent.mkdir(parents=True)
+    spec.parent.mkdir(parents=True)
+    targets_file.parent.mkdir(parents=True)
+    doc.write_text('# Guide\n', encoding='utf-8')
+    spec.write_text('# Runtime Readiness\n', encoding='utf-8')
+    targets_file.write_text(
+        'docs/guide.md\nopenspec/specs/runtime-readiness/spec.md\n',
+        encoding='utf-8',
+    )
+    cache_spec = markdown_cache.cache_spec_for_key(markdown_cache.KEY_MARKDOWN_MDFORMAT)
+    assert cache_spec is not None
+    raw_paths = ('docs/guide.md', 'openspec/specs/runtime-readiness/spec.md')
+    selected_paths = scan_runtime.selected_markdown_paths(raw_paths, root=tmp_path)
+    fingerprint = markdown_cache.compute_markdown_check_fingerprint(
+        tmp_path,
+        key=cache_spec.key,
+        selected_paths=selected_paths,
+        raw_paths=raw_paths,
+        option_tokens=('check=True', 'include_ssot=True'),
+    )
+    cache_path = tmp_path / 'markdown_mdformat.json'
+    write_preflight_cache_hit(
+        cache_path,
+        version=cache_spec.version,
+        key=cache_spec.key,
+        fingerprint=str(fingerprint),
+    )
+
+    assert module.markdown_mdformat_preflight_cache_hit(
+        tmp_path,
+        {
+            'command': [
+                'di-effect',
+                'docs',
+                'format',
+                'markdown',
+                '--check',
+                '--include-ssot',
+                '--targets-file',
+                targets_file.relative_to(tmp_path).as_posix(),
+            ]
+        },
+        preflight_cache_env(
+            cache_path,
+            enabled_env=cache_spec.cache_env,
+            path_env=cache_spec.cache_path_env,
+        ),
+    )
+
+
 def test_markdown_line_breaks_preflight_matches_runtime_extra_input(tmp_path: Path) -> None:
     doc = tmp_path / 'docs/guide.md'
     doc.parent.mkdir(parents=True)

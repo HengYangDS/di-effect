@@ -24,7 +24,6 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_success
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
 from di_effect_tooling.docs.runtime.paths import DOC_EXTENSIONS
-from di_effect_tooling.docs.runtime.paths import resolve_doc_paths
 from di_effect_tooling.repo.runtime.paths.globs import matches_any_path_glob
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
@@ -33,6 +32,11 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 _CJK_RE = re.compile(r'[\u3400-\u9fff]')
+_DEFAULT_MARKDOWN_ROOT = Path('docs')
+_GOVERNED_MARKDOWN_ROOTS = (
+    _DEFAULT_MARKDOWN_ROOT,
+    Path('openspec/specs'),
+)
 PathGlobMatcher = Callable[[str, Sequence[str]], bool]
 
 # ============================================================================
@@ -43,16 +47,17 @@ PathGlobMatcher = Callable[[str, Sequence[str]], bool]
 def selected_markdown_paths(
     paths: Sequence[Path | str] | None,
     *,
-    default_root: Path = Path('docs'),
+    default_root: Path = _DEFAULT_MARKDOWN_ROOT,
+    default_roots: Sequence[Path] | None = None,
     root: Path | None = None,
     path_glob_matcher: PathGlobMatcher = matches_any_path_glob,
 ) -> list[Path]:
     """Return selected Markdown paths for one documentation scan."""
     resolved_root = root or repo_root()
-    scan_root = resolved_root / default_root if not default_root.is_absolute() else default_root
     raw_paths = [path if isinstance(path, Path) else Path(str(path)) for path in paths or ()]
     if not raw_paths:
-        return resolve_doc_paths(scan_root, paths=[scan_root], repo_root=resolved_root)
+        roots = tuple(default_roots or (default_root,))
+        return _resolve_default_markdown_paths(resolved_root, roots)
     selected_paths = expand_markdown_path_selectors(
         raw_paths,
         root=resolved_root,
@@ -63,6 +68,13 @@ def selected_markdown_paths(
         selected_paths,
         suffixes=sorted(ext.lower() for ext in DOC_EXTENSIONS),
     )
+
+
+def default_markdown_roots(*, include_ssot: bool) -> tuple[Path, ...]:
+    """Return default Markdown roots for one formatting/check surface."""
+    if include_ssot:
+        return _GOVERNED_MARKDOWN_ROOTS
+    return (_DEFAULT_MARKDOWN_ROOT,)
 
 
 def expand_markdown_path_selectors(
@@ -174,3 +186,20 @@ def run_simple_scan(
 
 def _is_path_glob_selector(selector: str) -> bool:
     return any(char in selector for char in '*?[')
+
+
+def _resolve_default_markdown_paths(root: Path, roots: Sequence[Path]) -> list[Path]:
+    selected_roots = [
+        candidate for raw in roots if (candidate := _resolve_default_root(root, raw)).exists()
+    ]
+    if not selected_roots:
+        return []
+    return iter_repo_paths_by_suffix(
+        root,
+        selected_roots,
+        suffixes=sorted(ext.lower() for ext in DOC_EXTENSIONS),
+    )
+
+
+def _resolve_default_root(root: Path, path: Path) -> Path:
+    return path if path.is_absolute() else root / path

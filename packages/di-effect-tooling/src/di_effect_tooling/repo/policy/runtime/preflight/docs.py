@@ -19,6 +19,7 @@ import di_effect_tooling.docs.quality.markdown.cache as markdown_check_cache
 import di_effect_tooling.docs.quality.markdown.lint_check as markdown_lint_check
 import di_effect_tooling.docs.quality.scan_runtime as scan_runtime
 from di_effect_tooling.cli.runtime_support.cache import load_cache_entries
+from di_effect_tooling.repo.python.target_files import merge_scoped_target_strings
 
 from .cache_hits.core import CommandCacheContext
 from .cache_hits.core import step_command
@@ -82,8 +83,13 @@ def _markdown_check_preflight_cache_hit(
     )
     if not cache_context.enabled():
         return False
-    raw_paths = _path_arguments(step_command(step))
-    selected_paths = scan_runtime.selected_markdown_paths(raw_paths, root=root)
+    command = step_command(step)
+    raw_paths = _path_arguments(root, command)
+    selected_paths = scan_runtime.selected_markdown_paths(
+        raw_paths,
+        default_roots=scan_runtime.default_markdown_roots(include_ssot='--include-ssot' in command),
+        root=root,
+    )
     return cache_context.entry_matches(
         root,
         load_entries=load_cache_entries,
@@ -93,32 +99,42 @@ def _markdown_check_preflight_cache_hit(
             key=cache_spec.key,
             selected_paths=selected_paths,
             raw_paths=raw_paths,
-            option_tokens=_option_tokens_for_command(key, step_command(step)),
+            option_tokens=_option_tokens_for_command(key, command),
             extra_input_paths=_extra_input_paths_for_key(key),
         ),
     )
 
 
-def _path_arguments(command: Sequence[str]) -> tuple[str, ...]:
+def _path_arguments(root: Path, command: Sequence[str]) -> tuple[str, ...]:
     paths: list[str] = []
+    target_files: list[str] = []
     index = 0
     while index < len(command):
-        token = str(command[index])
-        if token in _VALUE_OPTIONS:
+        arg = str(command[index])
+        if arg == '--targets-file':
+            if index + 1 < len(command):
+                target_files.append(str(command[index + 1]))
             index += 2
             continue
-        if any(token.startswith(f'{option}=') for option in _VALUE_OPTIONS):
+        if arg.startswith('--targets-file='):
+            target_files.append(arg.split('=', 1)[1])
             index += 1
             continue
-        if token.startswith('-'):
+        if arg in _VALUE_OPTIONS:
+            index += 2
+            continue
+        if any(arg.startswith(f'{option}=') for option in _VALUE_OPTIONS):
+            index += 1
+            continue
+        if arg.startswith('-'):
             index += 1
             continue
         if _is_command_plane_token(command, index):
             index += 1
             continue
-        paths.append(token)
+        paths.append(arg)
         index += 1
-    return tuple(paths)
+    return _expand_target_file_arguments(root, paths, target_files)
 
 
 def _option_tokens_for_command(key: str, command: Sequence[str]) -> tuple[str, ...]:
@@ -157,6 +173,20 @@ def _extra_input_paths_for_key(key: str) -> tuple[Path, ...]:
             reference_label_validation.REFERENCE_LABEL_POLICY_PATH,
         )
     return ()
+
+
+def _expand_target_file_arguments(
+    root: Path,
+    paths: Sequence[str],
+    target_files: Sequence[str],
+) -> tuple[str, ...]:
+    merged = list(paths)
+    for raw_target_file in target_files:
+        target_file = Path(raw_target_file)
+        if not target_file.is_absolute():
+            target_file = root / target_file
+        merged = merge_scoped_target_strings(merged, targets_file=target_file, root=root)
+    return tuple(merged)
 
 
 def _is_command_plane_token(command: Sequence[str], index: int) -> bool:
