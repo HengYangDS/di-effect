@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 251,
+  "entry_count": 252,
   "collections": [
     {
       "id": "getting-started",
@@ -1691,7 +1691,7 @@
       "path": "operations/blueprint/README.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5005,
+      "size_bytes": 5130,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1911,7 +1911,7 @@
       "path": "operations/blueprint/bp-020-blueprint-authority-and-historical-entry-map.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 5554,
+      "size_bytes": 5913,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2018,6 +2018,17 @@
       "type": "reference"
     },
     {
+      "path": "operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md",
+      "zone": "OPS",
+      "exists": true,
+      "size_bytes": 50157,
+      "knowledge_class": "normative",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "reference"
+    },
+    {
       "path": "operations/ci-checklist.md",
       "zone": "OPS",
       "exists": true,
@@ -2098,7 +2109,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 75004,
+      "size_bytes": 75314,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

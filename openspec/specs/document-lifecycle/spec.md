@@ -605,6 +605,13 @@ itself changes.
 - THEN the generated registry date fields MAY update to the active run date
 - AND the check mode MUST still report the registry outputs as out of date before regeneration
 
+#### Scenario: full DocOS catalog projection stays synchronized before publication
+
+- GIVEN tracked documentation changes add, remove, or resize governed document entries
+- WHEN full policy validates DocOS control artifacts before protected branch publication
+- THEN `docs/_meta/catalog.json` MUST match the output of `di-effect docs artifacts control`
+- AND protected branch publication MUST fail until the tracked catalog projection is synchronized
+
 ### Requirement: Decision Record Governance
 
 The document lifecycle system MUST govern ADR and DEC primary records with one checked lifecycle for

@@ -175,6 +175,7 @@ All Docs
    ../operations/blueprint/bp-027-dual-rail-transition-runtime-closure
    ../operations/blueprint/bp-032-convergence-velocity-and-close-first-execution-protocol
    ../operations/blueprint/bp-033-dual-rail-architecture-and-roadmap
+   ../operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture
    ../operations/ci-checklist
    ../operations/ci-contract
    ../operations/closeout/kernel-convergence-closeout
