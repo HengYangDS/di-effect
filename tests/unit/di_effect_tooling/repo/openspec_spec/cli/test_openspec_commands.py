@@ -14,6 +14,7 @@ import di_effect_tooling.repo.openspec_change.surface.artifact_paths.governed as
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.inspection as artifact_paths_inspection
 import di_effect_tooling.repo.openspec_spec.cli.checks.artifact_paths as artifact_paths_module
 import di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles as capability_profiles_module
+import di_effect_tooling.repo.openspec_spec.cli.checks.change_completeness as change_completeness_module
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -94,6 +95,67 @@ def test_capability_profiles_main_reexecs_with_forwarded_runtime_options(
         ),
         'root': tmp_path,
         'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_CAPABILITY_PROFILES_REEXEC',
+    }
+
+
+def test_change_completeness_cli_declares_cyclopts_app_contract() -> None:
+    assert (
+        build_command_plane_tool_text('repo.openspec.check.change-completeness')
+        == change_completeness_module.PUBLIC_COMMAND
+    )
+    assert change_completeness_module.app is not None
+    assert callable(change_completeness_module.main)
+
+
+def test_change_completeness_main_reexecs_with_forwarded_runtime_options(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = {}
+    config_path = tmp_path / 'repo.toml'
+    write_toml_text_file(config_path, '[local]\n')
+
+    monkeypatch.setattr(change_completeness_module, 'repo_root', lambda: tmp_path)
+
+    def _fake_reexec(
+        module_name: object, argv: object, *, root: object, reexec_env: object, env: object = None
+    ) -> int:  # noqa: ANN001
+        del env
+        calls['module_name'] = module_name
+        calls['argv'] = tuple(argv)
+        calls['root'] = root
+        calls['reexec_env'] = reexec_env
+        return 17
+
+    monkeypatch.setattr(
+        change_completeness_module,
+        'maybe_reexec_module_in_host_env',
+        _fake_reexec,
+    )
+
+    assert (
+        change_completeness_module.main(
+            [
+                '--config',
+                str(config_path),
+                '--config-section',
+                'local',
+                '--log-json',
+            ]
+        )
+        == 17
+    )
+    assert calls == {
+        'module_name': 'di_effect_tooling.repo.openspec_spec.cli.checks.change_completeness',
+        'argv': (
+            '--config',
+            str(config_path),
+            '--config-section',
+            'local',
+            '--log-json',
+        ),
+        'root': tmp_path,
+        'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_CHANGE_COMPLETENESS_REEXEC',
     }
 
 

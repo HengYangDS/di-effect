@@ -2986,6 +2986,7 @@
         "change-completeness"
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.change_completeness",
+      "kind": "cyclopts_app",
       "help": "Enforce OpenSpec active change completeness and proposal-capability consistency.",
       "example": "di-effect repo openspec check change-completeness"
     },

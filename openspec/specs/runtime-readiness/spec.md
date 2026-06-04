@@ -1353,6 +1353,21 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND CLI framework checks, help-contract checks, smoke checks, and focused runtime tests MUST
   reject mismatches between the registry, pilot authority, parser contract, and runtime behavior
 
+#### Scenario: Cyclopts OpenSpec change-completeness leaf preserves lifecycle gate behavior
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` declares `repo.openspec.check.change-completeness`
+  in the Cyclopts pilot command set
+- AND the command registry binds `repo.openspec.check.change-completeness` as `cyclopts_app`
+- WHEN an operator runs `di-effect repo openspec check change-completeness`
+- THEN the command MUST parse through the governed Cyclopts helper contract
+- AND it MUST preserve command-plane `--config`, `--config-section`, and `--log-json` controls
+- AND it MUST forward those controls through the existing OpenSpec host-env reexec helper
+- AND it MUST preserve no-active-change skip behavior, clean active-change success behavior,
+  advisory warning reports, blocking error reports, workspace consistency checks, and routing
+  governance finding classification
+- AND CLI framework checks, help-contract checks, smoke checks, and focused runtime tests MUST
+  reject mismatches between the registry, pilot authority, parser contract, and runtime behavior
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes

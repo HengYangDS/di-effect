@@ -102,6 +102,7 @@ pilot_command_tool_ids = [
   "repo.normalize.module-layout",
   "repo.openspec.check.artifact-paths",
   "repo.openspec.check.capability-profiles",
+  "repo.openspec.check.change-completeness",
   "repo.openspec.check.toolchain-probe",
 ]
 migration_requires = [
