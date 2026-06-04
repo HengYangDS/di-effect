@@ -3,7 +3,7 @@
   "last_updated": "2026-06-04",
   "authority": {
     "source_text": "system/tao.md",
-    "normative_owner": "openspec/specs/agent-surface-contracts/spec.md",
+    "normative_authority_ref": "openspec/specs/agent-surface-contracts/spec.md",
     "analysis_dossier": "docs/studies/dossiers/agent-harness-surface-map.md"
   },
   "thesis": "An agent harness is the composed operating membrane that turns intent into governed transitions and judged evidence. It is not a new lifecycle authority.",
@@ -313,7 +313,7 @@
       "id": "implementation-and-closeout",
       "constraint": "Analysis must converge into tracked repository artifacts, governed OpenSpec requirements, validation, archive, and task closeout.",
       "covered_by": [
-        "authority.normative_owner",
+        "authority.normative_authority_ref",
         "authority.analysis_dossier",
         "coverage_findings"
       ]

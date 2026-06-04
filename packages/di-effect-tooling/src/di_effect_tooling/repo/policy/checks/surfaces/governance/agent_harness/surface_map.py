@@ -13,6 +13,7 @@ Boundary: read-only map inspection only; no repository mutation or runtime state
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.io.text import read_text
@@ -85,7 +86,7 @@ _REQUIRED_COVERAGE_FINDING_IDS = frozenset(
 )
 _AUTHORITY_TEXT_REQUIREMENTS = {
     'source_text': ('Tao is NOT:',),
-    'normative_owner': ('Agent Harness Surface Maps Stay Bounded To Tao Layers',),
+    'normative_authority_ref': ('Agent Harness Surface Maps Stay Bounded To Tao Layers',),
     'analysis_dossier': (
         'Conversation Coverage Ledger',
         'First-Principles Completeness Tests',
@@ -353,15 +354,15 @@ def _collect_required_id_issues(
 
 
 def _mapping(value: object) -> Mapping[str, object]:
-    if isinstance(value, dict):
-        return value
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
     return {}
 
 
 def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, list):
         return ()
-    return tuple(item for item in value if isinstance(item, dict))
+    return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
 
 
 def _string(value: object) -> str:

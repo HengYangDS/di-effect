@@ -57,7 +57,7 @@ def _valid_payload() -> dict[str, object]:
         'last_updated': '2026-06-04',
         'authority': {
             'source_text': 'system/tao.md',
-            'normative_owner': 'openspec/specs/agent-surface-contracts/spec.md',
+            'normative_authority_ref': 'openspec/specs/agent-surface-contracts/spec.md',
             'analysis_dossier': 'docs/studies/dossiers/agent-harness-surface-map.md',
         },
         'thesis': (
