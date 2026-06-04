@@ -1304,6 +1304,18 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND it MUST include command-plane Cyclopts pilot registration tests for the migrated command
 - AND pre-push changed tests MUST reject stale interface expectations before remote publication
 
+#### Scenario: Cyclopts scoped-check migrations split public entrypoint proof from lifecycle proof
+
+- GIVEN a scoped issue-check command migrates its public `main` to a Cyclopts app
+- AND the command still delegates runtime behavior to a shared `ScopedIssueCheck` lifecycle
+- WHEN focused tests validate the migrated command
+- THEN legacy generic tests that require `main` itself to be a `ScopedIssueCheck` MUST no longer
+  include that migrated command
+- AND the command's semantic owner tests MUST prove the shared scoped lifecycle declaration remains
+  present
+- AND the command's semantic owner tests MUST prove the public Cyclopts entrypoint still passes
+  changed-scope arguments into that lifecycle
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes

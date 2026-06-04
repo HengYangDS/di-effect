@@ -65,3 +65,30 @@ def test_json_rendering_run_preserves_scoped_collector_contract(
 
     assert exit_code == 17
     assert calls['args'] is args
+
+
+def test_json_rendering_cyclopts_main_passes_changed_scope_args(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The public Cyclopts entrypoint preserves changed-scope scoped-check args."""
+    calls: dict[str, object] = {}
+
+    class FakeScopedCheck:
+        def run(self, args: object) -> int:
+            calls['paths'] = tuple(args.paths)
+            calls['changed_only'] = args.changed_only
+            calls['base'] = args.base
+            calls['head'] = args.head
+            return 0
+
+    monkeypatch.setattr(module, '_SCOPED_CHECK', FakeScopedCheck())
+
+    assert (
+        module.main(['--changed-only', '--base', 'origin/main', '--head', 'HEAD', 'demo.py']) == 0
+    )
+    assert calls == {
+        'paths': ('demo.py',),
+        'changed_only': True,
+        'base': 'origin/main',
+        'head': 'HEAD',
+    }

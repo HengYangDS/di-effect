@@ -143,12 +143,6 @@ SCOPED_CASES = (
         'docs/guide.md',
         notice='unable to resolve git changed files; falling back to full changed-scope guidance scope',
     ),
-    ScopedIssueCliCase(
-        'rendering.json',
-        'di_effect_tooling.repo.policy.checks.cli.rendering.json',
-        'demo.py:1: explicit ensure_ascii=False disables canonical JSON escaping',
-        'packages/demo.py',
-    ),
 )
 
 # ============================================================================
