@@ -7,7 +7,9 @@
 Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo OpenSpec Validation Tracks Direct Capability Semantics
 
 Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract
@@ -312,8 +314,8 @@ from valid proposal facet metadata without changing direct capability ownership 
 - AND the proposal uses a valid dynamic facet axis and value
 - AND the capability profile does not list that value under `recommended_facets`
 - WHEN `di-effect repo openspec routing-signals` builds its evidence payload
-- THEN the payload MUST report the capability, axis, value, proposal path, and entry count as
-  facet pressure
+- THEN the payload MUST report the capability, axis, value, proposal path, and entry count as facet
+  pressure
 - AND the diagnostic MUST remain advisory rather than a validation failure
 
 #### Scenario: unused declared facet axes stay visible
