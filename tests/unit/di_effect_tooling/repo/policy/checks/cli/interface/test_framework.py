@@ -101,6 +101,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.portability.imports',
         'repo.check.quality.bom',
         'repo.check.quality.diff-coverage',
+        'repo.check.quality.json-rendering',
         'repo.check.worktree.primary-branch',
         'repo.check.worktree.primary-mutation',
         'repo.check.worktree.single-writer',
