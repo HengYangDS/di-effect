@@ -88,6 +88,8 @@ def test_defaults_are_loaded() -> None:
         'repo.openspec.check.artifact-paths',
         'repo.openspec.check.capability-profiles',
         'repo.openspec.check.change-completeness',
+        'repo.openspec.check.live-spec-diff',
+        'repo.openspec.check.spec-deltas',
         'repo.openspec.check.toolchain-probe',
     )
     gate_ids = {gate.id for gate in cli_framework_policy.CLI_FRAMEWORK_MIGRATION_PROOF_GATES}

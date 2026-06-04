@@ -3549,7 +3549,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/live_spec_diff.py",
       "version_flag": false
     },
@@ -3562,7 +3564,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/spec_deltas.py",
       "version_flag": false
     },

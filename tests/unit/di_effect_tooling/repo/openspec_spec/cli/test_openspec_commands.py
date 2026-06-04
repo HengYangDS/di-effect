@@ -15,6 +15,8 @@ import di_effect_tooling.repo.openspec_change.surface.artifact_paths.inspection 
 import di_effect_tooling.repo.openspec_spec.cli.checks.artifact_paths as artifact_paths_module
 import di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles as capability_profiles_module
 import di_effect_tooling.repo.openspec_spec.cli.checks.change_completeness as change_completeness_module
+import di_effect_tooling.repo.openspec_spec.cli.checks.live_spec_diff as live_spec_diff_module
+import di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas as spec_deltas_module
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -156,6 +158,128 @@ def test_change_completeness_main_reexecs_with_forwarded_runtime_options(
         ),
         'root': tmp_path,
         'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_CHANGE_COMPLETENESS_REEXEC',
+    }
+
+
+def test_live_spec_diff_cli_declares_cyclopts_app_contract() -> None:
+    assert (
+        build_command_plane_tool_text('repo.openspec.check.live-spec-diff')
+        == live_spec_diff_module.PUBLIC_COMMAND
+    )
+    assert live_spec_diff_module.app is not None
+    assert callable(live_spec_diff_module.main)
+
+
+def test_live_spec_diff_main_reexecs_with_forwarded_runtime_options(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = {}
+    config_path = tmp_path / 'repo.toml'
+    write_toml_text_file(config_path, '[local]\n')
+
+    monkeypatch.setattr(live_spec_diff_module, 'repo_root', lambda: tmp_path)
+
+    def _fake_reexec(
+        module_name: object, argv: object, *, root: object, reexec_env: object, env: object = None
+    ) -> int:  # noqa: ANN001
+        del env
+        calls['module_name'] = module_name
+        calls['argv'] = tuple(argv)
+        calls['root'] = root
+        calls['reexec_env'] = reexec_env
+        return 17
+
+    monkeypatch.setattr(
+        live_spec_diff_module,
+        'maybe_reexec_module_in_host_env',
+        _fake_reexec,
+    )
+
+    assert (
+        live_spec_diff_module.main(
+            [
+                '--config',
+                str(config_path),
+                '--config-section',
+                'local',
+                '--log-json',
+            ]
+        )
+        == 17
+    )
+    assert calls == {
+        'module_name': 'di_effect_tooling.repo.openspec_spec.cli.checks.live_spec_diff',
+        'argv': (
+            '--config',
+            str(config_path),
+            '--config-section',
+            'local',
+            '--log-json',
+        ),
+        'root': tmp_path,
+        'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_LIVE_SPEC_DIFF_REEXEC',
+    }
+
+
+def test_spec_deltas_cli_declares_cyclopts_app_contract() -> None:
+    assert (
+        build_command_plane_tool_text('repo.openspec.check.spec-deltas')
+        == spec_deltas_module.PUBLIC_COMMAND
+    )
+    assert spec_deltas_module.app is not None
+    assert callable(spec_deltas_module.main)
+
+
+def test_spec_deltas_main_reexecs_with_forwarded_runtime_options(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = {}
+    config_path = tmp_path / 'repo.toml'
+    write_toml_text_file(config_path, '[local]\n')
+
+    monkeypatch.setattr(spec_deltas_module, 'repo_root', lambda: tmp_path)
+
+    def _fake_reexec(
+        module_name: object, argv: object, *, root: object, reexec_env: object, env: object = None
+    ) -> int:  # noqa: ANN001
+        del env
+        calls['module_name'] = module_name
+        calls['argv'] = tuple(argv)
+        calls['root'] = root
+        calls['reexec_env'] = reexec_env
+        return 17
+
+    monkeypatch.setattr(
+        spec_deltas_module,
+        'maybe_reexec_module_in_host_env',
+        _fake_reexec,
+    )
+
+    assert (
+        spec_deltas_module.main(
+            [
+                '--config',
+                str(config_path),
+                '--config-section',
+                'local',
+                '--log-json',
+            ]
+        )
+        == 17
+    )
+    assert calls == {
+        'module_name': 'di_effect_tooling.repo.openspec_spec.cli.checks.spec_deltas',
+        'argv': (
+            '--config',
+            str(config_path),
+            '--config-section',
+            'local',
+            '--log-json',
+        ),
+        'root': tmp_path,
+        'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_SPEC_DELTAS_REEXEC',
     }
 
 
