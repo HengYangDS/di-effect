@@ -43,12 +43,12 @@ None.
 ### Modified Capabilities
 
 - `taxonomy-governance`: subject=openspec-facet-pressure-taxonomy; reuse=extend; change=taxonomy
-  health must treat valid-but-unprofiled facet pressure as derived review evidence rather than
-  owner truth; facet:lifecycle=validation; facet:surface=schema,docs; facet:authority=repo-local
-- `openspec-validation`: subject=openspec-routing-signal-facet-pressure; reuse=extend; change=routing
-  signal generation must publish facet recommendation and decision-axis drift diagnostics from
-  live capability profiles; facet:lifecycle=validation; facet:surface=cli,schema,docs;
-  facet:authority=repo-local
+  health must treat valid-but-unprofiled facet pressure as derived review evidence rather than owner
+  truth; facet:lifecycle=validation; facet:surface=schema,docs; facet:authority=repo-local
+- `openspec-validation`: subject=openspec-routing-signal-facet-pressure; reuse=extend;
+  change=routing signal generation must publish facet recommendation and decision-axis drift
+  diagnostics from live capability profiles; facet:lifecycle=validation;
+  facet:surface=cli,schema,docs; facet:authority=repo-local
 
 ---
 
@@ -56,8 +56,18 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/rendering/markdown.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/rendering/markdown.py
+    ```
+
   - `tests/unit/di_effect_tooling/repo/openspec_change/routing/snapshot/test_build.py`
   - `tests/unit/di_effect_tooling/repo/openspec_change/routing/rendering/test_markdown.py`
   - `openspec/specs/taxonomy-governance/spec.md`

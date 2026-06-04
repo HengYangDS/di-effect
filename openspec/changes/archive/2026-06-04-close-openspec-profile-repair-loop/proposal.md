@@ -44,11 +44,11 @@ None.
   materializes profile repair candidates into JSON and Markdown maintenance artifacts with
   warning-only gate signals; facet:lifecycle=validation,runtime; facet:surface=cli,schema,docs;
   facet:authority=repo-local; facet:consumer=human,agent
-- `taxonomy-governance`: subject=openspec-profile-repair-ssot-runbook; reuse=extend;
-  change=taxonomy governance must document the SSOT boundaries and maintenance workflow for
-  capability owners, capability profiles, facet registry values, routing evidence, and repair
-  candidates; facet:lifecycle=authoring,validation; facet:surface=docs,schema;
-  facet:authority=repo-local; facet:consumer=human,agent
+- `taxonomy-governance`: subject=openspec-profile-repair-ssot-runbook; reuse=extend; change=taxonomy
+  governance must document the SSOT boundaries and maintenance workflow for capability owners,
+  capability profiles, facet registry values, routing evidence, and repair candidates;
+  facet:lifecycle=authoring,validation; facet:surface=docs,schema; facet:authority=repo-local;
+  facet:consumer=human,agent
 
 ---
 
@@ -56,8 +56,18 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/profile_repair/plan.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/routing/profile_repair_plan.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/profile_repair/plan.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/routing/profile_repair_plan.py
+    ```
+
   - `packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py`
   - `packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json`
   - `docs/guides/reference/openspec-profile-repair.md`

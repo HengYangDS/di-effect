@@ -5,8 +5,8 @@
 ## Context
 
 The repository now reports facet pressure against capability-local profiles. That evidence answers
-"what was used outside the profile", but it still leaves maintainers to infer what kind of repair
-is worth considering.
+"what was used outside the profile", but it still leaves maintainers to infer what kind of repair is
+worth considering.
 
 The higher-level model should preserve three single sources of truth:
 
@@ -61,14 +61,12 @@ authority.
 
 ## Risks / Trade-offs
 
-- Risk: candidate actions could be mistaken for automatic profile edits.
-  Mitigation: spec language and action names remain review-oriented.
-- Risk: candidate rows duplicate pressure rows.
-  Mitigation: pressure remains raw evidence; candidates are a derived maintenance projection with
-  priorities and targets.
-- Risk: thresholds can overemphasize historical volume.
-  Mitigation: active pressure receives a distinct priority, and all proposal paths remain available
-  in JSON for review.
+- Risk: candidate actions could be mistaken for automatic profile edits. Mitigation: spec language
+  and action names remain review-oriented.
+- Risk: candidate rows duplicate pressure rows. Mitigation: pressure remains raw evidence;
+  candidates are a derived maintenance projection with priorities and targets.
+- Risk: thresholds can overemphasize historical volume. Mitigation: active pressure receives a
+  distinct priority, and all proposal paths remain available in JSON for review.
 
 ---
 

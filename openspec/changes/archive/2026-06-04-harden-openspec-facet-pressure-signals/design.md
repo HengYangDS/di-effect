@@ -5,13 +5,13 @@
 ## Context
 
 The live OpenSpec taxonomy already keeps direct capability ownership MECE. Facets are optional
-dynamic context, and active proposals only need facet axes and values to resolve through the
-tracked registry. Routing-signal generation reports invalid facet metadata, facet coverage by axis
-and value, unresolved routes, no-history capabilities, and active-only capabilities.
+dynamic context, and active proposals only need facet axes and values to resolve through the tracked
+registry. Routing-signal generation reports invalid facet metadata, facet coverage by axis and
+value, unresolved routes, no-history capabilities, and active-only capabilities.
 
-The missing layer is advisory pressure against capability-local profiles. A valid facet can still
-be surprising for a capability when the axis is absent from `decision_axes` or the value is not
-listed under `recommended_facets`.
+The missing layer is advisory pressure against capability-local profiles. A valid facet can still be
+surprising for a capability when the axis is absent from `decision_axes` or the value is not listed
+under `recommended_facets`.
 
 ---
 
@@ -70,11 +70,11 @@ listed under `recommended_facets`.
 
 ## Risks / Trade-offs
 
-- Risk: Additional Markdown sections could be mistaken for required coverage gates.
-  Mitigation: Label the section as facet pressure and keep the spec language advisory.
-- Risk: Historical archived entries may produce many valid-but-unrecommended rows.
-  Mitigation: Include proposal paths and counts so maintainers can separate one-off history from
-  recurring pressure.
+- Risk: Additional Markdown sections could be mistaken for required coverage gates. Mitigation:
+  Label the section as facet pressure and keep the spec language advisory.
+- Risk: Historical archived entries may produce many valid-but-unrecommended rows. Mitigation:
+  Include proposal paths and counts so maintainers can separate one-off history from recurring
+  pressure.
 
 ---
 

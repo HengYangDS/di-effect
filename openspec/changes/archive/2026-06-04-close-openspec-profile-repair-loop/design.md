@@ -50,12 +50,12 @@ derived evidence into an actionable queue without creating a second ownership su
 
 ## Risks / Trade-offs
 
-- Risk: warnings are ignored because they do not fail.
-  Mitigation: expose counts in the command summary and artifacts so scheduled runs can track drift.
-- Risk: maintainers treat generated next steps as automatic edits.
-  Mitigation: runbook and command output state that all repairs require an explicit OpenSpec change.
-- Risk: command-plane catalog updates drift from generated inventories.
-  Mitigation: focused command-help tests cover the new command path.
+- Risk: warnings are ignored because they do not fail. Mitigation: expose counts in the command
+  summary and artifacts so scheduled runs can track drift.
+- Risk: maintainers treat generated next steps as automatic edits. Mitigation: runbook and command
+  output state that all repairs require an explicit OpenSpec change.
+- Risk: command-plane catalog updates drift from generated inventories. Mitigation: focused
+  command-help tests cover the new command path.
 
 ---
 

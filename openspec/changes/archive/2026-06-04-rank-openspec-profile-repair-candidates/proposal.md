@@ -17,8 +17,8 @@ truth.
 In scope:
 
 - Add derived profile-repair candidates to OpenSpec routing-signal snapshots.
-- Classify candidates by advisory action, target surface, priority, entry counts, active counts,
-  and proposal paths.
+- Classify candidates by advisory action, target surface, priority, entry counts, active counts, and
+  proposal paths.
 - Render a bounded candidate table in routing-signal Markdown while keeping full candidate evidence
   in JSON.
 - Preserve direct capability ownership and existing facet-pressure evidence fields.
@@ -55,8 +55,18 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/rendering/markdown.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/rendering/markdown.py
+    ```
+
   - `tests/unit/di_effect_tooling/repo/openspec_change/routing/snapshot/test_build.py`
   - `tests/unit/di_effect_tooling/repo/openspec_change/routing/rendering/test_markdown.py`
   - `openspec/specs/taxonomy-governance/spec.md`
