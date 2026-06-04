@@ -3637,6 +3637,22 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo openspec profile-repair plan",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--max-markdown-candida",
+        "--output-json",
+        "--output-markdown"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/routing/profile_repair_plan.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo openspec routing-signals",
       "help_exit_code": 0,
       "options": [
