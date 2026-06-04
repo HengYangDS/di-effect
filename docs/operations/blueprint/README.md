@@ -33,6 +33,7 @@ This directory provides four things:
 1. [`bp-026-tao-system-full-landing-plan.md`](bp-026-tao-system-full-landing-plan.md)
 1. [`bp-027-dual-rail-transition-runtime-closure.md`][ref-24]
 1. [`bp-033-dual-rail-architecture-and-roadmap.md`][ref-25]
+1. [`bp-034-dual-rail-perfect-terminal-architecture.md`][ref-26]
 1. [`bp-032-convergence-velocity-and-close-first-execution-protocol.md`][ref-10]
 1. [`bp-008-execution-wave-status-and-next-batch.md`][ref-11]
 1. [`bp-016-acceptance-closeout-and-baseline-freeze.md`][ref-12]
@@ -100,6 +101,7 @@ they do not present themselves as active authority.
 [ref-23]: bp-019-monthly-full-chain-rehearsal-2026-03.md
 [ref-24]: bp-027-dual-rail-transition-runtime-closure.md
 [ref-25]: bp-033-dual-rail-architecture-and-roadmap.md
+[ref-26]: bp-034-dual-rail-perfect-terminal-architecture.md
 [ref-3]: bp-004-implementation-program-and-residue-erasure.md
 [ref-4]: bp-005-ide-adapter-strategy-pycharm-vscode.md
 [ref-5]: bp-006-tool-capability-contract-openspec.md

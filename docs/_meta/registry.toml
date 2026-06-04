@@ -2838,6 +2838,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-OPS-047"
+path = "operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md"
+title = "Dual-Rail Perfect Terminal Architecture And Full-Chain Landing Plan"
+type = "reference"
+domain = "OPS"
+status = "active"
+owner = "ops-maintainers"
+review_after = "2026-12-01"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-OPS-030"
 path = "operations/ci-checklist.md"
 title = "CI Execution Checklist"
