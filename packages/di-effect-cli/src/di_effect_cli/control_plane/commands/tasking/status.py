@@ -35,6 +35,12 @@ from di_effect_cli.control_plane.state.analysis.control.snapshot import (
 from di_effect_cli.control_plane.state.analysis.execution.continuity import (
     resolve_task_continuity_snapshot,
 )
+from di_effect_cli.control_plane.state.analysis.task.completion_claims import (
+    completion_claims_from_closeout_plan,
+)
+from di_effect_cli.control_plane.state.analysis.task.completion_claims import (
+    resolve_completion_claim_context,
+)
 from di_effect_cli.control_plane.state.runtime.directives import load_runtime_directive
 from di_effect_cli.control_plane.state.runtime.observation import refresh_agent_presence
 from di_effect_cli.control_plane.state.views.board import render_board_text
@@ -91,6 +97,7 @@ def run_status(args: RuntimeNamespace) -> int:
                 *_status_warnings(snapshot, awareness=awareness, agent_id=agent_id),
             ]
         )
+        completion_claim_context = resolve_completion_claim_context(snapshot.paths.root)
         payload = {
             'summary': {
                 'total': sum(snapshot.status_counts.values()),
@@ -122,6 +129,7 @@ def run_status(args: RuntimeNamespace) -> int:
                     execution=snapshot.task_executions.get(task_id),
                     root=snapshot.paths.root,
                     handoffs_dir=snapshot.paths.handoffs_dir,
+                    completion_claim_context=completion_claim_context,
                 )
                 for task_id in sorted(snapshot.tasks)
             ],
@@ -159,6 +167,7 @@ def _status_task_payload(
     *,
     root: Path,
     handoffs_dir: Path | None,
+    completion_claim_context: dict[str, object] | None = None,
 ) -> dict[str, object]:
     continuity = resolve_task_continuity_snapshot(
         task,
@@ -195,6 +204,12 @@ def _status_task_payload(
         'closeout_ready': bool(closeout_plan.get('closeout_ready')),
         'closeout_gap_fields': closeout_gap_fields,
         'closeout_plan': closeout_plan or {},
+        'completion_claims': completion_claims_from_closeout_plan(
+            closeout_plan,
+            root=root,
+            task_branch=text_token(task.get('task_branch')),
+            evidence_context=completion_claim_context,
+        ),
         'last_commit_ts': task.get('last_commit_ts'),
         'last_push_ts': task.get('last_push_ts'),
         'push_pending': _push_pending(task),

@@ -29,6 +29,12 @@ from di_effect_cli.control_plane.state.analysis.closeout.owner_surface import (
 from di_effect_cli.control_plane.state.analysis.closeout.plan import (
     resolve_transition_closeout_plan,
 )
+from di_effect_cli.control_plane.state.analysis.task.completion_claims import (
+    completion_claims_from_closeout_plan,
+)
+from di_effect_cli.control_plane.state.analysis.task.completion_claims import (
+    resolve_completion_claim_context,
+)
 from di_effect_core.normalize.tokens.sequences.text import text_tokens
 from di_effect_core.normalize.tokens.text import text_token
 
@@ -156,6 +162,8 @@ def resolve_task_convergence_profile_sources(
         lease=resolved_lease,
         continuity=continuity,
         owner_surface_wip=owner_surface_wip,
+        root=root,
+        completion_claim_context=resolve_completion_claim_context(root),
         agent_id=agent_id,
     )
 
@@ -191,6 +199,7 @@ def resolve_task_convergence_profiles_sources(
         handoffs_dir=handoffs_dir,
         continuity_by_task_id=continuity_by_task_id,
     )
+    completion_claim_context = resolve_completion_claim_context(root)
     profiles: dict[str, dict[str, object]] = {}
     for task_id, task in sorted(task_map.items()):
         if not isinstance(task, dict):
@@ -205,6 +214,8 @@ def resolve_task_convergence_profiles_sources(
             lease=lease_map.get(task_id),
             continuity=continuity,
             owner_surface_wip=owner_surface_wip,
+            root=root,
+            completion_claim_context=completion_claim_context,
             agent_id=agent_id,
         )
     return profiles
@@ -222,6 +233,8 @@ def _task_convergence_profile_payload(
     lease: dict[str, object] | None,
     continuity: dict[str, object],
     owner_surface_wip: dict[str, object],
+    root: Path | None,
+    completion_claim_context: dict[str, object] | None,
     agent_id: str,
 ) -> dict[str, object]:
     closeout_contract = object_dict(continuity.get('closeout_contract'))
@@ -245,6 +258,12 @@ def _task_convergence_profile_payload(
         'owner_wip_blocking_task_ids': text_tokens(owner_surface_wip.get('wip_blocking_task_ids')),
         'owner_wip_ready': bool(owner_surface_wip.get('wip_cap_ready', True)),
         'closeout_plan': closeout_plan if isinstance(closeout_plan, dict) else {},
+        'completion_claims': completion_claims_from_closeout_plan(
+            closeout_plan,
+            root=root,
+            task_branch=text_token(task.get('task_branch')),
+            evidence_context=completion_claim_context,
+        ),
     }
 
 

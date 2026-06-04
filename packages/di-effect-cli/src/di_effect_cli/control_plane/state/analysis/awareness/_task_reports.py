@@ -22,6 +22,12 @@ from di_effect_cli.control_plane.state.analysis.closeout.plan import (
 from di_effect_cli.control_plane.state.analysis.execution.continuity import (
     resolve_task_continuity_snapshot,
 )
+from di_effect_cli.control_plane.state.analysis.task.completion_claims import (
+    completion_claims_from_closeout_plan,
+)
+from di_effect_cli.control_plane.state.analysis.task.completion_claims import (
+    resolve_completion_claim_context,
+)
 from di_effect_contracts.repo.events.rows import event_task_id
 from di_effect_contracts.repo.events.rows import event_text
 from di_effect_contracts.repo.events.rows import event_type
@@ -111,6 +117,7 @@ def _seed_task_reports(
     root = root if isinstance(root, Path) else None
     handoffs_dir = getattr(paths, 'handoffs_dir', None)
     handoffs_dir = handoffs_dir if isinstance(handoffs_dir, Path) else None
+    completion_claim_context = resolve_completion_claim_context(root)
     for task_id in sorted(tasks):
         reports[task_id] = _seed_task_report(
             task_id,
@@ -121,6 +128,7 @@ def _seed_task_reports(
             coordination_tasks.get(task_id) or {},
             root=root,
             handoffs_dir=handoffs_dir,
+            completion_claim_context=completion_claim_context,
         )
     return reports
 
@@ -135,6 +143,7 @@ def _seed_task_report(
     *,
     root: Path | None,
     handoffs_dir: Path | None,
+    completion_claim_context: dict[str, object] | None,
 ) -> dict[str, Any]:
     kernel = normalize_task_kernel_metadata_snapshot(task)
     continuity, transition_capsule, handoff_json_ref = _continuity_payload(
@@ -175,6 +184,12 @@ def _seed_task_report(
             closeout_plan.get('next_action') or transition_capsule.get('next_action') or ''
         ).strip(),
         'closeout_plan': closeout_plan or {},
+        'completion_claims': completion_claims_from_closeout_plan(
+            closeout_plan,
+            root=root,
+            task_branch=str(task.get('task_branch') or '').strip(),
+            evidence_context=completion_claim_context,
+        ),
         **_coordination_relation_fields(coordination_report),
         'observed_active_agent_ids': set(),
         'observed_coordination_agent_ids': set(),
