@@ -6,6 +6,7 @@
 
 | Dossier                                                         | Research class                       | State     | Current use                                               |
 | --------------------------------------------------------------- | ------------------------------------ | --------- | --------------------------------------------------------- |
+| [Agent Harness Surface Map](agent-harness-surface-map.md)       | architecture exploration             | Candidate | classify agent harness surfaces against the Tao chain     |
 | [DolphinDB Evaluation](dolphindb-evaluation.md)                 | vendor and backend evaluation        | Candidate | plan a bounded POC and identify promotion surfaces        |
 | [Platform Governance Patterns](platform-governance-patterns.md) | platform operating pattern inventory | Candidate | mine reusable patterns without treating them as standards |
 

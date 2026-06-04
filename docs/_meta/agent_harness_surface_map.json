@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "last_updated": "2026-06-04",
+  "authority": {
+    "source_text": "system/tao.md",
+    "normative_owner": "openspec/specs/agent-surface-contracts/spec.md",
+    "analysis_dossier": "docs/studies/dossiers/agent-harness-surface-map.md"
+  },
+  "thesis": "An agent harness is the composed operating membrane that turns intent into governed transitions and judged evidence. It is not a new lifecycle authority.",
+  "tao_chain": [
+    "tao",
+    "subject",
+    "contract",
+    "ir",
+    "transition",
+    "inscription",
+    "chronicle",
+    "evolve"
+  ],
+  "surface_families": [
+    {
+      "id": "tao",
+      "name": "Tao source text",
+      "tao_layer": "tao",
+      "axis": "normative",
+      "role": "Judgment, compression, boundary, and evidence interpretation source.",
+      "canonical_paths": [
+        "system/tao.md"
+      ],
+      "must_not_own": [
+        "routing registry",
+        "projection surface",
+        "rule list",
+        "software mechanism"
+      ],
+      "gap": "Harness analysis must explicitly start from Tao instead of importing external workflow ontology."
+    },
+    {
+      "id": "agent-entrypoints",
+      "name": "Agent activation and rule entrypoints",
+      "tao_layer": "contract",
+      "axis": "normative",
+      "role": "Host-neutral activation, authority order, task-worktree discipline, and operating kernel.",
+      "canonical_paths": [
+        "AGENTS.md",
+        "rules/agents/agents.md",
+        "rules/agents/protocol/autonomy.md",
+        "rules/agents/protocol/coordination.md"
+      ],
+      "must_not_own": [
+        "Tao interpretation source",
+        "OpenSpec lifecycle semantics",
+        "runtime event truth"
+      ],
+      "gap": "The current manifest lists stable paths, but it does not classify each path by Tao layer."
+    },
+    {
+      "id": "active-directives",
+      "name": "Active agent directives",
+      "tao_layer": "contract",
+      "axis": "normative",
+      "role": "Repo-wide, machine-readable active policy payloads and human-readable directive projection.",
+      "canonical_paths": [
+        "rules/agents/directives/active.md",
+        "docs/_meta/agent_directives/command_plane_convergence.json"
+      ],
+      "must_not_own": [
+        "general agent methodology",
+        "OpenSpec artifact authoring",
+        "Chronicle fact truth"
+      ],
+      "gap": "Directive compliance is enforced, but harness-level summaries must not hide the active directive revision."
+    },
+    {
+      "id": "openspec",
+      "name": "OpenSpec change lifecycle",
+      "tao_layer": "transition",
+      "axis": "normative",
+      "role": "Spec-governed change lifecycle, delta requirements, proposal/design/tasks, and archive semantics.",
+      "canonical_paths": [
+        "openspec/config.yaml",
+        "openspec/specs",
+        "openspec/changes",
+        "skills/di-effect-openspec-governance/SKILL.md"
+      ],
+      "must_not_own": [
+        "Tao",
+        "runtime leases",
+        "host-specific wrapper truth"
+      ],
+      "gap": "Harness discussions that omit OpenSpec collapse normative transition truth into chat-local planning."
+    },
+    {
+      "id": "skills",
+      "name": "Tracked skill layer",
+      "tao_layer": "contract",
+      "axis": "normative",
+      "role": "Agent-agnostic workflow layer with canonical skill bodies, machine interfaces, activation contracts, and proof coverage.",
+      "canonical_paths": [
+        "skills/README.md",
+        "skills/*/SKILL.md",
+        "skills/*/agents/interface.yaml",
+        ".config/tooling/repo/skill_activation_contracts.toml",
+        ".config/tooling/repo/skill_proofs.toml"
+      ],
+      "must_not_own": [
+        "OpenSpec lifecycle semantics",
+        "control-plane event truth",
+        "host wrapper roots"
+      ],
+      "gap": "Skills are a harness surface because they shape agent behavior before code, not merely a convenience library."
+    },
+    {
+      "id": "mcp",
+      "name": "MCP runtime and bridge layer",
+      "tao_layer": "ir",
+      "axis": "projection",
+      "role": "Tool/resource/profile bridge membrane that exposes repo-local capabilities to host agents.",
+      "canonical_paths": [
+        "tools/mcp/README.md",
+        ".config/tooling/mcp/assembly.toml",
+        ".config/tooling/mcp/catalog.toml",
+        ".config/tooling/mcp/runtime.toml",
+        ".config/tooling/mcp/targets.toml"
+      ],
+      "must_not_own": [
+        "tool semantics reimplemented from upstream CLIs",
+        "OpenSpec authority",
+        "Chronicle fact truth"
+      ],
+      "gap": "MCP must be treated as a harness adapter membrane, not as the harness itself."
+    },
+    {
+      "id": "control-plane",
+      "name": "Local control-plane runtime",
+      "tao_layer": "transition",
+      "axis": "evidentiary",
+      "role": "Local-first task, lease, awareness, status, handoff, and coordination runtime.",
+      "canonical_paths": [
+        "openspec/specs/control-plane-coordination/spec.md",
+        "packages/di-effect-cli/src/di_effect_cli/control_plane",
+        "var/tools/control_plane"
+      ],
+      "must_not_own": [
+        "remote publication authority",
+        "OpenSpec lifecycle truth",
+        "host-specific memory"
+      ],
+      "gap": "Control-plane projections need typed claims so local task completion is not confused with publication completion."
+    },
+    {
+      "id": "task-worktrees",
+      "name": "Task and integration worktrees",
+      "tao_layer": "transition",
+      "axis": "evidentiary",
+      "role": "Local execution isolation and local proof replay boundary for tracked repository mutations.",
+      "canonical_paths": [
+        "rules/agents/agents.md",
+        "openspec/specs/control-plane-coordination/spec.md"
+      ],
+      "must_not_own": [
+        "remote review publication",
+        "global task authority",
+        "archived transition truth"
+      ],
+      "gap": "Harness analysis must include branch roles and worktree closeout, not only prompt or tool selection."
+    },
+    {
+      "id": "proof-lanes",
+      "name": "Proof lanes and quality gates",
+      "tao_layer": "inscription",
+      "axis": "evidentiary",
+      "role": "Executable proof closures that bind transition claims to tests, policy checks, CI, and retained evidence.",
+      "canonical_paths": [
+        "openspec/specs/proof-lane-execution/spec.md",
+        ".config/tooling/repo",
+        "tests",
+        "var/evidence"
+      ],
+      "must_not_own": [
+        "requirements intent",
+        "agent activation policy",
+        "provider mutation policy"
+      ],
+      "gap": "Proof lanes must be attached to subjects and claims rather than reported as generic success."
+    },
+    {
+      "id": "chronicle",
+      "name": "Chronicle execution truth",
+      "tao_layer": "chronicle",
+      "axis": "evidentiary",
+      "role": "Judged record of what happened, used to settle fact disputes and feed evolution.",
+      "canonical_paths": [
+        "var/system/chronicle.jsonl",
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/chronicle"
+      ],
+      "must_not_own": [
+        "normative intent",
+        "spec requirements",
+        "host-local memory"
+      ],
+      "gap": "Harness closeout is incomplete if it reports intent without Chronicle or proof evidence."
+    },
+    {
+      "id": "machine-manifests",
+      "name": "Machine-readable agent manifests",
+      "tao_layer": "contract",
+      "axis": "projection",
+      "role": "Stable path and machine-readable guidance projections for cold-starting agents.",
+      "canonical_paths": [
+        "docs/_meta/agent_manifest.json",
+        "docs/_meta/agent_harness_surface_map.json"
+      ],
+      "must_not_own": [
+        "source normative text",
+        "OpenSpec lifecycle semantics",
+        "generated runtime state"
+      ],
+      "gap": "The harness map adds Tao-layer classification that the stable-path manifest does not express."
+    },
+    {
+      "id": "completion-claims",
+      "name": "Typed completion claims",
+      "tao_layer": "evolve",
+      "axis": "projection",
+      "role": "Bounded read-model claims over closeout, public refs, and retained CI evidence.",
+      "canonical_paths": [
+        "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
+        "openspec/specs/control-plane-coordination/spec.md"
+      ],
+      "must_not_own": [
+        "lifecycle mutation",
+        "remote provider API calls",
+        "new task authority"
+      ],
+      "gap": "This is a valid narrow harness projection, but it does not cover the whole harness surface."
+    }
+  ],
+  "external_reference_models": [
+    {
+      "id": "openspec-upstream",
+      "name": "OpenSpec upstream",
+      "reference_url": "https://github.com/Fission-AI/OpenSpec",
+      "observed_pattern": "Proposal, specs, design, tasks, apply, and archive workflow for AI-assisted specification changes.",
+      "repo_decision": "Use repo-local OpenSpec governance as normative change lifecycle; treat upstream workflow as reference only."
+    },
+    {
+      "id": "github-spec-kit",
+      "name": "GitHub Spec Kit",
+      "reference_url": "https://github.com/github/spec-kit",
+      "observed_pattern": "Constitution, specify, plan, tasks, implement, analyze, and extension/preset workflow.",
+      "repo_decision": "Use as external evidence that spec-driven workflow stacks are harness surfaces; do not import its phase gates as repo authority."
+    },
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "reference_url": "https://github.com/obra/superpowers",
+      "observed_pattern": "Composable skills, automatic skill checks, TDD, worktrees, subagent-driven development, review, and branch finish workflow.",
+      "repo_decision": "Use as external evidence that skills and methods are harness surfaces; keep repository skills as the canonical tracked skill layer."
+    },
+    {
+      "id": "mcp",
+      "name": "Model Context Protocol",
+      "reference_url": "https://modelcontextprotocol.io/docs/learn/architecture",
+      "observed_pattern": "Protocol membrane for clients, servers, tools, resources, prompts, and transports.",
+      "repo_decision": "Use MCP as adapter/projection layer; do not let MCP own tool semantics or lifecycle truth."
+    }
+  ],
+  "conversation_constraints": [
+    {
+      "id": "best-practice-research",
+      "constraint": "Harness research must not narrow to one vendor, one runtime, one prompt layer, or one local implementation.",
+      "covered_by": [
+        "external_reference_models",
+        "surface_families"
+      ]
+    },
+    {
+      "id": "current-repo-grounding",
+      "constraint": "Harness conclusions must be grounded in current repository surfaces rather than remembered architecture or chat-local assumptions.",
+      "covered_by": [
+        "authority",
+        "surface_families.canonical_paths"
+      ]
+    },
+    {
+      "id": "tao-first-principles",
+      "constraint": "Harness design must start from the Tao chain and preserve Subject, Transition, Chronicle, and authority-axis boundaries.",
+      "covered_by": [
+        "tao_chain",
+        "surface_families.tao_layer",
+        "surface_families.must_not_own"
+      ]
+    },
+    {
+      "id": "creative-destructive-design",
+      "constraint": "Creative or destructive redesign is allowed only when it reduces authority duplication and serves the Tao chain.",
+      "covered_by": [
+        "thesis",
+        "coverage_findings",
+        "docs/studies/dossiers/agent-harness-surface-map.md#destructive-option-set"
+      ]
+    },
+    {
+      "id": "named-harness-analogues",
+      "constraint": "OpenSpec, Spec Kit, Superpowers, MCP, skills, worktrees, and proof workflows must be evaluated as harness surfaces instead of excluded by a narrow execution-tool definition.",
+      "covered_by": [
+        "external_reference_models",
+        "surface_families"
+      ]
+    },
+    {
+      "id": "implementation-and-closeout",
+      "constraint": "Analysis must converge into tracked repository artifacts, governed OpenSpec requirements, validation, archive, and task closeout.",
+      "covered_by": [
+        "authority.normative_owner",
+        "authority.analysis_dossier",
+        "coverage_findings"
+      ]
+    }
+  ],
+  "completeness_tests": [
+    {
+      "id": "not-one-surface",
+      "question": "Can a reader point to one surface and honestly call it the whole harness?",
+      "expected_answer": "No. The map requires the full Tao-to-Chronicle family or explicit exclusions."
+    },
+    {
+      "id": "authority-not-flattened",
+      "question": "Are OpenSpec, Spec Kit, Superpowers, MCP, skills, and control-plane surfaces treated as peers in authority?",
+      "expected_answer": "No. They can all be harness surfaces, but they occupy different Tao layers and authority axes."
+    },
+    {
+      "id": "prior-claim-bounded",
+      "question": "Does the typed completion-claim implementation cover the whole harness conversation?",
+      "expected_answer": "No. It is recorded as one narrow projection inside the wider surface map."
+    },
+    {
+      "id": "repo-change-bounded",
+      "question": "Does this change implement every future harness hardening opportunity?",
+      "expected_answer": "No. It closes the inventory and normative coverage gap, while Chronicle-bound claims and a harness doctor remain candidate follow-up changes."
+    }
+  ],
+  "coverage_findings": [
+    {
+      "id": "coverage-wide-harness",
+      "finding": "Harness coverage must include normative, runtime, proof, projection, and archive surfaces.",
+      "status": "accepted"
+    },
+    {
+      "id": "gap-no-single-harness-map",
+      "finding": "Before this map, no single machine-readable artifact classified the agent harness surfaces against the Tao chain.",
+      "status": "closed-by-this-map"
+    },
+    {
+      "id": "next-chronicle-claim-binding",
+      "finding": "Future harness hardening should bind completion claims to Chronicle event evidence, not only closeout plans and retained CI rows.",
+      "status": "candidate"
+    },
+    {
+      "id": "next-harness-doctor",
+      "finding": "A future CLI doctor can validate that required harness surfaces exist, have one authority, and do not claim neighboring layers.",
+      "status": "candidate"
+    }
+  ]
+}

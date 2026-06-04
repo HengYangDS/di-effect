@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 250,
+  "entry_count": 251,
   "collections": [
     {
       "id": "getting-started",
@@ -2098,7 +2098,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 74845,
+      "size_bytes": 75004,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2791,7 +2791,7 @@
       "path": "studies/README.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 5260,
+      "size_bytes": 5604,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2813,12 +2813,23 @@
       "path": "studies/dossiers/README.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 1086,
+      "size_bytes": 1265,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
       "portal": true,
       "type": "index"
+    },
+    {
+      "path": "studies/dossiers/agent-harness-surface-map.md",
+      "zone": "RESEARCH",
+      "exists": true,
+      "size_bytes": 23909,
+      "knowledge_class": "descriptive",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "report"
     },
     {
       "path": "studies/dossiers/dolphindb-evaluation.md",
