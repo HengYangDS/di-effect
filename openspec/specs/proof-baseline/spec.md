@@ -219,6 +219,18 @@ that delegate to already-covered proof or operator lanes.
 
 #### Scenario: arbitrary prose mentions do not count as coverage
 
+#### Scenario: full quality inventory projection stays synchronized before publication
+
+- GIVEN command-plane, policy-catalog, proof-lane, or runbook changes alter the covered quality
+  surface graph
+- WHEN full policy validates generated proof inventory projections before protected branch
+  publication
+- THEN `docs/_generated/quality_tooling_inventory.md` MUST match the output of
+  `di-effect repo quality-inventory generate`
+- AND the sidecar inventory artifact MUST match the same generation run
+- AND protected branch publication MUST fail until the tracked quality inventory projection is
+  synchronized
+
 ### Requirement: Module Layout Proof Gate Hardens Touched Namespace Families
 
 The module-layout proof gate MUST expand touched governed library namespace families and fail

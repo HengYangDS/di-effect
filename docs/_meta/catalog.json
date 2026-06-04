@@ -1,6 +1,6 @@
 {
   "generated": true,
-  "entry_count": 252,
+  "entry_count": 253,
   "collections": [
     {
       "id": "getting-started",
@@ -1284,7 +1284,7 @@
       "path": "guides/reference/README.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3618,
+      "size_bytes": 3732,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -1424,6 +1424,17 @@
       "type": "guide"
     },
     {
+      "path": "guides/reference/openspec-profile-repair.md",
+      "zone": "GUIDE",
+      "exists": true,
+      "size_bytes": 3189,
+      "knowledge_class": "procedural",
+      "authority": "canonical",
+      "render": "sphinx",
+      "portal": true,
+      "type": "guide"
+    },
+    {
       "path": "guides/reference/package-metadata-policy.md",
       "zone": "GUIDE",
       "exists": true,
@@ -1504,7 +1515,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 330197,
+      "size_bytes": 330782,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
@@ -2109,7 +2120,7 @@
       "path": "operations/registry-guide.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 75314,
+      "size_bytes": 75546,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

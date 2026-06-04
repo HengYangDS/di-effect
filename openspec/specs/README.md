@@ -446,7 +446,7 @@ distinguish:
 - and objective topology-health review signals.
 
 Profile repair guidance is documented in
-[`docs/guides/reference/openspec-profile-repair.md`](../../docs/guides/reference/openspec-profile-repair.md).
+[`docs/guides/reference/openspec-profile-repair.md`][guide-openspec-profile-repair].
 
 ---
 
@@ -475,3 +475,4 @@ The project-level [`openspec/config.yaml`](../config.yaml) provides:
    (`openspec/specs/<capability>/spec.md`).
 
 [config-openspec-dynamic-facets]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
+[guide-openspec-profile-repair]: ../../docs/guides/reference/openspec-profile-repair.md

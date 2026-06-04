@@ -1974,6 +1974,22 @@ portal = true
 notes = ""
 
 [[documents]]
+doc_id = "DOC-GUIDE-039"
+path = "guides/reference/openspec-profile-repair.md"
+title = "OpenSpec Profile Repair"
+type = "guide"
+domain = "GUIDE"
+status = "active"
+owner = "docs-maintainers"
+review_after = "2026-12-01"
+source_of_truth = true
+knowledge_class = "procedural"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
 doc_id = "DOC-GUIDE-021"
 path = "guides/reference/package-metadata-policy.md"
 title = "Package Metadata Policy"

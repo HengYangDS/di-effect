@@ -121,6 +121,7 @@ All Docs
    ../guides/reference/format-selection-guide
    ../guides/reference/glossary
    ../guides/reference/ide-tooling
+   ../guides/reference/openspec-profile-repair
    ../guides/reference/package-metadata-policy
    ../guides/reference/quick-reference
    ../guides/reference/repo-governance-executive-brief

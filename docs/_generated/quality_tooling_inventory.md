@@ -24,8 +24,8 @@
 - curated-action stacks: 2
 - readme-only tool stacks: 0
 - default-proof tool stacks: 3
-- direct-referenced surfaces: 325
-- transitively covered surfaces: 325
+- direct-referenced surfaces: 326
+- transitively covered surfaces: 326
 - uncovered check surfaces:
 - uncovered run surfaces:
 - principles tracked: 11
@@ -249,7 +249,6 @@
 | Check work-tracking convergence residue      | `repo.check.governance.work-tracking-convergence`        | `full,local,scheduled` | \`\`                                                  | `di-effect repo check governance work-tracking-convergence`                                                                                         |
 | Check work-tracking provider contract        | `repo.check.runtime.work-tracking.provider-contract`     | `full,local,scheduled` | \`\`                                                  | `di-effect repo check runtime work-tracking provider-contract`                                                                                      |
 | Check worktree single-writer isolation       | `repo.check.worktree.single-writer`                      | `full,local,scheduled` | \`\`                                                  | `di-effect repo check worktree single-writer`                                                                                                       |
-| Generate OpenSpec profile repair plan        | `repo.openspec.profile-repair.plan`                      | `full,local,scheduled` | \`\`                                                  | `di-effect repo openspec profile-repair plan`                                                                                                       |
 | Generate OpenSpec routing signals            | `repo.openspec.routing-signals`                          | `full,local,scheduled` | \`\`                                                  | `di-effect repo openspec routing-signals`                                                                                                           |
 | Generate compliance report                   | `repo.governance.report.compliance`                      | `full,scheduled`       | `text`                                                | `di-effect repo governance report compliance`                                                                                                       |
 | Generate format migration audit              | `repo.governance.report.format-migration`                | `full,scheduled`       | `text`                                                | `di-effect repo governance report format-migration`                                                                                                 |
