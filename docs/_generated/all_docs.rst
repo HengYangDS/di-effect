@@ -248,6 +248,7 @@ All Docs
    ../studies/README
    ../studies/archive/README
    ../studies/dossiers/README
+   ../studies/dossiers/agent-harness-surface-map
    ../studies/dossiers/dolphindb-evaluation
    ../studies/dossiers/platform-governance-patterns
    ../studies/research-lifecycle

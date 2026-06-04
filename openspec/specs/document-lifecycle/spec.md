@@ -1171,6 +1171,13 @@ collection reading path.
 - AND catalog documents not listed in a collection MUST remain sorted by path after
   collection-ordered documents in the same zone
 
+#### Scenario: full docs toctree projection stays synchronized before publication
+
+- GIVEN tracked documentation files change across the protected publication range
+- WHEN full documentation policy validates generated toctree projections
+- THEN `docs/_generated/all_docs.rst` MUST match the output of `di-effect docs toctree`
+- AND protected branch publication MUST fail until that tracked generated projection is synchronized
+
 ### Requirement: Exploratory Studies Research Kernel
 
 The documentation lifecycle MUST treat `docs/studies` as a non-normative research kernel whose live
