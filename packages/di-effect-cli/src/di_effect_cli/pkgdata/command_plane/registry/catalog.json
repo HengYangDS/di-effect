@@ -2962,6 +2962,7 @@
         "artifact-paths"
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.artifact_paths",
+      "kind": "cyclopts_app",
       "help": "Fail when noncanonical OpenSpec artifact or workflow paths appear in governed text files.",
       "example": "di-effect repo openspec check artifact-paths"
     },

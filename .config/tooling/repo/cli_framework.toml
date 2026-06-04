@@ -100,6 +100,7 @@ pilot_command_tool_ids = [
   "repo.check.worktree.primary-mutation",
   "repo.check.worktree.single-writer",
   "repo.normalize.module-layout",
+  "repo.openspec.check.artifact-paths",
   "repo.openspec.check.toolchain-probe",
 ]
 migration_requires = [

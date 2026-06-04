@@ -13,6 +13,9 @@ import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.governed as artifact_paths_governed
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.inspection as artifact_paths_inspection
 import di_effect_tooling.repo.openspec_spec.cli.checks.artifact_paths as artifact_paths_module
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from tests._openspec_command_support import _disable_reexec
 from tests._toml import write_toml_text_file
 from tests._tooling_reporting_support import capture_emit_lines
@@ -21,6 +24,15 @@ from tests._tooling_reporting_support import capture_message_sink
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_artifact_paths_cli_declares_cyclopts_app_contract() -> None:
+    assert (
+        build_command_plane_tool_text('repo.openspec.check.artifact-paths')
+        == artifact_paths_module.PUBLIC_COMMAND
+    )
+    assert artifact_paths_module.app is not None
+    assert callable(artifact_paths_module.main)
 
 
 def test_artifact_paths_main_reexecs_with_forwarded_runtime_options(
