@@ -411,7 +411,6 @@ def test_scoped_issue_check_specs_bind_declarations_directly() -> None:
         'repo.check.governance.changed-scope-guidance',
         'repo.check.governance.semantic-naming',
         'repo.check.policy.command-literals',
-        'repo.check.quality.json-rendering',
     ):
         assert _tool_spec(tool_id).callable_attr == 'main'
 

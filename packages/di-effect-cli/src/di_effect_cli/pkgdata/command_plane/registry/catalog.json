@@ -2500,8 +2500,7 @@
       ],
       "module": "di_effect_tooling.repo.policy.checks.cli.rendering.json",
       "help": "Check canonical JSON rendering policy.",
-      "kind": "callable",
-      "prefix": []
+      "kind": "cyclopts_app"
     },
     {
       "path": [

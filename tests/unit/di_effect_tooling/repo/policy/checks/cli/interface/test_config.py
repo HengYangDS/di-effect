@@ -33,6 +33,7 @@ import di_effect_tooling.repo.policy.checks.cli.layout.python.governed_python as
 import di_effect_tooling.repo.policy.checks.cli.layout.python.python_blank_lines as layout_python_blank_lines_module
 import di_effect_tooling.repo.policy.checks.cli.paths.glob_selectors as path_glob_selectors_module
 import di_effect_tooling.repo.policy.checks.cli.paths.resolution_wrappers as path_resolution_wrappers_module
+import di_effect_tooling.repo.policy.checks.cli.rendering.json as quality_json_rendering_module
 import di_effect_tooling.repo.policy.checks.cli.worktree.primary_branch as worktree_primary_branch_module
 import di_effect_tooling.repo.policy.checks.cli.worktree.primary_mutation as worktree_primary_mutation_module
 import di_effect_tooling.repo.policy.checks.cli.worktree.single_writer as worktree_single_writer_module
@@ -303,6 +304,14 @@ def test_layout_python_blank_lines_module_satisfies_cyclopts_config_contract() -
 
 def test_layout_package_pyproject_module_satisfies_cyclopts_config_contract() -> None:
     text = Path(layout_package_pyproject_module.__file__).read_text(encoding='utf-8')
+
+    missing = inspection_module.missing_cli_config_tokens(text)
+
+    assert missing == []
+
+
+def test_quality_json_rendering_module_satisfies_cyclopts_config_contract() -> None:
+    text = Path(quality_json_rendering_module.__file__).read_text(encoding='utf-8')
 
     missing = inspection_module.missing_cli_config_tokens(text)
 

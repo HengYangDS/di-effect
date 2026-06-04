@@ -80,6 +80,7 @@ def test_defaults_are_loaded() -> None:
         'repo.check.portability.imports',
         'repo.check.quality.bom',
         'repo.check.quality.diff-coverage',
+        'repo.check.quality.json-rendering',
         'repo.check.worktree.primary-branch',
         'repo.check.worktree.primary-mutation',
         'repo.check.worktree.single-writer',
