@@ -510,7 +510,7 @@ def _check_local_gitlab_fast(issues: list[str], root: Path, default_python: str)
     rel_path = _LOCAL_GITLAB_FAST_SURFACE
     payload = _read_yaml_mapping(root / rel_path)
     job = _mapping(payload.get('ci_fast'))
-    expected_image = f'python:{default_python}-slim'
+    expected_image = f'python:{default_python}'
     if job.get('image') != expected_image:
         issues.append(f'{rel_path}: ci_fast image must be {expected_image}')
     before_script = _joined_lines(job.get('before_script'))

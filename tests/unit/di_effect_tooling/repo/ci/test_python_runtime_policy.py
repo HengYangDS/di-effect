@@ -191,6 +191,7 @@ def test_local_gitlab_fast_asserts_default_python() -> None:
     payload = _read_yaml_surface(Path('.config/ci/emulators/gitlab.yml'))
     before_script = _joined_script_lines(payload['ci_fast']['before_script'])
 
+    assert payload['ci_fast']['image'] == f'python:{_python_policy_default()}'
     assert 'export DI_EFFECT_PYTHON="${DI_EFFECT_PYTHON:-python}"' in before_script
     assert 'sh .config/ci/scripts/check_python_runtime.sh' in before_script
 

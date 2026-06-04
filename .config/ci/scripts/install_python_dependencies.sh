@@ -5,6 +5,10 @@ script_name=".config/ci/scripts/install_python_dependencies.sh"
 python_bin="${DI_EFFECT_CI_INSTALL_PYTHON:-python}"
 attempts="${DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS:-4}"
 delay_seconds="${DI_EFFECT_CI_PIP_INSTALL_RETRY_DELAY_SECONDS:-5}"
+python_index_url="${DI_EFFECT_CI_PYTHON_INDEX_URL:-${PIP_INDEX_URL:-https://pypi.org/simple}}"
+
+export PIP_INDEX_URL="${PIP_INDEX_URL:-${python_index_url}}"
+export UV_DEFAULT_INDEX="${UV_DEFAULT_INDEX:-${python_index_url}}"
 
 case "${attempts}" in
   '' | *[!0-9]*)
@@ -62,7 +66,7 @@ di_effect_ci_install_requirements() {
     exit 2
   fi
   if [ "${DI_EFFECT_CI_INSTALL_USE_UV:-1}" = "1" ] && command -v uv >/dev/null 2>&1; then
-    di_effect_ci_retry uv pip install --system -r "${requirements_path}"
+    di_effect_ci_retry uv pip install --default-index "${UV_DEFAULT_INDEX}" --system -r "${requirements_path}"
     return $?
   fi
   di_effect_ci_pip_install -r "${requirements_path}"

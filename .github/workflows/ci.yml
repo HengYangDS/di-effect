@@ -25,6 +25,7 @@ env:
   DI_EFFECT_RUN_PIP_AUDIT_CACHE_DIR: "var/cache/pip-audit"
   DI_EFFECT_PYTHON: "python"
   DI_EFFECT_CLI_DEBUG: "1"
+  DI_EFFECT_CI_TOOL_CACHE_DIR: "var/cache/ci-tools"
 
 jobs:
   # ---------------------------------------------------------------------------
@@ -122,9 +123,15 @@ jobs:
             ;;
         esac
         ci_bin_dir="var/tools/ci/bin"
-        mkdir -p "${ci_bin_dir}"
-        sh .config/ci/scripts/download_file.sh "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" "${ci_bin_dir}/shfmt"
-        chmod +x "${ci_bin_dir}/shfmt"
+        archive_name="shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}"
+        sh .config/ci/scripts/install_ci_binary_tool.sh \
+          shfmt \
+          "${SHFMT_VERSION}" \
+          "${archive_name}" \
+          "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/${archive_name}" \
+          raw \
+          shfmt \
+          shfmt
         echo "${PWD}/${ci_bin_dir}" >> "${GITHUB_PATH}"
         "${ci_bin_dir}/shfmt" --version
     - &install-shellcheck
@@ -252,11 +259,17 @@ jobs:
             exit 1
             ;;
         esac
-        mkdir -p .bin
-        archive_path="var/tmp/ci/gitleaks.tar.gz"
-        sh .config/ci/scripts/download_file.sh "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" "${archive_path}"
-        tar -xzf "${archive_path}" -C .bin gitleaks
-        echo "$(pwd)/.bin" >> "$GITHUB_PATH"
+        ci_bin_dir="var/tools/ci/bin"
+        archive_name="gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz"
+        sh .config/ci/scripts/install_ci_binary_tool.sh \
+          gitleaks \
+          "${GITLEAKS_VERSION}" \
+          "${archive_name}" \
+          "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive_name}" \
+          tar-gz \
+          gitleaks \
+          gitleaks
+        echo "${PWD}/${ci_bin_dir}" >> "$GITHUB_PATH"
     - name: Run gitleaks
       run: |
         set -euo pipefail
@@ -277,11 +290,11 @@ jobs:
           base=""
         fi
         if [ "${GITHUB_EVENT_NAME:-}" = "schedule" ]; then
-          .bin/gitleaks detect --source . --config .gitleaks.toml --report-format json --report-path var/reports/gitleaks/report.json --redact
+          var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --report-format json --report-path var/reports/gitleaks/report.json --redact
         elif [ -n "${base}" ]; then
-          .bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+          var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "${base}..${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
         else
-          .bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
+          var/tools/ci/bin/gitleaks detect --source . --config .gitleaks.toml --log-opts "--max-count=1 ${head}" --report-format json --report-path var/reports/gitleaks/report.json --redact
         fi
     - name: Upload gitleaks report
       if: ${{ always() }}

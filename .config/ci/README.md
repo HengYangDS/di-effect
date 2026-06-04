@@ -387,9 +387,12 @@ instead of pushing a task branch.
   `rules:changes` so unrelated pushes do not pay runner startup, dependency bootstrap, or artifact
   upload cost for those lanes. Schedules, manual/API/triggered runs, and tags run the heavy lanes
   fail-closed.
-- Hosted GitLab default proof lanes use `python:3.12` rather than the slim image so checkout
-  bootstrap starts with `git`, `curl`, and CA certificates already available. Python 3.12 remains
-  the runtime floor; the 3.13 and 3.14 images are portability lanes only.
+- GitLab default proof lanes, including the local emulator, use `python:3.12` rather than the slim
+  image so checkout bootstrap starts with `git`, `curl`, and CA certificates already available.
+  Python 3.12 remains the runtime floor; the 3.13 and 3.14 images are portability lanes only.
+- Local CI emulators bind `DI_EFFECT_CI_PYTHON_INDEX_URL` to the same repo-owned package-index input
+  used by the Python dependency helper, so local proof does not silently fall back to the default
+  PyPI index when the local runner topology needs a mirror.
 - Hosted GitLab installs the Chromium-compatible Mermaid browser only when full/scheduled proof,
   unavailable diff, Mermaid runtime changes, or changed Markdown containing Mermaid fences make
   Mermaid rendering possible; unrelated fast diffs and generic CI bootstrap edits skip that browser
@@ -417,7 +420,14 @@ instead of pushing a task branch.
 - Hosted and emulator bootstrap downloads use
   [`.config/ci/scripts/download_file.sh`](scripts/download_file.sh) for bounded retries, timeout
   controls, temp-file staging, and non-empty output checks before archive extraction or GPG dearmor.
-  Missing system packages are installed through
+  Python dependency bootstrap is centralized in
+  [`.config/ci/scripts/install_python_dependencies.sh`](scripts/install_python_dependencies.sh); it
+  derives pip and uv package-index configuration from one CI input and passes uv's default index
+  explicitly so a mirror-selected runner does not silently resolve against PyPI. Release-binary
+  tools such as actionlint, taplo, shfmt, and gitleaks install through
+  [`.config/ci/scripts/install_ci_binary_tool.sh`](scripts/install_ci_binary_tool.sh), which caches
+  downloaded archives under `var/cache/ci-tools`, extracts into `var/tools/ci/tools`, and links
+  executables into `var/tools/ci/bin`. Missing system packages are installed through
   [`.config/ci/scripts/install_system_packages.sh`](scripts/install_system_packages.sh), which
   retries supported package managers, stores apt lists and archives under `var/cache/apt`, and
   treats partial apt index updates as retryable failures unless a restored apt list cache is already

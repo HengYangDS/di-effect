@@ -3,7 +3,7 @@ stages:
 
 ci_fast:
   stage: ci
-  image: python:3.12-slim
+  image: python:3.12
   variables:
     PIP_DISABLE_PIP_VERSION_CHECK: "1"
     PIP_ROOT_USER_ACTION: "ignore"
@@ -12,6 +12,7 @@ ci_fast:
     PIP_CACHE_DIR: "var/cache/pip"
     UV_CACHE_DIR: "var/cache/uv"
     UV_LINK_MODE: "copy"
+    DI_EFFECT_CI_PYTHON_INDEX_URL: "https://pypi.tuna.tsinghua.edu.cn/simple"
   before_script:
   - |
     missing_packages=""

@@ -56,6 +56,7 @@ def test_defaults_are_loaded() -> None:
         'check_python_runtime.sh',
         'download_file.sh',
         'ensure_policy_cache_surfaces.sh',
+        'install_ci_binary_tool.sh',
         'install_mermaid_browser.sh',
         'install_node_from_nodesource.sh',
         'install_python_dependencies.sh',

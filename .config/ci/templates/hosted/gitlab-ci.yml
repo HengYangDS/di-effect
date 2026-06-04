@@ -25,7 +25,9 @@ variables:
   UV_CACHE_DIR: "var/cache/uv"
   DI_EFFECT_CI_NODE_CACHE_DIR: "var/cache/node"
   DI_EFFECT_CI_SHELLCHECK_CACHE_DIR: "var/cache/shellcheck"
+  DI_EFFECT_CI_TOOL_CACHE_DIR: "var/cache/ci-tools"
   DI_EFFECT_CI_APT_CACHE_DIR: "var/cache/apt"
+  DI_EFFECT_CI_PYTHON_INDEX_URL: "https://pypi.tuna.tsinghua.edu.cn/simple"
   UV_LINK_MODE: "copy"
   DI_EFFECT_CLI_SMOKE_JOBS: "8"
   DI_EFFECT_MERMAID_CACHE: "1"
@@ -62,6 +64,7 @@ variables:
   - var/cache/uv
   - var/cache/node
   - var/cache/shellcheck
+  - var/cache/ci-tools
   - var/cache/apt
 
 .policy_result_cache: &policy_result_cache
@@ -236,10 +239,15 @@ after_script:
     esac
     ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
-    archive_path="var/tmp/ci/actionlint.tar.gz"
-    sh .config/ci/scripts/download_file.sh "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz" "${archive_path}"
-    tar -xzf "${archive_path}" -C "${ci_bin_dir}" actionlint
-    chmod +x "${ci_bin_dir}/actionlint"
+    archive_name="actionlint_${ACTIONLINT_VERSION}_linux_${actionlint_arch}.tar.gz"
+    sh .config/ci/scripts/install_ci_binary_tool.sh \
+      actionlint \
+      "${ACTIONLINT_VERSION}" \
+      "${archive_name}" \
+      "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive_name}" \
+      tar-gz \
+      actionlint \
+      actionlint
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
     actionlint -version
   fi
@@ -257,10 +265,15 @@ after_script:
   esac
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
-  archive_path="var/tmp/ci/taplo.gz"
-  sh .config/ci/scripts/download_file.sh "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/taplo-linux-${taplo_arch}.gz" "${archive_path}"
-  gzip -dc "${archive_path}" > "${ci_bin_dir}/taplo"
-  chmod +x "${ci_bin_dir}/taplo"
+  archive_name="taplo-linux-${taplo_arch}.gz"
+  sh .config/ci/scripts/install_ci_binary_tool.sh \
+    taplo \
+    "${TAPLO_VERSION}" \
+    "${archive_name}" \
+    "https://github.com/tamasfe/taplo/releases/download/${TAPLO_VERSION}/${archive_name}" \
+    gzip \
+    taplo \
+    taplo
   export DI_EFFECT_TAPLO_BIN="$(pwd)/${ci_bin_dir}/taplo"
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   taplo --version
@@ -283,8 +296,15 @@ after_script:
   esac
   ci_bin_dir="var/tools/ci/bin"
   mkdir -p "${ci_bin_dir}"
-  sh .config/ci/scripts/download_file.sh "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}" "${ci_bin_dir}/shfmt"
-  chmod +x "${ci_bin_dir}/shfmt"
+  archive_name="shfmt_v${SHFMT_VERSION}_linux_${shfmt_arch}"
+  sh .config/ci/scripts/install_ci_binary_tool.sh \
+    shfmt \
+    "${SHFMT_VERSION}" \
+    "${archive_name}" \
+    "https://github.com/mvdan/sh/releases/download/v${SHFMT_VERSION}/${archive_name}" \
+    raw \
+    shfmt \
+    shfmt
   export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   shfmt --version
 
@@ -439,10 +459,15 @@ gitleaks:
     esac
     ci_bin_dir="var/tools/ci/bin"
     mkdir -p "${ci_bin_dir}"
-    archive_path="var/tmp/ci/gitleaks.tar.gz"
-    sh .config/ci/scripts/download_file.sh "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz" "${archive_path}"
-    tar -xzf "${archive_path}" -C "${ci_bin_dir}" gitleaks
-    chmod +x "${ci_bin_dir}/gitleaks"
+    archive_name="gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz"
+    sh .config/ci/scripts/install_ci_binary_tool.sh \
+      gitleaks \
+      "${GITLEAKS_VERSION}" \
+      "${archive_name}" \
+      "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive_name}" \
+      tar-gz \
+      gitleaks \
+      gitleaks
     export PATH="$(pwd)/${ci_bin_dir}:${PATH}"
   - mkdir -p var/reports/gitleaks
   - |

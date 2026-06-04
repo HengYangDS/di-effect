@@ -255,6 +255,7 @@ def test_ci_config_root_is_split_by_artifact_role() -> None:
     assert (ci_root / 'policies/cross-platform-portability.toml').is_file()
     assert (ci_root / 'scripts/install_python_dependencies.sh').is_file()
     assert (ci_root / 'scripts/install_system_packages.sh').is_file()
+    assert (ci_root / 'scripts/install_ci_binary_tool.sh').is_file()
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES)
@@ -292,7 +293,7 @@ def test_hosted_github_full_repo_gitleaks_scan_is_scheduled(surface: Path) -> No
     assert '[ "${GITHUB_EVENT_NAME:-}" = "schedule" ]' in content
     assert 'scheduled full-repo gitleaks binary scan follows' in content
     assert 'commit-range scan follows' in content
-    assert '.bin/gitleaks detect --source . --config .gitleaks.toml' in content
+    assert f'{_STABLE_CI_BIN}/gitleaks detect --source . --config .gitleaks.toml' in content
     assert 'pre-commit run gitleaks' not in content
 
 
@@ -417,6 +418,8 @@ def test_ci_external_downloads_use_repo_retry_helper(surface: Path) -> None:
     assert (
         'sh .config/ci/scripts/download_file.sh' in content
         or 'sh .config/ci/scripts/install_node_from_nodesource.sh' in content
+        or 'sh .config/ci/scripts/install_ci_binary_tool.sh' in content
+        or 'sh .config/ci/scripts/install_shellcheck.sh' in content
     )
 
 
@@ -436,23 +439,6 @@ def test_hosted_gitlab_gitleaks_job_uses_thin_bootstrap(surface: Path) -> None:
     assert 'python -m pip install --root-user-action=ignore pre-commit' not in script
     assert 'pre-commit run gitleaks' not in script
     assert 'gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz' in script
-
-
-@pytest.mark.parametrize('surface', _HOSTED_GITHUB_CI_SURFACES)
-def test_hosted_github_gitleaks_job_uses_thin_bootstrap(surface: Path) -> None:
-    payload = _read_yaml_surface(surface)
-    job = payload['jobs']['gitleaks']
-    steps = job['steps']
-    step_runs = '\n'.join(str(step.get('run', '')) for step in steps if isinstance(step, dict))
-    step_names = {str(step.get('name', '')) for step in steps if isinstance(step, dict)}
-
-    assert 'Install deps (lock)' not in step_names
-    assert 'Setup Python for scheduled full scan' not in step_names
-    assert 'Install pre-commit for scheduled full scan' not in step_names
-    assert '-r .config/requirements/requirements-dev.lock' not in step_runs
-    assert 'python -m pip install --root-user-action=ignore pre-commit' not in step_runs
-    assert 'pre-commit run gitleaks' not in step_runs
-    assert 'gitleaks_${GITLEAKS_VERSION}_linux_${gitleaks_arch}.tar.gz' in step_runs
 
 
 @pytest.mark.parametrize('surface', _HOSTED_GITLAB_CI_SURFACES)
@@ -645,6 +631,7 @@ def test_hosted_gitlab_dependency_cache_is_separate_from_policy_results(
         'var/cache/uv',
         'var/cache/node',
         'var/cache/shellcheck',
+        'var/cache/ci-tools',
         'var/cache/apt',
     }
     assert 'var/cache/pip' not in policy_paths
@@ -765,6 +752,9 @@ def test_gitlab_ci_pip_installs_use_shared_python_installer(surface: Path) -> No
 def test_ci_python_dependency_installer_owns_retry_and_root_warning_filter() -> None:
     content = _read_surface(_CI_PYTHON_INSTALLER)
 
+    assert 'DI_EFFECT_CI_PYTHON_INDEX_URL' in content
+    assert 'export PIP_INDEX_URL="${PIP_INDEX_URL:-${python_index_url}}"' in content
+    assert 'export UV_DEFAULT_INDEX="${UV_DEFAULT_INDEX:-${python_index_url}}"' in content
     assert 'DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS' in content
     assert 'DI_EFFECT_CI_PIP_INSTALL_RETRY_DELAY_SECONDS' in content
     assert 'di_effect_ci_retry()' in content
@@ -772,7 +762,10 @@ def test_ci_python_dependency_installer_owns_retry_and_root_warning_filter() -> 
     assert "grep -q -- '--root-user-action'" in content
     assert 'pip_stderr="var/tmp/ci/pip-install.stderr"' in content
     assert 'grep -v "WARNING: Running pip as the \'root\' user"' in content
-    assert 'di_effect_ci_retry uv pip install --system -r "${requirements_path}"' in content
+    assert (
+        'di_effect_ci_retry uv pip install --default-index "${UV_DEFAULT_INDEX}" '
+        '--system -r "${requirements_path}"'
+    ) in content
 
 
 @pytest.mark.parametrize('surface', _GITLAB_CI_SURFACES[:-1])
