@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/agent_harness.json",
+  "command_defaults": {
+    "kind": "callable",
+    "prefix": []
+  },
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "check",
+        "governance",
+        "agent-harness"
+      ],
+      "module": "di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.surface_map",
+      "help": "Validate the machine-readable agent harness surface map.",
+      "example": "di-effect repo check governance agent-harness"
+    }
+  ]
+}

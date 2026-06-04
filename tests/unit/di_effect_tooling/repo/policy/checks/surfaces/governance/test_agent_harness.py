@@ -1,0 +1,220 @@
+"""Tests for the agent harness surface-map policy check."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from copy import deepcopy
+from pathlib import Path
+
+import di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surface_map as module
+from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+from tests._factories import write_text_fixture
+
+# ============================================================================
+# Test Data
+# ============================================================================
+
+_SURFACE_IDS = (
+    'tao',
+    'agent-entrypoints',
+    'active-directives',
+    'openspec',
+    'skills',
+    'mcp',
+    'control-plane',
+    'task-worktrees',
+    'proof-lanes',
+    'chronicle',
+    'machine-manifests',
+    'completion-claims',
+)
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _write_authority_files(root: Path) -> None:
+    write_text_fixture(root / 'system' / 'tao.md', '# Tao\n\nTao is NOT:\n')
+    write_text_fixture(
+        root / 'openspec' / 'specs' / 'agent-surface-contracts' / 'spec.md',
+        '# Agent Surface Contracts\n\n'
+        '### Requirement: Agent Harness Surface Maps Stay Bounded To Tao Layers\n',
+    )
+    write_text_fixture(
+        root / 'docs' / 'studies' / 'dossiers' / 'agent-harness-surface-map.md',
+        '# Agent Harness Surface Map Dossier\n\n'
+        '## Conversation Coverage Ledger\n\n'
+        '## First-Principles Completeness Tests\n\n'
+        '## Destructive Option Set\n',
+    )
+
+
+def _valid_payload() -> dict[str, object]:
+    return {
+        'schema_version': 1,
+        'last_updated': '2026-06-04',
+        'authority': {
+            'source_text': 'system/tao.md',
+            'normative_owner': 'openspec/specs/agent-surface-contracts/spec.md',
+            'analysis_dossier': 'docs/studies/dossiers/agent-harness-surface-map.md',
+        },
+        'thesis': (
+            'An agent harness is the composed operating membrane. '
+            'It is not a new lifecycle authority.'
+        ),
+        'tao_chain': [
+            'tao',
+            'subject',
+            'contract',
+            'ir',
+            'transition',
+            'inscription',
+            'chronicle',
+            'evolve',
+        ],
+        'surface_families': [_surface_family(surface_id) for surface_id in _SURFACE_IDS],
+        'external_reference_models': [
+            _external_reference('openspec-upstream', 'reference only'),
+            _external_reference('github-spec-kit', 'external evidence only'),
+            _external_reference('superpowers', 'do not import as authority'),
+            _external_reference('mcp', 'not a lifecycle authority'),
+        ],
+        'conversation_constraints': [
+            _id_row('best-practice-research'),
+            _id_row('current-repo-grounding'),
+            _id_row('tao-first-principles'),
+            _id_row('creative-destructive-design'),
+            _id_row('named-harness-analogues'),
+            _id_row('implementation-and-closeout'),
+        ],
+        'completeness_tests': [
+            _test_row('not-one-surface'),
+            _test_row('authority-not-flattened'),
+            _test_row('prior-claim-bounded'),
+            _test_row('repo-change-bounded'),
+        ],
+        'coverage_findings': [
+            _id_row('coverage-wide-harness'),
+            _id_row('gap-no-single-harness-map'),
+            _id_row('next-chronicle-claim-binding'),
+            _id_row('next-harness-doctor'),
+        ],
+    }
+
+
+def _surface_family(surface_id: str) -> dict[str, object]:
+    paths = ['system/tao.md']
+    if surface_id == 'chronicle':
+        paths = ['var/system/chronicle.jsonl', 'system/tao.md']
+    return {
+        'id': surface_id,
+        'name': surface_id,
+        'tao_layer': 'contract',
+        'axis': 'normative',
+        'role': 'role',
+        'canonical_paths': paths,
+        'must_not_own': ['neighboring authority'],
+        'gap': 'gap',
+    }
+
+
+def _external_reference(reference_id: str, decision: str) -> dict[str, object]:
+    return {
+        'id': reference_id,
+        'name': reference_id,
+        'reference_url': f'https://example.com/{reference_id}',
+        'observed_pattern': 'pattern',
+        'repo_decision': decision,
+    }
+
+
+def _id_row(row_id: str) -> dict[str, object]:
+    return {'id': row_id, 'finding': row_id}
+
+
+def _test_row(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'question': row_id,
+        'expected_answer': 'No. This must stay bounded.',
+    }
+
+
+def _write_map(root: Path, payload: dict[str, object]) -> None:
+    write_json_mapping(root / module.MAP_REL_PATH, payload, ensure_parent=True, sort_keys=False)
+
+
+def _write_valid_repo(root: Path, payload: dict[str, object] | None = None) -> None:
+    _write_authority_files(root)
+    _write_map(root, _valid_payload() if payload is None else payload)
+
+
+# ============================================================================
+# Tests
+# ============================================================================
+
+
+def test_collect_agent_harness_surface_map_issues_accepts_valid_map(tmp_path: Path) -> None:
+    _write_valid_repo(tmp_path)
+
+    assert module.collect_agent_harness_surface_map_issues(tmp_path) == ()
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_surface(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['surface_families'] = [
+        item for item in payload['surface_families'] if item['id'] != 'mcp'
+    ]
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert any("surface_families missing ids: ['mcp']" in issue for issue in issues)
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_non_runtime_path(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    first = deepcopy(payload['surface_families'][0])
+    first['canonical_paths'] = ['docs/missing.md']
+    payload['surface_families'][0] = first
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: surface_families[tao].'
+        'canonical_paths missing path: docs/missing.md'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_allows_absent_runtime_var_path(
+    tmp_path: Path,
+) -> None:
+    _write_valid_repo(tmp_path)
+
+    assert not (tmp_path / 'var' / 'system' / 'chronicle.jsonl').exists()
+    assert module.collect_agent_harness_surface_map_issues(tmp_path) == ()
+
+
+def test_collect_agent_harness_surface_map_issues_flags_unbounded_external_reference(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    refs = list(payload['external_reference_models'])
+    refs[0] = _external_reference('openspec-upstream', 'use as authority')
+    payload['external_reference_models'] = refs
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'external_reference_models[openspec-upstream].repo_decision must keep the reference '
+        'evidentiary or non-authoritative'
+    ) in issues
