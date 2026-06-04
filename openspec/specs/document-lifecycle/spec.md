@@ -203,6 +203,14 @@ and semantic reference keys across live records.
 - AND the canonical target label scope and label rows MUST come from
   `.config/tooling/repo/doc_native_markdown.toml`
 
+#### Scenario: full runbook CLI inventory projection stays synchronized before publication
+
+- GIVEN command catalog changes alter public CLI inventory rows
+- WHEN full policy validates generated documentation projections before protected branch publication
+- THEN the generated CLI inventory block in `docs/guides/reference/runbook-registry.md` MUST match
+  the output of `di-effect docs inventory sync`
+- AND protected branch publication MUST fail until that generated runbook projection is synchronized
+
 ### Requirement: DocOS And RepoOS Stay Separate
 
 The repository MUST keep [`docs/_meta/`](../../../docs/_meta/) as the documentation-domain control

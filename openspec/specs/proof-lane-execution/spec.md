@@ -1808,6 +1808,14 @@ mutation when the changed range touches governance-critical repository surfaces.
   repository Markdown formatter
 - AND both findings MUST be repaired before remote branch publication proceeds
 
+#### Scenario: strict audit rejects governed reference-guide Markdown formatter residue
+
+- GIVEN the protected publication range includes a governed reference guide under `docs/guides`
+- AND that guide has not been normalized by `di-effect docs format markdown`
+- WHEN the full pre-push strict-quality audit evaluates Markdown formatting
+- THEN the publication attempt MUST fail before pushing
+- AND the remediation MUST remain the repository Markdown formatter for the affected guide
+
 ### Requirement: Pre-Push Portability Imports Block Branch Publication
 
 Protected branch publication proof lanes MUST run portability import checks before remote ref

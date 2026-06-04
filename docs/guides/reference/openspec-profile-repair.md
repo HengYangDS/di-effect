@@ -73,13 +73,13 @@ errors.
 ## Repair Workflow
 
 1. Run `di-effect repo openspec profile-repair plan`.
-2. Review warning entries first, then `high-history`, then `repeated-history`.
-3. For profile updates, open an OpenSpec change against the affected capability and edit only its
+1. Review warning entries first, then `high-history`, then `repeated-history`.
+1. For profile updates, open an OpenSpec change against the affected capability and edit only its
    `capability.toml`.
-4. For registry updates, open an OpenSpec change and edit only
+1. For registry updates, open an OpenSpec change and edit only
    `.config/tooling/repo/openspec_dynamic_facets.toml`.
-5. Leave `single-history` candidates as historical evidence unless active work repeats the pressure.
-6. Regenerate `di-effect repo openspec routing-signals` and `di-effect repo openspec profile-repair
-   plan` after any accepted repair.
+1. Leave `single-history` candidates as historical evidence unless active work repeats the pressure.
+1. Regenerate `di-effect repo openspec routing-signals` and
+   `di-effect repo openspec profile-repair plan` after any accepted repair.
 
 Do not add a central facet-capability matrix. Capability ownership remains direct and MECE.
