@@ -1409,6 +1409,14 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND CLI framework checks, help-contract checks, smoke checks, and focused runtime tests MUST
   reject mismatches between the registry, pilot authority, parser contract, and runtime behavior
 
+#### Scenario: agent-harness governance command updates help projection lock
+
+- GIVEN a newly registered agent-harness governance check command exists on the command plane
+- WHEN protected branch publication evaluates CLI help-contract parity
+- THEN `resources/locks/cli-help-contract.lock.json` MUST include that command's public help
+  projection
+- AND the lock MUST be refreshed through `di-effect repo check cli help-contract --write`
+
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 
 Runtime readiness MUST route CLI framework pilot policy and command-plane registry payload changes

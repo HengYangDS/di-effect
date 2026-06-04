@@ -2137,6 +2137,14 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo check governance agent-harness",
+      "help_exit_code": 0,
+      "options": [],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/agent_harness/surface_map.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo check governance ai-signature-residue",
       "help_exit_code": 0,
       "options": [
