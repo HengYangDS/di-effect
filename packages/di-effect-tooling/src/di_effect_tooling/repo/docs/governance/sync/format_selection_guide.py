@@ -39,6 +39,10 @@ DEFAULT_CHECK = False
 _FORMAT_SELECTION_POLICY_ENV = 'DI_EFFECT_FORMAT_SELECTION_POLICY_PATH'
 _FORMAT_SELECTION_POLICY_DEFAULT_PATH = Path('.config/tooling/repo/format_selection.toml')
 FILE_METADATA: dict[str, tuple[str, str]] = {
+    'docs/_meta/agent_harness_surface_map.json': (
+        'Generated',
+        'Agent harness surface map export.',
+    ),
     'docs/_meta/agent_manifest.json': (
         'Generated',
         'DocOS stable-path and machine-doc manifest export.',

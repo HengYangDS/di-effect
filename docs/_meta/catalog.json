@@ -1394,7 +1394,7 @@
       "path": "guides/reference/format-selection-guide.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 28361,
+      "size_bytes": 28672,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",

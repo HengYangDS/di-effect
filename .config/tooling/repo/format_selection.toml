@@ -112,6 +112,7 @@ disallowed = [
 [json]
 # Explicit JSON file allowlist for stable machine-readable contracts/artifacts.
 allowed_files = [
+  "docs/_meta/agent_harness_surface_map.json",
   "docs/_meta/agent_manifest.json",
   "docs/_meta/catalog.json",
   "docs/_meta/decision_record_manifest.json",
