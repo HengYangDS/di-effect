@@ -2974,6 +2974,7 @@
         "capability-profiles"
       ],
       "module": "di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles",
+      "kind": "cyclopts_app",
       "help": "Fail when tracked OpenSpec capability-local profiles drift from live specs.",
       "example": "di-effect repo openspec check capability-profiles"
     },

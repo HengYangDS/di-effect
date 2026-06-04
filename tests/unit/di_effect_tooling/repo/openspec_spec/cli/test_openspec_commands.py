@@ -13,6 +13,7 @@ import di_effect_tooling.cli.reporting.checks.report as reporting_module
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.governed as artifact_paths_governed
 import di_effect_tooling.repo.openspec_change.surface.artifact_paths.inspection as artifact_paths_inspection
 import di_effect_tooling.repo.openspec_spec.cli.checks.artifact_paths as artifact_paths_module
+import di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles as capability_profiles_module
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -33,6 +34,67 @@ def test_artifact_paths_cli_declares_cyclopts_app_contract() -> None:
     )
     assert artifact_paths_module.app is not None
     assert callable(artifact_paths_module.main)
+
+
+def test_capability_profiles_cli_declares_cyclopts_app_contract() -> None:
+    assert (
+        build_command_plane_tool_text('repo.openspec.check.capability-profiles')
+        == capability_profiles_module.PUBLIC_COMMAND
+    )
+    assert capability_profiles_module.app is not None
+    assert callable(capability_profiles_module.main)
+
+
+def test_capability_profiles_main_reexecs_with_forwarded_runtime_options(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    calls = {}
+    config_path = tmp_path / 'repo.toml'
+    write_toml_text_file(config_path, '[local]\n')
+
+    monkeypatch.setattr(capability_profiles_module, 'repo_root', lambda: tmp_path)
+
+    def _fake_reexec(
+        module_name: object, argv: object, *, root: object, reexec_env: object, env: object = None
+    ) -> int:  # noqa: ANN001
+        del env
+        calls['module_name'] = module_name
+        calls['argv'] = tuple(argv)
+        calls['root'] = root
+        calls['reexec_env'] = reexec_env
+        return 17
+
+    monkeypatch.setattr(
+        capability_profiles_module,
+        'maybe_reexec_module_in_host_env',
+        _fake_reexec,
+    )
+
+    assert (
+        capability_profiles_module.main(
+            [
+                '--config',
+                str(config_path),
+                '--config-section',
+                'local',
+                '--log-json',
+            ]
+        )
+        == 17
+    )
+    assert calls == {
+        'module_name': 'di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles',
+        'argv': (
+            '--config',
+            str(config_path),
+            '--config-section',
+            'local',
+            '--log-json',
+        ),
+        'root': tmp_path,
+        'reexec_env': 'DI_EFFECT_REPO_OPENSPEC_CAPABILITY_PROFILES_REEXEC',
+    }
 
 
 def test_artifact_paths_main_reexecs_with_forwarded_runtime_options(

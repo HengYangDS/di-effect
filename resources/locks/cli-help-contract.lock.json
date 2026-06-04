@@ -3504,7 +3504,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/capability_profiles.py",
       "version_flag": false
     },

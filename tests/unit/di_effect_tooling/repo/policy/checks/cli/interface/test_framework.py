@@ -107,6 +107,7 @@ def test_cli_framework_decision_keeps_cyclopts_as_bounded_pilot() -> None:
         'repo.check.worktree.single-writer',
         'repo.normalize.module-layout',
         'repo.openspec.check.artifact-paths',
+        'repo.openspec.check.capability-profiles',
         'repo.openspec.check.toolchain-probe',
     )
     assert any(

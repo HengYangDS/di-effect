@@ -10,15 +10,13 @@ Boundary: CLI option binding and host-env delegation only; profile loading and v
 # ============================================================================
 
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.result.issues import emit_issue_check_outcome
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
 from di_effect_tooling.repo.host_env.runtime.reexec import maybe_reexec_module_in_host_env
 from di_effect_tooling.repo.openspec_spec.cli._control import attach_control_args
 from di_effect_tooling.repo.openspec_spec.cli._control import build_control_reexec_argv
@@ -31,6 +29,10 @@ from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.validation
 from di_effect_tooling.repo.openspec_spec.sources.taxonomy.reading import (
     read_live_capability_catalog,
 )
+from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -39,34 +41,62 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 _MODULE_NAME = 'di_effect_tooling.repo.openspec_spec.cli.checks.capability_profiles'
 _REEXEC_ENV = 'DI_EFFECT_REPO_OPENSPEC_CAPABILITY_PROFILES_REEXEC'
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.openspec.check.capability-profiles')
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Fail when tracked OpenSpec capability-local profiles drift from live specs.',
-    add_completion=False,
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command()
+@app.default
 def run(
-    ctx: typer.Context,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the OpenSpec capability-profile alignment check."""
-    return run_local_prepared_command(
+    args = prepare_cyclopts_callback_args(
         locals(),
-        runner=_run,
-        post_prepare=lambda args: attach_control_args(
+        explicit_options=_EXPLICIT_OPTIONS,
+    )
+    return _run(
+        attach_control_args(
             args,
             config_path=config_path,
             config_section=config_section,
             log_json=log_json,
-        ),
+        )
     )
 
 
@@ -87,10 +117,11 @@ def _collect_validation_state(root: Path) -> tuple[list[str], int, int]:
 
 
 def _run(args: object) -> int:
+    cli_args = require_runtime_namespace(args)
     root = repo_root()
     reexec_exit_code = maybe_reexec_module_in_host_env(
         _MODULE_NAME,
-        build_control_reexec_argv(args),
+        build_control_reexec_argv(cli_args),
         root=root,
         reexec_env=_REEXEC_ENV,
     )
@@ -118,4 +149,4 @@ def _run(args: object) -> int:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)
