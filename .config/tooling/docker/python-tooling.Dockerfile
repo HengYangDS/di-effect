@@ -20,7 +20,7 @@ RUN pip install --no-cache-dir --upgrade pip \
         typing-extensions \
         uvicorn
 
-RUN pip install --no-cache-dir 'dolphindb>=3.0.3.0' || true
+RUN pip install --no-cache-dir 'dolphindb>=3.0.4.2' || true
 
 WORKDIR /opt/di-effect
 ENTRYPOINT ["/opt/di-effect/di-effect"]

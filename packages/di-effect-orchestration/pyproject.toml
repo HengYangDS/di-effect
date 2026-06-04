@@ -49,7 +49,7 @@ airflow = [
 ]
 
 dagster = [
-  "dagster>=1.13.7",
+  "dagster>=1.13.8",
 ]
 
 dolphinscheduler = [
@@ -57,11 +57,11 @@ dolphinscheduler = [
 ]
 
 prefect = [
-  "prefect>=3.7.2",
+  "prefect>=3.7.3",
 ]
 
 kafka = [
-  "kafka-python>=2.3.1",
+  "kafka-python>=2.3.2",
 ]
 
 rabbitmq = [
@@ -73,7 +73,7 @@ rx = [
 ]
 
 temporal = [
-  "temporalio>=1.27.2",
+  "temporalio>=1.28.0",
 ]
 
 # ---------------------------------------------------------------------------

@@ -21,13 +21,13 @@ def test_build_markdownlint_command_uses_tracked_npx_fallback(
     def fake_build_npx_command(*args: object, **kwargs: object) -> list[str]:
         captured['args'] = args
         captured['kwargs'] = kwargs
-        return ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.16.0']
+        return ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.22.1']
 
     monkeypatch.setattr(lint_runtime, 'build_npx_command', fake_build_npx_command)
 
     command = lint_runtime.build_markdownlint_command(['docs/guide.md'])
 
-    assert command[:3] == ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.16.0']
+    assert command[:3] == ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.22.1']
     assert '--config' in command
     assert '--cache' in command
     assert '--no-globs' in command

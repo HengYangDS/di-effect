@@ -189,7 +189,7 @@ def test_resolve_npx_command_prefers_named_executable(monkeypatch: pytest.Monkey
     )
 
     assert resolve_commands.resolve_npx_command(
-        'markdownlint-cli2@0.16.0',
+        'markdownlint-cli2@0.22.1',
         exec_name='markdownlint-cli2',
         install_hint='install markdownlint',
     ) == ['/usr/local/bin/markdownlint-cli2']
@@ -203,10 +203,10 @@ def test_resolve_npx_command_falls_back_to_npx_package(monkeypatch: pytest.Monke
     )
 
     assert resolve_commands.resolve_npx_command(
-        'markdownlint-cli2@0.16.0',
+        'markdownlint-cli2@0.22.1',
         exec_name='markdownlint-cli2',
         install_hint='install markdownlint',
-    ) == ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.16.0']
+    ) == ['/usr/bin/npx', '--yes', 'markdownlint-cli2@0.22.1']
 
 
 def test_build_npx_command_returns_nominal_fallback_when_unavailable(
@@ -215,9 +215,9 @@ def test_build_npx_command_returns_nominal_fallback_when_unavailable(
     monkeypatch.setattr(resolve_commands.shutil, 'which', lambda _name: None)
 
     assert resolve_commands.build_npx_command(
-        'markdownlint-cli2@0.16.0',
+        'markdownlint-cli2@0.22.1',
         exec_name='markdownlint-cli2',
-    ) == ['npx', '--yes', 'markdownlint-cli2@0.16.0']
+    ) == ['npx', '--yes', 'markdownlint-cli2@0.22.1']
 
 
 def test_resolve_npx_command_returns_none_when_optional_and_unavailable(
@@ -227,7 +227,7 @@ def test_resolve_npx_command_returns_none_when_optional_and_unavailable(
 
     assert (
         resolve_commands.resolve_npx_command(
-            'markdownlint-cli2@0.16.0',
+            'markdownlint-cli2@0.22.1',
             exec_name='markdownlint-cli2',
             install_hint='install markdownlint',
             required=False,
@@ -249,7 +249,7 @@ def test_resolve_npx_command_exits_when_required_and_unavailable(
 
     with pytest.raises(SystemExit) as exc_info:
         resolve_commands.resolve_npx_command(
-            'markdownlint-cli2@0.16.0',
+            'markdownlint-cli2@0.22.1',
             exec_name='markdownlint-cli2',
             install_hint='install markdownlint',
         )

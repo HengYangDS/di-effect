@@ -54,7 +54,7 @@ repos:
   - id: pretty-format-ini
     args: [--autofix]
 - repo: https://github.com/adrienverge/yamllint
-  rev: v1.35.1
+  rev: v1.38.0
   hooks:
   - id: yamllint
     args: [-c, .config/lint/yaml/yamllint.yaml]
@@ -75,7 +75,7 @@ repos:
   # Ruff (pinned, consistent tooling)
   # ============================================================================
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.15.1
+  rev: v0.15.16
   hooks:
   - id: ruff
     name: Ruff lint (changed files)

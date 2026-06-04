@@ -8,7 +8,7 @@ owner = "architecture-committee"
 updated = "2026-03-07"
 
 [tool]
-npx_package = "markdownlint-cli2@0.16.0"
+npx_package = "markdownlint-cli2@0.22.1"
 
 [cache]
 enable_env = "DI_EFFECT_MARKDOWN_LINT_CACHE"

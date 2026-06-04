@@ -189,7 +189,7 @@ _PROVIDERS: Mapping[str, OrchestrationProvider] = {
         ),
         image=ProviderImage(
             repository='apache/dolphinscheduler-standalone-server',
-            tag='3.4.1',
+            tag='3.4.2',
         ),
         policy_bindings=(
             ProviderPolicyBinding('resource.queue', 'worker_group'),

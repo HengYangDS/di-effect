@@ -109,7 +109,7 @@ fsspec==2026.4.0
     #   dask
 googleapis-common-protos==1.75.0
     # via opentelemetry-exporter-otlp-proto-http
-great-expectations==1.17.2
+great-expectations==1.18.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
 grpcio==1.80.0
     # via
@@ -248,9 +248,9 @@ pathspec==0.12.1
     #   dbt-core
 platformdirs==4.10.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
-polars==1.41.1
+polars==1.41.2
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
-polars-runtime-32==1.41.1
+polars-runtime-32==1.41.2
     # via polars
 prompt-toolkit==3.0.52
     # via dask-sql

@@ -52,7 +52,7 @@ repos:
   - id: pretty-format-ini
     alias: pretty-format-ini-check
 - repo: https://github.com/adrienverge/yamllint
-  rev: v1.35.1
+  rev: v1.38.0
   hooks:
   - id: yamllint
     args: [-c, .config/lint/yaml/yamllint.yaml]
@@ -73,7 +73,7 @@ repos:
   # Ruff (pinned, consistent tooling)
   # ============================================================================
 - repo: https://github.com/astral-sh/ruff-pre-commit
-  rev: v0.15.1
+  rev: v0.15.16
   hooks:
   - id: ruff
     name: Ruff lint (changed files)
@@ -87,20 +87,20 @@ repos:
   # Notebooks / JSON Schema / Secrets / Spectral
   # ============================================================================
 - repo: https://github.com/kynan/nbstripout
-  rev: 0.6.1
+  rev: 0.9.1
   hooks:
   - id: nbstripout
     name: Strip Jupyter outputs
     files: \.ipynb$
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: 0.28.6
+  rev: 0.37.2
   hooks:
   - id: check-jsonschema
     name: Validate JSON Schemas
     files: ^resources/schema/.*\.json$
     args: [--schemafile, https://json-schema.org/draft-07/schema]
 - repo: https://github.com/gitleaks/gitleaks
-  rev: v8.18.4
+  rev: v8.30.1
   hooks:
   - id: gitleaks
     args: [detect, --source, ., --config, .gitleaks.toml, --redact]
@@ -158,7 +158,7 @@ repos:
     files: \.(ini|cfg)$
   - id: spectral
     name: Spectral lint (JSON/YAML schemas)
-    entry: npx --yes @stoplight/spectral-cli@6.15.0 lint
+    entry: npx --yes @stoplight/spectral-cli@6.16.0 lint
     language: system
     types_or: [json, yaml]
     files: ^resources/schema/.*\.(json|ya?ml)$

@@ -21,8 +21,6 @@ anyio==4.13.0
     # via httpx
 asgiref==3.11.1
     # via mixpanel
-asn1crypto==1.5.1
-    # via snowflake-connector-python
 attrs==26.1.0
     # via
     #   aiohttp
@@ -47,14 +45,11 @@ azure-keyvault-secrets==4.11.0
 babel==2.18.0
     # via agate
 boto3==1.41.5
-    # via
-    #   openmetadata-ingestion
-    #   snowflake-connector-python
+    # via openmetadata-ingestion
 botocore==1.41.6
     # via
     #   boto3
     #   s3transfer
-    #   snowflake-connector-python
 cached-property==1.5.2
     # via
     #   acryl-datahub
@@ -66,20 +61,15 @@ certifi==2026.5.20
     #   kubernetes
     #   requests
     #   sentry-sdk
-    #   snowflake-connector-python
-cffi==1.17.1
-    # via
-    #   cryptography
-    #   snowflake-connector-python
+cffi==2.0.0 ; platform_python_implementation != 'PyPy'
+    # via cryptography
 chardet==4.0.0
     # via
     #   collate-sqlfluff
     #   diff-cover
     #   openmetadata-ingestion
 charset-normalizer==3.4.7
-    # via
-    #   requests
-    #   snowflake-connector-python
+    # via requests
 click==8.3.3
     # via
     #   acryl-datahub
@@ -92,7 +82,7 @@ click-default-group==1.2.4
     # via acryl-datahub
 click-spinner==0.1.10
     # via acryl-datahub
-collate-data-diff==0.11.10
+collate-data-diff==0.11.11
     # via openmetadata-ingestion
 collate-sqlfluff==3.5.3
     # via collate-sqllineage
@@ -107,26 +97,14 @@ colorama==0.4.6
     #   tqdm
 cramjam==2.11.0
     # via acryl-datahub
-cryptography==45.0.7 ; python_full_version >= '3.14' and platform_python_implementation != 'PyPy'
+cryptography==48.0.0
     # via
     #   azure-identity
     #   google-auth
     #   msal
     #   openmetadata-ingestion
     #   pyjwt
-    #   pyopenssl
     #   secretstorage
-    #   snowflake-connector-python
-cryptography==46.0.0 ; python_full_version < '3.14' or platform_python_implementation == 'PyPy'
-    # via
-    #   azure-identity
-    #   google-auth
-    #   msal
-    #   openmetadata-ingestion
-    #   pyjwt
-    #   pyopenssl
-    #   secretstorage
-    #   snowflake-connector-python
 daff==1.4.2
     # via dbt-core
 dbt-adapters==1.24.2
@@ -168,8 +146,6 @@ email-validator==2.3.0
     # via openmetadata-ingestion
 expandvars==1.1.2
     # via acryl-datahub
-filelock==3.29.0
-    # via snowflake-connector-python
 frozenlist==1.8.0
     # via
     #   aiohttp
@@ -222,7 +198,6 @@ idna==3.17
     #   email-validator
     #   httpx
     #   requests
-    #   snowflake-connector-python
     #   yarl
 ijson==3.5.0
     # via acryl-datahub
@@ -320,8 +295,6 @@ mypy-extensions==1.1.0
     # via
     #   openmetadata-ingestion
     #   typing-inspect
-mysql-connector-python==9.7.0
-    # via openmetadata-ingestion
 networkx==3.6.1
     # via
     #   collate-sqllineage
@@ -330,9 +303,9 @@ numpy==2.4.6
     # via shapely
 oauthlib==3.3.1
     # via requests-oauthlib
-openlineage-python==1.47.1
+openlineage-python==1.48.0
     # via -r .config/requirements/requirements-optional-pydantic-governance.txt
-openmetadata-ingestion==1.12.9.0
+openmetadata-ingestion==1.12.10.0
     # via -r .config/requirements/requirements-optional-pydantic-governance.txt
 orderly-set==5.5.0
     # via deepdiff
@@ -344,7 +317,6 @@ packaging==25.0
     #   openlineage-python
     #   openmetadata-ingestion
     #   pytest
-    #   snowflake-connector-python
 parsedatetime==2.6
     # via agate
 pathspec==0.12.1
@@ -356,7 +328,6 @@ platformdirs==4.10.0
     # via
     #   -r .config/requirements/requirements-optional-pydantic-governance.txt
     #   collate-sqlfluff
-    #   snowflake-connector-python
 pluggy==1.6.0
     # via
     #   diff-cover
@@ -392,7 +363,7 @@ pyasn1==0.6.3
     # via pyasn1-modules
 pyasn1-modules==0.4.2
     # via google-auth
-pycparser==3.0
+pycparser==3.0 ; implementation_name != 'PyPy' and platform_python_implementation != 'PyPy'
     # via cffi
 pydantic==2.11.10
     # via
@@ -413,13 +384,9 @@ pygments==2.20.0
     #   pytest
     #   rich
 pyjwt==2.13.0
-    # via
-    #   msal
-    #   snowflake-connector-python
+    # via msal
 pymysql==1.2.0
     # via openmetadata-ingestion
-pyopenssl==25.3.0
-    # via snowflake-connector-python
 pyreadline3==3.5.6 ; sys_platform == 'win32'
     # via humanfriendly
 pytest==9.0.3
@@ -449,7 +416,6 @@ pytz==2026.2
     # via
     #   dbt-adapters
     #   dbt-core
-    #   snowflake-connector-python
 pywin32==311 ; sys_platform == 'win32'
     # via docker
 pywin32-ctypes==0.2.3 ; sys_platform == 'win32'
@@ -484,7 +450,6 @@ requests==2.34.2
     #   requests-aws4auth
     #   requests-file
     #   requests-oauthlib
-    #   snowflake-connector-python
     #   snowplow-tracker
 requests-aws4auth==1.3.2
     # via openmetadata-ingestion
@@ -519,12 +484,8 @@ six==1.17.0
     #   avro-gen3
     #   kubernetes
     #   python-dateutil
-snowflake-connector-python==3.18.0
-    # via openmetadata-ingestion
 snowplow-tracker==1.1.0
     # via dbt-core
-sortedcontainers==2.4.0
-    # via snowflake-connector-python
 sqlalchemy==1.4.54
     # via openmetadata-ingestion
 sqlglot==29.0.1
@@ -548,8 +509,6 @@ toml==0.10.2
     # via
     #   acryl-datahub
     #   collate-data-diff
-tomlkit==0.15.0
-    # via snowflake-connector-python
 tqdm==4.67.3
     # via collate-sqlfluff
 typing-extensions==4.15.0
@@ -569,10 +528,8 @@ typing-extensions==4.15.0
     #   mashumaro
     #   pydantic
     #   pydantic-core
-    #   pyopenssl
     #   python-utils
     #   referencing
-    #   snowflake-connector-python
     #   snowplow-tracker
     #   typing-inspect
     #   typing-inspection
@@ -586,7 +543,7 @@ typing-inspection==0.4.2
     #   pydantic-settings
 tzdata==2026.2 ; sys_platform == 'win32'
     # via agate
-urllib3==1.26.20
+urllib3==2.7.0
     # via
     #   botocore
     #   collate-data-diff

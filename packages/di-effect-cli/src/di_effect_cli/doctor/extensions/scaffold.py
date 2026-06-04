@@ -83,7 +83,7 @@ def scaffold_plugin(  # noqa: C901 - CLI scaffold flow
                     'requires-python': '>=3.12,<3.15',
                     'dependencies': [
                         'di-effect-core>=0.4.0',
-                        'typer>=0.26.3',
+                        'typer>=0.26.7',
                     ],
                     'entry-points': {
                         'di_effect_cli.plugins': {

@@ -16,7 +16,7 @@
     "fetch": {
       "command": "uvx",
       "args": [
-        "mcp-server-fetch==2025.4.7"
+        "mcp-server-fetch==2026.6.4"
       ],
       "_meta": {
         "description": "HTTP fetch for external docs/APIs.",
@@ -96,7 +96,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@wonderwhy-er/desktop-commander@0.2.37"
+        "@wonderwhy-er/desktop-commander@0.2.41"
       ],
       "_meta": {
         "description": "Local OS automation.",

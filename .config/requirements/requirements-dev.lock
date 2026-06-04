@@ -16,6 +16,8 @@ annotated-types==0.7.0
     # via pydantic
 anyio==4.13.0
     # via starlette
+ast-serialize==0.5.0 ; python_full_version < '3.15'
+    # via mypy
 astroid==4.0.4 ; python_full_version < '3.15'
     # via pylint
 attrs==26.1.0
@@ -27,7 +29,7 @@ attrs==26.1.0
     #   referencing
 babel==2.18.0 ; python_full_version < '3.15'
     # via sphinx
-bandit==1.9.3 ; python_full_version < '3.15'
+bandit==1.9.4 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 beautifulsoup4==4.14.3 ; python_full_version < '3.15'
     # via furo
@@ -47,7 +49,7 @@ certifi==2026.5.20 ; python_full_version < '3.15'
     # via requests
 cfgv==3.5.0 ; python_full_version < '3.15'
     # via pre-commit
-chardet==5.2.0 ; python_full_version < '3.15'
+chardet==7.4.3 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 charset-normalizer==3.4.7 ; python_full_version < '3.15'
     # via
@@ -62,7 +64,7 @@ click==8.4.1
     #   import-linter
     #   pydoclint
     #   uvicorn
-codespell==2.4.1 ; python_full_version < '3.15'
+codespell==2.4.2 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 colorama==0.4.6 ; python_full_version < '3.15' or sys_platform == 'win32'
     # via
@@ -92,7 +94,7 @@ dill==0.4.1 ; python_full_version < '3.15'
     # via pylint
 distlib==0.4.0 ; python_full_version < '3.15'
     # via virtualenv
-docformatter==1.7.5 ; python_full_version < '3.14'
+docformatter==1.7.8 ; python_full_version < '3.14'
     # via -r .config/requirements/requirements-dev.txt
 docstr-coverage==2.3.2 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
@@ -110,12 +112,10 @@ duckdb==1.5.3
     # via -r .config/requirements/requirements-dev.txt
 execnet==2.1.2
     # via pytest-xdist
-faker==40.19.1
+faker==40.21.0
     # via -r .config/requirements/requirements-dev.txt
 fastapi==0.136.3
-    # via
-    #   -r .config/requirements/requirements-dev.txt
-    #   import-linter
+    # via -r .config/requirements/requirements-dev.txt
 filelock==3.29.0 ; python_full_version < '3.15'
     # via
     #   cachecontrol
@@ -132,7 +132,7 @@ grimp==3.14 ; python_full_version < '3.15'
     #   import-linter
 h11==0.16.0
     # via uvicorn
-hypothesis==6.155.0 ; python_full_version < '3.15'
+hypothesis==6.155.1 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 identify==2.6.19 ; python_full_version < '3.15'
     # via pre-commit
@@ -142,7 +142,7 @@ idna==3.17
     #   requests
 imagesize==2.0.0 ; python_full_version < '3.15'
     # via sphinx
-import-linter==2.10 ; python_full_version < '3.15'
+import-linter==2.11 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 iniconfig==2.3.0
     # via pytest
@@ -153,15 +153,18 @@ jinja2==3.1.6 ; python_full_version < '3.15'
     #   myst-parser
     #   pyan3
     #   sphinx
+    #   sphinxcontrib-mermaid
 jsonschema==4.26.0
     # via -r .config/requirements/requirements-dev.txt
 jsonschema-specifications==2025.9.1
     # via jsonschema
 lazy-object-proxy==1.12.0
     # via -r .config/requirements/requirements-dev.txt
+librt==0.11.0 ; python_full_version < '3.15' and platform_python_implementation != 'PyPy'
+    # via mypy
 license-expression==30.4.4 ; python_full_version < '3.15'
     # via cyclonedx-python-lib
-markdown-it-py==3.0.0
+markdown-it-py==4.2.0
     # via
     #   mdformat
     #   mdformat-gfm
@@ -172,21 +175,18 @@ markupsafe==3.0.3 ; python_full_version < '3.15'
     # via jinja2
 mccabe==0.7.0 ; python_full_version < '3.15'
     # via pylint
-mdformat==0.7.22 ; python_full_version < '3.15'
+mdformat==1.0.0 ; python_full_version < '3.15'
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   mdformat-black
     #   mdformat-frontmatter
     #   mdformat-gfm
-    #   mdformat-tables
 mdformat-black==0.1.1 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-mdformat-frontmatter==2.0.10 ; python_full_version < '3.15'
+mdformat-frontmatter==2.1.2 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-mdformat-gfm==0.4.1 ; python_full_version < '3.15'
+mdformat-gfm==1.0.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-mdformat-tables==1.0.0 ; python_full_version < '3.15'
-    # via mdformat-gfm
 mdit-py-plugins==0.6.1 ; python_full_version < '3.15'
     # via
     #   mdformat-frontmatter
@@ -196,14 +196,14 @@ mdurl==0.1.2
     # via markdown-it-py
 msgpack==1.1.2 ; python_full_version < '3.15'
     # via cachecontrol
-mypy==1.18.2 ; python_full_version < '3.15'
+mypy==2.1.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 mypy-extensions==1.1.0
     # via
     #   -r .config/requirements/requirements-dev.txt
     #   black
     #   mypy
-myst-parser==2.0.0 ; python_full_version < '3.15'
+myst-parser==5.1.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 nodeenv==1.10.0 ; python_full_version < '3.15'
     # via pre-commit
@@ -249,21 +249,21 @@ pluggy==1.6.0
     #   pytest
     #   pytest-cov
     #   tox
-pre-commit==4.5.1 ; python_full_version < '3.15'
+pre-commit==4.6.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 py-cpuinfo==9.0.0 ; python_full_version < '3.15'
     # via pytest-benchmark
 py-serializable==2.1.0 ; python_full_version < '3.15'
     # via cyclonedx-python-lib
-pyan3==1.2.0 ; python_full_version < '3.15'
+pyan3==2.6.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 pydantic==2.13.4
     # via fastapi
 pydantic-core==2.46.4
     # via pydantic
-pydeps==3.0.2 ; python_full_version < '3.15'
+pydeps==3.0.6 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-pydoclint==0.8.3 ; python_full_version < '3.15'
+pydoclint==0.8.6 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 pygments==2.20.0
     # via
@@ -342,15 +342,17 @@ rich==15.0.0
     #   typer
 rich-rst==2.0.1
     # via cyclopts
+roman-numerals==4.1.0 ; python_full_version < '3.15'
+    # via sphinx
 rpds-py==2026.5.1
     # via
     #   jsonschema
     #   referencing
 ruamel-yaml==0.19.1 ; python_full_version < '3.15'
     # via mdformat-frontmatter
-ruff==0.15.1 ; python_full_version < '3.15'
+ruff==0.15.16 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-rust-just==1.46.0 ; python_full_version < '3.15'
+rust-just==1.51.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 shellingham==1.5.4
     # via typer
@@ -362,7 +364,7 @@ sortedcontainers==2.4.0 ; python_full_version < '3.15'
     #   hypothesis
 soupsieve==2.8.4 ; python_full_version < '3.15'
     # via beautifulsoup4
-sphinx==7.4.7 ; python_full_version < '3.15'
+sphinx==9.0.4 ; python_full_version < '3.15'
     # via
     #   furo
     #   myst-parser
@@ -384,7 +386,7 @@ sphinxcontrib-htmlhelp==2.1.0 ; python_full_version < '3.15'
     # via sphinx
 sphinxcontrib-jsmath==1.0.1 ; python_full_version < '3.15'
     # via sphinx
-sphinxcontrib-mermaid==1.2.3 ; python_full_version < '3.15'
+sphinxcontrib-mermaid==2.0.2 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 sphinxcontrib-qthelp==2.0.0 ; python_full_version < '3.15'
     # via sphinx
@@ -409,13 +411,13 @@ tomli-w==1.2.0 ; python_full_version < '3.15'
     #   tox
 tomlkit==0.15.0 ; python_full_version < '3.15'
     # via pylint
-tox==4.55.0 ; python_full_version < '3.15'
+tox==4.55.1 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 tqdm==4.67.3 ; python_full_version < '3.15'
     # via docstr-coverage
-ty==0.0.34 ; python_full_version < '3.15'
+ty==0.0.43 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-typer==0.26.3
+typer==0.26.7
     # via -r .config/requirements/requirements-dev.txt
 typing-extensions==4.15.0
     # via
@@ -440,17 +442,13 @@ typing-inspection==0.4.2
     #   pydantic
 tzdata==2026.2 ; sys_platform == 'win32'
     # via faker
-untokenize==0.1.1 ; python_full_version < '3.14'
-    # via docformatter
 urllib3==2.7.0 ; python_full_version < '3.15'
     # via requests
-uvicorn==0.48.0
-    # via
-    #   -r .config/requirements/requirements-dev.txt
-    #   import-linter
+uvicorn==0.49.0
+    # via -r .config/requirements/requirements-dev.txt
 virtualenv==21.4.1 ; python_full_version < '3.15'
     # via
     #   pre-commit
     #   tox
 wcwidth==0.7.0 ; python_full_version < '3.15'
-    # via mdformat-tables
+    # via mdformat-gfm

@@ -2,7 +2,7 @@ name: di-effect-dolphinscheduler
 
 services:
   dolphinscheduler:
-    image: apache/dolphinscheduler-standalone-server:3.4.1
+    image: apache/dolphinscheduler-standalone-server:3.4.2
     container_name: di-effect-dolphinscheduler-dolphinscheduler
     environment:
       TZ: Asia/Shanghai

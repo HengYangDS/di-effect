@@ -83,7 +83,7 @@ _TEMPORAL_COMMAND_REGISTRY_PATH = (
 _REQUIRED_TEMPORAL_COMPOSE_IMAGES: Sequence[str] = (
     'temporalio/server:1.31.0',
     'temporalio/admin-tools:1.31.0',
-    'temporalio/ui:2.49.1',
+    'temporalio/ui:2.50.0',
 )
 _REQUIRED_TEMPORAL_SERVER_COMPOSE_TOKENS: Sequence[str] = (
     'temporal-schema',

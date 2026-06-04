@@ -53,7 +53,7 @@ croniter = [
 ]
 
 kafka = [
-  "kafka-python>=2.3.1",
+  "kafka-python>=2.3.2",
 ]
 
 memmap = [
@@ -65,7 +65,7 @@ pandas = [
 ]
 
 great_expectations = [
-  "great-expectations>=1.17.2",
+  "great-expectations>=1.18.0",
 ]
 
 dbt = [
@@ -73,7 +73,7 @@ dbt = [
 ]
 
 polars = [
-  "polars>=1.41.1",
+  "polars>=1.41.2",
 ]
 
 pyarrow = [

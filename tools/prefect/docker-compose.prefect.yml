@@ -2,7 +2,7 @@ name: di-effect-prefect
 
 services:
   prefect-server:
-    image: prefecthq/prefect:3.7.2-python3.12
+    image: prefecthq/prefect:3.7.3-python3.12
     container_name: di-effect-prefect-prefect-server
     restart: unless-stopped
     environment:
@@ -32,7 +32,7 @@ services:
     - tools_default
 
   prefect-worker:
-    image: prefecthq/prefect:3.7.2-python3.12
+    image: prefecthq/prefect:3.7.3-python3.12
     container_name: di-effect-prefect-prefect-worker
     restart: unless-stopped
     depends_on:

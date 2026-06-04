@@ -12,9 +12,9 @@ platformdirs>=4.10.0
 
 apache-airflow>=3.2.2
 apache-dolphinscheduler>=4.1.0
-dagster>=1.13.7
-kafka-python>=2.3.1
+dagster>=1.13.8
+kafka-python>=2.3.2
 pika>=1.4.1
-prefect>=3.7.2
+prefect>=3.7.3
 rx>=3.2.0
-temporalio>=1.27.2
+temporalio>=1.28.0

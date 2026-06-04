@@ -33,7 +33,7 @@ x-temporal-worker-resources: &temporal-worker-resources
 services:
   temporal-postgres:
     container_name: di-effect-temporal-temporal-postgres
-    image: postgres:17.9
+    image: postgres:17.10
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${TEMPORAL_POSTGRES_USER}
@@ -139,7 +139,7 @@ services:
 
   temporal-ui:
     container_name: di-effect-temporal-temporal-ui
-    image: temporalio/ui:2.49.1
+    image: temporalio/ui:2.50.0
     restart: unless-stopped
     depends_on:
       temporal:

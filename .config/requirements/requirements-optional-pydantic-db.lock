@@ -17,9 +17,9 @@ aliyun-python-sdk-kms==2.16.5
     # via oss2
 annotated-types==0.7.0
     # via pydantic
-boto3==1.43.17
+boto3==1.43.22
     # via -r .config/requirements/requirements-optional-pydantic-db.txt
-botocore==1.43.17
+botocore==1.43.22
     # via
     #   boto3
     #   s3transfer

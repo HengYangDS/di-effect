@@ -5,7 +5,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@marcelo-ochoa/server-mysql@1.0.5",
+        "@marcelo-ochoa/server-mysql@1.0.7",
         "${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}"
       ],
       "env": {
@@ -21,7 +21,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@connorbritain/mssql-mcp-reader@0.3.1"
+        "@connorbritain/mssql-mcp-reader@0.4.2"
       ],
       "env": {
         "SERVER_NAME": "${DI_EFFECT_IT_MSSQL_SERVER_NAME}",
@@ -38,7 +38,7 @@
     "duckdb": {
       "command": "uvx",
       "args": [
-        "mcp-server-motherduck==1.0.2",
+        "mcp-server-motherduck==1.0.6",
         "--db-path",
         "${DI_EFFECT_IT_DUCKDB_PATH}"
       ],

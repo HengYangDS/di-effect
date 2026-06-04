@@ -2,7 +2,7 @@ name: di-effect-lineage
 
 services:
   marquez-db:
-    image: postgres:17.9
+    image: postgres:17.10
     container_name: di-effect-lineage-marquez-db
     environment:
       POSTGRES_USER: ${MARQUEZ_DB_USER}
@@ -21,7 +21,7 @@ services:
     - tools_default
 
   marquez:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez:0.50.0
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez:0.51.1
     container_name: di-effect-lineage-marquez
     restart: unless-stopped
     environment:
@@ -53,7 +53,7 @@ services:
     - tools_default
 
   marquez-web:
-    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez-web:0.50.0
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/marquezproject/marquez-web:0.51.1
     container_name: di-effect-lineage-marquez-web
     environment:
       MARQUEZ_HOST: ${MARQUEZ_HOST}

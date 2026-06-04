@@ -44,7 +44,7 @@ def test_apply_mcp_target_payload_replaces_semantic_memory_and_strips_local_meta
             },
             'desktop-commander': {
                 'command': 'npx',
-                'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+                'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.41'],
                 '_meta': {'description': 'desktop', 'priority': 'P2'},
             },
             'filesystem': {'command': 'npx'},
@@ -63,7 +63,7 @@ def test_apply_mcp_target_payload_replaces_semantic_memory_and_strips_local_meta
     assert 'env' not in adapted['mcpServers']['memory']
     assert adapted['mcpServers']['desktop-commander'] == {
         'command': 'npx',
-        'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37'],
+        'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.41'],
     }
     assert payload['mcpServers']['memory']['args'] == ['-y', 'mcp-ai-memory@2.0.1']
     assert '_meta' in payload['mcpServers']['desktop-commander']

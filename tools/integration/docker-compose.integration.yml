@@ -3,7 +3,7 @@ name: di-effect-integration
 services:
   postgres:
     container_name: di-effect-integration-postgres
-    image: postgres:17.9
+    image: postgres:17.10
     environment:
       POSTGRES_USER: ${DI_EFFECT_IT_POSTGRES_USER}
       POSTGRES_PASSWORD: ${DI_EFFECT_IT_POSTGRES_PASSWORD}
@@ -22,7 +22,7 @@ services:
 
   mysql:
     container_name: di-effect-integration-mysql
-    image: mysql:8.4.8
+    image: mysql:8.4.9
     environment:
       MYSQL_ROOT_PASSWORD: ${DI_EFFECT_IT_MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${DI_EFFECT_IT_MYSQL_DATABASE}
@@ -100,7 +100,7 @@ services:
 
   redis:
     container_name: di-effect-integration-redis
-    image: redis:8.6.1
+    image: redis:8.8.0
     ports:
     - ${DI_EFFECT_IT_REDIS_PORT}:6379
     healthcheck:
@@ -115,7 +115,7 @@ services:
 
   rabbitmq:
     container_name: di-effect-integration-rabbitmq
-    image: rabbitmq:4.2.5-management
+    image: rabbitmq:4.2.7-management
     environment:
       RABBITMQ_DEFAULT_USER: ${DI_EFFECT_IT_RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${DI_EFFECT_IT_RABBITMQ_PASSWORD}
@@ -134,7 +134,7 @@ services:
 
   kafka:
     container_name: di-effect-integration-kafka
-    image: mirror.gcr.io/redpandadata/redpanda:v25.3.11
+    image: mirror.gcr.io/redpandadata/redpanda:v25.3.14
     command:
     - redpanda
     - start
@@ -165,7 +165,7 @@ services:
 
   dolphindb:
     container_name: di-effect-integration-dolphindb
-    image: dolphindb/dolphindb:v3.00.4
+    image: dolphindb/dolphindb:v3.00.5
     profiles:
     - heavy
     ports:

@@ -48,7 +48,7 @@ def test_provider_registry_records_latest_supported_provider_versions() -> None:
         f'prefecthq/prefect:{prefect_version}-python3.12'
     )
     assert provider_image_reference(PROVIDER_DOLPHINSCHEDULER) == (
-        'apache/dolphinscheduler-standalone-server:3.4.1'
+        'apache/dolphinscheduler-standalone-server:3.4.2'
     )
 
 

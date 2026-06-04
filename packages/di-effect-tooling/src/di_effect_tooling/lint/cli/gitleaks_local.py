@@ -179,7 +179,7 @@ def _emit_binary_install_hints() -> None:
     emit_line('    Put `gitleaks` on PATH or set DI_EFFECT_GITLEAKS_BIN=/path/to/gitleaks')
     emit_line('  Linux/macOS (bash):')
     emit_line(
-        '    GITLEAKS_VERSION=8.18.4 && mkdir -p .bin && '
+        '    GITLEAKS_VERSION=8.30.1 && mkdir -p .bin && '
         'curl -sL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/'
         'gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz -C .bin gitleaks'
     )
@@ -187,7 +187,7 @@ def _emit_binary_install_hints() -> None:
     emit_line('    brew install gitleaks')
     emit_line('  Windows (PowerShell):')
     emit_line(
-        "    $v='8.18.4'; New-Item -ItemType Directory -Force .bin | Out-Null; "
+        "    $v='8.30.1'; New-Item -ItemType Directory -Force .bin | Out-Null; "
         '$zip=".bin/gitleaks.zip"; '
         'Invoke-WebRequest -Uri "https://github.com/gitleaks/gitleaks/releases/download/v$v/gitleaks_${v}_windows_x64.zip" -OutFile $zip; '
         'Expand-Archive -Path $zip -DestinationPath .bin -Force'

@@ -24,7 +24,7 @@ priority = "P1"
 
 [servers.fetch]
 command = "uvx"
-args = ["mcp-server-fetch==2025.4.7"]
+args = ["mcp-server-fetch==2026.6.4"]
 
 [servers.fetch._meta]
 description = "HTTP fetch for external docs/APIs."
@@ -83,7 +83,7 @@ priority = "P3"
 
 [servers.desktop-commander]
 command = "npx"
-args = ["-y", "@wonderwhy-er/desktop-commander@0.2.37"]
+args = ["-y", "@wonderwhy-er/desktop-commander@0.2.41"]
 
 [servers.desktop-commander._meta]
 description = "Local OS automation."
@@ -108,7 +108,7 @@ priority = "P2"
 
 [servers.context7]
 command = "npx"
-args = ["-y", "@upstash/context7-mcp@2.1.2"]
+args = ["-y", "@upstash/context7-mcp@3.1.0"]
 
 [servers.context7.env]
 CONTEXT7_API_KEY = "${CONTEXT7_API_KEY}"
@@ -121,7 +121,7 @@ priority = "P1"
 command = "npx"
 args = [
   "-y",
-  "@arabold/docs-mcp-server@2.0.4",
+  "@arabold/docs-mcp-server@2.4.0",
   "mcp",
   "--protocol",
   "stdio",
@@ -181,7 +181,7 @@ priority = "P2"
 
 [servers.mysql]
 command = "npx"
-args = ["-y", "@marcelo-ochoa/server-mysql@1.0.5", "${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}"]
+args = ["-y", "@marcelo-ochoa/server-mysql@1.0.7", "${DI_EFFECT_IT_MYSQL_CONNECTION_STRING}"]
 
 [servers.mysql.env]
 MYSQL_USER = "${DI_EFFECT_IT_MYSQL_USER}"
@@ -193,7 +193,7 @@ priority = "P1"
 
 [servers.mssql-reader]
 command = "npx"
-args = ["-y", "@connorbritain/mssql-mcp-reader@0.3.1"]
+args = ["-y", "@connorbritain/mssql-mcp-reader@0.4.2"]
 
 [servers.mssql-reader.env]
 SERVER_NAME = "${DI_EFFECT_IT_MSSQL_SERVER_NAME}"
@@ -208,7 +208,7 @@ priority = "P1"
 
 [servers.duckdb]
 command = "uvx"
-args = ["mcp-server-motherduck==1.0.2", "--db-path", "${DI_EFFECT_IT_DUCKDB_PATH}"]
+args = ["mcp-server-motherduck==1.0.6", "--db-path", "${DI_EFFECT_IT_DUCKDB_PATH}"]
 
 [servers.duckdb.env]
 MOTHERDUCK_TOKEN = "${MOTHERDUCK_TOKEN}"

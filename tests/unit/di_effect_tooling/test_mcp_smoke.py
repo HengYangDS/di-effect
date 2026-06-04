@@ -227,7 +227,7 @@ def test_check_server_ignores_broken_resource_error_after_success(
     async def _run() -> object:
         return await smoke_module._check_server(  # noqa: SLF001
             'desktop-commander',
-            {'command': 'npx.cmd', 'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.37']},
+            {'command': 'npx.cmd', 'args': ['-y', '@wonderwhy-er/desktop-commander@0.2.41']},
             str(tmp_path),
             str(tmp_path / 'control_plane'),
             2,

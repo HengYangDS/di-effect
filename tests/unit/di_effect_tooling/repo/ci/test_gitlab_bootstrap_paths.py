@@ -432,7 +432,7 @@ def test_hosted_gitlab_gitleaks_job_uses_thin_bootstrap(surface: Path) -> None:
     assert job['before_script'] == []
     assert job['after_script'] == []
     assert job['cache'] == []
-    assert job['image'] == 'alpine:3.20'
+    assert job['image'] == 'alpine:3.23'
     assert job['variables']['DI_EFFECT_CI_EXTRA_PACKAGES'] == 'curl'
     assert 'uv pip install --system -r .config/requirements/requirements-dev.lock' not in script
     assert 'di_effect_ci_pip_install --upgrade pip uv' not in script

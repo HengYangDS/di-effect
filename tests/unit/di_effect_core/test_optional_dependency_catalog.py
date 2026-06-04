@@ -28,8 +28,8 @@ def test_ecosystem_package_catalog_records_shared_package_facts() -> None:
 
     assert package.distribution == 'kafka-python'
     assert package.import_path == 'kafka'
-    assert package.latest_supported_version == '2.3.1'
-    assert ecosystem_requirement('kafka-python') == 'kafka-python>=2.3.1'
+    assert package.latest_supported_version == '2.3.2'
+    assert ecosystem_requirement('kafka-python') == 'kafka-python>=2.3.2'
 
 
 def test_ecosystem_package_catalog_records_compatibility_version_selection() -> None:

@@ -269,7 +269,7 @@ def test_pydantic_optional_boundary_requires_pydantic_in_profile_locks(
     (
         tmp_path / '.config' / 'requirements' / 'requirements-optional-pydantic-governance.lock'
     ).write_text(
-        'openmetadata-ingestion==1.12.9.0\n',
+        'openmetadata-ingestion==1.12.10.0\n',
         encoding='utf-8',
     )
 
@@ -289,7 +289,7 @@ def test_pydantic_lock_policy_rejects_base_lock_below_floor(tmp_path: Path) -> N
         encoding='utf-8',
     )
     (requirements_dir / 'requirements-optional-pydantic-governance.lock').write_text(
-        'openmetadata-ingestion==1.12.9.0\npydantic==2.11.10\n',
+        'openmetadata-ingestion==1.12.10.0\npydantic==2.11.10\n',
         encoding='utf-8',
     )
 
@@ -336,7 +336,7 @@ def test_pydantic_lock_policy_accepts_bounded_governance_profile_exception(
         encoding='utf-8',
     )
     (requirements_dir / 'requirements-optional-pydantic-governance.lock').write_text(
-        'openmetadata-ingestion==1.12.9.0\npydantic==2.11.10\n',
+        'openmetadata-ingestion==1.12.10.0\npydantic==2.11.10\n',
         encoding='utf-8',
     )
 
@@ -382,7 +382,7 @@ def test_pydantic_lock_policy_rejects_stale_profile_exception(
         encoding='utf-8',
     )
     (requirements_dir / 'requirements-optional-pydantic-governance.lock').write_text(
-        'openmetadata-ingestion==1.12.9.0\npydantic==2.13.4\n',
+        'openmetadata-ingestion==1.12.10.0\npydantic==2.13.4\n',
         encoding='utf-8',
     )
 
@@ -434,10 +434,10 @@ def _write_minimal_pydantic_boundary(root: Path) -> None:
         encoding='utf-8',
     )
     (requirements_dir / 'requirements-optional-pydantic-governance.txt').write_text(
-        '# Group: optional-pydantic-governance\nopenmetadata-ingestion>=1.12.9.0\n',
+        '# Group: optional-pydantic-governance\nopenmetadata-ingestion>=1.12.10.0\n',
         encoding='utf-8',
     )
     (requirements_dir / 'requirements-optional-pydantic-governance.lock').write_text(
-        'openmetadata-ingestion==1.12.9.0\npydantic==2.11.10\n',
+        'openmetadata-ingestion==1.12.10.0\npydantic==2.11.10\n',
         encoding='utf-8',
     )

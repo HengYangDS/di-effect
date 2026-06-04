@@ -84,7 +84,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'bidict',
             '0.23.1',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_BOTO3, 'boto3', '1.43.17'),
+        _package(ids.ECOSYSTEM_PACKAGE_BOTO3, 'boto3', '1.43.22'),
         _package(
             ids.ECOSYSTEM_PACKAGE_CRONITER,
             'croniter',
@@ -96,8 +96,8 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'cryptography',
             '48.0.0',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER, 'dagster', '1.13.7'),
-        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER_WEBSERVER, 'dagster_webserver', '1.13.7'),
+        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER, 'dagster', '1.13.8'),
+        _package(ids.ECOSYSTEM_PACKAGE_DAGSTER_WEBSERVER, 'dagster_webserver', '1.13.8'),
         _package(
             ids.ECOSYSTEM_PACKAGE_DASK,
             'dask.distributed',
@@ -128,14 +128,14 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_FILELOCK,
             'filelock',
-            '3.29.0',
+            '3.29.1',
         ),
         _package(ids.ECOSYSTEM_PACKAGE_FSSPEC, 'fsspec', '2026.4.0'),
-        _package(ids.ECOSYSTEM_PACKAGE_GREAT_EXPECTATIONS, 'great_expectations', '1.17.2'),
+        _package(ids.ECOSYSTEM_PACKAGE_GREAT_EXPECTATIONS, 'great_expectations', '1.18.0'),
         _package(
             ids.ECOSYSTEM_PACKAGE_GRPCIO,
             'grpc',
-            '1.80.0',
+            '1.81.0',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_HUMANIZE,
@@ -163,10 +163,10 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_KAFKA_PYTHON,
             'kafka',
-            '2.3.1',
-            requirement='kafka-python>=2.3.1',
+            '2.3.2',
+            requirement='kafka-python>=2.3.2',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_LANGCHAIN, 'langchain', '1.3.2'),
+        _package(ids.ECOSYSTEM_PACKAGE_LANGCHAIN, 'langchain', '1.3.4'),
         _package(ids.ECOSYSTEM_PACKAGE_LLAMA_INDEX, 'llama_index', '0.14.22'),
         _package(
             ids.ECOSYSTEM_PACKAGE_MAKEFUN,
@@ -179,7 +179,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'marshmallow',
             '4.3.0',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_MCP, 'mcp', '1.27.1'),
+        _package(ids.ECOSYSTEM_PACKAGE_MCP, 'mcp', '1.27.2'),
         _package(
             ids.ECOSYSTEM_PACKAGE_MSGPACK,
             'msgpack',
@@ -193,8 +193,8 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_MYST_PARSER,
             'myst_parser',
-            '5.0.0',
-            requirement='myst-parser>=5.0.0,<6',
+            '5.1.0',
+            requirement='myst-parser>=5.1.0,<6',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_NETWORKX,
@@ -210,14 +210,14 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENAI,
             'openai',
-            '2.38.0',
+            '2.41.0',
             min_python='3.9',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_OPENLINEAGE_PYTHON, 'openlineage', '1.47.1'),
+        _package(ids.ECOSYSTEM_PACKAGE_OPENLINEAGE_PYTHON, 'openlineage', '1.48.0'),
         _package(
             ids.ECOSYSTEM_PACKAGE_OPENMETADATA_INGESTION,
             'metadata',
-            '1.12.9.0',
+            '1.12.10.0',
             min_python='3.9',
         ),
         _package(
@@ -261,8 +261,8 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             '1.4.1',
             min_python='3.7',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_POLARS, 'polars', '1.41.1'),
-        _package(ids.ECOSYSTEM_PACKAGE_PREFECT, 'prefect', '3.7.2'),
+        _package(ids.ECOSYSTEM_PACKAGE_POLARS, 'polars', '1.41.2'),
+        _package(ids.ECOSYSTEM_PACKAGE_PREFECT, 'prefect', '3.7.3'),
         _package(
             ids.ECOSYSTEM_PACKAGE_PROMETHEUS_CLIENT,
             'prometheus_client',
@@ -352,7 +352,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'structlog',
             '25.5.0',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_TEMPORALIO, 'temporalio', '1.27.2'),
+        _package(ids.ECOSYSTEM_PACKAGE_TEMPORALIO, 'temporalio', '1.28.0'),
         _package(
             ids.ECOSYSTEM_PACKAGE_TENACITY,
             'tenacity',

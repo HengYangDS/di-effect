@@ -54,7 +54,7 @@ LINEAGE_MARQUEZ_RUNTIME_SERVICE = 'marquez'
 TEMPORAL_COMPOSE_REL_PATH = TOOLS_ROOT_REL_PATH / 'autonomy' / 'docker-compose.temporal.yml'
 TEMPORAL_COMPOSE_REL = TEMPORAL_COMPOSE_REL_PATH.as_posix()
 TEMPORAL_COMPOSE_PROJECT_NAME = 'di-effect-temporal'
-TEMPORAL_PYTHON_SDK_REQUIREMENT = 'temporalio>=1.27,<2'
+TEMPORAL_PYTHON_SDK_REQUIREMENT = 'temporalio>=1.28,<2'
 TEMPORAL_AUTONOMY_TASK_QUEUE = 'di-effect-autonomy'
 TEMPORAL_ADMIN_TOOLS_SERVICE = 'temporal-admin-tools'
 TEMPORAL_INIT_SERVICES = ('temporal-schema', 'temporal-create-namespace')

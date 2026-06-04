@@ -15,12 +15,12 @@ dask[distributed]==2023.7.1
 dbt-core>=1.11.11
 deltalake>=1.6.0
 fsspec>=2026.4.0
-great-expectations>=1.17.2
+great-expectations>=1.18.0
 httpx>=0.28.1
 numpy>=2.4.6
 pandas>=3.0.3
 paramiko>=5.0.0
-polars>=1.41.1
+polars>=1.41.2
 pyarrow>=24.0.0
 ray>=2.55.1
 soda-core-pandas-dask>=3.5.6

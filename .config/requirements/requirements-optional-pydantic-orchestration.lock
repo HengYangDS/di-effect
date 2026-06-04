@@ -162,11 +162,11 @@ cryptography==48.0.0
     #   prefect
 cyclopts==4.16.1
     # via prefect
-dagster==1.13.7
+dagster==1.13.8
     # via -r .config/requirements/requirements-optional-pydantic-orchestration.txt
-dagster-pipes==1.13.7
+dagster-pipes==1.13.8
     # via dagster
-dagster-shared==1.13.7
+dagster-shared==1.13.8
     # via dagster
 dateparser==1.4.0
     # via prefect
@@ -295,7 +295,7 @@ jsonschema==4.26.0
     #   prefect
 jsonschema-specifications==2025.9.1
     # via jsonschema
-kafka-python==2.3.1
+kafka-python==2.3.2
     # via -r .config/requirements/requirements-optional-pydantic-orchestration.txt
 lazy-object-proxy==1.12.0
     # via apache-airflow-core
@@ -406,7 +406,7 @@ pluggy==1.6.0
     #   apache-airflow-core
     #   apache-airflow-task-sdk
     #   prefect
-prefect==3.7.2
+prefect==3.7.3
     # via -r .config/requirements/requirements-optional-pydantic-orchestration.txt
 prometheus-client==0.25.0
     # via
@@ -605,6 +605,7 @@ starlette==1.2.0
     #   apache-airflow-core
     #   cadwyn
     #   fastapi
+    #   prefect
 stmdency==0.0.5
     # via apache-dolphinscheduler
 structlog==25.5.0
@@ -618,7 +619,7 @@ tabulate==0.10.0
     # via
     #   apache-airflow-core
     #   dagster
-temporalio==1.27.2
+temporalio==1.28.0
     # via -r .config/requirements/requirements-optional-pydantic-orchestration.txt
 tenacity==9.1.4
     # via
