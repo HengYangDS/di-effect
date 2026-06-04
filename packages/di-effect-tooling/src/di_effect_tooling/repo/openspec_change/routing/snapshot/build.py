@@ -24,6 +24,15 @@ from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeR
 from di_effect_tooling.repo.openspec_change.routing.entries.reading import (
     read_change_routing_entries,
 )
+from di_effect_tooling.repo.openspec_change.routing.snapshot.facet_pressure import (
+    FacetPressureAccumulator,
+)
+from di_effect_tooling.repo.openspec_change.routing.snapshot.facet_pressure import (
+    build_facet_pressure_payload,
+)
+from di_effect_tooling.repo.openspec_change.routing.snapshot.facet_pressure import (
+    record_facet_pressure,
+)
 from di_effect_tooling.repo.openspec_change.surface.changed import ACTIVE_CHANGE_STATE
 from di_effect_tooling.repo.openspec_change.surface.changed import active_change_dirs
 from di_effect_tooling.repo.openspec_change.surface.changed import archived_change_dirs
@@ -77,6 +86,7 @@ class RoutingSnapshotBuildContext:
     live_catalog: Mapping[str, str]
     family_catalog: Mapping[str, object]
     families: tuple[str, ...]
+    profiles: Mapping[str, object]
     facet_registry: Mapping[str, tuple[str, ...]]
     accumulators: dict[str, '_RoutingAccumulator']
 
@@ -117,6 +127,7 @@ def load_routing_snapshot_build_context(root: Path) -> RoutingSnapshotBuildConte
         live_catalog=live_catalog,
         family_catalog=family_catalog,
         families=tuple(sorted(family_catalog)) or load_capability_families(root),
+        profiles=profiles,
         facet_registry=load_dynamic_facet_axes(),
         accumulators=build_routing_accumulators(live_catalog, profiles),
     )
@@ -130,6 +141,7 @@ def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
         routing_entries,
         accumulators=context.accumulators,
         facet_registry=context.facet_registry,
+        profiles=context.profiles,
     )
     signals = tuple(
         accumulator.freeze_signal()
@@ -141,10 +153,15 @@ def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
         family_catalog=context.family_catalog,
     )
     facet_axes = _build_facet_axes(facet_counts, context.facet_registry)
+    facet_pressure = _build_facet_pressure(
+        snapshot,
+        facet_axes=facet_axes,
+    )
     topology_health = _build_topology_health(
         signals,
         invalid_facet_entries=snapshot.invalid_facet_entries,
         unresolved_routes=snapshot.unresolved_routes,
+        facet_pressure=facet_pressure,
     )
     summary = _build_routing_snapshot_summary(
         root,
@@ -152,8 +169,8 @@ def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
         routing_entries=routing_entries,
         snapshot=snapshot,
         accumulators=context.accumulators,
-        facet_registry=context.facet_registry,
         facet_axes=facet_axes,
+        facet_pressure=facet_pressure,
         families=context.families,
         family_coverage=family_coverage,
         live_catalog=context.live_catalog,
@@ -164,6 +181,7 @@ def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
         summary=summary,
         family_coverage=family_coverage,
         facet_axes=facet_axes,
+        facet_pressure=facet_pressure,
         topology_health=topology_health,
     )
 
@@ -229,6 +247,7 @@ class _RoutingSnapshotAccumulator:
     unresolved_routes: list[dict[str, object]] = field(factory=list)
     missing_change_entries: list[dict[str, object]] = field(factory=list)
     invalid_facet_entries: list[dict[str, object]] = field(factory=list)
+    facet_pressure: FacetPressureAccumulator = field(factory=FacetPressureAccumulator)
     entries_without_change: int = 0
     entries_with_facets: int = 0
 
@@ -265,15 +284,18 @@ def _collect_routing_snapshot(
     *,
     accumulators: Mapping[str, _RoutingAccumulator],
     facet_registry: Mapping[str, tuple[str, ...]],
+    profiles: Mapping[str, object] | None = None,
 ) -> tuple[_RoutingSnapshotAccumulator, dict[str, dict[str, _FacetValueUsage]]]:
     facet_counts: dict[str, dict[str, _FacetValueUsage]] = {axis: {} for axis in facet_registry}
     snapshot = _RoutingSnapshotAccumulator()
+    resolved_profiles = {} if profiles is None else profiles
     for entry in routing_entries:
         _record_routing_entry(
             entry,
             snapshot=snapshot,
             accumulators=accumulators,
             facet_counts=facet_counts,
+            profiles=resolved_profiles,
         )
     return snapshot, facet_counts
 
@@ -284,6 +306,7 @@ def _record_routing_entry(
     snapshot: _RoutingSnapshotAccumulator,
     accumulators: Mapping[str, _RoutingAccumulator],
     facet_counts: dict[str, dict[str, _FacetValueUsage]],
+    profiles: Mapping[str, object],
 ) -> None:
     if entry.section == MODIFIED_CAPABILITIES_SECTION and not entry.change:
         snapshot.entries_without_change += 1
@@ -298,6 +321,12 @@ def _record_routing_entry(
     if entry.dynamic_facets:
         snapshot.entries_with_facets += 1
     _update_facet_counts(facet_counts, entry, normalized_capability)
+    record_facet_pressure(
+        entry,
+        snapshot.facet_pressure,
+        capability=normalized_capability,
+        profile=profiles.get(normalized_capability),
+    )
 
 
 def _record_unresolved_route(
@@ -412,11 +441,20 @@ def _build_facet_axes(
     return axes
 
 
+def _build_facet_pressure(
+    snapshot: _RoutingSnapshotAccumulator,
+    *,
+    facet_axes: Sequence[Mapping[str, object]],
+) -> dict[str, object]:
+    return build_facet_pressure_payload(snapshot.facet_pressure, facet_axes=facet_axes)
+
+
 def _build_topology_health(
     signals: Sequence[RoutingSignal],
     *,
     invalid_facet_entries: Sequence[dict[str, object]],
     unresolved_routes: Sequence[dict[str, object]],
+    facet_pressure: Mapping[str, object],
 ) -> dict[str, object]:
     no_history = [signal.capability for signal in signals if signal.total_count == 0]
     active_only = [
@@ -434,6 +472,14 @@ def _build_topology_health(
         'resolution_issue_counts': {
             'unknown_routes': len(unresolved_routes),
             'invalid_facet_entries': len(invalid_facet_entries),
+        },
+        'facet_pressure_counts': {
+            'decision_axis_gaps': len(_dict_list(facet_pressure.get('decision_axis_gaps'))),
+            'recommendation_gaps': len(_dict_list(facet_pressure.get('recommendation_gaps'))),
+            'unused_declared_axes': len(_dict_list(facet_pressure.get('unused_declared_axes'))),
+            'profile_repair_candidates': len(
+                _dict_list(facet_pressure.get('profile_repair_candidates'))
+            ),
         },
     }
 
@@ -462,13 +508,17 @@ def _build_routing_snapshot_summary(
     routing_entries: Sequence[object],
     snapshot: _RoutingSnapshotAccumulator,
     accumulators: Mapping[str, _RoutingAccumulator],
-    facet_registry: Mapping[str, tuple[str, ...]],
     facet_axes: Sequence[dict[str, object]],
+    facet_pressure: Mapping[str, object],
     families: Sequence[str],
     family_coverage: Sequence[dict[str, object]],
     live_catalog: Mapping[str, str],
 ) -> dict[str, object]:
     used_live_capabilities = sum(1 for signal in signals if signal.total_count > 0)
+    decision_axis_gaps = _dict_list(facet_pressure.get('decision_axis_gaps'))
+    recommendation_gaps = _dict_list(facet_pressure.get('recommendation_gaps'))
+    unused_declared_axes = _dict_list(facet_pressure.get('unused_declared_axes'))
+    profile_repair_candidates = _dict_list(facet_pressure.get('profile_repair_candidates'))
     return {
         'live_capabilities': len(live_catalog),
         'active_changes_scanned': len(active_change_dirs(root)),
@@ -481,8 +531,12 @@ def _build_routing_snapshot_summary(
         'used_live_capabilities': used_live_capabilities,
         'unused_live_capabilities': len(accumulators) - used_live_capabilities,
         'entries_with_facets': snapshot.entries_with_facets,
-        'facet_axes_declared': len(facet_registry),
+        'facet_axes_declared': len(facet_axes),
         'facet_axes_used': sum(1 for axis in facet_axes if _dict_int(axis, 'entry_count') > 0),
+        'facet_decision_axis_gap_entries': _entry_count_sum(decision_axis_gaps),
+        'facet_recommendation_gap_entries': _entry_count_sum(recommendation_gaps),
+        'unused_declared_facet_axes': len(unused_declared_axes),
+        'facet_profile_repair_candidates': len(profile_repair_candidates),
         'families_declared': len(families),
         'families_used': sum(
             1 for item in family_coverage if _dict_int(item, 'used_capabilities') > 0
@@ -497,6 +551,7 @@ def _build_routing_snapshot_payload(
     summary: dict[str, object],
     family_coverage: object,
     facet_axes: object,
+    facet_pressure: object,
     topology_health: object,
 ) -> dict[str, object]:
     return {
@@ -512,10 +567,21 @@ def _build_routing_snapshot_payload(
         'facet_coverage': {
             'axes': facet_axes,
         },
+        'facet_pressure': facet_pressure,
         'facet_issues': snapshot.invalid_facet_entries,
         'topology_health': topology_health,
         'unresolved_routes': snapshot.unresolved_routes,
     }
+
+
+def _dict_list(value: object) -> list[dict[str, object]]:
+    if not isinstance(value, list):
+        return []
+    return [item for item in value if isinstance(item, dict)]
+
+
+def _entry_count_sum(rows: Sequence[Mapping[str, object]]) -> int:
+    return sum(_dict_int(row, 'entry_count') for row in rows)
 
 
 def _dict_int(mapping: Mapping[str, object], key: str) -> int:

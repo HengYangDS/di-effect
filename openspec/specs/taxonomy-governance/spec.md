@@ -8,9 +8,7 @@ OpenSpec capability topology, routing, split and merge rules, explicit boundary 
 how live ownership stays MECE.
 
 ---
-
 ## Requirements
-
 ### Requirement: Live Capability Ownership Maps Directly To Live Spec Paths
 
 The repository OpenSpec taxonomy MUST keep one direct normative owner per live capability by mapping
@@ -283,3 +281,68 @@ capability owner layer.
   stage, and evidence state
 - AND OpenSpec version upgrades, target backend execution, and deferred post-LTS design-prep packs
   MUST remain separate deferred coordinates rather than current implementation claims
+
+### Requirement: Facet Pressure Remains Derived Review Evidence
+
+The repository OpenSpec taxonomy MUST treat valid facet pressure that falls outside a capability
+profile as derived review evidence rather than as ownership truth or an automatic topology rewrite.
+
+#### Scenario: valid facet pressure does not create a new owner
+
+- GIVEN routing-signal evidence finds a valid facet axis or value used with a live capability
+- AND that axis or value is not declared in the capability-local profile
+- WHEN maintainers inspect topology health
+- THEN the evidence MUST be reported as facet pressure for review
+- AND the live `openspec/specs/<capability>/spec.md` path MUST remain the normative owner
+
+#### Scenario: repeated pressure guides profile or registry repair
+
+- GIVEN the same valid facet pressure appears repeatedly across proposal history
+- WHEN maintainers evaluate a repair
+- THEN they MUST decide whether to update the capability-local profile, update the facet registry,
+  or leave the pressure as historical evidence
+- AND they MUST NOT split a capability unless the owner object, primary invariant, or authoritative
+  semantic layer changes
+
+### Requirement: Profile Repair Candidates Preserve Direct Owners
+
+The repository OpenSpec taxonomy MUST treat profile repair candidates as derived maintenance
+guidance over live capability owners, capability-local profiles, and the dynamic facet registry.
+
+#### Scenario: repair candidates do not create facet owners
+
+- GIVEN routing-signal evidence recommends reviewing a decision axis, recommended facet value, or
+  unused registry axis
+- WHEN maintainers evaluate the candidate
+- THEN the live `openspec/specs/<capability>/spec.md` path MUST remain the normative capability
+  owner
+- AND the candidate MUST NOT imply a facet-owned capability split
+
+#### Scenario: profile repair decisions keep SSOT boundaries
+
+- GIVEN repeated profile pressure suggests a maintenance change
+- WHEN maintainers choose a repair
+- THEN capability-local routing metadata MUST be updated only in the affected
+  `openspec/specs/<capability>/capability.toml`
+- AND dynamic facet axis/value changes MUST be updated only in the tracked facet registry
+
+### Requirement: Profile Repair Runbook Preserves SSOT Boundaries
+
+The repository OpenSpec taxonomy MUST document the SSOT boundaries and maintenance workflow for
+capability owners, capability-local profiles, the dynamic facet registry, routing evidence, and
+profile repair candidates.
+
+#### Scenario: runbook separates facts from projections
+
+- GIVEN maintainers inspect profile repair output
+- WHEN the runbook describes OpenSpec topology repair
+- THEN it MUST identify live capability specs, capability-local profiles, and the dynamic facet
+  registry as the only mutable SSOT locations
+- AND it MUST identify routing signals and profile repair plans as derived review projections
+
+#### Scenario: repair decisions require explicit OpenSpec changes
+
+- GIVEN a profile repair candidate suggests a capability profile or facet registry update
+- WHEN maintainers choose to apply the repair
+- THEN the runbook MUST require an explicit OpenSpec change for the mutation
+- AND it MUST NOT permit direct automatic edits from the repair plan

@@ -6,10 +6,14 @@
 
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_facet_coverage
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_facet_issues
+from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_facet_pressure
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
     _render_family_coverage,
 )
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_metadata_gaps
+from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
+    _render_profile_repair_candidates,
+)
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_routing_aids
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_signal_table
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
@@ -82,9 +86,81 @@ def test_render_family_and_facet_coverage_emit_expected_rows() -> None:
     assert facet_lines[-1] == '| `surface` | `schema` | 2 | `openspec-validation` |'
 
 
+def test_render_facet_pressure_emits_profile_drift_rows() -> None:
+    pressure_lines = _render_facet_pressure(
+        {
+            'decision_axis_gaps': [
+                {
+                    'capability': 'openspec-validation',
+                    'axis': 'consumer',
+                    'entry_count': 1,
+                    'proposal_paths': ['openspec/changes/demo/proposal.md'],
+                }
+            ],
+            'recommendation_gaps': [
+                {
+                    'capability': 'openspec-validation',
+                    'axis': 'surface',
+                    'value': 'schema',
+                    'entry_count': 2,
+                    'proposal_paths': ['openspec/changes/demo/proposal.md'],
+                }
+            ],
+            'unused_declared_axes': [
+                {
+                    'axis': 'backend_boundary',
+                    'allowed_values': ['repo-owned-ir'],
+                }
+            ],
+        }
+    )
+
+    assert pressure_lines[0] == ('| Type | Capability | Axis | Value | Entries | Proposal Paths |')
+    assert (
+        '| `decision-axis` | `openspec-validation` | `consumer` | `n/a` | 1 | '
+        '`openspec/changes/demo/proposal.md` |'
+    ) in pressure_lines
+    assert (
+        '| `recommendation` | `openspec-validation` | `surface` | `schema` | 2 | '
+        '`openspec/changes/demo/proposal.md` |'
+    ) in pressure_lines
+    assert '| `unused-axis` | `n/a` | `backend_boundary` | `n/a` | 0 | n/a |' in (pressure_lines)
+
+
+def test_render_profile_repair_candidates_limits_markdown_rows() -> None:
+    rows = [
+        {
+            'priority': 'active',
+            'action': 'review_recommended_facet',
+            'target': 'capability-profile',
+            'capability': f'capability-{index}',
+            'axis': 'surface',
+            'value': 'schema',
+            'entry_count': index + 1,
+            'active_count': 1,
+            'proposal_paths': [
+                f'openspec/changes/demo-{index}-{path_index}/proposal.md' for path_index in range(7)
+            ],
+        }
+        for index in range(26)
+    ]
+
+    rendered = _render_profile_repair_candidates(rows)
+
+    assert rendered[0] == (
+        '| Priority | Action | Target | Capability | Axis | Value | Entries | Active | Proposal Paths |'
+    )
+    assert '`openspec/changes/demo-0-4/proposal.md`, ... (+2 more)' in rendered[2]
+    assert 'capability-25' not in '\n'.join(rendered)
+    assert rendered[-1] == (
+        'Showing first 25 profile repair candidates; JSON contains 26 total candidates.'
+    )
+
+
 def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
     metadata_gaps = _render_metadata_gaps([])
     facet_issues = _render_facet_issues([])
+    facet_pressure = _render_facet_pressure({})
     unresolved = _render_unresolved_routes(
         [
             {
@@ -103,11 +179,18 @@ def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
                 'unknown_routes': 2,
                 'invalid_facet_entries': 0,
             },
+            'facet_pressure_counts': {
+                'decision_axis_gaps': 1,
+                'recommendation_gaps': 2,
+                'unused_declared_axes': 3,
+                'profile_repair_candidates': 0,
+            },
         }
     )
 
     assert metadata_gaps == ['No `change=` metadata gaps were found.']
     assert facet_issues == ['No invalid facet metadata was recorded.']
+    assert facet_pressure == ['No profile facet pressure was recorded.']
     assert unresolved == [
         '- `retired-capability` in `retired-change` (archived) is classified as `unknown`.'
     ]
@@ -115,6 +198,8 @@ def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
         '- No-history live capabilities: 1',
         '- Active-only live capabilities: 1',
         '- Resolution issues: unknown=2, invalid-facets=0',
+        '- Facet pressure: decision-axis=1, recommendation=2, unused-axes=3',
+        '- Profile repair candidates: 0',
         '- No-history capabilities: `openspec-validation`',
         '- Active-only capabilities: `openspec-validation`',
     ]

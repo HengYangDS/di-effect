@@ -402,6 +402,14 @@
       "path": [
         "repo",
         "openspec",
+        "profile-repair"
+      ],
+      "help": "Repository OpenSpec profile repair workflows."
+    },
+    {
+      "path": [
+        "repo",
+        "openspec",
         "taxonomy"
       ],
       "help": "Repository OpenSpec taxonomy workflows."
@@ -3063,6 +3071,17 @@
       "help": "Delegate to the official OpenSpec CLI through the canonical repo command plane.",
       "kind": "callable",
       "example": "di-effect repo openspec official new change <slug>"
+    },
+    {
+      "path": [
+        "repo",
+        "openspec",
+        "profile-repair",
+        "plan"
+      ],
+      "module": "di_effect_tooling.repo.openspec_spec.cli.routing.profile_repair_plan",
+      "help": "Generate a read-only OpenSpec profile-repair maintenance plan.",
+      "example": "di-effect repo openspec profile-repair plan"
     },
     {
       "path": [

@@ -39,6 +39,8 @@ the parent file as the entry point.
   PyCharm, Ruff, and Mypy.
 - [Documentation Style Guide](documentation-style-guide.md): documentation style guide.
 - [Spec Workflow (OpenSpec)](spec-workflow.md): repo-local OpenSpec workflow.
+- [OpenSpec Profile Repair](openspec-profile-repair.md): profile pressure SSOT model and repair
+  queue workflow.
 - [Format Selection Guide](format-selection-guide.md): file format selection guide.
 - [Repository Governance Operating Model](repo-governance-operating-model.md): first-principles
   governance model and complete control-surface inventory.

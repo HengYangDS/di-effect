@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.repo.openspec_spec.cli.routing.profile_repair_plan as profile_repair_module
 import di_effect_tooling.repo.openspec_spec.cli.routing.signals as routing_signals_module
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
@@ -110,3 +111,56 @@ def test_routing_signals_run_writes_json_and_markdown_reports(
     assert '## Topology Health' in rendered
     assert '## Metadata Gaps' in rendered
     assert '`openspec-validation`' in rendered
+
+
+def test_profile_repair_plan_run_writes_json_and_markdown_reports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(profile_repair_module, 'repo_root', lambda: tmp_path)
+    _disable_reexec(monkeypatch, profile_repair_module)
+    monkeypatch.setattr(
+        profile_repair_module,
+        'build_routing_signal_snapshot',
+        lambda root: {
+            'summary': {'resolved_entries': 1},
+            'facet_pressure': {
+                'profile_repair_candidates': [
+                    {
+                        'priority': 'high-history',
+                        'action': 'review_recommended_facet',
+                        'target': 'capability-profile',
+                        'capability': 'openspec-validation',
+                        'axis': 'surface',
+                        'value': 'schema',
+                        'entry_count': 12,
+                        'active_count': 0,
+                        'archived_count': 12,
+                        'proposal_paths': ['openspec/changes/archive/demo/proposal.md'],
+                    }
+                ]
+            },
+        },
+    )
+    args = TestNamespace(
+        output_json='var/artifacts/openspec/profile_repair_plan.test.json',
+        output_markdown='var/artifacts/openspec/profile_repair_plan.test.md',
+        max_markdown_candidates=25,
+        config_path=None,
+        config_section=None,
+        log_json=False,
+    )
+
+    exit_code = profile_repair_module._run(args)  # noqa: SLF001
+
+    payload = load_json_mapping_file(tmp_path / Path(args.output_json))
+    rendered = (tmp_path / Path(args.output_markdown)).read_text(encoding='utf-8')
+
+    assert exit_code == 0
+    assert payload['schema_version'] == 1
+    assert payload['summary']['total_candidates'] == 1
+    assert payload['summary']['warning_count'] == 1
+    assert payload['candidates'][0]['ssot_path'] == (
+        'openspec/specs/openspec-validation/capability.toml'
+    )
+    assert 'OpenSpec Profile Repair Plan' in rendered
+    assert 'review_recommended_facet' in rendered

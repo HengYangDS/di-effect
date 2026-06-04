@@ -7,6 +7,7 @@
 from pathlib import Path
 
 import di_effect_tooling.repo.openspec_change.routing.snapshot.build as module
+import di_effect_tooling.repo.openspec_change.routing.snapshot.facet_pressure as facet_pressure
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
     render_routing_signal_markdown,
@@ -227,6 +228,146 @@ def test_collect_routing_snapshot_tracks_missing_change_and_unresolved_routes() 
     assert facet_counts['surface']['schema'].capabilities == {'openspec-validation'}
 
 
+def test_collect_routing_snapshot_tracks_profile_facet_pressure() -> None:
+    snapshot, _facet_counts = module._collect_routing_snapshot(
+        (
+            _entry(
+                dynamic_facets={
+                    'surface': ('schema',),
+                    'consumer': ('agent',),
+                },
+            ),
+        ),
+        accumulators={'openspec-validation': _accumulator('openspec-validation')},
+        facet_registry={
+            'surface': ('docs', 'schema'),
+            'consumer': ('human', 'agent'),
+        },
+        profiles={
+            'openspec-validation': TestNamespace(
+                decision_axes=('surface',),
+                recommended_facets={'surface': ('docs',)},
+            )
+        },
+    )
+
+    assert facet_pressure._decision_axis_gap_rows(
+        snapshot.facet_pressure.facet_decision_axis_gaps
+    ) == [
+        {
+            'capability': 'openspec-validation',
+            'axis': 'consumer',
+            'entry_count': 1,
+            'active_count': 1,
+            'archived_count': 0,
+            'changes': ['demo-change'],
+            'proposal_paths': ['openspec/changes/demo-change/proposal.md'],
+        }
+    ]
+    assert facet_pressure._recommendation_gap_rows(
+        snapshot.facet_pressure.facet_recommendation_gaps
+    ) == [
+        {
+            'capability': 'openspec-validation',
+            'axis': 'consumer',
+            'value': 'agent',
+            'entry_count': 1,
+            'active_count': 1,
+            'archived_count': 0,
+            'changes': ['demo-change'],
+            'proposal_paths': ['openspec/changes/demo-change/proposal.md'],
+        },
+        {
+            'capability': 'openspec-validation',
+            'axis': 'surface',
+            'value': 'schema',
+            'entry_count': 1,
+            'active_count': 1,
+            'archived_count': 0,
+            'changes': ['demo-change'],
+            'proposal_paths': ['openspec/changes/demo-change/proposal.md'],
+        },
+    ]
+
+
+def test_profile_repair_candidates_rank_active_and_registry_review() -> None:
+    rows = facet_pressure._profile_repair_candidate_rows(
+        decision_axis_gaps=[
+            {
+                'capability': 'change-lifecycle',
+                'axis': 'execution',
+                'entry_count': 2,
+                'active_count': 0,
+                'archived_count': 2,
+                'changes': ['archived-change'],
+                'proposal_paths': ['openspec/changes/archive/archived-change/proposal.md'],
+            }
+        ],
+        recommendation_gaps=[
+            {
+                'capability': 'openspec-validation',
+                'axis': 'surface',
+                'value': 'schema',
+                'entry_count': 1,
+                'active_count': 1,
+                'archived_count': 0,
+                'changes': ['active-change'],
+                'proposal_paths': ['openspec/changes/active-change/proposal.md'],
+            }
+        ],
+        unused_declared_axes=[{'axis': 'support_status', 'allowed_values': ['target-design']}],
+    )
+
+    assert rows == [
+        {
+            'action': 'review_recommended_facet',
+            'target': 'capability-profile',
+            'priority': 'active',
+            'capability': 'openspec-validation',
+            'axis': 'surface',
+            'value': 'schema',
+            'entry_count': 1,
+            'active_count': 1,
+            'archived_count': 0,
+            'changes': ['active-change'],
+            'proposal_paths': ['openspec/changes/active-change/proposal.md'],
+            'source': 'facet_pressure.recommendation_gaps',
+            'reason': 'valid facet value is used outside the capability recommended facets',
+        },
+        {
+            'action': 'review_decision_axis',
+            'target': 'capability-profile',
+            'priority': 'repeated-history',
+            'capability': 'change-lifecycle',
+            'axis': 'execution',
+            'value': None,
+            'entry_count': 2,
+            'active_count': 0,
+            'archived_count': 2,
+            'changes': ['archived-change'],
+            'proposal_paths': ['openspec/changes/archive/archived-change/proposal.md'],
+            'source': 'facet_pressure.decision_axis_gaps',
+            'reason': 'valid facet axis is used outside the capability decision axes',
+        },
+        {
+            'action': 'review_facet_axis_retention',
+            'target': 'facet-registry',
+            'priority': 'unused-axis',
+            'capability': None,
+            'axis': 'support_status',
+            'value': None,
+            'entry_count': 0,
+            'active_count': 0,
+            'archived_count': 0,
+            'allowed_values': ['target-design'],
+            'changes': [],
+            'proposal_paths': [],
+            'source': 'facet_pressure.unused_declared_axes',
+            'reason': 'declared dynamic facet axis has no scanned proposal usage',
+        },
+    ]
+
+
 def test_build_family_coverage_and_facet_axes_shape_expected_payloads() -> None:
     family_coverage = module._build_family_coverage(
         (
@@ -292,6 +433,12 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
         signals,
         invalid_facet_entries=snapshot.invalid_facet_entries,
         unresolved_routes=snapshot.unresolved_routes,
+        facet_pressure={
+            'decision_axis_gaps': [{'entry_count': 2}],
+            'recommendation_gaps': [{'entry_count': 3}],
+            'unused_declared_axes': [{'axis': 'support_status'}],
+            'profile_repair_candidates': [{'action': 'review_recommended_facet'}],
+        },
     )
     summary = module._build_routing_snapshot_summary(
         Path('/repo'),
@@ -302,8 +449,13 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
             'openspec-validation': _accumulator('openspec-validation'),
             'unused-capability': _accumulator('unused-capability'),
         },
-        facet_registry={'surface': ('docs', 'schema')},
         facet_axes=[{'axis': 'surface', 'entry_count': 1}],
+        facet_pressure={
+            'decision_axis_gaps': [{'entry_count': 2}],
+            'recommendation_gaps': [{'entry_count': 3}],
+            'unused_declared_axes': [{'axis': 'support_status'}],
+            'profile_repair_candidates': [{'action': 'review_recommended_facet'}],
+        },
         families=('spec-governance',),
         family_coverage=[{'family': 'spec-governance', 'used_capabilities': 1}],
         live_catalog={'openspec-validation': 'spec.md', 'unused-capability': 'spec.md'},
@@ -322,6 +474,12 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
             'unknown_routes': 1,
             'invalid_facet_entries': 1,
         },
+        'facet_pressure_counts': {
+            'decision_axis_gaps': 1,
+            'recommendation_gaps': 1,
+            'unused_declared_axes': 1,
+            'profile_repair_candidates': 1,
+        },
     }
     assert summary == {
         'live_capabilities': 2,
@@ -337,6 +495,10 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
         'entries_with_facets': 1,
         'facet_axes_declared': 1,
         'facet_axes_used': 1,
+        'facet_decision_axis_gap_entries': 2,
+        'facet_recommendation_gap_entries': 3,
+        'unused_declared_facet_axes': 1,
+        'facet_profile_repair_candidates': 1,
         'families_declared': 1,
         'families_used': 1,
     }
@@ -385,6 +547,12 @@ def test_build_routing_snapshot_payload_shapes_final_document() -> None:
         summary={'resolved_entries': 1},
         family_coverage=[{'family': 'spec-governance'}],
         facet_axes=[{'axis': 'surface'}],
+        facet_pressure={
+            'decision_axis_gaps': [{'capability': 'openspec-validation'}],
+            'recommendation_gaps': [],
+            'unused_declared_axes': [{'axis': 'support_status'}],
+            'profile_repair_candidates': [{'action': 'review_facet_axis_retention'}],
+        },
         topology_health={
             'resolution_issue_counts': {'unknown_routes': 1, 'invalid_facet_entries': 1}
         },
@@ -399,6 +567,12 @@ def test_build_routing_snapshot_payload_shapes_final_document() -> None:
         },
         'family_coverage': [{'family': 'spec-governance'}],
         'facet_coverage': {'axes': [{'axis': 'surface'}]},
+        'facet_pressure': {
+            'decision_axis_gaps': [{'capability': 'openspec-validation'}],
+            'recommendation_gaps': [],
+            'unused_declared_axes': [{'axis': 'support_status'}],
+            'profile_repair_candidates': [{'action': 'review_facet_axis_retention'}],
+        },
         'facet_issues': [{'capability': 'openspec-validation'}],
         'topology_health': {
             'resolution_issue_counts': {'unknown_routes': 1, 'invalid_facet_entries': 1}
@@ -445,6 +619,26 @@ def test_build_routing_signal_snapshot_counts_direct_routes(tmp_path: Path) -> N
     assert snapshot['summary']['families_declared'] == 1
     assert snapshot['summary']['families_used'] == 1
     assert snapshot['summary']['entries_with_facets'] == 2
+    assert snapshot['summary']['facet_recommendation_gap_entries'] == 2
+    assert snapshot['facet_pressure']['recommendation_gaps'] == [
+        {
+            'capability': 'openspec-validation',
+            'axis': 'surface',
+            'value': 'schema',
+            'entry_count': 2,
+            'active_count': 2,
+            'archived_count': 0,
+            'changes': ['demo-active', 'demo-metadata-gap'],
+            'proposal_paths': [
+                'openspec/changes/demo-active/proposal.md',
+                'openspec/changes/demo-metadata-gap/proposal.md',
+            ],
+        }
+    ]
+    profile_repair_candidates = snapshot['facet_pressure']['profile_repair_candidates']
+    assert snapshot['summary']['facet_profile_repair_candidates'] == len(profile_repair_candidates)
+    assert profile_repair_candidates[0]['action'] == 'review_recommended_facet'
+    assert profile_repair_candidates[0]['priority'] == 'active'
     assert snapshot['signals'][0]['capability'] == 'openspec-validation'
     assert snapshot['signals'][0]['active_count'] == 2
     assert snapshot['signals'][0]['archived_count'] == 1
@@ -475,6 +669,10 @@ def test_render_routing_signal_markdown_includes_coverage_and_facets() -> None:
                 'invalid_facet_entries': 0,
                 'entries_without_change': 0,
                 'entries_with_facets': 1,
+                'facet_decision_axis_gap_entries': 0,
+                'facet_recommendation_gap_entries': 1,
+                'unused_declared_facet_axes': 0,
+                'facet_profile_repair_candidates': 1,
                 'unresolved_routes': 0,
                 'unused_live_capabilities': 0,
             },
@@ -518,11 +716,43 @@ def test_render_routing_signal_markdown_includes_coverage_and_facets() -> None:
                     }
                 ]
             },
+            'facet_pressure': {
+                'decision_axis_gaps': [],
+                'recommendation_gaps': [
+                    {
+                        'capability': 'openspec-validation',
+                        'axis': 'surface',
+                        'value': 'schema',
+                        'entry_count': 1,
+                        'proposal_paths': ['openspec/changes/demo-active/proposal.md'],
+                    }
+                ],
+                'unused_declared_axes': [],
+                'profile_repair_candidates': [
+                    {
+                        'action': 'review_recommended_facet',
+                        'target': 'capability-profile',
+                        'priority': 'active',
+                        'capability': 'openspec-validation',
+                        'axis': 'surface',
+                        'value': 'schema',
+                        'entry_count': 1,
+                        'active_count': 1,
+                        'proposal_paths': ['openspec/changes/demo-active/proposal.md'],
+                    }
+                ],
+            },
             'facet_issues': [],
             'topology_health': {
                 'live_capabilities_without_history': [],
                 'active_only_capabilities': [{'capability': 'openspec-validation'}],
                 'resolution_issue_counts': {'unknown_routes': 0, 'invalid_facet_entries': 0},
+                'facet_pressure_counts': {
+                    'decision_axis_gaps': 0,
+                    'recommendation_gaps': 1,
+                    'unused_declared_axes': 0,
+                    'profile_repair_candidates': 1,
+                },
             },
             'unresolved_routes': [],
         }
@@ -532,6 +762,8 @@ def test_render_routing_signal_markdown_includes_coverage_and_facets() -> None:
     assert '## Live Coverage' in rendered
     assert '## Family Coverage' in rendered
     assert '## Facet Coverage' in rendered
+    assert '## Facet Pressure' in rendered
+    assert '## Facet Profile Repair Candidates' in rendered
     assert '## Topology Health' in rendered
     assert '## Metadata Gaps' in rendered
     assert '`openspec-validation`' in rendered

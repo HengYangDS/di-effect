@@ -15,6 +15,13 @@ from collections.abc import Sequence
 from di_effect_tooling.runtime.shape import optional_text
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+_MAX_PROPOSAL_PATHS_PER_PRESSURE_ROW = 5
+_MAX_PROFILE_REPAIR_CANDIDATE_ROWS = 25
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -26,6 +33,8 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
     family_coverage = _as_dict_list(snapshot.get('family_coverage'))
     history_gaps = _as_dict(snapshot.get('history_gaps'))
     facet_coverage = _as_dict(snapshot.get('facet_coverage'))
+    facet_pressure = _as_dict(snapshot.get('facet_pressure'))
+    profile_repair_candidates = _as_dict_list(facet_pressure.get('profile_repair_candidates'))
     facet_issues = _as_dict_list(snapshot.get('facet_issues'))
     topology_health = _as_dict(snapshot.get('topology_health'))
     unresolved = _as_dict_list(snapshot.get('unresolved_routes'))
@@ -43,6 +52,16 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
         '- Invalid facet entries: {}'.format(_dict_int(summary, 'invalid_facet_entries')),
         '- Entries without `change=`: {}'.format(_dict_int(summary, 'entries_without_change')),
         '- Entries with facets: {}'.format(_dict_int(summary, 'entries_with_facets')),
+        '- Facet decision-axis pressure entries: {}'.format(
+            _dict_int(summary, 'facet_decision_axis_gap_entries')
+        ),
+        '- Facet recommendation pressure entries: {}'.format(
+            _dict_int(summary, 'facet_recommendation_gap_entries')
+        ),
+        '- Unused declared facet axes: {}'.format(_dict_int(summary, 'unused_declared_facet_axes')),
+        '- Facet profile repair candidates: {}'.format(
+            _dict_int(summary, 'facet_profile_repair_candidates')
+        ),
         '- Unresolved routes: {}'.format(_dict_int(summary, 'unresolved_routes')),
         '- Live capabilities without history: {}'.format(
             _dict_int(summary, 'unused_live_capabilities')
@@ -56,6 +75,10 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
     lines.extend(_render_family_coverage(family_coverage))
     lines.extend(['', '## Facet Coverage', ''])
     lines.extend(_render_facet_coverage(_as_dict_list(facet_coverage.get('axes'))))
+    lines.extend(['', '## Facet Pressure', ''])
+    lines.extend(_render_facet_pressure(facet_pressure))
+    lines.extend(['', '## Facet Profile Repair Candidates', ''])
+    lines.extend(_render_profile_repair_candidates(profile_repair_candidates))
     lines.extend(['', '## Topology Health', ''])
     lines.extend(_render_topology_health(topology_health))
     lines.extend(['', '## Metadata Gaps', ''])
@@ -207,6 +230,94 @@ def _render_facet_coverage(axes: Sequence[dict[str, object]]) -> list[str]:
     return lines
 
 
+def _render_facet_pressure(payload: Mapping[str, object]) -> list[str]:
+    rows = _facet_pressure_rows(payload)
+    if not rows:
+        return ['No profile facet pressure was recorded.']
+    lines = [
+        '| Type | Capability | Axis | Value | Entries | Proposal Paths |',
+        '| --- | --- | --- | --- | --- | --- |',
+    ]
+    for row in rows:
+        proposal_paths = _render_limited_proposal_paths(row.get('proposal_paths'))
+        lines.append(
+            '| `{}` | `{}` | `{}` | `{}` | {} | {} |'.format(
+                str(row.get('type') or ''),
+                _or_not_applicable(row.get('capability')),
+                _or_not_applicable(row.get('axis')),
+                _or_not_applicable(row.get('value')),
+                _dict_int(row, 'entry_count'),
+                proposal_paths,
+            )
+        )
+    return lines
+
+
+def _render_limited_proposal_paths(value: object) -> str:
+    proposal_paths = _as_string_list(value)
+    if not proposal_paths:
+        return 'n/a'
+    shown = proposal_paths[:_MAX_PROPOSAL_PATHS_PER_PRESSURE_ROW]
+    rendered = ', '.join(f'`{item}`' for item in shown)
+    remaining = len(proposal_paths) - len(shown)
+    if remaining <= 0:
+        return rendered
+    return f'{rendered}, ... (+{remaining} more)'
+
+
+def _render_profile_repair_candidates(rows: Sequence[dict[str, object]]) -> list[str]:
+    if not rows:
+        return ['No profile repair candidates were recorded.']
+    lines = [
+        '| Priority | Action | Target | Capability | Axis | Value | Entries | Active | Proposal Paths |',
+        '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    ]
+    shown_rows = rows[:_MAX_PROFILE_REPAIR_CANDIDATE_ROWS]
+    for row in shown_rows:
+        lines.append(
+            '| `{}` | `{}` | `{}` | `{}` | `{}` | `{}` | {} | {} | {} |'.format(
+                _or_not_applicable(row.get('priority')),
+                _or_not_applicable(row.get('action')),
+                _or_not_applicable(row.get('target')),
+                _or_not_applicable(row.get('capability')),
+                _or_not_applicable(row.get('axis')),
+                _or_not_applicable(row.get('value')),
+                _dict_int(row, 'entry_count'),
+                _dict_int(row, 'active_count'),
+                _render_limited_proposal_paths(row.get('proposal_paths')),
+            )
+        )
+    remaining = len(rows) - len(shown_rows)
+    if remaining > 0:
+        lines.extend(
+            [
+                '',
+                f'Showing first {len(shown_rows)} profile repair candidates; JSON contains {len(rows)} total candidates.',
+            ]
+        )
+    return lines
+
+
+def _facet_pressure_rows(payload: Mapping[str, object]) -> list[dict[str, object]]:
+    rows: list[dict[str, object]] = []
+    for row in _as_dict_list(payload.get('decision_axis_gaps')):
+        rows.append({'type': 'decision-axis', 'value': 'n/a', **row})
+    for row in _as_dict_list(payload.get('recommendation_gaps')):
+        rows.append({'type': 'recommendation', **row})
+    for row in _as_dict_list(payload.get('unused_declared_axes')):
+        rows.append(
+            {
+                'type': 'unused-axis',
+                'capability': 'n/a',
+                'value': 'n/a',
+                'entry_count': 0,
+                'proposal_paths': [],
+                **row,
+            }
+        )
+    return rows
+
+
 def _render_metadata_gaps(rows: Sequence[dict[str, object]]) -> list[str]:
     if not rows:
         return ['No `change=` metadata gaps were found.']
@@ -258,12 +369,21 @@ def _render_topology_health(payload: Mapping[str, object]) -> list[str]:
     no_history = _as_string_list(payload.get('live_capabilities_without_history'))
     active_only = _as_dict_list(payload.get('active_only_capabilities'))
     issue_counts = _as_dict(payload.get('resolution_issue_counts'))
+    facet_pressure_counts = _as_dict(payload.get('facet_pressure_counts'))
     lines = [
         f'- No-history live capabilities: {len(no_history)}',
         f'- Active-only live capabilities: {len(active_only)}',
         '- Resolution issues: unknown={}, invalid-facets={}'.format(
             _dict_int(issue_counts, 'unknown_routes'),
             _dict_int(issue_counts, 'invalid_facet_entries'),
+        ),
+        '- Facet pressure: decision-axis={}, recommendation={}, unused-axes={}'.format(
+            _dict_int(facet_pressure_counts, 'decision_axis_gaps'),
+            _dict_int(facet_pressure_counts, 'recommendation_gaps'),
+            _dict_int(facet_pressure_counts, 'unused_declared_axes'),
+        ),
+        '- Profile repair candidates: {}'.format(
+            _dict_int(facet_pressure_counts, 'profile_repair_candidates')
         ),
     ]
     if no_history:

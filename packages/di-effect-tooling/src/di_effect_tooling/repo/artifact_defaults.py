@@ -41,6 +41,7 @@ class _OpenSpecArtifactDefaults:
     root: str
     full_chain_drill: _NamedReportArtifacts
     mcp_smoke: _NamedReportArtifacts
+    profile_repair_plan: _NamedReportArtifacts
     routing_signals: _NamedReportArtifacts
     runtime_contract: _NamedReportArtifacts
     toolchain_probe: _NamedReportArtifacts
@@ -147,6 +148,7 @@ DOCS_ARTIFACTS = _DocsArtifactDefaults(
 _OPENSPEC_ROOT = 'var/artifacts/openspec'
 _OPENSPEC_FULL_CHAIN_PREFIX = _OPENSPEC_ROOT + '/full_chain_drill'
 _OPENSPEC_MCP_SMOKE_PREFIX = _OPENSPEC_ROOT + '/mcp_smoke'
+_OPENSPEC_PROFILE_REPAIR_PLAN_PREFIX = _OPENSPEC_ROOT + '/profile_repair_plan'
 _OPENSPEC_ROUTING_SIGNALS_PREFIX = _OPENSPEC_ROOT + '/routing_signals'
 _OPENSPEC_RUNTIME_CONTRACT_PREFIX = _OPENSPEC_ROOT + '/runtime_contract'
 _OPENSPEC_TOOLCHAIN_PROBE_PREFIX = _OPENSPEC_ROOT + '/spec_toolchain_probe'
@@ -160,6 +162,11 @@ OPENSPEC_ARTIFACTS = _OpenSpecArtifactDefaults(
     mcp_smoke=_NamedReportArtifacts(
         prefix=_OPENSPEC_MCP_SMOKE_PREFIX,
         report_json=_OPENSPEC_MCP_SMOKE_PREFIX + '.json',
+    ),
+    profile_repair_plan=_NamedReportArtifacts(
+        prefix=_OPENSPEC_PROFILE_REPAIR_PLAN_PREFIX,
+        report_json=_OPENSPEC_PROFILE_REPAIR_PLAN_PREFIX + '.json',
+        report_markdown=_OPENSPEC_PROFILE_REPAIR_PLAN_PREFIX + '.md',
     ),
     routing_signals=_NamedReportArtifacts(
         prefix=_OPENSPEC_ROUTING_SIGNALS_PREFIX,

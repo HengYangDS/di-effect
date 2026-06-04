@@ -7,9 +7,7 @@
 Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.
 
 ---
-
 ## Requirements
-
 ### Requirement: Repo OpenSpec Validation Tracks Direct Capability Semantics
 
 Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract
@@ -292,3 +290,92 @@ manual spec edits.
 - THEN it MUST ignore non-delta-spec mentions of those marker strings
 - AND it MUST only treat exact second-level headings in changed OpenSpec delta spec files as removal
   or rename authorization
+
+### Requirement: Routing Signals Report Facet Pressure
+
+Repository OpenSpec routing-signal evidence MUST publish profile-aware facet pressure diagnostics
+from valid proposal facet metadata without changing direct capability ownership semantics.
+
+#### Scenario: valid facet outside decision axes is reported
+
+- GIVEN a proposal route resolves to one live capability
+- AND the proposal uses a valid dynamic facet axis
+- AND the capability profile does not declare that axis in `decision_axes`
+- WHEN `di-effect repo openspec routing-signals` builds its evidence payload
+- THEN the payload MUST report the capability, axis, proposal path, and entry count as facet
+  pressure
+- AND the route MUST remain resolved to the original live capability
+
+#### Scenario: valid facet value outside recommendations is reported
+
+- GIVEN a proposal route resolves to one live capability
+- AND the proposal uses a valid dynamic facet axis and value
+- AND the capability profile does not list that value under `recommended_facets`
+- WHEN `di-effect repo openspec routing-signals` builds its evidence payload
+- THEN the payload MUST report the capability, axis, value, proposal path, and entry count as
+  facet pressure
+- AND the diagnostic MUST remain advisory rather than a validation failure
+
+#### Scenario: unused declared facet axes stay visible
+
+- GIVEN the tracked facet registry declares one or more dynamic facet axes
+- WHEN routing-signal evidence is generated
+- THEN the payload MUST identify declared axes that have no usage in scanned proposal history
+- AND those unused axes MUST remain review signals rather than automatic registry deletions
+
+### Requirement: Routing Signals Publish Profile Repair Candidates
+
+Repository OpenSpec routing-signal evidence MUST publish advisory profile-repair candidates derived
+from facet pressure while preserving full raw pressure evidence.
+
+#### Scenario: facet pressure creates review candidates
+
+- GIVEN routing-signal evidence contains decision-axis pressure or recommendation pressure
+- WHEN `di-effect repo openspec routing-signals` builds its JSON payload
+- THEN the payload MUST include profile repair candidates with action, target surface, priority,
+  capability, axis, entry counts, active counts, and proposal paths
+- AND the original facet-pressure rows MUST remain available as raw evidence
+
+#### Scenario: unused declared axes create registry review candidates
+
+- GIVEN the tracked facet registry declares a dynamic facet axis
+- AND scanned proposal history contains no usage for that axis
+- WHEN routing-signal evidence is generated
+- THEN the payload MUST include an advisory registry-retention review candidate for that axis
+- AND the candidate MUST NOT remove or rewrite the registry entry automatically
+
+#### Scenario: Markdown stays bounded while JSON stays complete
+
+- GIVEN profile repair candidate evidence contains more rows or proposal paths than are useful for
+  routine review
+- WHEN routing-signal Markdown is rendered
+- THEN the Markdown output MAY limit displayed candidates and proposal paths
+- AND the JSON payload MUST retain the complete candidate evidence
+
+### Requirement: Profile Repair Plan Command Is Read Only
+
+Repository OpenSpec validation tooling MUST expose a read-only profile repair plan command that
+materializes profile repair candidates into review artifacts without mutating OpenSpec owner
+surfaces.
+
+#### Scenario: command emits complete JSON and bounded Markdown
+
+- GIVEN routing-signal evidence contains profile repair candidates
+- WHEN an operator runs `di-effect repo openspec profile-repair plan`
+- THEN the command MUST write a JSON plan containing the full candidate queue
+- AND the command MUST write a bounded Markdown review summary
+- AND each candidate MUST identify the SSOT path and next review step
+
+#### Scenario: warning-only gates do not fail historical pressure
+
+- GIVEN profile repair candidates include high-history pressure or unused declared facet axes
+- WHEN the profile repair plan command evaluates warning gates
+- THEN the command MUST report warning entries in the plan payload
+- AND it MUST NOT fail solely because historical pressure or unused-axis warnings exist
+
+#### Scenario: active pressure stays visible
+
+- GIVEN active OpenSpec proposal history introduces profile pressure
+- WHEN the profile repair plan command evaluates warning gates
+- THEN the command MUST report an active-pressure warning
+- AND the warning MUST preserve the related candidate evidence for review
