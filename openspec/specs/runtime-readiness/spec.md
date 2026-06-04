@@ -1364,6 +1364,16 @@ portability lanes become the first detector.
 - AND hosted portability suites MUST NOT be the first proof lane to discover stale command-kind
   expectations for that payload change
 
+#### Scenario: CLI framework pilot policy edits update policy-loader snapshots
+
+- GIVEN `.config/tooling/repo/cli_framework.toml` changes the bounded Cyclopts pilot command set
+- WHEN changed-scope tests validate the edit before publication
+- THEN the validation scope MUST include the CLI framework policy-loader default snapshot
+- AND it MUST include the CLI framework interface snapshot
+- AND both snapshots MUST contain the same migrated pilot command tuple
+- AND local pre-push changed tests MUST reject stale policy-loader expectations before remote
+  publication
+
 ### Requirement: CI Bootstrap Downloads Are Cache-Owned
 
 CI bootstrap helpers MUST keep Python package index selection and release-binary archive downloads
