@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 
 import di_effect_cli.control_plane.commands.tasking.status as status_module
+import di_effect_cli.control_plane.state.analysis.awareness._task_reports as _task_reports
 import di_effect_cli.control_plane.state.analysis.task.completion_claims as claims_module
 import di_effect_cli.control_plane.state.analysis.task.convergence as convergence_module
-from di_effect_cli.control_plane.state.analysis.awareness import _task_reports
 from di_effect_cli.control_plane.state.analysis.task.convergence import (
     resolve_task_convergence_profile_sources,
 )
@@ -231,7 +231,7 @@ def test_completion_claims_report_ready_publication_when_public_refs_are_proven(
 ) -> None:
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, '_git_worktree_dirty', lambda _root: False)
-    monkeypatch.setattr(claims_module, '_git_ref_exists', lambda _root, _ref: True)
+    monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
     monkeypatch.setattr(
         claims_module,
         '_git_is_ancestor',
@@ -270,7 +270,7 @@ def test_completion_claims_block_publication_when_task_branch_is_not_public(
 ) -> None:
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, '_git_worktree_dirty', lambda _root: False)
-    monkeypatch.setattr(claims_module, '_git_ref_exists', lambda _root, _ref: True)
+    monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
     monkeypatch.setattr(claims_module, '_git_is_ancestor', lambda *_a, **_k: False)
     monkeypatch.setattr(
         claims_module,
@@ -305,7 +305,7 @@ def test_completion_claims_require_local_task_branch_role(
 ) -> None:
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, '_git_worktree_dirty', lambda _root: False)
-    monkeypatch.setattr(claims_module, '_git_ref_exists', lambda _root, _ref: True)
+    monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
     monkeypatch.setattr(claims_module, '_git_is_ancestor', lambda *_a, **_k: True)
     monkeypatch.setattr(
         claims_module,
@@ -334,7 +334,7 @@ def test_completion_claims_treat_unknown_git_dirty_state_as_blocking(
 ) -> None:
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, 'git_is_dirty', lambda _root: None)
-    monkeypatch.setattr(claims_module, '_git_ref_exists', lambda _root, _ref: True)
+    monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
     monkeypatch.setattr(claims_module, '_git_is_ancestor', lambda *_a, **_k: True)
     monkeypatch.setattr(
         claims_module,

@@ -265,12 +265,8 @@ def _git_worktree_dirty(root: Path) -> bool:
     return git_is_dirty(root) is not False
 
 
-def _git_ref_exists(root: Path, ref: str) -> bool:
-    return git_ref_exists(root, ref)
-
-
 def _git_local_task_branch_exists(root: Path, branch: str) -> bool:
-    return _git_ref_exists(root, f'refs/heads/{branch}')
+    return git_ref_exists(root, f'refs/heads/{branch}')
 
 
 def _git_is_ancestor(root: Path, *, older: str, newer: str) -> bool:
