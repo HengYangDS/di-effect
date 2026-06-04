@@ -2433,7 +2433,8 @@
         "docformatter"
       ],
       "module": "di_effect_tooling.python.cli.docformatter",
-      "help": "Run docformatter with repository defaults."
+      "help": "Run docformatter with repository defaults.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -2443,7 +2444,8 @@
         "docstr-coverage"
       ],
       "module": "di_effect_tooling.python.cli.docstr_coverage",
-      "help": "Run docstring coverage checks with repository defaults."
+      "help": "Run docstring coverage checks with repository defaults.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -2511,6 +2513,7 @@
       ],
       "module": "di_effect_tooling.python.cli.mypy.control",
       "help": "Run mypy with repository defaults.",
+      "kind": "cyclopts_app",
       "doc_module": "di_effect_tooling.python.cli.mypy.control",
       "example": "di-effect repo check quality mypy --no-daemon"
     },
@@ -2532,7 +2535,8 @@
         "pydoclint"
       ],
       "module": "di_effect_tooling.python.cli.pydoclint",
-      "help": "Run pydoclint with repository defaults."
+      "help": "Run pydoclint with repository defaults.",
+      "kind": "cyclopts_app"
     },
     {
       "path": [
@@ -2543,6 +2547,7 @@
       ],
       "module": "di_effect_tooling.python.cli.ruff",
       "help": "Run Ruff with repository defaults.",
+      "kind": "cyclopts_app",
       "example": "di-effect repo check quality ruff format --check"
     },
     {
@@ -2576,6 +2581,7 @@
       ],
       "module": "di_effect_tooling.python.cli.ty",
       "help": "Run ty type checks with repository defaults.",
+      "kind": "cyclopts_app",
       "example": "di-effect repo check quality ty"
     },
     {

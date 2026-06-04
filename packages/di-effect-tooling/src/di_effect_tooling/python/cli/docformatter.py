@@ -10,15 +10,16 @@ Boundary: CLI binding plus command execution only.
 # ============================================================================
 
 import sys
+from typing import Annotated
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.process.modules import require_module
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
 
@@ -27,30 +28,64 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_comma
 # ============================================================================
 
 _UNSUPPORTED_PYTHON_VERSION = (3, 14)
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.docformatter')
+_EXPLICIT_OPTIONS: dict[str, tuple[str, ...]] = {}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
     help='Run docformatter with environment guards.',
-    add_completion=False,
-    context_settings={'allow_extra_args': True, 'ignore_unknown_options': True},
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command('run')
+@app.default
 def run_command(
-    ctx: typer.Context,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    *args: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='ARGS',
+            allow_leading_hyphen=True,
+            help='Arguments forwarded to docformatter.',
+        ),
+    ],
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run docformatter with environment guards."""
-    argv_tail = [str(token) for token in list(ctx.args or [])]
-    return run_local_prepared_command(
+    argv_tail = [str(token) for token in list(args or [])]
+    return run_cyclopts_prepared_command(
         locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
         runner=run,
+        ignore=('args', 'argv_tail'),
     )
 
 
@@ -99,4 +134,4 @@ def _build_command(argv_tail: list[str] | None) -> list[str]:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

@@ -18,6 +18,7 @@ from functools import partial
 from pathlib import Path
 from re import Pattern
 from time import perf_counter
+from typing import Annotated
 
 import di_effect_tooling.repo.python.targets as python_targets
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
@@ -25,12 +26,9 @@ from di_effect_stdlib.runtime.parallel import available_cpu_count
 from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
 from di_effect_tooling.process.commands.execution.run import run_command as run_process_command
@@ -41,6 +39,9 @@ from di_effect_tooling.process.modules import require_module
 from di_effect_tooling.python.pydoclint.runner import install_docstring_parser_pydoclint_compat
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_paths
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.workflow.caching.scoped_batch_cache import ScopedBatchCacheSpec
@@ -68,49 +69,86 @@ _SCOPED_CACHE = ScopedBatchCacheSpec(
     CACHE_VERSION,
     frozenset(python_targets.PYTHON_CACHEABLE_TARGET_SUFFIXES),
 )
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.pydoclint')
+_EXPLICIT_OPTIONS = {
+    'explain_policy': ('--explain-policy',),
+    'targets_file': ('--targets-file',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run pydoclint with repo defaults.', add_completion=False)
-
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Files or directories to lint (defaults to changed Python files in docstring scope).',
-)
-
-TARGETS_FILE_OPTION = typer.Option(
-    None,
-    '--targets-file',
-    help='File containing newline-delimited target paths.',
-)
-
-EXPLAIN_POLICY_OPTION = typer.Option(
-    False,
-    '--explain-policy',
-    help='Print the repository docstring policy and exit without running pydoclint.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Run pydoclint with repo defaults.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command('run')
+@app.default
 def run_command(
-    ctx: typer.Context,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-    paths: list[Path] | None = PATHS_ARGUMENT,
-    targets_file: Path | None = TARGETS_FILE_OPTION,
-    explain_policy: bool = EXPLAIN_POLICY_OPTION,
+    *paths: Annotated[
+        Path,
+        cyclopts.Parameter(
+            name='PATHS',
+            help='Files or directories to lint (defaults to changed Python files in docstring scope).',
+        ),
+    ],
+    targets_file: Annotated[
+        Path | None,
+        cyclopts.Parameter(
+            name='--targets-file',
+            help='File containing newline-delimited target paths.',
+            show_default=False,
+        ),
+    ] = None,
+    explain_policy: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--explain-policy',
+            negative=False,
+            help='Print the repository docstring policy and exit without running pydoclint.',
+            show_default=False,
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run pydoclint with repo defaults."""
-    return run_local_prepared_command(
+    return run_cyclopts_prepared_command(
         locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
         runner=run,
         post_prepare=partial(
             apply_scoped_target_paths,
             merge_target_paths=merge_scoped_target_paths,
         ),
+        ignore=('paths',),
     )
 
 
@@ -405,4 +443,4 @@ def _run_with_cache_if_possible(root: Path, targets: list[str]) -> int | None:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

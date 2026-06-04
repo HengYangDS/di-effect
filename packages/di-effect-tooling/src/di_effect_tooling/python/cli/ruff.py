@@ -13,18 +13,18 @@ import sys
 from collections.abc import Iterable
 from functools import partial
 from pathlib import Path
+from typing import Annotated
 
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.process.modules import require_module
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_paths
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
 
@@ -33,53 +33,94 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_comma
 # ============================================================================
 
 _SUPPORTED_MODES = frozenset({'check', 'format'})
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.ruff')
+_EXPLICIT_OPTIONS = {
+    'check': ('--check',),
+    'targets_file': ('--targets-file',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run Ruff with repo defaults.', add_completion=False)
-
-MODE_ARGUMENT = typer.Argument(
-    ...,
-    help='Ruff mode to run (`check` or `format`).',
-)
-
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Files or directories to lint/format.',
-)
-
-CHECK_OPTION = check_option(
-    help_text='Pass `--check` when running `ruff format`.',
-)
-
-TARGETS_FILE_OPTION = typer.Option(
-    None,
-    '--targets-file',
-    help='File containing newline-delimited target paths.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Run Ruff with repo defaults.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command('run')
+@app.default
 def run_command(
-    ctx: typer.Context,
-    mode: str = MODE_ARGUMENT,
-    paths: list[Path] | None = PATHS_ARGUMENT,
-    check: bool = CHECK_OPTION,
-    targets_file: Path | None = TARGETS_FILE_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
+    mode: Annotated[
+        str,
+        cyclopts.Parameter(
+            name='MODE',
+            help='Ruff mode to run (`check` or `format`).',
+        ),
+    ],
+    /,
+    *paths: Annotated[
+        Path,
+        cyclopts.Parameter(
+            name='PATHS',
+            help='Files or directories to lint/format.',
+        ),
+    ],
+    check: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--check',
+            negative=False,
+            help='Pass `--check` when running `ruff format`.',
+            show_default=False,
+        ),
+    ] = False,
+    targets_file: Annotated[
+        Path | None,
+        cyclopts.Parameter(
+            name='--targets-file',
+            help='File containing newline-delimited target paths.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run the command."""
-    return run_local_prepared_command(
+    return run_cyclopts_prepared_command(
         locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
         runner=run,
         post_prepare=partial(
             apply_scoped_target_paths,
             merge_target_paths=merge_scoped_target_paths,
         ),
+        ignore=('mode', 'paths'),
     )
 
 
@@ -151,4 +192,4 @@ def _path_tokens(paths: Iterable[object]) -> list[str]:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

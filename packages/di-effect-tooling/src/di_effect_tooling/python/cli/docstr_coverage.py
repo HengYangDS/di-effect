@@ -16,6 +16,7 @@ from collections.abc import Sequence
 from contextlib import contextmanager
 from functools import partial
 from pathlib import Path
+from typing import Annotated
 
 import di_effect_tooling.repo.python.targets as python_targets
 from di_effect_stdlib.io.paths import format_path
@@ -25,12 +26,9 @@ from di_effect_tooling.cli.reporting.checks.report import emit_check_error
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_COVERAGE_TARGET_DIRS
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_DOCSTRING_TARGET_DIRS
 from di_effect_tooling.lint.paths.python import DOCSTR_COVERAGE_CONFIG
@@ -44,6 +42,9 @@ from di_effect_tooling.repo.paths.output import ensure_output_file
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_paths
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_file_fingerprint
 from di_effect_tooling.workflow.caching.scoped_batch_cache import compute_target_cache_key
@@ -59,64 +60,104 @@ CACHE_VERSION = 2
 DEFAULT_CACHE_PATH = Path('var/cache/quality/docstr-coverage.json')
 DEFAULT_CONFIG = DOCSTR_COVERAGE_CONFIG
 DEFAULT_OUTPUT = Path('var/reports/quality/docstr-coverage.txt')
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.docstr-coverage')
+_EXPLICIT_OPTIONS = {
+    'config': ('--docstr-config',),
+    'explain_policy': ('--explain-policy',),
+    'output': ('--output', '-o'),
+    'targets_file': ('--targets-file',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run docstr-coverage with repo defaults.', add_completion=False)
-
-DOCSTR_CONFIG_OPTION = typer.Option(
-    DEFAULT_CONFIG,
-    '--docstr-config',
-    help='docstr-coverage config path.',
-)
-
-OUTPUT_OPTION = typer.Option(
-    DEFAULT_OUTPUT,
-    '--output',
-    '-o',
-    help='Output report path (stdout is captured to this file).',
-)
-
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Paths to scan (overrides config paths).',
-)
-
-TARGETS_FILE_OPTION = typer.Option(
-    None,
-    '--targets-file',
-    help='File containing newline-delimited target paths.',
-)
-
-EXPLAIN_POLICY_OPTION = typer.Option(
-    False,
-    '--explain-policy',
-    help='Print the repository docstring coverage policy and exit.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Run docstr-coverage with repo defaults.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command('run')
+@app.default
 def command(
-    ctx: typer.Context,
-    paths: list[Path] | None = PATHS_ARGUMENT,
-    targets_file: Path | None = TARGETS_FILE_OPTION,
-    config: Path = DOCSTR_CONFIG_OPTION,
-    output: Path | None = OUTPUT_OPTION,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-    explain_policy: bool = EXPLAIN_POLICY_OPTION,
+    *paths: Annotated[
+        Path,
+        cyclopts.Parameter(
+            name='PATHS',
+            help='Paths to scan (overrides config paths).',
+        ),
+    ],
+    targets_file: Annotated[
+        Path | None,
+        cyclopts.Parameter(
+            name='--targets-file',
+            help='File containing newline-delimited target paths.',
+            show_default=False,
+        ),
+    ] = None,
+    config: Annotated[
+        Path,
+        cyclopts.Parameter(
+            name='--docstr-config',
+            help='docstr-coverage config path.',
+            show_default=False,
+        ),
+    ] = DEFAULT_CONFIG,
+    output: Annotated[
+        Path | None,
+        cyclopts.Parameter(
+            name=('--output', '-o'),
+            help='Output report path (stdout is captured to this file).',
+            show_default=False,
+        ),
+    ] = DEFAULT_OUTPUT,
+    explain_policy: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--explain-policy',
+            negative=False,
+            help='Print the repository docstring coverage policy and exit.',
+            show_default=False,
+        ),
+    ] = False,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run docstr-coverage with repo defaults."""
-    return run_local_prepared_command(
+    return run_cyclopts_prepared_command(
         locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
         runner=run,
         post_prepare=partial(
             apply_scoped_target_paths,
             merge_target_paths=merge_scoped_target_paths,
         ),
+        ignore=('paths',),
     )
 
 
@@ -429,4 +470,4 @@ def _resolve_fingerprint_targets(root: Path, paths: list[Path]) -> list[str]:
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

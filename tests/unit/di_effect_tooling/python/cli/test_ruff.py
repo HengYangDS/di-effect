@@ -8,10 +8,10 @@ from pathlib import Path
 
 import pytest
 
+import di_effect_tooling.cli.runtime_support.frameworks.cyclopts as cyclopts_support
 import di_effect_tooling.python.cli.ruff as run_ruff
 from tests._factories import namespace_args
 from tests._factories import path_args
-from tests._tooling_command_kernel_support import assert_main_delegates_to_run_app
 from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
@@ -121,7 +121,7 @@ def test_run_command_expands_scoped_targets(monkeypatch: pytest.MonkeyPatch) -> 
 
     monkeypatch.setattr(
         run_ruff,
-        'run_local_prepared_command',
+        'run_cyclopts_prepared_command',
         lambda command_locals, **kwargs: (
             calls.update(
                 {
@@ -139,9 +139,8 @@ def test_run_command_expands_scoped_targets(monkeypatch: pytest.MonkeyPatch) -> 
     )
 
     code = run_ruff.run_command(
-        ctx=namespace_args(args=[]),
-        mode='check',
-        paths=[Path('packages/direct.py')],
+        'check',
+        Path('packages/direct.py'),
         check=False,
         targets_file=Path('var/cache/policy/scoped_targets/ruff.txt'),
         config_path='config.toml',
@@ -164,7 +163,18 @@ def test_run_command_expands_scoped_targets(monkeypatch: pytest.MonkeyPatch) -> 
     )
     assert prepared.paths == merged_paths
     assert calls['kwargs']['runner'] is run_ruff.run
+    assert calls['kwargs']['ignore'] == ('mode', 'paths')
 
 
-def test_main_delegates_to_run_app(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert_main_delegates_to_run_app(monkeypatch, run_ruff)
+def test_main_delegates_to_cyclopts_app(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = {}
+
+    def _fake_run(app: object, argv: object = None) -> int:
+        calls['app'] = app
+        calls['argv'] = argv
+        return 9
+
+    monkeypatch.setattr(cyclopts_support, 'run_cyclopts_app', _fake_run)
+
+    assert run_ruff.main(['check']) == 9
+    assert calls == {'app': run_ruff.app, 'argv': ['check']}

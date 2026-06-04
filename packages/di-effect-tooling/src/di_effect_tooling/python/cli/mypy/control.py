@@ -16,6 +16,7 @@ import sys
 from functools import partial
 from pathlib import Path
 from types import ModuleType
+from typing import Annotated
 from typing import cast
 
 import di_effect_tooling.python.cli.mypy.cache as cache_runtime
@@ -28,12 +29,9 @@ from di_effect_stdlib.config.env import get_env
 from di_effect_stdlib.config.env import get_env_bool
 from di_effect_tooling.cli.reporting.checks.report import emit_check_skip
 from di_effect_tooling.cli.reporting.output import emit_line
-from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
-from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
-from di_effect_tooling.cli.runtime_support.config import CONFIG_SECTION_OPTION
-from di_effect_tooling.cli.runtime_support.config import LOG_JSON_OPTION
-from di_effect_tooling.cli.runtime_support.entrypoint import typer
-from di_effect_tooling.cli.runtime_support.entrypoint import typer_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
+from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import run_cyclopts_prepared_command
 from di_effect_tooling.lint.gate_policy import PYTHON_QUALITY_CHANGED_PACKAGE_ROOTS
 from di_effect_tooling.process.commands.discovery import find_executable
 from di_effect_tooling.process.commands.execution.run import run_command
@@ -43,6 +41,9 @@ from di_effect_tooling.python.policy import parse_python_major_minor
 from di_effect_tooling.python.policy import require_python_config_value
 from di_effect_tooling.repo.python.target_files import apply_scoped_target_paths
 from di_effect_tooling.repo.python.target_files import merge_scoped_target_paths
+from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
+    build_command_plane_tool_text,
+)
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import int_value
@@ -83,50 +84,87 @@ _SCOPED_CACHE = ScopedBatchCacheSpec(
     CACHE_VERSION,
     frozenset(python_targets.PYTHON_CACHEABLE_TARGET_SUFFIXES),
 )
+PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.quality.mypy')
+_EXPLICIT_OPTIONS = {
+    'daemon': ('--daemon', '--no-daemon'),
+    'targets_file': ('--targets-file',),
+}
 
 # ============================================================================
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run mypy with SSOT Python target.', add_completion=False)
-
-PATHS_ARGUMENT = typer.Argument(
-    None,
-    help='Files or directories to type-check (defaults to full config).',
-)
-
-DAEMON_OPTION = typer.Option(
-    None,
-    '--daemon/--no-daemon',
-    help='Use dmypy daemon for incremental speedups.',
-)
-
-TARGETS_FILE_OPTION = typer.Option(
-    None,
-    '--targets-file',
-    help='File containing newline-delimited target paths.',
+app = cyclopts.App(
+    name=PUBLIC_COMMAND,
+    help='Run mypy with SSOT Python target.',
+    help_formatter='plain',
+    version_flags=[],
 )
 
 
-@app.command('run')
+@app.default
 def command(
-    ctx: typer.Context,
-    config_path: str | None = CONFIG_OPTION,
-    config_section: str | None = CONFIG_SECTION_OPTION,
-    log_json: bool = LOG_JSON_OPTION,
-    paths: list[Path] | None = PATHS_ARGUMENT,
-    daemon: bool | None = DAEMON_OPTION,
-    targets_file: Path | None = TARGETS_FILE_OPTION,
+    *paths: Annotated[
+        Path,
+        cyclopts.Parameter(
+            name='PATHS',
+            help='Files or directories to type-check (defaults to full config).',
+        ),
+    ],
+    daemon: Annotated[
+        bool | None,
+        cyclopts.Parameter(
+            name='--daemon',
+            negative='--no-daemon',
+            help='Use dmypy daemon for incremental speedups.',
+            show_default=False,
+        ),
+    ] = None,
+    targets_file: Annotated[
+        Path | None,
+        cyclopts.Parameter(
+            name='--targets-file',
+            help='File containing newline-delimited target paths.',
+            show_default=False,
+        ),
+    ] = None,
+    config_path: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config',
+            help='Config file path (prefer TOML; JSON only for tool-native machine mappings).',
+            show_default=False,
+        ),
+    ] = None,
+    config_section: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name='--config-section',
+            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            show_default=False,
+        ),
+    ] = None,
+    log_json: Annotated[
+        bool,
+        cyclopts.Parameter(
+            name='--log-json',
+            negative=False,
+            help='Emit JSON logs.',
+            show_default=False,
+        ),
+    ] = False,
 ) -> int:
     """Run mypy with SSOT Python target."""
-    return run_local_prepared_command(
+    return run_cyclopts_prepared_command(
         locals(),
+        explicit_options=_EXPLICIT_OPTIONS,
         runner=run,
         script_path=_SCRIPT_PATH,
         post_prepare=partial(
             apply_scoped_target_paths,
             merge_target_paths=merge_scoped_target_paths,
         ),
+        ignore=('paths',),
     )
 
 
@@ -307,4 +345,4 @@ _run_dmypy = _bind_helper(execution_runtime, 'run_dmypy')
 # Main
 # ============================================================================
 
-main = typer_app_main(app)
+main = cyclopts_app_main(app)

@@ -12,6 +12,7 @@ Boundary: Cyclopts-only adapter logic; shared error presentation remains in entr
 import importlib
 import shlex
 import sys
+from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Mapping
 from collections.abc import Sequence
@@ -143,6 +144,31 @@ def prepare_cyclopts_callback_args(
     if applied_attr is not None:
         setattr(args, applied_attr, dict(applied))
     return args
+
+
+def run_cyclopts_prepared_command(
+    command_locals: Mapping[str, object],
+    *,
+    explicit_options: Mapping[str, Iterable[str]],
+    runner: Callable[[object], int],
+    script_path: Path | None = None,
+    namespace: object | None = None,
+    ignore: Iterable[str] = (),
+    post_prepare: Callable[[object], object] | None = None,
+) -> int:
+    """Prepare Cyclopts callback locals and dispatch one repo-local runner."""
+    args = prepare_cyclopts_callback_args(
+        command_locals,
+        explicit_options=explicit_options,
+        script_path=script_path,
+        namespace=namespace,
+        ignore=ignore,
+    )
+    if post_prepare is not None:
+        prepared_args = post_prepare(args)
+        if prepared_args is not None and isinstance(prepared_args, type(args)):
+            args = prepared_args
+    return runner(args)
 
 
 def explicit_cyclopts_keys(

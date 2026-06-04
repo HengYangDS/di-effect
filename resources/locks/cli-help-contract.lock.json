@@ -2873,7 +2873,9 @@
         "--help",
         "--log-json"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/docformatter.py",
       "version_flag": false
     },
@@ -2891,6 +2893,7 @@
         "--targets-file"
       ],
       "short_options": [
+        "-h",
         "-o"
       ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/docstr_coverage.py",
@@ -2983,7 +2986,9 @@
         "--no-daemon",
         "--targets-file"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/mypy/control.py",
       "version_flag": false
     },
@@ -3028,7 +3033,9 @@
         "--log-json",
         "--targets-file"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/pydoclint.py",
       "version_flag": false
     },
@@ -3043,7 +3050,9 @@
         "--log-json",
         "--targets-file"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/ruff.py",
       "version_flag": false
     },
@@ -3092,7 +3101,9 @@
         "--targets-file",
         "--warn-only"
       ],
-      "short_options": [],
+      "short_options": [
+        "-h"
+      ],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/python/cli/ty.py",
       "version_flag": false
     },

@@ -6,7 +6,10 @@
 
 import importlib
 
+import pytest
+
 import di_effect_tooling.cli.runtime_support.frameworks.cyclopts as runtime_module
+from tests._namespace import TestNamespace
 
 # ============================================================================
 # Tests
@@ -68,3 +71,41 @@ def test_explicit_cyclopts_keys_accepts_split_and_equals_options() -> None:
         options,
         tokens=['--format=json', '--other', '--output', 'target.md'],
     ) == {'format_name', 'output'}
+
+
+def test_run_cyclopts_prepared_command_applies_post_prepare_and_dispatches(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = {}
+
+    def _fake_prepare(command_locals, **kwargs):
+        calls['command_locals'] = dict(command_locals)
+        calls['prepare_kwargs'] = dict(kwargs)
+        return TestNamespace(paths=['direct.py'], targets_file='targets.txt')
+
+    def _post_prepare(args):
+        args.paths = [*args.paths, 'from-file.py']
+        return args
+
+    def _runner(args):
+        calls['runner_args'] = args
+        return 17
+
+    monkeypatch.setattr(runtime_module, 'prepare_cyclopts_callback_args', _fake_prepare)
+
+    code = runtime_module.run_cyclopts_prepared_command(
+        {'paths': ['direct.py'], 'targets_file': 'targets.txt'},
+        explicit_options={'targets_file': ('--targets-file',)},
+        runner=_runner,
+        ignore=('paths',),
+        post_prepare=_post_prepare,
+    )
+
+    assert code == 17
+    assert calls['prepare_kwargs'] == {
+        'explicit_options': {'targets_file': ('--targets-file',)},
+        'script_path': None,
+        'namespace': None,
+        'ignore': ('paths',),
+    }
+    assert calls['runner_args'].paths == ['direct.py', 'from-file.py']
