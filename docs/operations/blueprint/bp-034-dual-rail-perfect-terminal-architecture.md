@@ -30,12 +30,12 @@ actually happened.
 
 This document separates four kinds of claims.
 
-| Claim class        | Meaning                                                                       | Allowed use                                      |
-| ------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------ |
-| current dev truth  | tracked `dev` docs, specs, code, and generated facts                          | may describe current support                     |
-| design-prep target | retired design-prep quarry material preserved through tracked ledgers/docs    | may guide target design and future slices        |
-| PoC evidence       | bounded local experiments, including `/tmp/di-effect-framework-poc/results/*` | may guide admission gates, not production claims |
-| inference          | architecture judgment derived from the above                                  | must be labeled as a plan or target              |
+| Claim class           | Meaning                                                                       | Allowed use                                      |
+| --------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| current dev authority | tracked `dev` docs, specs, code, and generated facts                          | may describe current support                     |
+| design-prep target    | retired design-prep quarry material preserved through tracked ledgers/docs    | may guide target design and future slices        |
+| PoC evidence          | bounded local experiments, including `/tmp/di-effect-framework-poc/results/*` | may guide admission gates, not production claims |
+| inference             | architecture judgment derived from the above                                  | must be labeled as a plan or target              |
 
 The design-prep branch/worktree has been retired from the current Git topology. Its surviving
 material is a quarry only through tracked ledgers, archived OpenSpec evidence, and this blueprint.
@@ -132,8 +132,8 @@ Every external framework must enter as exactly one of these roles:
 | front_end        | bounded authoring syntax that lowers into repo-owned artifacts  |
 
 If a candidate wants to own `Result`, `Effect`, `Computation`, dependency resolution, subject
-identity, policy truth, workflow truth, dataset meaning, model lifecycle, or Chronicle fact, it is a
-rival semantic center and must be rejected or demoted.
+identity, policy authority, workflow authority, dataset meaning, model lifecycle, or Chronicle fact,
+it is a rival semantic center and must be rejected or demoted.
 
 ### Law 3: No Wrapper Empire
 
@@ -183,7 +183,7 @@ The terminal object model is intentionally small.
 | ------------------ | --------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------------- |
 | `IntentFrame`      | clarified human, issue, schedule, or Chronicle-triggered intent | agent/capsule planning docs                 | typed artifact with assumptions and subject hints           |
 | `Subject`          | governed semantic object                                        | Tao and subject-transition docs             | one owner and one proof closure                             |
-| `Contract`         | portable obligation                                             | OpenSpec, package contracts, data contracts | source of semantic truth                                    |
+| `Contract`         | portable obligation                                             | OpenSpec, package contracts, data contracts | source of semantic authority                                |
 | `ArtifactEnvelope` | normalized content-addressed unit                               | current artifact and CAS patterns           | source refs, digest, compiler id, source map, evidence refs |
 | `IR`               | portable lowering ABI                                           | pipeline IR and design-prep target          | complete taxonomy across both rails                         |
 | `Transition`       | governed movement over subjects                                 | kernel specs and governance contracts       | effectful plan with proof and rollback policy               |
@@ -200,35 +200,35 @@ duplication, or express a missing semantic category.
 
 ### System Rail IR
 
-| IR                 | Owns                                                        | Allowed backends                                             | Forbidden ownership                |
-| ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------ | ---------------------------------- |
-| `IntentIR`         | clarified intent, assumptions, ambiguity, subject hints     | chat importers, issue adapters, MCP, schedule triggers       | hidden prompt memory               |
-| `SubjectGraphIR`   | owner surfaces, proof closures, dependency edges            | repo scanners, Pants target graph, semantic graph projection | filesystem search as truth         |
-| `PolicyIR`         | small predicates and guardrails                             | CEL, bounded Python, OPA only at perimeter                   | provider-native policy as core     |
-| `OpenSpecChangeIR` | normative change delta and acceptance examples              | OpenSpec CLI, docs projection                                | alternate SDD lifecycle owner      |
-| `ProofGraphIR`     | changed-scope proof, target selection, proof seeds          | Pants, pytest, Ruff, type gates, Hypothesis, benches         | ad hoc shell selection             |
-| `TransitionPlanIR` | ordered governed transition with reuse decision             | direct DI-Effect, Temporal, Dagger                           | runtime workflow as semantic truth |
-| `RolePlanIR`       | collaboration roles, leases, allowed paths, stop conditions | MCP, hosted agents, local agents                             | agent framework memory             |
-| `HandoffIR`        | continuation packet and residuals                           | capsules, workcells, agent packets                           | prose-only handoff                 |
-| `ChronicleFactIR`  | accepted fact and evolution signal                          | Chronicle store, projections                                 | log sink or trace UI               |
+| IR                 | Owns                                                        | Allowed backends                                             | Forbidden ownership                    |
+| ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------- |
+| `IntentIR`         | clarified intent, assumptions, ambiguity, subject hints     | chat importers, issue adapters, MCP, schedule triggers       | hidden prompt memory                   |
+| `SubjectGraphIR`   | owner surfaces, proof closures, dependency edges            | repo scanners, Pants target graph, semantic graph projection | filesystem search as authority         |
+| `PolicyIR`         | small predicates and guardrails                             | CEL, bounded Python, OPA only at perimeter                   | provider-native policy as core         |
+| `OpenSpecChangeIR` | normative change delta and acceptance examples              | OpenSpec CLI, docs projection                                | alternate SDD lifecycle owner          |
+| `ProofGraphIR`     | changed-scope proof, target selection, proof seeds          | Pants, pytest, Ruff, type gates, Hypothesis, benches         | ad hoc shell selection                 |
+| `TransitionPlanIR` | ordered governed transition with reuse decision             | direct DI-Effect, Temporal, Dagger                           | runtime workflow as semantic authority |
+| `RolePlanIR`       | collaboration roles, leases, allowed paths, stop conditions | MCP, hosted agents, local agents                             | agent framework memory                 |
+| `HandoffIR`        | continuation packet and residuals                           | capsules, workcells, agent packets                           | prose-only handoff                     |
+| `ChronicleFactIR`  | accepted fact and evolution signal                          | Chronicle store, projections                                 | log sink or trace UI                   |
 
 ### Capability Rail IR
 
 | IR                     | Owns                                                | Allowed backends                                                       | Forbidden ownership                 |
 | ---------------------- | --------------------------------------------------- | ---------------------------------------------------------------------- | ----------------------------------- |
-| `DataSourceIR`         | source identity, license, SLA, connectivity         | SeaTunnel, JDBC, API, FTP/SFTP, CDC bridges                            | connector config as truth           |
+| `DataSourceIR`         | source identity, license, SLA, connectivity         | SeaTunnel, JDBC, API, FTP/SFTP, CDC bridges                            | connector config as authority       |
 | `DatasetIR`            | dataset identity, schema, PIT, freshness, quality   | DolphinDB, Parquet, Iceberg bridge, OpenMetadata projection            | warehouse table as only truth       |
-| `PipelineGraphIR`      | data topology and step dependencies                 | SeaTunnel, Temporal, Dagger, projection DAGs                           | scheduler DAG as truth              |
+| `PipelineGraphIR`      | data topology and step dependencies                 | SeaTunnel, Temporal, Dagger, projection DAGs                           | scheduler DAG as authority          |
 | `QueryIR`              | relational intent inside a pipeline segment         | Ibis, Substrait, SQLGlot, DuckDB, DataFusion, DolphinDB SQL/script     | universalizing query IR into all IR |
 | `ExecutionIR`          | binding of one artifact to one runtime              | Temporal, SeaTunnel, DolphinDB, Polars, Ray, Rust, quality, serving    | vendor payload as authoring source  |
-| `FeatureIR`            | feature identity, PIT join, lag/window/null policy  | Feast projection, Polars, DolphinDB, Python/Rust compute               | feature store as truth              |
-| `LabelIR`              | target definition, horizon, leakage guard           | local compute, DolphinDB, ML tool projections                          | notebook output as truth            |
+| `FeatureIR`            | feature identity, PIT join, lag/window/null policy  | Feast projection, Polars, DolphinDB, Python/Rust compute               | feature store as authority          |
+| `LabelIR`              | target definition, horizon, leakage guard           | local compute, DolphinDB, ML tool projections                          | notebook output as authority        |
 | `TrainingIR`           | training data, algorithm, seed, resources           | scikit-learn, XGBoost, LightGBM, PyTorch, Ray                          | ML registry lifecycle truth         |
-| `ModelIR`              | model artifact, metrics, model card, promotion rule | MLflow, W&B, registry projections, KServe/BentoML                      | registry state as truth             |
+| `ModelIR`              | model artifact, metrics, model card, promotion rule | MLflow, W&B, registry projections, KServe/BentoML                      | registry state as authority         |
 | `BacktestIR`           | universe, calendar, costs, slippage, constraints    | vectorbt, backtrader, zipline-like engines, custom Rust/Python kernels | engine-specific backtest semantics  |
-| `SignalIR`             | signal meaning, freshness, confidence               | serving adapters, MCP tools, APIs                                      | service payload as truth            |
-| `PortfolioRiskIR`      | allocation, risk, compliance, stress constraints    | risk engines, DolphinDB, Python/Rust compute                           | broker or OMS as truth              |
-| `ServiceBoundaryIR`    | API, SDK, MCP, gRPC, HTTP, Flight SQL boundary      | Smithy, TypeSpec, OpenAPI, Buf/Protobuf, gRPC                          | transport schema as truth           |
+| `SignalIR`             | signal meaning, freshness, confidence               | serving adapters, MCP tools, APIs                                      | service payload as authority        |
+| `PortfolioRiskIR`      | allocation, risk, compliance, stress constraints    | risk engines, DolphinDB, Python/Rust compute                           | broker or OMS as authority          |
+| `ServiceBoundaryIR`    | API, SDK, MCP, gRPC, HTTP, Flight SQL boundary      | Smithy, TypeSpec, OpenAPI, Buf/Protobuf, gRPC                          | transport schema as authority       |
 | `CarrierPublicationIR` | file/protocol publication contract                  | Arrow, Parquet, Zarr, Icechunk, safetensors, Arrow IPC, Flight SQL     | carrier as semantic owner           |
 | `NativeHotPathIR`      | layout, dtype, update epoch, memory sharing, fences | Rust mmap/shared memory, NumPy memmap, Arrow IPC mmap, safetensors     | raw file conventions                |
 | `EvidenceIR`           | lineage, telemetry, quality, provenance refs        | OpenLineage, OTel, OpenMetadata, optional GX/Soda/Pandera probes       | dashboard or portal fact            |
@@ -276,13 +276,13 @@ treated as a logical relational exchange artifact. Neither is the repo-wide IR c
 | lineage                  | OpenLineage                                                                                                                          | evidence transport                                       |
 | telemetry                | OpenTelemetry, Prometheus/Grafana projection                                                                                         | runtime witness and operations projection                |
 | data quality             | repo `QualityCheckIR`, CEL, DolphinDB checks, optional GX/Soda/Pandera probes                                                        | quality meaning stays repo-owned                         |
-| ML registry              | MLflow, W&B, Neptune, ClearML as projections                                                                                         | `ModelContract` owns model truth                         |
-| feature store            | Feast as projection/serving backend                                                                                                  | `FeatureContract` owns feature truth                     |
+| ML registry              | MLflow, W&B, Neptune, ClearML as projections                                                                                         | `ModelContract` owns model authority                     |
+| feature store            | Feast as projection/serving backend                                                                                                  | `FeatureContract` owns feature authority                 |
 | model serving            | FastAPI, gRPC, BentoML, KServe, Seldon                                                                                               | generated from `ServiceBoundaryIR` and `ModelContract`   |
 | backtesting              | vectorbt/backtrader/zipline-like engines plus native kernels                                                                         | execute `BacktestIR`, do not own assumptions             |
 | native hot path          | Rust, PyO3, maturin, arrow-rs, DataFusion, memmap/shared-memory crates                                                               | first-class provider rail for profiled hot spots         |
 | agent bridge             | MCP                                                                                                                                  | generated context and tool projection                    |
-| agent front ends         | OpenAI Agents SDK, Codex, Copilot coding agent, LangGraph, Pydantic AI, ADK, AutoGen, CrewAI, Semantic Kernel, LangChain, LlamaIndex | adapters below `RolePlan`; none own task truth           |
+| agent front ends         | OpenAI Agents SDK, Codex, Copilot coding agent, LangGraph, Pydantic AI, ADK, AutoGen, CrewAI, Semantic Kernel, LangChain, LlamaIndex | adapters below `RolePlan`; none own task authority       |
 
 Promotion requires:
 
@@ -391,7 +391,7 @@ evidence. It is not achieved by making the object store or table format the sema
 
 ### ML, DL, Backtest, And Trading
 
-ML and DL are supported when model truth is:
+ML and DL are supported when model authority is:
 
 ```text
 ModelContract + ModelArtifact + EvaluationEvidence + PromotionTransition + ChronicleFact
@@ -401,7 +401,7 @@ Feature stores, experiment trackers, registries, and serving frameworks are proj
 They may improve workflow, but they may not own feature identity, training evidence, promotion
 rules, or rollback semantics.
 
-Backtest and trading are supported when strategy truth is:
+Backtest and trading are supported when strategy authority is:
 
 ```text
 BacktestContract
@@ -447,8 +447,8 @@ artifacts:
 | semantic graph projection | compact navigation for humans, MCP, and agents        |
 
 MCP is the primary agent bridge because it can expose generated tools, resources, and prompts from
-repo-owned truth. Agent frameworks compete below `RolePlan`. Hidden provider memory, hosted session
-state, PR discussion, and IDE context are never truth.
+repo-owned authority. Agent frameworks compete below `RolePlan`. Hidden provider memory, hosted
+session state, PR discussion, and IDE context are never authority.
 
 Token, efficiency, performance, and quality improve only when:
 
@@ -479,7 +479,7 @@ Apply this rewrite rule by surface:
 | CLI commands    | parser and command semantics coupled                  | CLI parses, service/effect program owns behavior             |
 | runners         | sequencing and failure classification local to runner | runner invokes `TransitionPlanIR` or `EffectProgram`         |
 | service classes | provider clients and semantic decisions mixed         | service is pure/effectful core; provider is injected handler |
-| policy code     | TOML/JSON and Python predicates split truth           | config declares, compiler normalizes, rule engine evaluates  |
+| policy code     | TOML/JSON and Python predicates split authority       | config declares, compiler normalizes, rule engine evaluates  |
 | adapters        | SDK payloads leak into domain decisions               | membrane maps artifact/IR to provider payload                |
 | docs            | prose target lacks executable closure                 | docs link to OpenSpec, artifact, proof, and Chronicle        |
 | tests           | broad or local-only proof selection                   | proof graph with subject-attached proof closure              |
@@ -751,7 +751,7 @@ the absorption ledger.
 | `implementation-kickoff.md`, `integration-recommendations.md`, `data-platform-fast-read.md`   | rollout shape and operator summary                                                | phase sequencing and first pilot selection              |
 
 This blueprint intentionally absorbs the quarry as target design and landing constraints. It does
-not copy quarry files into current truth.
+not copy quarry files into current authority surfaces.
 
 ## Immediate Next Work Items
 
@@ -771,7 +771,7 @@ not copy quarry files into current truth.
 The terminal plan is acceptable only when all of the following hold:
 
 1. no framework is promoted without a role membrane and deletion test;
-1. no vendor or carrier owns semantic truth;
+1. no vendor or carrier owns semantic authority;
 1. every new behavioral claim has OpenSpec, artifact, proof, and evidence closure;
 1. every agent-facing surface is generated from capsules, cards, workcells, or semantic graph
    projections;

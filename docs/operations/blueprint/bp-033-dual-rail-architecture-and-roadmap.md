@@ -13,8 +13,8 @@ support boundary.
 
 It is deliberately split into two claims:
 
-1. **Current LTS truth**: what the repository already implements or normatively requires under the
-   active Python 3.12+ support contract.
+1. **Current LTS authority**: what the repository already implements or normatively requires under
+   the active Python 3.12+ support contract.
 1. **Terminal target design**: what the system should become after governed activation gates,
    including the P312 and target-backend material preserved from the retired design-prep quarry.
 
@@ -182,7 +182,8 @@ The current LTS reference path is intentionally concrete:
 New capability packs must extend this gold path before inventing a generic framework. Quant/ML
 subjects such as dataset, feature, label, model, backtest, signal, portfolio rule, risk rule, and
 service boundary must become governed subjects with contracts, artifacts or IR, proof seeds,
-evidence refs, and Chronicle facts before any provider UI or backend registry is treated as truth.
+evidence refs, and Chronicle facts before any provider UI or backend registry is treated as
+authority.
 
 ## User Experience Contract
 
