@@ -1,17 +1,17 @@
 # Core Examples
 
-`core/` owns examples for the core di-effect programming contracts: dependency injection,
-`Result`, `Effect`, computation wrappers, provider patterns, and marker variants.
+`core/` owns examples for the core di-effect programming contracts: dependency injection, `Result`,
+`Effect`, computation wrappers, provider patterns, and marker variants.
 
 ## Public Areas
 
-| Area | Files |
-| --- | --- |
+| Area                    | Files                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `dependency_injection/` | `injector_basics.py`, `injector_dependencies.py`, `injector_providers.py`, `injector_scopes.py`, `injector_async.py` |
-| `results/` | `result_basics.py`, `result_patterns.py` |
-| `effects/` | `effect_basics.py`, `effect_patterns.py`, `computation_basics.py` |
-| `advanced/` | `factory.py`, `markers.py`, `lazy_dependencies.py` |
-| `notebooks/` | `quickstart/hello_di.ipynb`, `quickstart/result_patterns.ipynb` |
+| `results/`              | `result_basics.py`, `result_patterns.py`                                                                             |
+| `effects/`              | `effect_basics.py`, `effect_patterns.py`, `computation_basics.py`                                                    |
+| `advanced/`             | `factory.py`, `markers.py`, `lazy_dependencies.py`                                                                   |
+| `notebooks/`            | `quickstart/hello_di.ipynb`, `quickstart/result_patterns.ipynb`                                                      |
 
 Private `_...` directories hold implementation support for the public example modules in this
 subject. They are not separate example families.

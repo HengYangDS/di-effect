@@ -4,9 +4,9 @@
 
 ## Public Examples
 
-| File | Focus |
-| --- | --- |
-| [`cdc_to_pit.py`](cdc_to_pit.py) | Normalize CDC events and build point-in-time rows. |
+| File                                       | Focus                                                            |
+| ------------------------------------------ | ---------------------------------------------------------------- |
+| [`cdc_to_pit.py`](cdc_to_pit.py)           | Normalize CDC events and build point-in-time rows.               |
 | [`binlog_realtime.py`](binlog_realtime.py) | Process binlog-style CDC events with checkpoints and watermarks. |
 
 Private `_...` directories hold implementation support for those public modules.

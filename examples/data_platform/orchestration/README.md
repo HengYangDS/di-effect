@@ -4,10 +4,10 @@
 
 ## Public Examples
 
-| File | Focus |
-| --- | --- |
+| File                                         | Focus                                                              |
+| -------------------------------------------- | ------------------------------------------------------------------ |
 | [`factor_scheduler.py`](factor_scheduler.py) | Daily factor scheduler with database, cache, and storage services. |
-| [`web_flask.py`](web_flask.py) | WSGI health and metadata service. |
+| [`web_flask.py`](web_flask.py)               | WSGI health and metadata service.                                  |
 
 Private `_...` directories hold implementation support for those public modules.
 

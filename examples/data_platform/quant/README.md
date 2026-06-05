@@ -4,12 +4,12 @@
 
 ## Public Examples
 
-| File | Focus |
-| --- | --- |
+| File                                                   | Focus                                                                                 |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | [`daily_factor_pipeline.py`](daily_factor_pipeline.py) | End-to-end daily factor workflow with CDC/PIT, quality checks, and multi-sink output. |
-| [`fundamental_pit.py`](fundamental_pit.py) | Point-in-time fundamentals workflow. |
-| [`minute_bars.py`](minute_bars.py) | Intraday bar aggregation and factor calculation. |
-| [`tick_snapshot.py`](tick_snapshot.py) | Tick-level snapshot processing. |
+| [`fundamental_pit.py`](fundamental_pit.py)             | Point-in-time fundamentals workflow.                                                  |
+| [`minute_bars.py`](minute_bars.py)                     | Intraday bar aggregation and factor calculation.                                      |
+| [`tick_snapshot.py`](tick_snapshot.py)                 | Tick-level snapshot processing.                                                       |
 
 Private `_...` directories hold implementation support for those public modules.
 

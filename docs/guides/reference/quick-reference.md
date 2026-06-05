@@ -253,10 +253,10 @@ first with `di = di.use(Injector())`.
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-- [`examples/core/dependency_injection/injector_basics.py`][implementation-injector-basics]
-  (covered by [RUN-20](runbook-registry.md))
-- [`examples/core/dependency_injection/injector_async.py`][implementation-injector-async]
-  (covered by [RUN-20](runbook-registry.md))
+- [`examples/core/dependency_injection/injector_basics.py`][implementation-injector-basics] (covered
+  by [RUN-20](runbook-registry.md))
+- [`examples/core/dependency_injection/injector_async.py`][implementation-injector-async] (covered
+  by [RUN-20](runbook-registry.md))
 - Full list: [`examples/README.md`](../../../examples/README.md)
 
 ---

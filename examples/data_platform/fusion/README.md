@@ -4,11 +4,11 @@
 
 ## Public Examples
 
-| File | Focus |
-| --- | --- |
-| [`multi_source_fusion.py`](multi_source_fusion.py) | Merge rows from multiple source systems. |
-| [`multi_source_pit.py`](multi_source_pit.py) | Align multi-source data with point-in-time semantics. |
-| [`multi_sink.py`](multi_sink.py) | Fan out writes to multiple destinations. |
+| File                                               | Focus                                                 |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| [`multi_source_fusion.py`](multi_source_fusion.py) | Merge rows from multiple source systems.              |
+| [`multi_source_pit.py`](multi_source_pit.py)       | Align multi-source data with point-in-time semantics. |
+| [`multi_sink.py`](multi_sink.py)                   | Fan out writes to multiple destinations.              |
 
 Private `_...` directories hold implementation support for those public modules.
 

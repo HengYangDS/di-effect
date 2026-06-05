@@ -5,8 +5,8 @@ projections.
 
 ## Public Example
 
-| File | Focus |
-| --- | --- |
+| File                         | Focus                                             |
+| ---------------------------- | ------------------------------------------------- |
 | [`pipeline.py`](pipeline.py) | Hot-path L1 skeleton and nightly reconcile specs. |
 
 Private `_airflow/`, `_orchestration.py`, and `_projections.py` hold projection support for the

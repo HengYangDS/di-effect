@@ -7,7 +7,9 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds
@@ -361,14 +363,10 @@ be traced to a concrete provider surface before maintainers change repository po
 - THEN the checker MUST report license-detection drift explicitly
 - AND the checker MUST NOT classify that failure as commit-signature verification drift
 
-[config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
-[implementation-mcp-server-runbook]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py
-[implementation-mcp-server-spec-native]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py
-
 ### Requirement: Examples Topology Uses Semantic Capability Roots
 
-The repository examples tree MUST expose stable semantic roots that map to governed example
-subjects and MUST reject top-level roots that are only audience, lifecycle, packaging, helper, or
+The repository examples tree MUST expose stable semantic roots that map to governed example subjects
+and MUST reject top-level roots that are only audience, lifecycle, packaging, helper, or
 artifact-state axes.
 
 #### Scenario: examples root has semantic public topology
@@ -397,3 +395,7 @@ artifact-state axes.
 - THEN no tracked path MUST live under `examples/var/`
 - AND generated runtime output MUST remain under root `var/`
 - AND format-selection policy MUST NOT allowlist generated artifact prefixes beneath `examples/`
+
+[config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
+[implementation-mcp-server-runbook]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py
+[implementation-mcp-server-spec-native]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

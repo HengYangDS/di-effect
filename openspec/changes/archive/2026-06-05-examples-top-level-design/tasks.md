@@ -14,8 +14,7 @@
 
 - [x] 0.1 Inspect current examples topology, references, tests, and tracked `examples/var` artifact.
 - [x] 0.2 Read Tao, agent rules, repo layout, taxonomy governance, artifact policy, and
-  data-platform
-  spec constraints.
+  data-platform spec constraints.
 - [x] 0.3 Define the canonical top-level examples topology in OpenSpec proposal/design/spec deltas.
 
 ---

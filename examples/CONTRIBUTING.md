@@ -6,10 +6,10 @@ This guide defines how to add or move examples without weakening the `examples/`
 
 Choose the nearest stable subject owner:
 
-| Subject | Use when the example teaches |
-| --- | --- |
-| [`core/`](core/) | Core DI, `Result`, `Effect`, computation, marker, or provider behavior. |
-| [`pipeline_dsl/`](pipeline_dsl/) | Pipeline Spec/Plan/Runner behavior or step composition. |
+| Subject                            | Use when the example teaches                                                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`core/`](core/)                   | Core DI, `Result`, `Effect`, computation, marker, or provider behavior.                                                                                             |
+| [`pipeline_dsl/`](pipeline_dsl/)   | Pipeline Spec/Plan/Runner behavior or step composition.                                                                                                             |
 | [`data_platform/`](data_platform/) | Data-platform capabilities, including ingestion, CDC/PIT, fusion, quant, governance, observability, orchestration, streaming, feature-store, or hot-path workflows. |
 
 Do not create posture or packaging directories such as `learning/`, `solutions/`, `fixtures/`,

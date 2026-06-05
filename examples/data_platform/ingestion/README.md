@@ -4,10 +4,10 @@
 
 ## Public Areas
 
-| Area | Files |
-| --- | --- |
+| Area          | Files                                                                 |
+| ------------- | --------------------------------------------------------------------- |
 | `connectors/` | `database.py`, `dataframe.py`, `dolphindb.py`, `rdbms.py`, `redis.py` |
-| `storage/` | `hybrid.py`, `memmap.py`, `object_store.py` |
+| `storage/`    | `hybrid.py`, `memmap.py`, `object_store.py`                           |
 
 Private `_...` directories hold implementation support for those public modules.
 

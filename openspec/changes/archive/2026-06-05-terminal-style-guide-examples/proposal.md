@@ -45,9 +45,9 @@ No new capabilities.
 ### Modified Capabilities
 
 - `ir-governance`: subject=terminal-style-guide-examples; reuse=extend; change=publish
-  machine-readable DI-Effect implementation style guide examples for parser, adapter, and
-  capability surfaces; facet:lifecycle=authoring,validation; facet:surface=schema;
-  facet:authority=repo-local; facet:consumer=agent,human
+  machine-readable DI-Effect implementation style guide examples for parser, adapter, and capability
+  surfaces; facet:lifecycle=authoring,validation; facet:surface=schema; facet:authority=repo-local;
+  facet:consumer=agent,human
 
 ---
 

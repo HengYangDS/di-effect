@@ -5,12 +5,12 @@ external governance runtime profiles.
 
 ## Public Examples
 
-| File | Focus |
-| --- | --- |
-| [`quality_lineage.py`](quality_lineage.py) | Quality checks and lineage records. |
-| [`datahub_integration.py`](datahub_integration.py) | Catalog metadata emission. |
-| [`catalog_access.py`](catalog_access.py) | Catalog-backed governance workflow. |
-| [`compliance.py`](compliance.py) | Compliance and cost guardrail workflow. |
+| File                                                     | Focus                                        |
+| -------------------------------------------------------- | -------------------------------------------- |
+| [`quality_lineage.py`](quality_lineage.py)               | Quality checks and lineage records.          |
+| [`datahub_integration.py`](datahub_integration.py)       | Catalog metadata emission.                   |
+| [`catalog_access.py`](catalog_access.py)                 | Catalog-backed governance workflow.          |
+| [`compliance.py`](compliance.py)                         | Compliance and cost guardrail workflow.      |
 | [`external_runtime_profile/`](external_runtime_profile/) | External governance runtime profile fixture. |
 
 Private `_...` directories hold implementation support for the public examples.

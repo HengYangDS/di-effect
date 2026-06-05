@@ -4,12 +4,12 @@
 
 ## Public Example
 
-| File | Focus |
-| --- | --- |
+| File                                             | Focus                                                                                                 |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | [`reference_pipeline.py`](reference_pipeline.py) | Feature computation, training-set assembly, quality checks, online publishing, and lineage snapshots. |
 
-Private `model/`, `runtime/`, and `workflow/` directories hold implementation support for the
-public reference pipeline.
+Private `model/`, `runtime/`, and `workflow/` directories hold implementation support for the public
+reference pipeline.
 
 ## Run
 

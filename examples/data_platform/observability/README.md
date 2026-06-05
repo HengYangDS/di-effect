@@ -4,10 +4,10 @@
 
 ## Public Examples
 
-| File | Focus |
-| --- | --- |
+| File                                               | Focus                                                           |
+| -------------------------------------------------- | --------------------------------------------------------------- |
 | [`pipeline_monitoring.py`](pipeline_monitoring.py) | CDC metrics, watermarks, checkpoints, and monitoring snapshots. |
-| [`hot_path_health.py`](hot_path_health.py) | Hot-path SLA health metadata on data-map snapshots. |
+| [`hot_path_health.py`](hot_path_health.py)         | Hot-path SLA health metadata on data-map snapshots.             |
 
 Private `_...` directories hold implementation support for those public modules.
 

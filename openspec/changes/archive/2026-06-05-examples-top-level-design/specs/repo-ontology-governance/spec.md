@@ -2,8 +2,8 @@
 
 ### Requirement: Examples Topology Uses Semantic Capability Roots
 
-The repository examples tree MUST expose stable semantic roots that map to governed example
-subjects and MUST reject top-level roots that are only audience, lifecycle, packaging, helper, or
+The repository examples tree MUST expose stable semantic roots that map to governed example subjects
+and MUST reject top-level roots that are only audience, lifecycle, packaging, helper, or
 artifact-state axes.
 
 #### Scenario: examples root has semantic public topology

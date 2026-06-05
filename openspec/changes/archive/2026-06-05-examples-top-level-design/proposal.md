@@ -26,8 +26,8 @@ In scope:
 - Keep private helper code under owner-local runtime packages: `examples/_runtime/` for shared
   example console/io helpers and `examples/data_platform/_runtime/` for data-platform helper code.
 - Fold the former data-platform solution blueprint into `examples/data_platform/hot_path/`.
-- Split former production-stage examples into semantic data-platform leaves:
-  `governance/`, `observability/`, `streaming/`, and `feature_store/`.
+- Split former production-stage examples into semantic data-platform leaves: `governance/`,
+  `observability/`, `streaming/`, and `feature_store/`.
 - Delete the tracked `examples/var/...` runtime artifact and remove the format-policy allowance that
   made that path look supported.
 - Update example commands, imports, tests, docs, and projection loaders to use canonical modules
@@ -36,8 +36,7 @@ In scope:
 Out of scope:
 
 - Changing data-platform runtime semantics, PIT behavior, orchestration adapter semantics, or
-  current
-  provider support claims.
+  current provider support claims.
 - Introducing compatibility modules for old example paths.
 - Moving non-example resource-pack internals that intentionally keep their own resource IDs.
 
@@ -54,13 +53,13 @@ None.
 - `repo-ontology-governance`: subject=examples-top-level-ontology; reuse=extend; change=examples
   publish semantic capability roots, reject role/posture roots such as learning, solutions,
   fixtures, or production, and forbid tracked runtime state beneath `examples/`;
-  facet:lifecycle=implementation,validation; facet:surface=docs,schema;
-  facet:consumer=human,agent; facet:authority=repo-local
+  facet:lifecycle=implementation,validation; facet:surface=docs,schema; facet:consumer=human,agent;
+  facet:authority=repo-local
 - `data-platform`: subject=data-platform-example-topology; reuse=extend; change=data-platform
   examples converge under one `examples/data_platform/` owner with semantic leaves and updated
   external profile fixture paths, without changing current-LTS support claims;
-  facet:lifecycle=implementation,validation; facet:surface=docs,cli;
-  facet:consumer=human,agent; facet:support_status=current-lts; facet:authority=repo-local
+  facet:lifecycle=implementation,validation; facet:surface=docs,cli; facet:consumer=human,agent;
+  facet:support_status=current-lts; facet:authority=repo-local
 
 ---
 
