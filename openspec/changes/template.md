@@ -46,7 +46,7 @@ Additionally:
   - active dynamic coverage: `facet:lifecycle=<...>`, `facet:surface=<...>`, and at least one
     authority coverage axis such as `facet:authority=<...>`, `facet:support_status=<...>`, or
     `facet:backend_boundary=<...>`, satisfying the tracked coverage policy in
-    [`.config/tooling/repo/openspec_dynamic_facets.toml`][dynamic-facet-policy]
+    [`.config/tooling/repo/openspec_dynamic_facets.toml`][policy-openspec-dynamic-facets]
 
 - active proposals must route directly by live capability name rather than retired `via=` labels.
 - choose one stable `subject=` boundary before writing capability bullets; one active subject must
@@ -103,5 +103,5 @@ If live specs are already synchronized or the change is doc or tooling-only, use
 di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
 
-[dynamic-facet-policy]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
+[policy-openspec-dynamic-facets]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
 [schema-openspec-templates]: ../schemas/di-effect-spec-driven/templates/
