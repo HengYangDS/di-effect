@@ -2652,10 +2652,6 @@ are used as handoff, proof, or framework-admission context.
 - AND the proof pack MUST remain provider-neutral when a separate implementation slice lowers it
   into Rust, Arrow, Zarr, Icechunk, Pants, Dagger, or another target-design provider
 
-[guide-guidelines-entrypoint]: ../../../rules/guidelines.md
-[guide-guidelines-index]: ../../../rules/guidelines/README.md
-[guide-guidelines-reference-index]: ../../../rules/guidelines/reference/README.md
-
 ### Requirement: Terminal Subject Cards Carry Bounded Agent Context
 
 Terminal architecture MUST expose BP-034 subject cards as machine-readable contract records for
@@ -2696,3 +2692,7 @@ budget note, and support-claim facts.
   target-design frameworks, or become Chronicle truth
 - AND subject cards MUST NOT be treated as evidence that the represented subject has migrated to
   terminal implementation style
+
+[guide-guidelines-entrypoint]: ../../../rules/guidelines.md
+[guide-guidelines-index]: ../../../rules/guidelines/README.md
+[guide-guidelines-reference-index]: ../../../rules/guidelines/reference/README.md
