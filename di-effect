@@ -23,6 +23,7 @@ _DI_EFFECT_PIXI_ENV="${DI_EFFECT_REPO_ROOT}/.pixi/envs/di-effect"
 _DI_EFFECT_SHARED_PIXI_ENV=""
 _DI_EFFECT_PYTHON_IS_SHARED=0
 _DI_EFFECT_FILTERED_REQUIREMENTS=""
+_DI_EFFECT_HYPOTHESIS_STORAGE="${DI_EFFECT_REPO_ROOT}/var/cache/hypothesis"
 _DI_EFFECT_BOOTSTRAP_LOCK_DIR="${DI_EFFECT_REPO_ROOT}/.pixi/host_env/locks/di-effect-bootstrap.lock"
 _DI_EFFECT_BOOTSTRAP_LOCK_HELD=0
 
@@ -64,6 +65,20 @@ _di_effect_bootstrap_lock_release() {
 _di_effect_import_ready() {
   PYTHONPATH="${_DI_EFFECT_PYTHONPATH}" "${_DI_EFFECT_PYTHON}" -c "import di_effect_cli.doctor.runtime.app" >/dev/null 2>&1
 }
+
+_di_effect_hypothesis_storage_needs_override() {
+  case "${HYPOTHESIS_STORAGE_DIRECTORY:-}" in
+    "" | *.hypothesis | */.hypothesis/*)
+      return 0
+      ;;
+  esac
+  return 1
+}
+
+if _di_effect_hypothesis_storage_needs_override; then
+  HYPOTHESIS_STORAGE_DIRECTORY="${_DI_EFFECT_HYPOTHESIS_STORAGE}"
+  export HYPOTHESIS_STORAGE_DIRECTORY
+fi
 
 _di_effect_resolve_pixi_python() {
   _DI_EFFECT_PYTHON=""

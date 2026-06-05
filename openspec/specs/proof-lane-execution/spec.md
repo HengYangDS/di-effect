@@ -526,9 +526,9 @@ inherited manifest scope when the active policy run requires repo-wide validatio
 
 ### Requirement: Changed-Test Proof Subprocesses Isolate Hook Control Env
 
-The repository MUST isolate hook-only environment controls from delegated changed-test subprocesses
+Changed-test proof subprocesses MUST isolate hook-control environment from the delegated pytest run
 and MUST delegate pytest basetemp selection to the test-runner owner so each proof run uses isolated
-temp state.
+runner state.
 
 #### Scenario: changed tests scrub hook-control env and use managed basetemp
 
@@ -553,6 +553,14 @@ temp state.
   `DI_EFFECT_PROPERTY_TESTS`
 - AND it MUST NOT append a shared `--basetemp var/tmp/pytest` override
 - AND the delegated `di-effect test run` surface MUST own run-specific pytest basetemp selection
+
+#### Scenario: public proof launcher routes Hypothesis storage under var
+
+- GIVEN a local proof run starts through the public `./di-effect` launcher
+- AND the host environment has no custom `HYPOTHESIS_STORAGE_DIRECTORY`
+- WHEN the launched Python process imports Hypothesis helpers that write storage-backed constants
+- THEN Hypothesis storage MUST resolve under `var/cache/hypothesis`
+- AND the proof run MUST NOT create `.hypothesis` in the repository root
 
 ### Requirement: Changed-Test Property Generators Stay Healthcheck-Stable
 
