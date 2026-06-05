@@ -36,6 +36,31 @@ Do not place these here:
 - Introduce a new package only for a durable owned subject, not for temporary migration residue.
 - Keep optional integrations in extension packages rather than widening core packages.
 
+## DI-Effect Placement Rules
+
+Packages are realization shells below the repository kernel. New terminal implementation code must
+use the shared DI-Effect grammar before package convenience:
+
+```text
+declaration -> contract or IR -> EffectProgram -> injected handler env -> Result -> evidence -> Chronicle
+```
+
+- Put provider-neutral declarations, schemas, IR records, and artifact envelopes in
+  `di-effect-contracts`.
+- Put execution substrate such as `Result`, `Effect`, `Computation`, injector, policy substrate, and
+  scope/runtime primitives in `di-effect-core`.
+- Put subject, transition, evidence, Chronicle, and repository governance meaning in
+  `di-effect-governance`.
+- Put CLI, MCP, API, web, and other invocation shapes in `di-effect-surface` or the current
+  canonical surface package while the topology is migrating.
+- Put provider SDK payload translation and backend clients in `di-effect-adapters`.
+- Put automation, generation, packaging, docsops, and checks in `di-effect-tooling` after semantic
+  ownership has been assigned elsewhere.
+
+Do not keep semantic decisions in a package only because the first implementation lived there. A
+package move is converged only when it names the subject owner, contract or IR authority, effect
+boundary, event and clock binding, proof closure, and local mechanism deletion target.
+
 ---
 
 ## References

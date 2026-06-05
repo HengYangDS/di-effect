@@ -175,6 +175,55 @@ There are two subject rails and one kernel.
 Rail A governs and proves Rail B. Rail B gives Rail A business pressure and real performance
 constraints. Neither rail is optional.
 
+### Law 6: The Whole Repository Uses The DI-Effect Grammar
+
+The terminal architecture is not "DI-Effect in core, local styles everywhere else." The whole
+repository must converge on one execution grammar:
+
+```text
+declaration
+  -> normalized artifact or typed contract
+  -> typed IR
+  -> EffectProgram
+  -> injected handler environment
+  -> Result
+  -> EventBus
+  -> EvidenceBundle
+  -> ChronicleFact
+```
+
+This applies to system rail and capability rail code. CLI commands, MCP tools, policy checks, proof
+runners, adapters, data pipelines, governance transitions, and service boundaries are allowed to
+keep imperative code only at parser shells, provider SDK edges, hot-path kernels, and direct runtime
+adapters. Their semantic center must still be a pure function, `Computation`, or `EffectProgram`
+returning `Result`.
+
+`EventBus` and `Clock` are required runtime services, not optional decoration. Raw local time, ad
+hoc logs, provider event streams, and command output may be evidence inputs, but they are not
+semantic authority and they are not Chronicle truth. They must pass through injected runtime
+services and judged evidence before becoming Chronicle facts.
+
+### Law 7: Package Topology Is A Derived Runtime Shell
+
+Package layout is not the system model. It is a replaceable realization of the kernel grammar.
+
+The target package interpretation is:
+
+| Package role           | Owns                                                          | Must not own                                     |
+| ---------------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| `di-effect-core`       | `Result`, `Effect`, `Computation`, injector, policy substrate | repo governance, provider clients, command flows |
+| `di-effect-contracts`  | provider-neutral contracts, IR schemas, artifact envelopes    | runtime execution or provider calls              |
+| `di-effect-governance` | subject, transition, evidence, Chronicle, policy meaning      | generic automation mechanics                     |
+| `di-effect-surface`    | CLI, MCP, API, and human or agent invocation shape            | semantic decisions or provider payloads          |
+| `di-effect-adapters`   | provider payload translation and SDK handlers                 | subject meaning or contract authority            |
+| `di-effect-tooling`    | automation, generation, packaging, docsops, checks            | governance semantics or capability semantics     |
+| capability packages    | domain subjects, contracts, IR builders, proof seeds          | generic runtime substrate or vendor ownership    |
+
+When a package is split, merged, narrowed, or deleted, the proof must name the subject owner,
+contract or IR owner, effect boundary, event and clock binding, evidence path, Chronicle path, and
+local mechanism deletion target. Moving files without deleting a parallel execution dialect is not
+terminal convergence.
+
 ## Perfect Object Model
 
 The terminal object model is intentionally small.
@@ -548,6 +597,7 @@ Proof:
 
 Deliverables:
 
+1. injected `EventBus` and `Clock` contracts for governance and capability runtime slices;
 1. style guide and examples for `Declaration -> Artifact -> EffectProgram -> HandlerEnv -> Result`;
 1. audit report classifying current runners, services, CLIs, policies, adapters, and data pipelines;
 1. first migrated subject in Rail A and first migrated subject in Rail B; and
@@ -557,6 +607,7 @@ Proof:
 
 1. unit and contract tests;
 1. effect-program fixtures;
+1. deterministic event and time fixtures;
 1. negative tests for boundary leaks; and
 1. before/after deletion of local duplication.
 
@@ -758,6 +809,8 @@ not copy quarry files into current authority surfaces.
 1. Open an OpenSpec change named `terminal-architecture-landing` or equivalent.
 1. Add an IR taxonomy spec delta covering `IntentIR`, `SubjectGraphIR`, `TransitionPlanIR`,
    `ExecutionIR`, `CarrierPublicationIR`, `NativeHotPathIR`, and `EvidenceIR`.
+1. Add runtime and package-isolation requirements proving whole-repo DI-Effect grammar, EventBus,
+   Clock, and package topology convergence before broad code movement.
 1. Add a framework membrane schema and first records for Pants, Dagger, Rust hot path, Arrow,
    Parquet, Zarr, and SeaTunnel/DolphinDB.
 1. Run a style audit over CLI, runners, services, policy, adapters, and data pipelines.

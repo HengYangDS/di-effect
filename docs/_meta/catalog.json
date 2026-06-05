@@ -2032,7 +2032,7 @@
       "path": "operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md",
       "zone": "OPS",
       "exists": true,
-      "size_bytes": 50467,
+      "size_bytes": 53724,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
