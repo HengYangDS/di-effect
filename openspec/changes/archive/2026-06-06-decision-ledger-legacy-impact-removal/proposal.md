@@ -9,8 +9,8 @@ migration allowance from active tooling, tests, and live specification authority
 
 Decision Change Ledger rows are canonical six-cell rows with `Version`, `Date`, `Change Class`,
 `Authority Delta`, `Impact`, and `Evidence`. Active parsing and diff-guard code still accepted the
-former five-cell shape by treating the final cell as evidence and allowed a no-version-bump edit that
-only filled missing Impact cells.
+former five-cell shape by treating the final cell as evidence and allowed a no-version-bump edit
+that only filled missing Impact cells.
 
 Those branches kept a completed schema migration alive as active behavior.
 

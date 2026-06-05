@@ -11,8 +11,8 @@ including policy environment-key constants and env fallback metadata fields, as 
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
 markers, retired global registry failure-shell markers, and retired CDC field-alias failure-shell
-markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers,
-and retired decision-ledger legacy Impact migration markers in active source.
+markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers, and
+retired decision-ledger legacy Impact migration markers in active source.
 
 #### Scenario: active source cannot preserve retired decision-ledger Impact migration paths
 
