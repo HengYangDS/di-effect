@@ -7,6 +7,7 @@
 from pathlib import Path
 
 import di_effect_tooling.repo.openspec_change.routing.snapshot.build as module
+import di_effect_tooling.repo.openspec_change.routing.snapshot.facet_axes as facet_axes_module
 import di_effect_tooling.repo.openspec_change.routing.snapshot.facet_pressure as facet_pressure
 from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeRoutingEntry
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
@@ -368,6 +369,50 @@ def test_profile_repair_candidates_rank_active_and_registry_review() -> None:
     ]
 
 
+def test_facet_pressure_skips_profile_retained_unused_axes() -> None:
+    payload = facet_pressure.build_facet_pressure_payload(
+        facet_pressure.FacetPressureAccumulator(),
+        facet_axes=[
+            {
+                'axis': 'support_status',
+                'allowed_values': ['current-lts', 'target-design'],
+                'entry_count': 0,
+                'used_values': [],
+                'profile_capabilities': ['data-platform'],
+                'profile_usage_count': 1,
+            },
+            {
+                'axis': 'orphan_axis',
+                'allowed_values': ['demo'],
+                'entry_count': 0,
+                'used_values': [],
+                'profile_capabilities': [],
+                'profile_usage_count': 0,
+            },
+        ],
+    )
+
+    assert payload['unused_declared_axes'] == [{'axis': 'orphan_axis', 'allowed_values': ['demo']}]
+    assert payload['profile_repair_candidates'] == [
+        {
+            'action': 'review_facet_axis_retention',
+            'target': 'facet-registry',
+            'priority': 'unused-axis',
+            'capability': None,
+            'axis': 'orphan_axis',
+            'value': None,
+            'entry_count': 0,
+            'active_count': 0,
+            'archived_count': 0,
+            'allowed_values': ['demo'],
+            'changes': [],
+            'proposal_paths': [],
+            'source': 'facet_pressure.unused_declared_axes',
+            'reason': 'declared dynamic facet axis has no scanned proposal usage',
+        }
+    ]
+
+
 def test_build_family_coverage_and_facet_axes_shape_expected_payloads() -> None:
     family_coverage = module._build_family_coverage(
         (
@@ -377,9 +422,15 @@ def test_build_family_coverage_and_facet_axes_shape_expected_payloads() -> None:
         families=('spec-governance',),
         family_catalog={'spec-governance': TestNamespace(description='OpenSpec governance.')},
     )
-    facet_axes = module._build_facet_axes(
+    facet_axes = facet_axes_module.build_facet_axes(
         {'surface': {'schema': TestNamespace(count=2, capabilities={'openspec-validation'})}},
         {'surface': ('docs', 'schema')},
+        profiles={
+            'openspec-validation': TestNamespace(
+                decision_axes=('surface',),
+                recommended_facets={'surface': ('docs',)},
+            )
+        },
     )
 
     assert family_coverage == [
@@ -403,6 +454,8 @@ def test_build_family_coverage_and_facet_axes_shape_expected_payloads() -> None:
                     'capabilities': ['openspec-validation'],
                 }
             ],
+            'profile_capabilities': ['openspec-validation'],
+            'profile_usage_count': 1,
         }
     ]
 

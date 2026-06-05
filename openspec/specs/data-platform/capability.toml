@@ -7,5 +7,5 @@ aliases = []
 
 [recommended_facets]
 lifecycle = ["authoring", "validation", "runtime"]
-surface = ["cli", "docs"]
+surface = ["cli", "docs", "schema"]
 support_status = ["current-lts", "target-design", "deferred-post-lts"]

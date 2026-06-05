@@ -172,6 +172,8 @@ def _unused_declared_axis_rows(
     for axis in facet_axes:
         if _dict_int(axis, 'entry_count') > 0:
             continue
+        if _string_sequence(axis.get('profile_capabilities')):
+            continue
         axis_name = optional_text(axis.get('axis'))
         if axis_name is None:
             continue

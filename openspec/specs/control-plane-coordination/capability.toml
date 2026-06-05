@@ -6,6 +6,6 @@ decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
 lifecycle = ["implementation", "runtime"]
-surface = ["docs", "schema"]
+surface = ["docs", "schema", "cli"]
 consumer = ["agent", "hybrid"]
 authority = ["repo-local"]

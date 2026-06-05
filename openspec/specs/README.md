@@ -234,7 +234,7 @@ Taxonomy coordinates classify derived routing and review context. They do not re
 ### Recommended Facets
 
 - `agent-surface-contracts`: `authority=repo-local`; `consumer=agent,hybrid`;
-  `lifecycle=activation,authoring,runtime`; `surface=skills,docs,schema`
+  `lifecycle=activation,authoring,runtime,validation`; `surface=skills,docs,schema,cli`
 - `agent-telemetry`: `consumer=agent,human`;
   `lifecycle=activation,implementation,validation,runtime`; `surface=cli,docs`
 - `architecture-modeling`: `authority=repo-local`; `consumer=human,hybrid`;
@@ -242,18 +242,18 @@ Taxonomy coordinates classify derived routing and review context. They do not re
 - `change-lifecycle`: `authority=official,repo-local`; `consumer=human,agent`;
   `lifecycle=authoring,implementation,archive`; `surface=cli,docs,schema`
 - `control-plane-coordination`: `authority=repo-local`; `consumer=agent,hybrid`;
-  `lifecycle=implementation,runtime`; `surface=docs,schema`
+  `lifecycle=implementation,runtime`; `surface=docs,schema,cli`
 - `data-platform`: `lifecycle=authoring,validation,runtime`;
-  `support_status=current-lts,target-design,deferred-post-lts`; `surface=cli,docs`
+  `support_status=current-lts,target-design,deferred-post-lts`; `surface=cli,docs,schema`
 - `defaults-governance`: `authority=repo-local`; `consumer=human,hybrid`;
   `lifecycle=authoring,validation`; `surface=schema,docs`
-- `document-lifecycle`: `authority=repo-local`; `consumer=human,hybrid`;
-  `lifecycle=authoring,validation,archive`; `surface=docs,schema`
+- `document-lifecycle`: `authority=repo-local`; `consumer=human,hybrid,agent`;
+  `lifecycle=authoring,validation,archive`; `surface=docs,schema,cli`
 - `evidence-thresholds`: `authority=repo-local`; `consumer=human,hybrid`;
   `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs`
 - `ir-governance`: `authority=repo-local`; `lifecycle=validation,runtime,archive`
 - `kernel`: `authority=repo-local`; `consumer=agent,human`;
-  `lifecycle=authoring,validation,runtime`; `surface=cli,docs`
+  `lifecycle=authoring,validation,runtime`; `surface=cli,docs,schema`
 - `layer-direction`: `authority=repo-local`; `consumer=human,hybrid`;
   `lifecycle=authoring,validation`; `surface=docs,schema`
 - `mcp-bridge-contracts`: `authority=official,repo-local`; `consumer=agent,hybrid`;
@@ -272,8 +272,8 @@ Taxonomy coordinates classify derived routing and review context. They do not re
   `lifecycle=authoring,validation,runtime`; `surface=cli,docs`
 - `proof-baseline`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation`;
   `surface=cli,docs,schema`
-- `proof-lane-execution`: `authority=official,repo-local`; `consumer=agent,hybrid`;
-  `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs`
+- `proof-lane-execution`: `authority=official,repo-local`; `consumer=agent,hybrid,human`;
+  `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs,schema`
 - `provider-boundaries`: `authority=repo-local`; `consumer=agent,hybrid`;
   `lifecycle=implementation,validation`; `surface=docs,schema`
 - `repo-ontology-governance`: `authority=repo-local`; `consumer=human,hybrid`;

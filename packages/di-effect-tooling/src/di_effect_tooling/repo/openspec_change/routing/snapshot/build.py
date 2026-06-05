@@ -24,6 +24,8 @@ from di_effect_tooling.repo.openspec_change.routing.entries.model import ChangeR
 from di_effect_tooling.repo.openspec_change.routing.entries.reading import (
     read_change_routing_entries,
 )
+from di_effect_tooling.repo.openspec_change.routing.snapshot.facet_axes import FacetValueUsage
+from di_effect_tooling.repo.openspec_change.routing.snapshot.facet_axes import build_facet_axes
 from di_effect_tooling.repo.openspec_change.routing.snapshot.facet_pressure import (
     FacetPressureAccumulator,
 )
@@ -152,7 +154,11 @@ def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
         families=context.families,
         family_catalog=context.family_catalog,
     )
-    facet_axes = _build_facet_axes(facet_counts, context.facet_registry)
+    facet_axes = build_facet_axes(
+        facet_counts,
+        context.facet_registry,
+        profiles=context.profiles,
+    )
     facet_pressure = _build_facet_pressure(
         snapshot,
         facet_axes=facet_axes,
@@ -237,12 +243,6 @@ class _RoutingAccumulator:
 
 
 @define
-class _FacetValueUsage:
-    count: int = 0
-    capabilities: set[str] = field(factory=set)
-
-
-@define
 class _RoutingSnapshotAccumulator:
     unresolved_routes: list[dict[str, object]] = field(factory=list)
     missing_change_entries: list[dict[str, object]] = field(factory=list)
@@ -285,8 +285,8 @@ def _collect_routing_snapshot(
     accumulators: Mapping[str, _RoutingAccumulator],
     facet_registry: Mapping[str, tuple[str, ...]],
     profiles: Mapping[str, object] | None = None,
-) -> tuple[_RoutingSnapshotAccumulator, dict[str, dict[str, _FacetValueUsage]]]:
-    facet_counts: dict[str, dict[str, _FacetValueUsage]] = {axis: {} for axis in facet_registry}
+) -> tuple[_RoutingSnapshotAccumulator, dict[str, dict[str, FacetValueUsage]]]:
+    facet_counts: dict[str, dict[str, FacetValueUsage]] = {axis: {} for axis in facet_registry}
     snapshot = _RoutingSnapshotAccumulator()
     resolved_profiles = {} if profiles is None else profiles
     for entry in routing_entries:
@@ -305,7 +305,7 @@ def _record_routing_entry(
     *,
     snapshot: _RoutingSnapshotAccumulator,
     accumulators: Mapping[str, _RoutingAccumulator],
-    facet_counts: dict[str, dict[str, _FacetValueUsage]],
+    facet_counts: dict[str, dict[str, FacetValueUsage]],
     profiles: Mapping[str, object],
 ) -> None:
     if entry.section == MODIFIED_CAPABILITIES_SECTION and not entry.change:
@@ -338,14 +338,14 @@ def _record_unresolved_route(
 
 
 def _update_facet_counts(
-    facet_counts: dict[str, dict[str, _FacetValueUsage]],
+    facet_counts: dict[str, dict[str, FacetValueUsage]],
     entry: ChangeRoutingEntry,
     capability: str,
 ) -> None:
     for axis, values in entry.dynamic_facets.items():
         axis_bucket = facet_counts.setdefault(axis, {})
         for value in values:
-            usage = axis_bucket.setdefault(value, _FacetValueUsage())
+            usage = axis_bucket.setdefault(value, FacetValueUsage())
             usage.count += 1
             usage.capabilities.add(capability)
 
@@ -409,36 +409,6 @@ def _build_family_coverage(
             }
         )
     return rows
-
-
-def _build_facet_axes(
-    facet_counts: Mapping[str, dict[str, _FacetValueUsage]],
-    facet_registry: Mapping[str, tuple[str, ...]],
-) -> list[dict[str, object]]:
-    axes: list[dict[str, object]] = []
-    for axis in sorted(facet_registry):
-        values = facet_counts.get(axis, {})
-        used_values: list[dict[str, object]] = []
-        entry_count = 0
-        for value in sorted(values):
-            usage = values[value]
-            entry_count += usage.count
-            used_values.append(
-                {
-                    'value': value,
-                    'count': usage.count,
-                    'capabilities': sorted(usage.capabilities),
-                }
-            )
-        axes.append(
-            {
-                'axis': axis,
-                'allowed_values': list(facet_registry[axis]),
-                'entry_count': entry_count,
-                'used_values': used_values,
-            }
-        )
-    return axes
 
 
 def _build_facet_pressure(
