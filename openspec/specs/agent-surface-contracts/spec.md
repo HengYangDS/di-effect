@@ -217,6 +217,16 @@ labels.
 - AND the checker MUST reuse the shared native Markdown reference-label policy rather than adding a
   guide-local link-label registry
 
+#### Scenario: terminal style pilot rows preserve governance-fact transport membranes
+
+- GIVEN a terminal implementation style pilot row describes changed-scope governance-fact bindings
+- WHEN the row records injected handler refs for architecture evidence
+- THEN the refs MUST name semantic handler binding roles rather than raw governance-fact transport
+  literals
+- AND architecture pilot rows MUST NOT be allowlisted as governance-fact transport owners
+- AND the governance-fact access contract MUST fail before merge when a pilot row exposes the raw
+  transport literal instead of the handler membrane role
+
 ### Requirement: Neutral Skill Interface Contract
 
 Tracked repository skills MUST publish one backend-neutral canonical machine interface that any

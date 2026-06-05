@@ -54,8 +54,8 @@ def terminal_style_pilots() -> tuple[ImplementationStylePilot, ...]:
                 'changed-scope-proof-selection',
             ),
             injected_handler_env_refs=(
-                'DI_EFFECT_CHANGED_SCOPE_AUTHORITY',
-                'DI_EFFECT_CHANGED_SCOPE_MANIFEST',
+                'governance-facts-authority-binding',
+                'governance-facts-manifest-binding',
                 'repo-git-state-reader',
             ),
             result_refs=(
