@@ -8,7 +8,9 @@ implementations can be checked against the same semantic contract without moving
 provider runtimes.
 
 ---
+
 ## Requirements
+
 ### Requirement: REQ-IR-002
 
 The system MUST support Rust-backed IR hashing.
@@ -139,10 +141,10 @@ record shape MUST live in shared contracts rather than a terminal-local tooling 
 
 ### Requirement: Terminal Implementation Style Audit Is Machine-Readable
 
-The terminal architecture MUST expose DI-Effect implementation style audit facts as
-machine-readable contract records before broad style migration work begins, and those records MUST
-distinguish pure core, effect-program, provider-handler, generated projection, local deletion,
-proof closure, and forbidden coupling obligations.
+The terminal architecture MUST expose DI-Effect implementation style audit facts as machine-readable
+contract records before broad style migration work begins, and those records MUST distinguish pure
+core, effect-program, provider-handler, generated projection, local deletion, proof closure, and
+forbidden coupling obligations.
 
 #### Scenario: terminal style audit covers migration surfaces
 
@@ -168,6 +170,6 @@ proof closure, and forbidden coupling obligations.
 
 - GIVEN a terminal implementation style audit row exists for a surface
 - WHEN future migration work selects that surface
-- THEN the row MAY guide pure core, effect-program, provider-handler, generated projection, deletion,
-  and proof planning
+- THEN the row MAY guide pure core, effect-program, provider-handler, generated projection,
+  deletion, and proof planning
 - AND the row MUST NOT be treated as evidence that the surface has already migrated
