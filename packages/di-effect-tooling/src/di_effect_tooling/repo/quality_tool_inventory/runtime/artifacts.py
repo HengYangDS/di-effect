@@ -12,7 +12,6 @@ from pathlib import Path
 from di_effect_core.runtime.fingerprints.content import digest_tokens
 from di_effect_core.runtime.fingerprints.filesystem_content import file_content_digest
 from di_effect_core.runtime.fingerprints.filesystem_content import path_content_token
-from di_effect_stdlib.runtime.time import utc_now
 from di_effect_tooling.docs.runtime.mdformat import format_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.git.commands.files import git_ls_files
@@ -104,11 +103,11 @@ QUALITY_TOOL_INVENTORY_REPO_STATE_SCOPE = RepoStateScope(
 # ============================================================================
 
 
-def build_quality_tool_inventory_payload(root: Path) -> dict[str, object]:
+def build_quality_tool_inventory_payload(root: Path, *, generated_at_utc: str) -> dict[str, object]:
     """Build one quality-tool inventory payload."""
     components = _build_quality_tool_inventory_components(root)
     return {
-        'generated_at_utc': utc_now(),
+        'generated_at_utc': generated_at_utc,
         'summary': _build_quality_tool_inventory_summary(components),
         **components,
     }

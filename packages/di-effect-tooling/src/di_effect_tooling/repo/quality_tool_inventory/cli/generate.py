@@ -13,6 +13,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
+from di_effect_stdlib.runtime.time import format_utc_timestamp
 from di_effect_tooling.cli.reporting.checks.result.cache import FingerprintCacheState
 from di_effect_tooling.cli.reporting.checks.result.cache import run_fingerprint_check
 from di_effect_tooling.cli.reporting.output import emit_line
@@ -79,7 +82,7 @@ def run(
 # ============================================================================
 
 
-def _run(args: RuntimeNamespace) -> int:
+def _run(args: RuntimeNamespace, *, clock: Clock | None = None) -> int:
     from di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts import CACHE_ENV
     from di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts import CACHE_KEY
     from di_effect_tooling.repo.quality_tool_inventory.runtime.artifacts import CACHE_PATH_ENV
@@ -124,8 +127,13 @@ def _run(args: RuntimeNamespace) -> int:
             emit_line(f'- {issue}')
         return 1
 
+    active_clock = system_clock() if clock is None else clock
+
     def _run_inventory(_cache_state: FingerprintCacheState) -> int:
-        payload = build_quality_tool_inventory_payload(root)
+        payload = build_quality_tool_inventory_payload(
+            root,
+            generated_at_utc=format_utc_timestamp(active_clock.utc_now()),
+        )
         markdown = build_quality_tool_inventory_markdown(
             payload,
             root=root,

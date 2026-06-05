@@ -1726,6 +1726,15 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND check mode MUST continue to preserve existing artifact timestamps rather than forcing a fresh
   runtime timestamp
 
+#### Scenario: quality-tool inventory generation supplies generated time from the core clock boundary
+
+- GIVEN quality-tool inventory generation builds derived JSON and Markdown artifacts
+- WHEN it constructs the inventory payload
+- THEN it MUST obtain the generated timestamp from a core `Clock` boundary
+- AND it MUST pass that timestamp through the payload builder's explicit `generated_at_utc` input
+- AND inventory collection, rendering, fingerprint caching, and artifact comparison MUST remain
+  projection helpers rather than owning CLI runtime time
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for
