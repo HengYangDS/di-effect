@@ -7,7 +7,9 @@
 Architecture model ownership and modeling-tool truth surfaces.
 
 ---
+
 ## Requirements
+
 ### Requirement: Architecture Modeling
 
 The system SHALL treat the repo-wide ontology control plane as the canonical architecture source and
