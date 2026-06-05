@@ -119,12 +119,11 @@ def _call_name(node: ast.AST) -> str | None:
 
 
 def _string_literal_value(node: ast.AST) -> str | None:
-    value = getattr(node, 'value', None)
+    if not isinstance(node, ast.Constant):
+        return None
+    value = node.value
     if isinstance(value, str):
         return value
-    legacy_value = getattr(node, 's', None)
-    if isinstance(legacy_value, str):
-        return legacy_value
     return None
 
 

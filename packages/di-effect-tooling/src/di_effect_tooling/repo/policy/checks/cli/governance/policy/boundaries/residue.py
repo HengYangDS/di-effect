@@ -744,6 +744,10 @@ _ACTIVE_CDC_FIELD_ALIAS_FAILURE_SHELL_RE = re.compile(
     r"['\"]op_ts['\"]|"
     r"['\"]payload_hash['\"]"
 )
+_ACTIVE_LEGACY_AST_LITERAL_FALLBACK_RE = re.compile(
+    r'\bast\.(?:Str|NameConstant|Num|Bytes|Index)\b|'
+    r'\bgetattr\(\s*[^,\n]+,\s*[\'"]s[\'"](?:\s*,|\s*\))'
+)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -757,6 +761,7 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane project marker', _ACTIVE_CONTROL_PLANE_PROJECT_RESIDUE_RE),
     ('retired global registry failure shell marker', _ACTIVE_GLOBAL_REGISTRY_FAILURE_SHELL_RE),
     ('retired CDC field alias failure shell marker', _ACTIVE_CDC_FIELD_ALIAS_FAILURE_SHELL_RE),
+    ('retired Python AST literal fallback marker', _ACTIVE_LEGACY_AST_LITERAL_FALLBACK_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

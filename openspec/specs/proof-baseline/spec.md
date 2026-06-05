@@ -828,7 +828,7 @@ including policy environment-key constants and env fallback metadata fields, as 
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
 markers, retired global registry failure-shell markers, and retired CDC field-alias failure-shell
-markers in active source.
+markers, and retired Python AST literal fallback markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -883,6 +883,14 @@ markers in active source.
 - THEN the proof MUST fail with the concrete path and line
 - AND CDC event normalization MUST use the canonical event schema directly without historical alias
   rejection branches
+
+#### Scenario: active source cannot preserve retired Python AST literal fallbacks
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired Python AST
+  literal fallback markers such as old string-node classes or `getattr(node, "s")` lookup branches
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND active AST helpers MUST use Python 3.12 parser node shapes directly
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 

@@ -4,11 +4,13 @@
 # Imports
 # ============================================================================
 
+import inspect
 from pathlib import Path
 
 import di_effect_tooling.repo.policy.contracts.imports.packages as package_imports
 from di_effect_stdlib.io.text import write_text
 from di_effect_tooling.cli.metadata.package import collect_package_records_or_raise
+from di_effect_tooling.repo.package.boundaries.imports import discovery as import_discovery
 from di_effect_tooling.repo.package.boundaries.imports.discovery import collect_imports_from_text
 from tests._toml import write_toml_text_file
 
@@ -157,3 +159,10 @@ def test_collect_imports_from_text_tracks_optional_catalog_internal_dependencies
     )
 
     assert collect_imports_from_text(text) == {'di-effect-core', 'di-effect-stdlib'}
+
+
+def test_package_import_literal_helper_uses_python312_ast_shape() -> None:
+    source = inspect.getsource(import_discovery._string_literal_value)  # noqa: SLF001
+
+    assert 'ast.Constant' in source
+    assert "getattr(node, 's'" not in source

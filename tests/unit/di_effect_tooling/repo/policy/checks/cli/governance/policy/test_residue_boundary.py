@@ -577,6 +577,22 @@ def test_collect_issues_flags_retired_compat_paths() -> None:
     assert issues == [f'{bad_path}:1 contains retired compat path marker']
 
 
+def test_collect_issues_flags_retired_python_ast_literal_fallbacks() -> None:
+    line_map = {
+        'packages/demo.py': [
+            (4, "value = getattr(node, 's', None)"),
+            (5, 'isinstance(node, ast.Str)'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo.py:4 contains retired Python AST literal fallback marker',
+        'packages/demo.py:5 contains retired Python AST literal fallback marker',
+    ]
+
+
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
     alias_key = ''.join(('ow', 'ner'))
