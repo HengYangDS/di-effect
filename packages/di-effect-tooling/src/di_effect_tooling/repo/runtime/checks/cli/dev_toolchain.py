@@ -95,11 +95,11 @@ def _prepare_runtime_import_probe(label: str) -> str | None:
     if label != _PYDOCLINT_COMPAT_LABEL:
         return None
     try:
-        from di_effect_tooling.python.pydoclint.runner import (
-            install_docstring_parser_pydoclint_compat,
+        from di_effect_tooling.python.docstring_parser.runtime import (
+            install_docstring_parser_runtime_adapter,
         )
 
-        install_docstring_parser_pydoclint_compat()
+        install_docstring_parser_runtime_adapter()
     except Exception as exc:  # noqa: BLE001
         return f'import failed for {label}: compatibility adapter: {exc}'
     return None

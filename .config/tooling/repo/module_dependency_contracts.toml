@@ -130,6 +130,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.kernel",
   "mod:di-effect-tooling.mcp.runtime",
   "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.python.docstring_parser",
   "mod:di-effect-tooling.python.pydoclint",
   "mod:di-effect-tooling.repo.artifact_defaults",
   "mod:di-effect-tooling.repo.config",
@@ -643,6 +644,7 @@ owned_paths = [
 allowed_dependency_ids = [
   "mod:di-effect-tooling.config",
   "mod:di-effect-tooling.git",
+  "mod:di-effect-tooling.python.docstring_parser",
   "mod:di-effect-tooling.repo.package",
   "mod:di-effect-tooling.repo.python_ast",
   "mod:di-effect-tooling.repo.infrastructure",
@@ -830,6 +832,16 @@ allowed_dependency_ids = [
 ]
 
 [[module_scope]]
+module_scope_id = "mod:di-effect-tooling.python.docstring_parser"
+module_scope = "di-effect-tooling.python.docstring_parser"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/python/docstring_parser/",
+]
+allowed_dependency_ids = []
+
+[[module_scope]]
 module_scope_id = "mod:di-effect-tooling.python.pydoclint"
 module_scope = "di-effect-tooling.python.pydoclint"
 assembly_id = "pkg:di-effect-tooling"
@@ -837,7 +849,9 @@ assembly = "di-effect-tooling"
 owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/python/pydoclint/",
 ]
-allowed_dependency_ids = []
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.python.docstring_parser",
+]
 
 [[module_scope]]
 module_scope_id = "mod:di-effect-tooling.python.cli"
@@ -852,6 +866,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.kernel",
   "mod:di-effect-tooling.process",
   "mod:di-effect-tooling.python",
+  "mod:di-effect-tooling.python.docstring_parser",
   "mod:di-effect-tooling.python.pydoclint",
   "mod:di-effect-tooling.repo.infrastructure",
   "mod:di-effect-tooling.workflow",

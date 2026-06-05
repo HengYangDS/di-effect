@@ -35,6 +35,9 @@ from di_effect_tooling.cli.runtime_support.entrypoint import _handle_runtime_exc
 from di_effect_tooling.cli.runtime_support.entrypoint import _handle_system_exit
 from di_effect_tooling.cli.runtime_support.entrypoint import _normalize_exit_code
 from di_effect_tooling.cli.runtime_support.entrypoint import report_cli_error
+from di_effect_tooling.python.docstring_parser.runtime import (
+    install_docstring_parser_runtime_adapter,
+)
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -191,6 +194,7 @@ def explicit_cyclopts_keys(
 
 
 def _run_cyclopts_app_once(app: object, *, argv: Sequence[str] | None) -> int:
+    install_docstring_parser_runtime_adapter()
     kwargs: dict[str, object] = {
         'exit_on_error': False,
         'print_error': False,

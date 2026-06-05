@@ -54,7 +54,7 @@ requirements as one readiness boundary for repo command-plane startup.
 - AND package initialization may import a fork-style parser module before `docstring_parser.common`
   has been patched
 - WHEN `di-effect repo check runtime dev-toolchain` evaluates pydoclint command-plane compatibility
-- THEN the repo-owned pydoclint compatibility adapter MUST prepare the active
+- THEN the repo-owned docstring-parser compatibility adapter MUST prepare the active
   `docstring_parser.common` module before importing pydoclint modules
 - AND the prepared module MUST expose the fork parser symbols needed by pydoclint, including
   `ATTR_KEYWORDS`, `DocstringAttr`, and `DocstringYields`
@@ -854,7 +854,8 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 
 - GIVEN the Cyclopts pilot adds the official `docstring-parser` distribution to the dev toolchain
 - WHEN `di-effect repo check quality pydoclint` runs through the repo-owned wrapper
-- THEN pydoclint MUST run through a contained compatibility runner for its parser-fork yield API
+- THEN pydoclint MUST install the shared docstring-parser compatibility boundary before importing
+  upstream pydoclint modules
 - AND the compatibility MUST NOT patch global Python startup
 - AND the compatibility MUST be proven by focused runner tests and the fast policy pydoclint gate
 
@@ -863,11 +864,11 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - GIVEN the Cyclopts pilot adds the official `docstring-parser` distribution to the dev toolchain
 - AND the active parser surface already exposes a `many_yields` property
 - WHEN `di-effect repo check quality pydoclint` runs through the repo-owned wrapper
-- THEN the pydoclint compatibility runner MUST verify that `many_yields` projects generator returns
-  before accepting the existing property
-- AND incompatible existing yield properties MUST be replaced inside the pydoclint subprocess
-- AND wrapper tests MUST assert the repo-owned pydoclint runner module rather than the upstream
-  `pydoclint.main` module
+- THEN the shared docstring-parser compatibility boundary MUST verify that `many_yields` projects
+  generator returns before accepting the existing property
+- AND incompatible existing yield properties MUST be replaced before upstream pydoclint imports
+- AND wrapper tests MUST assert the repo-owned docstring-parser runtime adapter rather than the
+  upstream `pydoclint.main` module
 - AND the compatibility MUST NOT patch global Python startup
 
 #### Scenario: Cyclopts pydoclint runner avoids repo-owned module execution
@@ -954,8 +955,10 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - AND those dependencies may resolve different distributions that share the `docstring_parser`
   import package
 - WHEN runtime readiness or focused command-plane tests evaluate the command help surface
-- THEN the repo-owned pydoclint compatibility boundary MUST make pydoclint imports succeed with the
-  official `docstring-parser` package installed
+- THEN the repo-owned docstring-parser compatibility boundary MUST make pydoclint imports succeed
+  with the official `docstring-parser` package installed
+- AND delegated Cyclopts command-plane execution MUST install that compatibility before invoking app
+  help or callback parsing
 - AND the proof MUST cover the root command help path that loads command-plane registry entries
 - AND the failure MUST be reproducible by a focused test before the broad hosted portability sweep
   is treated as the first detection point

@@ -14,7 +14,9 @@ from typing import cast
 
 import pytest
 
-from di_effect_tooling.python.pydoclint.runner import install_docstring_parser_pydoclint_compat
+from di_effect_tooling.python.docstring_parser.runtime import (
+    install_docstring_parser_runtime_adapter,
+)
 
 # ============================================================================
 # Tests
@@ -22,7 +24,7 @@ from di_effect_tooling.python.pydoclint.runner import install_docstring_parser_p
 
 
 def test_docstring_parser_pydoclint_compat_supports_pydoclint_import() -> None:
-    install_docstring_parser_pydoclint_compat()
+    install_docstring_parser_runtime_adapter()
 
     doc_module = importlib.import_module('pydoclint.utils.doc')
 
@@ -38,7 +40,7 @@ def test_docstring_parser_pydoclint_compat_bootstraps_common_before_package_init
     try:
         monkeypatch.syspath_prepend(str(tmp_path))
 
-        install_docstring_parser_pydoclint_compat()
+        install_docstring_parser_runtime_adapter()
         parser_module = importlib.import_module('docstring_parser.parser')
         from docstring_parser.common import ATTR_KEYWORDS
         from docstring_parser.common import DocstringAttr
@@ -69,7 +71,7 @@ def test_docstring_parser_pydoclint_compat_bootstraps_common_before_package_init
 
 
 def test_docstring_parser_pydoclint_compat_projects_attr_type() -> None:
-    install_docstring_parser_pydoclint_compat()
+    install_docstring_parser_runtime_adapter()
     from docstring_parser.common import ATTR_KEYWORDS
     from docstring_parser.common import DocstringAttr
 
@@ -103,7 +105,7 @@ def test_pydoclint_cli_import_has_no_docstring_parser_side_effect(
 
 
 def test_docstring_parser_pydoclint_compat_projects_generator_returns() -> None:
-    install_docstring_parser_pydoclint_compat()
+    install_docstring_parser_runtime_adapter()
     from docstring_parser.common import Docstring
     from docstring_parser.common import DocstringAttr
     from docstring_parser.common import DocstringReturns
@@ -173,7 +175,7 @@ def test_docstring_parser_pydoclint_compat_includes_existing_yields_type(
     monkeypatch.setattr(common, 'DocstringYields', ExistingDocstringYields, raising=False)
     monkeypatch.setattr(common.Docstring, 'many_yields', property(lambda _self: []), raising=False)
 
-    install_docstring_parser_pydoclint_compat()
+    install_docstring_parser_runtime_adapter()
 
     parsed = common.Docstring()
     parsed.meta.append(
@@ -207,7 +209,7 @@ def test_docstring_parser_pydoclint_compat_replaces_incompatible_yields_property
 
     monkeypatch.setattr(common.Docstring, 'many_yields', property(lambda _self: []), raising=False)
 
-    install_docstring_parser_pydoclint_compat()
+    install_docstring_parser_runtime_adapter()
 
     parsed = common.Docstring()
     item = common.DocstringReturns(

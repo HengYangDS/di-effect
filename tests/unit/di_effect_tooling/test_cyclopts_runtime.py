@@ -62,6 +62,28 @@ def test_run_cyclopts_app_passes_argv_and_normalizes_exit() -> None:
     ]
 
 
+def test_run_cyclopts_app_installs_docstring_parser_runtime_adapter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = []
+
+    def _fake_install_docstring_parser_runtime_adapter() -> None:
+        calls.append('installed')
+
+    def app(tokens: object = None, **kwargs: object) -> int:  # noqa: ARG001
+        calls.append('app')
+        return 0
+
+    monkeypatch.setattr(
+        runtime_module,
+        'install_docstring_parser_runtime_adapter',
+        _fake_install_docstring_parser_runtime_adapter,
+    )
+
+    assert runtime_module.run_cyclopts_app(app, ['--help']) == 0
+    assert calls == ['installed', 'app']
+
+
 def test_explicit_cyclopts_keys_accepts_split_and_equals_options() -> None:
     options = {
         'format_name': ('--format',),
