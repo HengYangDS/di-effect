@@ -547,7 +547,7 @@
       "path": "adr/accepted/adr-029-mapbackend-strategy/appendix.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 8379,
+      "size_bytes": 8151,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
