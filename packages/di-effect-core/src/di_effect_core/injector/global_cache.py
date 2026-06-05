@@ -35,7 +35,10 @@ class GlobalCache:
             raise ValueError('GlobalCache maxsize must be positive')
         if ttl_s <= 0:
             raise ValueError('GlobalCache ttl must be positive')
-        self._cache = TTLCache(maxsize=maxsize, ttl=ttl_s)
+        self._cache: TTLCache[object, object, int | float] = TTLCache(
+            maxsize=maxsize,
+            ttl=ttl_s,
+        )
         self._lock = threading.Lock()
 
     def get(self, key: object) -> object:

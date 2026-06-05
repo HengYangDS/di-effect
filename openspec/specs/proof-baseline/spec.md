@@ -781,6 +781,21 @@ assertions.
 - THEN the tests MUST pass without diagnostics
 - AND the typing fixes MUST preserve the existing runtime assertions and payload semantics
 
+### Requirement: Core Runtime Type Surfaces Stay Ty-Clean
+
+Core runtime helpers targeted by repository type proof lanes MUST express runtime narrowing and
+cache generic parameters directly so upgraded `ty` diagnostics do not require local suppressions.
+
+#### Scenario: core type proof accepts runtime narrowing and cache generics
+
+- GIVEN `di-effect repo check quality ty packages/di-effect-core` evaluates computation validation
+  and injector cache helpers
+- WHEN primitive dependency warning branches access target type metadata and global cache slots use
+  `cachetools.TTLCache`
+- THEN the implementation MUST guard target metadata access with an explicit runtime type check
+- AND the TTL cache field MUST declare key, value, and timer parameter types matching stored objects
+- AND the proof MUST pass without suppressing `ty` diagnostics or changing cache behavior
+
 ### Requirement: Dependency Floors Match The Terminal Python Epoch
 
 Repository dependency proof lanes MUST keep tests for current direct dependency floors derived from
@@ -827,7 +842,6 @@ markers, retired bootstrap config no-op markers, or retired MCP auth-token fallb
 including policy environment-key constants and env fallback metadata fields, as active authority,
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
-markers, retired global registry failure-shell markers, and retired CDC field-alias failure-shell
 markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers,
 retired decision-ledger legacy Impact migration markers, and retired active-doc `links.spec`
 metadata markers in active source.

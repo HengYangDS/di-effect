@@ -260,7 +260,7 @@ class Computation[R, E, T]:
                         )
                     )
                     continue
-                if target in PRIMITIVE_TYPES:
+                if isinstance(target, type) and target in PRIMITIVE_TYPES:
                     target_type = target
                     issues.append(
                         issue(
