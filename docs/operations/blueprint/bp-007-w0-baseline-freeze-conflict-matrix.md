@@ -103,8 +103,8 @@ Completed (first batch code decoupling):
 Completed (second batch code decoupling):
 
 1. `run_agentic_workflow.py` introduced runtime provider resolution and executor abstraction:
-   `work_provider` without native runtime defaults to `noop-fallback` strategy (retired
-   control-plane compatibility requires explicit specification).
+   `work_provider` without native runtime fails closed unless a supported runtime provider is
+   explicitly selected.
 1. Workflow init/runtime steps/commit command changed to be generated through runtime adapter
    builder functions.
 1. `packages/di-effect-tooling/src/di_effect_tooling/repo/opportunity/cli/command.py` and

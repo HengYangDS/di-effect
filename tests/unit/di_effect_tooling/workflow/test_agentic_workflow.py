@@ -179,14 +179,6 @@ def test_build_runtime_execution_steps_rejects_unsupported_runtime_provider() ->
             ['di-effect', 'repo', 'check', 'runtime', 'work-tracking', 'provider-status'],
             True,
         ),
-        (
-            'noop',
-            build_required_command_plane_tool_command(
-                'repo.check.runtime.work-tracking.provider-status',
-                '--help',
-            ),
-            False,
-        ),
     ],
 )
 def test_build_runtime_steps_for_supported_provider(
@@ -209,10 +201,8 @@ def test_build_runtime_steps_for_supported_provider(
     ]
     health = list(steps[0]['command'])
     assert health[: len(expected_head)] == expected_head
-    if expect_require_ready:
-        assert '--require-ready' in health
-    else:
-        assert '--help' in health
+    assert expect_require_ready is True
+    assert '--require-ready' in health
 
 
 def test_build_autopilot_command_uses_canonical_max_leases_flag() -> None:
@@ -261,13 +251,6 @@ def test_build_commit_command_rejects_unsupported_runtime_provider() -> None:
                 'di_effect_tooling.work_tracking.sync.project',
             ),
         ),
-        (
-            'noop',
-            build_required_command_plane_tool_command(
-                'repo.check.runtime.work-tracking.provider-status',
-                '--help',
-            ),
-        ),
     ],
 )
 def test_build_commit_command_for_supported_provider(
@@ -283,9 +266,9 @@ def test_build_commit_command_for_supported_provider(
     )
     assert expected_command is not None
     assert command[: len(expected_command)] == expected_command
-    if provider == 'gitlab':
-        assert '--responsible-agent-id' in command
-        assert '--owner' not in command
+    assert provider == 'gitlab'
+    assert '--responsible-agent-id' in command
+    assert '--owner' not in command
 
 
 @pytest.mark.parametrize(

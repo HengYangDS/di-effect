@@ -15,8 +15,7 @@ from di_effect_core.exceptions.configuration.config import ConfigError
 # Types and Constants
 # ============================================================================
 
-_RUNTIME_ALLOWED_PROVIDERS = ('control_plane', 'gitlab', 'youtrack', 'noop')
-_RUNTIME_FALLBACK_PROVIDER = 'noop'
+_RUNTIME_ALLOWED_PROVIDERS = ('control_plane', 'gitlab', 'youtrack')
 _RUNTIME_CAPABILITIES = {
     'control_plane': {
         'init_supported': True,
@@ -33,13 +32,6 @@ _RUNTIME_CAPABILITIES = {
         'events_supported': False,
     },
     'youtrack': {
-        'init_supported': True,
-        'execution_supported': True,
-        'commit_supported': True,
-        'task_bootstrap_supported': False,
-        'events_supported': False,
-    },
-    'noop': {
         'init_supported': True,
         'execution_supported': True,
         'commit_supported': True,
@@ -66,10 +58,15 @@ def resolve_runtime_provider(
     if runtime_provider is not None and str(runtime_provider).strip():
         selected = _normalize_runtime_provider_name(runtime_provider)
         forced = True
-    elif work_token in _RUNTIME_ALLOWED_PROVIDERS:
-        selected = work_token
+    elif work_token not in _RUNTIME_ALLOWED_PROVIDERS:
+        raise ConfigError(
+            'Unsupported work provider runtime',
+            key='work_provider',
+            provider=work_token,
+            allowed=', '.join(_RUNTIME_ALLOWED_PROVIDERS),
+        )
     else:
-        selected = _RUNTIME_FALLBACK_PROVIDER
+        selected = work_token
 
     native = selected == work_token
     if forced:
@@ -85,7 +82,6 @@ def resolve_runtime_provider(
         'strategy': strategy,
         'forced_override': forced,
         'allowed_runtime_providers': list(_RUNTIME_ALLOWED_PROVIDERS),
-        'fallback_runtime_provider': _RUNTIME_FALLBACK_PROVIDER,
     }
 
 

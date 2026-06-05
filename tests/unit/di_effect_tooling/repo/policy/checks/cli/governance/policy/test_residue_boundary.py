@@ -376,6 +376,33 @@ def test_collect_issues_flags_active_section_governance_check_noop_markers() -> 
     ]
 
 
+def test_collect_issues_flags_active_workflow_runtime_noop_provider_markers() -> None:
+    provider = 'no' + 'op'
+    fallback = provider + '-fallback'
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (101, f'strategy = "{fallback}"'),
+            (102, f'label = "Runtime health check ({provider})"'),
+            (103, f'runtime_provider="{provider}"'),
+            (104, f'"runtime_provider": "{provider}"'),
+            (105, f'"{provider}": {{}}'),
+        ],
+        'tests/unit/example_test.py': [
+            (22, 'assert "no" + "op" not in provider'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:101 contains retired workflow runtime noop provider marker',
+        'packages/di-effect-tooling/src/example.py:102 contains retired workflow runtime noop provider marker',
+        'packages/di-effect-tooling/src/example.py:103 contains retired workflow runtime noop provider marker',
+        'packages/di-effect-tooling/src/example.py:104 contains retired workflow runtime noop provider marker',
+        'packages/di-effect-tooling/src/example.py:105 contains retired workflow runtime noop provider marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

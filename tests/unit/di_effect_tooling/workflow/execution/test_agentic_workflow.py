@@ -50,8 +50,8 @@ def _workflow_context(**overrides: object) -> dict:
         'work_provider': 'gitlab',
         'runtime_provider': 'control_plane',
         'runtime_provider_native': False,
-        'runtime_provider_strategy': 'control_plane-fallback',
-        'runtime_provider_forced_override': False,
+        'runtime_provider_strategy': 'runtime-override',
+        'runtime_provider_forced_override': True,
         'work_provider_ready': True,
         'work_provider_control_plane': {
             'single_master_provider': 'gitlab',
@@ -297,8 +297,8 @@ def test_write_summary_includes_control_plane_payload(tmp_path: Path) -> None:
     assert output == evidence.evidence_dir / 'agentic-workflow-summary.json'
     assert payload['runtime_provider'] == 'control_plane'
     assert payload['runtime_provider_native'] is False
-    assert payload['runtime_provider_forced_override'] is False
-    assert payload['runtime_provider_strategy'] == 'control_plane-fallback'
+    assert payload['runtime_provider_forced_override'] is True
+    assert payload['runtime_provider_strategy'] == 'runtime-override'
     assert payload['required_reading'] == list(_AGENT_GUIDE_REQUIRED_READING)
     assert payload['evidence_refs'] == ['workflow.log']
     assert payload['next_steps'] == [
@@ -485,18 +485,18 @@ def test_resolve_runtime_execution_root_bootstraps_primary_checkout(
     assert any('Created linked task worktree' in line for line in evidence.lines)
 
 
-def test_has_any_tasks_returns_false_for_noop_without_runtime_probe(
+def test_has_any_tasks_returns_false_for_adapter_without_runtime_probe(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     def _should_not_run(**_kwargs: object) -> NoReturn:  # noqa: ANN003
-        raise AssertionError('run_command should not be called for noop runtime')
+        raise AssertionError('run_command should not be called for adapter runtime')
 
     monkeypatch.setattr(task_worktree_helpers, 'run_command', _should_not_run)
     assert (
         task_worktree_helpers._has_any_tasks(  # noqa: SLF001
             root=tmp_path,
             env={},
-            runtime_provider='noop',
+            runtime_provider='gitlab',
         )
         is False
     )

@@ -125,7 +125,11 @@ def _as_steps(value: object) -> list[Mapping[str, object]]:
 
 def _build_provider_status_command(provider: str, *, require_ready: bool) -> Command:
     if provider not in _RUNTIME_PROVIDER_STATUS_PROVIDERS:
-        return _build_noop_command()
+        raise ConfigError(
+            'Unsupported provider-status runtime provider',
+            key='runtime_provider',
+            provider=provider,
+        )
     command = build_required_command_plane_tool_command(
         _PROVIDER_STATUS_TOOL,
         '--provider',
@@ -152,14 +156,6 @@ def _build_youtrack_init_command() -> Command:
     return _build_provider_status_command('youtrack', require_ready=False)
 
 
-def _build_noop_commit_command(**_kwargs: object) -> Command:
-    return _build_noop_command()
-
-
-def _build_noop_command() -> Command:
-    return build_required_command_plane_tool_command(_PROVIDER_STATUS_TOOL, '--help')
-
-
 def _build_runtime_execution_steps_for_provider(
     provider: str,
     *,
@@ -178,22 +174,6 @@ def _build_runtime_execution_steps_for_provider(
         {
             'label': f'Runtime autopilot ({provider})',
             'command': _build_autopilot_command(args, workflow_id=workflow_id),
-            'required': True,
-        },
-    ]
-
-
-def _build_runtime_execution_steps_for_noop(workflow_id: str) -> list[Step]:
-    _ = workflow_id
-    return [
-        {
-            'label': 'Runtime health check (noop)',
-            'command': _build_noop_command(),
-            'required': True,
-        },
-        {
-            'label': 'Runtime autopilot (noop)',
-            'command': _build_noop_command(),
             'required': True,
         },
     ]
@@ -264,10 +244,6 @@ def _build_youtrack_execution_command(**kwargs: object) -> list[Step]:
     )
 
 
-def _build_noop_execution_command(**kwargs: object) -> list[Step]:
-    return _build_runtime_execution_steps_for_noop(str(kwargs['workflow_id']))
-
-
 def _runtime_args(kwargs: Mapping[str, object]) -> RuntimeNamespace:
     args = kwargs.get('args')
     if isinstance(args, RuntimeNamespace):
@@ -312,10 +288,5 @@ _RUNTIME_COMMAND_BUILDERS: dict[str, dict[str, CommandBuilder]] = {
         'init': _build_youtrack_init_command,
         'execution': _build_youtrack_execution_command,
         'commit': _build_projection_commit_command_from_kwargs,
-    },
-    'noop': {
-        'init': _build_noop_command,
-        'execution': _build_noop_execution_command,
-        'commit': _build_noop_commit_command,
     },
 }

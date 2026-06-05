@@ -826,7 +826,7 @@ alias markers, retired config-extension alias markers, retired JSON config-secti
 markers, retired bootstrap config no-op markers, or retired MCP auth-token fallback markers,
 including policy environment-key constants and env fallback metadata fields, as active authority,
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
-no-op markers in active source.
+no-op markers and retired workflow runtime no-op provider markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -846,6 +846,14 @@ no-op markers in active source.
 - THEN the proof MUST fail with the concrete path and line
 - AND active command surfaces MUST use the section-governance default check mode without that
   retired flag
+
+#### Scenario: active source cannot preserve retired workflow runtime no-op providers
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired workflow
+  runtime no-op provider markers
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND workflow runtime provider resolution MUST fail closed or use a supported runtime provider
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 

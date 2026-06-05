@@ -312,6 +312,14 @@ with control-plane state or provider boundaries.
 - THEN it MUST use a backend-neutral default such as `agent-local`
 - AND the emitted assumption or evidence MUST NOT encode a specific provider name
 
+#### Scenario: Agentic workflow runtime provider resolution fails closed
+
+- GIVEN agentic workflow tooling resolves a runtime provider for the selected work provider
+- WHEN the work provider has no native runtime and no explicit supported runtime override is
+  supplied
+- THEN it MUST fail with a configuration error
+- AND it MUST NOT route execution through a no-op runtime provider
+
 #### Scenario: Handoff artifact root is generic
 
 - GIVEN handoff recovery tooling resolves its default report root

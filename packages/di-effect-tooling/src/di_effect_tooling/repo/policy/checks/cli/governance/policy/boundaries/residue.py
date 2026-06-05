@@ -412,20 +412,9 @@ def _active_epoch_residue_issue(path: str, line_no: int, text: str) -> str:
 
 
 def _active_alias_residue_issue(path: str, line_no: int, text: str) -> str:
-    if _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE.search(text):
-        return f'{path}:{line_no} contains retired control-plane session alias marker'
-    if _ACTIVE_TML_CONFIG_ALIAS_RE.search(text):
-        return f'{path}:{line_no} contains retired config extension alias marker'
-    if _ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE.search(text):
-        return f'{path}:{line_no} contains retired JSON config section marker'
-    if _ACTIVE_BOOTSTRAP_CONFIG_NOOP_RE.search(text):
-        return f'{path}:{line_no} contains retired bootstrap config no-op marker'
-    if _ACTIVE_MCP_AUTH_TOKEN_FALLBACK_RE.search(text):
-        return f'{path}:{line_no} contains retired MCP auth-token fallback marker'
-    if _ACTIVE_CI_GITLAB_SKIP_ALIAS_RE.search(text):
-        return f'{path}:{line_no} contains retired CI GitLab skip alias marker'
-    if _ACTIVE_SECTION_GOVERNANCE_CHECK_NOOP_RE.search(text):
-        return f'{path}:{line_no} contains retired section-governance check no-op marker'
+    for label, pattern in _ACTIVE_ALIAS_RESIDUE_PATTERNS:
+        if pattern.search(text):
+            return f'{path}:{line_no} contains {label}'
     return ''
 
 
@@ -711,6 +700,23 @@ _ACTIVE_CI_GITLAB_SKIP_ALIAS_RE = re.compile(r'--skip-gitlab-ci-lint\b|\bskip_gi
 _ACTIVE_SECTION_GOVERNANCE_CHECK_NOOP_RE = re.compile(
     r'\brepo check governance (?:root-)?sections --check\b|'
     r'\bRetained for CLI compatibility; check-only is the default behavior\b'
+)
+_ACTIVE_WORKFLOW_RUNTIME_NOOP_PROVIDER_RE = re.compile(
+    r'\bnoop-fallback\b|'
+    r'\bRuntime (?:init|health check|autopilot) \(noop\)|'
+    r'\bruntime_provider\s*=\s*[\'"]noop[\'"]|'
+    r'[\'"]runtime_provider[\'"]\s*:\s*[\'"]noop[\'"]|'
+    r'[\'"]noop[\'"]\s*:\s*\{'
+)
+_ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
+    ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
+    ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
+    ('retired JSON config section marker', _ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE),
+    ('retired bootstrap config no-op marker', _ACTIVE_BOOTSTRAP_CONFIG_NOOP_RE),
+    ('retired MCP auth-token fallback marker', _ACTIVE_MCP_AUTH_TOKEN_FALLBACK_RE),
+    ('retired CI GitLab skip alias marker', _ACTIVE_CI_GITLAB_SKIP_ALIAS_RE),
+    ('retired section-governance check no-op marker', _ACTIVE_SECTION_GOVERNANCE_CHECK_NOOP_RE),
+    ('retired workflow runtime noop provider marker', _ACTIVE_WORKFLOW_RUNTIME_NOOP_PROVIDER_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

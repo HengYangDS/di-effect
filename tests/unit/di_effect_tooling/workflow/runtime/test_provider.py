@@ -31,25 +31,14 @@ def test_resolve_runtime_provider_native_for_gitlab_provider() -> None:
     assert payload['forced_override'] is False
 
 
-def test_resolve_runtime_provider_falls_back_for_non_runtime_provider() -> None:
-    payload = resolve_runtime_provider('external-provider')
-    assert payload['runtime_provider'] == 'noop'
-    assert payload['native'] is False
-    assert payload['strategy'] == 'noop-fallback'
-    assert payload['forced_override'] is False
+def test_resolve_runtime_provider_rejects_non_runtime_provider_without_override() -> None:
+    with pytest.raises(ConfigError, match='Unsupported work provider runtime'):
+        resolve_runtime_provider('external-provider')
 
 
 def test_resolve_runtime_provider_accepts_explicit_override() -> None:
     payload = resolve_runtime_provider('gitlab', runtime_provider='control_plane')
     assert payload['runtime_provider'] == 'control_plane'
-    assert payload['native'] is False
-    assert payload['strategy'] == 'runtime-override'
-    assert payload['forced_override'] is True
-
-
-def test_resolve_runtime_provider_accepts_noop_override() -> None:
-    payload = resolve_runtime_provider('gitlab', runtime_provider='noop')
-    assert payload['runtime_provider'] == 'noop'
     assert payload['native'] is False
     assert payload['strategy'] == 'runtime-override'
     assert payload['forced_override'] is True
@@ -86,15 +75,5 @@ def test_runtime_provider_capabilities_for_non_runtime_provider() -> None:
     assert payload['init_supported'] is False
     assert payload['execution_supported'] is False
     assert payload['commit_supported'] is False
-    assert payload['task_bootstrap_supported'] is False
-    assert payload['events_supported'] is False
-
-
-def test_runtime_provider_capabilities_for_noop_prototype() -> None:
-    payload = runtime_provider_capabilities('noop')
-    assert payload['runtime_provider'] == 'noop'
-    assert payload['init_supported'] is True
-    assert payload['execution_supported'] is True
-    assert payload['commit_supported'] is True
     assert payload['task_bootstrap_supported'] is False
     assert payload['events_supported'] is False
