@@ -46,7 +46,7 @@ def test_agent_harness_status_cli_emits_json_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 3,
+            'schema_version': 4,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -67,7 +67,7 @@ def test_agent_harness_status_cli_emits_json_report(
     payload = json.loads(capsys.readouterr().out)
     assert exit_code == 0
     assert payload['status'] == 'open_residue'
-    assert payload['schema_version'] == 3
+    assert payload['schema_version'] == 4
     assert payload['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
 
 
@@ -81,7 +81,7 @@ def test_agent_harness_status_cli_fails_invalid_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 3,
+            'schema_version': 4,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'invalid',
             'authority': {},
@@ -116,7 +116,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 3,
+            'schema_version': 4,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -165,7 +165,7 @@ def test_agent_harness_status_cli_renders_external_mechanism_facet_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 3,
+            'schema_version': 4,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -209,7 +209,7 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 3,
+            'schema_version': 4,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -275,6 +275,65 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
     ) in output
 
 
+def test_agent_harness_status_cli_renders_surface_boundary_rows(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 4,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 1,
+                'maintenance_question_count': 0,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 0,
+                'deferred_maintenance_question_count': 0,
+                'review_trigger_count': 0,
+                'feedback_loop_count': 0,
+                'external_mechanism_facet_count': 0,
+                'residue_counts': {'closed': 1},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (
+                {
+                    'id': 'tao',
+                    'tao_layer': 'tao',
+                    'axis': 'normative',
+                    'role': 'Judgment and evidence interpretation source.',
+                    'canonical_paths': ('system/tao.md',),
+                    'must_not_own': ('routing registry', 'projection surface'),
+                    'gap': 'Harness analysis must explicitly start from Tao.',
+                },
+            ),
+            'external_mechanism_coverage': (),
+            'maintenance_questions': (),
+            'review_triggers': (),
+            'feedback_loops': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert 'Surface boundaries' in output
+    assert (
+        'tao [tao/normative]: Judgment and evidence interpretation source. | '
+        'gap=Harness analysis must explicitly start from Tao. | '
+        'must not own: routing registry, projection surface'
+    ) in output
+
+
 def test_agent_harness_status_cli_renders_context_proof_rows(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
@@ -285,7 +344,7 @@ def test_agent_harness_status_cli_renders_context_proof_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 3,
+            'schema_version': 4,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},

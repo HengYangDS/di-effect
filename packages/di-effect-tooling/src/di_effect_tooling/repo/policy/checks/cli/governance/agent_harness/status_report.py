@@ -169,6 +169,11 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
             ),
         )
     ]
+    surface_families = tuple(mapping_sequence(report.get('surface_families')))
+    if surface_families:
+        sections.append(
+            section_payload('Surface boundaries', bullets=_surface_boundary_lines(surface_families))
+        )
     conversation_constraints = tuple(mapping_sequence(report.get('conversation_constraints')))
     if conversation_constraints:
         sections.append(
@@ -221,6 +226,21 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
     if issues:
         sections.append(section_payload('Validation detail', bullets=issues))
     return tuple(sections)
+
+
+def _surface_boundary_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        surface_id = _field_text(item, 'id')
+        tao_layer = _field_text(item, 'tao_layer')
+        axis = _field_text(item, 'axis')
+        role = _field_text(item, 'role')
+        gap = _field_text(item, 'gap')
+        must_not_own = _join_values(string_sequence(item.get('must_not_own')))
+        lines.append(
+            f'{surface_id} [{tao_layer}/{axis}]: {role} | gap={gap} | must not own: {must_not_own}'
+        )
+    return tuple(lines)
 
 
 def _conversation_constraint_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:

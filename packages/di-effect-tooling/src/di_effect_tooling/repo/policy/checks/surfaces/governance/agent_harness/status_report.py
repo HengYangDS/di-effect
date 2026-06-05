@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 3
+REPORT_SCHEMA_VERSION = 4
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -200,7 +200,10 @@ def _surface_projection(row: Mapping[str, object]) -> dict[str, object]:
         'id': _string(row.get('id')),
         'tao_layer': _string(row.get('tao_layer')),
         'axis': _string(row.get('axis')),
+        'role': _string(row.get('role')),
         'canonical_paths': _string_tuple(row.get('canonical_paths')),
+        'must_not_own': _string_tuple(row.get('must_not_own')),
+        'gap': _string(row.get('gap')),
     }
 
 

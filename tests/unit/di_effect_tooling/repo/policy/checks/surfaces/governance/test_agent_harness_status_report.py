@@ -321,7 +321,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 3
+    assert report['schema_version'] == 4
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['summary']['surface_family_count'] == 12
@@ -337,6 +337,15 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     assert report['summary']['feedback_loop_count'] == 1
     assert report['summary']['open_residue_count'] == 2
     assert report['validation_issues'] == ()
+    assert report['surface_families'][0] == {
+        'id': 'tao',
+        'tao_layer': 'contract',
+        'axis': 'normative',
+        'role': 'role',
+        'canonical_paths': ('system/tao.md',),
+        'must_not_own': ('neighboring authority',),
+        'gap': 'gap',
+    }
     assert [item['id'] for item in report['maintenance_questions']] == [
         'status-report-artifact-posture',
         'strong-claim-chronicle-evidence',
@@ -420,7 +429,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 3
+    assert report['schema_version'] == 4
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {
