@@ -20,8 +20,7 @@ In scope:
 
 - Add active, archived, and total invalid-facet counters to routing-signal summary JSON.
 - Render active and archived invalid-facet counters in the routing Markdown header.
-- Preserve the existing `invalid_facet_entries` field as the total count for additive
-  compatibility.
+- Preserve the existing `invalid_facet_entries` field as the total count for additive compatibility.
 - Add focused unit coverage for snapshot summary and Markdown rendering.
 
 Out of scope:
