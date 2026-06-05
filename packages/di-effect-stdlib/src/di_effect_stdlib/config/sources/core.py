@@ -10,7 +10,6 @@ Boundary: No parsing implementation.
 # ============================================================================
 
 from collections.abc import Sequence
-from typing import NoReturn
 
 from di_effect_core.policy.strategies import StrategyRegistry
 from di_effect_stdlib.config.sources.contracts.layers import LayerSpec
@@ -23,32 +22,6 @@ from di_effect_stdlib.config.sources.layers.overrides import OverrideSource
 # ============================================================================
 # Public API
 # ============================================================================
-
-
-def register_config_source(source: ConfigSource, *, priority: int = 0) -> None:
-    """Register a global config source."""
-    del source, priority
-    raise RuntimeError(
-        'Global config source registry was removed. '
-        'Use build_config_sources() to create an explicit registry.'
-    )
-
-
-def list_config_sources() -> NoReturn:
-    """Return global config sources in execution order."""
-    raise RuntimeError(
-        'Global config source registry was removed. '
-        'Use build_config_sources() to create an explicit registry.'
-    )
-
-
-def reset_config_sources() -> None:
-    """Reset global config sources to defaults.
-
-    Notes:
-        Restores the built-in source registry and marks it ready.
-    """
-    raise RuntimeError('Global config source registry was removed; nothing to reset.')
 
 
 def build_config_sources(

@@ -13,7 +13,6 @@ from collections.abc import Callable
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
-from typing import NoReturn
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_core.normalize.strings import normalize_non_empty_str
@@ -40,28 +39,6 @@ def build_config_loaders(
         for ext, loader in extra_loaders.items():
             loaders[_normalize_extension(ext)] = _wrap_loader(loader)
     return loaders
-
-
-def register_config_loader(extension: str, loader: Callable[[str], Mapping[str, object]]) -> None:
-    """Register a file loader for a config extension."""
-    del extension, loader
-    raise RuntimeError(
-        'Global config loader registry was removed. '
-        'Use build_config_loaders() to assemble an explicit registry.'
-    )
-
-
-def list_config_loaders() -> NoReturn:
-    """Return registered config loaders by file extension."""
-    raise RuntimeError(
-        'Global config loader registry was removed. '
-        'Use build_config_loaders() to assemble an explicit registry.'
-    )
-
-
-def reset_config_loaders() -> None:
-    """Reset config loaders to the defaults."""
-    raise RuntimeError('Global config loader registry was removed; nothing to reset.')
 
 
 def load_config_file(

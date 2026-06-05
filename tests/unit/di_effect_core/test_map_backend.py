@@ -224,14 +224,12 @@ def test_map_backend_explicit_immutables_missing_raises(monkeypatch: pytest.Monk
         map_backend(mode='immutables')
 
 
-def test_set_map_backend_mode_removed() -> None:
-    with pytest.raises(RuntimeError, match='Global map backend selection was removed'):
-        map_backend_module.set_map_backend_mode('pyrsistent')
+def test_global_map_backend_mutation_shell_is_absent() -> None:
+    assert not hasattr(map_backend_module, 'set_map_backend_' + 'mode')
 
 
-def test_reset_map_backend_selection_removed() -> None:
-    with pytest.raises(RuntimeError, match='Global map backend selection was removed'):
-        map_backend_module.reset_map_backend_selection()
+def test_global_map_backend_reset_shell_is_absent() -> None:
+    assert not hasattr(map_backend_module, 'reset_map_backend_' + 'selection')
 
 
 def test_map_backend_invalid_mode_raises() -> None:

@@ -471,6 +471,60 @@ def test_collect_issues_flags_retired_control_plane_project_markers() -> None:
     ]
 
 
+def test_collect_issues_flags_retired_global_registry_failure_shell_markers() -> None:
+    names = [
+        'set_map_backend_' + 'mode',
+        'reset_map_backend_' + 'selection',
+        'register_config_' + 'loader',
+        'list_config_' + 'loaders',
+        'reset_config_' + 'loaders',
+        'register_config_' + 'source',
+        'list_config_' + 'sources',
+        'reset_config_' + 'sources',
+    ]
+    messages = [
+        'Global map backend selection was ' + 'removed',
+        'Global config loader registry was ' + 'removed',
+        'Global config source registry was ' + 'removed',
+    ]
+    line_map = {
+        'packages/di-effect-core/src/example.py': [
+            (131, f'def {names[0]}(): ...'),
+            (132, f'def {names[1]}(): ...'),
+            (133, f'message = "{messages[0]}"'),
+        ],
+        'packages/di-effect-stdlib/src/example.py': [
+            (141, f'def {names[2]}(): ...'),
+            (142, f'def {names[3]}(): ...'),
+            (143, f'def {names[4]}(): ...'),
+            (144, f'def {names[5]}(): ...'),
+            (145, f'def {names[6]}(): ...'),
+            (146, f'def {names[7]}(): ...'),
+            (147, f'message = "{messages[1]}"'),
+            (148, f'message = "{messages[2]}"'),
+        ],
+        'tests/unit/example_test.py': [
+            (24, 'assert not hasattr(module, "set_map_backend_" + "mode")'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-core/src/example.py:131 contains retired global registry failure shell marker',
+        'packages/di-effect-core/src/example.py:132 contains retired global registry failure shell marker',
+        'packages/di-effect-core/src/example.py:133 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:141 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:142 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:143 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:144 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:145 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:146 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:147 contains retired global registry failure shell marker',
+        'packages/di-effect-stdlib/src/example.py:148 contains retired global registry failure shell marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

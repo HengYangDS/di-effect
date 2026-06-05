@@ -19,7 +19,6 @@ from collections.abc import KeysView as TypingKeysView
 from collections.abc import Mapping as MappingABC
 from collections.abc import Mapping as TypingMapping
 from collections.abc import ValuesView as TypingValuesView
-from typing import NoReturn
 from typing import Protocol
 from typing import TypeVar
 from typing import cast
@@ -144,20 +143,6 @@ def select_map_backend(mode: str) -> MapBackendSelection[_KMap, _V]:
     """Return a backend selection without mutating global cache."""
     factory, info = _select_backend(mode)
     return cast(MapBackendSelection[_KMap, _V], MapBackendSelection(factory=factory, info=info))
-
-
-def set_map_backend_mode(mode: str) -> NoReturn:
-    """Set the default backend selection for map_backend()."""
-    del mode
-    raise RuntimeError(
-        'Global map backend selection was removed. '
-        'Use select_map_backend(...) and pass selection to map_backend().'
-    )
-
-
-def reset_map_backend_selection() -> None:
-    """Reset cached backend selection for map_backend()."""
-    raise RuntimeError('Global map backend selection was removed; nothing to reset.')
 
 
 # ============================================================================

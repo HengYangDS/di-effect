@@ -44,12 +44,9 @@ def test_normalize_extension_and_build_loaders() -> None:
     )
     assert loaders['.yaml']('ignored')['ok'] is True
 
-    with pytest.raises(RuntimeError, match='Global config loader registry was removed'):
-        config_loaders.register_config_loader('yaml', loader)
-    with pytest.raises(RuntimeError, match='Global config loader registry was removed'):
-        config_loaders.list_config_loaders()
-    with pytest.raises(RuntimeError, match='Global config loader registry was removed'):
-        config_loaders.reset_config_loaders()
+    assert not hasattr(config_loaders, 'register_config_' + 'loader')
+    assert not hasattr(config_loaders, 'list_config_' + 'loaders')
+    assert not hasattr(config_loaders, 'reset_config_' + 'loaders')
 
 
 def test_load_config_file_requires_extension(tmp_path: Path) -> None:

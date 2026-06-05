@@ -724,6 +724,19 @@ _ACTIVE_CONTROL_PLANE_PROJECT_RESIDUE_RE = re.compile(
     r'\b_RETIRED_PROJECTION_MESSAGE\b|'
     r'\bExternal authority projection is not available\b'
 )
+_ACTIVE_GLOBAL_REGISTRY_FAILURE_SHELL_RE = re.compile(
+    r'\bset_map_backend_mode\b|'
+    r'\breset_map_backend_selection\b|'
+    r'\bregister_config_loader\b|'
+    r'\blist_config_loaders\b|'
+    r'\breset_config_loaders\b|'
+    r'\bregister_config_source\b|'
+    r'\blist_config_sources\b|'
+    r'\breset_config_sources\b|'
+    r'\bGlobal map backend selection was removed\b|'
+    r'\bGlobal config loader registry was removed\b|'
+    r'\bGlobal config source registry was removed\b'
+)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -735,6 +748,7 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired workflow runtime noop provider marker', _ACTIVE_WORKFLOW_RUNTIME_NOOP_PROVIDER_RE),
     ('retired githook env fallback marker', _ACTIVE_GITHOOK_ENV_FALLBACK_RE),
     ('retired control-plane project marker', _ACTIVE_CONTROL_PLANE_PROJECT_RESIDUE_RE),
+    ('retired global registry failure shell marker', _ACTIVE_GLOBAL_REGISTRY_FAILURE_SHELL_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

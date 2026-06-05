@@ -827,7 +827,7 @@ markers, retired bootstrap config no-op markers, or retired MCP auth-token fallb
 including policy environment-key constants and env fallback metadata fields, as active authority,
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
-markers in active source.
+markers, and retired global registry failure-shell markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -864,6 +864,15 @@ markers in active source.
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND hook runtime code MUST use the canonical repo env and stdlib text helper modules directly
+
+#### Scenario: active source cannot preserve retired global registry failure shells
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired global
+  map-backend, config-loader, or config-source mutation/reset shell names or their removed-runtime
+  error messages
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND active callers MUST use explicit selection or registry construction APIs directly
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 

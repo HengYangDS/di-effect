@@ -184,18 +184,9 @@ def test_base_config_skips_private_and_missing(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_config_source_registry_removed() -> None:
-    with pytest.raises(RuntimeError, match='Global config source registry was removed'):
-        config_sources.list_config_sources()
-
-    class AlwaysNone:
-        def get(self, name: object, owner: object, overrides: object) -> None:
-            return None
-
-    with pytest.raises(RuntimeError, match='Global config source registry was removed'):
-        config_sources.register_config_source(AlwaysNone(), priority=100)
-
-    with pytest.raises(RuntimeError, match='Global config source registry was removed'):
-        config_sources.reset_config_sources()
+    assert not hasattr(config_sources, 'list_config_' + 'sources')
+    assert not hasattr(config_sources, 'register_config_' + 'source')
+    assert not hasattr(config_sources, 'reset_config_' + 'sources')
 
 
 def test_config_file_loaders_and_merge(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -177,14 +177,6 @@ def map_backend_info(
 def select_map_backend(mode: str) -> MapBackendSelection:
     factory, info = _select_backend(mode)
     return MapBackendSelection(factory=factory, info=info)
-
-
-def set_map_backend_mode(mode: str) -> dict:
-    raise RuntimeError("Global map backend selection was removed.")
-
-
-def reset_map_backend_selection() -> None:
-    raise RuntimeError("Global map backend selection was removed.")
 ```
 
 ### MapBackend semantics contract - SSOT
