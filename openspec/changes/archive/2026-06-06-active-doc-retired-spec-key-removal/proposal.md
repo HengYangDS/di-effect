@@ -2,8 +2,8 @@
 
 ## Summary
 
-Remove active-doc OpenSpec metadata compatibility for the retired singular `links.spec` key and
-make active document governance reject that shape explicitly.
+Remove active-doc OpenSpec metadata compatibility for the retired singular `links.spec` key and make
+active document governance reject that shape explicitly.
 
 ## Problem
 
