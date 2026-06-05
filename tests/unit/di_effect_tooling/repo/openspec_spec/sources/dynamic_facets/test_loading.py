@@ -13,9 +13,11 @@ import di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading as lo
 
 def test_repo_dynamic_facet_registry_uses_execution_axis() -> None:
     loading_module._load_axis_catalog.cache_clear()  # noqa: SLF001
+    loading_module._load_coverage_policy.cache_clear()  # noqa: SLF001
 
     catalog = loading_module.load_dynamic_facet_catalog()
     axes = loading_module.load_dynamic_facet_axes()
+    coverage_policy = loading_module.load_dynamic_facet_coverage_policy()
 
     assert catalog['execution'].axis == 'execution'
     assert catalog['execution'].description
@@ -27,4 +29,8 @@ def test_repo_dynamic_facet_registry_uses_execution_axis() -> None:
         'repo-owned-ir',
         'adapter-projection',
         'external-runtime',
+    )
+    assert coverage_policy.required_axes == ('lifecycle', 'surface')
+    assert coverage_policy.authority_axis_groups == (
+        ('authority', 'support_status', 'backend_boundary'),
     )

@@ -2,9 +2,10 @@ family = "architecture"
 owner_object = "agent-coordination"
 primary_invariant = "standardized agent heartbeats and observability streams"
 routing_question = "Does the change involve agent liveness, pulses, or telemetry?"
-decision_axes = ["lifecycle", "surface", "consumer"]
+decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
 lifecycle = ["activation", "implementation", "validation", "runtime"]
 surface = ["cli", "docs"]
 consumer = ["agent", "human"]
+authority = ["repo-local"]

@@ -43,6 +43,14 @@ class DynamicFacetAxis:
     values: tuple[str, ...]
 
 
+@frozen
+class DynamicFacetCoveragePolicy:
+    """Tracked coverage requirements for capability-local facet profiles."""
+
+    required_axes: tuple[str, ...]
+    authority_axis_groups: tuple[tuple[str, ...], ...]
+
+
 def load_dynamic_facet_catalog() -> dict[str, DynamicFacetAxis]:
     """Return the tracked dynamic facet registry with axis descriptions."""
     return _load_axis_catalog()
@@ -53,6 +61,11 @@ def load_dynamic_facet_axes() -> dict[str, tuple[str, ...]]:
     return {axis: row.values for axis, row in load_dynamic_facet_catalog().items()}
 
 
+def load_dynamic_facet_coverage_policy() -> DynamicFacetCoveragePolicy:
+    """Return the tracked capability-profile coverage policy."""
+    return _load_coverage_policy()
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -60,6 +73,20 @@ def load_dynamic_facet_axes() -> dict[str, tuple[str, ...]]:
 
 @lru_cache(maxsize=1)
 def _load_axis_catalog() -> dict[str, DynamicFacetAxis]:
+    catalog, _coverage_policy = _load_validated_policy_parts()
+    return catalog
+
+
+@lru_cache(maxsize=1)
+def _load_coverage_policy() -> DynamicFacetCoveragePolicy:
+    _catalog, coverage_policy = _load_validated_policy_parts()
+    return coverage_policy
+
+
+def _load_validated_policy_parts() -> tuple[
+    dict[str, DynamicFacetAxis],
+    DynamicFacetCoveragePolicy,
+]:
     from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.validation import (
         validate_dynamic_facet_axes,
     )
@@ -69,12 +96,17 @@ def _load_axis_catalog() -> dict[str, DynamicFacetAxis]:
         default_rel=OPENSPEC_DYNAMIC_FACETS_POLICY_DEFAULT_PATH,
     )
     catalog = _normalize_axis_catalog(payload)
+    coverage_policy = _normalize_coverage_policy(payload)
     axes = {axis: row.values for axis, row in catalog.items()}
-    issues = validate_dynamic_facet_axes(axes)
+    issues = validate_dynamic_facet_axes(
+        axes,
+        required_coverage_axes=coverage_policy.required_axes,
+        authority_axis_groups=coverage_policy.authority_axis_groups,
+    )
     if issues:
         message = '; '.join(sorted(issues))
         raise ValueError(f'OpenSpec dynamic facet policy is invalid: {message}')
-    return catalog
+    return catalog, coverage_policy
 
 
 def _normalize_axis_catalog(payload: object) -> dict[str, DynamicFacetAxis]:
@@ -102,6 +134,26 @@ def _normalize_axis_catalog(payload: object) -> dict[str, DynamicFacetAxis]:
     return catalog
 
 
+def _normalize_coverage_policy(payload: object) -> DynamicFacetCoveragePolicy:
+    if not isinstance(payload, dict):
+        raise TypeError('dynamic facet policy must be a TOML table')
+    payload_mapping = mapping_or_empty(payload)
+    raw_coverage = payload_mapping.get('coverage')
+    if not isinstance(raw_coverage, dict):
+        raise TypeError('dynamic facet policy must define a [coverage] table')
+    coverage_mapping = mapping_or_empty(raw_coverage)
+    return DynamicFacetCoveragePolicy(
+        required_axes=_normalize_axis_name_tuple(
+            coverage_mapping.get('required_axes'),
+            label='dynamic facet coverage required_axes',
+        ),
+        authority_axis_groups=_normalize_axis_name_groups(
+            coverage_mapping.get('authority_axis_groups'),
+            label='dynamic facet coverage authority_axis_groups',
+        ),
+    )
+
+
 def _normalize_axis_name(raw_axis: object) -> str:
     if not isinstance(raw_axis, str):
         raise TypeError('dynamic facet axis names must be strings')
@@ -109,6 +161,41 @@ def _normalize_axis_name(raw_axis: object) -> str:
     if not axis:
         raise ValueError('dynamic facet axis names must not be blank')
     return axis
+
+
+def _normalize_axis_name_tuple(raw_axes: object, *, label: str) -> tuple[str, ...]:
+    if not isinstance(raw_axes, list):
+        raise TypeError(f'{label} must be a list')
+    ordered: list[str] = []
+    seen: set[str] = set()
+    for raw_axis in raw_axes:
+        axis = _normalize_axis_name(raw_axis)
+        if axis not in seen:
+            ordered.append(axis)
+            seen.add(axis)
+    if not ordered:
+        raise ValueError(f'{label} must declare at least one axis')
+    return tuple(ordered)
+
+
+def _normalize_axis_name_groups(
+    raw_groups: object,
+    *,
+    label: str,
+) -> tuple[tuple[str, ...], ...]:
+    if not isinstance(raw_groups, list):
+        raise TypeError(f'{label} must be a list')
+    groups: list[tuple[str, ...]] = []
+    for index, raw_group in enumerate(raw_groups, start=1):
+        group = _normalize_axis_name_tuple(
+            raw_group,
+            label=f'{label}[{index}]',
+        )
+        if group not in groups:
+            groups.append(group)
+    if not groups:
+        raise ValueError(f'{label} must declare at least one axis group')
+    return tuple(groups)
 
 
 def _normalize_axis_values(axis: str, raw_spec: object) -> tuple[str, ...]:

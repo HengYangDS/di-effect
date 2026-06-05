@@ -91,6 +91,8 @@ def test_validate_capability_profiles_reports_family_and_tuple_issues() -> None:
         family_catalog=family_catalog,
         live_capabilities=('change-lifecycle', 'openspec-validation'),
         facet_axes={'surface': ('docs', 'schema')},
+        required_coverage_axes=(),
+        authority_axis_groups=(),
     )
 
     assert 'capability family `proof` is declared but unused' in issues
@@ -108,3 +110,83 @@ def test_validate_capability_profiles_reports_family_and_tuple_issues() -> None:
         'capability `openspec-validation` uses unknown recommended facet value `unknown` for axis `surface`'
         in issues
     )
+
+
+def test_validate_capability_profiles_reports_missing_required_coverage_axis() -> None:
+    profiles = {
+        'change-lifecycle': CapabilityProfile(
+            capability='change-lifecycle',
+            family='spec-governance',
+            owner_object='openspec-change-folders',
+            primary_invariant='change lifecycle',
+            routing_question='change lifecycle?',
+            decision_axes=('lifecycle', 'authority'),
+            recommended_facets={
+                'lifecycle': ('validation',),
+                'authority': ('repo-local',),
+            },
+        ),
+    }
+    family_catalog = {
+        'spec-governance': CapabilityFamily(
+            family='spec-governance',
+            description='Capabilities that govern OpenSpec lifecycle authority.',
+        ),
+    }
+
+    issues = validation_module.validate_capability_profiles(
+        profiles,
+        family_catalog=family_catalog,
+        live_capabilities=('change-lifecycle',),
+        facet_axes={
+            'lifecycle': ('validation',),
+            'surface': ('docs',),
+            'authority': ('repo-local',),
+        },
+        required_coverage_axes=('lifecycle', 'surface'),
+        authority_axis_groups=(('authority',),),
+    )
+
+    assert issues == ['capability `change-lifecycle` must declare required coverage axis `surface`']
+
+
+def test_validate_capability_profiles_reports_missing_authority_coverage_group() -> None:
+    profiles = {
+        'change-lifecycle': CapabilityProfile(
+            capability='change-lifecycle',
+            family='spec-governance',
+            owner_object='openspec-change-folders',
+            primary_invariant='change lifecycle',
+            routing_question='change lifecycle?',
+            decision_axes=('lifecycle', 'surface'),
+            recommended_facets={
+                'lifecycle': ('validation',),
+                'surface': ('docs',),
+            },
+        ),
+    }
+    family_catalog = {
+        'spec-governance': CapabilityFamily(
+            family='spec-governance',
+            description='Capabilities that govern OpenSpec lifecycle authority.',
+        ),
+    }
+
+    issues = validation_module.validate_capability_profiles(
+        profiles,
+        family_catalog=family_catalog,
+        live_capabilities=('change-lifecycle',),
+        facet_axes={
+            'lifecycle': ('validation',),
+            'surface': ('docs',),
+            'authority': ('repo-local',),
+            'support_status': ('current-lts',),
+        },
+        required_coverage_axes=('lifecycle', 'surface'),
+        authority_axis_groups=(('authority', 'support_status'),),
+    )
+
+    assert issues == [
+        'capability `change-lifecycle` must declare one authority coverage axis from: '
+        'authority, support_status'
+    ]

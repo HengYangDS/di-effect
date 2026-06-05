@@ -204,7 +204,7 @@ Taxonomy coordinates classify derived routing and review context. They do not re
 ### Decision Axes
 
 - `agent-surface-contracts`: `lifecycle`, `surface`, `consumer`, `authority`
-- `agent-telemetry`: `lifecycle`, `surface`, `consumer`
+- `agent-telemetry`: `lifecycle`, `surface`, `consumer`, `authority`
 - `architecture-modeling`: `lifecycle`, `surface`, `consumer`, `authority`
 - `change-lifecycle`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
 - `control-plane-coordination`: `lifecycle`, `surface`, `consumer`, `authority`
@@ -235,7 +235,7 @@ Taxonomy coordinates classify derived routing and review context. They do not re
 
 - `agent-surface-contracts`: `authority=repo-local`; `consumer=agent,hybrid`;
   `lifecycle=activation,authoring,runtime,validation,archive`; `surface=skills,docs,schema,cli,mcp`
-- `agent-telemetry`: `consumer=agent,human`;
+- `agent-telemetry`: `authority=repo-local`; `consumer=agent,human`;
   `lifecycle=activation,implementation,validation,runtime`; `surface=cli,docs`
 - `architecture-modeling`: `authority=repo-local`; `consumer=human,hybrid`;
   `lifecycle=authoring,validation`; `surface=docs,schema,cli`

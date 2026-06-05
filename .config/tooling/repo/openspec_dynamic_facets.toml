@@ -3,6 +3,10 @@ version = 1
 status = "active"
 updated = "2026-03-25"
 
+[coverage]
+required_axes = ["lifecycle", "surface"]
+authority_axis_groups = [["authority", "support_status", "backend_boundary"]]
+
 [axes.lifecycle]
 description = "Where the change pressure manifests in the OpenSpec lifecycle."
 values = [

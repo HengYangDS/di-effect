@@ -34,3 +34,22 @@ def test_validate_dynamic_facet_axes_rejects_surface_execution_overlap() -> None
     )
 
     assert issues == ['dynamic facet axis `surface` must not use execution token `docker`']
+
+
+def test_validate_dynamic_facet_axes_rejects_unknown_coverage_axes() -> None:
+    issues = validation_module.validate_dynamic_facet_axes(
+        {
+            'lifecycle': ('validation',),
+            'surface': ('cli',),
+            'execution': ('host',),
+            'consumer': ('agent',),
+            'authority': ('repo-local',),
+        },
+        required_coverage_axes=('lifecycle', 'missing-axis'),
+        authority_axis_groups=(('authority', 'support_status'),),
+    )
+
+    assert issues == [
+        'dynamic facet coverage required axis `missing-axis` is not declared in axes',
+        'dynamic facet coverage authority axis group 1 uses unknown axis `support_status`',
+    ]

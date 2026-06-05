@@ -40,6 +40,9 @@ from di_effect_tooling.repo.openspec_spec.sources.capability_profiles.loading.pr
 from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
     load_dynamic_facet_axes,
 )
+from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
+    load_dynamic_facet_coverage_policy,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -53,12 +56,20 @@ def validate_capability_profiles(
     family_catalog: Mapping[str, CapabilityFamily] | None = None,
     live_capabilities: Iterable[str] | None = None,
     facet_axes: Mapping[str, tuple[str, ...]] | None = None,
+    required_coverage_axes: Iterable[str] | None = None,
+    authority_axis_groups: Iterable[Iterable[str]] | None = None,
     root: Path | None = None,
 ) -> list[str]:
     """Validate capability-local profile consistency and return issues."""
     resolved_profiles = dict(profiles or load_openspec_capability_profiles(root))
     resolved_family_catalog = dict(family_catalog or load_capability_family_catalog(root))
     resolved_facet_axes = dict(facet_axes or load_dynamic_facet_axes())
+    resolved_required_coverage_axes, resolved_authority_axis_groups = (
+        _resolve_profile_coverage_policy(
+            required_coverage_axes=required_coverage_axes,
+            authority_axis_groups=authority_axis_groups,
+        )
+    )
     issues: list[str] = []
     issues.extend(_validate_family_catalog(resolved_family_catalog))
     issues.extend(
@@ -86,6 +97,13 @@ def validate_capability_profiles(
         _validate_recommended_facets(
             resolved_profiles,
             facet_axes=resolved_facet_axes,
+        )
+    )
+    issues.extend(
+        _validate_profile_coverage(
+            resolved_profiles,
+            required_coverage_axes=resolved_required_coverage_axes,
+            authority_axis_groups=resolved_authority_axis_groups,
         )
     )
     return issues
@@ -116,6 +134,32 @@ def _validate_local_profile_alignment(
     for capability in sorted(profile_names - live):
         issues.append(f'capability profile `{capability}` has no live spec owner')
     return issues
+
+
+def _resolve_profile_coverage_policy(
+    *,
+    required_coverage_axes: Iterable[str] | None,
+    authority_axis_groups: Iterable[Iterable[str]] | None,
+) -> tuple[tuple[str, ...], tuple[tuple[str, ...], ...]]:
+    if required_coverage_axes is None or authority_axis_groups is None:
+        coverage_policy = load_dynamic_facet_coverage_policy()
+        default_required_axes = coverage_policy.required_axes
+        default_authority_axis_groups = coverage_policy.authority_axis_groups
+    else:
+        default_required_axes = ()
+        default_authority_axis_groups = ()
+    resolved_required_axes = tuple(
+        required_coverage_axes if required_coverage_axes is not None else default_required_axes
+    )
+    resolved_authority_groups = tuple(
+        tuple(group)
+        for group in (
+            authority_axis_groups
+            if authority_axis_groups is not None
+            else default_authority_axis_groups
+        )
+    )
+    return resolved_required_axes, resolved_authority_groups
 
 
 def _validate_family_catalog(
@@ -196,6 +240,31 @@ def _validate_recommended_facets(
                         f'capability `{entry.capability}` uses unknown recommended facet value '
                         f'`{value}` for axis `{axis}`'
                     )
+    return issues
+
+
+def _validate_profile_coverage(
+    profiles: Mapping[str, CapabilityProfile],
+    *,
+    required_coverage_axes: Iterable[str],
+    authority_axis_groups: Iterable[Iterable[str]],
+) -> list[str]:
+    issues: list[str] = []
+    required_axes = tuple(required_coverage_axes)
+    axis_groups = tuple(tuple(group) for group in authority_axis_groups)
+    for entry in profiles.values():
+        declared_axes = set(entry.decision_axes) | set(entry.recommended_facets)
+        for axis in required_axes:
+            if axis not in declared_axes:
+                issues.append(
+                    f'capability `{entry.capability}` must declare required coverage axis `{axis}`'
+                )
+        for group in axis_groups:
+            if declared_axes.isdisjoint(group):
+                issues.append(
+                    f'capability `{entry.capability}` must declare one authority coverage axis '
+                    f'from: {", ".join(group)}'
+                )
     return issues
 
 
