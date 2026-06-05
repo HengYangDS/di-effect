@@ -475,7 +475,8 @@ pressure from archived invalid facet diagnostics while preserving total inventor
 
 #### Scenario: topology health Markdown labels active invalid facet pressure
 
-- GIVEN routing-signal JSON contains active, archived, and total topology health invalid facet counts
+- GIVEN routing-signal JSON contains active, archived, and total topology health invalid facet
+  counts
 - WHEN routing-signal Markdown is rendered
 - THEN the topology health section MUST label active invalid facet entries as repair pressure
 - AND archived invalid facet entries MUST remain visible as diagnostic inventory
