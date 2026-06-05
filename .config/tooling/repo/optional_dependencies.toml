@@ -16,7 +16,7 @@ source_hints = ["optional(", "require_optional("]
 mode = "optional-runtime-present-validation"
 owner_package = "di-effect-stdlib"
 extra = "pydantic"
-runtime_family = "pydantic2"
+runtime_family = "pydantic"
 required_validator = "model_validate"
 promotion_requires = [
   "a live core invariant that cannot be expressed without pydantic",
@@ -70,7 +70,7 @@ lock_glob = ".config/requirements/requirements-optional-pydantic*.lock"
 base_group = "optional-pydantic"
 profile_group_prefix = "optional-pydantic-"
 base_min_version = "2.13.4"
-profile_runtime_family = "pydantic2"
+profile_runtime_family = "pydantic"
 retired_group_stems = [
   "requirements-optional-pydantic1",
   "requirements-optional-pydantic2",

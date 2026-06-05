@@ -660,8 +660,10 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 
 - GIVEN Pydantic is used for runtime-present validation interop
 - WHEN optional dependency policy is loaded
-- THEN the policy MUST identify the owner package, optional extra, Pydantic 2 runtime family, and
-  required validator callable
+- THEN the policy MUST identify the owner package, optional extra, current Pydantic runtime family,
+  and required validator callable
+- AND the current Pydantic runtime family MUST be named `pydantic` while version safety stays
+  enforced through the policy-declared floor
 - AND moving Pydantic into a required dependency MUST require a live invariant, import-baseline
   proof, and dependency impact benchmark
 
@@ -740,12 +742,15 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 
 #### Scenario: optional pydantic lock family is policy-owned
 
-- GIVEN `.config/tooling/repo/optional_dependencies.toml` declares Pydantic as an optional Pydantic
-  2 runtime-present validation surface
+- GIVEN `.config/tooling/repo/optional_dependencies.toml` declares Pydantic as the optional
+  runtime-present validation surface
 - WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
-- THEN the base optional Pydantic lock MUST pin Pydantic at or above the policy-declared base floor
-- AND every optional Pydantic profile lock that pins Pydantic MUST stay in the Pydantic 2 runtime
-  family
+- THEN the active Pydantic runtime family name MUST be `pydantic` rather than a historical
+  split-lane name
+- AND the base optional Pydantic requirement and lock MUST pin Pydantic at or above the
+  policy-declared base floor
+- AND every optional Pydantic profile lock that pins Pydantic MUST stay on the supported Pydantic
+  major version
 - AND retired `optional-pydantic1` or `optional-pydantic2` requirement and lock artifacts MUST be
   rejected before merge
 
@@ -811,11 +816,11 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - WHEN `di-effect repo check config ci-runtime-policy` runs
 - THEN the configured owner package MUST keep Pydantic out of mandatory dependencies
 - AND the configured owner package MUST expose the configured Pydantic extra with the configured
-  Pydantic 2 floor
+  Pydantic floor
 - AND generated optional Pydantic requirement artifacts MUST match the root optional requirement
   profile set
-- AND every optional Pydantic lock MUST pin the configured Pydantic 2 runtime family, except for
-  bounded policy-declared profile floor exceptions
+- AND every optional Pydantic lock MUST pin the supported Pydantic major version, except for bounded
+  policy-declared profile floor exceptions
 - AND hosted GitLab and GitHub optional Pydantic smoke jobs MUST cover the same profile set as
   `pyproject.toml`
 
@@ -1424,6 +1429,18 @@ without redefining Python 3.13 or Python 3.14 as the non-portability runtime def
 - THEN `resources/locks/cli-help-contract.lock.json` MUST include that command's public help
   projection
 - AND the lock MUST be refreshed through `di-effect repo check cli help-contract --write`
+
+#### Scenario: optional pydantic runtime family uses current naming
+
+- GIVEN `.config/tooling/repo/optional_dependencies.toml` declares the active optional Pydantic
+  surface
+- WHEN `di-effect repo check config ci-runtime-policy` evaluates optional dependency posture
+- THEN the policy MUST use `pydantic` as the active runtime family name
+- AND it MUST NOT use `pydantic1`, `pydantic2`, or a Pydantic v1/v2 split-lane family name as current
+  policy identity
+- AND the checker MUST continue to enforce the policy-declared Pydantic base floor and
+  `model_validate` validator requirement
+- AND retired `optional-pydantic1` and `optional-pydantic2` generated artifacts MUST remain rejected
 
 ### Requirement: Command-Plane Catalog Changes Frontload Focused Contract Tests
 

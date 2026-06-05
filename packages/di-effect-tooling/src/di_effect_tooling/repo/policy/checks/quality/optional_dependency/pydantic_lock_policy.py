@@ -177,7 +177,7 @@ def _check_profile_pydantic_lock(
     if not pydantic_version.startswith('2.'):
         issues.append(
             f'{rel_path}: profile optional pydantic lock pins pydantic=={pydantic_version}; '
-            'expected Pydantic 2 runtime family'
+            'expected supported Pydantic major version 2'
         )
         return
     if compare_pydantic_versions(pydantic_version, base_min_version) >= 0:

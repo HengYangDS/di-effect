@@ -35,7 +35,7 @@ def test_defaults_are_loaded() -> None:
         'di-effect-stdlib'
     )
     assert optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_EXTRA == 'pydantic'
-    assert optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY == 'pydantic2'
+    assert optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY == 'pydantic'
     assert (
         optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_REQUIRED_VALIDATOR
         == 'model_validate'
@@ -68,7 +68,7 @@ def test_defaults_are_loaded() -> None:
     )
     assert (
         optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_PROFILE_RUNTIME_FAMILY
-        == 'pydantic2'
+        == 'pydantic'
     )
     assert optional_dependencies_policy.OPTIONAL_DEPENDENCIES_PYDANTIC_LOCK_RETIRED_GROUP_STEMS == (
         'requirements-optional-pydantic1',
@@ -107,7 +107,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 'mode = "optional-runtime-present-validation"',
                 'owner_package = "pkg-a"',
                 'extra = "pydantic"',
-                'runtime_family = "pydantic2"',
+                'runtime_family = "pydantic"',
                 'required_validator = "model_validate"',
                 'promotion_requires = ["benchmark"]',
                 '',
@@ -122,7 +122,7 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
                 'base_group = "optional-pydantic"',
                 'profile_group_prefix = "optional-pydantic-"',
                 'base_min_version = "2.13.4"',
-                'profile_runtime_family = "pydantic2"',
+                'profile_runtime_family = "pydantic"',
                 'retired_group_stems = ["requirements-optional-pydantic1"]',
                 '',
                 '[[pydantic.lock_policy.profile_floor_exception]]',

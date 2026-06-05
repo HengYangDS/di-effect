@@ -137,7 +137,6 @@ def _check_pydantic_owner_package(
     values = _BOUND_POLICY_VALUES()
     owner_package = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_OWNER_PACKAGE'])
     extra = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_EXTRA'])
-    runtime_family = cast(str, values['OPTIONAL_DEPENDENCIES_PYDANTIC_RUNTIME_FAMILY'])
     package_pyproject = root / 'packages' / owner_package / 'pyproject.toml'
     rel_path = _rel_path(root, package_pyproject)
 
@@ -168,7 +167,7 @@ def _check_pydantic_owner_package(
         issues.append(f'{rel_path}: optional extra {extra!r} must include a pydantic requirement')
         return
 
-    if runtime_family == 'pydantic2' and not any(
+    if not any(
         _requirement_has_floor(requirement, lock_policy.base_min_version)
         for requirement in pydantic_requirements
     ):

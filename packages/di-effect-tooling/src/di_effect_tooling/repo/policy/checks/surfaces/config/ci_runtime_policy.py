@@ -259,12 +259,12 @@ def _check_pydantic_policy(issues: list[str], root: Path) -> None:
         'mode': 'optional-runtime-present-validation',
         'owner_package': 'di-effect-stdlib',
         'extra': 'pydantic',
-        'runtime_family': 'pydantic2',
+        'runtime_family': 'pydantic',
         'required_validator': 'model_validate',
     }:
         issues.append(
             '.config/tooling/repo/optional_dependencies.toml: pydantic policy must stay '
-            'optional, Pydantic 2, and model_validate based until promotion proof exists'
+            'optional, Pydantic >=2 floor-gated, and model_validate based until promotion proof exists'
         )
     required_fragments = ('live core invariant', 'import-baseline proof', 'benchmark')
     promotion_text = '\n'.join(OPTIONAL_DEPENDENCIES_PYDANTIC_PROMOTION_REQUIRES)
