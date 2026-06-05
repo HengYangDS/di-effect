@@ -1,4 +1,13 @@
-"""A-share mid/low-frequency PIT example (three-statement fundamentals)."""
+"""Data-platform fundamental PIT example.
+
+Responsibility:
+    Build an A-share fundamentals point-in-time payload with factor, backtest, and sink summaries.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.quant.fundamental_pit``.
+Boundary:
+    Local PIT and factor payload proof only; provider engines and registries stay simulated.
+"""
 
 # ============================================================================
 # Imports

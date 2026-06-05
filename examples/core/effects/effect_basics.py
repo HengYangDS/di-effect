@@ -59,7 +59,7 @@ def build_url(key: str) -> Effect[Config, str, str]:
 # ============================================================================
 
 
-def main() -> None:  # noqa: PLR0915 - narrative example
+def main() -> int:  # noqa: PLR0915 - narrative example
     """Demonstrate Effect[R, E, T] contract."""
     output = example_output('di-effect.examples.core.effects.effect_basics')
     output.section('Core Effect: Basics')
@@ -159,6 +159,7 @@ def main() -> None:  # noqa: PLR0915 - narrative example
     output.blank()
     output.info('Next: effect_patterns.py for practical workflows')
     output.section('End')
+    return 0
 
 
 # ============================================================================
@@ -166,4 +167,4 @@ def main() -> None:  # noqa: PLR0915 - narrative example
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

@@ -1,11 +1,11 @@
-"""Lazy Dependencies - Breaking Circular Dependencies.
+"""Core lazy dependency marker example.
 
-Demonstrates how to use Lazy[T] to break circular dependencies:
-- What: Circular dependency problem
-- Why: Services that reference each other
-- How: Lazy[T] marker defers resolution
-
-Run: di-effect repo workflow examples --example examples.core.advanced.lazy_dependencies
+Responsibility:
+    Demonstrate ``Lazy[T]`` for deferring dependency resolution across a local cycle.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.core.advanced.lazy_dependencies``.
+Boundary:
+    Core lazy-resolution behavior only; prefer refactoring real cycles before introducing ``Lazy``.
 """
 
 # ============================================================================
@@ -93,7 +93,7 @@ class _LazyOrderService:
 # ============================================================================
 
 
-def main() -> None:
+def main() -> int:
     """Demonstrate lazy dependencies."""
     output = example_output('di-effect.examples.core.advanced.lazy_dependencies')
     output.section('Lazy Dependencies - Breaking Circular Dependencies')
@@ -117,9 +117,9 @@ def main() -> None:
         output.info('Failed as expected: {error_type}', error_type=type(exc).__name__)
         msg = str(exc)
         if len(msg) > 80:
-            output.info('Message: {message}...', message=msg[:80])
+            output.info('Message: {detail}...', detail=msg[:80])
         else:
-            output.info('Message: {message}', message=msg)
+            output.info('Message: {detail}', detail=msg)
     output.blank()
 
     # Solution: Lazy dependencies
@@ -149,6 +149,7 @@ def main() -> None:
     output.info('3. Break the cycle: at least one side must use Lazy[T]')
     output.info('4. Use sparingly: prefer refactoring to eliminate cycles')
     output.section('End')
+    return 0
 
 
 # ============================================================================
@@ -156,4 +157,4 @@ def main() -> None:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

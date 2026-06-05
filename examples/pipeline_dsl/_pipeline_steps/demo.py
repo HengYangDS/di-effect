@@ -4,14 +4,19 @@
 # Imports
 # ============================================================================
 
-import di_effect_data.runtime.context as runtime_module
+import inspect
+
 from di_effect_data.pipeline.dsl.steps import pipeline
+from di_effect_data.pipeline.plan.runner import run_pipeline_locally
 from examples._runtime.output import example_output
 from examples.pipeline_dsl._pipeline_steps.steps import calculate_pe_ratio
 from examples.pipeline_dsl._pipeline_steps.steps import calculate_relative_strength
+from examples.pipeline_dsl._pipeline_steps.steps import earnings_per_share_for
 from examples.pipeline_dsl._pipeline_steps.steps import fetch_market_index
 from examples.pipeline_dsl._pipeline_steps.steps import fetch_stock_price
 from examples.pipeline_dsl._pipeline_steps.steps import generate_recommendation
+from examples.pipeline_dsl._pipeline_steps.steps import market_index_value
+from examples.pipeline_dsl._pipeline_steps.steps import stock_price_for
 
 # ============================================================================
 # Public API
@@ -36,11 +41,17 @@ def build_analysis_pipeline() -> object:
 def show_dependency_graph(spec: object) -> None:
     """Print inferred step dependencies."""
     output = example_output('di-effect.examples.pipeline_steps')
-    output.info('[2] Step dependency graph:')
+    output.info('[2] Step IO graph and local Param inputs:')
     for step_spec in spec.steps:
-        deps = [param.name for param in step_spec.computation.signature.parameters if param.name]
-        deps = [name for name in deps if name != 'self']
-        output.info('step', name=step_spec.name, depends_on=deps)
+        params = _step_param_names(step_spec)
+        output.info(
+            'step',
+            name=step_spec.name,
+            inputs=list(step_spec.inputs),
+            outputs=list(step_spec.outputs),
+            params=params,
+        )
+    output.info('Edges: {edges}', edges=list(spec.edges))
     output.blank()
 
 
@@ -64,19 +75,47 @@ def run_examples(spec: object) -> None:
     """Run the pipeline with sample inputs."""
     output = example_output('di-effect.examples.pipeline_steps')
     output.info('[4] Running analysis for AAPL (conservative)...')
-    result1 = runtime_module.run(
+    results1 = run_pipeline_locally(
         spec,
-        symbol='AAPL',
-        risk_tolerance='conservative',
+        overrides=_analysis_inputs('AAPL', 'conservative'),
     )
-    output.kv('Recommendation', result1)
+    output.kv('Recommendation', results1['generate_recommendation'].unwrap())
     output.blank()
 
     output.info('[5] Running analysis for GOOGL (aggressive)...')
-    result2 = runtime_module.run(
+    results2 = run_pipeline_locally(
         spec,
-        symbol='GOOGL',
-        risk_tolerance='aggressive',
+        overrides=_analysis_inputs('GOOGL', 'aggressive'),
     )
-    output.kv('Recommendation', result2)
+    output.kv('Recommendation', results2['generate_recommendation'].unwrap())
     output.blank()
+
+
+def _step_param_names(step_spec: object) -> list[str]:
+    """Return callable parameter names accepted by one step."""
+    signature = inspect.signature(step_spec.fn)
+    return [
+        name
+        for name, parameter in signature.parameters.items()
+        if parameter.kind
+        in (
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            inspect.Parameter.KEYWORD_ONLY,
+        )
+    ]
+
+
+def _analysis_inputs(symbol: str, risk_tolerance: str) -> dict[str, object]:
+    """Return explicit local runner inputs for the stock analysis steps."""
+    price = stock_price_for(symbol)
+    market_index = market_index_value()
+    pe_ratio = price / earnings_per_share_for(symbol)
+    relative_strength = (price / 100.0) / (market_index / 4000.0)
+    return {
+        'symbol': symbol,
+        'risk_tolerance': risk_tolerance,
+        'price': price,
+        'market_index': market_index,
+        'pe_ratio': pe_ratio,
+        'relative_strength': relative_strength,
+    }

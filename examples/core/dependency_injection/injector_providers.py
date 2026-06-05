@@ -1,12 +1,12 @@
-"""Injector Providers - Factory Functions as Providers.
+"""Core injector provider-functions example.
 
-This example demonstrates the Provider pattern in dependency injection:
-- Using factory functions to create instances
-- Lazy initialization with providers
-- Provider dependencies
-- Configuration-based object creation
-
-Run: di-effect repo workflow examples --example examples.core.dependency_injection.injector_providers
+Responsibility:
+    Demonstrate provider factories, provider dependencies, and lazy object creation.
+Usage:
+    Run with ``di-effect repo workflow examples --example
+    examples.core.dependency_injection.injector_providers``.
+Boundary:
+    Core provider registration only; database and cache services stay local doubles.
 """
 
 # ============================================================================

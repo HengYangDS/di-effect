@@ -1,4 +1,13 @@
-"""Pipeline monitoring and data-map snapshot example for A-share daily bars."""
+"""Data-platform pipeline monitoring example.
+
+Responsibility:
+    Build monitoring, watermark, checkpoint, metrics, and data-map payloads for A-share bars.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.observability.pipeline_monitoring``.
+Boundary:
+    Observability payload proof only; metrics backends and alerting systems stay outside.
+"""
 
 # ============================================================================
 # Imports

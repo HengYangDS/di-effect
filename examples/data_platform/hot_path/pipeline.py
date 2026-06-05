@@ -1,4 +1,12 @@
-"""Canonical hot-path pipeline specs shared by orchestration projections."""
+"""Data-platform hot-path pipeline spec source.
+
+Responsibility:
+    Own canonical hot-path PipelineSpec builders shared by orchestration projections.
+Usage:
+    Import from projection tests and examples; this cataloged source is not a narrative runner.
+Boundary:
+    Spec construction only; runtime execution and generated artifacts stay under root ``var/``.
+"""
 
 # ============================================================================
 # Imports

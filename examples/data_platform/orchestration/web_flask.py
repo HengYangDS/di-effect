@@ -1,9 +1,12 @@
-"""Minimal WSGI service example for data-platform orchestration.
+"""Data-platform WSGI orchestration example.
 
-Subject: WSGI health and metadata endpoint for factor services. Reference: ADR-035 (Orchestration
-adapter contract).
-
-Run: di-effect repo workflow wsgi-service --smoke-test
+Responsibility:
+    Demonstrate local health and metadata endpoints for a factor-service shaped WSGI app.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.orchestration.web_flask``.
+Boundary:
+    Minimal WSGI smoke only; web servers, deployment, and provider orchestration stay outside.
 """
 
 # ============================================================================

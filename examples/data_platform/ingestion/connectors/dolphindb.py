@@ -1,4 +1,13 @@
-"""DolphinDB-shaped table source to memmap directory example."""
+"""Data-platform DolphinDB-shaped ingestion example.
+
+Responsibility:
+    Build a DolphinDB-shaped time-series ingestion payload targeting a memmap directory.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.connectors.dolphindb``.
+Boundary:
+    Local payload proof only; optional numerical dependencies may skip execution deterministically.
+"""
 
 # ============================================================================
 # Imports

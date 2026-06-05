@@ -1,16 +1,11 @@
-"""Spec/Plan/Runner - Separation of Concerns.
+"""Pipeline DSL spec, plan, and runner separation example.
 
-This example demonstrates the core di-effect pattern:
-- Spec: Declarative "what to do" (portable, serializable)
-- Plan: Compiled "how to do it" (optimized, validated)
-- Runner: Execution engine "do it" (runtime-specific)
-
-This separation enables:
-- Testing specs without execution
-- Runtime-independent projection payloads
-- Compile-time validation and optimization
-
-Run: di-effect repo workflow examples
+Responsibility:
+    Demonstrate spec construction, plan compilation, and local runner execution boundaries.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.pipeline_dsl.spec_plan_runner``.
+Boundary:
+    Local spec/plan/runner behavior only; provider adapters consume projections elsewhere.
 """
 
 # ============================================================================
@@ -24,9 +19,10 @@ from examples.pipeline_dsl._spec_plan_runner.runner import run_spec_plan_demo
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
-    return run_spec_plan_demo()
+    run_spec_plan_demo()
+    return 0
 
 
 # ============================================================================
@@ -34,4 +30,4 @@ def main() -> object:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

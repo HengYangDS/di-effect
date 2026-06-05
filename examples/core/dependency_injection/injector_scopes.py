@@ -83,7 +83,7 @@ class _RequestHandler:
 # ============================================================================
 
 
-def main() -> None:
+def main() -> int:
     """Demonstrate scope contract."""
     output = example_output('di-effect.examples.core.dependency_injection.injector_scopes')
     output.section('Core Injector: Scopes')
@@ -144,6 +144,7 @@ def main() -> None:
     output.blank()
     output.info('Next: Read tools/ for composition utilities')
     output.section('End')
+    return 0
 
 
 # ============================================================================
@@ -151,4 +152,4 @@ def main() -> None:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

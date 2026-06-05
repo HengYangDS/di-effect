@@ -49,7 +49,7 @@ def validate_range(n: int, min_val: int, max_val: int) -> Result[str, int]:
 # ============================================================================
 
 
-def main() -> None:
+def main() -> int:
     """Demonstrate Result composition."""
     output = example_output('di-effect.examples.core.results.result_patterns')
     output.section('Core Result: Composition')
@@ -129,6 +129,7 @@ def main() -> None:
     output.blank()
     output.info('Next: injector/registration.py for DI')
     output.section('End')
+    return 0
 
 
 # ============================================================================
@@ -136,4 +137,4 @@ def main() -> None:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

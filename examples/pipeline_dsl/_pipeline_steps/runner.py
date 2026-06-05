@@ -32,9 +32,9 @@ def run_pipeline_steps_demo() -> int:
     run_examples(spec)
 
     output.section('Key Takeaways')
-    output.info('1. Steps declare dependencies through parameter types')
-    output.info('2. Execution order is automatically determined from dependencies')
-    output.info('3. Multiple dependencies are resolved simultaneously')
-    output.info('4. Optional parameters work with defaults')
-    output.info('5. The dependency graph forms a DAG (Directed Acyclic Graph)')
+    output.info('1. Steps use explicit Param[...] inputs for local execution')
+    output.info('2. StepSpec inputs/outputs project the graph edges')
+    output.info('3. run_pipeline_locally receives explicit overrides for each step input')
+    output.info('4. Optional Param defaults work when no override is supplied')
+    output.info('5. The pipeline graph remains a deterministic DAG')
     return 0

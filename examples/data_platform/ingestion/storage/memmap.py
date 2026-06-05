@@ -1,4 +1,13 @@
-"""A-share factor memmap storage example."""
+"""Data-platform memmap storage example.
+
+Responsibility:
+    Build an A-share factor payload for memmap-shaped storage.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.storage.memmap``.
+Boundary:
+    Local payload proof only; optional numerical dependencies may skip execution deterministically.
+"""
 
 # ============================================================================
 # Imports

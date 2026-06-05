@@ -1,4 +1,13 @@
-"""Data-map, lineage, and quality payload example for A-share daily data."""
+"""Data-platform quality and lineage example.
+
+Responsibility:
+    Build data-map, lineage, and quality payloads for A-share daily data.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.governance.quality_lineage``.
+Boundary:
+    Governance payload proof only; optional quality backends are observed as availability facts.
+"""
 
 # ============================================================================
 # Imports

@@ -1,9 +1,12 @@
-"""Data-platform factor scheduler example with DI.
+"""Data-platform factor scheduler example.
 
-Subject: service orchestration for the quant-like data-platform workflow.
-Reference: ADR-012 (DI boundaries), ADR-023 (Effect boundaries).
-
-Run: di-effect repo workflow examples --example examples.data_platform.orchestration.factor_scheduler
+Responsibility:
+    Demonstrate service orchestration for factor calculation through dependency injection.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.orchestration.factor_scheduler``.
+Boundary:
+    Local scheduler and service doubles only; target schedulers and engines stay outside support.
 """
 
 # ============================================================================

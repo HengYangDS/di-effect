@@ -82,7 +82,7 @@ class _UserRepository:
 # ============================================================================
 
 
-def main() -> None:
+def main() -> int:
     """Demonstrate Injector contract."""
     output = example_output('di-effect.examples.core.dependency_injection.injector_dependencies')
     output.section('Core Injector: Service Registration')
@@ -130,6 +130,7 @@ def main() -> None:
     output.blank()
     output.info('Next: scopes.py for SINGLETON/TRANSIENT')
     output.section('End')
+    return 0
 
 
 # ============================================================================
@@ -137,4 +138,4 @@ def main() -> None:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

@@ -1,9 +1,12 @@
-"""Database and stream connector registration example.
+"""Data-platform database and stream connector example.
 
-Subject: data-platform connector and adapter-boundary construction. Reference: di-effect-adapters
-and di-effect-orchestration packages.
-
-Run: di-effect repo workflow data-platform examples
+Responsibility:
+    Build connector configuration payloads for database, stream, and message-queue adapters.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.connectors.database``.
+Boundary:
+    Connector registration payloads only; provider connections use local doubles.
 """
 
 # ============================================================================

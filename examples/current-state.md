@@ -29,6 +29,9 @@ competing hand-written inventories.
 | Runnable and non-runner examples were mixed.    | `hot_path/pipeline.py` remains a public spec source, not a narrative runner; it is excluded from sweeps.          |
 | Core examples retained old layer wording.       | The first public core batch now uses semantic subject wording and declares responsibility, usage, and boundary.   |
 | Support prose leaked stale posture labels.      | Private runner output, provider defaults, pipeline DSL prose, and factor-scheduler prose now use current wording. |
+| Public docstrings were only partially shaped.   | Every cataloged public Python entrypoint now declares responsibility, usage, and boundary.                        |
+| Some public runners returned implicitly.        | Public narrative runners now return explicit exit codes; payload examples continue returning deterministic data.  |
+| Public code retained stale runtime idioms.      | Factory, marker, computation, and pipeline DSL runners now use current DI and local-runner contracts.             |
 
 ---
 
@@ -44,11 +47,10 @@ competing hand-written inventories.
 
 ### Phase 2: Normalize Public Example Shape
 
-- Continue standardizing public module docstrings around responsibility, usage, and support
-  boundary.
+- Keep public module docstrings standardized around responsibility, usage, and support boundary.
 - Replace old architecture posture wording with subject and proof wording.
 - Keep private `_...` implementation modules out of public navigation tables.
-- Ensure every public runner returns a deterministic payload or exit code that tests can assert.
+- Ensure every new public runner returns a deterministic payload or exit code that tests can assert.
 
 ### Phase 3: Tighten Data-Platform Semantics
 

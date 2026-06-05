@@ -1,8 +1,12 @@
-"""DataFrame I/O helper example for CSV, Parquet, and Feather.
+"""Data-platform dataframe I/O helper example.
 
-Subject: data-platform dataframe IO boundary. Reference: di-effect-data package.
-
-Run: di-effect repo workflow data-platform examples
+Responsibility:
+    Demonstrate CSV, Parquet, and Feather helper payloads across dataframe backends.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.connectors.dataframe``.
+Boundary:
+    Dataframe I/O payload construction only; no filesystem or provider persistence is required.
 """
 
 # ============================================================================

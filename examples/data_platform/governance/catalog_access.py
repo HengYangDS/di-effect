@@ -1,4 +1,13 @@
-"""Governance, catalog metadata, and lineage example for A-share data."""
+"""Data-platform catalog access example.
+
+Responsibility:
+    Build governance, catalog metadata, lineage, BI, and data API contract payloads.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.governance.catalog_access``.
+Boundary:
+    Catalog and lineage payload proof only; metadata portals stay outside default support.
+"""
 
 # ============================================================================
 # Imports

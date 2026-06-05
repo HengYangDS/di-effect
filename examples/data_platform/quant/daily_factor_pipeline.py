@@ -1,4 +1,12 @@
-"""Quant daily E2E pipeline example entrypoint."""
+"""Data-platform daily factor E2E example.
+
+Responsibility:
+    Build the opt-in daily factor pipeline payload for CDC, PIT, factor, and sink proof.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --include-e2e``.
+Boundary:
+    Opt-in local E2E payload only; provider engines and external services are not default support.
+"""
 
 # ============================================================================
 # Imports

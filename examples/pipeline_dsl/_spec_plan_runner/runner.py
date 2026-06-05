@@ -16,7 +16,7 @@ from examples.pipeline_dsl._spec_plan_runner.demo import demonstrate_visualizati
 # ============================================================================
 
 
-def run_spec_plan_demo() -> None:
+def run_spec_plan_demo() -> int:
     """Demonstrate Spec/Plan/Runner separation."""
     output = example_module_output(__name__)
     output.section('Spec/Plan/Runner - Separation of Concerns')
@@ -61,3 +61,4 @@ def run_spec_plan_demo() -> None:
     output.info('- Runtime-independent projection payloads')
     output.info('- Compile-time validation')
     output.info('- Pipeline visualization')
+    return 0

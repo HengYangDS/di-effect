@@ -1,4 +1,13 @@
-"""Streaming micro-batch and PIT parity example for A-share data."""
+"""Data-platform streaming micro-batch example.
+
+Responsibility:
+    Build a streaming micro-batch payload with PIT parity, checkpoint, watermark, and trigger facts.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.streaming.micro_batch``.
+Boundary:
+    Local streaming payload proof only; brokers and stream processors stay simulated.
+"""
 
 # ============================================================================
 # Imports

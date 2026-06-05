@@ -1,4 +1,13 @@
-"""RDBMS CDC to point-in-time zipper example for A-share daily bars."""
+"""Data-platform CDC-to-PIT zipper example.
+
+Responsibility:
+    Build an RDBMS CDC to point-in-time zipper payload for A-share daily bars.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.cdc_pit.cdc_to_pit``.
+Boundary:
+    CDC/PIT graph payload only; source logs and sink writes stay simulated.
+"""
 
 # ============================================================================
 # Imports

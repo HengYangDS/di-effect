@@ -147,13 +147,13 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
 
 #### Scenario: MCP entrypoints consume repo helpers through declared module scopes
 
-- GIVEN [`mcp/servers/spec_native.py`][implementation-mcp-server-spec-native] or
-  [`mcp/servers/runbook.py`][implementation-mcp-server-runbook] need repo-root, PYTHONPATH, or local
-  work-provider runtime probe helpers
+- GIVEN \[`mcp/servers/spec_native.py`\][implementation-mcp-server-spec-native] or
+  \[`mcp/servers/runbook.py`\][implementation-mcp-server-runbook] need repo-root, PYTHONPATH, or
+  local work-provider runtime probe helpers
 - WHEN maintainers wire those helpers into MCP entrypoints
 - THEN the entrypoints MUST consume them through declared MCP runtime adapter modules instead of
   undeclared direct imports from repo-support or work-tracking helpers
-- AND [`module_dependency_contracts.toml`][config-module-dependency-contracts] MUST classify
+- AND \[`module_dependency_contracts.toml`\][config-module-dependency-contracts] MUST classify
   repo-owned inventory loaders such as `di_effect_tooling.repo.runbook_registry_inventory` under a
   declared typed module scope
 - AND the module dependency contract check MUST pass without undefined same-assembly target scopes
@@ -440,12 +440,10 @@ without introducing second owner layers, generated runtime state, or path-shaped
 - WHEN example source, module docstrings, console section titles, or test stories describe the
   example
 - THEN they MUST use current semantic subject names and proof boundaries
+- AND cataloged public Python examples MUST declare responsibility, usage, and boundary in the
+  module docstring
+- AND public examples with a `main()` entrypoint MUST return a deterministic payload or explicit
+  process exit code
 - AND they MUST NOT retain obsolete architecture, contract-layer, solution-layer, learning-stage,
   production-posture, platform-posture, proof-of-concept, or fluent-API labels as public example
   identity
-- AND normalized public examples MUST declare responsibility, usage, and boundary in the module
-  docstring before being treated as shape-complete
-
-[config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
-[implementation-mcp-server-runbook]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py
-[implementation-mcp-server-spec-native]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

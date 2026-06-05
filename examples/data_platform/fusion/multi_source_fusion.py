@@ -1,4 +1,13 @@
-"""Multi-source fusion example for A-share daily bars from RDBMS and CSV inputs."""
+"""Data-platform multi-source fusion example.
+
+Responsibility:
+    Build an A-share daily bars fusion payload from RDBMS-shaped and CSV-shaped inputs.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.fusion.multi_source_fusion``.
+Boundary:
+    Fusion graph payload only; source connectors and sinks stay local doubles.
+"""
 
 # ============================================================================
 # Imports

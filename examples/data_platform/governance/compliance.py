@@ -1,4 +1,13 @@
-"""Compliance and cost guardrail example for A-share data."""
+"""Data-platform compliance guardrail example.
+
+Responsibility:
+    Build redaction, access, cost, and audit-event payloads for A-share data.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.governance.compliance``.
+Boundary:
+    Compliance payload proof only; policy enforcement systems stay outside this example.
+"""
 
 # ============================================================================
 # Imports

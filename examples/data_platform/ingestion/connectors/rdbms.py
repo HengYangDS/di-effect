@@ -1,4 +1,13 @@
-"""A-share daily bars RDBMS ingestion with warehouse-shaped and CSV sinks."""
+"""Data-platform RDBMS ingestion example.
+
+Responsibility:
+    Build an A-share daily bars pipeline payload with warehouse-shaped and CSV sinks.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.connectors.rdbms``.
+Boundary:
+    RDBMS ingestion graph payload only; database and warehouse writes stay simulated.
+"""
 
 # ============================================================================
 # Imports

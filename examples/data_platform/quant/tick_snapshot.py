@@ -1,4 +1,13 @@
-"""A-share high-frequency tick/snapshot example (optional)."""
+"""Data-platform tick and snapshot feature example.
+
+Responsibility:
+    Build an A-share tick/snapshot microstructure feature payload.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.quant.tick_snapshot``.
+Boundary:
+    Optional local payload proof only; high-frequency source adapters stay simulated.
+"""
 
 # ============================================================================
 # Imports

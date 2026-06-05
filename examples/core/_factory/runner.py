@@ -5,11 +5,8 @@
 # ============================================================================
 
 from examples._runtime.output import example_module_output
-from examples.core._factory.factories import _create_database_injector
-from examples.core._factory.mysql import MySQLConfig
-from examples.core._factory.mysql import MySQLDatabase
-from examples.core._factory.postgres import PostgresConfig
-from examples.core._factory.postgres import PostgresDatabase
+from examples.core._factory.factories import _create_mysql_injector
+from examples.core._factory.factories import _create_postgres_injector
 from examples.core._factory.services import DataService
 
 # ============================================================================
@@ -23,14 +20,14 @@ def run_factory_demo() -> int:
     output.section('Factory Pattern with DI')
     output.blank()
 
-    output.section('Example 1: Using PostgreSQL via Factory Lambda', char='-')
-    injector_pg = _create_database_injector(PostgresConfig, PostgresDatabase)
+    output.section('Example 1: Using PostgreSQL via provider factory', char='-')
+    injector_pg = _create_postgres_injector()
     service_pg = injector_pg.resolve(DataService)
     output.block(f'Result:\n  {service_pg.process()}')
     output.blank()
 
-    output.section('Example 2: Using MySQL via Factory Lambda', char='-')
-    injector_my = _create_database_injector(MySQLConfig, MySQLDatabase)
+    output.section('Example 2: Using MySQL via provider factory', char='-')
+    injector_my = _create_mysql_injector()
     service_my = injector_my.resolve(DataService)
     output.block(f'Result:\n  {service_my.process()}')
     output.blank()
@@ -38,8 +35,8 @@ def run_factory_demo() -> int:
     output.section('Example 3: Runtime Configuration', char='-')
     output.info('Same DataService code (depends on Database protocol)')
     output.info('Different database implementations (PostgreSQL vs MySQL)')
-    output.info('Configured via register(Protocol, factory=lambda: ...)')
-    output.info('Factory lambda resolves concrete implementation')
+    output.info('Configured via register(Protocol, factory=provider_fn)')
+    output.info('Provider factory resolves concrete configuration dependencies')
     output.blank()
 
     output.section('Factory Pattern with DI Demonstrated')

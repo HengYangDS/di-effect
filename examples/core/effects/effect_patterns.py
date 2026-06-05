@@ -1,6 +1,11 @@
-"""Effect Composition Example.
+"""Core Effect composition patterns example.
 
-Demonstrates how to compose effects for functional error handling.
+Responsibility:
+    Demonstrate basic, functional, and DI-integrated Effect composition.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.core.effects.effect_patterns``.
+Boundary:
+    Core Effect composition only; external IO and orchestration stay outside this example.
 """
 
 # ============================================================================
@@ -14,9 +19,10 @@ from examples.core._effect_patterns.runner import run_effect_patterns_demo
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
-    return run_effect_patterns_demo()
+    run_effect_patterns_demo()
+    return 0
 
 
 # ============================================================================
@@ -24,4 +30,4 @@ def main() -> object:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

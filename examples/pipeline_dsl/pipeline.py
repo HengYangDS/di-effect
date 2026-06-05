@@ -1,8 +1,11 @@
-"""PipelineSpec DSL example for declarative data pipelines.
+"""Pipeline DSL spec and projection example.
 
-Subject: pipeline DSL capability authoring. Reference: ADR-023 (Spec/Plan/Runner separation).
-
-Run: di-effect repo workflow examples
+Responsibility:
+    Demonstrate declarative PipelineSpec authoring, validation, Mermaid export, and adapter export.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.pipeline_dsl.pipeline``.
+Boundary:
+    Pipeline DSL projection only; provider runtime execution stays in adapter-specific packages.
 """
 
 # ============================================================================
@@ -137,11 +140,7 @@ def build_mermaid() -> str:
 
 
 def main() -> int:
-    """Build the example summary payload.
-
-    Result:
-        int: Summary payload for console output.
-    """
+    """Build the example export and return a process exit code."""
     build_export()
     return 0
 

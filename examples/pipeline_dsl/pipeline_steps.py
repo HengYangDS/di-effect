@@ -1,20 +1,11 @@
-"""Pipeline Steps - Step Composition and Dependencies.
+"""Pipeline DSL step dependency example.
 
-This example demonstrates advanced pipeline concepts:
-- Automatic dependency resolution from type signatures
-- Parallel execution of independent steps
-- Multiple input dependencies with automatic wiring
-- Optional parameters with sensible defaults
-- DAG-based execution order optimization
-- Intermediate results flow between steps
-
-Architecture: Steps form a Directed Acyclic Graph (DAG) where:
-- Source steps depend only on pipeline inputs
-- Intermediate steps depend on outputs of source steps
-- Sink steps depend on outputs of all prior steps
-- Independent steps execute in parallel for efficiency
-
-Run: di-effect repo workflow examples
+Responsibility:
+    Demonstrate step composition, dependency graph projection, and local execution order.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_steps``.
+Boundary:
+    Pipeline step graph behavior only; scheduler integration stays outside this example.
 """
 
 # ============================================================================

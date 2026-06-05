@@ -1,4 +1,13 @@
-"""Data map snapshot with hot-path health extensions."""
+"""Data-platform hot-path health example.
+
+Responsibility:
+    Build a data-map snapshot with hot-path health extensions.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.observability.hot_path_health``.
+Boundary:
+    Health snapshot payload proof only; live monitoring systems stay outside this example.
+"""
 
 # ============================================================================
 # Imports

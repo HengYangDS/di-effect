@@ -1,4 +1,13 @@
-"""A-share object-store ingestion example with stubbed S3/OSS/FTP clients."""
+"""Data-platform object-store ingestion example.
+
+Responsibility:
+    Build an A-share object-store ingestion payload with S3, OSS, and FTP shaped sinks.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.storage.object_store``.
+Boundary:
+    Object-store payload construction only; external clients stay stubbed.
+"""
 
 # ============================================================================
 # Imports

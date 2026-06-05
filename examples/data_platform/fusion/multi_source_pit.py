@@ -1,4 +1,13 @@
-"""Multi-source fusion to CDC/PIT zipper example for A-share daily bars."""
+"""Data-platform multi-source PIT fusion example.
+
+Responsibility:
+    Build a multi-source A-share daily bars payload that feeds CDC/PIT zipper outputs.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.fusion.multi_source_pit``.
+Boundary:
+    Fusion-to-PIT payload only; source systems, checkpoints, and sinks stay simulated.
+"""
 
 # ============================================================================
 # Imports

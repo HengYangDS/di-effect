@@ -1,4 +1,13 @@
-"""A-share minute bar pipeline (mid-frequency intraday features)."""
+"""Data-platform minute bar feature example.
+
+Responsibility:
+    Build an A-share minute-bar feature payload for intraday data.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.quant.minute_bars``.
+Boundary:
+    Feature payload construction only; source data and sink writes stay simulated.
+"""
 
 # ============================================================================
 # Imports

@@ -1,4 +1,13 @@
-"""A-share multi-sink fanout example for the data-platform DSL."""
+"""Data-platform multi-sink fanout example.
+
+Responsibility:
+    Build an A-share fanout payload that writes one transformed dataset to multiple sinks.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.fusion.multi_sink``.
+Boundary:
+    Multi-sink graph payload only; external sink writes stay simulated.
+"""
 
 # ============================================================================
 # Imports

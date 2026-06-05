@@ -1,4 +1,13 @@
-"""A-share fundamentals example across database and object-store-shaped storage."""
+"""Data-platform hybrid storage example.
+
+Responsibility:
+    Build A-share fundamentals payloads across database-shaped and object-store-shaped storage.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.storage.hybrid``.
+Boundary:
+    Storage movement payloads only; database and object-store clients stay local doubles.
+"""
 
 # ============================================================================
 # Imports

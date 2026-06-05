@@ -1,4 +1,13 @@
-"""Binlog CDC to point-in-time zipper example for multiple tables."""
+"""Data-platform binlog CDC example.
+
+Responsibility:
+    Build a multi-table binlog CDC payload with point-in-time zipper outputs.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.cdc_pit.binlog_realtime``.
+Boundary:
+    Binlog routing and zipper payload only; realtime services and provider sinks stay simulated.
+"""
 
 # ============================================================================
 # Imports

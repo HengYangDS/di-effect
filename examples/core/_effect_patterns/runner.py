@@ -14,7 +14,7 @@ from examples.core._effect_patterns.demos import example_functional_composition
 # ============================================================================
 
 
-def run_effect_patterns_demo() -> None:
+def run_effect_patterns_demo() -> int:
     """Run all effect composition examples."""
     output = example_module_output(__name__)
     output.blank()
@@ -30,3 +30,4 @@ def run_effect_patterns_demo() -> None:
     output.info('2. Errors propagate automatically through the chain')
     output.info('3. DI integrates seamlessly with effect composition')
     output.info('4. Functional style reduces boilerplate error checking')
+    return 0

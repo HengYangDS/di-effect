@@ -1,8 +1,11 @@
-"""Factory pattern example with dependency injection.
+"""Core dependency-injection factory pattern example.
 
-Subject: core dependency-injection composition pattern. Reference: ADR-012 (DI boundaries).
-
-Run: di-effect repo workflow examples --example examples.core.advanced.factory
+Responsibility:
+    Demonstrate factory registration through the core injector.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.core.advanced.factory``.
+Boundary:
+    Core factory composition only; concrete infrastructure stays inside the local example runner.
 """
 
 # ============================================================================

@@ -1,13 +1,11 @@
-"""Pipeline Hello World - Simplest Possible Pipeline.
+"""Pipeline DSL hello-world example.
 
-This example demonstrates the minimum required to create and run a local pipeline step:
-- Define a simple step function with an explicit Param dependency
-- Build a PipelineSpec
-- Execute the pipeline locally with explicit inputs
-
-This is your "Hello World" for understanding di-effect's Pipeline DSL.
-
-Run: di-effect repo workflow examples
+Responsibility:
+    Demonstrate the smallest local pipeline with one explicit ``Param`` input.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world``.
+Boundary:
+    Local PipelineSpec construction and execution only; provider projections stay outside.
 """
 
 # ============================================================================

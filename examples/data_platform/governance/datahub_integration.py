@@ -1,4 +1,13 @@
-"""Build DataHub-compatible catalog payloads for the governance example."""
+"""Data-platform DataHub payload example.
+
+Responsibility:
+    Build DataHub-compatible catalog payloads for data-platform governance.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.governance.datahub_integration``.
+Boundary:
+    Catalog payload construction only; DataHub emission remains a local availability boundary.
+"""
 
 # ============================================================================
 # Imports

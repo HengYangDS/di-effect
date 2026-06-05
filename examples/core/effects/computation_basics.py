@@ -31,7 +31,7 @@ class Logger:
     def log(self, msg: str) -> None:
         """Emit a log message via the shared output channel."""
         example_output('di-effect.examples.core.effects.computation_basics').info(
-            '[LOG] {message}', message=msg
+            '[LOG] {log_message}', log_message=msg
         )
 
 
@@ -70,7 +70,7 @@ def complex_computation(
 # ============================================================================
 
 
-def main() -> None:
+def main() -> int:
     """Demonstrate Computation[R, E, T] contract."""
     output = example_output('di-effect.examples.core.effects.computation_basics')
     output.section('Core Computation: Basics')
@@ -122,8 +122,12 @@ def main() -> None:
         logger.log(f'Step 2: Got {data}')
         return Success(value=f'{data}_processed')
 
+    def manual_step2(logger: Inject[Logger]) -> Result[str, str]:
+        """Bind example data while preserving explicit injection metadata."""
+        return step2(logger, 'manual_data')
+
     comp_step1 = Computation.from_function(step1)
-    comp_step2 = Computation.from_function(lambda lg: step2(lg, 'manual_data'))
+    comp_step2 = Computation.from_function(manual_step2)
 
     output.kv('Step1 dependencies', list(comp_step1.dep.keys()))
     output.kv('Step2 dependencies', list(comp_step2.dep.keys()))
@@ -154,6 +158,7 @@ def main() -> None:
     output.blank()
     output.info('Next: advanced/markers.py for advanced injection patterns')
     output.section('End')
+    return 0
 
 
 # ============================================================================
@@ -161,4 +166,4 @@ def main() -> None:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

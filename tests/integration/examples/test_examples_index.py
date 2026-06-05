@@ -36,22 +36,29 @@ OBSOLETE_EXAMPLE_POSTURE_PATTERNS = (
     re.compile(r'\b(?:poc|proof-of-concept)\b', flags=re.IGNORECASE),
 )
 
-NORMALIZED_PUBLIC_DOCSTRING_PATHS = (
-    'examples/core/dependency_injection/injector_basics.py',
-    'examples/core/dependency_injection/injector_dependencies.py',
-    'examples/core/dependency_injection/injector_scopes.py',
-    'examples/core/dependency_injection/injector_async.py',
-    'examples/core/results/result_basics.py',
-    'examples/core/results/result_patterns.py',
-    'examples/core/effects/effect_basics.py',
-    'examples/core/effects/computation_basics.py',
-)
-
 PUBLIC_DOCSTRING_LABELS = (
     'Responsibility:',
     'Usage:',
     'Boundary:',
 )
+
+
+class _FunctionReturnCounter(ast.NodeVisitor):
+    """Count returns in one function without entering nested functions."""
+
+    def __init__(self) -> None:
+        self.count = 0
+
+    def visit_Return(self, node: ast.Return) -> None:  # noqa: N802 - ast visitor hook
+        """Count one return statement."""
+        self.count += 1
+
+    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:  # noqa: N802 - ast visitor hook
+        """Skip nested function definitions."""
+
+    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802 - ast hook
+        """Skip nested async function definitions."""
+
 
 # ============================================================================
 # Tests
@@ -92,17 +99,45 @@ def test_examples_python_sources_do_not_use_obsolete_posture_terms() -> None:
     assert offenders == {}
 
 
-def test_normalized_public_examples_declare_usage_boundary() -> None:
+def test_cataloged_public_examples_declare_usage_boundary() -> None:
     root = repository_root()
 
     offenders = {}
-    for example_path in NORMALIZED_PUBLIC_DOCSTRING_PATHS:
-        assert example_path in PUBLIC_EXAMPLE_PATHS
+    for example_path in PUBLIC_EXAMPLE_PATHS:
         path = root / example_path
         module = ast.parse(path.read_text(encoding='utf-8'))
         docstring = ast.get_docstring(module) or ''
         missing = tuple(label for label in PUBLIC_DOCSTRING_LABELS if label not in docstring)
         if missing:
             offenders[example_path] = missing
+
+    assert offenders == {}
+
+
+def test_cataloged_public_runners_return_payload_or_exit_code() -> None:
+    root = repository_root()
+
+    offenders = {}
+    for example_path in PUBLIC_EXAMPLE_PATHS:
+        path = root / example_path
+        module = ast.parse(path.read_text(encoding='utf-8'))
+        main_functions = [
+            node
+            for node in module.body
+            if isinstance(node, ast.FunctionDef) and node.name == 'main'
+        ]
+        if not main_functions:
+            continue
+
+        main_function = main_functions[0]
+        annotation = ast.unparse(main_function.returns) if main_function.returns else ''
+        return_counter = _FunctionReturnCounter()
+        for body_node in main_function.body:
+            return_counter.visit(body_node)
+        if annotation in ('', 'None') or return_counter.count == 0:
+            offenders[example_path] = {
+                'annotation': annotation or '<missing>',
+                'returns': return_counter.count,
+            }
 
     assert offenders == {}

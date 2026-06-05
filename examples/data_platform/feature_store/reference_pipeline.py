@@ -1,4 +1,13 @@
-"""Feature-store reference pipeline example for A-share data."""
+"""Data-platform feature-store reference example.
+
+Responsibility:
+    Build training, feature, online, quality, catalog, and lineage payloads for A-share features.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.feature_store.reference_pipeline``.
+Boundary:
+    Feature-store payload proof only; online serving and model registries stay outside support.
+"""
 
 # ============================================================================
 # Imports

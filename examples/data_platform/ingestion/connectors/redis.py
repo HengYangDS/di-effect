@@ -1,4 +1,13 @@
-"""A-share positions snapshot example from Redis-shaped input to JSON."""
+"""Data-platform Redis snapshot example.
+
+Responsibility:
+    Build an A-share positions snapshot payload from Redis-shaped input to JSON output.
+Usage:
+    Run with ``di-effect repo workflow data-platform examples --example
+    examples.data_platform.ingestion.connectors.redis``.
+Boundary:
+    Snapshot payload construction only; Redis and JSON persistence stay local doubles.
+"""
 
 # ============================================================================
 # Imports
