@@ -14,7 +14,7 @@ property test generated unique step names through filtered text values, which ca
 
 In scope:
 
-- Generate unique pipeline step names from bounded integers mapped to stable names.
+- Generate unique pipeline step names from a bounded size mapped to stable names.
 - Preserve the cycle-validation assertion and property-test coverage.
 - Record the changed-test proof expectation in `proof-lane-execution`.
 

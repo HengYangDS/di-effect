@@ -12,7 +12,7 @@
 
 ## Implementation
 
-- [x] Replace filtered unique text generation with bounded integer-to-name generation.
+- [x] Replace filtered unique text generation with bounded size-to-name generation.
 - [x] Preserve the cycle validation property assertion.
 
 ## Verification

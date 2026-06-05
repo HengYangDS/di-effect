@@ -14,5 +14,6 @@ same semantic cases directly.
 
 - GIVEN the changed-test lane includes pipeline property tests
 - WHEN Hypothesis generates step names for cycle-validation properties
-- THEN the generator MUST produce unique step names without filtering arbitrary text values
+- THEN the generator MUST produce unique step names from a bounded size without filtering arbitrary
+  text values
 - AND the property MUST continue proving that strict pipeline validation reports cycles

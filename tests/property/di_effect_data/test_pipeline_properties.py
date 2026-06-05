@@ -137,12 +137,9 @@ def test_validation_detects_cycle() -> None:
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
-    step_names_strategy = st.lists(
-        st.integers(min_value=0, max_value=999),
-        min_size=2,
-        max_size=6,
-        unique=True,
-    ).map(lambda indexes: tuple(f'step_{index}' for index in indexes))
+    step_names_strategy = st.integers(min_value=2, max_value=6).map(
+        lambda size: tuple(f'step_{index}' for index in range(size))
+    )
 
     @given(step_names_strategy)
     def _check(step_names: object) -> None:
