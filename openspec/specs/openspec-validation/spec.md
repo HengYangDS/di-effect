@@ -494,6 +494,24 @@ changes.
 - AND it MUST NOT imply a capability split, owner merge, facet registry mutation, or archive rewrite
   until maintainers accept that remediation through the normal change lifecycle
 
+#### Scenario: audit command emits traceable read-only artifacts
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command completes
+- THEN it MUST write JSON and Markdown artifacts under the canonical OpenSpec artifact root
+- AND the JSON payload MUST group rows by boundary class
+- AND each row MUST include either a repo-relative path or a public command identity
+- AND every row MUST mark direct mutation as disallowed from the audit surface
+
+#### Scenario: audit command remains a projection rather than a gate
+
+- GIVEN audit rows include missing coverage classes, stale projection classes, archived diagnostics,
+  or workspace residue classes
+- WHEN the command renders its report
+- THEN it MUST classify those rows as review evidence
+- AND it MUST NOT fail solely because review evidence exists
+- AND existing validation commands MUST remain the enforcement surfaces for their own checks
+
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 
 Repository OpenSpec routing-signal summary JSON MUST distinguish active invalid facet metadata from

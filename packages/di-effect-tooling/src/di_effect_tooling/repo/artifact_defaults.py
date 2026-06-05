@@ -39,6 +39,7 @@ class _NamedReportArtifacts:
 @frozen
 class _OpenSpecArtifactDefaults:
     root: str
+    control_plane_audit: _NamedReportArtifacts
     full_chain_drill: _NamedReportArtifacts
     mcp_smoke: _NamedReportArtifacts
     profile_repair_plan: _NamedReportArtifacts
@@ -146,6 +147,7 @@ DOCS_ARTIFACTS = _DocsArtifactDefaults(
     ),
 )
 _OPENSPEC_ROOT = 'var/artifacts/openspec'
+_OPENSPEC_CONTROL_PLANE_AUDIT_PREFIX = _OPENSPEC_ROOT + '/control_plane_audit'
 _OPENSPEC_FULL_CHAIN_PREFIX = _OPENSPEC_ROOT + '/full_chain_drill'
 _OPENSPEC_MCP_SMOKE_PREFIX = _OPENSPEC_ROOT + '/mcp_smoke'
 _OPENSPEC_PROFILE_REPAIR_PLAN_PREFIX = _OPENSPEC_ROOT + '/profile_repair_plan'
@@ -154,6 +156,11 @@ _OPENSPEC_RUNTIME_CONTRACT_PREFIX = _OPENSPEC_ROOT + '/runtime_contract'
 _OPENSPEC_TOOLCHAIN_PROBE_PREFIX = _OPENSPEC_ROOT + '/spec_toolchain_probe'
 OPENSPEC_ARTIFACTS = _OpenSpecArtifactDefaults(
     root=_OPENSPEC_ROOT,
+    control_plane_audit=_NamedReportArtifacts(
+        prefix=_OPENSPEC_CONTROL_PLANE_AUDIT_PREFIX,
+        report_json=_OPENSPEC_CONTROL_PLANE_AUDIT_PREFIX + '.json',
+        report_markdown=_OPENSPEC_CONTROL_PLANE_AUDIT_PREFIX + '.md',
+    ),
     full_chain_drill=_NamedReportArtifacts(
         prefix=_OPENSPEC_FULL_CHAIN_PREFIX,
         report_json=_OPENSPEC_FULL_CHAIN_PREFIX + '.json',

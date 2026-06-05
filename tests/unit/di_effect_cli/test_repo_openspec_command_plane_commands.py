@@ -28,6 +28,7 @@ def test_repo_openspec_command_plane_help_surfaces_new_commands() -> None:
         ('repo', 'openspec', '--help'): (
             'official',
             'archive-layout',
+            'control-plane-audit',
             'profile-repair',
             'routing-signals',
         ),
@@ -53,6 +54,11 @@ def test_repo_openspec_command_plane_help_surfaces_new_commands() -> None:
         ),
         ('repo', 'openspec', 'routing-signals', '--help'): (
             'repo openspec routing-signals',
+            '--output-json',
+            '--output-markdown',
+        ),
+        ('repo', 'openspec', 'control-plane-audit', '--help'): (
+            'repo openspec control-plane-audit',
             '--output-json',
             '--output-markdown',
         ),

@@ -3055,6 +3055,16 @@
       "path": [
         "repo",
         "openspec",
+        "control-plane-audit"
+      ],
+      "module": "di_effect_tooling.repo.openspec_spec.cli.control_plane_audit",
+      "help": "Generate read-only OpenSpec SDD control-plane audit evidence.",
+      "example": "di-effect repo openspec control-plane-audit"
+    },
+    {
+      "path": [
+        "repo",
+        "openspec",
         "full-chain-drill"
       ],
       "module": "di_effect_tooling.openspec.cli.full_chain_drill",
