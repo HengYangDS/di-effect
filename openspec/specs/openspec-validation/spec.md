@@ -538,6 +538,24 @@ changes.
 - AND mutation or enforcement MUST remain owned by explicit OpenSpec changes and existing validation
   gates rather than by the audit status projection
 
+#### Scenario: audit payload publishes integrity checks
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its JSON payload
+- THEN the payload MUST include an integrity object
+- AND the integrity object MUST check row id uniqueness, known boundary classes, trace identity,
+  known coverage status, and explicit audit mutation policy
+- AND the top-level summary MUST publish integrity status and integrity issue count
+
+#### Scenario: audit integrity remains read-only review evidence
+
+- GIVEN the audit integrity object reports duplicate row ids, unknown boundary classes, missing
+  trace identity, missing coverage status, or missing mutation policy
+- WHEN the command completes
+- THEN it MUST report those integrity issues as review evidence
+- AND it MUST NOT mutate the audit inventory, OpenSpec truth surfaces, generated projections, or
+  validation gate definitions directly
+
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 
 Repository OpenSpec routing-signal summary JSON MUST distinguish active invalid facet metadata from

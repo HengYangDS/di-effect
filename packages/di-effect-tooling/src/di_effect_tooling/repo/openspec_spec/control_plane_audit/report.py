@@ -14,6 +14,12 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_tooling.repo.artifact_defaults import OPENSPEC_ARTIFACTS
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
+    build_control_plane_audit_integrity,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_COVERED
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_GAP
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -22,11 +28,8 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 2
+CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 3
 
-_COVERAGE_COVERED = 'covered'
-_COVERAGE_GAP = 'gap'
-_COVERAGE_REVIEW = 'review'
 _MUTABLE_TRUTH = 'mutable_truth'
 _DERIVED_PROJECTION = 'derived_projection'
 _VALIDATION_GATE = 'validation_gate'
@@ -65,6 +68,11 @@ _MUTATION_AUTHORITY = 'explicit OpenSpec change lifecycle'
 def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[str, object]:
     """Build the read-only SDD control-plane audit payload."""
     rows = _audit_rows(root)
+    boundary_class_ids = tuple(boundary_class['id'] for boundary_class in _BOUNDARY_CLASSES)
+    integrity = build_control_plane_audit_integrity(
+        rows,
+        boundary_class_ids=boundary_class_ids,
+    )
     boundary_classes: list[dict[str, object]] = []
     class_counts: dict[str, int] = {}
     for boundary_class in _BOUNDARY_CLASSES:
@@ -81,12 +89,15 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
     summary = {
         **_status_summary(rows),
         'boundary_class_count': len(boundary_classes),
+        'integrity_status': integrity['status'],
+        'integrity_issue_count': integrity['issue_count'],
         **class_counts,
     }
     return {
         'schema_version': CONTROL_PLANE_AUDIT_SCHEMA_VERSION,
         'generated_at': generated_at,
         'summary': summary,
+        'integrity': integrity,
         'boundary_classes': boundary_classes,
         'rows': list(rows),
     }
@@ -96,6 +107,7 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
     """Render a Markdown review summary for one audit payload."""
     lines = ['# OpenSpec SDD Control Plane Audit', '']
     summary = _mapping(payload.get('summary'))
+    integrity = _mapping(payload.get('integrity'))
     lines.extend(
         [
             '## Summary',
@@ -110,6 +122,7 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
             '',
         ]
     )
+    lines.extend(_render_integrity_markdown(integrity))
     for boundary_class in _boundary_classes(payload):
         title = str(boundary_class.get('title', boundary_class.get('id', 'Boundary Class')))
         description = str(boundary_class.get('description', '')).strip()
@@ -341,6 +354,36 @@ def _audit_rows(root: Path) -> tuple[dict[str, object], ...]:
     )
 
 
+def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
+    checks = _mapping(integrity.get('checks'))
+    lines = [
+        '## Integrity',
+        '',
+        '| Metric | Value |',
+        '| --- | --- |',
+        f'| Status | {_escape_table(str(integrity.get("status", "")))} |',
+        f'| Issue count | {_summary_int(integrity, "issue_count")} |',
+        '',
+        '| Check | Status |',
+        '| --- | --- |',
+    ]
+    for check_name in (
+        'row_ids_unique',
+        'boundary_classes_known',
+        'rows_traceable',
+        'coverage_status_known',
+        'audit_mutation_disallowed',
+    ):
+        lines.append(
+            '| {} | {} |'.format(
+                _escape_table(check_name),
+                'passed' if checks.get(check_name) is True else 'review',
+            )
+        )
+    lines.append('')
+    return lines
+
+
 def _path_row(
     row_id: str,
     boundary_class: str,
@@ -356,13 +399,11 @@ def _path_row(
 ) -> dict[str, object]:
     row = _base_row(row_id, boundary_class, title, role, owner_capability=owner_capability)
     coverage_status = (
-        _COVERAGE_GAP
-        if required_count > 0 and observed_count < required_count
-        else _COVERAGE_COVERED
+        COVERAGE_GAP if required_count > 0 and observed_count < required_count else COVERAGE_COVERED
     )
     status_reason = (
         f'observed {observed_count}; required at least {required_count}'
-        if coverage_status == _COVERAGE_GAP
+        if coverage_status == COVERAGE_GAP
         else covered_reason or f'observed {observed_count}'
     )
     row.update(
@@ -405,7 +446,7 @@ def _projection_row(
             'command': command,
             'trace_kind': 'command',
             'related_paths': related_paths,
-            'coverage_status': _COVERAGE_COVERED,
+            'coverage_status': COVERAGE_COVERED,
             'review_classification': 'projection',
             'status_reason': 'projection command identity is registered',
         }
@@ -427,7 +468,7 @@ def _command_row(
         {
             'command': command,
             'trace_kind': 'command',
-            'coverage_status': _COVERAGE_COVERED,
+            'coverage_status': COVERAGE_COVERED,
             'review_classification': 'gate',
             'status_reason': 'validation gate command identity is registered',
         }
@@ -455,7 +496,7 @@ def _residual_row(
             'command': evidence_command,
             'trace_kind': 'command',
             'related_paths': [related_path],
-            'coverage_status': _COVERAGE_REVIEW,
+            'coverage_status': COVERAGE_REVIEW,
             'review_classification': 'residual_signal',
             'status_reason': 'residual evidence requires explicit review before mutation',
         }
@@ -509,9 +550,9 @@ def _archive_change_count(root: Path) -> int:
 
 
 def _status_summary(rows: tuple[dict[str, object], ...]) -> dict[str, int]:
-    covered_count = _coverage_count(rows, _COVERAGE_COVERED)
-    gap_count = _coverage_count(rows, _COVERAGE_GAP)
-    review_count = _coverage_count(rows, _COVERAGE_REVIEW)
+    covered_count = _coverage_count(rows, COVERAGE_COVERED)
+    gap_count = _coverage_count(rows, COVERAGE_GAP)
+    review_count = _coverage_count(rows, COVERAGE_REVIEW)
     return {
         'row_count': len(rows),
         'covered_count': covered_count,

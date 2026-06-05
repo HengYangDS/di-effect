@@ -13,6 +13,9 @@ import pytest
 
 import di_effect_tooling.repo.openspec_spec.cli.control_plane_audit as control_plane_audit_module
 from di_effect_core.runtime.clock.frozen import FrozenClock
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
+    build_control_plane_audit_integrity,
+)
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
     build_control_plane_audit_payload,
 )
@@ -96,12 +99,16 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     boundary_classes = {
         str(boundary_class['id']): boundary_class for boundary_class in _classes(payload)
     }
-    assert payload['schema_version'] == 2
+    assert payload['schema_version'] == 3
     assert payload['generated_at'] == '2026-06-06T00:00:00Z'
     assert summary['boundary_class_count'] == 4
     assert summary['row_count'] == len(rows)
     assert summary['gap_count'] == 0
     assert summary['review_count'] == 4
+    assert summary['integrity_status'] == 'passed'
+    assert summary['integrity_issue_count'] == 0
+    assert payload['integrity']['status'] == 'passed'
+    assert payload['integrity']['issue_count'] == 0
     assert set(boundary_classes) == {
         'mutable_truth',
         'derived_projection',
@@ -129,6 +136,8 @@ def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) 
     assert '## Derived Projection' in rendered
     assert '## Validation Gate' in rendered
     assert '## Residual Review Signal' in rendered
+    assert '## Integrity' in rendered
+    assert '| Status | passed |' in rendered
     assert '| Covered rows |' in rendered
     assert '| Gap rows | 0 |' in rendered
     assert 'di-effect repo openspec control-plane-audit' in rendered
@@ -148,6 +157,49 @@ def test_control_plane_audit_payload_reports_required_surface_gaps(tmp_path: Pat
     assert facet_policy['required_count'] == 1
     assert summary['gap_count'] == 1
     assert summary['review_count'] == 4
+
+
+def test_control_plane_audit_integrity_reports_shape_issues() -> None:
+    integrity = build_control_plane_audit_integrity(
+        (
+            {
+                'id': 'duplicate',
+                'boundary_class': 'mutable_truth',
+                'coverage_status': 'covered',
+                'audit_mutation_allowed': False,
+            },
+            {
+                'id': 'duplicate',
+                'boundary_class': 'unknown',
+                'command': 'di-effect repo openspec demo',
+                'coverage_status': 'unknown',
+                'audit_mutation_allowed': True,
+            },
+            {
+                'boundary_class': '',
+                'path': 'openspec/specs/demo/spec.md',
+                'coverage_status': 'review',
+            },
+        ),
+        boundary_class_ids=('mutable_truth',),
+    )
+
+    assert integrity['status'] == 'review'
+    assert integrity['issue_count'] == 8
+    assert integrity['checks'] == {
+        'row_ids_unique': False,
+        'boundary_classes_known': False,
+        'rows_traceable': False,
+        'coverage_status_known': False,
+        'audit_mutation_disallowed': False,
+    }
+    assert integrity['duplicate_row_ids'] == ['duplicate']
+    assert integrity['rows_without_id'] == ['<missing-id>#3']
+    assert integrity['unknown_boundary_classes'] == ['unknown']
+    assert integrity['rows_without_boundary_class'] == ['<missing-id>#3']
+    assert integrity['rows_without_trace'] == ['duplicate#1']
+    assert integrity['rows_without_status'] == ['duplicate#2']
+    assert integrity['rows_without_mutation_policy'] == ['duplicate#2', '<missing-id>#3']
 
 
 def test_control_plane_audit_main_reexecs_with_output_overrides_and_runtime_options(
@@ -237,14 +289,19 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     rendered = (tmp_path / Path(output_markdown)).read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 2
+    assert payload['schema_version'] == 3
     assert payload['generated_at'] == '2023-11-14T22:13:20Z'
     assert summary['boundary_class_count'] == 4
     assert summary['mutable_truth'] == 5
     assert summary['gap_count'] == 0
     assert summary['review_count'] == 4
+    assert summary['integrity_status'] == 'passed'
+    assert summary['integrity_issue_count'] == 0
+    assert payload['integrity']['status'] == 'passed'
+    assert payload['integrity']['issue_count'] == 0
     assert all(row['audit_mutation_allowed'] is False for row in _rows(payload))
     assert all(row.get('coverage_status') in {'covered', 'review'} for row in _rows(payload))
     assert 'OpenSpec SDD Control Plane Audit' in rendered
+    assert '## Integrity' in rendered
     assert '| Review rows | 4 |' in rendered
     assert 'di-effect repo openspec check change-completeness' in rendered

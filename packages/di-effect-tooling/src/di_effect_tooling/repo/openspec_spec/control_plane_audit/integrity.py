@@ -1,0 +1,119 @@
+"""OpenSpec SDD control-plane audit integrity checks.
+
+Responsibility: build read-only diagnostics for audit inventory shape and traceability.
+Usage: import from the audit report builder and focused integrity tests.
+Boundary: row-shape diagnostics only; report assembly and Markdown rendering stay separate.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from collections.abc import Mapping
+from collections.abc import Sequence
+
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_STATUSES
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_control_plane_audit_integrity(
+    rows: Sequence[Mapping[str, object]],
+    *,
+    boundary_class_ids: Sequence[str],
+) -> dict[str, object]:
+    """Build read-only integrity diagnostics for audit inventory rows."""
+    known_boundary_classes = frozenset(str(item).strip() for item in boundary_class_ids)
+    row_ids = _row_ids(rows)
+    duplicate_row_ids = _duplicate_tokens(row_ids)
+    rows_without_id = [
+        _row_ref(row, index) for index, row in enumerate(rows, start=1) if not _row_id(row)
+    ]
+    unknown_boundary_classes = sorted(
+        {
+            str(row.get('boundary_class', '')).strip()
+            for row in rows
+            if str(row.get('boundary_class', '')).strip()
+            and str(row.get('boundary_class', '')).strip() not in known_boundary_classes
+        }
+    )
+    rows_without_boundary_class = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if not str(row.get('boundary_class', '')).strip()
+    ]
+    rows_without_trace = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if not str(row.get('path', '')).strip() and not str(row.get('command', '')).strip()
+    ]
+    rows_without_status = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if str(row.get('coverage_status', '')).strip() not in COVERAGE_STATUSES
+    ]
+    rows_without_mutation_policy = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if row.get('audit_mutation_allowed') is not False
+    ]
+    checks = {
+        'row_ids_unique': not duplicate_row_ids and not rows_without_id,
+        'boundary_classes_known': not unknown_boundary_classes and not rows_without_boundary_class,
+        'rows_traceable': not rows_without_trace,
+        'coverage_status_known': not rows_without_status,
+        'audit_mutation_disallowed': not rows_without_mutation_policy,
+    }
+    issue_count = (
+        len(duplicate_row_ids)
+        + len(rows_without_id)
+        + len(unknown_boundary_classes)
+        + len(rows_without_boundary_class)
+        + len(rows_without_trace)
+        + len(rows_without_status)
+        + len(rows_without_mutation_policy)
+    )
+    return {
+        'status': 'passed' if issue_count == 0 else 'review',
+        'issue_count': issue_count,
+        'checks': checks,
+        'duplicate_row_ids': duplicate_row_ids,
+        'rows_without_id': rows_without_id,
+        'unknown_boundary_classes': unknown_boundary_classes,
+        'rows_without_boundary_class': rows_without_boundary_class,
+        'rows_without_trace': rows_without_trace,
+        'rows_without_status': rows_without_status,
+        'rows_without_mutation_policy': rows_without_mutation_policy,
+    }
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _row_ids(rows: Sequence[Mapping[str, object]]) -> tuple[str, ...]:
+    return tuple(row_id for row in rows if (row_id := _row_id(row)))
+
+
+def _row_id(row: Mapping[str, object]) -> str:
+    return str(row.get('id', '')).strip()
+
+
+def _row_ref(row: Mapping[str, object], index: int) -> str:
+    row_id = _row_id(row)
+    if row_id:
+        return f'{row_id}#{index}'
+    return f'<missing-id>#{index}'
+
+
+def _duplicate_tokens(tokens: Sequence[str]) -> list[str]:
+    seen: set[str] = set()
+    duplicates: set[str] = set()
+    for token in tokens:
+        if token in seen:
+            duplicates.add(token)
+        seen.add(token)
+    return sorted(duplicates)
