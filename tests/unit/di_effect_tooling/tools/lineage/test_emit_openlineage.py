@@ -4,13 +4,13 @@
 # Imports
 # ============================================================================
 
-import json
 from urllib.request import Request
 
 import pytest
 
 import di_effect_tooling.tools.lineage.emit_openlineage as emit_openlineage
 from di_effect_core.runtime.clock.frozen import FrozenClock
+from tests._json import parse_json_mapping_text
 
 # ============================================================================
 # Fakes
@@ -59,6 +59,6 @@ def test_main_supplies_openlineage_event_time_from_clock(
     assert isinstance(request, Request)
     request_data = request.data
     assert isinstance(request_data, bytes)
-    payload = json.loads(request_data.decode('utf-8'))
+    payload = parse_json_mapping_text(request_data.decode('utf-8'))
     assert payload['eventTime'] == '2023-11-14T22:13:20.500000+00:00'
     assert payload['eventType'] == 'COMPLETE'
