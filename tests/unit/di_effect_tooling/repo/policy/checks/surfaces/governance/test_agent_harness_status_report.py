@@ -36,6 +36,7 @@ _SURFACE_IDS = (
 
 def _write_authority_files(root: Path) -> None:
     write_text_fixture(root / 'system' / 'tao.md', '# Tao\n\nTao is NOT:\n')
+    write_text_fixture(root / 'docs' / 'studies' / 'README.md', '# Studies\n')
     write_text_fixture(
         root / 'openspec' / 'specs' / 'agent-surface-contracts' / 'spec.md',
         '# Agent Surface Contracts\n\n'
