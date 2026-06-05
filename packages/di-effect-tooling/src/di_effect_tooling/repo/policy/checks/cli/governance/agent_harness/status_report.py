@@ -137,6 +137,11 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
                 ('Status', report.get('status')),
                 ('Source map', report.get('source_map_ref')),
                 ('Surfaces', summary.get('surface_family_count', 0)),
+                ('External references', summary.get('external_reference_count', 0)),
+                (
+                    'External mechanism facets',
+                    summary.get('external_mechanism_facet_count', 0),
+                ),
                 ('Maintenance questions', summary.get('maintenance_question_count', 0)),
                 (
                     'Unresolved questions',

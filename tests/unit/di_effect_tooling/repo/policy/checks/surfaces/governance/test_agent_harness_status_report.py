@@ -362,6 +362,67 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     ]
 
 
+def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    references = list(payload['external_reference_models'])
+    references[0] = {
+        **references[0],
+        'mechanism_facets': ['spec-change-lifecycle', 'task-decomposition'],
+        'repo_projection_refs': ['surface_families', 'feedback_loops'],
+    }
+    references[1] = {
+        **references[1],
+        'mechanism_facets': ['spec-change-lifecycle'],
+        'repo_projection_refs': ['surface_families'],
+    }
+    references[2] = {
+        **references[2],
+        'mechanism_facets': ['skills-methods', 'quality-feedback-loop'],
+        'repo_projection_refs': ['surface_families', 'feedback_loops'],
+    }
+    references[3] = {
+        **references[3],
+        'mechanism_facets': ['adapter-membrane'],
+        'repo_projection_refs': ['surface_families'],
+    }
+    payload['external_reference_models'] = references
+    _write_valid_repo(tmp_path, payload)
+
+    report = module.build_agent_harness_status_report(tmp_path)
+
+    assert report['schema_version'] == 2
+    assert report['summary']['external_mechanism_facet_count'] == 5
+    assert report['external_mechanism_coverage'] == (
+        {
+            'facet': 'adapter-membrane',
+            'external_reference_ids': ('mcp',),
+            'repo_projection_refs': ('surface_families',),
+        },
+        {
+            'facet': 'quality-feedback-loop',
+            'external_reference_ids': ('superpowers',),
+            'repo_projection_refs': ('feedback_loops', 'surface_families'),
+        },
+        {
+            'facet': 'skills-methods',
+            'external_reference_ids': ('superpowers',),
+            'repo_projection_refs': ('feedback_loops', 'surface_families'),
+        },
+        {
+            'facet': 'spec-change-lifecycle',
+            'external_reference_ids': ('github-spec-kit', 'openspec-upstream'),
+            'repo_projection_refs': ('feedback_loops', 'surface_families'),
+        },
+        {
+            'facet': 'task-decomposition',
+            'external_reference_ids': ('openspec-upstream',),
+            'repo_projection_refs': ('feedback_loops', 'surface_families'),
+        },
+    )
+
+
 def test_build_agent_harness_status_report_reports_closed_when_no_open_residue(
     tmp_path: Path,
 ) -> None:

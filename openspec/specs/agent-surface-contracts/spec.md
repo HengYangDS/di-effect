@@ -2406,10 +2406,21 @@ emitted payload shape.
 - GIVEN `docs/_meta/agent_harness_surface_map.json` declares residue status rows
 - WHEN `di-effect repo check governance agent-harness-status --json` runs
 - THEN the command MUST emit one JSON document with source map ref, authority refs, summary, surface
-  family projections, external reference projections, residue status rows, open residue rows, and
-  validation issues
+  family projections, external reference projections, external mechanism coverage, residue status
+  rows, open residue rows, and validation issues
+- AND the JSON report schema version MUST be `2`
 - AND the JSON report status MUST be `open_residue` when the source map is valid and at least one
   residue row remains open
+
+#### Scenario: status report projects external mechanism coverage
+
+- GIVEN the harness surface map declares external reference rows with bounded `mechanism_facets` and
+  `repo_projection_refs`
+- WHEN the read-only harness status report is built
+- THEN the JSON report MUST include `external_mechanism_coverage` grouped by mechanism facet
+- AND each coverage row MUST project the external reference ids and repo projection refs that carry
+  that facet
+- AND the human-readable summary MUST include the external mechanism facet count
 
 #### Scenario: status report artifact posture stays on-demand
 

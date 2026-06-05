@@ -46,7 +46,7 @@ def test_agent_harness_status_cli_emits_json_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 1,
+            'schema_version': 2,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -80,7 +80,7 @@ def test_agent_harness_status_cli_fails_invalid_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 1,
+            'schema_version': 2,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'invalid',
             'authority': {},
@@ -115,7 +115,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 1,
+            'schema_version': 2,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -152,3 +152,47 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
     assert re.search(r'^  Decided questions\s+: 1$', output, flags=re.MULTILINE)
     assert re.search(r'^  Deferred questions\s+: 0$', output, flags=re.MULTILINE)
     assert re.search(r'^  Feedback loops\s+: 1$', output, flags=re.MULTILINE)
+
+
+def test_agent_harness_status_cli_renders_external_mechanism_facet_count(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 2,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 12,
+                'maintenance_question_count': 3,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 2,
+                'deferred_maintenance_question_count': 1,
+                'review_trigger_count': 3,
+                'feedback_loop_count': 1,
+                'external_mechanism_facet_count': 5,
+                'residue_counts': {'closed': 7},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'external_mechanism_coverage': (),
+            'maintenance_questions': (),
+            'review_triggers': (),
+            'feedback_loops': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert re.search(r'^  External mechanism facets\s+: 5$', output, flags=re.MULTILINE)

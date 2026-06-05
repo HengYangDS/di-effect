@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 1
+REPORT_SCHEMA_VERSION = 2
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -45,6 +45,7 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
 
     surface_families = _mapping_list(payload.get('surface_families'))
     external_references = _mapping_list(payload.get('external_reference_models'))
+    external_mechanism_coverage = _external_mechanism_coverage(external_references)
     residue_rows = _mapping_list(payload.get('residue_status'))
     maintenance_questions = _mapping_list(payload.get('maintenance_questions'))
     review_triggers = _mapping_list(payload.get('review_triggers'))
@@ -60,6 +61,8 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
         'summary': _summary(
             payload,
             surface_families=surface_families,
+            external_references=external_references,
+            external_mechanism_coverage=external_mechanism_coverage,
             residue_rows=residue_rows,
             validation_issues=validation_issues,
         ),
@@ -67,6 +70,7 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
         'external_reference_models': tuple(
             _external_reference_projection(row) for row in external_references
         ),
+        'external_mechanism_coverage': external_mechanism_coverage,
         'maintenance_questions': tuple(
             _maintenance_question_projection(row) for row in maintenance_questions
         ),
@@ -92,6 +96,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
         'summary': {
             'surface_family_count': 0,
             'external_reference_count': 0,
+            'external_mechanism_facet_count': 0,
             'coverage_finding_count': 0,
             'maintenance_question_count': 0,
             'unresolved_maintenance_question_count': 0,
@@ -105,6 +110,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
         },
         'surface_families': (),
         'external_reference_models': (),
+        'external_mechanism_coverage': (),
         'maintenance_questions': (),
         'review_triggers': (),
         'feedback_loops': (),
@@ -140,6 +146,8 @@ def _summary(
     payload: Mapping[str, object],
     *,
     surface_families: tuple[Mapping[str, object], ...],
+    external_references: tuple[Mapping[str, object], ...],
+    external_mechanism_coverage: tuple[dict[str, object], ...],
     residue_rows: tuple[Mapping[str, object], ...],
     validation_issues: tuple[str, ...],
 ) -> dict[str, object]:
@@ -147,7 +155,8 @@ def _summary(
     maintenance_questions = _mapping_list(payload.get('maintenance_questions'))
     return {
         'surface_family_count': len(surface_families),
-        'external_reference_count': len(_mapping_list(payload.get('external_reference_models'))),
+        'external_reference_count': len(external_references),
+        'external_mechanism_facet_count': len(external_mechanism_coverage),
         'coverage_finding_count': len(_mapping_list(payload.get('coverage_findings'))),
         'maintenance_question_count': len(maintenance_questions),
         'unresolved_maintenance_question_count': sum(
@@ -186,6 +195,36 @@ def _external_reference_projection(row: Mapping[str, object]) -> dict[str, objec
         'mechanism_facets': _string_tuple(row.get('mechanism_facets')),
         'repo_projection_refs': _string_tuple(row.get('repo_projection_refs')),
     }
+
+
+def _external_mechanism_coverage(
+    rows: tuple[Mapping[str, object], ...],
+) -> tuple[dict[str, object], ...]:
+    buckets: dict[str, dict[str, set[str]]] = {}
+    for row in rows:
+        reference_id = _string(row.get('id'))
+        projection_refs = _string_tuple(row.get('repo_projection_refs'))
+        for facet in _string_tuple(row.get('mechanism_facets')):
+            bucket = buckets.setdefault(
+                facet,
+                {
+                    'external_reference_ids': set(),
+                    'repo_projection_refs': set(),
+                },
+            )
+            if reference_id:
+                bucket['external_reference_ids'].add(reference_id)
+            bucket['repo_projection_refs'].update(projection_refs)
+    coverage_rows: list[dict[str, object]] = []
+    for facet, bucket in sorted(buckets.items()):
+        coverage_rows.append(
+            {
+                'facet': facet,
+                'external_reference_ids': tuple(sorted(bucket['external_reference_ids'])),
+                'repo_projection_refs': tuple(sorted(bucket['repo_projection_refs'])),
+            }
+        )
+    return tuple(coverage_rows)
 
 
 def _maintenance_question_projection(row: Mapping[str, object]) -> dict[str, object]:
