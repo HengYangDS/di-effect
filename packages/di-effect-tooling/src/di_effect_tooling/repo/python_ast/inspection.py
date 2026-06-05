@@ -21,7 +21,6 @@ from di_effect_tooling.repo.python_ast.taint.targets import iter_target_names
 # ============================================================================
 
 _CONSTANT_NODE = ast.__dict__.get('Constant')
-_LEGACY_STR_NODE = ast.__dict__.get('Str')
 _TYPE_ALIAS_NODE = ast.__dict__.get('TypeAlias')
 
 # ============================================================================
@@ -265,9 +264,6 @@ def _resolve_static_string(
         constant_value = getattr(node, 'value', None)
         if isinstance(constant_value, str):
             return constant_value, _line_map_for_text(constant_value, _node_lineno(node))
-    if isinstance(_LEGACY_STR_NODE, type) and isinstance(node, _LEGACY_STR_NODE):
-        value = str(getattr(node, 's', ''))
-        return value, _line_map_for_text(value, _node_lineno(node))
     if isinstance(node, ast.Name):
         return _resolve_static_string_binding(node.id, bindings, before_line=_node_lineno(node))
     if isinstance(node, ast.Call):

@@ -751,6 +751,14 @@ pre-3.12 parser or annotation compatibility paths in active policy helpers.
 - AND focused tests MUST assert the active Python 3.12 parser shape instead of fabricated legacy AST
   nodes
 
+#### Scenario: inline command static string inspection uses current AST literals
+
+- GIVEN active Python AST inspection resolves static string literals for inline command scans
+- WHEN a source file contains literal strings, assigned string variables, or literal join calls
+- THEN the helper MUST resolve those values through `ast.Constant`
+- AND the active helper MUST NOT retain an `ast.Str` fallback branch
+- AND focused tests MUST reject reintroducing the legacy string-node lookup
+
 ### Requirement: Transition Profile Flow Proof Tests Stay Type-Checkable
 
 Transition profile-flow proof tests that are explicitly targeted by repository quality tooling MUST

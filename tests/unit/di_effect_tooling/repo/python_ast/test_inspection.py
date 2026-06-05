@@ -5,7 +5,9 @@
 # ============================================================================
 
 import ast
+import inspect
 
+import di_effect_tooling.repo.python_ast.inspection as inspection_module
 from di_effect_tooling.repo.python_ast.inspection import has_future_annotations_import
 from di_effect_tooling.repo.python_ast.inspection import iter_annotation_nodes
 from di_effect_tooling.repo.python_ast.inspection import iter_import_targets
@@ -126,3 +128,10 @@ def test_has_future_annotations_import_detects_import() -> None:
         )
     )
     assert has_future_annotations_import(tree)
+
+
+def test_inspection_module_uses_current_literal_node_shape() -> None:
+    source = inspect.getsource(inspection_module)
+
+    assert "ast.__dict__.get('Str')" not in source
+    assert '_LEGACY_STR_NODE' not in source
