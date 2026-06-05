@@ -231,6 +231,7 @@ def _constraint_row(row_id: str) -> dict[str, object]:
         'id': row_id,
         'constraint': row_id,
         'covered_by': ['surface_families'],
+        'proof_refs': ['docs/studies/dossiers/agent-harness-surface-map.md'],
     }
 
 

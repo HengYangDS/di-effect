@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 7
+REPORT_SCHEMA_VERSION = 8
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -260,6 +260,7 @@ def _conversation_constraint_projection(row: Mapping[str, object]) -> dict[str, 
         'id': _string(row.get('id')),
         'constraint': _string(row.get('constraint')),
         'covered_by': _string_tuple(row.get('covered_by')),
+        'proof_refs': _string_tuple(row.get('proof_refs')),
     }
 
 

@@ -365,7 +365,11 @@ def _conversation_constraint_lines(rows: tuple[dict[str, object], ...]) -> tuple
     lines: list[str] = []
     for item in rows:
         covered_by = _join_values(string_sequence(item.get('covered_by')))
-        lines.append(f'{_field_text(item, "id")}: {_field_text(item, "constraint")} [{covered_by}]')
+        parts = [f'{_field_text(item, "id")}: {_field_text(item, "constraint")} [{covered_by}]']
+        proof_refs = string_sequence(item.get('proof_refs'))
+        if proof_refs:
+            parts.append(f'proof refs: {_join_values(proof_refs)}')
+        lines.append(' | '.join(parts))
     return tuple(lines)
 
 

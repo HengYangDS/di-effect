@@ -316,6 +316,10 @@
       "covered_by": [
         "external_reference_models",
         "surface_families"
+      ],
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#evidence-inventory",
+        "docs/_meta/agent_harness_surface_map.json#external_reference_models"
       ]
     },
     {
@@ -324,6 +328,10 @@
       "covered_by": [
         "authority",
         "surface_families.canonical_paths"
+      ],
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#surface-map",
+        "docs/_meta/agent_harness_surface_map.json#surface_families"
       ]
     },
     {
@@ -333,6 +341,10 @@
         "tao_chain",
         "surface_families.tao_layer",
         "surface_families.must_not_own"
+      ],
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#tao-alignment",
+        "docs/_meta/agent_harness_surface_map.json#tao_chain"
       ]
     },
     {
@@ -342,6 +354,10 @@
         "thesis",
         "coverage_findings",
         "docs/studies/dossiers/agent-harness-surface-map.md#destructive-option-set"
+      ],
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#destructive-option-set",
+        "docs/_meta/agent_harness_surface_map.json#coverage_findings"
       ]
     },
     {
@@ -350,6 +366,10 @@
       "covered_by": [
         "external_reference_models",
         "surface_families"
+      ],
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#external-reference-models",
+        "docs/_meta/agent_harness_surface_map.json#external_reference_models"
       ]
     },
     {
@@ -359,6 +379,10 @@
         "authority.normative_authority_ref",
         "authority.analysis_dossier",
         "coverage_findings"
+      ],
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#promotion-map",
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-status-reports-stay-derived"
       ]
     }
   ],

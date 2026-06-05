@@ -123,6 +123,7 @@ def collect_conversation_constraint_issues(
         constraint_id = _string(item.get('id')) or '<missing-id>'
         prefix = f'{map_rel_path.as_posix()}: conversation_constraints[{constraint_id}]'
         _collect_required_text_field_issues(item, issues, prefix=prefix, fields=('constraint',))
+        _collect_proof_ref_issues(root, payload, item, issues, prefix=prefix)
         covered_by = _string_tuple(item.get('covered_by'))
         if not covered_by:
             issues.append(f'{prefix}.covered_by must be a non-empty list')
