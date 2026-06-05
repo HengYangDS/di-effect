@@ -382,8 +382,11 @@ def _render_topology_health(payload: Mapping[str, object]) -> list[str]:
     lines = [
         f'- No-history live capabilities: {len(no_history)}',
         f'- Active-only live capabilities: {len(active_only)}',
-        '- Resolution issues: unknown={}, invalid-facets={}'.format(
+        '- Resolution issues: unknown={}, active-invalid-facets={}, '
+        'archived-invalid-facets={}, total-invalid-facets={}'.format(
             _dict_int(issue_counts, 'unknown_routes'),
+            _dict_int(issue_counts, 'active_invalid_facet_entries'),
+            _dict_int(issue_counts, 'archived_invalid_facet_entries'),
             _dict_int(issue_counts, 'invalid_facet_entries'),
         ),
         '- Facet pressure: decision-axis={}, recommendation={}, unused-axes={}'.format(

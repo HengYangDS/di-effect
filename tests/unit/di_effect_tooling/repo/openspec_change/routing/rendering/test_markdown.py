@@ -234,7 +234,9 @@ def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
             'active_only_capabilities': [{'capability': 'openspec-validation'}],
             'resolution_issue_counts': {
                 'unknown_routes': 2,
-                'invalid_facet_entries': 0,
+                'invalid_facet_entries': 3,
+                'active_invalid_facet_entries': 1,
+                'archived_invalid_facet_entries': 2,
             },
             'facet_pressure_counts': {
                 'decision_axis_gaps': 1,
@@ -262,7 +264,8 @@ def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
     assert health == [
         '- No-history live capabilities: 1',
         '- Active-only live capabilities: 1',
-        '- Resolution issues: unknown=2, invalid-facets=0',
+        '- Resolution issues: unknown=2, active-invalid-facets=1, archived-invalid-facets=2, '
+        'total-invalid-facets=3',
         '- Facet pressure: decision-axis=1, recommendation=2, unused-axes=3',
         '- Profile repair candidates: 0',
         '- No-history capabilities: `openspec-validation`',

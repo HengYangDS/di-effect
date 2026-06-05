@@ -435,6 +435,9 @@ def _build_topology_health(
     facet_pressure: Mapping[str, object],
 ) -> dict[str, object]:
     no_history = [signal.capability for signal in signals if signal.total_count == 0]
+    active_invalid_count, archived_invalid_count = _invalid_facet_lifecycle_counts(
+        invalid_facet_entries
+    )
     active_only = [
         {
             'capability': signal.capability,
@@ -450,6 +453,8 @@ def _build_topology_health(
         'resolution_issue_counts': {
             'unknown_routes': len(unresolved_routes),
             'invalid_facet_entries': len(invalid_facet_entries),
+            'active_invalid_facet_entries': active_invalid_count,
+            'archived_invalid_facet_entries': archived_invalid_count,
         },
         'facet_pressure_counts': {
             'decision_axis_gaps': len(_dict_list(facet_pressure.get('decision_axis_gaps'))),

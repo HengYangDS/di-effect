@@ -529,6 +529,8 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
         'resolution_issue_counts': {
             'unknown_routes': 1,
             'invalid_facet_entries': 2,
+            'active_invalid_facet_entries': 1,
+            'archived_invalid_facet_entries': 1,
         },
         'facet_pressure_counts': {
             'decision_axis_gaps': 1,
