@@ -64,6 +64,8 @@ def _write_authority_files(root: Path) -> None:
         '## Conversation Coverage Ledger\n\n'
         '## First-Principles Completeness Tests\n\n'
         '## Destructive Option Set\n\n'
+        '## Open Questions\n\n'
+        '## Review Triggers\n\n'
         'Superpowers and Spec Kit are research evidence here.\n',
     )
     write_text_fixture(
@@ -124,6 +126,16 @@ def _valid_payload() -> dict[str, object]:
             _coverage_finding('gap-no-single-harness-map'),
             _coverage_finding('next-chronicle-claim-binding'),
             _coverage_finding('next-harness-doctor'),
+        ],
+        'maintenance_questions': [
+            _maintenance_question('status-report-artifact-posture'),
+            _maintenance_question('strong-claim-chronicle-evidence'),
+            _maintenance_question('generated-map-source'),
+        ],
+        'review_triggers': [
+            _review_trigger('new-harness-surface'),
+            _review_trigger('harness-improvement-claim'),
+            _review_trigger('completion-defect-recurrence'),
         ],
         'residue_status': [
             _residue(
@@ -200,6 +212,24 @@ def _coverage_finding(row_id: str) -> dict[str, object]:
         'id': row_id,
         'finding': row_id,
         'status': 'accepted',
+    }
+
+
+def _maintenance_question(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'question': row_id,
+        'status': 'unresolved',
+        'decision_surface': 'OpenSpec',
+        'rationale': row_id,
+    }
+
+
+def _review_trigger(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'trigger': row_id,
+        'required_action': row_id,
     }
 
 
@@ -470,6 +500,78 @@ def test_collect_agent_harness_surface_map_issues_flags_missing_coverage_finding
     assert (
         'docs/_meta/agent_harness_surface_map.json: '
         'coverage_findings[coverage-wide-harness].status must be non-empty'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_maintenance_question(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['maintenance_questions'] = [
+        item for item in payload['maintenance_questions'] if item['id'] != 'generated-map-source'
+    ]
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: maintenance_questions missing ids: '
+        "['generated-map-source']"
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_maintenance_question_content(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    questions = list(payload['maintenance_questions'])
+    question = dict(questions[0])
+    question['decision_surface'] = ''
+    questions[0] = question
+    payload['maintenance_questions'] = questions
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'maintenance_questions[status-report-artifact-posture].decision_surface must be non-empty'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_review_trigger(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['review_triggers'] = [
+        item for item in payload['review_triggers'] if item['id'] != 'completion-defect-recurrence'
+    ]
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: review_triggers missing ids: '
+        "['completion-defect-recurrence']"
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_review_trigger_action(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    triggers = list(payload['review_triggers'])
+    trigger = dict(triggers[0])
+    trigger['required_action'] = ''
+    triggers[0] = trigger
+    payload['review_triggers'] = triggers
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'review_triggers[new-harness-surface].required_action must be non-empty'
     ) in issues
 
 

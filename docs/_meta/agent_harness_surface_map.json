@@ -367,6 +367,46 @@
       "status": "closed-by-agent-harness-doctor"
     }
   ],
+  "maintenance_questions": [
+    {
+      "id": "status-report-artifact-posture",
+      "question": "Should the generated harness status report become a tracked DocOS artifact or remain an on-demand read-only command projection?",
+      "status": "unresolved",
+      "decision_surface": "OpenSpec or ADR",
+      "rationale": "The report is useful as a read-only command projection, but tracked artifact promotion needs a separate decision about ownership and freshness."
+    },
+    {
+      "id": "strong-claim-chronicle-evidence",
+      "question": "Should stronger claims beyond publication completion require direct Chronicle events or allow retained proof evidence with explicit Chronicle refs?",
+      "status": "unresolved",
+      "decision_surface": "OpenSpec control-plane coordination",
+      "rationale": "The current harness closure keeps completion claims bounded; stronger claims need an explicit evidence contract."
+    },
+    {
+      "id": "generated-map-source",
+      "question": "Should the machine map become generated from multiple SSOT files after the schema proves useful?",
+      "status": "unresolved",
+      "decision_surface": "OpenSpec agent-surface contracts",
+      "rationale": "The current checked JSON map is sufficient, while generated ownership would require a new source and synchronization proof."
+    }
+  ],
+  "review_triggers": [
+    {
+      "id": "new-harness-surface",
+      "trigger": "A new agent entrypoint, skill family, MCP profile, OpenSpec schema, or control-plane provider is added.",
+      "required_action": "Review the harness surface map and either update the mapped surface families or record an explicit exclusion."
+    },
+    {
+      "id": "harness-improvement-claim",
+      "trigger": "A task claims to improve agent harness behavior.",
+      "required_action": "Require the task to touch the mapped surface families or explicitly exclude unaffected families in its rationale."
+    },
+    {
+      "id": "completion-defect-recurrence",
+      "trigger": "Repeated completion or closeout defects appear in local or retained evidence.",
+      "required_action": "Review whether publication completion or local completion claims need stricter Chronicle-bound evidence."
+    }
+  ],
   "residue_status": [
     {
       "id": "wide-harness-coverage-principle",

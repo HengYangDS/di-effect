@@ -50,6 +50,20 @@ _REQUIRED_COVERAGE_FINDING_IDS = frozenset(
         'next-harness-doctor',
     }
 )
+_REQUIRED_MAINTENANCE_QUESTION_IDS = frozenset(
+    {
+        'status-report-artifact-posture',
+        'strong-claim-chronicle-evidence',
+        'generated-map-source',
+    }
+)
+_REQUIRED_REVIEW_TRIGGER_IDS = frozenset(
+    {
+        'new-harness-surface',
+        'harness-improvement-claim',
+        'completion-defect-recurrence',
+    }
+)
 
 # ============================================================================
 # Public API
@@ -229,6 +243,78 @@ def collect_coverage_finding_issues(
         prefix = f'{map_rel_path.as_posix()}: coverage_findings[{finding_id}]'
         _collect_required_text_field_issues(
             item, issues, prefix=prefix, fields=('finding', 'status')
+        )
+
+
+def collect_maintenance_question_issues(
+    payload: Mapping[str, object],
+    issues: list[str],
+    *,
+    map_rel_path: Path,
+) -> None:
+    """Append maintenance-question row-content validation issues."""
+    rows = _mapping_list(payload.get('maintenance_questions'))
+    if not rows:
+        issues.append(f'{map_rel_path.as_posix()}: maintenance_questions must be a non-empty list')
+        return
+    ids = tuple(_string(item.get('id')) for item in rows)
+    _collect_required_id_issues(
+        issues,
+        map_rel_path=map_rel_path,
+        field='maintenance_questions',
+        actual_ids=ids,
+        required_ids=_REQUIRED_MAINTENANCE_QUESTION_IDS,
+    )
+    _collect_duplicate_id_issues(
+        issues,
+        map_rel_path=map_rel_path,
+        field='maintenance_questions',
+        actual_ids=ids,
+    )
+    for item in rows:
+        question_id = _string(item.get('id')) or '<missing-id>'
+        prefix = f'{map_rel_path.as_posix()}: maintenance_questions[{question_id}]'
+        _collect_required_text_field_issues(
+            item,
+            issues,
+            prefix=prefix,
+            fields=('question', 'status', 'decision_surface', 'rationale'),
+        )
+
+
+def collect_review_trigger_issues(
+    payload: Mapping[str, object],
+    issues: list[str],
+    *,
+    map_rel_path: Path,
+) -> None:
+    """Append review-trigger row-content validation issues."""
+    rows = _mapping_list(payload.get('review_triggers'))
+    if not rows:
+        issues.append(f'{map_rel_path.as_posix()}: review_triggers must be a non-empty list')
+        return
+    ids = tuple(_string(item.get('id')) for item in rows)
+    _collect_required_id_issues(
+        issues,
+        map_rel_path=map_rel_path,
+        field='review_triggers',
+        actual_ids=ids,
+        required_ids=_REQUIRED_REVIEW_TRIGGER_IDS,
+    )
+    _collect_duplicate_id_issues(
+        issues,
+        map_rel_path=map_rel_path,
+        field='review_triggers',
+        actual_ids=ids,
+    )
+    for item in rows:
+        trigger_id = _string(item.get('id')) or '<missing-id>'
+        prefix = f'{map_rel_path.as_posix()}: review_triggers[{trigger_id}]'
+        _collect_required_text_field_issues(
+            item,
+            issues,
+            prefix=prefix,
+            fields=('trigger', 'required_action'),
         )
 
 

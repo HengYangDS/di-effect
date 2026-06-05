@@ -45,6 +45,8 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
 
     surface_families = _mapping_list(payload.get('surface_families'))
     residue_rows = _mapping_list(payload.get('residue_status'))
+    maintenance_questions = _mapping_list(payload.get('maintenance_questions'))
+    review_triggers = _mapping_list(payload.get('review_triggers'))
     open_residue = tuple(row for row in residue_rows if _string(row.get('status')) == 'open')
     status = _report_status(validation_issues=validation_issues, open_residue=open_residue)
     authority = _mapping(payload.get('authority'))
@@ -60,6 +62,10 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
             validation_issues=validation_issues,
         ),
         'surface_families': tuple(_surface_projection(row) for row in surface_families),
+        'maintenance_questions': tuple(
+            _maintenance_question_projection(row) for row in maintenance_questions
+        ),
+        'review_triggers': tuple(_review_trigger_projection(row) for row in review_triggers),
         'residue_status': tuple(_residue_projection(row) for row in residue_rows),
         'open_residue': tuple(_residue_projection(row) for row in open_residue),
         'validation_issues': validation_issues,
@@ -81,11 +87,15 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'surface_family_count': 0,
             'external_reference_count': 0,
             'coverage_finding_count': 0,
+            'maintenance_question_count': 0,
+            'review_trigger_count': 0,
             'residue_counts': {},
             'open_residue_count': 0,
             'validation_issue_count': len(validation_issues),
         },
         'surface_families': (),
+        'maintenance_questions': (),
+        'review_triggers': (),
         'residue_status': (),
         'open_residue': (),
         'validation_issues': validation_issues,
@@ -126,6 +136,8 @@ def _summary(
         'surface_family_count': len(surface_families),
         'external_reference_count': len(_mapping_list(payload.get('external_reference_models'))),
         'coverage_finding_count': len(_mapping_list(payload.get('coverage_findings'))),
+        'maintenance_question_count': len(_mapping_list(payload.get('maintenance_questions'))),
+        'review_trigger_count': len(_mapping_list(payload.get('review_triggers'))),
         'residue_counts': dict(sorted(residue_counts.items())),
         'open_residue_count': int(residue_counts.get('open', 0)),
         'validation_issue_count': len(validation_issues),
@@ -138,6 +150,24 @@ def _surface_projection(row: Mapping[str, object]) -> dict[str, object]:
         'tao_layer': _string(row.get('tao_layer')),
         'axis': _string(row.get('axis')),
         'canonical_paths': _string_tuple(row.get('canonical_paths')),
+    }
+
+
+def _maintenance_question_projection(row: Mapping[str, object]) -> dict[str, object]:
+    return {
+        'id': _string(row.get('id')),
+        'question': _string(row.get('question')),
+        'status': _string(row.get('status')),
+        'decision_surface': _string(row.get('decision_surface')),
+        'rationale': _string(row.get('rationale')),
+    }
+
+
+def _review_trigger_projection(row: Mapping[str, object]) -> dict[str, object]:
+    return {
+        'id': _string(row.get('id')),
+        'trigger': _string(row.get('trigger')),
+        'required_action': _string(row.get('required_action')),
     }
 
 

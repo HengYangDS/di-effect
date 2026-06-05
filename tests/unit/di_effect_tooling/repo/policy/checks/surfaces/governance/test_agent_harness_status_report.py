@@ -47,7 +47,9 @@ def _write_authority_files(root: Path) -> None:
         '# Agent Harness Surface Map Dossier\n\n'
         '## Conversation Coverage Ledger\n\n'
         '## First-Principles Completeness Tests\n\n'
-        '## Destructive Option Set\n',
+        '## Destructive Option Set\n\n'
+        '## Open Questions\n\n'
+        '## Review Triggers\n',
     )
 
 
@@ -100,6 +102,16 @@ def _valid_payload() -> dict[str, object]:
             _coverage_finding('gap-no-single-harness-map'),
             _coverage_finding('next-chronicle-claim-binding'),
             _coverage_finding('next-harness-doctor'),
+        ],
+        'maintenance_questions': [
+            _maintenance_question('status-report-artifact-posture'),
+            _maintenance_question('strong-claim-chronicle-evidence'),
+            _maintenance_question('generated-map-source'),
+        ],
+        'review_triggers': [
+            _review_trigger('new-harness-surface'),
+            _review_trigger('harness-improvement-claim'),
+            _review_trigger('completion-defect-recurrence'),
         ],
         'residue_status': [
             _residue(
@@ -172,6 +184,24 @@ def _coverage_finding(row_id: str) -> dict[str, object]:
     }
 
 
+def _maintenance_question(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'question': row_id,
+        'status': 'unresolved',
+        'decision_surface': 'OpenSpec',
+        'rationale': row_id,
+    }
+
+
+def _review_trigger(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'trigger': row_id,
+        'required_action': row_id,
+    }
+
+
 def _test_row(row_id: str) -> dict[str, object]:
     return {
         'id': row_id,
@@ -223,8 +253,20 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['summary']['surface_family_count'] == 12
+    assert report['summary']['maintenance_question_count'] == 3
+    assert report['summary']['review_trigger_count'] == 3
     assert report['summary']['open_residue_count'] == 2
     assert report['validation_issues'] == ()
+    assert [item['id'] for item in report['maintenance_questions']] == [
+        'status-report-artifact-posture',
+        'strong-claim-chronicle-evidence',
+        'generated-map-source',
+    ]
+    assert [item['id'] for item in report['review_triggers']] == [
+        'new-harness-surface',
+        'harness-improvement-claim',
+        'completion-defect-recurrence',
+    ]
     assert [item['id'] for item in report['open_residue']] == [
         'generated-harness-status-report',
         'external-vocabulary-drift-guard',
@@ -249,6 +291,8 @@ def test_build_agent_harness_status_report_reports_closed_when_no_open_residue(
 
     assert report['status'] == module.REPORT_STATUS_CLOSED
     assert report['summary']['open_residue_count'] == 0
+    assert report['summary']['maintenance_question_count'] == 3
+    assert report['summary']['review_trigger_count'] == 3
     assert report['open_residue'] == ()
 
 
@@ -258,3 +302,5 @@ def test_build_agent_harness_status_report_reports_invalid_missing_map(tmp_path:
     assert report['status'] == module.REPORT_STATUS_INVALID
     assert report['summary']['validation_issue_count'] == 1
     assert report['surface_families'] == ()
+    assert report['maintenance_questions'] == ()
+    assert report['review_triggers'] == ()

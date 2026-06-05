@@ -137,6 +137,8 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
                 ('Status', report.get('status')),
                 ('Source map', report.get('source_map_ref')),
                 ('Surfaces', summary.get('surface_family_count', 0)),
+                ('Maintenance questions', summary.get('maintenance_question_count', 0)),
+                ('Review triggers', summary.get('review_trigger_count', 0)),
                 ('Residue', _format_residue_counts(residue_counts)),
                 ('Validation issues', summary.get('validation_issue_count', 0)),
             ),
