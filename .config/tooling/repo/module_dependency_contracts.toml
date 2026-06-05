@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-05-18"
+updated = "2026-06-05"
 
 [contracts]
 module_asset_kind = "Module"
@@ -797,6 +797,7 @@ assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/collections.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/evidence.py",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/delivery/__init__.py",
   "packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/support/identifiers.py",
@@ -1524,12 +1525,14 @@ assembly_id = "pkg:di-effect-tooling"
 assembly = "di-effect-tooling"
 owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/__init__.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/control_plane_audit/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/delta/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/validation/",
 ]
 allowed_dependency_ids = [
   "mod:di-effect-tooling.docs",
+  "mod:di-effect-tooling.repo.artifact_defaults",
   "mod:di-effect-tooling.repo.openspec_change",
   "mod:di-effect-tooling.repo.openspec_changed",
   "mod:di-effect-tooling.repo.infrastructure",

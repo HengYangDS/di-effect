@@ -129,7 +129,8 @@ semantic owners.
 ### Requirement: Assembly-Internal Dependency Policies Bind To Typed Module Identities
 
 The repository MUST bind assembly-internal dependency contract rows to RepoOS `Module` IDs plus
-owning `Assembly` IDs so intra-assembly structure stays typed when paths or package shapes change.
+owned path sets, and every same-assembly import target evaluated by strict publication proof MUST
+resolve to exactly one module scope.
 
 #### Scenario: Module contract row stays RepoOS-aligned
 
@@ -175,6 +176,15 @@ owning `Assembly` IDs so intra-assembly structure stays typed when paths or pack
   typed module scope
 - AND the autonomy module scope MUST declare an allowed dependency edge to that projection scope
 - AND module dependency validation MUST pass without undefined same-assembly target scopes
+
+#### Scenario: strict publication proof sees newly extracted helper modules
+
+- GIVEN a helper module is extracted inside an existing module ownership boundary
+- WHEN strict publication proof evaluates same-assembly module imports that target the helper
+- THEN `module_dependency_contracts.toml` MUST classify the helper path under the existing owner
+  scope
+- AND the repair MUST add only the concrete allowed dependency edge required by canonical helper
+  imports when validation exposes a real dependency direction
 
 ### Requirement: Semantic Identifier Review Rejects Generic Compatibility Surfaces
 
