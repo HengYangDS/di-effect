@@ -29,6 +29,10 @@ from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT
 from di_effect_contracts.repo.providers.frameworks import FrameworkRoleMembrane
 from di_effect_contracts.repo.providers.frameworks import validate_framework_role_membranes
 from di_effect_stdlib.io.text import read_lines
+from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
+    REQUIRED_TERMINAL_IR_FAMILIES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import terminal_ir_families
 
 # ============================================================================
 # Types and Constants
@@ -47,15 +51,6 @@ TERMINAL_IMPLEMENTATION_FLOW = (
     'Result',
     'EvidenceBundle',
     'ChronicleFact',
-)
-REQUIRED_TERMINAL_IR_FAMILIES = (
-    'intent-ir',
-    'subject-graph-ir',
-    'transition-plan-ir',
-    'execution-ir',
-    'carrier-publication-ir',
-    'native-hot-path-ir',
-    'evidence-ir',
 )
 REQUIRED_TERMINAL_ROLE_MEMBRANES = (
     'membrane.proof.pants',
@@ -121,73 +116,6 @@ class TerminalArchitectureContract:
             'ir_families': [row.to_dict() for row in self.ir_families],
             'role_membranes': [row.to_dict() for row in self.role_membranes],
         }
-
-
-def terminal_ir_families() -> tuple[IRFamily, ...]:
-    """Return the first terminal IR-family contract set."""
-    return (
-        IRFamily(
-            family_id='intent-ir',
-            rail='system',
-            owns='clarified intent, assumptions, ambiguity, and subject hints',
-            allowed_backends=('chat-importer', 'issue-adapter', 'mcp-trigger', 'schedule-trigger'),
-            forbidden_ownership=('hidden-agent-memory', 'provider-session-state'),
-        ),
-        IRFamily(
-            family_id='subject-graph-ir',
-            rail='system',
-            owns='subject owners, proof closures, and dependency edges',
-            allowed_backends=('repo-scanner', 'pants-target-graph', 'semantic-graph-projection'),
-            forbidden_ownership=('filesystem-search-as-truth', 'provider-native-project-graph'),
-        ),
-        IRFamily(
-            family_id='transition-plan-ir',
-            rail='system',
-            owns='ordered governed transitions with proof and rollback policy',
-            allowed_backends=('di-effect', 'temporal', 'dagger'),
-            forbidden_ownership=('workflow-engine-state', 'ci-yaml-as-semantic-truth'),
-        ),
-        IRFamily(
-            family_id='execution-ir',
-            rail='shared',
-            owns='binding of one artifact to one runtime profile',
-            allowed_backends=(
-                'temporal',
-                'dagger',
-                'seatunnel',
-                'dolphindb',
-                'rust',
-                'local-python',
-            ),
-            forbidden_ownership=('vendor-payload-as-authoring-source',),
-        ),
-        IRFamily(
-            family_id='carrier-publication-ir',
-            rail='capability',
-            owns='file and protocol publication contract for portable carriers',
-            allowed_backends=('arrow-ipc', 'parquet', 'zarr-v3', 'icechunk', 'safetensors'),
-            forbidden_ownership=('carrier-format-as-semantic-owner',),
-        ),
-        IRFamily(
-            family_id='native-hot-path-ir',
-            rail='capability',
-            owns='layout, dtype, update epoch, memory sharing, and publication fences',
-            allowed_backends=('rust-mmap', 'numpy-memmap', 'arrow-ipc-mmap', 'shared-memory'),
-            forbidden_ownership=('raw-file-convention', 'unfenced-shared-mutation'),
-        ),
-        IRFamily(
-            family_id='evidence-ir',
-            rail='shared',
-            owns='lineage, telemetry, quality, provenance, and replay refs',
-            allowed_backends=(
-                'openlineage',
-                'opentelemetry',
-                'openmetadata',
-                'repo-evidence-store',
-            ),
-            forbidden_ownership=('dashboard-state-as-fact', 'provider-log-as-chronicle'),
-        ),
-    )
 
 
 def terminal_role_membranes() -> tuple[FrameworkRoleMembrane, ...]:

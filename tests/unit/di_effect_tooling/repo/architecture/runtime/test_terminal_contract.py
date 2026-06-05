@@ -10,9 +10,6 @@ from di_effect_contracts.repo.ir.families import IR_FAMILY_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
-    REQUIRED_TERMINAL_IR_FAMILIES,
-)
-from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     REQUIRED_TERMINAL_ROLE_MEMBRANES,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
@@ -34,6 +31,10 @@ from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     validate_terminal_role_membranes,
 )
+from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
+    REQUIRED_TERMINAL_IR_FAMILIES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import terminal_ir_families
 
 
 def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes() -> None:
@@ -109,6 +110,35 @@ def test_terminal_architecture_validation_rejects_missing_ir_family() -> None:
 
     assert validate_terminal_architecture_contract(contract) == (
         'missing terminal IR families: native-hot-path-ir',
+    )
+
+
+def test_terminal_ir_taxonomy_covers_full_bp034_query_and_capability_band() -> None:
+    families = {family.family_id: family for family in terminal_ir_families()}
+
+    assert set(REQUIRED_TERMINAL_IR_FAMILIES) == set(families)
+    assert len(families) == 25
+    assert families['policy-ir'].rail == 'system'
+    assert families['query-ir'].rail == 'capability'
+    assert families['training-ir'].rail == 'capability'
+    assert families['backtest-ir'].rail == 'capability'
+    assert families['portfolio-risk-ir'].rail == 'capability'
+    assert families['service-boundary-ir'].rail == 'capability'
+
+    query_backends = set(families['query-ir'].allowed_backends)
+    assert {
+        'ibis',
+        'substrait',
+        'sqlglot',
+        'duckdb',
+        'datafusion',
+        'dolphindb-sql-script',
+    } <= query_backends
+    assert 'universal-query-ir-as-all-ir' in families['query-ir'].forbidden_ownership
+    assert all(
+        'ibis' not in family.allowed_backends
+        for family in families.values()
+        if family.family_id != 'query-ir'
     )
 
 
