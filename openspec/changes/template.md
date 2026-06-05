@@ -43,7 +43,10 @@ Additionally:
   - new capabilities: `subject=<...>`, `reuse=<new|extract>`, `primary invariant=<...>`, and
     `reason=<...>`
   - modified capabilities: `subject=<...>`, `reuse=<reuse|extend|extract>`, and `change=<...>`
-  - optional dynamic context: `facet:<axis>=<value[,value]>`
+  - active dynamic coverage: `facet:lifecycle=<...>`, `facet:surface=<...>`, and at least one
+    authority coverage axis such as `facet:authority=<...>`, `facet:support_status=<...>`, or
+    `facet:backend_boundary=<...>`, satisfying the tracked coverage policy in
+    [`.config/tooling/repo/openspec_dynamic_facets.toml`][dynamic-facet-policy]
 
 - active proposals must route directly by live capability name rather than retired `via=` labels.
 - choose one stable `subject=` boundary before writing capability bullets; one active subject must
@@ -101,3 +104,4 @@ di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
 
 [schema-openspec-templates]: ../schemas/di-effect-spec-driven/templates/
+[dynamic-facet-policy]: ../../.config/tooling/repo/openspec_dynamic_facets.toml

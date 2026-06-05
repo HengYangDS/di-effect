@@ -59,7 +59,7 @@ the invariant cleanly and the proposal records the new invariant and reason expl
 - GIVEN a maintainer evaluates work that changes lifecycle, surface, execution, consumer, or
   authority context without changing the owner object or primary invariant
 - WHEN they classify the work
-- THEN the work MUST stay within the existing capability plus optional facets
+- THEN the work MUST stay within the existing capability plus dynamic facet context
 - AND the repository MUST NOT require a new capability for facet-only variation
 
 ### Requirement: Capability Boundary Distinctions Stay Explicit
@@ -94,22 +94,22 @@ matrix.
 ### Requirement: Dynamic Routing Facets Stay Orthogonal To Ownership
 
 The repository OpenSpec taxonomy MUST keep dynamic routing context orthogonal to direct capability
-ownership by allowing optional machine-validated facet metadata on change-routing entries without
-changing the one live capability owner.
+ownership by requiring policy-covered machine-validated facet metadata on active change-routing
+entries without changing the one live capability owner.
 
 #### Scenario: Ownership remains single-valued when facets are present
 
 - GIVEN a change proposal routes work to one live capability
-- WHEN the proposal also includes optional dynamic facet metadata
+- WHEN the proposal also includes dynamic facet metadata
 - THEN the facet metadata MUST remain additive classification context
 - AND the live owner MUST still resolve to exactly one capability
 
-#### Scenario: Facet registry governs optional dynamic metadata
+#### Scenario: Facet registry governs dynamic metadata
 
 - GIVEN the repository publishes a tracked dynamic facet registry
 - WHEN an active proposal includes `facet:<axis>=<value>` metadata on a capability bullet
 - THEN each axis and value MUST resolve through the tracked registry
-- AND omitted facet metadata MUST remain valid for backward compatibility
+- AND archived omitted facet metadata MUST remain valid for backward compatibility
 
 ### Requirement: Historical Route Interpretation Stays Derived
 
@@ -511,3 +511,10 @@ tracked dynamic facet coverage policy rather than as a separate SDD routing regi
 - WHEN maintainers resolve the normative capability owner
 - THEN the direct capability name and matching delta spec MUST remain the owner truth
 - AND facet metadata MUST remain routing and review context rather than a second owner layer
+
+#### Scenario: authoring surfaces project the coverage policy
+
+- GIVEN an authoring surface explains proposal capability bullet metadata
+- WHEN it describes required dynamic facet coverage
+- THEN it MUST project the tracked dynamic facet coverage policy
+- AND it MUST NOT define a second proposal-specific facet registry

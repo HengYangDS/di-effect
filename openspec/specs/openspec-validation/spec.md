@@ -13,7 +13,8 @@ Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routi
 ### Requirement: Repo OpenSpec Validation Tracks Direct Capability Semantics
 
 Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract
-and this repository's direct live capability model while permitting repo-local facet validation.
+and this repository's direct live capability model while enforcing repo-local facet validation and
+active facet coverage policy.
 
 #### Scenario: Proposal and delta folders stay in sync
 
@@ -53,9 +54,9 @@ and this repository's direct live capability model while permitting repo-local f
 
 ### Requirement: Proposal Dynamic Facet Metadata Is Validated
 
-Repository OpenSpec validation MUST treat optional proposal dynamic facet metadata as repo-local
-routing context, validating it against the tracked facet registry without changing direct capability
-ownership semantics.
+Repository OpenSpec validation MUST treat proposal dynamic facet metadata as repo-local routing
+context, validating declared facets against the tracked facet registry and enforcing active proposal
+coverage policy without changing direct capability ownership semantics.
 
 #### Scenario: Valid facet metadata passes
 
@@ -72,6 +73,15 @@ ownership semantics.
 - WHEN repository OpenSpec validation evaluates the proposal
 - THEN the change MUST fail validation
 - AND the failure output MUST identify the unknown facet axis or value
+
+#### Scenario: authoring guidance presents active facet coverage as mandatory
+
+- GIVEN repository authoring guidance or proposal templates describe active proposal capability
+  bullets
+- WHEN the guidance names dynamic facet metadata
+- THEN it MUST describe active facet coverage as mandatory
+- AND it MUST point contributors to the tracked dynamic facet coverage policy instead of defining a
+  proposal-specific policy
 
 ### Requirement: Capability Registry And Taxonomy Projection Stay Consistent
 

@@ -81,8 +81,8 @@ Repository-local layers are additive only:
 - [`openspec/schemas/di-effect-spec-driven/schema.yaml`][schema-di-effect-spec-driven] customizes
   templates and instructions without replacing OpenSpec lifecycle semantics.
 - [`change_completeness.py`][implementation-change-completeness] adds repository policy on direct
-  capability routing, optional dynamic facet validation, `subject=` / `reuse=` proposal metadata,
-  `design.md` requirements for new capabilities, and synchronized `tasks.md` status lines.
+  capability routing, active dynamic facet coverage validation, `subject=` / `reuse=` proposal
+  metadata, `design.md` requirements for new capabilities, and synchronized `tasks.md` status lines.
 - [`taxonomy_check.py`][implementation-taxonomy-check] verifies that the published taxonomy overview
   in [`openspec/specs/README.md`](../specs/README.md) matches the live capability specs instead of
   drifting as a second hand-maintained map.
@@ -133,8 +133,12 @@ Vendor-specific wrapper roots are optional consumers only.
   for active changes.
 - Every capability bullet MUST declare `subject=` and `reuse=` metadata. Allowed reuse decisions are
   `reuse`, `extend`, `extract`, and `new`.
-- Optional `facet:<axis>=<value[,value]>` metadata may add dynamic routing context on a capability
-  bullet, but facets never change ownership.
+- Active capability bullets MUST declare `facet:<axis>=<value[,value]>` metadata that satisfies the
+  tracked coverage policy in [`.config/tooling/repo/openspec_dynamic_facets.toml`][dynamic-facet-policy].
+  The tracked policy requires `facet:lifecycle`, `facet:surface`, and at least one authority coverage
+  axis: `facet:authority`, `facet:support_status`, or `facet:backend_boundary`.
+- Additional valid facet metadata may add dynamic routing context on a capability bullet, but facets
+  never change ownership.
 - Archived history may be reported as unresolved evidence, but active changes must not rely on
   historical aliases or retired facet encodings.
 - Update `tasks.md` checkboxes as implementation progresses; `di-effect repo openspec official list`
@@ -160,6 +164,7 @@ Vendor-specific wrapper roots are optional consumers only.
 [implementation-change-completeness]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
 [implementation-official-archive]: ../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/official.py
 [implementation-taxonomy-check]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/check.py
+[dynamic-facet-policy]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
 [schema-di-effect-spec-driven]: ../schemas/di-effect-spec-driven/schema.yaml
 [skill-openspec-archive]: ../../skills/openspec-change-archive/SKILL.md
 [skill-openspec-explore]: ../../skills/openspec-change-explore/SKILL.md

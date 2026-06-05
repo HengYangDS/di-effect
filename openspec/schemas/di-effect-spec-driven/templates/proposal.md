@@ -4,7 +4,7 @@
 
 ## Why
 
-<!-- Explain the motivation, constraint, or opportunity. Why does this need to change now? -->
+<!-- Explain the motivation, constraint, or opportunity. Why does this change need to happen? -->
 
 ---
 
@@ -23,17 +23,23 @@ Out of scope:
 ## Capabilities
 
 Decide the semantic `subject=` first. One active subject belongs to one owner surface and one active
-change at a time. Then make the reuse decision explicit with `reuse=`.
+change at a time. Then make the reuse decision explicit with `reuse=`. Every active capability
+bullet must also declare dynamic facet coverage from
+`.config/tooling/repo/openspec_dynamic_facets.toml`: `facet:lifecycle`, `facet:surface`, and one
+authority coverage axis such as `facet:authority`, `facet:support_status`, or
+`facet:backend_boundary`.
 
 ### New Capabilities
 
 - `NEW_CAPABILITY_NAME`: subject=STABLE_SUBJECT; reuse=new|extract; primary
-  invariant=PRIMARY_INVARIANT; reason=WHY_NO_EXISTING_LIVE_CAPABILITY_CAN_OWN_IT
+  invariant=PRIMARY_INVARIANT; reason=WHY_NO_EXISTING_LIVE_CAPABILITY_CAN_OWN_IT;
+  facet:lifecycle=VALUE; facet:surface=VALUE; facet:authority=VALUE
 
 ### Modified Capabilities
 
 - `EXISTING_CAPABILITY_NAME`: subject=STABLE_SUBJECT; reuse=reuse|extend|extract;
-  change=LIVE_BEHAVIOR_CHANGE; facet:AXIS=VALUE[,VALUE]
+  change=LIVE_BEHAVIOR_CHANGE; facet:lifecycle=VALUE; facet:surface=VALUE;
+  facet:authority=VALUE
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
