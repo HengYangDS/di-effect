@@ -1681,6 +1681,15 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND the failure MUST include the event name and failed stage rather than being hidden in an ad hoc
   log line or provider-specific exception path
 
+#### Scenario: OpenLineage command supplies event time from the core clock boundary
+
+- GIVEN `di-effect tools lineage emit-openlineage` builds a sample OpenLineage event
+- WHEN the command constructs the event payload
+- THEN it MUST obtain the event timestamp from a core `Clock` boundary
+- AND it MUST pass that timestamp through the OpenLineage adapter's explicit `event_time` input
+- AND the OpenLineage adapter MUST remain a provider payload projection rather than owning command
+  runtime time
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for

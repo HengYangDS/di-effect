@@ -15,6 +15,8 @@ from collections.abc import Sequence
 from urllib.parse import urlsplit
 from urllib.request import Request
 from urllib.request import urlopen
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
 from di_effect_stdlib.config.env import get_env
 from di_effect_tooling.cli.runtime_support.parsing.no_arguments import parse_no_argument_cli_args
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
@@ -63,6 +65,7 @@ def main(
     argv: Sequence[str] | None = None,
     *,
     command_name: str = build_command_plane_tool_text('tools.lineage.emit-openlineage'),
+    clock: Clock | None = None,
 ) -> int:
     """Emit a sample OpenLineage event to the configured endpoint."""
     parsed = parse_no_argument_cli_args(() if argv is None else argv)
@@ -78,12 +81,14 @@ def main(
 
     from di_effect_governance.lineage.openlineage import openlineage_run_event
 
+    active_clock = system_clock() if clock is None else clock
     event = openlineage_run_event(
         'COMPLETE',
         run_id='run-2026-02-05',
         job_name='a_share_daily_e2e',
         inputs=('mysql.a_share_daily',),
         outputs=('ddb.a_share_daily_zipper', 'factor_daily'),
+        event_time=active_clock.utc_now().isoformat(),
     )
     payload = json.dumps(event).encode('utf-8')
     endpoint = _resolve_openlineage_endpoint()
