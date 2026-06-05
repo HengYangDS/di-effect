@@ -403,6 +403,44 @@ def test_collect_issues_flags_active_workflow_runtime_noop_provider_markers() ->
     ]
 
 
+def test_collect_issues_flags_active_githook_env_fallback_markers() -> None:
+    hook_env_path = '.githooks/_hook/repo/' + 'env.py'
+    hook_env_import = '_hook.repo.' + 'env'
+    fallback_names = [
+        '_fallback_' + 'read_hook_text_lines',
+        '_fallback_' + 'merge_process_env',
+        '_fallback_' + 'load_env_file',
+        '_fallback_' + 'resolve_tools_env_file',
+        '_' + 'FALLBACKS',
+    ]
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (111, f'path = "{hook_env_path}"'),
+            (112, f'from {hook_env_import} import read_lines'),
+            (113, f'def {fallback_names[0]}(): ...'),
+            (114, f'def {fallback_names[1]}(): ...'),
+            (115, f'def {fallback_names[2]}(): ...'),
+            (116, f'def {fallback_names[3]}(): ...'),
+            (117, f'{fallback_names[4]} = object()'),
+        ],
+        'tests/unit/example_test.py': [
+            (24, 'assert "_hook.repo." + "env" not in import_text'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:111 contains retired githook env fallback marker',
+        'packages/di-effect-tooling/src/example.py:112 contains retired githook env fallback marker',
+        'packages/di-effect-tooling/src/example.py:113 contains retired githook env fallback marker',
+        'packages/di-effect-tooling/src/example.py:114 contains retired githook env fallback marker',
+        'packages/di-effect-tooling/src/example.py:115 contains retired githook env fallback marker',
+        'packages/di-effect-tooling/src/example.py:116 contains retired githook env fallback marker',
+        'packages/di-effect-tooling/src/example.py:117 contains retired githook env fallback marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [
@@ -648,7 +686,7 @@ def test_filter_scan_paths_includes_githooks_python_and_extensionless_surfaces()
         [
             '.githooks/pre-commit',
             '.githooks/README.md',
-            '.githooks/_hook/repo/env.py',
+            '.githooks/_hook/repo/loading.py',
             '.githooks/local.sh',
             'var/cache/generated.py',
         ],
@@ -658,7 +696,7 @@ def test_filter_scan_paths_includes_githooks_python_and_extensionless_surfaces()
     assert paths == [
         '.githooks/pre-commit',
         '.githooks/README.md',
-        '.githooks/_hook/repo/env.py',
+        '.githooks/_hook/repo/loading.py',
     ]
 
 
@@ -667,7 +705,7 @@ def test_collect_full_scope_lines_includes_githook_extensionless_entrypoints(
 ) -> None:
     readme = tmp_path / '.githooks' / 'README.md'
     entrypoint = tmp_path / '.githooks' / 'pre-commit'
-    helper = tmp_path / '.githooks' / '_hook' / 'repo' / 'env.py'
+    helper = tmp_path / '.githooks' / '_hook' / 'repo' / 'loading.py'
     helper.parent.mkdir(parents=True, exist_ok=True)
     readme.write_text('tracked docs\n', encoding='utf-8')
     entrypoint.write_text(
@@ -686,4 +724,4 @@ def test_collect_full_scope_lines_includes_githook_extensionless_entrypoints(
         (1, 'from _pre_commit.entrypoint import run_pre_commit_hook'),
         (2, 'run_pre_commit_hook()'),
     ]
-    assert line_map['.githooks/_hook/repo/env.py'] == [(1, 'VALUE = 1')]
+    assert line_map['.githooks/_hook/repo/loading.py'] == [(1, 'VALUE = 1')]

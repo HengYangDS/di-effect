@@ -112,7 +112,6 @@ _GITHOOK_ROUTE_TAGS_BY_NAMESPACE_NAME = {
 _GITHOOK_SHARED_SUPPORT_BASE_TAGS = ('hook_shared',)
 _GITHOOK_SHARED_SUPPORT_EXTRA_TAGS_BY_RELATIVE_PATH = {
     'planning/steps.py': ('hook_steps',),
-    'repo/env.py': ('repo_env',),
     'repo/governance.py': ('repo_governance',),
     'repo/loading.py': ('repo_loading',),
     'repo/surfaces/command_plane.py': ('repo_command_plane',),

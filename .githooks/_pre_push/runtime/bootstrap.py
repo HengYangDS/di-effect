@@ -20,7 +20,6 @@ import _hook.runtime.shadow as hook_shadow
 from _hook.planning.steps import _emit_execution_plan
 from _hook.planning.steps import _has_runnable_steps
 from _hook.planning.steps import _runnable_group_steps
-from _hook.repo.env import _resolve_tools_env_file
 from _hook.repo.governance import _bind_resolved_governance_facts_materializer
 from _hook.repo.loading import _load_stdlib_text_module
 from _hook.repo.surfaces.docker import AUTONOMY_COMPOSE_PROJECT_NAME
@@ -45,6 +44,7 @@ from _pre_push.runtime.guard import _build_pre_push_guard
 from _pre_push.runtime.step_runners.execution import _build_pre_push_execution_runtime_bindings
 from _pre_push.runtime.step_runners.execution import _PrePushExecutionRuntimeBindings
 from _pre_push.runtime.step_runners.execution import _PrePushExecutionRuntimeConfig
+from di_effect_tooling.repo.env.resolution import resolve_tools_env_file
 
 # ============================================================================
 # Private Helpers
@@ -122,7 +122,7 @@ def _build_pre_push_coordination_runtime(
             compose_relative=AUTONOMY_COMPOSE_RELATIVE,
             project_name=AUTONOMY_COMPOSE_PROJECT_NAME,
             service=config.docker_gate_service,
-            env_file_resolver=_resolve_tools_env_file,
+            env_file_resolver=resolve_tools_env_file,
             run_command=run_command,
             run_capture=run_capture,
             stderr=sys.stderr,

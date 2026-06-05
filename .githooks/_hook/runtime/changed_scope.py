@@ -10,10 +10,10 @@ from pathlib import Path
 
 from attrs import frozen
 
-from _hook.repo.env import _merge_process_env
 from _hook.repo.surfaces.runtime import load_repo_changed_scope_frontloading_module
 from _hook.repo.surfaces.runtime import load_repo_control_plane_env_module
 from _hook.repo.surfaces.runtime import load_repo_pythonpath_module
+from di_effect_tooling.repo.env.files import merge_process_env
 
 # ============================================================================
 # Private Helpers
@@ -46,7 +46,7 @@ def _build_control_plane_runtime_env(
         require_governance_facts=require_governance_facts,
         env_name=str(context.env_module.GOVERNANCE_FACTS_MANIFEST_ENV),
     )
-    env = _repo_python_env(root, base_env=_merge_process_env())
+    env = _repo_python_env(root, base_env=merge_process_env())
     context.frontloading_module.clear_changed_scope_control_plane_env(env)
     _clear_hook_env_override(
         env,
@@ -68,7 +68,7 @@ def _build_runtime_env(
     value_bindings: Mapping[str, str | None] | None = None,
 ) -> dict[str, str]:
     """Return child env with normalized runtime-fact bindings."""
-    env = _repo_python_env(None, base_env=_merge_process_env())
+    env = _repo_python_env(None, base_env=merge_process_env())
     for name, raw_value in (manifest_bindings or {}).items():
         _apply_env_binding(env, name=name, value=_normalize_manifest_value(raw_value))
     for name, raw_value in (value_bindings or {}).items():

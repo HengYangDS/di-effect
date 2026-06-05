@@ -8,8 +8,8 @@ from pathlib import Path
 
 import di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.public_private_alias as module
 from tests._factories import write_text_fixture
-from tests._githooks import HOOK_REPO_ENV_MODULE_PATH
-from tests._githooks import HOOK_REPO_ENV_MODULE_TEXT
+from tests._githooks import HOOK_REPO_LOADING_MODULE_PATH
+from tests._githooks import HOOK_REPO_LOADING_MODULE_TEXT
 from tests._githooks import PRE_COMMIT_ENTRYPOINT_PATH
 from tests._githooks import PRE_COMMIT_ENTRYPOINT_TEXT
 from tests._githooks import PRE_COMMIT_RUNTIME_ENTRYPOINT_PATH
@@ -55,16 +55,17 @@ def test_collect_issues_ignores_extensionless_githook_entrypoint_without_python_
 
 def test_collect_issues_scans_shared_githook_support_module(tmp_path: Path) -> None:
     write_text_fixture(
-        tmp_path / HOOK_REPO_ENV_MODULE_PATH,
-        'from _hook.repo.env import load_env_file as _load_env_file\n',
+        tmp_path / HOOK_REPO_LOADING_MODULE_PATH,
+        'from _hook.repo.loading import ensure_repo_import_paths as _ensure_repo_import_paths\n',
     )
 
     issues = module._collect_issues(tmp_path)  # noqa: SLF001
 
     assert issues == [
         (
-            f'{HOOK_REPO_ENV_MODULE_TEXT}:1: avoid aliasing public import '
-            '_hook.repo.env.load_env_file as _load_env_file; import it by its real name '
+            f'{HOOK_REPO_LOADING_MODULE_TEXT}:1: avoid aliasing public import '
+            '_hook.repo.loading.ensure_repo_import_paths as _ensure_repo_import_paths; import it '
+            'by its real name '
             'or use a descriptive non-private alias'
         )
     ]

@@ -63,6 +63,17 @@ as shared library modules or re-implementing duplicated policy logic inline.
 - AND the hook-side loader MUST resolve that helper from the active worktree instead of keeping a
   duplicated inline evaluator inside the hook file
 
+#### Scenario: hook runtime env and text helpers use canonical package owners
+
+- GIVEN git hook runtime modules need process-env merging, tools env-file resolution, or commit
+  message text-line reading
+- WHEN those modules resolve the helper behavior after the hook entrypoint has bootstrapped repo
+  import paths
+- THEN they MUST import the canonical package-owned helpers directly from
+  `di_effect_tooling.repo.env` or `di_effect_stdlib.io.text`
+- AND they MUST NOT preserve a `.githooks/_hook/repo/env.py` fallback implementation or forwarding
+  shell
+
 ### Requirement: Quality Inventory Entrypoints Bootstrap Tracked Package Helpers
 
 Quality inventory entrypoints MUST bootstrap the tracked repository root and package source paths

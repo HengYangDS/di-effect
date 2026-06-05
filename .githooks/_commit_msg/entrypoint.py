@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 import _hook.repo.loading as repo_loading
-from _hook.repo.env import _read_hook_text_lines
+
+from di_effect_stdlib.io.text import read_lines
 
 # ============================================================================
 # Types and Constants
@@ -44,7 +45,7 @@ def run_commit_msg_validation() -> int:
     message_path = Path(sys.argv[1])
     if not message_path.is_file():
         return 0
-    subject = _first_subject(_read_hook_text_lines(message_path, encoding='utf-8'))
+    subject = _first_subject(read_lines(message_path, encoding='utf-8'))
     if not subject or subject.startswith(_SKIP_SUBJECT_PREFIXES):
         return 0
     types, subject_max = _load_config(repo_loading.REPO_ROOT)

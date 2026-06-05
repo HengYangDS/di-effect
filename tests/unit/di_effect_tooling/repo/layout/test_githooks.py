@@ -82,7 +82,7 @@ def test_is_extensionless_githook_entrypoint_path_matches_only_tracked_repo_rela
         githooks_layout.is_extensionless_githook_entrypoint_path(Path('.githooks/pre-push')) is True
     )
     assert (
-        githooks_layout.is_extensionless_githook_entrypoint_path('.githooks/_hook/repo/env.py')
+        githooks_layout.is_extensionless_githook_entrypoint_path('.githooks/_hook/repo/loading.py')
         is False
     )
     assert (
@@ -99,11 +99,12 @@ def test_is_extensionless_githook_entrypoint_path_matches_only_tracked_repo_rela
 def test_githook_python_module_path_helpers_classify_top_level_and_private_modules() -> None:
     assert githooks_layout.is_top_level_githook_python_module_path('.githooks/support.py') is True
     assert (
-        githooks_layout.is_top_level_githook_python_module_path('.githooks/_hook/repo/env.py')
+        githooks_layout.is_top_level_githook_python_module_path('.githooks/_hook/repo/loading.py')
         is False
     )
     assert (
-        githooks_layout.is_private_githook_python_module_path('.githooks/_hook/repo/env.py') is True
+        githooks_layout.is_private_githook_python_module_path('.githooks/_hook/repo/loading.py')
+        is True
     )
     assert githooks_layout.is_private_githook_python_module_path('.githooks/pre-commit') is False
     assert githooks_layout.is_githook_python_module_path('.githooks/support.py') is True
@@ -175,10 +176,6 @@ def test_githook_private_namespace_path_matches_only_tracked_namespaces() -> Non
         (
             '.githooks/_pre_commit/planning/runtime.py',
             ('tracked_surface', 'pre_commit', 'runtime_entrypoint'),
-        ),
-        (
-            '.githooks/_hook/repo/env.py',
-            ('tracked_surface', 'hook_shared', 'repo_env'),
         ),
         (
             '.githooks/_hook/runtime/process.py',

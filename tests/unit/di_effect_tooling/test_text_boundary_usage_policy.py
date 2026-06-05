@@ -24,7 +24,9 @@ def test_defaults_are_loaded() -> None:
     assert policy.example_python_scan_roots == (Path('examples'),)
     assert policy.githook_python_scan_roots == (Path('.githooks'),)
     assert policy.test_python_scan_roots == (Path('tests'),)
-    assert Path('.githooks/_hook/repo/env.py') in policy.direct_text_handle_allowed_paths
+    assert policy.direct_text_handle_allowed_paths == (
+        Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py'),
+    )
     assert policy.direct_text_io_allowed_paths == ()
     assert 'captured.err' in policy.test_boundary_attribute_chains
     assert 'write_json_mapping' in policy.canonical_private_writer_helpers

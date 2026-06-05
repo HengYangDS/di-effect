@@ -24,10 +24,9 @@ def test_direct_text_io_allowlist_is_empty() -> None:
     assert set() == module.DIRECT_TEXT_IO_ALLOWED_PATHS
 
 
-def test_direct_text_handle_allowlist_is_single_bootstrap_boundary() -> None:
+def test_direct_text_handle_allowlist_is_single_canonical_boundary() -> None:
     assert {
         Path('packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py'),
-        Path('.githooks/_hook/repo/env.py'),
     } == module.DIRECT_TEXT_HANDLE_ALLOWED_PATHS
 
 

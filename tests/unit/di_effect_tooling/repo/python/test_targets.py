@@ -18,12 +18,12 @@ def test_cacheable_python_suffixes_include_extensionless_githook_targets() -> No
 
 
 def test_collectable_python_target_accepts_real_shared_githook_module(tmp_path: Path) -> None:
-    target = tmp_path / '.githooks' / '_hook' / 'repo' / 'env.py'
+    target = tmp_path / '.githooks' / '_hook' / 'repo' / 'loading.py'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('VALUE = 1\n', encoding='utf-8')
 
     assert (
-        python_targets._is_collectable_python_target(tmp_path, '.githooks/_hook/repo/env.py')  # noqa: SLF001
+        python_targets._is_collectable_python_target(tmp_path, '.githooks/_hook/repo/loading.py')  # noqa: SLF001
         is True
     )
 
@@ -31,12 +31,12 @@ def test_collectable_python_target_accepts_real_shared_githook_module(tmp_path: 
 def test_collectable_python_target_does_not_fall_back_to_retired_helper_alias(
     tmp_path: Path,
 ) -> None:
-    target = tmp_path / '.githooks' / '_hook' / 'repo' / 'env.py'
+    target = tmp_path / '.githooks' / '_hook' / 'repo' / 'loading.py'
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text('VALUE = 1\n', encoding='utf-8')
 
     assert (
-        python_targets._is_collectable_python_target(tmp_path, '.githooks/_repo_env.py')  # noqa: SLF001
+        python_targets._is_collectable_python_target(tmp_path, '.githooks/_repo_loading.py')  # noqa: SLF001
         is False
     )
 

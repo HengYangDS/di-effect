@@ -163,7 +163,7 @@ def test_resolve_target_files_includes_changed_governed_githook_surfaces(
     tmp_path: Path,
 ) -> None:
     offender = write_text_fixture(tmp_path / '.githooks' / 'support.py')
-    private_module = write_text_fixture(tmp_path / '.githooks' / '_hook' / 'repo' / 'env.py')
+    private_module = write_text_fixture(tmp_path / '.githooks' / '_hook' / 'repo' / 'loading.py')
     entrypoint = write_text_fixture(
         tmp_path / '.githooks' / 'pre-commit',
         _hook_entrypoint_text(),
@@ -173,7 +173,7 @@ def test_resolve_target_files_includes_changed_governed_githook_surfaces(
         'git_changed_files',
         lambda _root, _base, _head: [
             '.githooks/support.py',
-            '.githooks/_hook/repo/env.py',
+            '.githooks/_hook/repo/loading.py',
             '.githooks/pre-commit',
         ],
     )

@@ -79,7 +79,6 @@ _GITHOOK_TESTS_BY_SURFACE_TAG: dict[str, tuple[Path, ...]] = {
     'pre_commit': _GITHOOK_CORE_REPO_TESTS,
     'pre_push': _GITHOOK_CORE_REPO_TESTS,
     'prepare_commit_msg': _GITHOOK_CORE_REPO_TESTS,
-    'repo_env': _GITHOOK_CORE_REPO_TESTS,
     'repo_docker': _GITHOOK_CORE_REPO_TESTS,
     'repo_governance': _GITHOOK_CORE_REPO_TESTS,
     'repo_loading': _GITHOOK_CORE_REPO_TESTS,

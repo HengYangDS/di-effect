@@ -19,7 +19,6 @@ direct_line_read_paths = [
 direct_text_io_paths = []
 direct_text_handle_paths = [
   "packages/di-effect-stdlib/src/di_effect_stdlib/io/text.py",
-  ".githooks/_hook/repo/env.py",
 ]
 
 [test_boundary]
