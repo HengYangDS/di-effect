@@ -573,6 +573,23 @@ changes.
 - AND missing residual disposition metadata MUST be reported as review evidence without making the
   audit command a blocking gate
 
+#### Scenario: audit payload summarizes residual dispositions
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its JSON payload
+- THEN the payload MUST include a residual summary object
+- AND the residual summary MUST count residual rows by disposition token and resolution channel
+- AND the top-level summary MUST expose residual disposition and resolution-channel cardinality as
+  scalar counts
+
+#### Scenario: audit residual summary remains row-derived
+
+- GIVEN residual rows publish disposition and resolution-channel metadata
+- WHEN residual summary counts are rendered
+- THEN the summary MUST be derived from those rows
+- AND it MUST NOT mutate residual rows, OpenSpec truth surfaces, generated projections, or
+  validation gate definitions
+
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 
 Repository OpenSpec routing-signal summary JSON MUST distinguish active invalid facet metadata from

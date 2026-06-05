@@ -100,7 +100,7 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     boundary_classes = {
         str(boundary_class['id']): boundary_class for boundary_class in _classes(payload)
     }
-    assert payload['schema_version'] == 4
+    assert payload['schema_version'] == 5
     assert payload['generated_at'] == '2026-06-06T00:00:00Z'
     assert summary['boundary_class_count'] == 4
     assert summary['row_count'] == len(rows)
@@ -108,8 +108,24 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     assert summary['review_count'] == 4
     assert summary['integrity_status'] == 'passed'
     assert summary['integrity_issue_count'] == 0
+    assert summary['residual_disposition_count'] == 4
+    assert summary['resolution_channel_count'] == 3
     assert payload['integrity']['status'] == 'passed'
     assert payload['integrity']['issue_count'] == 0
+    assert payload['residual_summary'] == {
+        'row_count': 4,
+        'dispositions': {
+            residual.RESIDUAL_DISPOSITION_ADOPTION_EVIDENCE: 1,
+            residual.RESIDUAL_DISPOSITION_ARCHIVE_RETAINED: 1,
+            residual.RESIDUAL_DISPOSITION_LIFECYCLE_CLOSEOUT: 1,
+            residual.RESIDUAL_DISPOSITION_PROJECTION_REGENERATION: 1,
+        },
+        'resolution_channels': {
+            residual.RESOLUTION_CHANNEL_LIFECYCLE_CLOSEOUT: 1,
+            residual.RESOLUTION_CHANNEL_PROJECTION_REGENERATION: 1,
+            residual.RESOLUTION_CHANNEL_ROUTING_REVIEW: 2,
+        },
+    }
     assert set(boundary_classes) == {
         'mutable_truth',
         'derived_projection',
@@ -149,7 +165,9 @@ def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) 
     assert '## Validation Gate' in rendered
     assert '## Residual Review Signal' in rendered
     assert '## Integrity' in rendered
+    assert '## Residual Summary' in rendered
     assert '| Status | passed |' in rendered
+    assert f'| {residual.RESOLUTION_CHANNEL_ROUTING_REVIEW} | 2 |' in rendered
     assert '| Item | Status | Role | Trace | Audit Mutation | Disposition |' in rendered
     assert residual.RESIDUAL_DISPOSITION_ARCHIVE_RETAINED in rendered
     assert '| Covered rows |' in rendered
@@ -315,7 +333,7 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     rendered = (tmp_path / Path(output_markdown)).read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 4
+    assert payload['schema_version'] == 5
     assert payload['generated_at'] == '2023-11-14T22:13:20Z'
     assert summary['boundary_class_count'] == 4
     assert summary['mutable_truth'] == 5
@@ -323,6 +341,8 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     assert summary['review_count'] == 4
     assert summary['integrity_status'] == 'passed'
     assert summary['integrity_issue_count'] == 0
+    assert summary['residual_disposition_count'] == 4
+    assert summary['resolution_channel_count'] == 3
     assert payload['integrity']['status'] == 'passed'
     assert payload['integrity']['issue_count'] == 0
     assert all(row['audit_mutation_allowed'] is False for row in _rows(payload))

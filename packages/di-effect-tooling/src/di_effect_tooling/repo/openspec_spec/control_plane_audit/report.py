@@ -21,6 +21,10 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_COVERED
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_GAP
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    render_residual_summary_markdown,
+)
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -29,7 +33,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 4
+CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 5
 
 _MUTABLE_TRUTH = 'mutable_truth'
 _DERIVED_PROJECTION = 'derived_projection'
@@ -69,6 +73,7 @@ _MUTATION_AUTHORITY = 'explicit OpenSpec change lifecycle'
 def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[str, object]:
     """Build the read-only SDD control-plane audit payload."""
     rows = _audit_rows(root)
+    residual_summary = build_residual_summary(rows)
     boundary_class_ids = tuple(boundary_class['id'] for boundary_class in _BOUNDARY_CLASSES)
     integrity = build_control_plane_audit_integrity(
         rows,
@@ -92,6 +97,8 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
         'boundary_class_count': len(boundary_classes),
         'integrity_status': integrity['status'],
         'integrity_issue_count': integrity['issue_count'],
+        'residual_disposition_count': len(_mapping(residual_summary.get('dispositions'))),
+        'resolution_channel_count': len(_mapping(residual_summary.get('resolution_channels'))),
         **class_counts,
     }
     return {
@@ -99,6 +106,7 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
         'generated_at': generated_at,
         'summary': summary,
         'integrity': integrity,
+        'residual_summary': residual_summary,
         'boundary_classes': boundary_classes,
         'rows': list(rows),
     }
@@ -109,6 +117,7 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
     lines = ['# OpenSpec SDD Control Plane Audit', '']
     summary = _mapping(payload.get('summary'))
     integrity = _mapping(payload.get('integrity'))
+    residual_summary = _mapping(payload.get('residual_summary'))
     lines.extend(
         [
             '## Summary',
@@ -124,6 +133,7 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
         ]
     )
     lines.extend(_render_integrity_markdown(integrity))
+    lines.extend(render_residual_summary_markdown(residual_summary))
     for boundary_class in _boundary_classes(payload):
         title = str(boundary_class.get('title', boundary_class.get('id', 'Boundary Class')))
         description = str(boundary_class.get('description', '')).strip()
