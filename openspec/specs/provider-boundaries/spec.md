@@ -7,9 +7,7 @@
 Provider adapter boundary contracts across neutral ports.
 
 ---
-
 ## Requirements
-
 ### Requirement: Provider Boundary Isolation
 
 Each work-tracking provider adapter MUST implement the `ControlPlanePort` interface without leaking
@@ -222,7 +220,9 @@ mode.
 ### Requirement: Framework Role Membranes Use Shared Contract Records
 
 Framework role membranes MUST use a shared versioned contract record before a selected framework is
-used as provider, effect handler, compiler target, projection shell, proof tool, or front end.
+used as provider, effect handler, compiler target, projection shell, proof tool, or front end, and
+terminal selected membrane rows MUST live in a concrete terminal registry module rather than inside
+the terminal contract helper.
 
 #### Scenario: framework membrane record validates admission facts
 
@@ -243,3 +243,15 @@ used as provider, effect handler, compiler target, projection shell, proof tool,
 - THEN they MUST use the shared framework membrane contract rather than a terminal-local membrane
   record shape
 - AND terminal rows MUST remain target-design until promotion evidence proves current support
+
+#### Scenario: terminal role membrane registry covers selected framework anchors
+
+- GIVEN BP-034 names selected terminal role anchors for proof, delivery, durable transition, data
+  ingest, warehouse, metadata, lineage, telemetry, query, compute, carrier, and native hot-path
+  mechanisms
+- WHEN terminal role membranes are validated
+- THEN Pants, Dagger, Temporal, SeaTunnel, DolphinDB, OpenMetadata, OpenLineage, OpenTelemetry,
+  Arrow, Parquet, Zarr, Icechunk, Polars, DuckDB, DataFusion, Ibis, SQLGlot, Substrait, and Rust
+  hot path MUST have terminal membrane records
+- AND each row MUST include a deletion test, warm alternate, cold exit substrate, forbidden
+  ownership, proof obligations, and performance note

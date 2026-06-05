@@ -10,9 +10,6 @@ from di_effect_contracts.repo.ir.families import IR_FAMILY_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
-    REQUIRED_TERMINAL_ROLE_MEMBRANES,
-)
-from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     TERMINAL_ARCHITECTURE_CONTRACT_SCHEMA_VERSION,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
@@ -24,7 +21,6 @@ from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     terminal_architecture_contract,
 )
-from di_effect_tooling.repo.architecture.runtime.terminal_contract import terminal_role_membranes
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     validate_terminal_architecture_contract,
 )
@@ -35,6 +31,12 @@ from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
     REQUIRED_TERMINAL_IR_FAMILIES,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import terminal_ir_families
+from di_effect_tooling.repo.architecture.runtime.terminal_role_membranes import (
+    REQUIRED_TERMINAL_ROLE_MEMBRANES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal_role_membranes import (
+    terminal_role_membranes,
+)
 
 
 def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes() -> None:
@@ -89,12 +91,10 @@ def test_terminal_role_membrane_validation_rejects_current_support_without_evide
         support_status=SUPPORT_STATUS_CURRENT_LTS,
         promotion_evidence_refs=(),
     )
+    missing_ids = sorted(set(REQUIRED_TERMINAL_ROLE_MEMBRANES) - {membrane.membrane_id})
 
     assert validate_terminal_role_membranes((membrane,)) == (
-        'missing terminal role membranes: '
-        'membrane.carrier.arrow,membrane.carrier.parquet,membrane.carrier.zarr,'
-        'membrane.data.ingest.seatunnel,membrane.data.warehouse.dolphindb,'
-        'membrane.delivery.dagger,membrane.hotpath.rust',
+        f'missing terminal role membranes: {",".join(missing_ids)}',
         'membrane.proof.pants current-lts support requires promotion evidence refs',
     )
 
@@ -140,6 +140,39 @@ def test_terminal_ir_taxonomy_covers_full_bp034_query_and_capability_band() -> N
         for family in families.values()
         if family.family_id != 'query-ir'
     )
+
+
+def test_terminal_role_membrane_registry_covers_bp034_framework_anchors() -> None:
+    membranes = {membrane.membrane_id: membrane for membrane in terminal_role_membranes()}
+
+    assert set(REQUIRED_TERMINAL_ROLE_MEMBRANES) == set(membranes)
+    assert len(membranes) == 19
+    assert {
+        'pants',
+        'dagger',
+        'temporal',
+        'seatunnel',
+        'dolphindb',
+        'openmetadata',
+        'openlineage',
+        'opentelemetry',
+        'arrow',
+        'parquet',
+        'zarr',
+        'icechunk',
+        'polars',
+        'duckdb',
+        'datafusion',
+        'ibis',
+        'sqlglot',
+        'substrait',
+        'rust',
+    } == {membrane.framework for membrane in membranes.values()}
+    assert all(membrane.support_status == 'target-design' for membrane in membranes.values())
+    assert all(membrane.deletion_test for membrane in membranes.values())
+    assert all(membrane.performance_note for membrane in membranes.values())
+    assert membranes['membrane.query.ibis'].role_kind == 'front_end'
+    assert membranes['membrane.query.substrait'].role_kind == 'compiler_target'
 
 
 def test_collect_terminal_framework_overclaim_issues_flags_current_support_claim(

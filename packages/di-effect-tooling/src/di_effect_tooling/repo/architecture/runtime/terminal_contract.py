@@ -22,9 +22,6 @@ from di_effect_contracts.repo.ir.families import IR_RAIL_CAPABILITY
 from di_effect_contracts.repo.ir.families import IR_RAIL_SYSTEM
 from di_effect_contracts.repo.ir.families import IRFamily
 from di_effect_contracts.repo.ir.families import validate_ir_families
-from di_effect_contracts.repo.providers.frameworks import ROLE_KIND_COMPILER_TARGET
-from di_effect_contracts.repo.providers.frameworks import ROLE_KIND_EFFECT_HANDLER
-from di_effect_contracts.repo.providers.frameworks import ROLE_KIND_PROOF_TOOL
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_contracts.repo.providers.frameworks import FrameworkRoleMembrane
 from di_effect_contracts.repo.providers.frameworks import validate_framework_role_membranes
@@ -33,6 +30,12 @@ from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
     REQUIRED_TERMINAL_IR_FAMILIES,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import terminal_ir_families
+from di_effect_tooling.repo.architecture.runtime.terminal_role_membranes import (
+    REQUIRED_TERMINAL_ROLE_MEMBRANES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal_role_membranes import (
+    terminal_role_membranes,
+)
 
 # ============================================================================
 # Types and Constants
@@ -51,16 +54,6 @@ TERMINAL_IMPLEMENTATION_FLOW = (
     'Result',
     'EvidenceBundle',
     'ChronicleFact',
-)
-REQUIRED_TERMINAL_ROLE_MEMBRANES = (
-    'membrane.proof.pants',
-    'membrane.delivery.dagger',
-    'membrane.hotpath.rust',
-    'membrane.carrier.arrow',
-    'membrane.carrier.parquet',
-    'membrane.carrier.zarr',
-    'membrane.data.ingest.seatunnel',
-    'membrane.data.warehouse.dolphindb',
 )
 _ACTIVE_DOC_SKIP_PARTS = frozenset({'archive', '_generated'})
 _CURRENT_SUPPORT_MARKERS = (
@@ -116,172 +109,6 @@ class TerminalArchitectureContract:
             'ir_families': [row.to_dict() for row in self.ir_families],
             'role_membranes': [row.to_dict() for row in self.role_membranes],
         }
-
-
-def terminal_role_membranes() -> tuple[FrameworkRoleMembrane, ...]:
-    """Return first terminal role membranes for selected framework anchors."""
-    return (
-        FrameworkRoleMembrane(
-            membrane_id='membrane.proof.pants',
-            domain='system.proof',
-            owner_package='di-effect-tooling',
-            owner_ref='di_effect_tooling.repo.architecture.runtime.terminal_contract',
-            framework='pants',
-            role='proof-graph-and-changed-scope-target-selection',
-            role_kind=ROLE_KIND_PROOF_TOOL,
-            canonical_inputs=('SubjectGraphIR', 'ProofGraphIR', 'changed file set'),
-            runtime_outputs=('pants target selection', 'proof selection evidence'),
-            proof_obligations=('changed-scope-parity', 'no-false-negative-selection'),
-            fallback_path='existing repo proof commands remain callable',
-            warm_alternate='current changed-scope and policy-step catalog',
-            cold_exit_substrate='pytest, ruff, type-check, docs, and OpenSpec commands',
-            forbidden_ownership=('semantic-subject-truth', 'chronicle-fact-truth'),
-            deletion_test='Pants can be disabled while repo-owned proof commands still prove subjects.',
-            agent_budget_note='Use generated target/proof packets instead of repo-wide search.',
-            performance_note='Measure changed-proof latency and false-negative parity before promotion.',
-        ),
-        FrameworkRoleMembrane(
-            membrane_id='membrane.delivery.dagger',
-            domain='system.delivery',
-            owner_package='di-effect-tooling',
-            owner_ref='di_effect_tooling.repo.architecture.runtime.terminal_contract',
-            framework='dagger',
-            role='local-hosted-cloud-delivery-program',
-            role_kind=ROLE_KIND_EFFECT_HANDLER,
-            canonical_inputs=('TransitionPlanIR', 'ProofGraphIR', 'container profile'),
-            runtime_outputs=('dagger pipeline run', 'delivery evidence refs'),
-            proof_obligations=('local-hosted-parity', 'evidence-output-parity'),
-            fallback_path='hosted CI YAML remains a thin launcher',
-            warm_alternate='current local command-plane proof flow',
-            cold_exit_substrate='repo command invocations and Docker Compose profiles',
-            forbidden_ownership=('transition-semantics', 'proof-selection-truth'),
-            deletion_test='Dagger pipeline removal leaves equivalent repo commands and evidence refs.',
-            agent_budget_note='Agents reference one delivery packet instead of CI YAML and shell logs.',
-            performance_note='Compare local and hosted wall time plus cache hit behavior before promotion.',
-        ),
-        FrameworkRoleMembrane(
-            membrane_id='membrane.hotpath.rust',
-            domain='capability.hot-path',
-            owner_package='di-effect-data',
-            owner_ref='NativeHotPathIR target contract',
-            framework='rust',
-            role='native-hot-path-provider-rail',
-            role_kind=ROLE_KIND_EFFECT_HANDLER,
-            canonical_inputs=('NativeHotPathIR', 'HotMatrixPublication', 'ArtifactEnvelope'),
-            runtime_outputs=('native kernel artifact', 'fence evidence', 'benchmark evidence'),
-            proof_obligations=(
-                'python-rust-parity',
-                'ffi-boundary-proof',
-                'benchmark-regression-proof',
-            ),
-            fallback_path='Python/NumPy/Arrow handler remains available behind the same IR',
-            warm_alternate='numpy.memmap or Arrow IPC mmap projection',
-            cold_exit_substrate='carrier manifest plus Python handler',
-            forbidden_ownership=('semantic-core', 'dataset-contract', 'feature-contract'),
-            deletion_test='Rust handler can be removed while HotMatrixPublication semantics remain.',
-            agent_budget_note='Expose benchmark/evidence refs, not large native logs.',
-            performance_note='Promote only after representative alpha-reader latency and consistency proof.',
-        ),
-        FrameworkRoleMembrane(
-            membrane_id='membrane.carrier.arrow',
-            domain='capability.carrier',
-            owner_package='di-effect-data',
-            owner_ref='CarrierPublicationIR target contract',
-            framework='arrow',
-            role='columnar-interchange-abi-and-mmap-handoff',
-            role_kind=ROLE_KIND_COMPILER_TARGET,
-            canonical_inputs=('CarrierPublicationIR', 'SchemaContract', 'ArtifactEnvelope'),
-            runtime_outputs=('arrow-ipc artifact', 'schema evidence'),
-            proof_obligations=('schema-roundtrip', 'mmap-read-smoke'),
-            fallback_path='Parquet or in-memory table projection',
-            warm_alternate='parquet',
-            cold_exit_substrate='schema contract plus tabular archive',
-            forbidden_ownership=('dataset-identity', 'quality-truth', 'chronicle-fact'),
-            deletion_test='Arrow artifact can be regenerated from repo-owned publication contract.',
-            agent_budget_note='Agents consume schema and artifact refs instead of table previews.',
-            performance_note='Track zero-copy or mmap read value separately from semantic correctness.',
-        ),
-        FrameworkRoleMembrane(
-            membrane_id='membrane.carrier.parquet',
-            domain='capability.carrier',
-            owner_package='di-effect-data',
-            owner_ref='CarrierPublicationIR target contract',
-            framework='parquet',
-            role='durable-tabular-archive-and-cold-exit',
-            role_kind=ROLE_KIND_COMPILER_TARGET,
-            canonical_inputs=('CarrierPublicationIR', 'DatasetContract', 'SchemaContract'),
-            runtime_outputs=('parquet artifact', 'archive evidence'),
-            proof_obligations=('schema-roundtrip', 'cold-replay-smoke'),
-            fallback_path='Arrow IPC for local interchange',
-            warm_alternate='arrow-ipc',
-            cold_exit_substrate='object-store file set plus manifest',
-            forbidden_ownership=('warehouse-state-truth', 'dataset-contract-truth'),
-            deletion_test='Parquet files can be rebuilt from warehouse/export artifacts and manifest.',
-            agent_budget_note='Use manifest refs instead of embedding row samples in agent packets.',
-            performance_note='Optimize for durable replay and cross-engine reads, not hot mutable arrays.',
-        ),
-        FrameworkRoleMembrane(
-            membrane_id='membrane.carrier.zarr',
-            domain='capability.carrier',
-            owner_package='di-effect-data',
-            owner_ref='CarrierPublicationIR target contract',
-            framework='zarr',
-            role='durable-governed-n-dimensional-array-publication',
-            role_kind=ROLE_KIND_COMPILER_TARGET,
-            canonical_inputs=('CarrierPublicationIR', 'ArrayContract', 'ArtifactEnvelope'),
-            runtime_outputs=('zarr-v3 store', 'array metadata evidence'),
-            proof_obligations=('metadata-roundtrip', 'chunk-consistency-proof'),
-            fallback_path='same-host hot arrays use mmap or Arrow where latency dominates',
-            warm_alternate='icechunk',
-            cold_exit_substrate='array contract plus object-store chunks',
-            forbidden_ownership=('feature-meaning', 'hot-refresh-protocol', 'chronicle-fact'),
-            deletion_test='Zarr store can be replaced by another carrier without changing ArrayContract.',
-            agent_budget_note='Agents inspect array metadata refs, not chunk payloads.',
-            performance_note='Use for durable array publication; do not promote as universal memmap replacement.',
-        ),
-        FrameworkRoleMembrane(
-            membrane_id='membrane.data.ingest.seatunnel',
-            domain='capability.ingest',
-            owner_package='di-effect-data',
-            owner_ref='di_effect_data.platform.target_architecture',
-            framework='seatunnel',
-            role='primary-ingest-and-cdc-target',
-            role_kind=ROLE_KIND_EFFECT_HANDLER,
-            canonical_inputs=('DataSourceContract', 'DatasetContract', 'PipelineGraphIR'),
-            runtime_outputs=('seatunnel plan', 'ingest evidence'),
-            proof_obligations=('connector-profile-proof', 'replay-or-parity-evidence'),
-            fallback_path='repo-owned ingest plan remains serializable',
-            warm_alternate='flink',
-            cold_exit_substrate='connector manifest plus transition plan artifacts',
-            forbidden_ownership=(
-                'dataset-semantics',
-                'pipeline-semantics',
-                'source-contract-truth',
-            ),
-            deletion_test='SeaTunnel plans can be regenerated from repo-owned artifacts.',
-            agent_budget_note='Agent packets reference source and ingest-plan ids only.',
-            performance_note='Measure connector coverage, replay latency, and failure recovery.',
-        ),
-        FrameworkRoleMembrane(
-            membrane_id='membrane.data.warehouse.dolphindb',
-            domain='capability.warehouse',
-            owner_package='di-effect-data',
-            owner_ref='di_effect_data.platform.target_architecture',
-            framework='dolphindb',
-            role='quant-warehouse-and-pit-system-of-record-target',
-            role_kind=ROLE_KIND_EFFECT_HANDLER,
-            canonical_inputs=('DatasetContract', 'ExecutionIR', 'WarehouseExecutionArtifact'),
-            runtime_outputs=('dolphindb script', 'warehouse evidence'),
-            proof_obligations=('pit-correctness-proof', 'native-script-render-proof'),
-            fallback_path='portable archive and replay surfaces remain available',
-            warm_alternate='file-archive-replay',
-            cold_exit_substrate='Parquet archive plus dataset contracts',
-            forbidden_ownership=('semantic-ir', 'query-logical-artifact', 'lineage-truth'),
-            deletion_test='DolphinDB scripts are replaceable from execution artifacts.',
-            agent_budget_note='Agents rely on contracts and evidence refs rather than warehouse UI state.',
-            performance_note='Promote only after representative PIT/query/backtest-serving benchmarks.',
-        ),
-    )
 
 
 def terminal_architecture_contract() -> TerminalArchitectureContract:
