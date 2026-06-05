@@ -34,8 +34,8 @@ None.
 ### Modified Capabilities
 
 - `official-surface-reuse`: subject=official-openspec-authority-wording; reuse=extend;
-  change=records semantic-authority wording for official OpenSpec surfaces while preserving
-  additive repo-local checks; facet:surface=openspec; facet:consumer=agent
+  change=records semantic-authority wording for official OpenSpec surfaces while preserving additive
+  repo-local checks; facet:surface=openspec; facet:consumer=agent
 
 ---
 

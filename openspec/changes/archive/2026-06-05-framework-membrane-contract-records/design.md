@@ -20,8 +20,8 @@ kind vocabulary, JSON projection, and validation.
 - Keep normalization pure and local to the framework membrane module.
 - Keep support statuses as contract constants: `current-lts`, `target-design`, and
   `deferred-post-lts`.
-- Keep role kinds close to the terminal architecture vocabulary: provider, effect handler,
-  compiler target, projection shell, proof tool, and front end.
+- Keep role kinds close to the terminal architecture vocabulary: provider, effect handler, compiler
+  target, projection shell, proof tool, and front end.
 - Let terminal contract pass its required membrane ids into the shared validator so terminal
   coverage stays local without duplicating validation logic.
 - Do not preserve `TerminalRoleMembrane` as an alias shell. Callers must import the canonical shared

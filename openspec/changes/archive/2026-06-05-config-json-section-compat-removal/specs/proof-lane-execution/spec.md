@@ -58,8 +58,8 @@ publication.
 - GIVEN active package or tool code loads TOML configuration or TOML-like health override input
 - WHEN the loader accepts repository-default config file extensions
 - THEN `.toml` MUST be the only default TOML file extension
-- AND the retired `.tml` extension alias MUST NOT be accepted by default loaders or active
-  data-map health override routing
+- AND the retired `.tml` extension alias MUST NOT be accepted by default loaders or active data-map
+  health override routing
 
 #### Scenario: config sections require TOML config files
 
