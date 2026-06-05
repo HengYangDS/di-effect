@@ -211,6 +211,9 @@ def _maintenance_question(row_id: str) -> dict[str, object]:
         'id': row_id,
         'question': row_id,
         'status': 'unresolved',
+        'owner_surface': 'machine-manifests',
+        'opened_date': '2026-06-05',
+        'review_cadence': 'on-trigger',
         'decision_surface': 'OpenSpec',
         'rationale': row_id,
     }
@@ -290,6 +293,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['summary']['surface_family_count'] == 12
     assert report['summary']['maintenance_question_count'] == 3
+    assert report['summary']['unresolved_maintenance_question_count'] == 3
     assert report['summary']['review_trigger_count'] == 3
     assert report['summary']['feedback_loop_count'] == 1
     assert report['summary']['open_residue_count'] == 2
@@ -299,6 +303,9 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
         'strong-claim-chronicle-evidence',
         'generated-map-source',
     ]
+    assert report['maintenance_questions'][0]['owner_surface'] == 'machine-manifests'
+    assert report['maintenance_questions'][0]['opened_date'] == '2026-06-05'
+    assert report['maintenance_questions'][0]['review_cadence'] == 'on-trigger'
     assert [item['id'] for item in report['review_triggers']] == [
         'new-harness-surface',
         'harness-improvement-claim',
@@ -331,6 +338,7 @@ def test_build_agent_harness_status_report_reports_closed_when_no_open_residue(
     assert report['status'] == module.REPORT_STATUS_CLOSED
     assert report['summary']['open_residue_count'] == 0
     assert report['summary']['maintenance_question_count'] == 3
+    assert report['summary']['unresolved_maintenance_question_count'] == 3
     assert report['summary']['review_trigger_count'] == 3
     assert report['summary']['feedback_loop_count'] == 1
     assert report['open_residue'] == ()
@@ -341,6 +349,7 @@ def test_build_agent_harness_status_report_reports_invalid_missing_map(tmp_path:
 
     assert report['status'] == module.REPORT_STATUS_INVALID
     assert report['summary']['validation_issue_count'] == 1
+    assert report['summary']['unresolved_maintenance_question_count'] == 0
     assert report['surface_families'] == ()
     assert report['maintenance_questions'] == ()
     assert report['review_triggers'] == ()

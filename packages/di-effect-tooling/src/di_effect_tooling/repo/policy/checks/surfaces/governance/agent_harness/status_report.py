@@ -90,6 +90,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'external_reference_count': 0,
             'coverage_finding_count': 0,
             'maintenance_question_count': 0,
+            'unresolved_maintenance_question_count': 0,
             'review_trigger_count': 0,
             'feedback_loop_count': 0,
             'residue_counts': {},
@@ -136,11 +137,15 @@ def _summary(
     validation_issues: tuple[str, ...],
 ) -> dict[str, object]:
     residue_counts = Counter(_string(row.get('status')) for row in residue_rows)
+    maintenance_questions = _mapping_list(payload.get('maintenance_questions'))
     return {
         'surface_family_count': len(surface_families),
         'external_reference_count': len(_mapping_list(payload.get('external_reference_models'))),
         'coverage_finding_count': len(_mapping_list(payload.get('coverage_findings'))),
-        'maintenance_question_count': len(_mapping_list(payload.get('maintenance_questions'))),
+        'maintenance_question_count': len(maintenance_questions),
+        'unresolved_maintenance_question_count': sum(
+            1 for row in maintenance_questions if _string(row.get('status')) == 'unresolved'
+        ),
         'review_trigger_count': len(_mapping_list(payload.get('review_triggers'))),
         'feedback_loop_count': len(_mapping_list(payload.get('feedback_loops'))),
         'residue_counts': dict(sorted(residue_counts.items())),
@@ -163,6 +168,9 @@ def _maintenance_question_projection(row: Mapping[str, object]) -> dict[str, obj
         'id': _string(row.get('id')),
         'question': _string(row.get('question')),
         'status': _string(row.get('status')),
+        'owner_surface': _string(row.get('owner_surface')),
+        'opened_date': _string(row.get('opened_date')),
+        'review_cadence': _string(row.get('review_cadence')),
         'decision_surface': _string(row.get('decision_surface')),
         'rationale': _string(row.get('rationale')),
     }

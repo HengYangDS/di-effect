@@ -377,6 +377,9 @@
       "id": "status-report-artifact-posture",
       "question": "Should the generated harness status report become a tracked DocOS artifact or remain an on-demand read-only command projection?",
       "status": "unresolved",
+      "owner_surface": "machine-manifests",
+      "opened_date": "2026-06-05",
+      "review_cadence": "on-contract-change",
       "decision_surface": "OpenSpec or ADR",
       "rationale": "The report is useful as a read-only command projection, but tracked artifact promotion needs a separate decision about ownership and freshness."
     },
@@ -384,6 +387,9 @@
       "id": "strong-claim-chronicle-evidence",
       "question": "Should stronger claims beyond publication completion require direct Chronicle events or allow retained proof evidence with explicit Chronicle refs?",
       "status": "unresolved",
+      "owner_surface": "completion-claims",
+      "opened_date": "2026-06-05",
+      "review_cadence": "on-closeout-claim",
       "decision_surface": "OpenSpec control-plane coordination",
       "rationale": "The current harness closure keeps completion claims bounded; stronger claims need an explicit evidence contract."
     },
@@ -391,6 +397,9 @@
       "id": "generated-map-source",
       "question": "Should the machine map become generated from multiple SSOT files after the schema proves useful?",
       "status": "unresolved",
+      "owner_surface": "machine-manifests",
+      "opened_date": "2026-06-05",
+      "review_cadence": "on-contract-change",
       "decision_surface": "OpenSpec agent-surface contracts",
       "rationale": "The current checked JSON map is sufficient, while generated ownership would require a new source and synchronization proof."
     }

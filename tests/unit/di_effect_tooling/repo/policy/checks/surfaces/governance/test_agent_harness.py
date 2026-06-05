@@ -242,6 +242,9 @@ def _maintenance_question(row_id: str) -> dict[str, object]:
         'id': row_id,
         'question': row_id,
         'status': 'unresolved',
+        'owner_surface': 'machine-manifests',
+        'opened_date': '2026-06-05',
+        'review_cadence': 'on-trigger',
         'decision_surface': 'OpenSpec',
         'rationale': row_id,
     }
@@ -572,6 +575,105 @@ def test_collect_agent_harness_surface_map_issues_flags_missing_maintenance_ques
     assert (
         'docs/_meta/agent_harness_surface_map.json: '
         'maintenance_questions[status-report-artifact-posture].decision_surface must be non-empty'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_unknown_maintenance_question_owner(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    questions = list(payload['maintenance_questions'])
+    question = dict(questions[0])
+    question['owner_surface'] = 'unknown-surface'
+    questions[0] = question
+    payload['maintenance_questions'] = questions
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'maintenance_questions[status-report-artifact-posture].owner_surface must reference '
+        'a declared surface family'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_invalid_maintenance_question_status(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    questions = list(payload['maintenance_questions'])
+    question = dict(questions[0])
+    question['status'] = 'open'
+    questions[0] = question
+    payload['maintenance_questions'] = questions
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'maintenance_questions[status-report-artifact-posture].status must be one of '
+        "['decided', 'deferred', 'unresolved']"
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_invalid_maintenance_question_opened_date(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    questions = list(payload['maintenance_questions'])
+    question = dict(questions[0])
+    question['opened_date'] = 'June 5 2026'
+    questions[0] = question
+    payload['maintenance_questions'] = questions
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'maintenance_questions[status-report-artifact-posture].opened_date must use YYYY-MM-DD'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_maintenance_question_after_map_date(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    questions = list(payload['maintenance_questions'])
+    question = dict(questions[0])
+    question['opened_date'] = '2026-06-06'
+    questions[0] = question
+    payload['maintenance_questions'] = questions
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'maintenance_questions[status-report-artifact-posture].opened_date must not be later '
+        'than last_updated'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_invalid_maintenance_question_cadence(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    questions = list(payload['maintenance_questions'])
+    question = dict(questions[0])
+    question['review_cadence'] = 'eventually'
+    questions[0] = question
+    payload['maintenance_questions'] = questions
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'maintenance_questions[status-report-artifact-posture].review_cadence must be one of '
+        "['on-closeout-claim', 'on-contract-change', 'on-trigger']"
     ) in issues
 
 

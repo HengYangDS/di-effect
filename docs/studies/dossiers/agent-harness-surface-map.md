@@ -78,16 +78,16 @@ This dossier exists because the earlier implementation answer was too narrow. Th
 completion-claim work improved one projection, but it did not cover the full agent-harness question
 raised across the conversation.
 
-| Conversation demand                                          | Coverage in this change                                                                                                                                            | Remaining boundary                                                                  |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Research agent-harness best practice                         | Compares OpenSpec upstream, GitHub Spec Kit, Superpowers, and MCP as reference models.                                                                             | External models remain evidence, not imported authority.                            |
-| Combine with current repository facts                        | Maps Tao, agent entrypoints, directives, OpenSpec, skills, MCP, control plane, worktrees, proofs, and Chronicle.                                                   | The map is descriptive metadata checked by governance, not a runtime authority.     |
-| Think from Tao and first principles                          | Defines harness as the Tao-chain membrane from intent to judged evidence.                                                                                          | Tao remains the source text; the map must not become a second ontology.             |
-| Allow creative or destructive design                         | Identifies authority-flattening and wrapper preservation as defects; keeps only bounded owner surfaces.                                                            | Destructive cleanup still requires subject-specific OpenSpec transitions.           |
-| Treat OpenSpec, Spec Kit, Superpowers, and skills as harness | Classifies them as harness surfaces or external harness analogues, not as out-of-scope tooling.                                                                    | Only repo-local OpenSpec and tracked skills are normative here.                     |
-| Require TDD to appear in the harness, not only in rhetoric   | Adds a checked `feedback_loops` row that names failure signal, implementation response, refactor signal, and proof refs.                                           | The loop governs behavior-changing harness work; it is not a new lifecycle root.    |
-| Move from analysis to implementation                         | Adds machine JSON, research dossier, doc registry projection, OpenSpec deltas, doctor proof, Chronicle-bound claims, residue status, and status report projection. | Status remains derived from the map instead of becoming a new authority.            |
-| Close out without overclaiming                               | Records completion claims as one projection and requires wider mapped-family evaluation for full claims.                                                           | Full execution truth still depends on validation, archive, and task closeout proof. |
+| Conversation demand                                          | Coverage in this change                                                                                                                          | Remaining boundary                                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| Research agent-harness best practice                         | Compares OpenSpec upstream, GitHub Spec Kit, Superpowers, and MCP as reference models.                                                           | External models remain evidence, not imported authority.                            |
+| Combine with current repository facts                        | Maps Tao, agent entrypoints, directives, OpenSpec, skills, MCP, control plane, worktrees, proofs, and Chronicle.                                 | The map is descriptive metadata checked by governance, not a runtime authority.     |
+| Think from Tao and first principles                          | Defines harness as the Tao-chain membrane from intent to judged evidence.                                                                        | Tao remains the source text; the map must not become a second ontology.             |
+| Allow creative or destructive design                         | Identifies authority-flattening and wrapper preservation as defects; keeps only bounded owner surfaces.                                          | Destructive cleanup still requires subject-specific OpenSpec transitions.           |
+| Treat OpenSpec, Spec Kit, Superpowers, and skills as harness | Classifies them as harness surfaces or external harness analogues, not as out-of-scope tooling.                                                  | Only repo-local OpenSpec and tracked skills are normative here.                     |
+| Require TDD to appear in the harness, not only in rhetoric   | Adds a checked `feedback_loops` row that names failure signal, implementation response, refactor signal, and proof refs.                         | The loop governs behavior-changing harness work; it is not a new lifecycle root.    |
+| Move from analysis to implementation                         | Adds machine JSON, dossier, registry projection, OpenSpec deltas, doctor proof, residue/status reports, and maintenance-question queue metadata. | Status remains derived from the map instead of becoming a new authority.            |
+| Close out without overclaiming                               | Records completion claims as one projection and requires wider mapped-family evaluation for full claims.                                         | Full execution truth still depends on validation, archive, and task closeout proof. |
 
 ## First-Principles Completeness Tests
 
@@ -168,6 +168,7 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | External workflow vocabulary can drift into authority text | medium | Closed by the agent-harness doctor that blocks external analogue terms in agent authority surfaces. |
 | Spec, skill, MCP, and control-plane maps are separate      | medium | Closed by the read-only generated harness status report over the map and residue ledger.            |
 | Test-first feedback loop was not machine-readable          | medium | Closed by checked `feedback_loops` rows and status projection.                                      |
+| Maintenance questions were prose-only                      | medium | Closed by owner, opened-date, status, cadence validation, and unresolved-count projection.          |
 
 ## Residue Status
 
@@ -181,6 +182,14 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | Generated harness status report   | closed   | machine-manifests | Bound to the status report builder, CLI command, tests, and spec.          |
 | External vocabulary drift guard   | closed   | agent-entrypoints | Bound to the agent-harness doctor, focused tests, and spec.                |
 | Test-first feedback-loop contract | closed   | proof-lanes       | Bound to feedback loop row validation, status projection, tests, and spec. |
+
+## Maintenance Question Queue
+
+| Question                        | Status     | Owner surface     | Opened     | Review cadence     | Decision surface                    |
+| ------------------------------- | ---------- | ----------------- | ---------- | ------------------ | ----------------------------------- |
+| Status report artifact posture  | unresolved | machine-manifests | 2026-06-05 | on-contract-change | OpenSpec or ADR                     |
+| Strong claim Chronicle evidence | unresolved | completion-claims | 2026-06-05 | on-closeout-claim  | OpenSpec control-plane coordination |
+| Generated map source            | unresolved | machine-manifests | 2026-06-05 | on-contract-change | OpenSpec agent-surface contracts    |
 
 ## Risks
 

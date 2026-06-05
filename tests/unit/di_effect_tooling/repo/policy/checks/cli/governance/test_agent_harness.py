@@ -122,6 +122,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
             'summary': {
                 'surface_family_count': 12,
                 'maintenance_question_count': 3,
+                'unresolved_maintenance_question_count': 3,
                 'review_trigger_count': 3,
                 'feedback_loop_count': 1,
                 'residue_counts': {'closed': 7},
@@ -146,4 +147,5 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
 
     output = capsys.readouterr().out
     assert exit_code == 0
+    assert re.search(r'^  Unresolved questions\s+: 3$', output, flags=re.MULTILINE)
     assert re.search(r'^  Feedback loops\s+: 1$', output, flags=re.MULTILINE)

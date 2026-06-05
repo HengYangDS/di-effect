@@ -58,6 +58,10 @@ _REQUIRED_MAINTENANCE_QUESTION_IDS = frozenset(
         'generated-map-source',
     }
 )
+_VALID_MAINTENANCE_QUESTION_STATUSES = frozenset({'decided', 'deferred', 'unresolved'})
+_VALID_MAINTENANCE_REVIEW_CADENCES = frozenset(
+    {'on-closeout-claim', 'on-contract-change', 'on-trigger'}
+)
 _REQUIRED_REVIEW_TRIGGER_IDS = frozenset(
     {
         'new-harness-surface',
@@ -273,6 +277,8 @@ def collect_maintenance_question_issues(
         field='maintenance_questions',
         actual_ids=ids,
     )
+    surface_family_ids = _surface_family_ids(payload)
+    last_updated = _parse_iso_date(_string(payload.get('last_updated')))
     for item in rows:
         question_id = _string(item.get('id')) or '<missing-id>'
         prefix = f'{map_rel_path.as_posix()}: maintenance_questions[{question_id}]'
@@ -280,8 +286,28 @@ def collect_maintenance_question_issues(
             item,
             issues,
             prefix=prefix,
-            fields=('question', 'status', 'decision_surface', 'rationale'),
+            fields=('question', 'decision_surface', 'rationale'),
         )
+        owner_surface = _string(item.get('owner_surface'))
+        if owner_surface not in surface_family_ids:
+            issues.append(f'{prefix}.owner_surface must reference a declared surface family')
+        status = _string(item.get('status'))
+        if status not in _VALID_MAINTENANCE_QUESTION_STATUSES:
+            issues.append(
+                f'{prefix}.status must be one of {sorted(_VALID_MAINTENANCE_QUESTION_STATUSES)!r}'
+            )
+        opened_date = _string(item.get('opened_date'))
+        parsed_opened_date = _parse_iso_date(opened_date)
+        if parsed_opened_date is None:
+            issues.append(f'{prefix}.opened_date must use YYYY-MM-DD')
+        elif last_updated is not None and parsed_opened_date > last_updated:
+            issues.append(f'{prefix}.opened_date must not be later than last_updated')
+        review_cadence = _string(item.get('review_cadence'))
+        if review_cadence not in _VALID_MAINTENANCE_REVIEW_CADENCES:
+            issues.append(
+                f'{prefix}.review_cadence must be one of '
+                f'{sorted(_VALID_MAINTENANCE_REVIEW_CADENCES)!r}'
+            )
 
 
 def collect_review_trigger_issues(
@@ -459,6 +485,12 @@ def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, list):
         return ()
     return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
+
+
+def _surface_family_ids(payload: Mapping[str, object]) -> frozenset[str]:
+    return frozenset(
+        _string(item.get('id')) for item in _mapping_list(payload.get('surface_families'))
+    )
 
 
 def _string(value: object) -> str:
