@@ -143,6 +143,12 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
                     'External mechanism facets',
                     summary.get('external_mechanism_facet_count', 0),
                 ),
+                (
+                    'Conversation constraints',
+                    summary.get('conversation_constraint_count', 0),
+                ),
+                ('Completeness tests', summary.get('completeness_test_count', 0)),
+                ('Coverage findings', summary.get('coverage_finding_count', 0)),
                 ('Maintenance questions', summary.get('maintenance_question_count', 0)),
                 (
                     'Unresolved questions',
@@ -163,6 +169,27 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
             ),
         )
     ]
+    conversation_constraints = tuple(mapping_sequence(report.get('conversation_constraints')))
+    if conversation_constraints:
+        sections.append(
+            section_payload(
+                'Conversation constraints',
+                bullets=_conversation_constraint_lines(conversation_constraints),
+            )
+        )
+    completeness_tests = tuple(mapping_sequence(report.get('completeness_tests')))
+    if completeness_tests:
+        sections.append(
+            section_payload(
+                'Completeness tests',
+                bullets=_completeness_test_lines(completeness_tests),
+            )
+        )
+    coverage_findings = tuple(mapping_sequence(report.get('coverage_findings')))
+    if coverage_findings:
+        sections.append(
+            section_payload('Coverage findings', bullets=_coverage_finding_lines(coverage_findings))
+        )
     external_mechanism_coverage = tuple(mapping_sequence(report.get('external_mechanism_coverage')))
     if external_mechanism_coverage:
         sections.append(
@@ -194,6 +221,34 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
     if issues:
         sections.append(section_payload('Validation detail', bullets=issues))
     return tuple(sections)
+
+
+def _conversation_constraint_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        covered_by = _join_values(string_sequence(item.get('covered_by')))
+        lines.append(f'{_field_text(item, "id")}: {_field_text(item, "constraint")} [{covered_by}]')
+    return tuple(lines)
+
+
+def _completeness_test_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        lines.append(
+            f'{_field_text(item, "id")}: {_field_text(item, "question")} -> '
+            f'{_field_text(item, "expected_answer")}'
+        )
+    return tuple(lines)
+
+
+def _coverage_finding_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        lines.append(
+            f'{_field_text(item, "id")} [{_field_text(item, "status")}]: '
+            f'{_field_text(item, "finding")}'
+        )
+    return tuple(lines)
 
 
 def _external_mechanism_coverage_lines(

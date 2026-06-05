@@ -321,9 +321,13 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
+    assert report['schema_version'] == 3
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['summary']['surface_family_count'] == 12
+    assert report['summary']['conversation_constraint_count'] == 6
+    assert report['summary']['completeness_test_count'] == 4
+    assert report['summary']['coverage_finding_count'] == 5
     assert report['summary']['maintenance_question_count'] == 3
     assert report['summary']['external_reference_count'] == 4
     assert report['summary']['unresolved_maintenance_question_count'] == 3
@@ -346,6 +350,30 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     ]
     assert report['external_reference_models'][0]['mechanism_facets'] == ('spec-change-lifecycle',)
     assert report['external_reference_models'][0]['repo_projection_refs'] == ('surface_families',)
+    assert [item['id'] for item in report['conversation_constraints']] == [
+        'best-practice-research',
+        'current-repo-grounding',
+        'tao-first-principles',
+        'creative-destructive-design',
+        'named-harness-analogues',
+        'implementation-and-closeout',
+    ]
+    assert report['conversation_constraints'][0]['covered_by'] == ('surface_families',)
+    assert [item['id'] for item in report['completeness_tests']] == [
+        'not-one-surface',
+        'authority-not-flattened',
+        'prior-claim-bounded',
+        'repo-change-bounded',
+    ]
+    assert report['completeness_tests'][0]['expected_answer'].startswith('No.')
+    assert [item['id'] for item in report['coverage_findings']] == [
+        'coverage-wide-harness',
+        'gap-no-single-harness-map',
+        'next-chronicle-claim-binding',
+        'next-harness-doctor',
+        'gap-no-test-first-feedback-loop',
+    ]
+    assert report['coverage_findings'][0]['status'] == 'accepted'
     assert report['maintenance_questions'][0]['owner_surface'] == 'machine-manifests'
     assert report['maintenance_questions'][0]['opened_date'] == '2026-06-05'
     assert report['maintenance_questions'][0]['review_cadence'] == 'on-trigger'
@@ -392,7 +420,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 2
+    assert report['schema_version'] == 3
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {
@@ -506,11 +534,17 @@ def test_build_agent_harness_status_report_reports_invalid_missing_map(tmp_path:
 
     assert report['status'] == module.REPORT_STATUS_INVALID
     assert report['summary']['validation_issue_count'] == 1
+    assert report['summary']['conversation_constraint_count'] == 0
+    assert report['summary']['completeness_test_count'] == 0
+    assert report['summary']['coverage_finding_count'] == 0
     assert report['summary']['unresolved_maintenance_question_count'] == 0
     assert report['summary']['decided_maintenance_question_count'] == 0
     assert report['summary']['deferred_maintenance_question_count'] == 0
     assert report['surface_families'] == ()
     assert report['external_reference_models'] == ()
+    assert report['conversation_constraints'] == ()
+    assert report['completeness_tests'] == ()
+    assert report['coverage_findings'] == ()
     assert report['maintenance_questions'] == ()
     assert report['review_triggers'] == ()
     assert report['feedback_loops'] == ()

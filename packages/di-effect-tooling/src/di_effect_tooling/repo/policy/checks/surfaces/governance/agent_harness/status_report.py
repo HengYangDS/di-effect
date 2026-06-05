@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 2
+REPORT_SCHEMA_VERSION = 3
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -46,6 +46,9 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
     surface_families = _mapping_list(payload.get('surface_families'))
     external_references = _mapping_list(payload.get('external_reference_models'))
     external_mechanism_coverage = _external_mechanism_coverage(external_references)
+    conversation_constraints = _mapping_list(payload.get('conversation_constraints'))
+    completeness_tests = _mapping_list(payload.get('completeness_tests'))
+    coverage_findings = _mapping_list(payload.get('coverage_findings'))
     residue_rows = _mapping_list(payload.get('residue_status'))
     maintenance_questions = _mapping_list(payload.get('maintenance_questions'))
     review_triggers = _mapping_list(payload.get('review_triggers'))
@@ -71,6 +74,13 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
             _external_reference_projection(row) for row in external_references
         ),
         'external_mechanism_coverage': external_mechanism_coverage,
+        'conversation_constraints': tuple(
+            _conversation_constraint_projection(row) for row in conversation_constraints
+        ),
+        'completeness_tests': tuple(
+            _completeness_test_projection(row) for row in completeness_tests
+        ),
+        'coverage_findings': tuple(_coverage_finding_projection(row) for row in coverage_findings),
         'maintenance_questions': tuple(
             _maintenance_question_projection(row) for row in maintenance_questions
         ),
@@ -97,6 +107,8 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'surface_family_count': 0,
             'external_reference_count': 0,
             'external_mechanism_facet_count': 0,
+            'conversation_constraint_count': 0,
+            'completeness_test_count': 0,
             'coverage_finding_count': 0,
             'maintenance_question_count': 0,
             'unresolved_maintenance_question_count': 0,
@@ -111,6 +123,9 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
         'surface_families': (),
         'external_reference_models': (),
         'external_mechanism_coverage': (),
+        'conversation_constraints': (),
+        'completeness_tests': (),
+        'coverage_findings': (),
         'maintenance_questions': (),
         'review_triggers': (),
         'feedback_loops': (),
@@ -157,6 +172,10 @@ def _summary(
         'surface_family_count': len(surface_families),
         'external_reference_count': len(external_references),
         'external_mechanism_facet_count': len(external_mechanism_coverage),
+        'conversation_constraint_count': len(
+            _mapping_list(payload.get('conversation_constraints'))
+        ),
+        'completeness_test_count': len(_mapping_list(payload.get('completeness_tests'))),
         'coverage_finding_count': len(_mapping_list(payload.get('coverage_findings'))),
         'maintenance_question_count': len(maintenance_questions),
         'unresolved_maintenance_question_count': sum(
@@ -225,6 +244,30 @@ def _external_mechanism_coverage(
             }
         )
     return tuple(coverage_rows)
+
+
+def _conversation_constraint_projection(row: Mapping[str, object]) -> dict[str, object]:
+    return {
+        'id': _string(row.get('id')),
+        'constraint': _string(row.get('constraint')),
+        'covered_by': _string_tuple(row.get('covered_by')),
+    }
+
+
+def _completeness_test_projection(row: Mapping[str, object]) -> dict[str, object]:
+    return {
+        'id': _string(row.get('id')),
+        'question': _string(row.get('question')),
+        'expected_answer': _string(row.get('expected_answer')),
+    }
+
+
+def _coverage_finding_projection(row: Mapping[str, object]) -> dict[str, object]:
+    return {
+        'id': _string(row.get('id')),
+        'finding': _string(row.get('finding')),
+        'status': _string(row.get('status')),
+    }
 
 
 def _maintenance_question_projection(row: Mapping[str, object]) -> dict[str, object]:

@@ -2487,6 +2487,19 @@ emitted payload shape.
 - AND it MUST include feedback-loop failure and implementation signals
 - AND the rendering MUST remain derived from the report payload without changing JSON schema version
 
+#### Scenario: status report projects harness context proof rows
+
+- GIVEN the harness surface map contains conversation constraints, completeness tests, and coverage
+  findings
+- WHEN the read-only harness status report is built
+- THEN the JSON report MUST include `conversation_constraints`, `completeness_tests`, and
+  `coverage_findings` rows
+- AND the JSON report summary MUST include conversation constraint, completeness test, and coverage
+  finding counts
+- AND the JSON report schema version MUST be `3`
+- AND the human-readable status report MUST include the context, completeness, and coverage rows
+- AND the rendering MUST remain derived from the report payload without mutating runtime state
+
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
 Agent-facing harness maintenance posture MUST keep unresolved design questions, deferred design
