@@ -7,9 +7,7 @@
 Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.
 
 ---
-
 ## Requirements
-
 ### Requirement: Repo OpenSpec Validation Tracks Direct Capability Semantics
 
 Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract
@@ -480,3 +478,27 @@ pressure from archived invalid facet diagnostics while preserving total inventor
 - WHEN routing-signal Markdown is rendered
 - THEN the topology health section MUST label active invalid facet entries as repair pressure
 - AND archived invalid facet entries MUST remain visible as diagnostic inventory
+
+### Requirement: Facet Issue Inventory Classifies Lifecycle State
+
+Repository OpenSpec routing-signal artifacts MUST classify detailed invalid facet metadata as active
+repair pressure or archived diagnostic inventory while preserving the compatibility detail list.
+
+#### Scenario: routing JSON publishes facet issue inventory metadata
+
+- GIVEN routing-signal evidence records invalid facet metadata from active and archived proposals
+- WHEN `di-effect repo openspec routing-signals` builds its JSON payload
+- THEN the payload MUST include `facet_issue_inventory`
+- AND `facet_issue_inventory.active_invalid_facet_entries` MUST count active invalid facet entries
+- AND `facet_issue_inventory.archived_invalid_facet_entries` MUST count archived invalid facet
+  entries
+- AND `facet_issue_inventory.invalid_facet_entries` MUST remain the total invalid facet entry count
+- AND `facet_issues` MUST remain the detailed compatibility list
+
+#### Scenario: routing Markdown renders invalid facet metadata inventory
+
+- GIVEN routing-signal JSON contains invalid facet metadata details
+- WHEN routing-signal Markdown is rendered
+- THEN the detailed invalid facet section MUST identify itself as inventory
+- AND each rendered row MUST identify active invalid facet entries as repair pressure or archived
+  invalid facet entries as diagnostic inventory

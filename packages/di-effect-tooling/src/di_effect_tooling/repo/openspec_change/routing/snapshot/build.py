@@ -591,10 +591,24 @@ def _build_routing_snapshot_payload(
             'axes': facet_axes,
         },
         'facet_pressure': facet_pressure,
+        'facet_issue_inventory': _build_facet_issue_inventory(snapshot.invalid_facet_entries),
         'facet_issues': snapshot.invalid_facet_entries,
         'topology_health': topology_health,
         'residual_governance': residual_governance,
         'unresolved_routes': snapshot.unresolved_routes,
+    }
+
+
+def _build_facet_issue_inventory(
+    entries: Sequence[Mapping[str, object]],
+) -> dict[str, object]:
+    active_invalid_count, archived_invalid_count = _invalid_facet_lifecycle_counts(entries)
+    return {
+        'active_invalid_facet_entries': active_invalid_count,
+        'archived_invalid_facet_entries': archived_invalid_count,
+        'invalid_facet_entries': len(entries),
+        'detail_key': 'facet_issues',
+        'handling': 'active-repair-archived-inventory',
     }
 
 

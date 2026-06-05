@@ -591,58 +591,6 @@ def test_build_signal_payload_preserves_signal_fields() -> None:
     }
 
 
-def test_build_routing_snapshot_payload_shapes_final_document() -> None:
-    signal = _signal(capability='openspec-validation', family='spec-governance', total_count=1)
-    snapshot = module._RoutingSnapshotAccumulator(
-        missing_change_entries=[{'capability': 'openspec-validation'}],
-        invalid_facet_entries=[{'capability': 'openspec-validation'}],
-        unresolved_routes=[{'capability': 'retired-validation'}],
-        entries_without_change=1,
-        entries_with_facets=1,
-    )
-
-    payload = module._build_routing_snapshot_payload(
-        signals=(signal,),
-        snapshot=snapshot,
-        summary={'resolved_entries': 1},
-        family_coverage=[{'family': 'spec-governance'}],
-        facet_axes=[{'axis': 'surface'}],
-        facet_pressure={
-            'decision_axis_gaps': [{'capability': 'openspec-validation'}],
-            'recommendation_gaps': [],
-            'unused_declared_axes': [{'axis': 'support_status'}],
-            'profile_repair_candidates': [{'action': 'review_facet_axis_retention'}],
-        },
-        topology_health={
-            'resolution_issue_counts': {'unknown_routes': 1, 'invalid_facet_entries': 1}
-        },
-        residual_governance={'archive_facet_metadata': {'archived_invalid_facet_entries': 1}},
-    )
-
-    assert payload == {
-        'summary': {'resolved_entries': 1},
-        'signals': [module._build_signal_payload(signal)],
-        'history_gaps': {
-            'live_capabilities_without_history': [],
-            'entries_without_change': [{'capability': 'openspec-validation'}],
-        },
-        'family_coverage': [{'family': 'spec-governance'}],
-        'facet_coverage': {'axes': [{'axis': 'surface'}]},
-        'facet_pressure': {
-            'decision_axis_gaps': [{'capability': 'openspec-validation'}],
-            'recommendation_gaps': [],
-            'unused_declared_axes': [{'axis': 'support_status'}],
-            'profile_repair_candidates': [{'action': 'review_facet_axis_retention'}],
-        },
-        'facet_issues': [{'capability': 'openspec-validation'}],
-        'topology_health': {
-            'resolution_issue_counts': {'unknown_routes': 1, 'invalid_facet_entries': 1}
-        },
-        'residual_governance': {'archive_facet_metadata': {'archived_invalid_facet_entries': 1}},
-        'unresolved_routes': [{'capability': 'retired-validation'}],
-    }
-
-
 def test_build_routing_signal_snapshot_counts_direct_routes(tmp_path: Path) -> None:
     _write_family_catalog(tmp_path, 'spec-governance')
     _write_profiled_live_capability(

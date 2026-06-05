@@ -35,6 +35,7 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
     facet_coverage = _as_dict(snapshot.get('facet_coverage'))
     facet_pressure = _as_dict(snapshot.get('facet_pressure'))
     profile_repair_candidates = _as_dict_list(facet_pressure.get('profile_repair_candidates'))
+    facet_issue_inventory = _as_dict(snapshot.get('facet_issue_inventory'))
     facet_issues = _as_dict_list(snapshot.get('facet_issues'))
     topology_health = _as_dict(snapshot.get('topology_health'))
     residual_governance = _as_dict(snapshot.get('residual_governance'))
@@ -92,8 +93,8 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
     lines.extend(_render_residual_governance(residual_governance))
     lines.extend(['', '## Metadata Gaps', ''])
     lines.extend(_render_metadata_gaps(_as_dict_list(history_gaps.get('entries_without_change'))))
-    lines.extend(['', '## Facet Issues', ''])
-    lines.extend(_render_facet_issues(facet_issues))
+    lines.extend(['', '## Invalid Facet Metadata Inventory', ''])
+    lines.extend(_render_facet_issue_inventory(facet_issue_inventory, facet_issues))
     lines.extend(['', '## Unresolved Routes', ''])
     lines.extend(_render_unresolved_routes(unresolved))
     return '\n'.join(lines).rstrip() + '\n'
@@ -341,16 +342,36 @@ def _render_metadata_gaps(rows: Sequence[dict[str, object]]) -> list[str]:
 
 
 def _render_facet_issues(rows: Sequence[dict[str, object]]) -> list[str]:
+    return _render_facet_issue_inventory({}, rows)
+
+
+def _render_facet_issue_inventory(
+    inventory: Mapping[str, object],
+    rows: Sequence[dict[str, object]],
+) -> list[str]:
     if not rows:
-        return ['No invalid facet metadata was recorded.']
-    lines: list[str] = []
+        return ['No active or archived invalid facet metadata was recorded.']
+    lines: list[str] = [
+        '- Active invalid facet entries: {}'.format(
+            _dict_int(inventory, 'active_invalid_facet_entries')
+        ),
+        '- Archived invalid facet entries: {}'.format(
+            _dict_int(inventory, 'archived_invalid_facet_entries')
+        ),
+        '- Total invalid facet entries: {}'.format(_dict_int(inventory, 'invalid_facet_entries')),
+    ]
     for row in rows:
         issues = '; '.join(_as_string_list(row.get('issues'))) or 'unknown facet issue'
+        state = str(row.get('state') or '')
+        handling = (
+            'active repair pressure' if state == 'active' else 'archived diagnostic inventory'
+        )
         lines.append(
-            '- `{}` in `{}` ({}) has facet issues: {}'.format(
+            '- `{}` in `{}` ({}; {}) has invalid facet metadata: {}'.format(
                 str(row.get('capability') or ''),
                 str(row.get('change_name') or ''),
-                str(row.get('state') or ''),
+                state,
+                handling,
                 issues,
             )
         )

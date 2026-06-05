@@ -5,6 +5,9 @@
 # ============================================================================
 
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_facet_coverage
+from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
+    _render_facet_issue_inventory,
+)
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_facet_issues
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_facet_pressure
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
@@ -195,6 +198,38 @@ def test_render_profile_repair_candidates_limits_markdown_rows() -> None:
     )
 
 
+def test_render_facet_issue_inventory_labels_lifecycle_semantics() -> None:
+    rendered = _render_facet_issue_inventory(
+        {
+            'active_invalid_facet_entries': 1,
+            'archived_invalid_facet_entries': 1,
+            'invalid_facet_entries': 2,
+        },
+        [
+            {
+                'capability': 'openspec-validation',
+                'change_name': 'active-change',
+                'state': 'active',
+                'issues': ['unknown dynamic facet value `schema-v2` for axis `surface`'],
+            },
+            {
+                'capability': 'taxonomy-governance',
+                'change_name': 'archived-change',
+                'state': 'archived',
+                'issues': ['unknown dynamic facet axis `domain`'],
+            },
+        ],
+    )
+
+    assert rendered == [
+        '- Active invalid facet entries: 1',
+        '- Archived invalid facet entries: 1',
+        '- Total invalid facet entries: 2',
+        '- `openspec-validation` in `active-change` (active; active repair pressure) has invalid facet metadata: unknown dynamic facet value `schema-v2` for axis `surface`',
+        '- `taxonomy-governance` in `archived-change` (archived; archived diagnostic inventory) has invalid facet metadata: unknown dynamic facet axis `domain`',
+    ]
+
+
 def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
     metadata_gaps = _render_metadata_gaps([])
     facet_issues = _render_facet_issues([])
@@ -248,7 +283,7 @@ def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
     )
 
     assert metadata_gaps == ['No `change=` metadata gaps were found.']
-    assert facet_issues == ['No invalid facet metadata was recorded.']
+    assert facet_issues == ['No active or archived invalid facet metadata was recorded.']
     assert facet_pressure == ['No profile facet pressure was recorded.']
     assert residual == [
         '- Archived invalid facet entries: 2 (preserve-archive-text)',
