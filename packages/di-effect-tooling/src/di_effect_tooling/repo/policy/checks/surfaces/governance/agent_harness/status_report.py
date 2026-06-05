@@ -164,7 +164,7 @@ def _surface_projection(row: Mapping[str, object]) -> dict[str, object]:
 
 
 def _maintenance_question_projection(row: Mapping[str, object]) -> dict[str, object]:
-    return {
+    projected: dict[str, object] = {
         'id': _string(row.get('id')),
         'question': _string(row.get('question')),
         'status': _string(row.get('status')),
@@ -174,6 +174,13 @@ def _maintenance_question_projection(row: Mapping[str, object]) -> dict[str, obj
         'decision_surface': _string(row.get('decision_surface')),
         'rationale': _string(row.get('rationale')),
     }
+    decision_date = _string(row.get('decision_date'))
+    if decision_date:
+        projected['decision_date'] = decision_date
+    proof_refs = _string_tuple(row.get('proof_refs'))
+    if proof_refs:
+        projected['proof_refs'] = proof_refs
+    return projected
 
 
 def _review_trigger_projection(row: Mapping[str, object]) -> dict[str, object]:

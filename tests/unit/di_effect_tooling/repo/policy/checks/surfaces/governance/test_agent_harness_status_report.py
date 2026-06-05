@@ -219,6 +219,21 @@ def _maintenance_question(row_id: str) -> dict[str, object]:
     }
 
 
+def _decided_maintenance_question(row_id: str) -> dict[str, object]:
+    row = _maintenance_question(row_id)
+    row.update(
+        {
+            'status': 'decided',
+            'decision_date': '2026-06-05',
+            'proof_refs': [
+                'system/tao.md',
+                'openspec/specs/agent-surface-contracts/spec.md',
+            ],
+        }
+    )
+    return row
+
+
 def _review_trigger(row_id: str) -> dict[str, object]:
     return {
         'id': row_id,
@@ -342,6 +357,29 @@ def test_build_agent_harness_status_report_reports_closed_when_no_open_residue(
     assert report['summary']['review_trigger_count'] == 3
     assert report['summary']['feedback_loop_count'] == 1
     assert report['open_residue'] == ()
+
+
+def test_build_agent_harness_status_report_projects_decided_maintenance_question(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['maintenance_questions'][1] = _decided_maintenance_question(
+        'strong-claim-chronicle-evidence'
+    )
+    _write_valid_repo(tmp_path, payload)
+
+    report = module.build_agent_harness_status_report(tmp_path)
+
+    question = report['maintenance_questions'][1]
+    assert report['summary']['maintenance_question_count'] == 3
+    assert report['summary']['unresolved_maintenance_question_count'] == 2
+    assert question['id'] == 'strong-claim-chronicle-evidence'
+    assert question['status'] == 'decided'
+    assert question['decision_date'] == '2026-06-05'
+    assert question['proof_refs'] == (
+        'system/tao.md',
+        'openspec/specs/agent-surface-contracts/spec.md',
+    )
 
 
 def test_build_agent_harness_status_report_reports_invalid_missing_map(tmp_path: Path) -> None:

@@ -386,12 +386,18 @@
     {
       "id": "strong-claim-chronicle-evidence",
       "question": "Should stronger claims beyond publication completion require direct Chronicle events or allow retained proof evidence with explicit Chronicle refs?",
-      "status": "unresolved",
+      "status": "decided",
       "owner_surface": "completion-claims",
       "opened_date": "2026-06-05",
       "review_cadence": "on-closeout-claim",
+      "decision_date": "2026-06-05",
       "decision_surface": "OpenSpec control-plane coordination",
-      "rationale": "The current harness closure keeps completion claims bounded; stronger claims need an explicit evidence contract."
+      "rationale": "Stronger completion claims require bounded Chronicle refs; retained proof evidence can support the claim but cannot replace Chronicle evidence.",
+      "proof_refs": [
+        "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
+        "tests/unit/di_effect_cli/test_control_plane_task_convergence.py",
+        "openspec/specs/control-plane-coordination/spec.md#publication-completion-becomes-ready-only-with-public-ref-ci-and-chronicle-proof"
+      ]
     },
     {
       "id": "generated-map-source",

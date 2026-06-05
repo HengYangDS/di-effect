@@ -4,8 +4,11 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Callable
 from copy import deepcopy
 from pathlib import Path
+
+import pytest
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surface_map as module
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
@@ -248,6 +251,21 @@ def _maintenance_question(row_id: str) -> dict[str, object]:
         'decision_surface': 'OpenSpec',
         'rationale': row_id,
     }
+
+
+def _decided_maintenance_question(row_id: str) -> dict[str, object]:
+    row = _maintenance_question(row_id)
+    row.update(
+        {
+            'status': 'decided',
+            'decision_date': '2026-06-05',
+            'proof_refs': [
+                'system/tao.md',
+                'openspec/specs/agent-surface-contracts/spec.md',
+            ],
+        }
+    )
+    return row
 
 
 def _review_trigger(row_id: str) -> dict[str, object]:
@@ -578,103 +596,106 @@ def test_collect_agent_harness_surface_map_issues_flags_missing_maintenance_ques
     ) in issues
 
 
-def test_collect_agent_harness_surface_map_issues_flags_unknown_maintenance_question_owner(
+@pytest.mark.parametrize(
+    ('mutation', 'expected_issue'),
+    [
+        (
+            lambda question: question.__setitem__('owner_surface', 'unknown-surface'),
+            'maintenance_questions[status-report-artifact-posture].owner_surface must reference '
+            'a declared surface family',
+        ),
+        (
+            lambda question: question.__setitem__('status', 'open'),
+            'maintenance_questions[status-report-artifact-posture].status must be one of '
+            "['decided', 'deferred', 'unresolved']",
+        ),
+        (
+            lambda question: question.__setitem__('opened_date', 'June 5 2026'),
+            'maintenance_questions[status-report-artifact-posture].opened_date must use YYYY-MM-DD',
+        ),
+        (
+            lambda question: question.__setitem__('opened_date', '2026-06-06'),
+            'maintenance_questions[status-report-artifact-posture].opened_date must not be '
+            'later than last_updated',
+        ),
+        (
+            lambda question: question.__setitem__('review_cadence', 'eventually'),
+            'maintenance_questions[status-report-artifact-posture].review_cadence must be one of '
+            "['on-closeout-claim', 'on-contract-change', 'on-trigger']",
+        ),
+    ],
+)
+def test_collect_agent_harness_surface_map_issues_flags_invalid_maintenance_question_metadata(
     tmp_path: Path,
+    mutation: Callable[[dict[str, object]], object],
+    expected_issue: str,
 ) -> None:
     payload = _valid_payload()
     questions = list(payload['maintenance_questions'])
     question = dict(questions[0])
-    question['owner_surface'] = 'unknown-surface'
+    mutation(question)
     questions[0] = question
     payload['maintenance_questions'] = questions
     _write_valid_repo(tmp_path, payload)
 
     issues = module.collect_agent_harness_surface_map_issues(tmp_path)
 
-    assert (
-        'docs/_meta/agent_harness_surface_map.json: '
-        'maintenance_questions[status-report-artifact-posture].owner_surface must reference '
-        'a declared surface family'
-    ) in issues
+    assert f'docs/_meta/agent_harness_surface_map.json: {expected_issue}' in issues
 
 
-def test_collect_agent_harness_surface_map_issues_flags_invalid_maintenance_question_status(
+def test_collect_agent_harness_surface_map_issues_accepts_decided_maintenance_question(
     tmp_path: Path,
 ) -> None:
     payload = _valid_payload()
     questions = list(payload['maintenance_questions'])
-    question = dict(questions[0])
-    question['status'] = 'open'
-    questions[0] = question
+    questions[1] = _decided_maintenance_question('strong-claim-chronicle-evidence')
+    payload['maintenance_questions'] = questions
+    _write_valid_repo(tmp_path, payload)
+
+    assert module.collect_agent_harness_surface_map_issues(tmp_path) == ()
+
+
+@pytest.mark.parametrize(
+    ('mutation', 'expected_issue'),
+    [
+        (
+            lambda question: question.pop('decision_date'),
+            'maintenance_questions[strong-claim-chronicle-evidence].decision_date must use '
+            'YYYY-MM-DD for decided maintenance questions',
+        ),
+        (
+            lambda question: question.__setitem__('decision_date', '2026-06-04'),
+            'maintenance_questions[strong-claim-chronicle-evidence].decision_date must not be '
+            'before opened_date',
+        ),
+        (
+            lambda question: question.__setitem__('proof_refs', []),
+            'maintenance_questions[strong-claim-chronicle-evidence].proof_refs must be non-empty '
+            'for decided maintenance questions',
+        ),
+        (
+            lambda question: question.__setitem__('proof_refs', ['docs/missing.md']),
+            'maintenance_questions[strong-claim-chronicle-evidence].proof_refs missing '
+            'repository artifact: docs/missing.md',
+        ),
+    ],
+)
+def test_collect_agent_harness_surface_map_issues_flags_invalid_decided_question_proof(
+    tmp_path: Path,
+    mutation: Callable[[dict[str, object]], object],
+    expected_issue: str,
+) -> None:
+    payload = _valid_payload()
+    questions = list(payload['maintenance_questions'])
+    question = _decided_maintenance_question('strong-claim-chronicle-evidence')
+    mutation(question)
+    questions[1] = question
     payload['maintenance_questions'] = questions
     _write_valid_repo(tmp_path, payload)
 
     issues = module.collect_agent_harness_surface_map_issues(tmp_path)
 
-    assert (
-        'docs/_meta/agent_harness_surface_map.json: '
-        'maintenance_questions[status-report-artifact-posture].status must be one of '
-        "['decided', 'deferred', 'unresolved']"
-    ) in issues
-
-
-def test_collect_agent_harness_surface_map_issues_flags_invalid_maintenance_question_opened_date(
-    tmp_path: Path,
-) -> None:
-    payload = _valid_payload()
-    questions = list(payload['maintenance_questions'])
-    question = dict(questions[0])
-    question['opened_date'] = 'June 5 2026'
-    questions[0] = question
-    payload['maintenance_questions'] = questions
-    _write_valid_repo(tmp_path, payload)
-
-    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
-
-    assert (
-        'docs/_meta/agent_harness_surface_map.json: '
-        'maintenance_questions[status-report-artifact-posture].opened_date must use YYYY-MM-DD'
-    ) in issues
-
-
-def test_collect_agent_harness_surface_map_issues_flags_maintenance_question_after_map_date(
-    tmp_path: Path,
-) -> None:
-    payload = _valid_payload()
-    questions = list(payload['maintenance_questions'])
-    question = dict(questions[0])
-    question['opened_date'] = '2026-06-06'
-    questions[0] = question
-    payload['maintenance_questions'] = questions
-    _write_valid_repo(tmp_path, payload)
-
-    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
-
-    assert (
-        'docs/_meta/agent_harness_surface_map.json: '
-        'maintenance_questions[status-report-artifact-posture].opened_date must not be later '
-        'than last_updated'
-    ) in issues
-
-
-def test_collect_agent_harness_surface_map_issues_flags_invalid_maintenance_question_cadence(
-    tmp_path: Path,
-) -> None:
-    payload = _valid_payload()
-    questions = list(payload['maintenance_questions'])
-    question = dict(questions[0])
-    question['review_cadence'] = 'eventually'
-    questions[0] = question
-    payload['maintenance_questions'] = questions
-    _write_valid_repo(tmp_path, payload)
-
-    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
-
-    assert (
-        'docs/_meta/agent_harness_surface_map.json: '
-        'maintenance_questions[status-report-artifact-posture].review_cadence must be one of '
-        "['on-closeout-claim', 'on-contract-change', 'on-trigger']"
-    ) in issues
+    assert f'docs/_meta/agent_harness_surface_map.json: {expected_issue}' in issues
 
 
 def test_collect_agent_harness_surface_map_issues_flags_missing_review_trigger(

@@ -185,11 +185,14 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 ## Maintenance Question Queue
 
-| Question                        | Status     | Owner surface     | Opened     | Review cadence     | Decision surface                    |
-| ------------------------------- | ---------- | ----------------- | ---------- | ------------------ | ----------------------------------- |
-| Status report artifact posture  | unresolved | machine-manifests | 2026-06-05 | on-contract-change | OpenSpec or ADR                     |
-| Strong claim Chronicle evidence | unresolved | completion-claims | 2026-06-05 | on-closeout-claim  | OpenSpec control-plane coordination |
-| Generated map source            | unresolved | machine-manifests | 2026-06-05 | on-contract-change | OpenSpec agent-surface contracts    |
+| Question                        | Status     | Owner surface     | Opened     | Decision date | Review cadence     | Decision surface                    |
+| ------------------------------- | ---------- | ----------------- | ---------- | ------------- | ------------------ | ----------------------------------- |
+| Status report artifact posture  | unresolved | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec or ADR                     |
+| Strong claim Chronicle evidence | decided    | completion-claims | 2026-06-05 | 2026-06-05    | on-closeout-claim  | OpenSpec control-plane coordination |
+| Generated map source            | unresolved | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec agent-surface contracts    |
+
+Decision for strong claim Chronicle evidence: stronger completion claims require bounded Chronicle
+refs. Retained proof evidence can support the claim, but it cannot replace Chronicle evidence.
 
 ## Risks
 
@@ -216,8 +219,6 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 1. Should the generated harness status report eventually become a tracked DocOS artifact, or remain
    an on-demand read-only command projection?
-1. Should future stronger claims beyond publication completion require direct Chronicle events, or
-   allow retained proof evidence that carries explicit Chronicle refs?
 1. Should the machine map become generated from multiple SSOT files after the first stable schema
    proves useful?
 

@@ -2456,6 +2456,9 @@ residue or repository authority.
 - AND each maintenance question opened date MUST use `YYYY-MM-DD` and MUST NOT be after
   `last_updated`
 - AND each maintenance question status and review cadence MUST use bounded values
+- AND each decided maintenance question MUST carry a decision date and repository proof refs
+- AND each decided maintenance question decision date MUST NOT be before its opened date
+- AND each decided maintenance question proof ref MUST reference a repository artifact
 - AND the analysis dossier MUST retain matching `Open Questions` and `Review Triggers` sections
 - AND maintenance questions MUST NOT change the residue status counts
 
@@ -2466,6 +2469,7 @@ residue or repository authority.
 - THEN the JSON report MUST include maintenance question, unresolved maintenance question, and
   review trigger counts
 - AND it MUST project maintenance question owner surface, opened date, and review cadence fields
+- AND it MUST project decision date and proof refs for decided maintenance questions
 - AND it MUST project maintenance question and review trigger rows
 - AND the human-readable status report MUST include the unresolved question count
 - AND valid maintenance posture MUST NOT change a `closed` residue report into `open_residue`

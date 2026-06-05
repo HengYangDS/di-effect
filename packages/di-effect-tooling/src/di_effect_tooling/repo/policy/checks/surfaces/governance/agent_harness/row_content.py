@@ -253,6 +253,7 @@ def collect_coverage_finding_issues(
 
 
 def collect_maintenance_question_issues(
+    root: Path,
     payload: Mapping[str, object],
     issues: list[str],
     *,
@@ -307,6 +308,15 @@ def collect_maintenance_question_issues(
             issues.append(
                 f'{prefix}.review_cadence must be one of '
                 f'{sorted(_VALID_MAINTENANCE_REVIEW_CADENCES)!r}'
+            )
+        if status == 'decided':
+            _collect_decided_maintenance_question_issues(
+                root,
+                item,
+                issues,
+                prefix=prefix,
+                opened_date=parsed_opened_date,
+                last_updated=last_updated,
             )
 
 
@@ -442,6 +452,33 @@ def _collect_repo_artifact_ref_issue(
         return
     if not (root / ref_path).exists():
         issues.append(f'{prefix}.{field} missing repository artifact: {raw_ref}')
+
+
+def _collect_decided_maintenance_question_issues(
+    root: Path,
+    item: Mapping[str, object],
+    issues: list[str],
+    *,
+    prefix: str,
+    opened_date: date | None,
+    last_updated: date | None,
+) -> None:
+    decision_date = _parse_iso_date(_string(item.get('decision_date')))
+    if decision_date is None:
+        issues.append(
+            f'{prefix}.decision_date must use YYYY-MM-DD for decided maintenance questions'
+        )
+    else:
+        if opened_date is not None and decision_date < opened_date:
+            issues.append(f'{prefix}.decision_date must not be before opened_date')
+        if last_updated is not None and decision_date > last_updated:
+            issues.append(f'{prefix}.decision_date must not be later than last_updated')
+    proof_refs = _string_tuple(item.get('proof_refs'))
+    if not proof_refs:
+        issues.append(f'{prefix}.proof_refs must be non-empty for decided maintenance questions')
+        return
+    for raw_ref in proof_refs:
+        _collect_repo_artifact_ref_issue(root, raw_ref, prefix, 'proof_refs', issues)
 
 
 def _collect_required_id_issues(
