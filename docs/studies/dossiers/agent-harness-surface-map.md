@@ -35,10 +35,10 @@ through one vendor, one prompt library, or one execution wrapper?
 | `tools/mcp/README.md`                               | 2026-06-04 | Fact  | Defines MCP as a repo-local bridge/projection layer, not an authority surface.            |
 | `docs/_meta/agent_manifest.json`                    | 2026-06-04 | Fact  | Lists stable agent-facing paths, but not their Tao-chain roles.                           |
 | `docs/_meta/agent_harness_surface_map.json`         | 2026-06-05 | Fact  | Machine-readable map and residue ledger maintained by this change family.                 |
-| OpenSpec upstream README                            | 2026-06-04 | Fact  | Shows proposal/spec/design/tasks/apply/archive as an AI-assisted spec workflow.           |
-| GitHub Spec Kit README                              | 2026-06-04 | Fact  | Shows constitution, specify, plan, tasks, implement, analyze, extensions, and presets.    |
-| Superpowers README                                  | 2026-06-04 | Fact  | Shows composable skills, worktrees, TDD, subagents, review, and branch finish workflows.  |
-| Model Context Protocol architecture docs            | 2026-06-04 | Fact  | Shows protocol-level client/server/tool/resource/prompt boundaries.                       |
+| OpenSpec upstream README                            | 2026-06-05 | Fact  | Shows proposal/spec/design/tasks/apply/archive as an AI-assisted spec workflow.           |
+| GitHub Spec Kit README                              | 2026-06-05 | Fact  | Shows constitution, specify, plan, tasks, implement, analyze, extensions, and presets.    |
+| Superpowers README                                  | 2026-06-05 | Fact  | Shows composable skills, worktrees, TDD, subagents, review, and branch finish workflows.  |
+| Model Context Protocol architecture docs            | 2026-06-05 | Fact  | Shows protocol-level client/server/tool/resource/prompt boundaries.                       |
 
 ## Definition
 

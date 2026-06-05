@@ -181,6 +181,7 @@ def _external_reference(reference_id: str, decision: str) -> dict[str, object]:
         'id': reference_id,
         'name': reference_id,
         'reference_url': f'https://example.com/{reference_id}',
+        'observed_date': '2026-06-05',
         'observed_pattern': 'pattern',
         'repo_decision': decision,
     }
@@ -295,6 +296,44 @@ def test_collect_agent_harness_surface_map_issues_flags_unbounded_external_refer
         'docs/_meta/agent_harness_surface_map.json: '
         'external_reference_models[openspec-upstream].repo_decision must keep the reference '
         'evidentiary or non-authoritative'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_external_reference_observed_date(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    refs = list(payload['external_reference_models'])
+    ref = dict(refs[0])
+    ref.pop('observed_date')
+    refs[0] = ref
+    payload['external_reference_models'] = refs
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'external_reference_models[openspec-upstream].observed_date must use YYYY-MM-DD'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_invalid_external_reference_observed_date(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    refs = list(payload['external_reference_models'])
+    ref = dict(refs[0])
+    ref['observed_date'] = 'June 5 2026'
+    refs[0] = ref
+    payload['external_reference_models'] = refs
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'external_reference_models[openspec-upstream].observed_date must use YYYY-MM-DD'
     ) in issues
 
 

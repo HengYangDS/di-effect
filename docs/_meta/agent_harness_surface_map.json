@@ -241,6 +241,7 @@
       "id": "openspec-upstream",
       "name": "OpenSpec upstream",
       "reference_url": "https://github.com/Fission-AI/OpenSpec",
+      "observed_date": "2026-06-05",
       "observed_pattern": "Proposal, specs, design, tasks, apply, and archive workflow for AI-assisted specification changes.",
       "repo_decision": "Use repo-local OpenSpec governance as normative change lifecycle; treat upstream workflow as reference only."
     },
@@ -248,6 +249,7 @@
       "id": "github-spec-kit",
       "name": "GitHub Spec Kit",
       "reference_url": "https://github.com/github/spec-kit",
+      "observed_date": "2026-06-05",
       "observed_pattern": "Constitution, specify, plan, tasks, implement, analyze, and extension/preset workflow.",
       "repo_decision": "Use as external evidence that spec-driven workflow stacks are harness surfaces; do not import its phase gates as repo authority."
     },
@@ -255,6 +257,7 @@
       "id": "superpowers",
       "name": "Superpowers",
       "reference_url": "https://github.com/obra/superpowers",
+      "observed_date": "2026-06-05",
       "observed_pattern": "Composable skills, automatic skill checks, TDD, worktrees, subagent-driven development, review, and branch finish workflow.",
       "repo_decision": "Use as external evidence that skills and methods are harness surfaces; keep repository skills as the canonical tracked skill layer."
     },
@@ -262,6 +265,7 @@
       "id": "mcp",
       "name": "Model Context Protocol",
       "reference_url": "https://modelcontextprotocol.io/docs/learn/architecture",
+      "observed_date": "2026-06-05",
       "observed_pattern": "Protocol membrane for clients, servers, tools, resources, prompts, and transports.",
       "repo_decision": "Use MCP as adapter/projection layer; do not let MCP own tool semantics or lifecycle truth."
     }

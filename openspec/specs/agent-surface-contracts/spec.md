@@ -2243,6 +2243,15 @@ as owner fields.
 - THEN the normative OpenSpec authority path MUST be keyed as `normative_authority_ref`
 - AND the checker MUST NOT require or preserve a `normative_owner` key
 
+#### Scenario: external harness references carry observed dates
+
+- GIVEN the harness map cites external projects or protocols such as OpenSpec upstream, Spec Kit,
+  Superpowers, or MCP
+- WHEN `di-effect repo check governance agent-harness` validates those references
+- THEN each external reference row MUST carry an `observed_date`
+- AND the observed date MUST use `YYYY-MM-DD`
+- AND the check MUST NOT fetch remote references during local validation
+
 ### Requirement: Agent Harness Surface Maps Have A Read-Only Doctor
 
 Repository governance checks MUST expose a read-only agent harness surface-map doctor that validates

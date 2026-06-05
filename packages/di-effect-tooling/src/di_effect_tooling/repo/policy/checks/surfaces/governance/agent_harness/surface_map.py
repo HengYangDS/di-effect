@@ -10,6 +10,7 @@ Boundary: read-only map inspection only; no repository mutation or runtime state
 # Imports
 # ============================================================================
 
+import re
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -32,6 +33,7 @@ CHECK_HINT = (
     'runtime var/ paths may stay absent in a clean checkout.'
 )
 MAP_REL_PATH = Path('docs') / '_meta' / 'agent_harness_surface_map.json'
+_ISO_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _EXPECTED_SCHEMA_VERSION = 2
 _EXPECTED_TAO_CHAIN = (
     'tao',
@@ -296,6 +298,12 @@ def _collect_external_reference_issues(
         if not url.startswith(('https://', 'http://')):
             issues.append(
                 f'{MAP_REL_PATH.as_posix()}: external_reference_models[{ref_id}].reference_url must be absolute HTTP(S)'
+            )
+        observed_date = _string(item.get('observed_date'))
+        if not _ISO_DATE_RE.match(observed_date):
+            issues.append(
+                f'{MAP_REL_PATH.as_posix()}: '
+                f'external_reference_models[{ref_id}].observed_date must use YYYY-MM-DD'
             )
         decision = _string(item.get('repo_decision')).lower()
         if not any(token in decision for token in ('reference', 'evidence', 'do not', 'not ')):
