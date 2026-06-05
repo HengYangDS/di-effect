@@ -46,7 +46,7 @@ def test_agent_harness_status_cli_emits_json_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -67,7 +67,7 @@ def test_agent_harness_status_cli_emits_json_report(
     payload = json.loads(capsys.readouterr().out)
     assert exit_code == 0
     assert payload['status'] == 'open_residue'
-    assert payload['schema_version'] == 8
+    assert payload['schema_version'] == 9
     assert payload['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
 
 
@@ -81,7 +81,7 @@ def test_agent_harness_status_cli_fails_invalid_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'invalid',
             'authority': {},
@@ -116,7 +116,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -165,7 +165,7 @@ def test_agent_harness_status_cli_renders_external_mechanism_facet_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -209,7 +209,7 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -239,6 +239,8 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
                     'id': 'harness-improvement-claim',
                     'trigger': 'A task claims to improve agent harness behavior.',
                     'required_action': 'Touch mapped surface families or record exclusions.',
+                    'owner_surface': 'machine-manifests',
+                    'proof_refs': ('docs/studies/dossiers/agent-harness-surface-map.md',),
                 },
             ),
             'feedback_loops': (
@@ -266,7 +268,8 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
     assert 'Review trigger actions' in output
     assert (
         'harness-improvement-claim: A task claims to improve agent harness behavior. -> '
-        'Touch mapped surface families or record exclusions.'
+        'Touch mapped surface families or record exclusions. | owner=machine-manifests | '
+        'proof refs: docs/studies/dossiers/agent-harness-surface-map.md'
     ) in output
     assert 'Feedback loop signals' in output
     assert (
@@ -285,7 +288,7 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -344,7 +347,7 @@ def test_agent_harness_status_cli_renders_external_reference_models(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -421,7 +424,7 @@ def test_agent_harness_status_cli_renders_residue_ledger_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -529,7 +532,7 @@ def test_agent_harness_status_cli_renders_authority_refs(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {
@@ -580,7 +583,7 @@ def test_agent_harness_status_cli_renders_tao_chain(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -640,7 +643,7 @@ def test_agent_harness_status_cli_renders_harness_thesis(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -695,7 +698,7 @@ def test_agent_harness_status_cli_renders_maintenance_posture_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},

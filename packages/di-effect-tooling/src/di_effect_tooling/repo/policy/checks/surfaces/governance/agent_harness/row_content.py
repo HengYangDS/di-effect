@@ -279,6 +279,7 @@ def collect_maintenance_question_issues(
 
 
 def collect_review_trigger_issues(
+    root: Path,
     payload: Mapping[str, object],
     issues: list[str],
     *,
@@ -312,6 +313,10 @@ def collect_review_trigger_issues(
             prefix=prefix,
             fields=('trigger', 'required_action'),
         )
+        owner_surface = _string(item.get('owner_surface'))
+        if owner_surface not in _surface_family_ids(payload):
+            issues.append(f'{prefix}.owner_surface must reference a declared surface family')
+        _collect_proof_ref_issues(root, payload, item, issues, prefix=prefix)
 
 
 def collect_feedback_loop_issues(

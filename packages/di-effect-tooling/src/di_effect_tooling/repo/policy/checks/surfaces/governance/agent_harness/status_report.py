@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 8
+REPORT_SCHEMA_VERSION = 9
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -310,6 +310,8 @@ def _review_trigger_projection(row: Mapping[str, object]) -> dict[str, object]:
         'id': _string(row.get('id')),
         'trigger': _string(row.get('trigger')),
         'required_action': _string(row.get('required_action')),
+        'owner_surface': _string(row.get('owner_surface')),
+        'proof_refs': _string_tuple(row.get('proof_refs')),
     }
 
 

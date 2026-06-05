@@ -2425,7 +2425,7 @@ emitted payload shape.
 - THEN the command MUST emit one JSON document with source map ref, authority refs, summary, surface
   family projections, external reference projections, external mechanism coverage, residue status
   rows, open residue rows, and validation issues
-- AND the JSON report schema version MUST be `8`
+- AND the JSON report schema version MUST be `9`
 - AND the JSON report status MUST be `open_residue` when the source map is valid and at least one
   residue row remains open
 
@@ -2513,7 +2513,7 @@ emitted payload shape.
   `coverage_findings` rows
 - AND the JSON report summary MUST include conversation constraint, completeness test, and coverage
   finding counts
-- AND the JSON report schema version MUST be `8`
+- AND the JSON report schema version MUST be `9`
 - AND the human-readable status report MUST include the context, completeness, and coverage rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2523,7 +2523,7 @@ emitted payload shape.
   boundaries
 - WHEN the read-only harness status report is built
 - THEN each JSON `surface_families` row MUST include `role`, `gap`, and `must_not_own`
-- AND the JSON report schema version MUST be `8`
+- AND the JSON report schema version MUST be `9`
 - AND the human-readable status report MUST include surface boundary rows with the surface role and
   negative authority boundary
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
@@ -2565,7 +2565,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains a `tao_chain`
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include the Tao chain from the source map
-- AND the JSON report schema version MUST be `8`
+- AND the JSON report schema version MUST be `9`
 - AND the human-readable status report MUST render the Tao chain
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2574,7 +2574,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains a thesis and `last_updated` date
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include the thesis and map update date from the source map
-- AND the JSON report schema version MUST be `8`
+- AND the JSON report schema version MUST be `9`
 - AND the human-readable status report MUST render the thesis and map update date
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2583,7 +2583,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains completeness-test and coverage-finding proof refs
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include those proof refs on completeness-test and coverage-finding rows
-- AND the JSON report schema version MUST be `8`
+- AND the JSON report schema version MUST be `9`
 - AND the human-readable status report MUST render those proof refs with the context rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2601,7 +2601,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains conversation-constraint proof refs
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include those proof refs on conversation-constraint rows
-- AND the JSON report schema version MUST be `8`
+- AND the JSON report schema version MUST be `9`
 - AND the human-readable status report MUST render those proof refs with the conversation rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2627,6 +2627,9 @@ notes.
 - WHEN `di-effect repo check governance agent-harness` validates maintenance posture
 - THEN the map MUST include required `review_triggers` rows
 - AND each review trigger row MUST carry non-empty trigger and required action text
+- AND each review trigger row MUST name an owner surface declared by `surface_families`
+- AND each review trigger row MUST carry repository-local `proof_refs`
+- AND review trigger proof refs MUST obey repository artifact and Markdown-anchor validation
 - AND review triggers MUST NOT create runtime state or automatic repository mutation
 
 #### Scenario: status report projects maintenance posture
@@ -2635,6 +2638,7 @@ notes.
 - WHEN `di-effect repo check governance agent-harness-status --json` builds the report
 - THEN the JSON report MUST include maintenance question and review trigger counts
 - AND it MUST project maintenance question and review trigger rows
+- AND it MUST project review trigger owner surfaces and proof refs
 - AND valid maintenance posture MUST NOT change a `closed` residue report into `open_residue`
 
 #### Scenario: harness map carries governed maintenance questions
@@ -2665,6 +2669,7 @@ notes.
 - AND it MUST project maintenance question owner surface, opened date, and review cadence fields
 - AND it MUST project decision date and proof refs for decided maintenance questions
 - AND it MUST project maintenance question and review trigger rows
+- AND it MUST project review trigger owner surfaces and proof refs
 - AND the human-readable status report MUST include the unresolved question count
 - AND the human-readable status report MUST include the decided question count
 - AND the human-readable status report MUST include the deferred question count
@@ -2687,6 +2692,25 @@ notes.
 - THEN the JSON summary MUST include `deferred_maintenance_question_count`
 - AND deferred maintenance question rows MUST project `revisit_trigger`
 - AND the human-readable status report MUST include the deferred question count
+
+#### Scenario: harness map carries routed review triggers
+
+- GIVEN `docs/_meta/agent_harness_surface_map.json` carries the agent harness surface map
+- WHEN `di-effect repo check governance agent-harness` validates maintenance posture
+- THEN each review trigger row MUST carry non-empty trigger and required action text
+- AND each review trigger row MUST name an owner surface declared by `surface_families`
+- AND each review trigger row MUST carry repository-local `proof_refs`
+- AND review trigger proof refs MUST obey repository artifact and Markdown-anchor validation
+- AND review triggers MUST NOT create runtime state or automatic repository mutation
+
+#### Scenario: status report projects review trigger routing proof
+
+- GIVEN the harness surface map includes valid review triggers
+- WHEN `di-effect repo check governance agent-harness-status --json` builds the report
+- THEN the JSON report MUST project review trigger owner surfaces and proof refs
+- AND the JSON report schema version MUST be `9`
+- AND the human-readable status report MUST render review trigger owner surfaces and proof refs
+- AND valid maintenance posture MUST NOT change a `closed` residue report into `open_residue`
 
 ### Requirement: Agent Harness Feedback Loops Stay Test-First
 

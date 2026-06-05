@@ -416,10 +416,17 @@ def _external_mechanism_coverage_lines(
 def _review_trigger_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
     lines: list[str] = []
     for item in rows:
-        lines.append(
+        parts = [
             f'{_field_text(item, "id")}: {_field_text(item, "trigger")} -> '
             f'{_field_text(item, "required_action")}'
-        )
+        ]
+        owner_surface = _field_text(item, 'owner_surface')
+        if owner_surface:
+            parts.append(f'owner={owner_surface}')
+        proof_refs = string_sequence(item.get('proof_refs'))
+        if proof_refs:
+            parts.append(f'proof refs: {_join_values(proof_refs)}')
+        lines.append(' | '.join(parts))
     return tuple(lines)
 
 

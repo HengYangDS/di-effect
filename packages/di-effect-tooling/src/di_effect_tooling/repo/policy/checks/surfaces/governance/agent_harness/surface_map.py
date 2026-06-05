@@ -143,7 +143,7 @@ def collect_agent_harness_surface_map_issues(root: Path) -> Sequence[str]:
     collect_completeness_test_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
     collect_coverage_finding_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
     collect_maintenance_question_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
-    collect_review_trigger_issues(payload, issues, map_rel_path=MAP_REL_PATH)
+    collect_review_trigger_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
     collect_feedback_loop_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
     _collect_residue_status_issues(root, payload, issues)
     issues.extend(collect_dossier_residue_drift_issues(root, payload, map_rel_path=MAP_REL_PATH))

@@ -27,7 +27,7 @@ def test_agent_harness_status_cli_renders_context_proof_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 8,
+            'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
