@@ -9,7 +9,9 @@ engines, provider execution, metadata portals, schedulers, and P312-only backend
 or deferred until separately proven.
 
 ---
+
 ## Requirements
+
 ### Requirement: REQ-PIT-001
 
 The platform MUST support point-in-time recovery.
