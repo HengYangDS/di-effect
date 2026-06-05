@@ -563,6 +563,15 @@ dynamic facet coverage policy.
 - THEN validation MUST fail
 - AND capability-profile checks MUST NOT treat the unknown coverage axis as satisfied
 
+#### Scenario: invalid policy metadata fails before coverage consumers
+
+- GIVEN the dynamic facet registry omits `[meta]` or declares invalid identity metadata
+- WHEN dynamic facet policy validation runs
+- THEN validation MUST fail before capability profile or active proposal coverage consumers treat the
+  registry as valid
+- AND accepted metadata MUST require positive integer `version`, `active` `status`, and `updated` in
+  `YYYY-MM-DD` format
+
 #### Scenario: shared coverage policy loader remains surface-neutral
 
 - GIVEN capability profile validation and active proposal validation both load the dynamic facet

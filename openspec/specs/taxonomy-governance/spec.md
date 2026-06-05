@@ -477,6 +477,15 @@ live spec paths as ownership truth.
 - THEN each referenced axis MUST resolve through the tracked dynamic facet registry
 - AND the repository MUST NOT introduce a second central capability registry for coverage policy
 
+#### Scenario: facet registry carries policy identity metadata
+
+- GIVEN `.config/tooling/repo/openspec_dynamic_facets.toml` declares `[meta]` with policy identity
+  metadata
+- WHEN maintainers update dynamic facet policy version, status, or update date
+- THEN that metadata MUST remain in the same tracked dynamic facet registry as the axis and coverage
+  policy tables
+- AND the repository MUST NOT introduce a second dynamic facet policy metadata registry
+
 #### Scenario: authority coverage accepts equivalent authority dimensions
 
 - GIVEN a capability profile must express authority coverage
