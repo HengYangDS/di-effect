@@ -141,8 +141,8 @@ budgets apply; do not duplicate target values here.
 - **Compatibility**: \[Python version range; runtime and portability lanes are defined in
   [Python portability authority][ref-3]; CI matrices and [`tox.ini`](../../../tox.ini) are
   projections\]
-- **Typing portability**: \[Use stdlib typing surfaces directly; future typing-backport use
-  requires a new governed Python portability contract; do not add runtime backport wrappers\]
+- **Typing portability**: \[Use stdlib typing surfaces directly; future typing-backport use requires
+  a new governed Python portability contract; do not add runtime backport wrappers\]
 - **Project Standard**: \[e.g., direct `attrs.frozen` imports with package-local dependency; see
   [Guidelines: Context + Rationale (Docs Mirror)][ref-1]\]
 - **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in
