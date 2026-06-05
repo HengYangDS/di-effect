@@ -31,6 +31,8 @@ from di_effect_contracts.repo.providers.frameworks import FrameworkRoleMembrane
 from di_effect_contracts.repo.providers.frameworks import validate_framework_role_membranes
 from di_effect_contracts.repo.style.audits import ImplementationStyleAudit
 from di_effect_contracts.repo.style.audits import validate_implementation_style_audits
+from di_effect_contracts.repo.style.examples import ImplementationStyleExample
+from di_effect_contracts.repo.style.examples import validate_implementation_style_examples
 from di_effect_contracts.repo.style.pilots import ImplementationStylePilot
 from di_effect_contracts.repo.style.pilots import validate_implementation_style_pilots
 from di_effect_stdlib.io.text import read_lines
@@ -47,6 +49,18 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
     REQUIRED_TERMINAL_STYLE_SURFACES,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import terminal_style_audits
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    REQUIRED_TERMINAL_STYLE_EXAMPLE_RAILS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    REQUIRED_TERMINAL_STYLE_EXAMPLE_SURFACES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    REQUIRED_TERMINAL_STYLE_EXAMPLES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    terminal_style_examples,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
     REQUIRED_TERMINAL_STYLE_PILOT_RAILS,
 )
@@ -119,6 +133,7 @@ class TerminalArchitectureContract:
     ir_families: tuple[IRFamily, ...] = field(factory=tuple, converter=tuple)
     role_membranes: tuple[FrameworkRoleMembrane, ...] = field(factory=tuple, converter=tuple)
     style_audits: tuple[ImplementationStyleAudit, ...] = field(factory=tuple, converter=tuple)
+    style_examples: tuple[ImplementationStyleExample, ...] = field(factory=tuple, converter=tuple)
     style_pilots: tuple[ImplementationStylePilot, ...] = field(factory=tuple, converter=tuple)
     hot_path_proof_packs: tuple[NativeHotPathProofPack, ...] = field(
         factory=tuple,
@@ -133,6 +148,8 @@ class TerminalArchitectureContract:
             object.__setattr__(self, 'role_membranes', terminal_role_membranes())
         if not self.style_audits:
             object.__setattr__(self, 'style_audits', terminal_style_audits())
+        if not self.style_examples:
+            object.__setattr__(self, 'style_examples', terminal_style_examples())
         if not self.style_pilots:
             object.__setattr__(self, 'style_pilots', terminal_style_pilots())
         if not self.hot_path_proof_packs:
@@ -153,6 +170,7 @@ class TerminalArchitectureContract:
             'ir_families': [row.to_dict() for row in self.ir_families],
             'role_membranes': [row.to_dict() for row in self.role_membranes],
             'style_audits': [row.to_dict() for row in self.style_audits],
+            'style_examples': [row.to_dict() for row in self.style_examples],
             'style_pilots': [row.to_dict() for row in self.style_pilots],
             'hot_path_proof_packs': [row.to_dict() for row in self.hot_path_proof_packs],
         }
@@ -179,6 +197,7 @@ def validate_terminal_architecture_contract(
     issues.extend(validate_terminal_ir_families(contract.ir_families))
     issues.extend(validate_terminal_role_membranes(contract.role_membranes))
     issues.extend(validate_terminal_style_audits(contract.style_audits))
+    issues.extend(_validate_terminal_style_examples(contract.style_examples))
     issues.extend(validate_terminal_style_pilots(contract.style_pilots))
     issues.extend(validate_terminal_hot_path_proof_packs(contract.hot_path_proof_packs))
     return tuple(issues)
@@ -285,6 +304,18 @@ def _duplicate_value_issues(values: Iterable[str], *, label: str) -> list[str]:
             duplicates.append(value)
         seen.add(value)
     return [f'duplicate {label}: {value}' for value in sorted(set(duplicates))]
+
+
+def _validate_terminal_style_examples(
+    examples: Sequence[ImplementationStyleExample],
+) -> tuple[str, ...]:
+    return validate_implementation_style_examples(
+        examples,
+        required_example_ids=REQUIRED_TERMINAL_STYLE_EXAMPLES,
+        required_surface_kinds=REQUIRED_TERMINAL_STYLE_EXAMPLE_SURFACES,
+        required_rails=REQUIRED_TERMINAL_STYLE_EXAMPLE_RAILS,
+        missing_label='terminal implementation style examples',
+    )
 
 
 def _relative_path(root: Path, path: Path) -> Path:

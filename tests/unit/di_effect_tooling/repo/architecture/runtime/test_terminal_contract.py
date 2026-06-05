@@ -1,5 +1,9 @@
 """Tests for terminal architecture contract helpers."""
 
+# ============================================================================
+# Imports
+# ============================================================================
+
 from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
@@ -13,6 +17,11 @@ from di_effect_contracts.repo.proofs.hot_path.shared.constants import (
 from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_contracts.repo.style.audits import IMPLEMENTATION_STYLE_AUDIT_SCHEMA_VERSION
+from di_effect_contracts.repo.style.examples import DI_EFFECT_IMPLEMENTATION_FLOW
+from di_effect_contracts.repo.style.examples import IMPLEMENTATION_STYLE_EXAMPLE_SCHEMA_VERSION
+from di_effect_contracts.repo.style.examples import STYLE_EXAMPLE_SUPPORT_CLAIM
+from di_effect_contracts.repo.style.examples import ImplementationStyleExample
+from di_effect_contracts.repo.style.examples import validate_implementation_style_examples
 from di_effect_contracts.repo.style.pilots import IMPLEMENTATION_STYLE_PILOT_SCHEMA_VERSION
 from di_effect_contracts.repo.style.pilots import STYLE_PILOT_STATUS_TARGET_RECORDED
 from di_effect_contracts.repo.style.pilots import STYLE_PILOT_SUPPORT_CLAIM
@@ -29,6 +38,18 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
     REQUIRED_TERMINAL_STYLE_SURFACES,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import terminal_style_audits
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    REQUIRED_TERMINAL_STYLE_EXAMPLE_RAILS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    REQUIRED_TERMINAL_STYLE_EXAMPLE_SURFACES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    REQUIRED_TERMINAL_STYLE_EXAMPLES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
+    terminal_style_examples,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
     REQUIRED_TERMINAL_STYLE_PILOT_RAILS,
 )
@@ -73,6 +94,27 @@ from di_effect_tooling.repo.architecture.runtime.terminal_role_membranes import 
 from di_effect_tooling.repo.architecture.runtime.terminal_role_membranes import (
     terminal_role_membranes,
 )
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _validate_terminal_style_examples(
+    examples: tuple[ImplementationStyleExample, ...],
+) -> tuple[str, ...]:
+    return validate_implementation_style_examples(
+        examples,
+        required_example_ids=REQUIRED_TERMINAL_STYLE_EXAMPLES,
+        required_surface_kinds=REQUIRED_TERMINAL_STYLE_EXAMPLE_SURFACES,
+        required_rails=REQUIRED_TERMINAL_STYLE_EXAMPLE_RAILS,
+        missing_label='terminal implementation style examples',
+    )
+
+
+# ============================================================================
+# Tests
+# ============================================================================
 
 
 def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes() -> None:
@@ -136,6 +178,30 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert audit['local_mechanism_deletion_candidates']
         assert audit['proof_closure']
         assert audit['forbidden_coupling']
+
+    example_rows = cast(list[Mapping[str, object]], payload['style_examples'])
+    example_ids = {row['example_id'] for row in example_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_EXAMPLES) <= example_ids
+    example_rails = {row['rail'] for row in example_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_EXAMPLE_RAILS) <= example_rails
+    example_surfaces = {row['surface_kind'] for row in example_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_EXAMPLE_SURFACES) <= example_surfaces
+    for example in example_rows:
+        assert example['schema_version'] == IMPLEMENTATION_STYLE_EXAMPLE_SCHEMA_VERSION
+        assert example['implementation_flow'] == list(DI_EFFECT_IMPLEMENTATION_FLOW)
+        assert example['support_claim'] == STYLE_EXAMPLE_SUPPORT_CLAIM
+        assert example['declaration_ref']
+        assert example['artifact_envelope_ref']
+        assert example['typed_ir_ref']
+        assert example['effect_program_ref']
+        assert example['injected_handler_env_ref']
+        assert example['result_ref']
+        assert example['evidence_bundle_ref']
+        assert example['chronicle_fact_ref']
+        assert example['allowed_edge_refs']
+        assert example['forbidden_patterns']
+        assert example['proof_refs']
+        assert example['deletion_test']
 
     pilot_rows = cast(list[Mapping[str, object]], payload['style_pilots'])
     pilot_ids = {row['pilot_id'] for row in pilot_rows}
@@ -291,6 +357,41 @@ def test_terminal_style_audit_records_cover_bp034_migration_surfaces() -> None:
     )
 
 
+def test_terminal_style_example_records_cover_phase3_guide_surfaces() -> None:
+    examples = {example.example_id: example for example in terminal_style_examples()}
+
+    assert _validate_terminal_style_examples(tuple(examples.values())) == ()
+    assert set(REQUIRED_TERMINAL_STYLE_EXAMPLES) == set(examples)
+    assert len(examples) == 3
+    assert {
+        'cli',
+        'adapter',
+        'data_pipeline',
+    } == {example.surface_kind for example in examples.values()}
+    assert {
+        'system',
+        'shared',
+        'capability',
+    } == {example.rail for example in examples.values()}
+    assert all(
+        example.implementation_flow == DI_EFFECT_IMPLEMENTATION_FLOW
+        for example in examples.values()
+    )
+    assert (
+        'parser-callback-owns-domain-semantics'
+        in examples['style-example.cli.declaration-shell'].forbidden_patterns
+    )
+    assert (
+        'provider-object-crosses-neutral-port'
+        in examples['style-example.adapter.provider-membrane'].forbidden_patterns
+    )
+    assert (
+        'scheduler-dag-as-authority'
+        in examples['style-example.data-pipeline.runtime-plan'].forbidden_patterns
+    )
+    assert all(example.support_claim == 'style-guide-example-only' for example in examples.values())
+
+
 def test_terminal_style_pilot_records_cover_first_rail_subjects() -> None:
     pilots = {pilot.pilot_id: pilot for pilot in terminal_style_pilots()}
 
@@ -377,6 +478,19 @@ def test_terminal_style_audit_validation_rejects_missing_surface() -> None:
         'terminal implementation style audits must include the policy surface',
         'terminal implementation style audits must include the adapter surface',
         'terminal implementation style audits must include the data_pipeline surface',
+    )
+
+
+def test_terminal_style_example_validation_rejects_missing_surface_and_rail() -> None:
+    example = terminal_style_examples()[0]
+    missing_ids = sorted(set(REQUIRED_TERMINAL_STYLE_EXAMPLES) - {example.example_id})
+
+    assert _validate_terminal_style_examples((example,)) == (
+        f'missing terminal implementation style examples: {",".join(missing_ids)}',
+        'terminal implementation style examples must include the shared rail',
+        'terminal implementation style examples must include the capability rail',
+        'terminal implementation style examples must include the adapter surface',
+        'terminal implementation style examples must include the data_pipeline surface',
     )
 
 
