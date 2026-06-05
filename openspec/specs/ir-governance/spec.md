@@ -80,6 +80,13 @@ Selected framework integrations MUST sit behind explicit role membranes.
 - AND `current-lts` support status MUST require explicit promotion evidence refs
 - AND target-design membranes MUST NOT be treated as provider execution or backend activation
 
+#### Scenario: terminal overclaim scanning uses canonical text IO
+
+- GIVEN terminal architecture contract helpers scan active documentation for framework overclaims
+- WHEN the scanner reads candidate documentation paths
+- THEN it MUST use canonical repository text IO helpers
+- AND it MUST NOT open-code `Path.read_text(...).splitlines()`
+
 ### Requirement: No Wrapper Empire Around Selected Frameworks
 
 Selected framework integrations MUST stay thin around repo-owned artifacts and MUST NOT become local

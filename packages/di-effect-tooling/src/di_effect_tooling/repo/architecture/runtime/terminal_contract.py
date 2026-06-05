@@ -18,6 +18,7 @@ from pathlib import Path
 from attrs import field
 from attrs import frozen
 
+from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.architecture.runtime.terminal_records import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_tooling.repo.architecture.runtime.terminal_records import (
     SUPPORT_STATUS_DEFERRED_POST_LTS,
@@ -442,8 +443,7 @@ def collect_terminal_framework_overclaim_issues(
         rel_path = _relative_path(root, path)
         if _should_skip_active_doc_path(rel_path):
             continue
-        text = path.read_text(encoding='utf-8')
-        for line_number, line in enumerate(text.splitlines(), start=1):
+        for line_number, line in enumerate(read_lines(path, encoding='utf-8'), start=1):
             issues.extend(
                 _line_overclaim_issues(
                     rel_path=rel_path,
