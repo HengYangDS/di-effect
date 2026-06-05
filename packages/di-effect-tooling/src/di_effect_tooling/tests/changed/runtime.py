@@ -63,7 +63,6 @@ from .common import prune_covered_paths
 # Types and Constants
 # ============================================================================
 
-_RUN_TESTS_BASETEMP = str(Path('var') / 'tmp' / 'pytest')
 _TEST_ENV_STRIP_NAMES = (
     *control_plane_env_groups.ALL_CONTROL_PLANE_TRANSPORT_ENV_NAMES,
     'DI_EFFECT_HOOKS',
@@ -308,7 +307,6 @@ def _run_changed_tests(args: RuntimeNamespace, remainder: list[str]) -> int:
         overrides=_changed_run_tests_overrides(args),
         pytest_args=pytest_args,
     )
-    run_args.extend(['--basetemp', _RUN_TESTS_BASETEMP])
     if evidence.evidence_dir:
         run_args.extend(['--evidence-dir', str(evidence.evidence_dir / 'tests')])
 
