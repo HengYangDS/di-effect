@@ -172,6 +172,12 @@ decision = "retain"
 reason = "current denotes the resolved active execution snapshot selected for each task."
 
 [[symbol_entries]]
+path = "packages/di-effect-tooling/src/di_effect_tooling/repo/architecture/runtime/terminal_records.py"
+symbol = "SUPPORT_STATUS_CURRENT_LTS"
+decision = "retain"
+reason = "current identifies the OpenSpec/runtime support status value current-lts for terminal role membranes, not an editorial freshness claim."
+
+[[symbol_entries]]
 path = "packages/di-effect-cli/src/di_effect_cli/control_plane/git/branches.py"
 symbol = "git_current_branch"
 decision = "retain"
