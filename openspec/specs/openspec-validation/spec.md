@@ -535,8 +535,8 @@ changes.
 - GIVEN the audit payload contains one or more gap or review rows
 - WHEN the control-plane audit command completes
 - THEN the command MUST still complete as a read-only report
-- AND mutation or enforcement MUST remain owned by explicit OpenSpec changes and existing
-  validation gates rather than by the audit status projection
+- AND mutation or enforcement MUST remain owned by explicit OpenSpec changes and existing validation
+  gates rather than by the audit status projection
 
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 
