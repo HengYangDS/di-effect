@@ -5,7 +5,10 @@
 # ============================================================================
 
 import json
+from pathlib import Path
 from types import SimpleNamespace
+
+import pytest
 
 import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.status_report as status_module
 import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.surface_map as surface_module
@@ -33,9 +36,9 @@ def test_agent_harness_cli_declares_root_issue_check_contract() -> None:
 
 
 def test_agent_harness_status_cli_emits_json_report(
-    capsys,
-    monkeypatch,
-    tmp_path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(
@@ -67,9 +70,9 @@ def test_agent_harness_status_cli_emits_json_report(
 
 
 def test_agent_harness_status_cli_fails_invalid_report(
-    capsys,
-    monkeypatch,
-    tmp_path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
     monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(

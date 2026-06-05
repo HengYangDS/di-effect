@@ -13,8 +13,8 @@ the same command-plane policy surface as CI and pre-push rather than preserving 
 `mypy` invocations as separate quality authority.
 
 The mypy config cleanup removes broad retired ignore patterns and leaves targeted ignores for
-third-party modules without shipped type information only. That makes the quality wrapper responsible
-for proving the active baseline instead of inheriting historical blanket skips.
+third-party modules without shipped type information only. That makes the quality wrapper
+responsible for proving the active baseline instead of inheriting historical blanket skips.
 
 ---
 

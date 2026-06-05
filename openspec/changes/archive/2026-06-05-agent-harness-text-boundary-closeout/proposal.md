@@ -49,8 +49,18 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/agent_harness/status_report.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/agent_harness/status_report.py
+    ```
+
   - `tests/unit/di_effect_tooling/repo/test_cli_framework_policy.py`
   - `tests/unit/di_effect_tooling/repo/policy/checks/cli/governance/test_agent_harness.py`
   - `docs/_meta/catalog.json`

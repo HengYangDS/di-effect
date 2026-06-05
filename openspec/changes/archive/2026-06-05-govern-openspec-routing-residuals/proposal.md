@@ -47,9 +47,9 @@ None.
   change=routing-signal artifacts publish residual governance for archived invalid facets and
   no-history live capability adoption signals; facet:lifecycle=validation,runtime;
   facet:surface=cli,schema; facet:authority=repo-local; facet:consumer=human,agent
-- `taxonomy-governance`: subject=openspec-routing-residual-boundaries; reuse=extend;
-  change=taxonomy distinguishes frozen archive facet diagnostics and no-history live capabilities
-  from profile repair candidates; facet:lifecycle=authoring,validation; facet:surface=docs,schema;
+- `taxonomy-governance`: subject=openspec-routing-residual-boundaries; reuse=extend; change=taxonomy
+  distinguishes frozen archive facet diagnostics and no-history live capabilities from profile
+  repair candidates; facet:lifecycle=authoring,validation; facet:surface=docs,schema;
   facet:authority=repo-local; facet:consumer=human,agent
 
 ---
@@ -58,8 +58,17 @@ None.
 
 - Affected code:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/rendering/markdown.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/rendering/markdown.py
+    ```
 
 - Affected docs and specs:
 
