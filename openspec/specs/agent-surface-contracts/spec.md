@@ -8,7 +8,9 @@ Backend-neutral repository agent entrypoints, shared workflow skills, canonical 
 and neutral agent defaults.
 
 ---
+
 ## Requirements
+
 ### Requirement: Backend-Neutral Root Activation
 
 The repository OpenSpec workflow MUST publish one backend-neutral root activation entrypoint that
@@ -2584,9 +2586,6 @@ are used as handoff, proof, or framework-admission context.
   contracts, proof refs, evidence refs, and Chronicle refs
 - AND the provider payload MUST NOT become semantic authority
 
-[guide-guidelines-entrypoint]: ../../../rules/guidelines.md
-[guide-guidelines-index]: ../../../rules/guidelines/README.md
-[guide-guidelines-reference-index]: ../../../rules/guidelines/reference/README.md
 #### Scenario: native hot-path proof pack carries bounded evidence refs
 
 - GIVEN a terminal native hot-path proof pack records local PoC evidence, carrier decisions,
@@ -2598,3 +2597,7 @@ are used as handoff, proof, or framework-admission context.
   benchmark logs, row samples, array chunks, provider payloads, or hidden provider session state
 - AND the proof pack MUST remain provider-neutral when a separate implementation slice lowers it
   into Rust, Arrow, Zarr, Icechunk, Pants, Dagger, or another target-design provider
+
+[guide-guidelines-entrypoint]: ../../../rules/guidelines.md
+[guide-guidelines-index]: ../../../rules/guidelines/README.md
+[guide-guidelines-reference-index]: ../../../rules/guidelines/reference/README.md
