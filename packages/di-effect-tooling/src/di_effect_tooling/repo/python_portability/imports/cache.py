@@ -23,7 +23,6 @@ from di_effect_tooling.repo.runtime.changed_scope.repo_state import RepoStateSco
 
 RepoState = dict[str, str]
 TargetScope = tuple[set[str], set[str]]
-StaticScope = tuple[set[str], set[str]]
 
 # ============================================================================
 # Public API
@@ -34,7 +33,6 @@ def compute_repo_state(
     *,
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     cache_input_paths: Sequence[Path],
     script_path: Path,
     env: Mapping[str, str] | None = None,
@@ -44,7 +42,6 @@ def compute_repo_state(
         root=root,
         targets=targets,
         cache_input_paths=cache_input_paths,
-        package_targets=package_targets,
         script_path=script_path,
     ).compute(root, env=env)
 
@@ -53,19 +50,17 @@ def repo_state_scope(
     *,
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     cache_input_paths: Sequence[Path],
     script_path: Path,
 ) -> RepoStateScope:
     """Return the portability-import repo-state scope for a target set."""
     target_files, target_dirs = _build_target_scope(root, targets)
-    static_paths, package_pyprojects = _build_static_scope(
+    static_paths = _build_static_scope(
         root=root,
         cache_input_paths=cache_input_paths,
-        package_targets=package_targets,
         script_path=script_path,
     )
-    static_scope = target_files | static_paths | package_pyprojects
+    static_scope = target_files | static_paths
     return RepoStateScope(
         path_globs=tuple(f'{path}/**/*.py' for path in sorted(target_dirs)),
         static_paths=tuple(root / rel for rel in sorted(static_scope)),
@@ -96,25 +91,10 @@ def _build_static_scope(
     *,
     root: Path,
     cache_input_paths: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path,
-) -> StaticScope:
+) -> set[str]:
     static_scope = set(normalize_repo_paths(path.as_posix() for path in cache_input_paths))
     script_rel = relative_path(script_path, root, resolve=True, fallback_unresolved=True)
     if script_rel is not None:
         static_scope.add(script_rel)
-    return static_scope, _package_pyprojects(root, package_targets)
-
-
-def _package_pyprojects(root: Path, package_targets: Sequence[tuple[Path, Path]]) -> set[str]:
-    package_pyprojects: set[str] = set()
-    for _package_src, package_dir in package_targets:
-        rel = relative_path(
-            package_dir / 'pyproject.toml',
-            root,
-            resolve=True,
-            fallback_unresolved=True,
-        )
-        if rel is not None:
-            package_pyprojects.add(rel)
-    return package_pyprojects
+    return static_scope

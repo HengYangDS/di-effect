@@ -182,6 +182,23 @@ def test_collect_issues_flags_active_typing_backport_guidance() -> None:
     ]
 
 
+def test_collect_issues_flags_active_typing_backport_executable_lane() -> None:
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (22, "defaults.required_typing_backport_dependency = 'typing-extensions'"),
+        ],
+        'tests/unit/example_test.py': [
+            (8, "assert not hasattr(defaults, 'required_typing_backport_dependency')"),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:22 contains retired typing backport executable lane marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

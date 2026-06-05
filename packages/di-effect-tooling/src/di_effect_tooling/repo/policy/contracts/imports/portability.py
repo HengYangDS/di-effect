@@ -71,14 +71,12 @@ def resolve_scan_targets(
 def compute_fingerprint(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path | None = None,
 ) -> str | None:
     """Compute a stable fingerprint for a portability-import scan run."""
     input_paths = _iter_cache_input_paths(
         root,
         targets,
-        package_targets,
         script_path=script_path,
     )
     return compute_repo_path_content_fingerprint(root, input_paths)
@@ -87,7 +85,6 @@ def compute_fingerprint(
 def compute_portability_repo_state(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path,
     env: dict[str, str] | None = None,
 ) -> dict | None:
@@ -95,7 +92,6 @@ def compute_portability_repo_state(
     return compute_repo_state(
         root=root,
         targets=targets,
-        package_targets=package_targets,
         cache_input_paths=PORTABILITY_IMPORT_DEFAULTS.portability_import_cache_input_paths,
         script_path=script_path,
         env=env,
@@ -105,14 +101,12 @@ def compute_portability_repo_state(
 def portability_repo_state_scope(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path,
 ) -> RepoStateScope:
     """Return the portability-import repo-state scope with policy defaults bound."""
     return repo_state_scope(
         root=root,
         targets=targets,
-        package_targets=package_targets,
         cache_input_paths=PORTABILITY_IMPORT_DEFAULTS.portability_import_cache_input_paths,
         script_path=script_path,
     )
@@ -140,48 +134,24 @@ def _iter_scan_targets(root: Path, target: Path) -> Iterable[Path]:
     yield from _iter_python_files(root, target)
 
 
-def _package_dir_for_path(
-    path: Path,
-    package_targets: Sequence[tuple[Path, Path]],
-) -> Path | None:
-    resolved = safe_resolve(path)
-    for candidate_src, candidate_package_dir in package_targets:
-        try:
-            resolved.relative_to(candidate_src)
-            return candidate_package_dir
-        except ValueError:
-            continue
-    return None
-
-
-def _collect_target_scan_inputs(
-    root: Path,
-    targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
-) -> tuple[list[Path], set[Path]]:
+def _collect_target_scan_inputs(root: Path, targets: Sequence[Path]) -> list[Path]:
     input_paths: list[Path] = []
-    package_dirs: set[Path] = set()
     for target in targets:
         candidate_paths = (target,) if target.is_file() else _iter_scan_targets(root, target)
         for path in candidate_paths:
             if path.suffix != '.py':
                 continue
             input_paths.append(path)
-            package_dir = _package_dir_for_path(path, package_targets)
-            if package_dir is not None:
-                package_dirs.add(safe_resolve(package_dir))
-    return input_paths, package_dirs
+    return input_paths
 
 
 def _iter_cache_input_paths(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     script_path: Path | None = None,
 ) -> list[Path]:
     inputs: list[Path] = []
     seen: set[Path] = set()
-    package_dirs: set[Path] = set()
 
     def _add(path: Path) -> None:
         resolved = safe_resolve(path)
@@ -190,14 +160,9 @@ def _iter_cache_input_paths(
         seen.add(resolved)
         inputs.append(resolved)
 
-    target_inputs, package_dirs = _collect_target_scan_inputs(root, targets, package_targets)
+    target_inputs = _collect_target_scan_inputs(root, targets)
     for path in target_inputs:
         _add(path)
-
-    for package_dir in sorted(package_dirs):
-        pyproject_path = package_dir / 'pyproject.toml'
-        if pyproject_path.is_file():
-            _add(pyproject_path)
 
     for rel_path in PORTABILITY_IMPORT_DEFAULTS.portability_import_cache_input_paths:
         candidate = root / rel_path

@@ -41,7 +41,6 @@ def test_run_emits_cache_skip(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
         lambda root, paths, *, script_path: runtime_module.PortabilityImportCheckResult(  # noqa: ARG005
             violations=(),
             disallowed_portability_module_paths=(),
-            dependency_violations=(),
             targets=(tmp_path / SAFE_TARGET,),
             cache_hit=True,
             cache_path=tmp_path / 'cache.json',
@@ -59,7 +58,6 @@ def test_run_emits_cache_skip(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
 def test_run_emits_failure_report(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     reports = capture_reports(monkeypatch)
     violation = (tmp_path / BAD_TARGET, 1, 'import attrs')
-    dependency = tmp_path / 'packages' / 'pkg-demo' / 'pyproject.toml'
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(module, '_entrypoint_script_path', lambda: tmp_path / CHECK_ENTRYPOINT)
@@ -69,7 +67,6 @@ def test_run_emits_failure_report(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
         lambda root, paths, *, script_path: runtime_module.PortabilityImportCheckResult(  # noqa: ARG005
             violations=(violation,),
             disallowed_portability_module_paths=(),
-            dependency_violations=(dependency,),
             targets=(tmp_path / BAD_TARGET,),
         ),
     )
@@ -82,7 +79,6 @@ def test_run_emits_failure_report(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
                 tmp_path,
                 violations=(violation,),
                 disallowed_portability_module_paths=(),
-                dependency_violations=(dependency,),
             ),
             {
                 'level': 'error',
@@ -92,7 +88,6 @@ def test_run_emits_failure_report(monkeypatch: pytest.MonkeyPatch, tmp_path: Pat
                     tmp_path,
                     violations=(violation,),
                     disallowed_portability_module_paths=(),
-                    dependency_violations=(dependency,),
                 ),
             },
         )
@@ -107,7 +102,6 @@ def test_run_emits_success_and_persists_clean_result(
     result = runtime_module.PortabilityImportCheckResult(
         violations=(),
         disallowed_portability_module_paths=(),
-        dependency_violations=(),
         targets=(tmp_path / SAFE_TARGET,),
         cache_path=tmp_path / 'cache.json',
         cache_entries={},

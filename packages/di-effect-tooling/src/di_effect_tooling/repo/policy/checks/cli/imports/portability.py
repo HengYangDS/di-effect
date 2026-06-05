@@ -136,18 +136,13 @@ def _run_portability_import_check(args: object) -> int:
     if result.cache_hit:
         emit_check_skip(CHECK_TITLE, reason='cache hit')
         return 0
-    if (
-        result.violations
-        or result.disallowed_portability_module_paths
-        or result.dependency_violations
-    ):
+    if result.violations or result.disallowed_portability_module_paths:
         emit_structured_check_report(
             CHECK_TITLE,
             build_failure_report_sections(
                 root,
                 violations=result.violations,
                 disallowed_portability_module_paths=result.disallowed_portability_module_paths,
-                dependency_violations=result.dependency_violations,
             ),
             level='error',
             report_type='portability_imports',

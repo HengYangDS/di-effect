@@ -37,7 +37,7 @@ def test_resolve_scan_targets_uses_explicit_package_roots_and_extra_paths(tmp_pa
     ]
 
 
-def test_compute_fingerprint_tracks_package_pyproject_for_directory_targets(
+def test_compute_fingerprint_ignores_package_pyproject_for_import_only_scan(
     tmp_path: Path,
 ) -> None:
     package_dir = tmp_path / 'packages' / 'pkg-demo'
@@ -53,7 +53,7 @@ def test_compute_fingerprint_tracks_package_pyproject_for_directory_targets(
                 '[project]',
                 'name = "pkg-demo"',
                 'version = "0.1.0"',
-                'dependencies = ["typing-extensions>=4.0"]',
+                'dependencies = ["attrs>=24"]',
                 '',
             ]
         ),
@@ -69,12 +69,9 @@ def test_compute_fingerprint_tracks_package_pyproject_for_directory_targets(
         / 'check_portability_imports.py',
         'print("ok")\n',
     )
-    package_targets = [(package_src.resolve(), package_dir.resolve())]
-
     first = portability_imports.compute_fingerprint(
         tmp_path,
         [package_src],
-        package_targets,
         script_path=script_path,
     )
 
@@ -94,10 +91,9 @@ def test_compute_fingerprint_tracks_package_pyproject_for_directory_targets(
     second = portability_imports.compute_fingerprint(
         tmp_path,
         [package_src],
-        package_targets,
         script_path=script_path,
     )
 
     assert first is not None
     assert second is not None
-    assert first != second
+    assert first == second

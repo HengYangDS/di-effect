@@ -24,7 +24,6 @@ from di_effect_tooling.repo.python_portability.imports.inspection import collect
 from di_effect_tooling.repo.python_portability.imports.inspection import (
     find_disallowed_portability_modules,
 )
-from di_effect_tooling.repo.python_portability.imports.inspection import package_declares_dependency
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
@@ -47,7 +46,6 @@ class PortabilityImportCheckResult:
 
     violations: tuple[tuple[Path, int, str], ...]
     disallowed_portability_module_paths: tuple[Path, ...]
-    dependency_violations: tuple[Path, ...]
     targets: tuple[Path, ...]
     root: Path = Path()
     cache_hit: bool = False
@@ -65,26 +63,24 @@ def collect_portability_import_check_result(
 ) -> PortabilityImportCheckResult:
     """Collect one full portability-import check result, including cache state."""
     defaults = _defaults()
-    package_targets = tuple(_resolve_package_targets(root))
+    package_roots = tuple(_resolve_package_roots(root))
     targets = tuple(
         portability_imports_policy.resolve_scan_targets(
             root,
             requested_paths,
-            package_roots=[src for src, _package_dir in package_targets],
+            package_roots=package_roots,
             extra_paths=defaults.extra_paths,
         )
     )
     cache_path, cache_entries, fingerprint, repo_state, cache_hit = _resolve_cache_context(
         root,
         targets,
-        package_targets,
         script_path=script_path,
     )
     if cache_hit:
         return PortabilityImportCheckResult(
             violations=(),
             disallowed_portability_module_paths=(),
-            dependency_violations=(),
             targets=targets,
             root=root,
             cache_hit=True,
@@ -94,19 +90,14 @@ def collect_portability_import_check_result(
             repo_state=repo_state,
         )
 
-    violations, packages_using_typing_extensions = collect_scan_violations(
+    violations = collect_scan_violations(
         root,
         targets,
-        package_targets,
-    )
-    dependency_violations = tuple(
-        _collect_dependency_violations(tuple(packages_using_typing_extensions))
     )
     disallowed_portability_module_paths = tuple(find_disallowed_portability_modules(root))
     return PortabilityImportCheckResult(
         violations=tuple(violations),
         disallowed_portability_module_paths=disallowed_portability_module_paths,
-        dependency_violations=dependency_violations,
         targets=targets,
         root=root,
         cache_hit=False,
@@ -121,11 +112,7 @@ def persist_portability_import_check_result(result: PortabilityImportCheckResult
     """Persist a successful portability-import cache entry when caching is enabled."""
     if result.cache_hit:
         return
-    if (
-        result.violations
-        or result.disallowed_portability_module_paths
-        or result.dependency_violations
-    ):
+    if result.violations or result.disallowed_portability_module_paths:
         return
     if result.cache_entries is None or result.cache_path is None or not result.fingerprint:
         return
@@ -157,14 +144,13 @@ def _resolve_cache_path(root: Path) -> Path:
     )
 
 
-def _resolve_package_targets(root: Path) -> list[tuple[Path, Path]]:
-    return [(src.resolve(), src.parent.resolve()) for src in package_src_paths(root)]
+def _resolve_package_roots(root: Path) -> list[Path]:
+    return [src.resolve() for src in package_src_paths(root)]
 
 
 def _resolve_cache_context(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
     *,
     script_path: Path,
 ) -> tuple[Path | None, dict | None, str | None, dict | None, bool]:
@@ -178,13 +164,11 @@ def _resolve_cache_context(
     scope = portability_imports_policy.portability_repo_state_scope(
         root,
         targets,
-        package_targets,
         script_path,
     )
     repo_state = portability_imports_policy.compute_portability_repo_state(
         root,
         targets,
-        package_targets,
         script_path=script_path,
     )
     if (
@@ -201,7 +185,6 @@ def _resolve_cache_context(
     fingerprint = portability_imports_policy.compute_fingerprint(
         root,
         targets,
-        package_targets,
         script_path=script_path,
     )
     if fingerprint and cached_entry.get('fingerprint') == fingerprint:
@@ -220,20 +203,6 @@ def _resolve_cache_context(
             )
         return cache_path, cache_entries, fingerprint, repo_state, True
     return cache_path, cache_entries, fingerprint, repo_state, False
-
-
-def _collect_dependency_violations(
-    packages_using_typing_extensions: Sequence[Path],
-) -> list[Path]:
-    defaults = _defaults()
-    dependency_violations: list[Path] = []
-    if not defaults.required_typing_backport_dependency:
-        return dependency_violations
-    for package_dir in sorted(packages_using_typing_extensions):
-        if package_declares_dependency(package_dir, defaults.required_typing_backport_dependency):
-            continue
-        dependency_violations.append(package_dir / 'pyproject.toml')
-    return dependency_violations
 
 
 def _defaults() -> RuntimeNamespace:

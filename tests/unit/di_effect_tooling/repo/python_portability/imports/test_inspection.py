@@ -20,27 +20,6 @@ from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_n
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from tests._factories import write_text_fixture
 
-# ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _write_pyproject(package_dir: Path, dependencies: str) -> Path:
-    return write_text_fixture(
-        package_dir / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[project]',
-                'name = "pkg-demo"',
-                'version = "0.1.0"',
-                'dependencies = [',
-                dependencies,
-                ']',
-                '',
-            ]
-        ),
-    )
-
 
 def _defaults() -> RuntimeNamespace:
     return require_runtime_namespace(portability_imports_state.DEFAULTS)
@@ -57,9 +36,7 @@ def test_scan_file_accepts_typing_symbol_import_from_typing(tmp_path: Path) -> N
         'from typing import Protocol\n\nclass Demo(Protocol):\n    pass\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -69,9 +46,7 @@ def test_scan_file_accepts_typing_symbol_via_alias_attribute(tmp_path: Path) -> 
         'import typing as t\n\nVALUE = t.Protocol\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -81,10 +56,9 @@ def test_scan_file_rejects_typing_extensions_import(tmp_path: Path) -> None:
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
+    hits = scan_module.scan_file(path, is_script=False)
 
     assert hits == [(1, 'from typing_extensions import Protocol')]
-    assert uses_typing_extensions is False
 
 
 def test_scan_file_accepts_direct_attrs_import(tmp_path: Path) -> None:
@@ -93,9 +67,7 @@ def test_scan_file_accepts_direct_attrs_import(tmp_path: Path) -> None:
         'import attrs\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -105,9 +77,7 @@ def test_scan_file_accepts_dataclasses_from_import(tmp_path: Path) -> None:
         'from dataclasses import dataclass\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -117,9 +87,7 @@ def test_scan_file_accepts_dataclasses_field_import(tmp_path: Path) -> None:
         'from dataclasses import field\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -129,9 +97,7 @@ def test_scan_file_flags_disallowed_graphlib_compat_wrapper(tmp_path: Path) -> N
         'from di_effect_foundation.graphlib import TopologicalSorter\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == [(1, 'from di_effect_foundation.graphlib import TopologicalSorter')]
 
 
@@ -141,9 +107,7 @@ def test_scan_file_accepts_direct_graphlib_import(tmp_path: Path) -> None:
         'from graphlib import TopologicalSorter\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -153,9 +117,7 @@ def test_scan_file_accepts_canonical_graphlib_wrapper(tmp_path: Path) -> None:
         'from graphlib import TopologicalSorter\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -189,9 +151,7 @@ def test_scan_file_accepts_direct_tomllib_import(tmp_path: Path) -> None:
         'import tomllib\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -201,9 +161,7 @@ def test_scan_file_accepts_direct_cached_property_import(tmp_path: Path) -> None
         'from functools import cached_property\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -213,9 +171,7 @@ def test_scan_file_accepts_direct_cache_import(tmp_path: Path) -> None:
         'from functools import cache\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -225,9 +181,7 @@ def test_scan_file_accepts_direct_asynccontextmanager_import(tmp_path: Path) -> 
         'from contextlib import asynccontextmanager\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -237,9 +191,7 @@ def test_scan_file_accepts_direct_singledispatchmethod_import(tmp_path: Path) ->
         'from functools import singledispatchmethod\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -251,9 +203,7 @@ def test_scan_file_accepts_parent_module_import_of_stdlib_submodule(
         'from importlib import resources\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -263,9 +213,7 @@ def test_scan_file_accepts_contextlib_symbol_via_module_attribute(tmp_path: Path
         'import contextlib\n\nVALUE = contextlib.nullcontext\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -275,9 +223,7 @@ def test_scan_file_accepts_functools_symbol_via_alias_attribute(tmp_path: Path) 
         'import functools as f\n\nVALUE = f.cached_property\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -287,9 +233,7 @@ def test_scan_file_flags_typing_star_import(tmp_path: Path) -> None:
         'from typing import *\n\nVALUE = Protocol\n',
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == [(1, 'from typing import *')]
 
 
@@ -310,9 +254,7 @@ def test_scan_file_accepts_stdlib_import_inside_inline_python_command(tmp_path: 
         ),
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -333,9 +275,7 @@ def test_scan_file_accepts_safe_inline_python_command(tmp_path: Path) -> None:
         ),
     )
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -358,9 +298,7 @@ def test_scan_file_inline_python_command_avoids_ast_str_deprecation(tmp_path: Pa
 
     with warnings.catch_warnings():
         warnings.simplefilter('error', DeprecationWarning)
-        hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+        hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -386,9 +324,7 @@ def test_scan_file_skips_inline_python_scan_without_literal_dash_c(
 
     monkeypatch.setattr(scan_module, '_scan_inline_python_commands', _fail_inline)
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -414,9 +350,7 @@ def test_scan_file_skips_parse_for_dash_c_substring_without_literal_token(
 
     monkeypatch.setattr(scan_module.ast, 'parse', _fail_parse)
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -433,9 +367,7 @@ def test_scan_file_skips_parse_for_irrelevant_source(
 
     monkeypatch.setattr(scan_module.ast, 'parse', _fail_parse)
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -460,9 +392,7 @@ def test_scan_file_skips_parse_for_symbol_only_hint_text(
 
     monkeypatch.setattr(scan_module.ast, 'parse', _fail_parse)
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -487,9 +417,7 @@ def test_scan_file_skips_parse_for_safe_typing_imports_without_disallowed_symbol
 
     monkeypatch.setattr(scan_module.ast, 'parse', _fail_parse)
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
 
 
@@ -510,9 +438,7 @@ def test_scan_file_avoids_ast_walk_for_direct_import_checks(
 
     monkeypatch.setattr(scan_module.ast, 'walk', _recording_walk)
 
-    hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
-
-    assert uses_typing_extensions is False
+    hits = scan_module.scan_file(path, is_script=False)
     assert hits == []
     assert calls == []
 
@@ -547,13 +473,12 @@ def test_collect_scan_violations_reuses_directory_script_scope_for_all_child_fil
     monkeypatch.setattr(
         scan_module,
         'scan_file',
-        lambda path, *, is_script: scan_calls.append((path, is_script)) or ([], False),
+        lambda path, *, is_script: scan_calls.append((path, is_script)) or [],
     )
 
-    violations, package_dirs = scan_module.collect_scan_violations(tmp_path, [command_dir], [])
+    violations = scan_module.collect_scan_violations(tmp_path, [command_dir])
 
     assert violations == []
-    assert package_dirs == set()
     assert is_script_calls == [command_dir]
     assert scan_calls == [
         (command_files[0], True),
@@ -561,11 +486,10 @@ def test_collect_scan_violations_reuses_directory_script_scope_for_all_child_fil
     ]
 
 
-def test_collect_scan_violations_skips_package_lookup_for_files_without_typing_extensions(
+def test_collect_scan_violations_returns_direct_import_violations(
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    safe_file = write_text_fixture(
+    bad_file = write_text_fixture(
         tmp_path
         / 'packages'
         / 'di-effect-tooling'
@@ -573,29 +497,13 @@ def test_collect_scan_violations_skips_package_lookup_for_files_without_typing_e
         / 'di_effect_tooling'
         / 'repo'
         / 'commands'
-        / 'safe.py',
-        'from pathlib import Path\n\nVALUE = Path.cwd()\n',
-    )
-    lookup_calls = []
-
-    monkeypatch.setattr(
-        scan_module,
-        '_package_dir_for_path',
-        lambda *args, **kwargs: lookup_calls.append(args),
+        / 'bad.py',
+        'from typing_extensions import Protocol\n',
     )
 
-    violations, package_dirs = scan_module.collect_scan_violations(tmp_path, [safe_file], [])
+    violations = scan_module.collect_scan_violations(tmp_path, [bad_file])
 
-    assert violations == []
-    assert package_dirs == set()
-    assert lookup_calls == []
-
-
-def test_package_declares_typing_extensions_dependency(tmp_path: Path) -> None:
-    package_dir = tmp_path / 'packages' / 'pkg-demo'
-    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
-
-    assert scan_module.package_declares_dependency(package_dir, 'typing-extensions')
+    assert violations == [(bad_file, 1, 'from typing_extensions import Protocol')]
 
 
 def test_derived_policy_has_no_runtime_portability_authorities() -> None:
@@ -608,14 +516,14 @@ def test_derived_policy_has_no_runtime_portability_authorities() -> None:
     assert 'import di_effect_foundation' in defaults.import_text_scan_hints
 
 
-def test_derived_policy_retired_typing_backport_authority() -> None:
+def test_derived_policy_rejects_typing_extensions_without_dependency_lane() -> None:
     defaults = _defaults()
 
-    assert defaults.typing_backport_canonical_module == ''
-    assert defaults.required_typing_backport_dependency == ''
     assert defaults.disallowed_typing_symbols == set()
     assert 'typing_extensions' in defaults.disallowed_backports
     assert 'from typing_extensions import' in defaults.import_text_scan_hints
+    assert not hasattr(defaults, 'typing_backport_canonical_module')
+    assert not hasattr(defaults, 'required_typing_backport_dependency')
 
 
 def test_default_scan_targets_configured_portability_roots() -> None:

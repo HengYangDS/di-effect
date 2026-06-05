@@ -23,39 +23,16 @@ COMMAND_SAFE_TARGET = Path('packages/di-effect-tooling/src/di_effect_tooling/rep
 COMMAND_BAD_TARGET = Path('packages/di-effect-tooling/src/di_effect_tooling/repo/commands/bad.py')
 
 # ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _write_pyproject(package_dir: Path, dependencies: str) -> Path:
-    return write_text_fixture(
-        package_dir / 'pyproject.toml',
-        '\n'.join(
-            [
-                '[project]',
-                'name = "pkg-demo"',
-                'version = "0.1.0"',
-                'dependencies = [',
-                dependencies,
-                ']',
-                '',
-            ]
-        ),
-    )
-
-
-# ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_collect_check_result_rejects_typing_extensions_import_without_dependency_gate(
+def test_collect_check_result_rejects_typing_extensions_import(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     package_dir = tmp_path / 'packages' / 'pkg-demo'
     package_file = package_dir / 'src' / 'pkg_demo' / 'protocols.py'
-    _write_pyproject(package_dir, '')
     write_text_fixture(
         package_file,
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
@@ -72,7 +49,6 @@ def test_collect_check_result_rejects_typing_extensions_import_without_dependenc
     assert result.cache_hit is False
     assert result.violations == ((package_file, 1, 'from typing_extensions import Protocol'),)
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == ()
 
 
 def test_collect_check_result_allows_githooks_extra_path_imports_in_py312_epoch(
@@ -94,7 +70,6 @@ def test_collect_check_result_allows_githooks_extra_path_imports_in_py312_epoch(
 
     assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == ()
 
 
 def test_collect_check_result_allows_githooks_dataclasses_import_in_py312_epoch(
@@ -116,7 +91,6 @@ def test_collect_check_result_allows_githooks_dataclasses_import_in_py312_epoch(
 
     assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == ()
 
 
 def test_collect_check_result_allows_root_conftest_extra_path_imports_in_py312_epoch(
@@ -138,7 +112,6 @@ def test_collect_check_result_allows_root_conftest_extra_path_imports_in_py312_e
 
     assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == ()
 
 
 def test_collect_check_result_scopes_to_requested_paths(
@@ -164,16 +137,14 @@ def test_collect_check_result_scopes_to_requested_paths(
 
     assert result.violations == ()
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == ()
 
 
-def test_collect_check_result_rejects_declared_typing_extensions_dependency(
+def test_collect_check_result_rejects_typing_extensions_import_without_dependency_lane(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     package_dir = tmp_path / 'packages' / 'pkg-demo'
     package_file = package_dir / 'src' / 'pkg_demo' / 'protocols.py'
-    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
     write_text_fixture(
         package_file,
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
@@ -189,7 +160,6 @@ def test_collect_check_result_rejects_declared_typing_extensions_dependency(
 
     assert result.violations == ((package_file, 1, 'from typing_extensions import Protocol'),)
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == ()
 
 
 def test_collect_check_result_scoped_package_file_rejects_typing_extensions_import(
@@ -198,7 +168,6 @@ def test_collect_check_result_scoped_package_file_rejects_typing_extensions_impo
 ) -> None:
     package_dir = tmp_path / 'packages' / 'pkg-demo'
     package_file = package_dir / 'src' / 'pkg_demo' / 'protocols.py'
-    _write_pyproject(package_dir, '')
     write_text_fixture(
         package_file,
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
@@ -214,7 +183,6 @@ def test_collect_check_result_scoped_package_file_rejects_typing_extensions_impo
 
     assert result.violations == ((package_file, 1, 'from typing_extensions import Protocol'),)
     assert result.disallowed_portability_module_paths == ()
-    assert result.dependency_violations == ()
     assert result.targets == (package_file.resolve(),)
 
 
@@ -226,7 +194,6 @@ def test_collect_check_result_skips_on_cache_hit(
         package_dir / 'src' / 'pkg_demo' / 'protocols.py',
         'from typing_extensions import Protocol\n',
     )
-    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
 
     monkeypatch.setenv(runtime_module.CACHE_ENV, '1')
     monkeypatch.setattr(runtime_module, 'package_src_paths', lambda _root: [package_dir / 'src'])
@@ -292,7 +259,6 @@ def test_collect_check_result_backfills_repo_state_on_fingerprint_cache_hit(
         package_dir / 'src' / 'pkg_demo' / 'protocols.py',
         'from typing_extensions import Protocol\n',
     )
-    _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
     saved = []
 
     monkeypatch.setenv(runtime_module.CACHE_ENV, '1')
@@ -359,7 +325,6 @@ def test_collect_check_result_records_repo_state_for_cold_cache_success(
         package_dir / 'src' / 'pkg_demo' / 'module.py',
         'VALUE = 1\n',
     )
-    _write_pyproject(package_dir, '')
     saved = []
 
     monkeypatch.setenv(runtime_module.CACHE_ENV, '1')
@@ -390,7 +355,7 @@ def test_collect_check_result_records_repo_state_for_cold_cache_success(
     monkeypatch.setattr(
         runtime_module,
         'collect_scan_violations',
-        lambda *args, **kwargs: ([], []),
+        lambda *args, **kwargs: [],
     )
     monkeypatch.setattr(
         runtime_module,
@@ -429,7 +394,6 @@ def test_persist_portability_import_check_result_only_saves_after_success(
         runtime_module.PortabilityImportCheckResult(
             violations=((target, 1, 'import attrs'),),
             disallowed_portability_module_paths=(),
-            dependency_violations=(),
             targets=(target,),
             cache_path=Path('.cache/portability-imports.json'),
             cache_entries={},
@@ -442,7 +406,6 @@ def test_persist_portability_import_check_result_only_saves_after_success(
         runtime_module.PortabilityImportCheckResult(
             violations=(),
             disallowed_portability_module_paths=(),
-            dependency_violations=(),
             targets=(target,),
             cache_path=Path('.cache/portability-imports.json'),
             cache_entries={},

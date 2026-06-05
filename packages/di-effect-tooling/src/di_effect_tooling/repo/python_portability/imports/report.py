@@ -13,11 +13,9 @@ from collections.abc import Iterable
 from collections.abc import Sequence
 from pathlib import Path
 
-import di_effect_tooling.repo.python_portability.imports.policy as portability_imports_policy
 from di_effect_stdlib.io.paths import format_path
 from di_effect_tooling.cli.reporting.presentation import render_report_payload
 from di_effect_tooling.cli.reporting.presentation import section_payload
-from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
 # ============================================================================
 # Types and Constants
@@ -35,7 +33,6 @@ def render_failure_report(
     *,
     violations: Sequence[tuple[Path, int, str]],
     disallowed_portability_module_paths: Sequence[Path],
-    dependency_violations: Sequence[Path],
 ) -> str:
     """Render one structured portability-import failure report."""
     return render_report_payload(
@@ -44,7 +41,6 @@ def render_failure_report(
             root,
             violations=violations,
             disallowed_portability_module_paths=disallowed_portability_module_paths,
-            dependency_violations=dependency_violations,
         ),
     )
 
@@ -54,12 +50,9 @@ def build_failure_report_sections(
     *,
     violations: Sequence[tuple[Path, int, str]],
     disallowed_portability_module_paths: Sequence[Path],
-    dependency_violations: Sequence[Path],
 ) -> list[dict]:
     """Build structured portability-import failure report sections."""
-    total_issues = (
-        len(violations) + len(disallowed_portability_module_paths) + len(dependency_violations)
-    )
+    total_issues = len(violations) + len(disallowed_portability_module_paths)
     sections = [
         section_payload(
             'Summary',
@@ -67,7 +60,6 @@ def build_failure_report_sections(
                 ('Status', 'failed'),
                 ('Import violations', len(violations)),
                 ('Disallowed python portability modules', len(disallowed_portability_module_paths)),
-                ('Missing runtime dependencies', len(dependency_violations)),
                 ('Issues', total_issues),
             ],
         )
@@ -86,13 +78,6 @@ def build_failure_report_sections(
                 bullets=_render_module_bullets(root, disallowed_portability_module_paths),
             )
         )
-    if dependency_violations:
-        sections.append(
-            section_payload(
-                'Missing runtime dependencies',
-                bullets=_render_dependency_bullets(root, dependency_violations),
-            )
-        )
     sections.append(section_payload('Guidance', bullets=_guidance_bullets()))
     return sections
 
@@ -100,13 +85,6 @@ def build_failure_report_sections(
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _defaults() -> RuntimeNamespace:
-    defaults = portability_imports_policy.DEFAULTS
-    if defaults is None:
-        raise RuntimeError('Portability import defaults failed to load.')
-    return defaults
 
 
 def _render_violation_bullets(
@@ -123,15 +101,6 @@ def _render_module_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
     ]
 
 
-def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
-    return [
-        (
-            f'{format_path(path, root)}: package imports {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module} but does not declare runtime dependency `{PORTABILITY_IMPORT_DEFAULTS.required_typing_backport_dependency}`'
-        )
-        for path in paths
-    ]
-
-
 def _guidance_bullets() -> Sequence[str]:
     return [
         'remove retired di_effect_foundation imports; use Python 3.12 stdlib APIs or canonical package modules directly',
@@ -144,10 +113,3 @@ def _guidance_bullets() -> Sequence[str]:
             'or di_effect_stdlib.config.loaders.formats.json.load_optional_json_mapping'
         ),
     ]
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-PORTABILITY_IMPORT_DEFAULTS = _defaults()

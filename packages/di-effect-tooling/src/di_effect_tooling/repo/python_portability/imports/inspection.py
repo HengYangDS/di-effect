@@ -10,7 +10,6 @@ Boundary: AST inspection and package dependency inspection only; no CLI or cache
 # ============================================================================
 
 import ast
-import re
 from collections.abc import Iterable
 from collections.abc import Sequence
 from functools import cache
@@ -20,19 +19,12 @@ import di_effect_tooling.repo.python_portability.imports.policy as portability_i
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix
 from di_effect_stdlib.io.paths import safe_resolve
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.packaging.project_dependencies import extract_project_dependencies
-from di_effect_tooling.packaging.pyproject_io import load_project_table
 from di_effect_tooling.repo.paths.packages import package_src_paths
 from di_effect_tooling.repo.python_ast.inspection import iter_inline_python_commands
 from di_effect_tooling.repo.python_ast.inspection import map_inline_script_lineno
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_REQUIREMENT_NAME_RE = re.compile(r'^\s*([A-Za-z0-9][A-Za-z0-9._-]*)')
 _INLINE_PYTHON_COMMAND_HINTS = ('"-c"', "'-c'")
 
 # ============================================================================
@@ -45,39 +37,16 @@ def iter_python_files(root: Path, target: Path) -> Iterable[Path]:
     return iter_repo_paths_by_suffix(root, paths=[target], suffixes=['.py'])
 
 
-def package_declares_dependency(package_dir: Path, requirement_name: str) -> bool:
-    """Return whether package runtime dependencies include the given requirement."""
-    pyproject_path = package_dir / 'pyproject.toml'
-    try:
-        project = load_project_table(pyproject_path)
-        if project is None:
-            return False
-        dependencies = extract_project_dependencies(
-            project,
-            source_label=str(pyproject_path),
-        )
-    except (TypeError, ValueError):
-        return False
-    required = _normalize_requirement_name(requirement_name)
-    if not required:
-        return False
-    declared = {_normalize_requirement_name(item) for item in dependencies if isinstance(item, str)}
-    return required in declared
-
-
-def scan_file(path: Path, *, is_script: bool) -> tuple[list[tuple[int, str]], bool]:
+def scan_file(path: Path, *, is_script: bool) -> list[tuple[int, str]]:
     """Scan one file for disallowed portability or backport imports."""
     hits: list[tuple[int, str]] = []
     content = _read_source_text(path)
     if not _may_need_portability_scan(content):
-        return hits, False
+        return hits
     try:
         tree = ast.parse(content, filename=str(path))
     except SyntaxError:
-        return hits, bool(
-            PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module
-            and PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module in content
-        )
+        return hits
     return _scan_ast(tree, content, is_script=is_script)
 
 
@@ -101,22 +70,16 @@ def find_disallowed_portability_modules(root: Path) -> list[Path]:
 def collect_scan_violations(
     root: Path,
     targets: Sequence[Path],
-    package_targets: Sequence[tuple[Path, Path]],
-) -> tuple[list[tuple[Path, int, str]], set[Path]]:
-    """Collect import violations plus packages using typing-extensions."""
+) -> list[tuple[Path, int, str]]:
+    """Collect import violations."""
     violations: list[tuple[Path, int, str]] = []
-    packages_using_typing_extensions: set[Path] = set()
     for base in targets:
         base_is_script = _is_script_path(base, root)
         for path in _iter_scan_targets(root, base):
-            file_hits, uses_typing_extensions = scan_file(path, is_script=base_is_script)
-            if uses_typing_extensions:
-                package_dir = _package_dir_for_path(path, package_targets)
-                if package_dir is not None:
-                    packages_using_typing_extensions.add(package_dir)
+            file_hits = scan_file(path, is_script=base_is_script)
             for line_no, line in file_hits:
                 violations.append((path, line_no, line))
-    return violations, packages_using_typing_extensions
+    return violations
 
 
 # ============================================================================
@@ -156,7 +119,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         self.seen: set[tuple[int, str]] = set()
         self.typing_aliases: set[str] = set()
         self.stdlib_symbol_aliases: dict[str, tuple[str, ...]] = {}
-        self.uses_typing_extensions = False
         self.has_inline_python_command = False
 
     def _record_hit(self, *, lineno: int) -> None:
@@ -278,8 +240,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
             module = alias.name
             if module == 'typing':
                 self.typing_aliases.add(alias.asname or 'typing')
-            if module == PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module:
-                self.uses_typing_extensions = True
             disallowed_symbols = _module_disallowed_symbols(module)
             if disallowed_symbols:
                 self.stdlib_symbol_aliases[alias.asname or module] = disallowed_symbols
@@ -294,8 +254,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         if not module:
             return
         combined_targets = _combined_import_targets(module, node)
-        if module == PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module:
-            self.uses_typing_extensions = True
         if self._record_if_typing_import_from(node, module, lineno=lineno):
             return
         if self._record_if_symbol_guarded_import_from(node, module, lineno=lineno):
@@ -325,9 +283,9 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
             return
         self._record_if_script_toml_import_from(module, combined_targets, lineno=lineno)
 
-    def finish(self) -> tuple[list[tuple[int, str]], bool]:
+    def finish(self) -> list[tuple[int, str]]:
         """Return collected direct-import scan results."""
-        return self.hits, self.uses_typing_extensions
+        return self.hits
 
 
 def _iter_scan_targets(root: Path, target: Path) -> Iterable[Path]:
@@ -361,11 +319,6 @@ def _may_need_portability_scan(text: str) -> bool:
     if 'import ' not in text and 'from ' not in text:
         return False
     if any(hint in text for hint in PORTABILITY_IMPORT_DEFAULTS.import_text_scan_hints):
-        return True
-    if any(
-        hint in text
-        for hint in PORTABILITY_IMPORT_DEFAULTS.typing_extensions_import_text_scan_hints
-    ):
         return True
     if not any(hint in text for hint in PORTABILITY_IMPORT_DEFAULTS.typing_import_text_scan_hints):
         return False
@@ -413,7 +366,7 @@ def _scan_inline_python_commands(tree: ast.AST, *, is_script: bool) -> tuple[int
             inline_tree = ast.parse(command.script_text, filename='<inline-python>')
         except SyntaxError:
             continue
-        inline_hits, _ = _scan_ast(
+        inline_hits = _scan_ast(
             inline_tree,
             command.script_text,
             is_script=is_script,
@@ -468,10 +421,10 @@ def _scan_ast(
     *,
     is_script: bool,
     scan_inline_scripts: bool = True,
-) -> tuple[list[tuple[int, str]], bool]:
+) -> list[tuple[int, str]]:
     visitor = _PortabilityImportVisitor(text, is_script=is_script)
     visitor.visit(tree)
-    hits, uses_typing_extensions = visitor.finish()
+    hits = visitor.finish()
     _scan_alias_attribute_violations(
         tree,
         text=text,
@@ -483,28 +436,7 @@ def _scan_ast(
     if scan_inline_scripts and visitor.has_inline_python_command:
         for lineno in _scan_inline_python_commands(tree, is_script=is_script):
             _record_hit(hits, visitor.seen, lineno=lineno, text=text)
-    return hits, uses_typing_extensions
-
-
-def _normalize_requirement_name(requirement: str) -> str:
-    match = _REQUIREMENT_NAME_RE.match(str(requirement).strip())
-    if match is None:
-        return ''
-    return match.group(1).lower().replace('_', '-')
-
-
-def _package_dir_for_path(
-    path: Path,
-    package_targets: Sequence[tuple[Path, Path]],
-) -> Path | None:
-    resolved = safe_resolve(path)
-    for candidate_src, candidate_package_dir in package_targets:
-        try:
-            resolved.relative_to(candidate_src)
-            return candidate_package_dir
-        except ValueError:
-            continue
-    return None
+    return hits
 
 
 def _is_script_path(_path: Path, _root: Path) -> bool:

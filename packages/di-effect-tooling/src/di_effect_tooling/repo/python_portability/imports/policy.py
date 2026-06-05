@@ -161,8 +161,6 @@ def _module_import_hints(module: str) -> tuple[str, ...]:
 
 def _build_import_text_scan_hints() -> tuple[str, ...]:
     modules: set[str] = {_RETIRED_FOUNDATION_MODULE}
-    if _TYPING_BACKPORT_CANONICAL_MODULE:
-        modules.add(_TYPING_BACKPORT_CANONICAL_MODULE)
     modules.update(_DISALLOWED_RUNTIME_MODULES)
     modules.update(_DISALLOWED_BACKPORTS)
     modules.update(_DISALLOWED_STDLIB)
@@ -189,13 +187,10 @@ _DISALLOWED_BACKPORTS = _unique_strings(
     (*_portability_backports(), _RETIRED_TYPING_BACKPORT_MODULE)
 )
 _DISALLOWED_STDLIB = _portability_stdlib_modules()
-_TYPING_BACKPORT_CANONICAL_MODULE = ''
-_REQUIRED_TYPING_BACKPORT_DEPENDENCY = ''
 _SCRIPT_TOML_MODULES = _script_toml_modules()
 _DISALLOWED_STDLIB_SYMBOL_MAP = _build_stdlib_symbol_map()
 _IMPORT_TEXT_SCAN_HINTS = _build_import_text_scan_hints()
 _TYPING_IMPORT_TEXT_SCAN_HINTS = _module_import_hints('typing')
-_TYPING_EXTENSIONS_IMPORT_TEXT_SCAN_HINTS: tuple[str, ...] = ()
 _DISALLOWED_TYPING_SYMBOL_TEXT_HINTS = tuple(
     sorted({'from typing import *', *_DISALLOWED_TYPING_SYMBOLS})
 )
@@ -210,14 +205,11 @@ DEFAULTS = RuntimeNamespace(
     disallowed_typing_symbols=_DISALLOWED_TYPING_SYMBOLS,
     disallowed_backports=_DISALLOWED_BACKPORTS,
     disallowed_stdlib=_DISALLOWED_STDLIB,
-    typing_backport_canonical_module=_TYPING_BACKPORT_CANONICAL_MODULE,
-    required_typing_backport_dependency=_REQUIRED_TYPING_BACKPORT_DEPENDENCY,
     script_toml_modules=_SCRIPT_TOML_MODULES,
     extra_paths=PYTHON_PORTABILITY_IMPORT_EXTRA_ROOTS,
     disallowed_stdlib_symbol_map=_DISALLOWED_STDLIB_SYMBOL_MAP,
     import_text_scan_hints=_IMPORT_TEXT_SCAN_HINTS,
     typing_import_text_scan_hints=_TYPING_IMPORT_TEXT_SCAN_HINTS,
-    typing_extensions_import_text_scan_hints=_TYPING_EXTENSIONS_IMPORT_TEXT_SCAN_HINTS,
     disallowed_typing_symbol_text_hints=_DISALLOWED_TYPING_SYMBOL_TEXT_HINTS,
     portability_import_cache_input_paths=PORTABILITY_IMPORT_CACHE_INPUT_PATHS,
 )

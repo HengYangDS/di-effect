@@ -403,6 +403,8 @@ def _active_epoch_residue_issue(path: str, line_no: int, text: str) -> str:
         return f'{path}:{line_no} contains retired Pydantic 1 support marker'
     if _ACTIVE_TYPING_BACKPORT_GUIDANCE_RE.search(text):
         return f'{path}:{line_no} contains retired typing backport guidance marker'
+    if _ACTIVE_TYPING_BACKPORT_EXECUTABLE_LANE_RE.search(text):
+        return f'{path}:{line_no} contains retired typing backport executable lane marker'
     return ''
 
 
@@ -650,6 +652,15 @@ _ACTIVE_PYDANTIC1_RE = re.compile(r'\bpydantic(?:\s+v?1|1)\b', re.I)
 _ACTIVE_TYPING_BACKPORT_GUIDANCE_RE = re.compile(
     r'\btyping_extensions\b.*\bonly\s+when\b|\bonly\s+when\b.*\btyping_extensions\b',
     re.I,
+)
+_ACTIVE_TYPING_BACKPORT_EXECUTABLE_LANE_RE = re.compile(
+    r'\b(?:'
+    r'typing_backport_canonical_module|'
+    r'required_typing_backport_dependency|'
+    r'typing_extensions_import_text_scan_hints|'
+    r'packages_using_typing_extensions|'
+    r'uses_typing_extensions'
+    r')\b'
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

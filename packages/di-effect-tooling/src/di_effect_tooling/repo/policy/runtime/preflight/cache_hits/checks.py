@@ -258,11 +258,11 @@ def portability_imports_preflight_cache_hit(
     if payload is None:
         return False
     requested_paths = [Path(item) for item in payload]
-    package_targets = [(src.resolve(), src.parent.resolve()) for src in package_src_paths(root)]
+    package_roots = [src.resolve() for src in package_src_paths(root)]
     targets = portability_imports_policy.resolve_scan_targets(
         root,
         requested_paths or None,
-        package_roots=[src for src, _package_dir in package_targets],
+        package_roots=package_roots,
         extra_paths=PORTABILITY_IMPORT_DEFAULTS.extra_paths,
     )
     cache_entries = resolve_bound_cache_entries(
@@ -275,7 +275,6 @@ def portability_imports_preflight_cache_hit(
     repo_state = portability_imports_policy.compute_portability_repo_state(
         root,
         targets,
-        package_targets,
         script_path=root / _PORTABILITY_IMPORTS_SCRIPT_REL,
         env=step_env,
     )
@@ -286,7 +285,6 @@ def portability_imports_preflight_cache_hit(
         scope=portability_imports_policy.portability_repo_state_scope(
             root,
             targets,
-            package_targets,
             root / _PORTABILITY_IMPORTS_SCRIPT_REL,
         ),
         current_state=repo_state,
@@ -295,7 +293,6 @@ def portability_imports_preflight_cache_hit(
     fingerprint = portability_imports_policy.compute_fingerprint(
         root,
         targets,
-        package_targets,
         script_path=root / _PORTABILITY_IMPORTS_SCRIPT_REL,
     )
     if not fingerprint:
