@@ -44,8 +44,8 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `ir-governance`: subject=terminal-style-pilot-subjects; reuse=extend; change=record the first
-  Rail A and Rail B DI-Effect implementation style pilot subjects as target proof records;
+- `ir-governance`: subject=terminal-style-pilot-subjects; reuse=extend; change=record the first Rail
+  A and Rail B DI-Effect implementation style pilot subjects as target proof records;
   facet:lifecycle=authoring,validation; facet:surface=schema; facet:authority=repo-local;
   facet:consumer=agent,human
 
