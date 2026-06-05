@@ -14,10 +14,10 @@ that policy. The remaining gap is instruction drift in `openspec/config.yaml` an
 ## Decisions
 
 1. Keep `.config/tooling/repo/openspec_dynamic_facets.toml` as the only coverage-policy SSOT.
-2. Treat OpenSpec project configuration and schema instructions as projections of that policy.
-3. Keep the proposal parser behavior unchanged; only its docstring stops describing active facet
+1. Treat OpenSpec project configuration and schema instructions as projections of that policy.
+1. Keep the proposal parser behavior unchanged; only its docstring stops describing active facet
    metadata as optional.
-4. Extend existing real-file authoring surface tests instead of adding a separate schema registry
+1. Extend existing real-file authoring surface tests instead of adding a separate schema registry
    checker.
 
 ---

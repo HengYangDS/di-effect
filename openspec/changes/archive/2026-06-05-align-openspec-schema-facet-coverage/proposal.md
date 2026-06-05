@@ -6,8 +6,8 @@
 
 OpenSpec authoring README and templates present active proposal facet coverage as mandatory, but the
 project configuration and custom schema instructions still described facet metadata as optional
-dynamic context. Those instruction surfaces feed official proposal guidance, so they must project the
-same tracked coverage policy as the authoring templates.
+dynamic context. Those instruction surfaces feed official proposal guidance, so they must project
+the same tracked coverage policy as the authoring templates.
 
 ---
 
@@ -41,10 +41,8 @@ None.
 
 - `openspec-validation`: subject=schema-authoring-facet-coverage; reuse=extend; change=OpenSpec
   validation requirements must include project config and schema instructions in the mandatory
-  active
-  facet coverage authoring contract; facet:lifecycle=authoring,validation;
-  facet:surface=schema,docs;
-  facet:authority=repo-local; facet:consumer=human,agent
+  active facet coverage authoring contract; facet:lifecycle=authoring,validation;
+  facet:surface=schema,docs; facet:authority=repo-local; facet:consumer=human,agent
 - `taxonomy-governance`: subject=schema-facet-coverage-ssot; reuse=extend; change=taxonomy
   governance must keep schema and config instruction surfaces as projections of the tracked dynamic
   facet coverage policy; facet:lifecycle=authoring,validation; facet:surface=schema,docs;
