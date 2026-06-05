@@ -765,6 +765,9 @@ _ACTIVE_DOC_LINKS_RETIRED_SPEC_KEY_RE = re.compile(
     r'^\s*spec:\s*(?:\./)?openspec/specs/[A-Za-z0-9_.<>-]+/spec\.md\b'
 )
 _ACTIVE_DOC_REDIRECT_MAPPING_SOURCE_ALIAS_RE = re.compile(r'\bCompatibilityMappingSource\b')
+_OPTIONAL_PYDANTIC_COMPAT_IMPORT_ALIAS_RE = re.compile(
+    r'\bimport\s+di_effect_core\.optional\.frameworks\.pydantic\s+as\s+compat\b'
+)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -814,6 +817,10 @@ _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     (
         'retired module-layout proof section marker',
         re.compile(r'^\s*#\s*(?:Compatibility Surface|Direct Delegations)\s*$'),
+    ),
+    (
+        'retired optional pydantic compat import alias marker',
+        _OPTIONAL_PYDANTIC_COMPAT_IMPORT_ALIAS_RE,
     ),
     ('root-scripts fixture marker', re.compile(r"\btmp_path\s*/\s*['\"]scripts['\"]")),
 )

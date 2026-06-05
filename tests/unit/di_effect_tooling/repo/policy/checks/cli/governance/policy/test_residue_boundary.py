@@ -684,6 +684,28 @@ def test_collect_issues_flags_retired_module_layout_proof_section_headers() -> N
     ]
 
 
+def test_collect_issues_flags_retired_optional_pydantic_compat_import_aliases() -> None:
+    import_target = 'di_effect_core.optional.frameworks.' + 'pydantic'
+    alias_name = 'com' + 'pat'
+    line_map = {
+        'tests/unit/di_effect_core/test_optional_pydantic.py': [
+            (11, f'import {import_target} as {alias_name}'),
+        ],
+        'packages/demo.py': [
+            (12, f'from {import_target} import resolve_model_validator'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        (
+            'tests/unit/di_effect_core/test_optional_pydantic.py:11 contains retired optional '
+            'pydantic compat import alias marker'
+        ),
+    ]
+
+
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
     alias_key = ''.join(('ow', 'ner'))

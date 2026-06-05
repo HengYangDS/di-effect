@@ -853,7 +853,7 @@ no-op markers, retired workflow runtime no-op provider markers, and retired hook
 markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers,
 retired decision-ledger legacy Impact migration markers, and retired active-doc `links.spec`
 metadata markers, retired doc redirect mapping source alias markers, and retired module-layout proof
-section markers in active source.
+section markers, and retired optional Pydantic compat import alias markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -959,6 +959,14 @@ section markers in active source.
 - THEN the proof MUST fail with the concrete path and line
 - AND the module-layout normalizer MUST report those headers as unknown instead of absorbing them
   into proof helper sections
+
+#### Scenario: active source cannot preserve retired optional Pydantic compat import aliases
+
+- GIVEN active package, test, tool, CI, or githook surfaces introduce the retired optional Pydantic
+  module import alias as `compat`
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND optional Pydantic tests and callers MUST import the canonical helper callables directly
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 
