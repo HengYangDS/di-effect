@@ -181,12 +181,11 @@ def _resolve_environ(
 ) -> dict[str, str]:
     if environ is not None:
         return dict(environ)
-    env_map, _ = load_work_tracking_env(
+    return load_work_tracking_env(
         root=root,
         env_file=str(getattr(args, 'env_file', TOOLS_ENV_LOCAL_REL) or TOOLS_ENV_LOCAL_REL),
         no_env_file=bool(getattr(args, 'no_env_file', False)),
     )
-    return env_map
 
 
 def _render_provider_summary(payload: Mapping[str, object]) -> str:

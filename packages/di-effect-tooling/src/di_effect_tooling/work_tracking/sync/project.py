@@ -111,7 +111,7 @@ def run_projection(args: RuntimeNamespace) -> int:
         'target_provider',
         default_adapter_provider(source_provider),
     )
-    overlay, _metadata = load_work_tracking_env_overlay(
+    overlay = load_work_tracking_env_overlay(
         root=root,
         env_file=str(getattr(args, 'env_file', '') or '') or None,
         no_env_file=bool(getattr(args, 'no_env_file', False)),

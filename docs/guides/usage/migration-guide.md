@@ -104,16 +104,11 @@ from di_effect_tooling.work_tracking.runtime.env import (
     load_work_tracking_env,
 )
 
-env_map, metadata = load_work_tracking_env(
+env_map = load_work_tracking_env(
     root=repo_root,
     env_file=".config/env/tools/.env.tools.local",
     no_env_file=False,
 )
-
-assert metadata == {
-    "token_fallback_applied": False,
-    "url_fallback_applied": False,
-}
 ```
 
 ---

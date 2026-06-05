@@ -71,7 +71,7 @@ def run_control_plane_lock_check(
     base_root = root or repo_root()
     environ: Mapping[str, str]
     if strict_readiness:
-        environ, _ = load_work_tracking_env(
+        environ = load_work_tracking_env(
             root=base_root,
             env_file=str(env_file),
             no_env_file=bool(no_env_file),

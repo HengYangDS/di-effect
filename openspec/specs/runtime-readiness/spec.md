@@ -219,7 +219,7 @@ compatibility-provider env resolver.
   values
 - AND command surfaces, profile defaults, report inputs, and env helpers MUST NOT preserve the
   retired MCP auth-token fallback control
-- AND fallback metadata MUST report no token or URL fallback was applied
+- AND env helpers MUST NOT return retired fallback metadata fields
 
 ### Requirement: Canonical Local Runtime Services Stay Docker-Owned
 

@@ -21,14 +21,14 @@ from di_effect_tooling.work_tracking.runtime.env import temporary_env_overlay
 # ============================================================================
 
 
-def test_load_work_tracking_env_overlay_reads_env_file_without_fallbacks(tmp_path: Path) -> None:
+def test_load_work_tracking_env_overlay_reads_env_file(tmp_path: Path) -> None:
     env_file = tmp_path / '.env.tools.local'
     env_file.write_text(
         'DI_EFFECT_GITLAB_TOKEN=overlay-token\nDATABASE_URL=sqlite:///tmp/memory.db\n',
         encoding='utf-8',
     )
 
-    overlay, metadata = load_work_tracking_env_overlay(
+    overlay = load_work_tracking_env_overlay(
         root=tmp_path,
         env_file='.env.tools.local',
         no_env_file=False,
@@ -39,17 +39,13 @@ def test_load_work_tracking_env_overlay_reads_env_file_without_fallbacks(tmp_pat
         'DI_EFFECT_GITLAB_TOKEN': 'overlay-token',
         'DATABASE_URL': 'sqlite:///tmp/memory.db',
     }
-    assert metadata == {
-        'token_fallback_applied': False,
-        'url_fallback_applied': False,
-    }
 
 
 def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path: Path) -> None:
     env_file = tmp_path / '.env.tools.local'
     env_file.write_text('DI_EFFECT_GITLAB_TOKEN=overlay-token\n', encoding='utf-8')
 
-    env, metadata = load_work_tracking_env(
+    env = load_work_tracking_env(
         root=tmp_path,
         env_file='.env.tools.local',
         no_env_file=False,
@@ -63,16 +59,12 @@ def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path: Path) -
     assert env['DI_EFFECT_GITLAB_URL'] == 'https://gitlab.internal'
     assert env['DI_EFFECT_GITLAB_TOKEN'] == 'overlay-token'
     assert env['DI_EFFECT_GITLAB_PROJECT_ID'] == '42'
-    assert metadata == {
-        'token_fallback_applied': False,
-        'url_fallback_applied': False,
-    }
 
 
 def test_load_work_tracking_env_overlay_returns_empty_when_no_env_file_requested(
     tmp_path: Path,
 ) -> None:
-    overlay, metadata = load_work_tracking_env_overlay(
+    overlay = load_work_tracking_env_overlay(
         root=tmp_path,
         env_file='.env.tools.local',
         no_env_file=True,
@@ -80,13 +72,9 @@ def test_load_work_tracking_env_overlay_returns_empty_when_no_env_file_requested
     )
 
     assert overlay == {}
-    assert metadata == {
-        'token_fallback_applied': False,
-        'url_fallback_applied': False,
-    }
 
 
-def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_missing(
+def test_load_work_tracking_env_overlay_uses_tools_example_when_local_missing(
     tmp_path: Path,
 ) -> None:
     tools_env_dir = tmp_path / '.config' / 'env' / 'tools'
@@ -96,7 +84,7 @@ def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_m
         encoding='utf-8',
     )
 
-    overlay, metadata = load_work_tracking_env_overlay(
+    overlay = load_work_tracking_env_overlay(
         root=tmp_path,
         env_file='.config/env/tools/.env.tools.local',
         no_env_file=False,
@@ -104,10 +92,6 @@ def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_m
     )
 
     assert overlay['DI_EFFECT_GITLAB_TOKEN'] == 'example-token'
-    assert metadata == {
-        'token_fallback_applied': False,
-        'url_fallback_applied': False,
-    }
 
 
 def test_temporary_env_overlay_restores_previous_values(monkeypatch: pytest.MonkeyPatch) -> None:

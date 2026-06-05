@@ -30,11 +30,10 @@ def load_work_tracking_env_overlay(
     env_file: str | None,
     no_env_file: bool,
     source_env: Mapping[str, str] | None = None,
-) -> tuple[dict[str, str], dict[str, bool]]:
+) -> dict[str, str]:
     """Load overlay-only env values."""
     del source_env
-    overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
-    return overlay, _fallback_metadata()
+    return _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
 
 
 def load_work_tracking_env(
@@ -43,13 +42,13 @@ def load_work_tracking_env(
     env_file: str | None,
     no_env_file: bool,
     source_env: Mapping[str, str] | None = None,
-) -> tuple[dict[str, str], dict[str, bool]]:
+) -> dict[str, str]:
     """Load process env plus optional overlay."""
     env = _string_env_map(source_env if source_env is not None else os.environ)
     overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
     if overlay:
         env.update(overlay)
-    return env, _fallback_metadata()
+    return env
 
 
 def normalize_work_tracking_env_file_cli_value(env_file: str | None) -> str:
@@ -114,10 +113,3 @@ def _string_env_map(raw: Mapping[str, str]) -> dict[str, str]:
     for key, value in raw.items():
         env[str(key)] = str(value)
     return env
-
-
-def _fallback_metadata() -> dict[str, bool]:
-    return {
-        'token_fallback_applied': False,
-        'url_fallback_applied': False,
-    }

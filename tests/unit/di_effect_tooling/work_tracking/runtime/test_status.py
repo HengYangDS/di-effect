@@ -58,14 +58,11 @@ def test_run_passes_loaded_env_to_provider_and_runtime_checks(
 
     def _load_env(**kwargs: object) -> object:
         captured['load_env'] = kwargs
-        return (
-            {
-                'DI_EFFECT_GITLAB_URL': 'https://gitlab.example.com',
-                'DI_EFFECT_GITLAB_TOKEN': 'token',
-                'DI_EFFECT_GITLAB_PROJECT_ID': '42',
-            },
-            {'used_mcp_auth_token_fallback': False},
-        )
+        return {
+            'DI_EFFECT_GITLAB_URL': 'https://gitlab.example.com',
+            'DI_EFFECT_GITLAB_TOKEN': 'token',
+            'DI_EFFECT_GITLAB_PROJECT_ID': '42',
+        }
 
     def _lock_status(provider: object, **kwargs: object) -> object:  # noqa: ANN001
         captured['lock_status'] = {'provider': provider, **kwargs}
@@ -124,7 +121,7 @@ def test_run_passes_loaded_env_to_provider_and_runtime_checks(
 
 
 def test_run_returns_zero_when_not_required(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: ({}, {}))
+    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: {})
     monkeypatch.setattr(
         module,
         'resolve_control_plane_lock_status',
@@ -145,7 +142,7 @@ def test_run_returns_zero_when_not_required(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_run_returns_one_when_required_and_not_ready(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: ({}, {}))
+    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: {})
     monkeypatch.setattr(
         module,
         'resolve_control_plane_lock_status',
@@ -174,7 +171,7 @@ def test_run_returns_one_when_required_and_not_ready(monkeypatch: pytest.MonkeyP
 def test_run_returns_one_when_runtime_required_and_unreachable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: ({}, {}))
+    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: {})
     monkeypatch.setattr(
         module,
         'resolve_control_plane_lock_status',
@@ -208,7 +205,7 @@ def test_run_returns_one_when_runtime_required_and_unreachable(
 
 
 def test_run_returns_one_when_control_plane_violates(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: ({}, {}))
+    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: {})
     monkeypatch.setattr(
         module,
         'resolve_control_plane_lock_status',
@@ -237,7 +234,7 @@ def test_run_returns_one_when_control_plane_violates(monkeypatch: pytest.MonkeyP
 def test_run_returns_one_when_mcp_profile_provider_mismatch(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: ({}, {}))
+    monkeypatch.setattr(module, 'load_work_tracking_env', lambda **_kwargs: {})
     monkeypatch.setattr(
         module,
         'resolve_control_plane_lock_status',
