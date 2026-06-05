@@ -25,8 +25,8 @@ Out of scope:
 Decide the semantic `subject=` first. One active subject belongs to one owner surface and one active
 change at a time. Then make the reuse decision explicit with `reuse=`. Every active capability
 bullet must also declare dynamic facet coverage from
-`.config/tooling/repo/openspec_dynamic_facets.toml`: `facet:lifecycle`, `facet:surface`, and one
-authority coverage axis such as `facet:authority`, `facet:support_status`, or
+`.config/tooling/repo/openspec_dynamic_facets.toml`: `facet:lifecycle`, `facet:surface`, and at
+least one authority coverage axis such as `facet:authority`, `facet:support_status`, or
 `facet:backend_boundary`.
 
 ### New Capabilities

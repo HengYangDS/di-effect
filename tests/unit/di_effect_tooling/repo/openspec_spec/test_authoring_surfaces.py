@@ -67,3 +67,10 @@ def test_openspec_authoring_surfaces_do_not_present_active_facets_as_optional() 
     assert 'facet:AXIS=VALUE' not in combined
     assert 'Optional `facet:<axis>' not in combined
     assert 'Use optional dynamic facets' not in combined
+
+
+def test_openspec_authoring_surfaces_present_authority_coverage_as_group() -> None:
+    combined = '\n'.join(_tracked_text(path) for path in AUTHORING_SURFACES)
+
+    assert 'and one authority coverage axis' not in combined
+    assert 'and at least one authority coverage axis' in combined

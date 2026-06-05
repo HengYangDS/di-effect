@@ -24,10 +24,10 @@ context: |
   Taxonomy policy: route each requirement to exactly one live capability.
     Active proposal capability bullets must declare `facet:<axis>=<value>`
     metadata satisfying `.config/tooling/repo/openspec_dynamic_facets.toml`;
-    the tracked policy requires `facet:lifecycle`, `facet:surface`, and one
-    authority coverage axis such as `facet:authority`, `facet:support_status`,
-    or `facet:backend_boundary`. Facets add dynamic context but never change
-    ownership.
+    the tracked policy requires `facet:lifecycle`, `facet:surface`, and at
+    least one authority coverage axis such as `facet:authority`,
+    `facet:support_status`, or `facet:backend_boundary`. Facets add dynamic
+    context but never change ownership.
   Default schema: di-effect-spec-driven under openspec/schemas/; it keeps
     official spec-driven semantics while adding repo-local task status,
     direct-capability routing, and validation conventions.
@@ -41,7 +41,7 @@ rules:
   - "For new capabilities, require `primary invariant=` and `reason=` metadata."
   - "For modified capabilities, require direct live capability names plus `change=` metadata."
   - "Reject contradictory reuse decisions: `New Capabilities` cannot use `reuse=reuse`, and `Modified Capabilities` cannot use `reuse=new`."
-  - "Require active proposal capability bullets to declare `facet:lifecycle`, `facet:surface`, and one authority coverage axis from `.config/tooling/repo/openspec_dynamic_facets.toml`; facets must not replace ownership."
+  - "Require active proposal capability bullets to declare `facet:lifecycle`, `facet:surface`, and at least one authority coverage axis from `.config/tooling/repo/openspec_dynamic_facets.toml`; facets must not replace ownership."
   - Include out-of-scope lines to prevent creep.
   specs:
   - Use Requirements/Scenarios format (MUST/SHALL + GIVEN/WHEN/THEN).

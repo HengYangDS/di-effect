@@ -536,3 +536,5 @@ tracked dynamic facet coverage policy rather than as a separate SDD routing regi
 - WHEN maintainers update active proposal facet coverage rules
 - THEN those instructions MUST project the tracked dynamic facet coverage policy
 - AND they MUST NOT define independent coverage axes or authority groups
+- AND they MUST preserve the tracked authority coverage group as an at-least-one choice set rather
+  than a single exact-one axis

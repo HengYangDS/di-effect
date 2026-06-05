@@ -25,9 +25,9 @@ artifacts:
         and `change=` metadata.
       - Active capability bullets MUST declare dynamic facet metadata that
         satisfies `.config/tooling/repo/openspec_dynamic_facets.toml`; the
-        tracked policy requires `facet:lifecycle`, `facet:surface`, and one
-        authority coverage axis such as `facet:authority`, `facet:support_status`,
-        or `facet:backend_boundary`.
+        tracked policy requires `facet:lifecycle`, `facet:surface`, and at
+        least one authority coverage axis such as `facet:authority`,
+        `facet:support_status`, or `facet:backend_boundary`.
 
     - **Impact**: Affected code/tests, interfaces, migrations, or operational
       risks.

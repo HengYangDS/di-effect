@@ -94,6 +94,8 @@ coverage policy without changing direct capability ownership semantics.
 - AND they MUST reference the tracked dynamic facet coverage policy
 - AND they MUST list each required coverage axis and each accepted authority coverage axis from that
   policy so contributors see the full set of valid coverage choices
+- AND they MUST describe authority coverage as an at-least-one axis group rather than as an
+  exact-one axis requirement
 
 ### Requirement: Capability Registry And Taxonomy Projection Stay Consistent
 
