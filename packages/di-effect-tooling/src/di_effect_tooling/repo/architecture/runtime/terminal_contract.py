@@ -31,6 +31,8 @@ from di_effect_contracts.repo.providers.frameworks import FrameworkRoleMembrane
 from di_effect_contracts.repo.providers.frameworks import validate_framework_role_membranes
 from di_effect_contracts.repo.style.audits import ImplementationStyleAudit
 from di_effect_contracts.repo.style.audits import validate_implementation_style_audits
+from di_effect_contracts.repo.style.pilots import ImplementationStylePilot
+from di_effect_contracts.repo.style.pilots import validate_implementation_style_pilots
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
     REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
@@ -45,6 +47,13 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
     REQUIRED_TERMINAL_STYLE_SURFACES,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import terminal_style_audits
+from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
+    REQUIRED_TERMINAL_STYLE_PILOT_RAILS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
+    REQUIRED_TERMINAL_STYLE_PILOTS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import terminal_style_pilots
 from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
     REQUIRED_TERMINAL_IR_FAMILIES,
 )
@@ -110,6 +119,7 @@ class TerminalArchitectureContract:
     ir_families: tuple[IRFamily, ...] = field(factory=tuple, converter=tuple)
     role_membranes: tuple[FrameworkRoleMembrane, ...] = field(factory=tuple, converter=tuple)
     style_audits: tuple[ImplementationStyleAudit, ...] = field(factory=tuple, converter=tuple)
+    style_pilots: tuple[ImplementationStylePilot, ...] = field(factory=tuple, converter=tuple)
     hot_path_proof_packs: tuple[NativeHotPathProofPack, ...] = field(
         factory=tuple,
         converter=tuple,
@@ -123,6 +133,8 @@ class TerminalArchitectureContract:
             object.__setattr__(self, 'role_membranes', terminal_role_membranes())
         if not self.style_audits:
             object.__setattr__(self, 'style_audits', terminal_style_audits())
+        if not self.style_pilots:
+            object.__setattr__(self, 'style_pilots', terminal_style_pilots())
         if not self.hot_path_proof_packs:
             object.__setattr__(
                 self,
@@ -141,6 +153,7 @@ class TerminalArchitectureContract:
             'ir_families': [row.to_dict() for row in self.ir_families],
             'role_membranes': [row.to_dict() for row in self.role_membranes],
             'style_audits': [row.to_dict() for row in self.style_audits],
+            'style_pilots': [row.to_dict() for row in self.style_pilots],
             'hot_path_proof_packs': [row.to_dict() for row in self.hot_path_proof_packs],
         }
 
@@ -166,6 +179,7 @@ def validate_terminal_architecture_contract(
     issues.extend(validate_terminal_ir_families(contract.ir_families))
     issues.extend(validate_terminal_role_membranes(contract.role_membranes))
     issues.extend(validate_terminal_style_audits(contract.style_audits))
+    issues.extend(validate_terminal_style_pilots(contract.style_pilots))
     issues.extend(validate_terminal_hot_path_proof_packs(contract.hot_path_proof_packs))
     return tuple(issues)
 
@@ -200,6 +214,18 @@ def validate_terminal_style_audits(
         required_audit_ids=REQUIRED_TERMINAL_STYLE_AUDITS,
         required_surface_kinds=REQUIRED_TERMINAL_STYLE_SURFACES,
         missing_label='terminal implementation style audits',
+    )
+
+
+def validate_terminal_style_pilots(
+    pilots: Sequence[ImplementationStylePilot],
+) -> tuple[str, ...]:
+    """Return validation issues for terminal implementation style pilot records."""
+    return validate_implementation_style_pilots(
+        pilots,
+        required_pilot_ids=REQUIRED_TERMINAL_STYLE_PILOTS,
+        required_rails=REQUIRED_TERMINAL_STYLE_PILOT_RAILS,
+        missing_label='terminal implementation style pilots',
     )
 
 

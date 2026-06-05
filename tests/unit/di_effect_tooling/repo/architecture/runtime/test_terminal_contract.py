@@ -13,6 +13,9 @@ from di_effect_contracts.repo.proofs.hot_path.shared.constants import (
 from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_contracts.repo.style.audits import IMPLEMENTATION_STYLE_AUDIT_SCHEMA_VERSION
+from di_effect_contracts.repo.style.pilots import IMPLEMENTATION_STYLE_PILOT_SCHEMA_VERSION
+from di_effect_contracts.repo.style.pilots import STYLE_PILOT_STATUS_TARGET_RECORDED
+from di_effect_contracts.repo.style.pilots import STYLE_PILOT_SUPPORT_CLAIM
 from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
     REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
 )
@@ -26,6 +29,13 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
     REQUIRED_TERMINAL_STYLE_SURFACES,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import terminal_style_audits
+from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
+    REQUIRED_TERMINAL_STYLE_PILOT_RAILS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
+    REQUIRED_TERMINAL_STYLE_PILOTS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import terminal_style_pilots
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     TERMINAL_ARCHITECTURE_CONTRACT_SCHEMA_VERSION,
 )
@@ -49,6 +59,9 @@ from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     validate_terminal_style_audits,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
+    validate_terminal_style_pilots,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
     REQUIRED_TERMINAL_IR_FAMILIES,
@@ -123,6 +136,29 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert audit['local_mechanism_deletion_candidates']
         assert audit['proof_closure']
         assert audit['forbidden_coupling']
+
+    pilot_rows = cast(list[Mapping[str, object]], payload['style_pilots'])
+    pilot_ids = {row['pilot_id'] for row in pilot_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_PILOTS) <= pilot_ids
+    pilot_rails = {row['rail'] for row in pilot_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_PILOT_RAILS) <= pilot_rails
+    for pilot in pilot_rows:
+        assert pilot['schema_version'] == IMPLEMENTATION_STYLE_PILOT_SCHEMA_VERSION
+        assert pilot['migration_status'] == STYLE_PILOT_STATUS_TARGET_RECORDED
+        assert pilot['support_claim'] == STYLE_PILOT_SUPPORT_CLAIM
+        assert pilot['declaration_refs']
+        assert pilot['artifact_envelope_refs']
+        assert pilot['typed_ir_refs']
+        assert pilot['effect_program_refs']
+        assert pilot['injected_handler_env_refs']
+        assert pilot['result_refs']
+        assert pilot['evidence_bundle_refs']
+        assert pilot['chronicle_fact_refs']
+        assert pilot['pure_core_refs']
+        assert pilot['provider_handler_refs']
+        assert pilot['generated_projection_refs']
+        assert pilot['forbidden_coupling']
+        assert pilot['deletion_test']
 
     proof_rows = cast(list[Mapping[str, object]], payload['hot_path_proof_packs'])
     proof_ids = {row['proof_pack_id'] for row in proof_rows}
@@ -253,6 +289,28 @@ def test_terminal_style_audit_records_cover_bp034_migration_surfaces() -> None:
     assert 'provider-config-owns-dataset-meaning' in (
         audits['style.data-pipelines.ir-lowering'].forbidden_coupling
     )
+
+
+def test_terminal_style_pilot_records_cover_first_rail_subjects() -> None:
+    pilots = {pilot.pilot_id: pilot for pilot in terminal_style_pilots()}
+
+    assert validate_terminal_style_pilots(tuple(pilots.values())) == ()
+    assert set(REQUIRED_TERMINAL_STYLE_PILOTS) == set(pilots)
+    assert len(pilots) == 2
+    assert pilots['style-pilot.system.changed-scope-proof'].rail == 'system'
+    assert pilots['style-pilot.capability.pipeline-runtime-plan'].rail == 'capability'
+    assert 'ProofGraphIR' in pilots['style-pilot.system.changed-scope-proof'].typed_ir_refs
+    assert 'ExecutionIR' in pilots['style-pilot.capability.pipeline-runtime-plan'].typed_ir_refs
+    assert (
+        'pants-target-graph-owns-subject-semantics'
+        in pilots['style-pilot.system.changed-scope-proof'].forbidden_coupling
+    )
+    assert (
+        'provider-config-owns-dataset-meaning'
+        in pilots['style-pilot.capability.pipeline-runtime-plan'].forbidden_coupling
+    )
+    assert all(pilot.support_claim == 'target-pilot-only' for pilot in pilots.values())
+    assert all(pilot.migration_status == 'target-recorded' for pilot in pilots.values())
 
 
 def test_terminal_hot_path_proof_pack_preserves_carrier_role_split() -> None:
