@@ -1,6 +1,6 @@
 ## MODIFIED Requirements
 
-### Requirement: Local-First Authority Projection Uses Repo Workflow Surface
+### Requirement: project dry-run plans authority mutations without writing the provider
 
 Local-first control-plane runtime surfaces MUST keep task mutation local. Provider projection MUST
 run through the registered work-tracking workflow command surface, which defaults to dry-run.
@@ -9,7 +9,8 @@ run through the registered work-tracking workflow command surface, which default
 
 - GIVEN local runtime task state exists under `control_plane`
 - WHEN an operator runs
-  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab --dry-run`
+  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab
+  --dry-run`
 - THEN the command MUST load source and target provider task state
 - AND it MUST write a report describing planned create, update, transition, or close-stale actions
 - AND it MUST NOT mutate the target provider
@@ -18,7 +19,8 @@ run through the registered work-tracking workflow command surface, which default
 
 - GIVEN valid source and target providers are configured and ready
 - WHEN an operator runs
-  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab --apply`
+  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab
+  --apply`
 - THEN the command MAY create, update, transition, or close target-provider tasks to match source
   task state
 - AND it MUST persist a machine-readable projection report
@@ -34,13 +36,13 @@ run through the registered work-tracking workflow command surface, which default
 
 ## RENAMED Requirements
 
-### Requirement: Local-First Authority Projection Uses Repo Workflow Surface
+### Requirement: project apply performs authority mutations explicitly
 
 - FROM: project dry-run plans authority mutations without writing the provider
 - TO: workflow projection dry-run plans provider mutations without writing the target
 - Reason: provider projection is owned by the registered repo workflow command-plane surface.
 
-### Requirement: Local-First Authority Projection Uses Repo Workflow Surface
+### Requirement: project is rejected when authority is local control plane
 
 - FROM: project apply performs authority mutations explicitly
 - TO: workflow projection apply performs provider mutations explicitly

@@ -2,14 +2,14 @@
 
 ## Summary
 
-Remove the retired `di-effect control-plane project` failure shell and keep provider projection on the
-registered `di-effect repo workflow projection` command-plane surface.
+Remove the retired `di-effect control-plane project` failure shell and keep provider projection on
+the registered `di-effect repo workflow projection` command-plane surface.
 
 ## Problem
 
 The active coordination spec still described `di-effect control-plane project` as a dry-run-first
-authority projection command, but the implementation no longer projected anything. It only returned a
-structured failure saying the legacy `work_tracking.sync` runtime had been removed.
+authority projection command, but the implementation no longer projected anything. It only returned
+a structured failure saying the legacy `work_tracking.sync` runtime had been removed.
 
 That left a historical command surface in the live CLI and made the spec contradict the executable
 system. The current projection runtime already exists under the command-plane registry as
