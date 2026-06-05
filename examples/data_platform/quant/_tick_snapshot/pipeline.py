@@ -26,7 +26,7 @@ from examples.data_platform.quant._tick_snapshot.steps import compute_micro_feat
 # ============================================================================
 
 
-def build_a_share_tick_snapshot_poc(base_dir: Path) -> PipelineSpec:
+def build_a_share_tick_snapshot_spec(base_dir: Path) -> PipelineSpec:
     """Build the tick snapshot pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE, frequency='tick')
     tick_source = file_source(path=str(base_dir / TICKS_FILENAME), fmt='jsonl')

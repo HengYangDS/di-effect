@@ -14,7 +14,7 @@ from examples.data_platform.fusion._multi_sink.constants import FEATURES_CSV_FIL
 from examples.data_platform.fusion._multi_sink.constants import FEATURES_JSON_FILENAME
 from examples.data_platform.fusion._multi_sink.constants import SOURCE_FILENAME
 from examples.data_platform.fusion._multi_sink.io import _build_io_manager
-from examples.data_platform.fusion._multi_sink.pipeline import build_multi_sink_poc
+from examples.data_platform.fusion._multi_sink.pipeline import build_multi_sink_spec
 
 # ============================================================================
 # Private Helpers
@@ -34,7 +34,7 @@ def _run_multi_sink_etl() -> dict[str, object]:
             ],
         )
         io_manager = _build_io_manager()
-        spec = build_multi_sink_poc(base_dir)
+        spec = build_multi_sink_spec(base_dir)
         run_result = run_pipeline_with_io(spec, io_manager)
         csv_path = base_dir / FEATURES_CSV_FILENAME
         json_path = base_dir / FEATURES_JSON_FILENAME

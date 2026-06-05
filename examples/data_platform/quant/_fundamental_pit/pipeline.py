@@ -19,6 +19,7 @@ from examples.data_platform.quant._fundamental_pit.constants import FACTOR_CSV_N
 from examples.data_platform.quant._fundamental_pit.constants import FACTOR_DDB_NAME
 from examples.data_platform.quant._fundamental_pit.constants import ORDERS_CSV_NAME
 from examples.data_platform.quant._fundamental_pit.constants import OUTPUT_DIRNAME
+from examples.data_platform.quant._fundamental_pit.constants import OWNERSHIP_TEAM
 from examples.data_platform.quant._fundamental_pit.constants import PIPELINE_NAME
 from examples.data_platform.quant._fundamental_pit.constants import PNL_JSON_NAME
 from examples.data_platform.quant._fundamental_pit.steps import build_fundamental_pit
@@ -35,7 +36,7 @@ from examples.data_platform.quant._fundamental_pit.steps import validate_prices_
 # ============================================================================
 
 
-def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
+def build_a_share_fundamental_pit_spec(base_dir: Path) -> PipelineSpec:
     """Build the A-share fundamental PIT pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = rdbms_source(database=str(base_dir / 'a_share.db'))
@@ -112,7 +113,7 @@ def build_a_share_fundamental_pit_poc(base_dir: Path) -> PipelineSpec:
         )
         .metadata(
             {
-                'ownership.team': 'quant-platform',
+                'ownership.team': OWNERSHIP_TEAM,
                 'catalog.tier': 'silver',
                 'governance.classification': 'internal',
                 'governance.region': 'cn-hk',

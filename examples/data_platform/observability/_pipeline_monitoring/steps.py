@@ -1,4 +1,4 @@
-"""Pipeline steps for the stage 1 monitoring example."""
+"""Pipeline steps for the pipeline monitoring example."""
 
 # ============================================================================
 # Imports

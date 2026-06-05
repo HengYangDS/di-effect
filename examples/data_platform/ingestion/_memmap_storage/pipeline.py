@@ -23,7 +23,7 @@ from examples.data_platform.ingestion._memmap_storage.steps import scale_array
 # ============================================================================
 
 
-def build_memmap_poc(base_dir: Path) -> object:
+def build_memmap_spec(base_dir: Path) -> object:
     """Build the memmap storage pipeline spec."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     input_path = base_dir / INPUT_FILENAME

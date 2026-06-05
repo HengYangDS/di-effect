@@ -14,7 +14,7 @@ from examples.data_platform.ingestion._object_store.constants import OSS_OBJECT_
 from examples.data_platform.ingestion._object_store.constants import S3_BUCKET
 from examples.data_platform.ingestion._object_store.constants import S3_KEY
 from examples.data_platform.ingestion._object_store.io import _build_io_manager
-from examples.data_platform.ingestion._object_store.pipeline import build_object_store_poc
+from examples.data_platform.ingestion._object_store.pipeline import build_object_store_spec
 
 # ============================================================================
 # Public API
@@ -25,7 +25,7 @@ def build_object_store_payload() -> dict[str, object]:
     """Build the object-store ingestion payload with stubbed IO clients."""
     with tempfile.TemporaryDirectory() as tmpdir:
         _ = Path(tmpdir)
-        spec = build_object_store_poc()
+        spec = build_object_store_spec()
         s3_store = {
             (
                 S3_BUCKET,

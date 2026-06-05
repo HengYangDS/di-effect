@@ -58,7 +58,9 @@ from examples.data_platform.quant._daily_factor_pipeline._pipeline.steps import 
 from examples.data_platform.quant._daily_factor_pipeline._pipeline.steps import (
     _make_select_watermark_step,
 )
+from examples.data_platform.quant._daily_factor_pipeline.constants import CATALOG_OWNER
 from examples.data_platform.quant._daily_factor_pipeline.constants import CHECKPOINT_KEY
+from examples.data_platform.quant._daily_factor_pipeline.constants import OWNERSHIP_TEAM
 from examples.data_platform.quant._daily_factor_pipeline.constants import SQL_RESOURCE_URI
 from examples.data_platform.quant._daily_factor_pipeline.constants import TABLE_NAME
 
@@ -138,14 +140,14 @@ def _build_quant_daily_pipeline(
             metadata={
                 'partition.granularity': 'day',
                 'backfill.window': f'{trade_date}/{trade_date}',
-                'catalog.owner': 'quant-research',
-                'ownership.team': 'quant-platform',
+                'catalog.owner': CATALOG_OWNER,
+                'ownership.team': OWNERSHIP_TEAM,
             },
             run_context=run_context,
             require_run_context=True,
         )
         .schedule('@daily')
-        .owner('quant-platform')
+        .owner(OWNERSHIP_TEAM)
         .tags('batch', 'cdc', 'pit', 'quant')
         .steps(
             extract,
@@ -247,14 +249,14 @@ def _build_quant_daily_cdc_pipeline(
             metadata={
                 'partition.granularity': 'day',
                 'backfill.window': f'{trade_date}/{trade_date}',
-                'catalog.owner': 'quant-research',
-                'ownership.team': 'quant-platform',
+                'catalog.owner': CATALOG_OWNER,
+                'ownership.team': OWNERSHIP_TEAM,
             },
             run_context=run_context,
             require_run_context=True,
         )
         .schedule('@daily')
-        .owner('quant-platform')
+        .owner(OWNERSHIP_TEAM)
         .tags('batch', 'cdc', 'pit')
         .steps(
             extract,

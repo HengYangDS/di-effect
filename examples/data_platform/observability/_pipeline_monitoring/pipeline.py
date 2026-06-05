@@ -1,4 +1,4 @@
-"""Pipeline builder for the stage 1 monitoring example."""
+"""Pipeline builder for the pipeline monitoring example."""
 
 # ============================================================================
 # Imports
@@ -20,8 +20,8 @@ from examples.data_platform.observability._pipeline_monitoring.steps import norm
 # ============================================================================
 
 
-def build_stage1_monitoring_spec() -> PipelineSpec:
-    """Build the stage 1 monitoring pipeline spec."""
+def build_pipeline_monitoring_spec() -> PipelineSpec:
+    """Build the pipeline monitoring spec."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     return (
         pipeline(

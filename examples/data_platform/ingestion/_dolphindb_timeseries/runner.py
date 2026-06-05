@@ -20,7 +20,7 @@ from examples.data_platform.ingestion._dolphindb_timeseries.constants import MEM
 from examples.data_platform.ingestion._dolphindb_timeseries.constants import MEMMAP_SHAPE
 from examples.data_platform.ingestion._dolphindb_timeseries.io import _build_io_manager
 from examples.data_platform.ingestion._dolphindb_timeseries.pipeline import (
-    build_dolphindb_memmap_poc,
+    build_dolphindb_memmap_spec,
 )
 
 # ============================================================================
@@ -34,8 +34,8 @@ NUMPY = optional('numpy')
 # ============================================================================
 
 
-def _run_dolphindb_memmap_poc() -> dict[str, object]:
-    """Run dolphindb memmap poc."""
+def _run_dolphindb_memmap_reference() -> dict[str, object]:
+    """Run the DolphinDB-shaped memmap reference."""
     np = _require_numpy()
     if np is None:
         return {'skipped': True, 'reason': 'numpy not installed'}
@@ -54,7 +54,7 @@ def _run_dolphindb_memmap_poc() -> dict[str, object]:
             return factors
 
         io_manager = _build_io_manager(_read_ddb, np)
-        spec = build_dolphindb_memmap_poc(base_dir)
+        spec = build_dolphindb_memmap_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
 
         loaded = read_memmap_source(_build_source_meta(dir_path), module=np)
@@ -81,7 +81,7 @@ def _run_dolphindb_memmap_poc() -> dict[str, object]:
 
 def _build_dolphindb_memmap_payload() -> dict[str, object]:
     """Build dolphindb memmap payload."""
-    payload = _run_dolphindb_memmap_poc()
+    payload = _run_dolphindb_memmap_reference()
     if payload.get('skipped'):
         return payload
     payload['steps'] = (

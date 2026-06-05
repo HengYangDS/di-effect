@@ -1,4 +1,4 @@
-"""Multi-source fusion -> CDC/PIT zipper PoC for A-share daily bars."""
+"""Multi-source fusion to CDC/PIT zipper example for A-share daily bars."""
 
 # ============================================================================
 # Imports

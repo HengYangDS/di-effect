@@ -1,11 +1,13 @@
-"""Emit DataHub catalog payloads (A-share sample)."""
+"""Build DataHub-compatible catalog payloads for the governance example."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 from di_effect_stdlib.logging.output import emit_payload_summary
-from examples.data_platform.governance._datahub_integration.runner import _run_datahub_emit_poc
+from examples.data_platform.governance._datahub_integration.runner import (
+    _build_datahub_catalog_payload_reference,
+)
 
 # ============================================================================
 # Main
@@ -14,7 +16,7 @@ from examples.data_platform.governance._datahub_integration.runner import _run_d
 
 def main() -> object:
     """Run the example."""
-    return _run_datahub_emit_poc()
+    return _build_datahub_catalog_payload_reference()
 
 
 # ============================================================================
@@ -27,10 +29,9 @@ if __name__ == '__main__':
         main(),
         keys=(
             'entries',
-            'emit_requested',
             'datahub_available',
-            'emitted_count',
-            'emit_error',
+            'payloads_written',
+            'portal_emit_supported',
             'artifacts_dir',
         ),
     )

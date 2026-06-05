@@ -1,14 +1,17 @@
 """Pipeline plan execution helpers.
 
 Responsibility: Execute compiled pipeline plans and provide the default local pipeline runner.
-Usage: Import from local runtime call sites and focused tests.
-Boundary: Execution only; compilation lives in sibling modules.
+Usage:
+    Import from local runtime call sites and focused tests.
+Boundary:
+    Execution only; compilation lives in sibling modules.
 """
 
 # ============================================================================
 # Imports
 # ============================================================================
 
+import inspect
 from collections.abc import Mapping
 from typing import cast
 
@@ -53,7 +56,8 @@ class PipelineRunner:
         results = {}
         for step_name in plan.order:
             computation = plan.computations[step_name]
-            results[step_name] = injector.run(computation, **overrides)
+            step_overrides = _select_step_overrides(computation, overrides)
+            results[step_name] = injector.run(computation, **step_overrides)
         return results
 
 
@@ -84,6 +88,40 @@ def run_pipeline_locally(
         overrides=overrides,
         injector=injector,
     )
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _select_step_overrides(
+    computation: object,
+    overrides: Mapping[str, object],
+) -> dict[str, object]:
+    """Return only overrides accepted by one step computation."""
+    fn = getattr(computation, '_fn', None)
+    if fn is None:
+        return dict(overrides)
+    try:
+        signature = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return dict(overrides)
+    if any(
+        parameter.kind is inspect.Parameter.VAR_KEYWORD
+        for parameter in signature.parameters.values()
+    ):
+        return dict(overrides)
+    accepted = {
+        name
+        for name, parameter in signature.parameters.items()
+        if parameter.kind
+        in (
+            inspect.Parameter.POSITIONAL_OR_KEYWORD,
+            inspect.Parameter.KEYWORD_ONLY,
+        )
+    }
+    return {name: value for name, value in overrides.items() if name in accepted}
 
 
 # ============================================================================

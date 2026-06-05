@@ -17,14 +17,18 @@ from di_effect_governance.catalog.core import Catalog
 from di_effect_governance.catalog.core import CatalogEntry
 from di_effect_governance.lineage.openlineage import openlineage_run_event
 from di_effect_governance.policy.audit import build_audit_event
+from examples.data_platform.quant._fundamental_pit.constants import CATALOG_OWNER
 from examples.data_platform.quant._fundamental_pit.constants import DB_FILENAME
 from examples.data_platform.quant._fundamental_pit.constants import FACTOR_CSV_NAME
 from examples.data_platform.quant._fundamental_pit.constants import FACTOR_DDB_NAME
 from examples.data_platform.quant._fundamental_pit.constants import ORDERS_CSV_NAME
 from examples.data_platform.quant._fundamental_pit.constants import OUTPUT_DIRNAME
+from examples.data_platform.quant._fundamental_pit.constants import OWNERSHIP_TEAM
 from examples.data_platform.quant._fundamental_pit.constants import PNL_JSON_NAME
 from examples.data_platform.quant._fundamental_pit.constants import RUN_ID
-from examples.data_platform.quant._fundamental_pit.pipeline import build_a_share_fundamental_pit_poc
+from examples.data_platform.quant._fundamental_pit.pipeline import (
+    build_a_share_fundamental_pit_spec,
+)
 from examples.data_platform.quant._fundamental_pit.runtime.io import _build_io_manager
 from examples.data_platform.quant._fundamental_pit.runtime.sqlite import _bootstrap_sqlite
 
@@ -51,7 +55,7 @@ def run_a_share_fundamental_pit(
         db_path = base_dir / DB_FILENAME
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
-        spec = build_a_share_fundamental_pit_poc(base_dir)
+        spec = build_a_share_fundamental_pit_spec(base_dir)
         ir_envelope = emit_pipeline_ir(spec)['envelope']
         result = run_pipeline_with_io(spec, io_manager)
         data_map = build_data_map_snapshot(spec)
@@ -59,19 +63,19 @@ def run_a_share_fundamental_pit(
         price_asset = DataAssetRef(
             name='a_share_prices',
             version='v1',
-            owner='quant-platform',
+            owner=CATALOG_OWNER,
             tags=('prices', 'daily'),
         )
         factor_asset = DataAssetRef(
             name='a_share_factors',
             version='v1',
-            owner='quant-platform',
+            owner=CATALOG_OWNER,
             tags=('factors', 'daily'),
         )
         orders_asset = DataAssetRef(
             name='a_share_orders',
             version='v1',
-            owner='quant-platform',
+            owner=CATALOG_OWNER,
             tags=('orders',),
         )
         catalog.register(
@@ -105,7 +109,7 @@ def run_a_share_fundamental_pit(
         )
         audit_event = build_audit_event(
             'publish',
-            actor='quant-platform',
+            actor=OWNERSHIP_TEAM,
             asset=factor_asset,
             run_id=RUN_ID,
             ir=ir_envelope,

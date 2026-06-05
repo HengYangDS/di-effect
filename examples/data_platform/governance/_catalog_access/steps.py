@@ -1,4 +1,4 @@
-"""Pipeline steps for the stage 2 governance example."""
+"""Pipeline steps for the catalog governance example."""
 
 # ============================================================================
 # Imports

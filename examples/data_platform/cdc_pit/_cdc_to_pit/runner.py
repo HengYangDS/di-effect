@@ -14,7 +14,7 @@ from examples.data_platform.cdc_pit._cdc_to_pit.constants import CHECKPOINT_FILE
 from examples.data_platform.cdc_pit._cdc_to_pit.constants import DB_FILENAME
 from examples.data_platform.cdc_pit._cdc_to_pit.constants import ZIPPER_FILENAME
 from examples.data_platform.cdc_pit._cdc_to_pit.io import _build_io_manager
-from examples.data_platform.cdc_pit._cdc_to_pit.pipeline import build_cdc_pit_poc
+from examples.data_platform.cdc_pit._cdc_to_pit.pipeline import build_cdc_pit_spec
 from examples.data_platform.cdc_pit._cdc_to_pit.sqlite import _bootstrap_sqlite
 
 # ============================================================================
@@ -30,7 +30,7 @@ def _run_cdc_pit_etl() -> dict[str, object]:
         db_path = base_dir / DB_FILENAME
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
-        spec = build_cdc_pit_poc(base_dir)
+        spec = build_cdc_pit_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         zipper_path = base_dir / ZIPPER_FILENAME
         checkpoint_path = base_dir / CHECKPOINT_FILENAME

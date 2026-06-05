@@ -1,32 +1,86 @@
 # di-effect Examples
 
-[`examples/`](./) is the repository capability example surface. Its physical layout is the owner
-contract: examples are grouped by stable subject, not by learning stage, delivery posture, runtime
-state, or solution packaging.
+[`examples/`](./) is the repository capability proof surface. It resolves a governed subject to the
+smallest public example entrypoint, then points to the proof command or local evidence boundary that
+makes the example current. It is not a learning-stage tree, a solution catalog, a fixture dump, or a
+runtime artifact bucket.
 
-## Directory Contract
+## What This Surface Proves
 
-| Path                               | Owner subject      | Contents                                                                                                                      |
-| ---------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`core/`](core/)                   | Core contracts     | Dependency injection, `Result`, `Effect`, computation, and marker examples.                                                   |
-| [`pipeline_dsl/`](pipeline_dsl/)   | Pipeline DSL       | Spec/Plan/Runner and step-composition examples plus pipeline notebooks.                                                       |
-| [`data_platform/`](data_platform/) | Data platform      | Ingestion, CDC/PIT, fusion, quant, governance, observability, orchestration, streaming, feature-store, and hot-path examples. |
-| [`_runtime/`](_runtime/)           | Shared helper code | Cross-example helper wiring only; not a semantic example family.                                                              |
+| Subject                            | Directory                          | Current role                                                                                                                                     |
+| ---------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Core contracts                     | [`core/`](core/)                   | Shared kernel examples for dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
+| Pipeline DSL                       | [`pipeline_dsl/`](pipeline_dsl/)   | Capability authoring examples for `PipelineSpec`, step composition, graph checks, and Spec/Plan/Runner separation.                               |
+| Data platform                      | [`data_platform/`](data_platform/) | Current LTS capability rail examples over pipeline lowering, transition packs, orchestration compilation, projection bundles, and evidence refs. |
+| Private cross-example runtime code | [`_runtime/`](_runtime/)           | Shared helper wiring only; not a public example family and not a semantic owner.                                                                 |
 
-Generated output, snapshots, test reports, caches, and local runtime data belong under the
-repository root `var/`, never under [`examples/`](./).
+Generated output, snapshots, test reports, caches, and local runtime data belong under repository
+root `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, `var/tmp/`, and
+`var/evidence/`. [`examples/`](./) must contain authored examples and local narrative only.
 
 The following roots are intentionally absent because they create a second owner or encode posture
 instead of subject: `learning/`, `solutions/`, `fixtures/`, `_support/`, `production/`, and `var/`.
 
 ---
 
-## Run
+## Current Repo Shape Reflected Here
+
+Repository packages are split into shared, system, and capability tracks. The examples mirror those
+tracks without becoming a second architecture:
+
+- `core/` exercises shared primitives owned by the shared kernel and contract packages.
+- `pipeline_dsl/` shows the capability authoring shape used before data and orchestration lowering.
+- `data_platform/` is the first current LTS capability reference path. It demonstrates the
+  repo-owned chain before any provider, scheduler, metadata portal, warehouse, or model registry is
+  treated as current support.
+
+For data-platform examples, the current chain is:
+
+```text
+PipelineSpec
+-> pipeline/query IR and CAS envelope
+-> PipelinePlan
+-> CompiledOrchestrationSource
+-> OrchestrationProjectionBundle
+-> TransitionPlan or transition profile
+-> local state, advice, proof, evidence, Chronicle, and projection refs
+```
+
+The transition pack catalog is the current support lookup. It exposes one governance pack and three
+capability packs:
+
+| Pack                            | Rail       | Current support boundary                                                                 |
+| ------------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
+| `governance`                    | governance | Observe/advise/apply planning with explicit local filesystem proof and evidence closure. |
+| `data-pipeline`                 | capability | Pipeline capability planning over `PipelineSpec`, IR/CAS, and `TransitionPlan`.          |
+| `orchestration-compiled-source` | capability | Runtime planning over `CompiledOrchestrationSource`.                                     |
+| `orchestration-projection`      | capability | Runtime planning over provider projection bundles.                                       |
+
+Provider execution, provider persistence, mutation, rollback, block mode, auto mode, target data
+engines, target schedulers, metadata portals, lineage systems, and model registries are downstream
+or target-design boundaries unless a separate tracked adapter and proof lane promotes them.
+
+---
+
+## Proof Commands
 
 ```bash
 di-effect repo workflow examples --example examples.core.dependency_injection.injector_basics
 di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world
 di-effect repo workflow data-platform examples --include-e2e
+di-effect repo workflow data-platform golden-path
+di-effect repo transition packs
+di-effect repo transition readiness --rail capability --output summary
+```
+
+Run the external governance fixture when the question is local observe/advise evidence for a
+quant-like subject outside this repository:
+
+```bash
+di-effect repo governance external-run \
+  --profile examples/data_platform/governance/external_runtime_profile/governance-profile.json \
+  --filesystem-runtime \
+  --output summary
 ```
 
 ---
@@ -57,23 +111,23 @@ di-effect repo workflow data-platform examples --include-e2e
 
 ### Data Platform
 
-| Leaf                                                           | Focus                                                                            |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| [`data_platform/ingestion/`](data_platform/ingestion/)         | Connector and storage entrypoints.                                               |
-| [`data_platform/cdc_pit/`](data_platform/cdc_pit/)             | CDC event normalization and point-in-time tables.                                |
-| [`data_platform/fusion/`](data_platform/fusion/)               | Multi-source and multi-sink fusion.                                              |
-| [`data_platform/quant/`](data_platform/quant/)                 | Quantitative market-data workflows.                                              |
-| [`data_platform/governance/`](data_platform/governance/)       | Quality, lineage, catalog, compliance, and external governance profile examples. |
-| [`data_platform/observability/`](data_platform/observability/) | Pipeline monitoring and hot-path health.                                         |
-| [`data_platform/orchestration/`](data_platform/orchestration/) | Service orchestration examples.                                                  |
-| [`data_platform/streaming/`](data_platform/streaming/)         | Micro-batch and stream-processing examples.                                      |
-| [`data_platform/feature_store/`](data_platform/feature_store/) | Feature computation and serving reference pipeline.                              |
-| [`data_platform/hot_path/`](data_platform/hot_path/)           | Hot-path reconciliation specs and orchestration projections.                     |
+| Leaf                                                           | Current role                                                                                 |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [`data_platform/ingestion/`](data_platform/ingestion/)         | Connector and storage entrypoints feeding pipeline specs.                                    |
+| [`data_platform/cdc_pit/`](data_platform/cdc_pit/)             | CDC event normalization and point-in-time state.                                             |
+| [`data_platform/fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            |
+| [`data_platform/quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and orchestration projection sources.             |
+| [`data_platform/governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. |
+| [`data_platform/observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and hot-path health snapshots.                          |
+| [`data_platform/orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary documentation.                           |
+| [`data_platform/streaming/`](data_platform/streaming/)         | Micro-batch processing with PIT parity.                                                      |
+| [`data_platform/feature_store/`](data_platform/feature_store/) | Feature computation, quality, serving payloads, and lineage snapshots.                       |
+| [`data_platform/hot_path/`](data_platform/hot_path/)           | Hot-path specs compiled before Airflow and Dagster projection bundles.                       |
 
 ---
 
 ## More Navigation
 
-- [`index.md`](index.md): concise example lookup by subject.
-- [`reference.md`](reference.md): quick command and pattern reference.
+- [`index.md`](index.md): concise example lookup by subject and public entrypoint.
+- [`reference.md`](reference.md): command, pattern, and support-boundary reference.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): rules for adding or moving examples.

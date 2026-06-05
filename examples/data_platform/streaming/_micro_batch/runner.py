@@ -1,4 +1,4 @@
-"""Payload builders for the stage 3 streaming example."""
+"""Payload builders for the micro-batch streaming example."""
 
 # ============================================================================
 # Imports
@@ -26,7 +26,7 @@ from examples.data_platform.streaming._micro_batch.constants import RUNS_FAILED
 from examples.data_platform.streaming._micro_batch.constants import RUNS_TOTAL
 from examples.data_platform.streaming._micro_batch.constants import WATERMARK_JOB
 from examples.data_platform.streaming._micro_batch.constants import WATERMARK_TABLE
-from examples.data_platform.streaming._micro_batch.pipeline import build_stage3_streaming_spec
+from examples.data_platform.streaming._micro_batch.pipeline import build_micro_batch_streaming_spec
 from examples.data_platform.streaming._micro_batch.types import Event
 
 # ============================================================================
@@ -34,9 +34,9 @@ from examples.data_platform.streaming._micro_batch.types import Event
 # ============================================================================
 
 
-def _build_stage3_streaming_payload() -> dict[str, object]:
-    """Build stage3 streaming payload."""
-    spec = build_stage3_streaming_spec()
+def _build_micro_batch_streaming_payload() -> dict[str, object]:
+    """Build the micro-batch streaming payload."""
+    spec = build_micro_batch_streaming_spec()
     events, streaming_used = _load_stream_events()
     batches = (events[:2], events[2:])
     log: list[Event] = []
@@ -78,10 +78,10 @@ def _build_stage3_streaming_payload() -> dict[str, object]:
     }
 
 
-def _build_stage3_streaming_payload_summary() -> dict[str, object]:
-    """Build stage3 streaming payload summary."""
-    payload = _build_stage3_streaming_payload()
-    payload['stage'] = 'stage3'
+def _build_micro_batch_streaming_payload_summary() -> dict[str, object]:
+    """Build the micro-batch streaming payload summary."""
+    payload = _build_micro_batch_streaming_payload()
+    payload['example_subject'] = 'micro_batch_streaming'
     return payload
 
 

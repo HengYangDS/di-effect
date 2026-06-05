@@ -1,4 +1,4 @@
-"""DolphinDB table -> memmap directory ETL PoC for low-code pipelines."""
+"""DolphinDB-shaped table source to memmap directory example."""
 
 # ============================================================================
 # Imports

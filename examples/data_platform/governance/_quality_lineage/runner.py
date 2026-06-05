@@ -89,8 +89,8 @@ def _build_quality_lineage_payload() -> dict[str, object]:
     }
 
 
-def _run_quality_lineage_poc() -> dict[str, object]:
-    """Run quality lineage poc."""
+def _run_quality_lineage_reference() -> dict[str, object]:
+    """Run the quality and lineage reference."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir(ARTIFACTS_DIRNAME, keep_default=True)
     payload = _build_quality_lineage_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])

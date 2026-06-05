@@ -1,4 +1,4 @@
-"""Multi-source fusion PoC: A-share daily bars (RDBMS + CSV) -> DolphinDB + CSV."""
+"""Multi-source fusion example for A-share daily bars from RDBMS and CSV inputs."""
 
 # ============================================================================
 # Imports

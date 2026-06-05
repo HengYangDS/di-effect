@@ -1,4 +1,4 @@
-"""Payload builders for the stage 4 compliance example."""
+"""Payload builders for the compliance guardrail example."""
 
 # ============================================================================
 # Imports
@@ -41,8 +41,8 @@ from examples.data_platform.governance._compliance.types import Row
 # ============================================================================
 
 
-def build_stage4_compliance_payload() -> dict[str, object]:
-    """Build the stage 4 compliance payload with access, redaction, and cost checks."""
+def build_compliance_guardrail_payload() -> dict[str, object]:
+    """Build the compliance payload with access, redaction, and cost checks."""
     metadata = {
         'catalog.tier': CATALOG_TIER,
         'governance.classification': GOV_CLASSIFICATION,
@@ -145,10 +145,10 @@ def build_stage4_compliance_payload() -> dict[str, object]:
     }
 
 
-def build_stage4_compliance_payload_summary() -> dict[str, object]:
-    """Build the stage 4 compliance payload with the stage tag applied."""
-    payload = build_stage4_compliance_payload()
-    payload['stage'] = 'stage4'
+def build_compliance_guardrail_payload_summary() -> dict[str, object]:
+    """Build the compliance guardrail payload summary."""
+    payload = build_compliance_guardrail_payload()
+    payload['example_subject'] = 'compliance_guardrails'
     return payload
 
 

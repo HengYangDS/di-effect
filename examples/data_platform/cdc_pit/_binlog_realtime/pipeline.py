@@ -53,9 +53,9 @@ BINLOG_SOURCE_SERVER_ID = 11
 # ============================================================================
 
 
-def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
+def build_binlog_cdc_spec(base_dir: Path) -> PipelineSpec:
     """Build the binlog CDC PIT pipeline spec rooted at the provided base directory."""
-    return _build_binlog_cdc_poc(base_dir)
+    return _build_binlog_cdc_spec(base_dir)
 
 
 # ============================================================================
@@ -63,8 +63,8 @@ def build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
 # ============================================================================
 
 
-def _build_binlog_cdc_poc(base_dir: Path) -> PipelineSpec:
-    """Build binlog cdc poc."""
+def _build_binlog_cdc_spec(base_dir: Path) -> PipelineSpec:
+    """Build the binlog CDC pipeline spec."""
     run_context = build_run_context(**RUN_CONTEXT)
     binlog_path = base_dir / 'binlog.jsonl'
     write_jsonl(binlog_path, _build_binlog_events())

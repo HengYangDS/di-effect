@@ -5,9 +5,9 @@
 # ============================================================================
 
 PIPELINE_NAME = 'hot_path_health_snapshot'
-CATALOG_OWNER = 'quant-platform'
+CATALOG_OWNER = 'data-platform'
 CATALOG_TIER = 'gold'
-OWNERSHIP_TEAM = 'platform'
+OWNERSHIP_TEAM = 'data-platform'
 GOV_CLASSIFICATION = 'internal'
 GOV_REGION = 'cn-hk'
 WORKLOAD_CLASS = 'hot'

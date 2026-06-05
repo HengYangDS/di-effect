@@ -1,4 +1,4 @@
-"""Pipeline steps for the stage 5 feature store example."""
+"""Pipeline steps for the feature-store reference example."""
 
 # ============================================================================
 # Imports

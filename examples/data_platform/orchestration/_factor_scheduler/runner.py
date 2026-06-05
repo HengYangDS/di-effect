@@ -35,19 +35,17 @@ def run_factor_scheduler_demo() -> int:
     3. Run daily factor calculation job
     4. Handle results with Result[E,T] monad
 
-    Key Learning Points:
+    Key contract points:
         - Multi-level dependency injection (Scheduler -> Calculator -> Services)
         - SINGLETON scope for shared infrastructure (DB, Cache, Storage)
         - Result monad for explicit error handling (no exceptions)
         - Separation of concerns (Infrastructure vs Business Logic)
         - Focused testing (swap real services with mocks via DI)
 
-    Production Considerations:
-        - Replace simulated services with real implementations
-        - Add retry logic for transient failures
-        - Implement circuit breaker for service protection
-        - Add observability (metrics, tracing, structured logging)
-        - Use async/await for concurrent factor calculation
+    Current boundary notes:
+        - Services here are local doubles, not provider execution.
+        - Retry, circuit breaking, and async execution belong in a promoted adapter slice.
+        - Observability is shown by neighboring data-platform examples.
 
     Result:
         int: Exit code for CLI execution.
@@ -103,7 +101,7 @@ def run_factor_scheduler_demo() -> int:
 
 
 def _related_examples() -> None:
-    """Related examples for learning progression.
+    """Related examples for neighboring orchestration patterns.
 
     Notes:
         Previous: examples/data_platform/quant/daily_factor_pipeline.py - Pipeline DSL approach

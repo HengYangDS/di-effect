@@ -62,15 +62,19 @@ def _load_builders() -> object:
         'a_share_tick_snapshot': _import_module(
             'examples.data_platform.quant.tick_snapshot',
         ).build_a_share_tick_snapshot_payload,
-        'stage1_monitoring': _import_module(
+        'pipeline_monitoring': _import_module(
             'examples.data_platform.observability.pipeline_monitoring'
         ).main,
-        'stage2_governance': _import_module(
+        'catalog_governance': _import_module(
             'examples.data_platform.governance.catalog_access'
         ).main,
-        'stage3_streaming': _import_module('examples.data_platform.streaming.micro_batch').main,
-        'stage4_compliance': _import_module('examples.data_platform.governance.compliance').main,
-        'stage5_feature_store': _import_module(
+        'micro_batch_streaming': _import_module(
+            'examples.data_platform.streaming.micro_batch'
+        ).main,
+        'compliance_guardrails': _import_module(
+            'examples.data_platform.governance.compliance'
+        ).main,
+        'feature_store': _import_module(
             'examples.data_platform.feature_store.reference_pipeline'
         ).main,
     }
@@ -82,7 +86,7 @@ def _payload(name: str) -> object:
 
 def _data_platform_labels(func: object) -> object:
     """Return data platform labels."""
-    return epic('quant-platform')(feature('data-platform')(func))
+    return epic('data-platform')(feature('examples')(func))
 
 
 # ============================================================================
@@ -149,8 +153,8 @@ def test_redis_snapshot_example() -> None:
 
 
 @_data_platform_labels
-@story('rdbms-poc')
-def test_rdbms_poc_example() -> None:
+@story('rdbms-reference')
+def test_rdbms_reference_example() -> None:
     payload = _payload('rdbms')()
     assert payload['name'] == 'a_share_rdbms_to_ddb_csv'
     assert ('transform_bars', 'load_ddb') in payload['edges']
@@ -221,9 +225,9 @@ def test_a_share_tick_snapshot_example() -> None:
 
 
 @_data_platform_labels
-@story('memmap-poc')
+@story('memmap-reference')
 @pytest.mark.requires_optional('numpy')
-def test_memmap_poc_example() -> None:
+def test_memmap_reference_example() -> None:
     payload = _payload('memmap')()
     assert payload['name'] == 'a_share_factor_memmap'
     assert payload['rows_in'] == 4
@@ -237,7 +241,7 @@ def test_memmap_poc_example() -> None:
 @_data_platform_labels
 @story('dolphindb-memmap')
 @pytest.mark.requires_optional('numpy')
-def test_dolphindb_memmap_poc_example() -> None:
+def test_dolphindb_memmap_reference_example() -> None:
     payload = _payload('dolphindb_memmap')()
     assert payload['name'] == 'a_share_ddb_to_memmap_dir'
     assert payload['rows_in'] == 6
@@ -297,7 +301,7 @@ def test_multi_source_pit_example() -> None:
 
 @_data_platform_labels
 @story('cdc-pit')
-def test_cdc_pit_poc_example() -> None:
+def test_cdc_pit_reference_example() -> None:
     payload = _payload('cdc_pit')()
     attach_json('payload', payload)
     assert payload['name'] == 'a_share_daily_cdc_pit'
@@ -371,26 +375,26 @@ def test_binlog_cdc_pit_example() -> None:
 
 
 @_data_platform_labels
-@story('stage1-monitoring')
-def test_stage1_monitoring_example() -> None:
-    payload = _payload('stage1_monitoring')()
+@story('pipeline-monitoring')
+def test_pipeline_monitoring_example() -> None:
+    payload = _payload('pipeline_monitoring')()
     attach_json('payload', payload)
-    assert payload['stage'] == 'stage1'
+    assert payload['example_subject'] == 'pipeline_monitoring'
     assert payload['zipper_rows'] == 4
     assert payload['checkpoint']['last_source_seq'] == 4
     assert payload['monitoring']['run.failure_rate'] == 0.1
 
 
 @_data_platform_labels
-@story('stage2-governance')
-def test_stage2_governance_example() -> None:
-    payload = _payload('stage2_governance')()
+@story('catalog-governance')
+def test_catalog_governance_example() -> None:
+    payload = _payload('catalog_governance')()
     attach_json('payload', payload)
     attach_json('bi_contract', payload['bi_contract'])
     attach_json('data_api_contract', payload['data_api_contract'])
     attach_json('data_map_view', payload['data_map_view'])
     attach_json('datahub_payloads', payload['datahub_payloads'])
-    assert payload['stage'] == 'stage2'
+    assert payload['example_subject'] == 'catalog_governance'
     assert payload['catalog_entries'] == payload['datasets']
     assert payload['lineage_edges'] >= 1
     contract = payload['bi_contract']
@@ -429,11 +433,11 @@ def test_data_map_hot_path_health_example() -> None:
 
 
 @_data_platform_labels
-@story('stage3-streaming')
-def test_stage3_streaming_example() -> None:
-    payload = _payload('stage3_streaming')()
+@story('micro-batch-streaming')
+def test_micro_batch_streaming_example() -> None:
+    payload = _payload('micro_batch_streaming')()
     attach_json('payload', payload)
-    assert payload['stage'] == 'stage3'
+    assert payload['example_subject'] == 'micro_batch_streaming'
     assert payload['parity'] is True
     assert payload['zipper_rows'] == 4
     assert isinstance(payload['streaming_used'], bool)
@@ -448,11 +452,11 @@ def test_stage3_streaming_example() -> None:
 
 
 @_data_platform_labels
-@story('stage4-compliance')
-def test_stage4_compliance_example() -> None:
-    payload = _payload('stage4_compliance')()
+@story('compliance-guardrails')
+def test_compliance_guardrails_example() -> None:
+    payload = _payload('compliance_guardrails')()
     attach_json('payload', payload)
-    assert payload['stage'] == 'stage4'
+    assert payload['example_subject'] == 'compliance_guardrails'
     assert payload['access']['analyst'] is False
     assert payload['access']['platform'] is True
     assert payload['cost']['status'] in ('ok', 'warn', 'throttle', 'freeze')
@@ -463,11 +467,11 @@ def test_stage4_compliance_example() -> None:
 
 
 @_data_platform_labels
-@story('stage5-feature-store')
-def test_stage5_feature_store_example() -> None:
-    payload = _payload('stage5_feature_store')()
+@story('feature-store')
+def test_feature_store_example() -> None:
+    payload = _payload('feature_store')()
     attach_json('payload', payload)
-    assert payload['stage'] == 'stage5'
+    assert payload['example_subject'] == 'feature_store'
     assert payload['training_rows'] == 3
     assert payload['feature_rows'] == 3
     assert payload['online_rows'] >= 1

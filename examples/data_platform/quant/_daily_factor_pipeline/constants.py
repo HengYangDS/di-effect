@@ -1,7 +1,6 @@
 """Constants for the quant daily factor pipeline example.
 
-Responsibility: Shared paths and configuration constants.
-Usage: Imported by example modules.
+Responsibility: Shared paths and configuration constants. Usage: Imported by example modules.
 Boundary: Example-only; not part of library APIs.
 """
 
@@ -49,6 +48,8 @@ INTEGRATION_ENV_EXAMPLE_REL = _resolve_integration_env_rel(
     '.env.integration.example',
 )
 TABLE_NAME = 'a_share_daily'
+CATALOG_OWNER = 'quant-research'
+OWNERSHIP_TEAM = 'quant-research'
 CHECKPOINT_KEY = 'a_share_daily_snapshot'
 ZIPPER_STATE_KEY = 'a_share_daily_zipper_state'
 SQL_RESOURCE_URI = 'res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1'

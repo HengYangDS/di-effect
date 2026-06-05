@@ -1,4 +1,4 @@
-"""Types for the stage 5 feature store example."""
+"""Types for the feature-store reference example."""
 
 # ============================================================================
 # Imports

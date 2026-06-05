@@ -1,4 +1,4 @@
-"""Payload builders for the stage 1 monitoring example."""
+"""Payload builders for the pipeline monitoring example."""
 
 # ============================================================================
 # Imports
@@ -22,7 +22,7 @@ from examples.data_platform.observability._pipeline_monitoring.constants import 
 from examples.data_platform.observability._pipeline_monitoring.constants import WATERMARK_JOB
 from examples.data_platform.observability._pipeline_monitoring.constants import WATERMARK_TABLE
 from examples.data_platform.observability._pipeline_monitoring.pipeline import (
-    build_stage1_monitoring_spec,
+    build_pipeline_monitoring_spec,
 )
 from examples.data_platform.observability._pipeline_monitoring.types import Event
 
@@ -31,9 +31,9 @@ from examples.data_platform.observability._pipeline_monitoring.types import Even
 # ============================================================================
 
 
-def _build_stage1_monitoring_payload() -> dict[str, object]:
-    """Build stage1 monitoring payload."""
-    spec = build_stage1_monitoring_spec()
+def _build_pipeline_monitoring_payload() -> dict[str, object]:
+    """Build the pipeline monitoring payload."""
+    spec = build_pipeline_monitoring_spec()
     snapshot = build_data_map_snapshot(spec, snapshot_time=SNAPSHOT_TIME)
 
     events: list[Event] = [
@@ -96,8 +96,8 @@ def _build_stage1_monitoring_payload() -> dict[str, object]:
     }
 
 
-def _build_stage1_monitoring_payload_summary() -> dict[str, object]:
-    """Build stage1 monitoring payload summary."""
-    payload = _build_stage1_monitoring_payload()
-    payload['stage'] = 'stage1'
+def _build_pipeline_monitoring_payload_summary() -> dict[str, object]:
+    """Build the pipeline monitoring payload summary."""
+    payload = _build_pipeline_monitoring_payload()
+    payload['example_subject'] = 'pipeline_monitoring'
     return payload

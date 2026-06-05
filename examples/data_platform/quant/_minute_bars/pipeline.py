@@ -25,7 +25,7 @@ from examples.data_platform.quant._minute_bars.steps import compute_minute_featu
 # ============================================================================
 
 
-def build_a_share_minute_poc(base_dir: Path) -> PipelineSpec:
+def build_a_share_minute_spec(base_dir: Path) -> PipelineSpec:
     """Build the minute-feature pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE, frequency='1m')
     output_dir = base_dir / OUTPUT_DIRNAME

@@ -4,11 +4,11 @@
 # Imports
 # ============================================================================
 
-import di_effect_data.runtime.context as runtime_module
 from di_effect_data.pipeline.dsl.steps import pipeline
-from di_effect_data.pipeline.plan import compile_spec
-from di_effect_data.pipeline.plan import run_plan
+from di_effect_data.pipeline.plan.compiler import compile_pipeline
 from di_effect_data.pipeline.plan.render import export_mermaid
+from di_effect_data.pipeline.plan.runner import DEFAULT_PIPELINE_RUNNER
+from di_effect_data.pipeline.plan.runner import run_pipeline_locally
 from examples._runtime.output import example_output
 from examples.pipeline_dsl._spec_plan_runner.steps import extract_data
 from examples.pipeline_dsl._spec_plan_runner.steps import filter_category
@@ -32,9 +32,9 @@ def build_etl_spec() -> object:
         )
         .metadata(
             {
-                'owner': 'data-team',
-                'schedule': '0 0 * * *',
-                'tags': ['etl', 'daily'],
+                'ownership.team': 'data-platform',
+                'schedule.cron': '0 0 * * *',
+                'pipeline.tags': ['etl', 'daily'],
             }
         )
         .build()
@@ -46,15 +46,15 @@ def demonstrate_plan_compilation(spec: object) -> object:
     output = example_output('di-effect.examples.spec_plan_runner')
     output.section('Plan Compilation')
 
-    plan = compile_spec(spec)
+    plan = compile_pipeline(spec)
 
-    output.kv('Pipeline', plan.name)
-    output.kv('Steps', len(plan.steps))
-    output.kv('Metadata', plan.metadata)
+    output.kv('Pipeline', plan.spec.name)
+    output.kv('Steps', len(plan.ordered_steps()))
+    output.kv('Metadata', dict(plan.spec.metadata))
     output.blank()
 
     output.info('Execution order:')
-    for i, step_plan in enumerate(plan.steps, 1):
+    for i, step_plan in enumerate(plan.ordered_steps(), 1):
         output.info(f'{i}. {step_plan.name}')
     output.blank()
 
@@ -76,34 +76,54 @@ def demonstrate_visualization(spec: object) -> None:
 
 
 def demonstrate_direct_execution(spec: object) -> None:
-    """Execute using high-level runtime (Spec -> Result)."""
+    """Execute using the current local step runtime (Spec -> Results)."""
     output = example_output('di-effect.examples.spec_plan_runner')
-    output.section('Direct Execution (runtime.run)')
+    output.section('Local Step Execution (run_pipeline_locally)')
+    output.info('Local step execution uses explicit Param overrides for each step input.')
 
-    result = runtime_module.run(
+    results = run_pipeline_locally(
         spec,
-        source='database.csv',
-        category='A',
-        destination='output.csv',
+        overrides=_execution_inputs(),
     )
 
-    output.info(f'Final result: {result} records loaded')
+    output.info(f'Final result: {results["load_data"].unwrap()} records loaded')
     output.blank()
 
 
 def demonstrate_plan_execution(plan: object) -> None:
-    """Execute using low-level runner (Plan -> Result)."""
+    """Execute using low-level runner (Plan -> Results)."""
     output = example_output('di-effect.examples.spec_plan_runner')
-    output.section('Plan Execution (run_plan)')
+    output.section('Plan Execution (DEFAULT_PIPELINE_RUNNER.run_plan)')
+    output.info('The low-level runner receives the compiled plan plus the same Param overrides.')
 
-    result = run_plan(
+    results = DEFAULT_PIPELINE_RUNNER.run_plan(
         plan,
-        inputs={
-            'source': 'database.csv',
-            'category': 'A',
-            'destination': 'output.csv',
-        },
+        overrides=_execution_inputs(),
     )
 
-    output.info(f'Final result: {result} records loaded')
+    output.info(f'Final result: {results["load_data"].unwrap()} records loaded')
     output.blank()
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _execution_inputs() -> dict[str, object]:
+    """Return explicit injection inputs for local plan execution."""
+    raw_records = [
+        {'id': 1, 'value': 100, 'category': 'A'},
+        {'id': 2, 'value': 200, 'category': 'B'},
+        {'id': 3, 'value': 150, 'category': 'A'},
+    ]
+    transformed_records = [{**record, 'doubled': record['value'] * 2} for record in raw_records]
+    filtered_records = [record for record in transformed_records if record['category'] == 'A']
+    return {
+        'source': 'database.csv',
+        'raw_records': raw_records,
+        'transformed_records': transformed_records,
+        'filtered_records': filtered_records,
+        'category': 'A',
+        'destination': 'output.csv',
+    }

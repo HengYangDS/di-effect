@@ -1,4 +1,4 @@
-"""Payload builders for the stage 5 feature store example."""
+"""Payload builders for the feature-store reference example."""
 
 # ============================================================================
 # Imports
@@ -12,7 +12,7 @@ from di_effect_governance.catalog.core import CatalogEntry
 from examples.data_platform.feature_store.model.constants import CATALOG_OWNER
 from examples.data_platform.feature_store.model.constants import SNAPSHOT_TIME
 from examples.data_platform.feature_store.model.data import sample_training_rows
-from examples.data_platform.feature_store.workflow.pipeline import build_stage5_feature_store_spec
+from examples.data_platform.feature_store.workflow.pipeline import build_feature_store_spec
 from examples.data_platform.feature_store.workflow.quality import build_quality_report
 from examples.data_platform.feature_store.workflow.steps import build_factor_features
 from examples.data_platform.feature_store.workflow.steps import build_training_dataset
@@ -23,9 +23,9 @@ from examples.data_platform.feature_store.workflow.steps import publish_online_f
 # ============================================================================
 
 
-def _build_stage5_feature_store_payload() -> dict[str, object]:
-    """Build stage5 feature store payload."""
-    spec = build_stage5_feature_store_spec()
+def _build_feature_store_payload() -> dict[str, object]:
+    """Build the feature-store payload."""
+    spec = build_feature_store_spec()
     training_rows = sample_training_rows()
     feature_rows = build_factor_features(training_rows)
     online_rows = publish_online_features(feature_rows)
@@ -68,8 +68,8 @@ def _build_stage5_feature_store_payload() -> dict[str, object]:
     }
 
 
-def _build_stage5_feature_store_payload_summary() -> dict[str, object]:
-    """Build stage5 feature store payload summary."""
-    payload = _build_stage5_feature_store_payload()
-    payload['stage'] = 'stage5'
+def _build_feature_store_payload_summary() -> dict[str, object]:
+    """Build the feature-store payload summary."""
+    payload = _build_feature_store_payload()
+    payload['example_subject'] = 'feature_store'
     return payload

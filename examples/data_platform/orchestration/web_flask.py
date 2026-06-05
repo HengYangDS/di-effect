@@ -1,8 +1,7 @@
-"""Solutions Layer: Minimal WSGI example for orchestration.
+"""Minimal WSGI service example for data-platform orchestration.
 
-Architecture Layer: Solutions (Application Scenarios)
-Scenario: WSGI health and metadata endpoint for factor services
-Reference: ADR-035 (Orchestration adapter contract)
+Subject: WSGI health and metadata endpoint for factor services. Reference: ADR-035 (Orchestration
+adapter contract).
 
 Run: di-effect repo workflow wsgi-service --smoke-test
 """

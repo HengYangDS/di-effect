@@ -8,10 +8,10 @@ import time
 from datetime import date
 from typing import Any
 
-from _factor_scheduler.constants import UPLOAD_SLEEP_S
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 from examples._runtime.output import example_output
+from examples.data_platform.orchestration._factor_scheduler.constants import UPLOAD_SLEEP_S
 
 # ============================================================================
 # Public API
@@ -19,9 +19,9 @@ from examples._runtime.output import example_output
 
 
 class StorageService:
-    """Object storage service for final factor files.
+    """Local object-storage boundary double for final factor files.
 
-    Stores calculated factors to S3/OSS for downstream consumption.
+    The example records the storage interaction shape without claiming provider execution.
     """
 
     def __init__(self) -> None:

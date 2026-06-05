@@ -1,8 +1,7 @@
-"""Tools Layer: Database and Stream Connectors.
+"""Database and stream connector registration example.
 
-Architecture Layer: Tools (Composition Utilities)
-Tool: Connector factory functions for databases and streams
-Reference: di-effect-adapters and di-effect-orchestration packages
+Subject: data-platform connector and adapter-boundary construction. Reference: di-effect-adapters
+and di-effect-orchestration packages.
 
 Run: di-effect repo workflow data-platform examples
 """

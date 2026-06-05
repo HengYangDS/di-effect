@@ -14,7 +14,7 @@ from examples.data_platform.ingestion._rdbms_connector.constants import DB_FILEN
 from examples.data_platform.ingestion._rdbms_connector.constants import SINK_CSV_FILENAME
 from examples.data_platform.ingestion._rdbms_connector.constants import SINK_DDB_FILENAME
 from examples.data_platform.ingestion._rdbms_connector.io import _build_io_manager
-from examples.data_platform.ingestion._rdbms_connector.pipeline import build_rdbms_poc
+from examples.data_platform.ingestion._rdbms_connector.pipeline import build_rdbms_spec
 from examples.data_platform.ingestion._rdbms_connector.sqlite import _bootstrap_sqlite
 
 # ============================================================================
@@ -30,7 +30,7 @@ def _run_rdbms_etl() -> dict[str, object]:
         db_path = base_dir / DB_FILENAME
         _bootstrap_sqlite(str(db_path))
         io_manager = _build_io_manager()
-        spec = build_rdbms_poc(base_dir)
+        spec = build_rdbms_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         ddb_path = base_dir / SINK_DDB_FILENAME
         csv_path = base_dir / SINK_CSV_FILENAME

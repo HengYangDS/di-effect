@@ -1,4 +1,4 @@
-"""Types for the stage 3 streaming example."""
+"""Types for the micro-batch streaming example."""
 
 # ============================================================================
 # Types and Constants

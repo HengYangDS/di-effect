@@ -25,7 +25,7 @@ from examples.data_platform.fusion._multi_sink.steps import transform_bars
 # ============================================================================
 
 
-def build_multi_sink_poc(base_dir: Path) -> PipelineSpec:
+def build_multi_sink_spec(base_dir: Path) -> PipelineSpec:
     """Build the multi-sink pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = file_source(

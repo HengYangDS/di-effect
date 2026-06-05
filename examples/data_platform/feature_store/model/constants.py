@@ -1,17 +1,17 @@
-"""Constants for the stage 5 feature store example."""
+"""Constants for the feature-store reference example."""
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-PIPELINE_NAME = 'a_share_stage5_feature_store'
+PIPELINE_NAME = 'a_share_feature_store_reference'
 DEFAULT_TRADE_DATE = '2026-01-02'
 CATALOG_NAME = 'a_share_factor_features'
-CATALOG_OWNER = 'ml-platform'
+CATALOG_OWNER = 'data-platform'
 CATALOG_TIER = 'gold'
 DATASET_ID = 'ds://feature_store/a_share/factor_features'
 QUALITY_PROFILE = 'ml_standard'
-OWNERSHIP_TEAM = 'ml-platform'
+OWNERSHIP_TEAM = 'quant-research'
 FRESHNESS_SLA_S = 300
 LINEAGE_EMIT = True
 RELEASE_VERSION = '2026.1'

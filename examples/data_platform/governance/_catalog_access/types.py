@@ -1,4 +1,4 @@
-"""Types for the stage 2 governance example."""
+"""Types for the catalog governance example."""
 
 # ============================================================================
 # Imports

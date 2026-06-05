@@ -8,10 +8,10 @@ import time
 from datetime import date
 from typing import Any
 
-from _factor_scheduler.constants import DB_QUERY_SLEEP_S
 from di_effect_core.result.base import Result
 from di_effect_core.result.outcomes import Success
 from examples._runtime.output import example_output
+from examples.data_platform.orchestration._factor_scheduler.constants import DB_QUERY_SLEEP_S
 
 # ============================================================================
 # Public API
@@ -21,8 +21,8 @@ from examples._runtime.output import example_output
 class DatabaseConnection:
     """Database connection for historical data.
 
-    Simulates connection to time-series database (e.g., DolphinDB, ClickHouse). In production, this
-    would be a real connection pool with retry logic.
+    Simulates a target time-series database boundary. A promoted adapter slice would own connection
+    pooling, retries, and query execution.
     """
 
     def __init__(self) -> None:

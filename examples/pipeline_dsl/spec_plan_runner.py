@@ -7,7 +7,7 @@ This example demonstrates the core di-effect pattern:
 
 This separation enables:
 - Testing specs without execution
-- Multiple runtime targets (local, Airflow, Dagster)
+- Runtime-independent projection payloads
 - Compile-time validation and optimization
 
 Run: di-effect repo workflow examples

@@ -1,4 +1,4 @@
-"""Stage 2 governance + catalog + lineage PoC (A-share)."""
+"""Governance, catalog metadata, and lineage example for A-share data."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_platform.governance._catalog_access.runner import (
-    _build_stage2_governance_payload_summary,
+    _build_catalog_governance_payload_summary,
 )
 
 # ============================================================================
@@ -16,7 +16,7 @@ from examples.data_platform.governance._catalog_access.runner import (
 
 def main() -> object:
     """Run the example."""
-    return _build_stage2_governance_payload_summary()
+    return _build_catalog_governance_payload_summary()
 
 
 # ============================================================================

@@ -1,4 +1,4 @@
-"""Payload builders for the stage 2 governance example."""
+"""Payload builders for the catalog governance example."""
 
 # ============================================================================
 # Imports
@@ -32,16 +32,16 @@ from examples.data_platform.governance._catalog_access.constants import LINEAGE_
 from examples.data_platform.governance._catalog_access.constants import REDACTION_KEYS
 from examples.data_platform.governance._catalog_access.constants import RUN_ID
 from examples.data_platform.governance._catalog_access.constants import SNAPSHOT_TIME
-from examples.data_platform.governance._catalog_access.pipeline import build_stage2_governance_spec
+from examples.data_platform.governance._catalog_access.pipeline import build_catalog_governance_spec
 
 # ============================================================================
 # Private Helpers
 # ============================================================================
 
 
-def _build_stage2_governance_payload() -> dict[str, object]:
-    """Build stage2 governance payload."""
-    spec = build_stage2_governance_spec()
+def _build_catalog_governance_payload() -> dict[str, object]:
+    """Build the catalog governance payload."""
+    spec = build_catalog_governance_spec()
     ir_envelope = emit_pipeline_ir(spec)['envelope']
     bi_contract = build_bi_contract(spec.metadata).to_dict()
     data_api_contract = data_api_contract_from_spec(spec).to_dict()
@@ -121,8 +121,8 @@ def _build_stage2_governance_payload() -> dict[str, object]:
     }
 
 
-def _build_stage2_governance_payload_summary() -> dict[str, object]:
-    """Build stage2 governance payload summary."""
-    payload = _build_stage2_governance_payload()
-    payload['stage'] = 'stage2'
+def _build_catalog_governance_payload_summary() -> dict[str, object]:
+    """Build the catalog governance payload summary."""
+    payload = _build_catalog_governance_payload()
+    payload['example_subject'] = 'catalog_governance'
     return payload

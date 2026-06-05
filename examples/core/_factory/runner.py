@@ -20,7 +20,7 @@ from examples.core._factory.services import DataService
 def run_factory_demo() -> int:
     """Demonstrate factory pattern with DI."""
     output = example_module_output(__name__)
-    output.section('Tools Layer: Factory Pattern with DI')
+    output.section('Factory Pattern with DI')
     output.blank()
 
     output.section('Example 1: Using PostgreSQL via Factory Lambda', char='-')

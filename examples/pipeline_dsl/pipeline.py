@@ -1,8 +1,6 @@
-"""Tools Layer: Data Pipeline Specification.
+"""PipelineSpec DSL example for declarative data pipelines.
 
-Architecture Layer: Tools (Composition Utilities)
-Tool: PipelineSpec DSL for declarative data pipelines
-Reference: ADR-023 (Spec/Plan/Runner separation)
+Subject: pipeline DSL capability authoring. Reference: ADR-023 (Spec/Plan/Runner separation).
 
 Run: di-effect repo workflow examples
 """
@@ -84,7 +82,7 @@ def build_spec() -> PipelineSpec:
             'a_share_daily_etl',
             metadata={
                 'audit.sink': 'openlineage',
-                'ownership.team': 'quant-platform',
+                'ownership.team': 'quant-research',
                 'pipeline.ir.hash': 'dummy-hash-etl',
             },
         )

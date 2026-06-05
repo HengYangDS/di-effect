@@ -1,10 +1,10 @@
-"""Constants for the stage 2 governance example."""
+"""Constants for the catalog governance example."""
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-PIPELINE_NAME = 'a_share_stage2_governance'
+PIPELINE_NAME = 'a_share_catalog_governance'
 DEFAULT_TRADE_DATE = '2026-01-03'
 RAW_DATASET = 'ds://raw/a_share/daily_bars'
 CURATED_DATASET = 'ds://curated/a_share/daily_bars'

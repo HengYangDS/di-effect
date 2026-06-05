@@ -72,6 +72,27 @@ def test_run_pipeline_locally_returns_results() -> None:
     assert results['first'].unwrap() == 1
 
 
+def test_run_pipeline_locally_filters_param_overrides_per_step() -> None:
+    from di_effect_core.markers.injection import Param
+    from di_effect_data.pipeline.dsl.steps import pipeline
+    from di_effect_data.pipeline.dsl.steps import step
+
+    @step
+    def left(value: Param[int]) -> int:
+        return value + 1
+
+    @step
+    def right(label: Param[str]) -> str:
+        return label.upper()
+
+    spec = pipeline('override_filtering').steps(left, right).build()
+
+    results = run_pipeline_locally(spec, overrides={'value': 1, 'label': 'ok'})
+
+    assert results['left'].unwrap() == 2
+    assert results['right'].unwrap() == 'OK'
+
+
 def test_export_mermaid_is_deterministic() -> None:
     step_a = StepSpec(name='a', fn=_step_a)
     step_b = StepSpec(name='b', fn=_step_b)

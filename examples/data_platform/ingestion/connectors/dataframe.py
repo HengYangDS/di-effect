@@ -1,8 +1,6 @@
-"""Tools Layer: DataFrame I/O Utilities.
+"""DataFrame I/O helper example for CSV, Parquet, and Feather.
 
-Architecture Layer: Tools (Composition Utilities)
-Tool: DataFrame I/O helpers for CSV, Parquet, Feather
-Reference: di-effect-data package
+Subject: data-platform dataframe IO boundary. Reference: di-effect-data package.
 
 Run: di-effect repo workflow data-platform examples
 """

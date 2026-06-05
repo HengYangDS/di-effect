@@ -31,7 +31,7 @@ from examples.data_platform.ingestion._rdbms_connector.steps import transform_ba
 # ============================================================================
 
 
-def build_rdbms_poc(base_dir: Path) -> PipelineSpec:
+def build_rdbms_spec(base_dir: Path) -> PipelineSpec:
     """Build the RDBMS connector pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = rdbms_source(

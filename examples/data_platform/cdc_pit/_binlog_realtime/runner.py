@@ -12,7 +12,7 @@ from di_effect_data.io.runtime.execution.pipeline import run_pipeline_with_io
 from di_effect_data.pipeline.plan.render import export_mermaid
 from examples.data_platform.cdc_pit._binlog_realtime.checkpoints import _checkpoint_consistency
 from examples.data_platform.cdc_pit._binlog_realtime.io import _build_io_manager
-from examples.data_platform.cdc_pit._binlog_realtime.pipeline import build_binlog_cdc_poc
+from examples.data_platform.cdc_pit._binlog_realtime.pipeline import build_binlog_cdc_spec
 
 # ============================================================================
 # Public API
@@ -35,7 +35,7 @@ def _run_binlog_cdc_etl() -> dict[str, object]:
     base_dir = Path(tmpdir)
     try:
         io_manager = _build_io_manager()
-        spec = build_binlog_cdc_poc(base_dir)
+        spec = build_binlog_cdc_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         bars_zipper_path = base_dir / 'a_share_daily_bars_zipper.json'
         fundamentals_zipper_path = base_dir / 'a_share_fundamentals_zipper.json'

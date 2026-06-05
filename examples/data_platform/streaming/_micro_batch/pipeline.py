@@ -1,4 +1,4 @@
-"""Pipeline builder for the stage 3 streaming example."""
+"""Pipeline builder for the micro-batch streaming example."""
 
 # ============================================================================
 # Imports
@@ -24,8 +24,8 @@ from examples.data_platform.streaming._micro_batch.steps import apply_stream_eve
 # ============================================================================
 
 
-def build_stage3_streaming_spec() -> PipelineSpec:
-    """Build the stage 3 streaming pipeline spec."""
+def build_micro_batch_streaming_spec() -> PipelineSpec:
+    """Build the micro-batch streaming pipeline spec."""
     run_context = build_run_context(
         trade_date=DEFAULT_TRADE_DATE,
         frequency=FREQUENCY,

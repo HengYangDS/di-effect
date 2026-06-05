@@ -1,9 +1,9 @@
 """Pipeline Hello World - Simplest Possible Pipeline.
 
-This example demonstrates the absolute minimum required to create and run a pipeline:
-- Define a simple step function
+This example demonstrates the minimum required to create and run a local pipeline step:
+- Define a simple step function with an explicit Param dependency
 - Build a PipelineSpec
-- Execute the pipeline
+- Execute the pipeline locally with explicit inputs
 
 This is your "Hello World" for understanding di-effect's Pipeline DSL.
 
@@ -14,9 +14,10 @@ Run: di-effect repo workflow examples
 # Imports
 # ============================================================================
 
-import di_effect_data.runtime.context as runtime_module
+from di_effect_core.markers.injection import Param
 from di_effect_data.pipeline.dsl.steps import pipeline
 from di_effect_data.pipeline.dsl.steps import step
+from di_effect_data.pipeline.plan.runner import run_pipeline_locally
 from di_effect_data.pipeline.spec.core import PipelineSpec
 from examples._runtime.output import example_module_output
 
@@ -26,15 +27,9 @@ from examples._runtime.output import example_module_output
 
 
 @step
-def greet(name: str) -> str:
+def greet(name: Param[str]) -> str:
     """Return a greeting from the smallest possible pipeline step."""
     return f'Hello, {name}!'
-
-
-@step
-def make_enthusiastic(message: str) -> str:
-    """Add enthusiasm to the previous pipeline step output."""
-    return message + ' Welcome to di-effect pipelines!'
 
 
 def build_hello_pipeline() -> PipelineSpec:
@@ -52,7 +47,6 @@ def build_hello_pipeline() -> PipelineSpec:
         pipeline('hello_world')
         .steps(
             greet,
-            make_enthusiastic,
         )
         .build()
     )
@@ -78,21 +72,21 @@ def main() -> int:
 
     # Step 2: Run the pipeline with input arguments
     output.info('[2] Running pipeline with name="World"...')
-    result = runtime_module.run(spec, name='World')
-    output.kv('Result', result)
+    results = run_pipeline_locally(spec, overrides={'name': 'World'})
+    output.kv('Result', results['greet'].unwrap())
     output.blank()
 
     # Step 3: Run again with different input
     output.info('[3] Running pipeline with name="Developer"...')
-    result = runtime_module.run(spec, name='Developer')
-    output.kv('Result', result)
+    results = run_pipeline_locally(spec, overrides={'name': 'Developer'})
+    output.kv('Result', results['greet'].unwrap())
     output.blank()
 
     output.section('Key Takeaways')
-    output.info('1. Use @step decorator to mark functions as pipeline steps')
+    output.info('1. Use @step with explicit Param[...] inputs')
     output.info('2. Use pipeline().steps(...).build() to create a PipelineSpec')
-    output.info('3. Use runtime.run(spec, **inputs) to execute')
-    output.info('4. Steps are automatically wired based on type signatures')
+    output.info('3. Use run_pipeline_locally(spec, overrides={...}) for local step execution')
+    output.info('4. Use explicit inputs/outputs for graph wiring in multi-step specs')
     return 0
 
 

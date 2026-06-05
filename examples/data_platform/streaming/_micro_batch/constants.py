@@ -1,4 +1,4 @@
-"""Constants for the stage 3 streaming example."""
+"""Constants for the micro-batch streaming example."""
 
 # ============================================================================
 # Imports
@@ -11,7 +11,7 @@ from di_effect_stdlib.config.env import get_env
 # Types and Constants
 # ============================================================================
 
-ENV_PREFIX = 'DI_EFFECT_EXAMPLE_ADVANCED_PRODUCTION_STREAMING_'
+ENV_PREFIX = 'DI_EFFECT_EXAMPLE_MICRO_BATCH_STREAMING_'
 
 # ============================================================================
 # Private Helpers
@@ -27,7 +27,7 @@ def _env(key: str, default: object) -> object:
 # Module State
 # ============================================================================
 
-PIPELINE_NAME = 'a_share_stage3_streaming'
+PIPELINE_NAME = 'a_share_micro_batch_streaming'
 DEFAULT_HOST = resolve_default_host()
 DEFAULT_TRADE_DATE = '2026-01-03'
 FREQUENCY = 'tick'

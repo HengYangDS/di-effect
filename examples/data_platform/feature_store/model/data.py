@@ -1,4 +1,4 @@
-"""Data builders for the stage 5 feature store example."""
+"""Data builders for the feature-store reference example."""
 
 # ============================================================================
 # Imports

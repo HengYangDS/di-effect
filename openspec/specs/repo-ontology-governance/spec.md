@@ -407,6 +407,20 @@ without introducing second owner layers, generated runtime state, or path-shaped
 - AND the index MUST NOT represent generated runtime output under `examples/` as authored example
   truth
 
+#### Scenario: examples content exposes current proof boundaries without changing owners
+
+- GIVEN a maintainer opens `examples/README.md`, `examples/index.md`, or `examples/reference.md`
+- WHEN those surfaces describe current examples support
+- THEN they MUST preserve the semantic top-level subjects `core`, `pipeline_dsl`, and
+  `data_platform`
+- AND they MUST point runtime output to repository root `var/` rather than `examples/var/`
+- AND they MUST describe private `_...` helper paths as implementation support rather than
+  standalone example families
+- AND they MUST route current support lookup through repo-owned commands and proof boundaries rather
+  than through solution, production, fixture, or learning-stage owner layers
+- AND public example code names and test stories MUST follow the same semantic subject boundaries
+  rather than retaining obsolete posture or lifecycle labels
+
 [config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
 [implementation-mcp-server-runbook]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py
 [implementation-mcp-server-spec-native]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

@@ -1,4 +1,4 @@
-"""Pipeline builder for the stage 5 feature store example."""
+"""Pipeline builder for the feature-store reference example."""
 
 # ============================================================================
 # Imports
@@ -28,8 +28,8 @@ from examples.data_platform.feature_store.workflow.steps import publish_online_f
 # ============================================================================
 
 
-def build_stage5_feature_store_spec() -> PipelineSpec:
-    """Build the stage 5 feature store pipeline spec."""
+def build_feature_store_spec() -> PipelineSpec:
+    """Build the feature-store reference pipeline spec."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     return (
         pipeline(

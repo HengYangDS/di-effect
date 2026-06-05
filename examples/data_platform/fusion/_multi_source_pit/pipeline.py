@@ -40,7 +40,7 @@ from examples.data_platform.fusion._multi_source_pit.steps import select_zipper
 # ============================================================================
 
 
-def build_multi_source_pit_poc(base_dir: Path) -> PipelineSpec:
+def build_multi_source_pit_spec(base_dir: Path) -> PipelineSpec:
     """Build the multi-source PIT pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(
         trade_date=DEFAULT_TRADE_DATE,

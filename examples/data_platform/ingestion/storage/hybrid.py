@@ -1,4 +1,4 @@
-"""A-share fundamentals DB + object store ETL PoC for the data platform DSL."""
+"""A-share fundamentals example across database and object-store-shaped storage."""
 
 # ============================================================================
 # Imports

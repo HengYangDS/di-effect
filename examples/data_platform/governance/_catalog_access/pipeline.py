@@ -1,4 +1,4 @@
-"""Pipeline builder for the stage 2 governance example."""
+"""Pipeline builder for the catalog governance example."""
 
 # ============================================================================
 # Imports
@@ -37,8 +37,8 @@ from examples.data_platform.governance._catalog_access.steps import publish_fact
 # ============================================================================
 
 
-def build_stage2_governance_spec() -> PipelineSpec:
-    """Build the stage 2 governance pipeline spec."""
+def build_catalog_governance_spec() -> PipelineSpec:
+    """Build the catalog governance pipeline spec."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     return (
         pipeline(

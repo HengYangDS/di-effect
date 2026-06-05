@@ -22,7 +22,7 @@ def run_result_basics_demo() -> None:
     3. Explicit handling: Using fold() for both branches
     4. Type safety: Compiler ensures both branches are handled
 
-    Key Learning Points:
+    Key contract points:
         - Result[E, T] is a sum type: Success(value: T) | Failure(error: E)
         - No silent failures: Cannot access .value without checking is_success()
         - No forgotten errors: Type system forces explicit handling
@@ -122,7 +122,7 @@ def run_result_basics_demo() -> None:
 
 
 def _related_examples() -> None:
-    """Related examples for learning progression.
+    """Related examples for neighboring contract patterns.
 
     Notes:
         Next: result_patterns.py - Composition patterns (map, flat_map, railway programming)

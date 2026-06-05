@@ -1,8 +1,6 @@
-"""Tools Layer: Factory Pattern with DI.
+"""Factory pattern example with dependency injection.
 
-Architecture Layer: Tools (Composition Utilities)
-Pattern: Factory pattern combined with dependency injection
-Reference: ADR-012 (DI boundaries)
+Subject: core dependency-injection composition pattern. Reference: ADR-012 (DI boundaries).
 
 Run: di-effect repo workflow examples --example examples.core.advanced.factory
 """

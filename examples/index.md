@@ -6,15 +6,32 @@ Private `_...` paths are implementation support for those modules, not separate 
 
 ## Top-Level Subjects
 
-| Subject                | Directory                          | Scope                                                                                                                       |
-| ---------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Core contracts         | [`core/`](core/)                   | Dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                             |
-| Pipeline DSL           | [`pipeline_dsl/`](pipeline_dsl/)   | Declarative pipeline construction, step composition, validation, and Spec/Plan/Runner examples.                             |
-| Data platform          | [`data_platform/`](data_platform/) | Ingestion, CDC/PIT, fusion, quant, governance, observability, orchestration, streaming, feature-store, and hot-path leaves. |
-| Shared runtime helpers | [`_runtime/`](_runtime/)           | Cross-example helper code only; no standalone examples.                                                                     |
+| Subject                | Directory                          | Scope                                                                                                                 |
+| ---------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Core contracts         | [`core/`](core/)                   | Dependency injection, `Result`, `Effect`, computation wrappers, provider patterns, and markers.                       |
+| Pipeline DSL           | [`pipeline_dsl/`](pipeline_dsl/)   | Declarative pipeline construction, step composition, validation, and Spec/Plan/Runner examples.                       |
+| Data platform          | [`data_platform/`](data_platform/) | Current LTS pipeline lowering, transition packs, compiled orchestration, projection bundles, and local evidence refs. |
+| Shared runtime helpers | [`_runtime/`](_runtime/)           | Cross-example helper code only; no standalone examples.                                                               |
 
 Generated output, snapshots, reports, caches, and local data belong under the repository root
 `var/`, never under [`examples/`](./).
+
+---
+
+## Current Support Boundary
+
+Use [`reference.md`](reference.md) for commands. The current data-platform support lookup is the
+transition pack catalog:
+
+| Current support surface              | Lookup command                                                              |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| Governance observe/advise/apply pack | `di-effect repo transition packs --rail governance`                         |
+| Capability packs                     | `di-effect repo transition packs --rail capability`                         |
+| Capability readiness                 | `di-effect repo transition readiness --rail capability --output summary`    |
+| Quant profile preset                 | `di-effect repo transition profile-template --scenario quant-data-platform` |
+
+Provider execution, provider persistence, mutation, rollback, target data engines, target
+schedulers, metadata portals, lineage systems, and model registries are not current support claims.
 
 ---
 
@@ -56,20 +73,22 @@ Generated output, snapshots, reports, caches, and local data belong under the re
 ## Data Platform Leaves
 
 `data_platform/` is the single data-platform owner. Leaf READMEs provide narrative context; the
-tables below list the public entrypoints for lookup and command selection.
+tables below list public entrypoints for lookup and command selection. Private `_...` modules carry
+implementation support, including compiled orchestration and projection helpers, but are not
+separate example families.
 
-| Leaf                                             | Owner subject                                                                    |
-| ------------------------------------------------ | -------------------------------------------------------------------------------- |
-| [`ingestion/`](data_platform/ingestion/)         | Source connectors and storage entrypoints.                                       |
-| [`cdc_pit/`](data_platform/cdc_pit/)             | CDC event handling and point-in-time state.                                      |
-| [`fusion/`](data_platform/fusion/)               | Multi-source merge and multi-sink fanout.                                        |
-| [`quant/`](data_platform/quant/)                 | Quantitative market-data workflows.                                              |
-| [`governance/`](data_platform/governance/)       | Quality, lineage, catalog, compliance, and external governance profile examples. |
-| [`observability/`](data_platform/observability/) | Monitoring and health snapshots.                                                 |
-| [`orchestration/`](data_platform/orchestration/) | Service orchestration examples.                                                  |
-| [`streaming/`](data_platform/streaming/)         | Stream and micro-batch processing.                                               |
-| [`feature_store/`](data_platform/feature_store/) | Feature-store reference pipeline.                                                |
-| [`hot_path/`](data_platform/hot_path/)           | Hot-path reconciliation specs and projections.                                   |
+| Leaf                                             | Current role                                                                                 |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| [`ingestion/`](data_platform/ingestion/)         | Source connectors and storage entrypoints feeding pipeline specs.                            |
+| [`cdc_pit/`](data_platform/cdc_pit/)             | CDC event handling and point-in-time state.                                                  |
+| [`fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            |
+| [`quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and projection sources.                           |
+| [`governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. |
+| [`observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and health snapshots.                                   |
+| [`orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary guidance.                                |
+| [`streaming/`](data_platform/streaming/)         | Stream and micro-batch processing with PIT parity.                                           |
+| [`feature_store/`](data_platform/feature_store/) | Feature-store reference pipeline and serving payloads.                                       |
+| [`hot_path/`](data_platform/hot_path/)           | Hot-path specs compiled before provider projection bundles.                                  |
 
 ### Ingestion
 

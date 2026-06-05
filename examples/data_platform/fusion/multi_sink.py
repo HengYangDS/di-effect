@@ -1,4 +1,4 @@
-"""A-share multi-sink fan-out PoC for the data platform DSL."""
+"""A-share multi-sink fanout example for the data-platform DSL."""
 
 # ============================================================================
 # Imports

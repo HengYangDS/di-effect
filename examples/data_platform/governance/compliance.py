@@ -1,4 +1,4 @@
-"""Stage 4 compliance + cost guardrails PoC (A-share)."""
+"""Compliance and cost guardrail example for A-share data."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_platform.governance._compliance.runner import (
-    build_stage4_compliance_payload_summary,
+    build_compliance_guardrail_payload_summary,
 )
 
 # ============================================================================
@@ -16,7 +16,7 @@ from examples.data_platform.governance._compliance.runner import (
 
 def main() -> object:
     """Run the example."""
-    return build_stage4_compliance_payload_summary()
+    return build_compliance_guardrail_payload_summary()
 
 
 # ============================================================================

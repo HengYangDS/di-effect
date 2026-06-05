@@ -48,8 +48,8 @@ def _load_quant_daily_payload_builder() -> object:
 # ============================================================================
 
 
-@epic('quant-platform')
-@feature('data-platform')
+@epic('data-platform')
+@feature('examples')
 @story('quant-daily-e2e')
 @severity('critical')
 @pytest.mark.requires_env(

@@ -17,7 +17,7 @@ from examples.data_platform.fusion._multi_source_pit.constants import DB_FILENAM
 from examples.data_platform.fusion._multi_source_pit.constants import METRICS_FILENAME
 from examples.data_platform.fusion._multi_source_pit.constants import ZIPPER_FILENAME
 from examples.data_platform.fusion._multi_source_pit.io import _build_io_manager
-from examples.data_platform.fusion._multi_source_pit.pipeline import build_multi_source_pit_poc
+from examples.data_platform.fusion._multi_source_pit.pipeline import build_multi_source_pit_spec
 from examples.data_platform.fusion._multi_source_pit.sources import _bootstrap_sqlite
 from examples.data_platform.fusion._multi_source_pit.sources import _build_source_rows
 
@@ -36,7 +36,7 @@ def _run_multi_source_pit_etl() -> dict[str, object]:
         write_csv(base_dir / CSV_FILENAME, csv_rows)
 
         io_manager = _build_io_manager()
-        spec = build_multi_source_pit_poc(base_dir)
+        spec = build_multi_source_pit_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
         zipper_rows = result.datasets.get('bars_zipper') or []
         metrics = result.datasets.get('cdc_metrics') or {}

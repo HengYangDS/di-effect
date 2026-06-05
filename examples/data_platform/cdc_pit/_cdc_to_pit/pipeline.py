@@ -38,7 +38,7 @@ from examples.data_platform.cdc_pit._cdc_to_pit.steps import select_zipper
 # ============================================================================
 
 
-def build_cdc_pit_poc(base_dir: Path) -> PipelineSpec:
+def build_cdc_pit_spec(base_dir: Path) -> PipelineSpec:
     """Build the CDC PIT pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(
         trade_date=DEFAULT_TRADE_DATE,

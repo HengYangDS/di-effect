@@ -1,4 +1,4 @@
-"""A-share positions snapshot (Redis) -> JSON file PoC for the data platform DSL."""
+"""A-share positions snapshot example from Redis-shaped input to JSON."""
 
 # ============================================================================
 # Imports

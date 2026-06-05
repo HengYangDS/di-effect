@@ -16,7 +16,9 @@ from examples.data_platform.fusion._multi_source_fusion.constants import DB_FILE
 from examples.data_platform.fusion._multi_source_fusion.constants import FUSED_CSV_FILENAME
 from examples.data_platform.fusion._multi_source_fusion.constants import FUSED_DDB_FILENAME
 from examples.data_platform.fusion._multi_source_fusion.io import _build_io_manager
-from examples.data_platform.fusion._multi_source_fusion.pipeline import build_multi_source_poc
+from examples.data_platform.fusion._multi_source_fusion.pipeline import (
+    build_multi_source_fusion_spec,
+)
 from examples.data_platform.fusion._multi_source_fusion.sources import _bootstrap_sqlite
 from examples.data_platform.fusion._multi_source_fusion.sources import _build_source_rows
 
@@ -36,7 +38,7 @@ def _run_multi_source_etl() -> dict[str, object]:
         _bootstrap_sqlite(str(db_path), rdbms_rows)
         write_csv(csv_path, csv_rows)
 
-        spec = build_multi_source_poc(base_dir, db_path, csv_path)
+        spec = build_multi_source_fusion_spec(base_dir, db_path, csv_path)
         io_manager = _build_io_manager()
         result = run_pipeline_with_io(spec, io_manager)
 

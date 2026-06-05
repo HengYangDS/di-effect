@@ -1,4 +1,4 @@
-"""RDBMS CDC -> PIT (zipper) PoC for A-share daily bars."""
+"""RDBMS CDC to point-in-time zipper example for A-share daily bars."""
 
 # ============================================================================
 # Imports

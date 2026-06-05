@@ -33,8 +33,8 @@ def _build_hot_path_health_payload() -> dict[str, object]:
     }
 
 
-def _run_hot_path_health_poc() -> dict[str, object]:
-    """Run hot path health poc."""
+def _run_hot_path_health_reference() -> dict[str, object]:
+    """Run the hot-path health reference."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir('data_map_hot_path_health', keep_default=True)
     payload = _build_hot_path_health_payload()
     write_json(artifacts_dir / 'data_map_snapshot.json', payload['data_map_snapshot'])

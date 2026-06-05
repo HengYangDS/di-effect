@@ -1,8 +1,7 @@
-"""Solutions Layer: Factor Calculation Scheduler with DI.
+"""Data-platform factor scheduler example with DI.
 
-Architecture Layer: Solutions (Application Scenarios)
-Scenario: Daily factor calculation orchestration for quantitative platform
-Reference: ADR-012 (DI boundaries), ADR-023 (Effect boundaries)
+Subject: service orchestration for the quant-like data-platform workflow.
+Reference: ADR-012 (DI boundaries), ADR-023 (Effect boundaries).
 
 Run: di-effect repo workflow examples --example examples.data_platform.orchestration.factor_scheduler
 """

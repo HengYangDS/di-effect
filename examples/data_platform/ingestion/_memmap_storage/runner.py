@@ -17,7 +17,7 @@ from examples.data_platform.ingestion._memmap_storage.constants import MEMMAP_DT
 from examples.data_platform.ingestion._memmap_storage.constants import MEMMAP_SHAPE
 from examples.data_platform.ingestion._memmap_storage.constants import OUTPUT_FILENAME
 from examples.data_platform.ingestion._memmap_storage.io import _build_io_manager
-from examples.data_platform.ingestion._memmap_storage.pipeline import build_memmap_poc
+from examples.data_platform.ingestion._memmap_storage.pipeline import build_memmap_spec
 
 # ============================================================================
 # Types and Constants
@@ -30,8 +30,8 @@ NUMPY = optional('numpy')
 # ============================================================================
 
 
-def _run_memmap_poc() -> dict[str, object]:
-    """Run memmap poc."""
+def _run_memmap_reference() -> dict[str, object]:
+    """Run the memmap storage reference."""
     np = _require_numpy()
     if np is None:
         return {
@@ -48,7 +48,7 @@ def _run_memmap_poc() -> dict[str, object]:
         original = _build_input_memmap(input_path, MEMMAP_SHAPE, MEMMAP_DTYPE, np)
         io_manager = _build_io_manager(np)
 
-        spec = build_memmap_poc(base_dir)
+        spec = build_memmap_spec(base_dir)
         result = run_pipeline_with_io(spec, io_manager)
 
         output_array = _load_output_memmap(output_path, MEMMAP_SHAPE, MEMMAP_DTYPE, np)
@@ -72,7 +72,7 @@ def _run_memmap_poc() -> dict[str, object]:
 
 def _build_memmap_payload() -> dict[str, object]:
     """Build memmap payload."""
-    payload = _run_memmap_poc()
+    payload = _run_memmap_reference()
     if payload.get('skipped'):
         return payload
     payload['steps'] = (

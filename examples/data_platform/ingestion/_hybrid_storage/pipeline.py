@@ -31,7 +31,7 @@ from examples.data_platform.ingestion._hybrid_storage.steps import transform_fun
 # ============================================================================
 
 
-def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
+def build_object_store_to_db_spec(base_dir: Path) -> PipelineSpec:
     """Build the object-store-to-DB pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = s3_source(uri=f's3://{S3_BUCKET}/{RAW_KEY}', fmt='csv')
@@ -60,7 +60,7 @@ def build_object_store_to_db_poc(base_dir: Path) -> PipelineSpec:
     )
 
 
-def build_db_to_object_store_poc(base_dir: Path) -> PipelineSpec:
+def build_db_to_object_store_spec(base_dir: Path) -> PipelineSpec:
     """Build the DB-to-object-store pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = rdbms_source(

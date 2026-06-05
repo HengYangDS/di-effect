@@ -28,7 +28,7 @@ from examples.data_platform.ingestion._dolphindb_timeseries.steps import scale_f
 # ============================================================================
 
 
-def build_dolphindb_memmap_poc(base_dir: Path) -> object:
+def build_dolphindb_memmap_spec(base_dir: Path) -> object:
     """Build the DolphinDB memmap pipeline spec."""
     dir_path = base_dir / MEMMAP_DIRNAME
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)

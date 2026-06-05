@@ -1,10 +1,10 @@
-"""Constants for the stage 1 monitoring example."""
+"""Constants for the pipeline monitoring example."""
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
-PIPELINE_NAME = 'a_share_stage1_monitoring'
+PIPELINE_NAME = 'a_share_pipeline_monitoring'
 DEFAULT_TRADE_DATE = '2026-01-02'
 DATASET_ID = 'ds://curated/a_share/daily_bars'
 CATALOG_OWNER = 'data-platform'

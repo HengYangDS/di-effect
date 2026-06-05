@@ -6,20 +6,15 @@
 
 from di_effect_governance.catalog.datahub import build_datahub_catalog_payload
 from di_effect_governance.catalog.datahub import datahub_available
-from di_effect_governance.catalog.datahub import emit_datahub_catalog
 from examples.data_platform._runtime._artifact_io import write_json
 from examples.data_platform._runtime._runtime_environment import cleanup_artifacts_dir
 from examples.data_platform._runtime._runtime_environment import env
-from examples.data_platform._runtime._runtime_environment import env_bool
 from examples.data_platform._runtime._runtime_environment import resolve_e2e_artifacts_dir
 from examples.data_platform.governance._datahub_integration.constants import ARTIFACTS_DIRNAME
 from examples.data_platform.governance._datahub_integration.constants import DEFAULT_ENV
 from examples.data_platform.governance._datahub_integration.constants import DEFAULT_PLATFORM
-from examples.data_platform.governance._datahub_integration.constants import DEFAULT_URL
-from examples.data_platform.governance._datahub_integration.constants import ENV_EMIT
 from examples.data_platform.governance._datahub_integration.constants import ENV_ENV
 from examples.data_platform.governance._datahub_integration.constants import ENV_PLATFORM
-from examples.data_platform.governance._datahub_integration.constants import ENV_URL
 from examples.data_platform.governance._datahub_integration.entries import build_catalog_entries
 
 # ============================================================================
@@ -27,48 +22,28 @@ from examples.data_platform.governance._datahub_integration.entries import build
 # ============================================================================
 
 
-def _run_datahub_emit_poc() -> dict[str, object]:
-    """Run datahub emit poc."""
+def _build_datahub_catalog_payload_reference() -> dict[str, object]:
+    """Build DataHub-compatible catalog payloads without portal execution."""
     artifacts_dir, keep = resolve_e2e_artifacts_dir(ARTIFACTS_DIRNAME, keep_default=True)
     entries = build_catalog_entries()
     platform = env(ENV_PLATFORM, DEFAULT_PLATFORM)
     datahub_env = env(ENV_ENV, DEFAULT_ENV)
-    emit = env_bool(ENV_EMIT, default=False)
-    url = env(ENV_URL, DEFAULT_URL)
 
     payloads = [
         build_datahub_catalog_payload(entry, platform=platform, env=datahub_env)
         for entry in entries
     ]
 
-    emitted = []
-    emit_error = None
     datahub_support = datahub_available()
-    if emit:
-        if not datahub_support:
-            raise RuntimeError('acryl-datahub is required to emit DataHub payloads')
-        try:
-            for entry in entries:
-                emitted.append(
-                    emit_datahub_catalog(
-                        entry,
-                        platform=platform,
-                        env=datahub_env,
-                        server=url,
-                    )
-                )
-        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
-            emit_error = str(exc)
-
     write_json(artifacts_dir / 'datahub_payloads.json', payloads)
     write_json(
-        artifacts_dir / 'datahub_emit_result.json',
+        artifacts_dir / 'datahub_payload_result.json',
         {
-            'emit_requested': emit,
+            'platform': platform,
+            'env': datahub_env,
             'datahub_available': datahub_support,
-            'datahub_url': url,
-            'emit_error': emit_error,
-            'emitted_count': len(emitted),
+            'portal_emit_supported': False,
+            'payloads_written': len(payloads),
         },
     )
 
@@ -77,9 +52,8 @@ def _run_datahub_emit_poc() -> dict[str, object]:
 
     return {
         'entries': len(entries),
-        'emit_requested': emit,
         'datahub_available': datahub_support,
-        'emitted_count': len(emitted),
-        'emit_error': emit_error,
+        'payloads_written': len(payloads),
+        'portal_emit_supported': False,
         'artifacts_dir': str(artifacts_dir),
     }

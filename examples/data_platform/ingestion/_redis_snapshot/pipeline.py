@@ -24,7 +24,7 @@ from examples.data_platform.ingestion._redis_snapshot.constants import SNAPSHOT_
 # ============================================================================
 
 
-def build_redis_snapshot_poc(base_dir: Path) -> PipelineSpec:
+def build_redis_snapshot_spec(base_dir: Path) -> PipelineSpec:
     """Build the Redis snapshot pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = redis_source(

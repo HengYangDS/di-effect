@@ -1,4 +1,4 @@
-"""Types for the stage 1 monitoring example."""
+"""Types for the pipeline monitoring example."""
 
 # ============================================================================
 # Types and Constants

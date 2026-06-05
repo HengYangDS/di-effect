@@ -5,7 +5,9 @@
 # ============================================================================
 
 from di_effect_stdlib.logging.output import emit_payload_summary
-from examples.data_platform.observability._hot_path_health.runner import _run_hot_path_health_poc
+from examples.data_platform.observability._hot_path_health.runner import (
+    _run_hot_path_health_reference,
+)
 
 # ============================================================================
 # Main
@@ -14,7 +16,7 @@ from examples.data_platform.observability._hot_path_health.runner import _run_ho
 
 def main() -> object:
     """Run the example."""
-    return _run_hot_path_health_poc()
+    return _run_hot_path_health_reference()
 
 
 # ============================================================================

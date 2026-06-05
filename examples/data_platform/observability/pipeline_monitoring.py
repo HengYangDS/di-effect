@@ -1,4 +1,4 @@
-"""Stage 1 monitoring + data map PoC for A-share daily bars."""
+"""Pipeline monitoring and data-map snapshot example for A-share daily bars."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_platform.observability._pipeline_monitoring.runner import (
-    _build_stage1_monitoring_payload_summary,
+    _build_pipeline_monitoring_payload_summary,
 )
 
 # ============================================================================
@@ -16,7 +16,7 @@ from examples.data_platform.observability._pipeline_monitoring.runner import (
 
 def main() -> object:
     """Run the example."""
-    return _build_stage1_monitoring_payload_summary()
+    return _build_pipeline_monitoring_payload_summary()
 
 
 # ============================================================================

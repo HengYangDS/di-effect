@@ -1,4 +1,4 @@
-"""Constants for the stage 4 compliance example."""
+"""Constants for the compliance guardrail example."""
 
 # ============================================================================
 # Types and Constants

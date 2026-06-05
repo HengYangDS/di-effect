@@ -1,4 +1,4 @@
-"""Stage 3 streaming + PIT parity PoC (A-share micro-batch)."""
+"""Streaming micro-batch and PIT parity example for A-share data."""
 
 # ============================================================================
 # Imports
@@ -6,7 +6,7 @@
 
 from di_effect_stdlib.logging.output import emit_payload_summary
 from examples.data_platform.streaming._micro_batch.runner import (
-    _build_stage3_streaming_payload_summary,
+    _build_micro_batch_streaming_payload_summary,
 )
 
 # ============================================================================
@@ -16,7 +16,7 @@ from examples.data_platform.streaming._micro_batch.runner import (
 
 def main() -> object:
     """Run the example."""
-    return _build_stage3_streaming_payload_summary()
+    return _build_micro_batch_streaming_payload_summary()
 
 
 # ============================================================================

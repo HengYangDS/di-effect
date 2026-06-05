@@ -1,11 +1,11 @@
-"""Data map + lineage + quality engine PoC (A-share daily)."""
+"""Data-map, lineage, and quality payload example for A-share daily data."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 from di_effect_stdlib.logging.output import emit_payload_summary
-from examples.data_platform.governance._quality_lineage.runner import _run_quality_lineage_poc
+from examples.data_platform.governance._quality_lineage.runner import _run_quality_lineage_reference
 
 # ============================================================================
 # Main
@@ -14,7 +14,7 @@ from examples.data_platform.governance._quality_lineage.runner import _run_quali
 
 def main() -> object:
     """Run the example."""
-    return _run_quality_lineage_poc()
+    return _run_quality_lineage_reference()
 
 
 # ============================================================================

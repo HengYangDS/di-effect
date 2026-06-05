@@ -1,4 +1,4 @@
-"""Tests for DataHub integration example constants."""
+"""Tests for DataHub payload example constants."""
 
 # ============================================================================
 # Imports
@@ -15,22 +15,22 @@ import examples.data_platform.governance._datahub_integration.constants as modul
 # ============================================================================
 
 
-def test_default_url_uses_localhost_host_port(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv(module.ENV_URL, raising=False)
+def test_default_platform_uses_dolphindb_payload_shape(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(module.ENV_PLATFORM, raising=False)
 
     reloaded = importlib.reload(module)
     try:
-        assert reloaded.DEFAULT_URL == 'http://localhost:8086'
+        assert reloaded.DEFAULT_PLATFORM == 'dolphindb'
     finally:
         importlib.reload(reloaded)
 
 
-def test_default_url_honors_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv(module.ENV_URL, 'http://catalog.example:9000')
+def test_default_platform_honors_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv(module.ENV_PLATFORM, 'snowflake')
 
     reloaded = importlib.reload(module)
     try:
-        assert reloaded.DEFAULT_URL == 'http://catalog.example:9000'
+        assert reloaded.DEFAULT_PLATFORM == 'snowflake'
     finally:
-        monkeypatch.delenv(module.ENV_URL, raising=False)
+        monkeypatch.delenv(module.ENV_PLATFORM, raising=False)
         importlib.reload(reloaded)

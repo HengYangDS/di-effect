@@ -10,14 +10,11 @@ from di_effect_stdlib.config.env import get_env
 # Types and Constants
 # ============================================================================
 
-ARTIFACTS_DIRNAME = 'datahub_emit'
+ARTIFACTS_DIRNAME = 'datahub_payloads'
 ENV_PLATFORM = 'DI_EFFECT_DATAHUB_PLATFORM'
 ENV_ENV = 'DI_EFFECT_DATAHUB_ENV'
-ENV_EMIT = 'DI_EFFECT_DATAHUB_EMIT'
-ENV_URL = 'DI_EFFECT_DATAHUB_URL'
 DEFAULT_PLATFORM = get_env(ENV_PLATFORM, default='dolphindb')
 DEFAULT_ENV = get_env(ENV_ENV, default='PROD')
-DEFAULT_URL = get_env(ENV_URL, default='http://localhost:8086')
 DATASETS = (
     {
         'name': 'ds://raw/a_share/daily_bars',

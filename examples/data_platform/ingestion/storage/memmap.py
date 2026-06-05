@@ -1,4 +1,4 @@
-"""A-share factor memmap ETL PoC for low-code pipelines."""
+"""A-share factor memmap storage example."""
 
 # ============================================================================
 # Imports

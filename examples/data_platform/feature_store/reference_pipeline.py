@@ -1,13 +1,11 @@
-"""Stage 5 feature store + ML PoC (A-share)."""
+"""Feature-store reference pipeline example for A-share data."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
 from di_effect_stdlib.logging.output import emit_payload_summary
-from examples.data_platform.feature_store.runtime.runner import (
-    _build_stage5_feature_store_payload_summary,
-)
+from examples.data_platform.feature_store.runtime.runner import _build_feature_store_payload_summary
 
 # ============================================================================
 # Main
@@ -16,7 +14,7 @@ from examples.data_platform.feature_store.runtime.runner import (
 
 def main() -> object:
     """Run the example."""
-    return _build_stage5_feature_store_payload_summary()
+    return _build_feature_store_payload_summary()
 
 
 # ============================================================================

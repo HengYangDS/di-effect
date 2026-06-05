@@ -1,4 +1,4 @@
-"""Pipeline steps for the stage 3 streaming example."""
+"""Pipeline steps for the micro-batch streaming example."""
 
 # ============================================================================
 # Imports

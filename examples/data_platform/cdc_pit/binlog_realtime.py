@@ -1,4 +1,4 @@
-"""Binlog CDC -> PIT (zipper) PoC for the data platform DSL (multi-table)."""
+"""Binlog CDC to point-in-time zipper example for multiple tables."""
 
 # ============================================================================
 # Imports

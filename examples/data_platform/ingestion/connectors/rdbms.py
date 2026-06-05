@@ -1,4 +1,4 @@
-"""A-share daily bars (RDBMS) -> DolphinDB + CSV ETL PoC for the data platform DSL."""
+"""A-share daily bars RDBMS ingestion with warehouse-shaped and CSV sinks."""
 
 # ============================================================================
 # Imports

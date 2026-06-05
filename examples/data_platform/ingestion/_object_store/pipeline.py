@@ -24,7 +24,7 @@ from examples.data_platform.ingestion._object_store.steps import parse_bars
 # ============================================================================
 
 
-def build_object_store_poc() -> object:
+def build_object_store_spec() -> object:
     """Build the object-store ingestion pipeline spec."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     source = s3_source(uri=f's3://{S3_BUCKET}/{S3_KEY}', fmt='csv')

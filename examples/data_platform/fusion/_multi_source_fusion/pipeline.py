@@ -31,7 +31,7 @@ from examples.data_platform.fusion._multi_source_fusion.steps import merge_bars
 # ============================================================================
 
 
-def build_multi_source_poc(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
+def build_multi_source_fusion_spec(base_dir: Path, db_path: Path, csv_path: Path) -> PipelineSpec:
     """Build the multi-source fusion pipeline spec rooted at the provided base directory."""
     run_context = build_run_context(trade_date=DEFAULT_TRADE_DATE)
     extract_rdbms = extract_step(

@@ -14,8 +14,8 @@ from examples.data_platform.ingestion._hybrid_storage.constants import CURATED_K
 from examples.data_platform.ingestion._hybrid_storage.constants import DB_FILENAME
 from examples.data_platform.ingestion._hybrid_storage.constants import RAW_KEY
 from examples.data_platform.ingestion._hybrid_storage.constants import S3_BUCKET
-from examples.data_platform.ingestion._hybrid_storage.pipeline import build_db_to_object_store_poc
-from examples.data_platform.ingestion._hybrid_storage.pipeline import build_object_store_to_db_poc
+from examples.data_platform.ingestion._hybrid_storage.pipeline import build_db_to_object_store_spec
+from examples.data_platform.ingestion._hybrid_storage.pipeline import build_object_store_to_db_spec
 from examples.data_platform.ingestion._hybrid_storage.s3 import _build_io_manager
 
 # ============================================================================
@@ -36,10 +36,10 @@ def _run_db_object_store_etl() -> dict[str, object]:
         }
         io_manager = _build_io_manager(s3_store)
 
-        load_spec = build_object_store_to_db_poc(base_dir)
+        load_spec = build_object_store_to_db_spec(base_dir)
         load_result = run_pipeline_with_io(load_spec, io_manager)
 
-        export_spec = build_db_to_object_store_poc(base_dir)
+        export_spec = build_db_to_object_store_spec(base_dir)
         export_result = run_pipeline_with_io(export_spec, io_manager)
 
         return {
