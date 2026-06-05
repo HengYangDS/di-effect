@@ -2543,6 +2543,15 @@ emitted payload shape.
 - AND the rendering MUST remain derived from the report payload without changing JSON schema version
 - AND the human report MUST NOT hide accepted or closed residue rows when no open residue remains
 
+#### Scenario: status report projects Tao chain context
+
+- GIVEN the harness surface map contains a `tao_chain`
+- WHEN the read-only harness status report is built
+- THEN the JSON report MUST include the Tao chain from the source map
+- AND the JSON report schema version MUST be `5`
+- AND the human-readable status report MUST render the Tao chain
+- AND the rendering MUST remain derived from the report payload without mutating runtime state
+
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
 Agent-facing harness maintenance posture MUST keep unresolved design questions, deferred design

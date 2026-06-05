@@ -321,9 +321,19 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 4
+    assert report['schema_version'] == 5
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
+    assert report['tao_chain'] == (
+        'tao',
+        'subject',
+        'contract',
+        'ir',
+        'transition',
+        'inscription',
+        'chronicle',
+        'evolve',
+    )
     assert report['summary']['surface_family_count'] == 12
     assert report['summary']['conversation_constraint_count'] == 6
     assert report['summary']['completeness_test_count'] == 4
@@ -429,7 +439,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 4
+    assert report['schema_version'] == 5
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {

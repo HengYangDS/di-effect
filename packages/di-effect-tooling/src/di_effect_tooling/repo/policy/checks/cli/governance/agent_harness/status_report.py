@@ -175,6 +175,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
         )
     ]
     _append_authority_section(sections, report)
+    _append_tao_chain_section(sections, report)
     surface_families = tuple(mapping_sequence(report.get('surface_families')))
     if surface_families:
         sections.append(
@@ -241,6 +242,12 @@ def _append_authority_section(sections: list[dict[str, object]], report: dict[st
     authority = mapping_or_empty(report.get('authority'))
     if authority:
         sections.append(section_payload('Authority refs', bullets=_authority_lines(authority)))
+
+
+def _append_tao_chain_section(sections: list[dict[str, object]], report: dict[str, object]) -> None:
+    tao_chain = string_sequence(report.get('tao_chain'))
+    if tao_chain:
+        sections.append(section_payload('Tao chain', bullets=(_join_values_with_arrow(tao_chain),)))
 
 
 def _append_maintenance_posture_section(
@@ -439,6 +446,10 @@ def _format_residue_counts(residue_counts: dict[str, object]) -> str:
 
 def _join_values(values: Sequence[str]) -> str:
     return ', '.join(values) if values else 'none'
+
+
+def _join_values_with_arrow(values: Sequence[str]) -> str:
+    return ' -> '.join(values) if values else 'none'
 
 
 def _field_text(item: dict[str, object], field: str) -> str:
