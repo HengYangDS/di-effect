@@ -153,8 +153,14 @@ def _write_proposal(
     *,
     new: object = (),
     modified: object = ('openspec-validation',),
-    new_metadata: object = 'subject=openspec-validation; reuse=new; change=demo capability add',
-    modified_metadata: object = 'subject=openspec-validation; reuse=extend; change=demo requirement update',
+    new_metadata: object = (
+        'subject=openspec-validation; reuse=new; change=demo capability add; '
+        'facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local'
+    ),
+    modified_metadata: object = (
+        'subject=openspec-validation; reuse=extend; change=demo requirement update; '
+        'facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local'
+    ),
 ) -> None:
     lines = [
         '# Proposal: Demo Change',

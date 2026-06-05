@@ -31,3 +31,11 @@ facet metadata that satisfies the tracked facet coverage policy.
 - WHEN routing evidence reads the archived proposal text
 - THEN the parser MUST preserve the proposal entries without requiring new facet coverage
 - AND active change completeness MUST remain the gate that enforces the stricter rule
+
+#### Scenario: changed-surface aggregation fixtures satisfy facet coverage
+
+- GIVEN changed-surface aggregation reads an active proposal fixture
+- AND the fixture declares required dynamic facet metadata
+- WHEN proposal and routing findings are flattened into gate issues
+- THEN proposal contract coverage MUST NOT add unrelated findings
+- AND capability mismatch findings MUST remain visible
