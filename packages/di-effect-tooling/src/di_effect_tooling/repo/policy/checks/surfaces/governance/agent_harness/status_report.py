@@ -91,6 +91,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'coverage_finding_count': 0,
             'maintenance_question_count': 0,
             'unresolved_maintenance_question_count': 0,
+            'decided_maintenance_question_count': 0,
             'deferred_maintenance_question_count': 0,
             'review_trigger_count': 0,
             'feedback_loop_count': 0,
@@ -146,6 +147,9 @@ def _summary(
         'maintenance_question_count': len(maintenance_questions),
         'unresolved_maintenance_question_count': sum(
             1 for row in maintenance_questions if _string(row.get('status')) == 'unresolved'
+        ),
+        'decided_maintenance_question_count': sum(
+            1 for row in maintenance_questions if _string(row.get('status')) == 'decided'
         ),
         'deferred_maintenance_question_count': sum(
             1 for row in maintenance_questions if _string(row.get('status')) == 'deferred'

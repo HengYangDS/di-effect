@@ -376,12 +376,18 @@
     {
       "id": "status-report-artifact-posture",
       "question": "Should the generated harness status report become a tracked DocOS artifact or remain an on-demand read-only command projection?",
-      "status": "unresolved",
+      "status": "decided",
       "owner_surface": "machine-manifests",
       "opened_date": "2026-06-05",
+      "decision_date": "2026-06-05",
       "review_cadence": "on-contract-change",
-      "decision_surface": "OpenSpec or ADR",
-      "rationale": "The report is useful as a read-only command projection, but tracked artifact promotion needs a separate decision about ownership and freshness."
+      "decision_surface": "OpenSpec agent-surface contracts",
+      "rationale": "The harness status report remains an on-demand read-only command projection because tracking it as a DocOS artifact would duplicate machine-map and repository path authority without a separate freshness contract.",
+      "proof_refs": [
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/status_report.py",
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness_status_report.py",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-status-reports-stay-derived"
+      ]
     },
     {
       "id": "strong-claim-chronicle-evidence",

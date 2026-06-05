@@ -2367,6 +2367,16 @@ emitted payload shape.
 - AND the JSON report status MUST be `open_residue` when the source map is valid and at least one
   residue row remains open
 
+#### Scenario: status report artifact posture stays on-demand
+
+- GIVEN the harness status report is derived from the machine-readable harness surface map and
+  repository path facts
+- WHEN the repository records the status-report artifact posture decision
+- THEN the status report MUST remain an on-demand read-only command projection
+- AND the decision MUST NOT promote the generated report to a tracked DocOS artifact
+- AND tracked artifact promotion MUST require a separate OpenSpec change with source ownership and
+  freshness proof
+
 #### Scenario: invalid source map blocks status projection
 
 - GIVEN the harness surface map is missing or invalid
@@ -2466,12 +2476,14 @@ notes.
 
 - GIVEN the harness surface map includes valid maintenance questions and review triggers
 - WHEN `di-effect repo check governance agent-harness-status --json` builds the report
-- THEN the JSON report MUST include maintenance question, unresolved maintenance question, and
-  review trigger counts
+- THEN the JSON report MUST include maintenance question, unresolved maintenance question, decided
+  maintenance question, deferred maintenance question, and review trigger counts
 - AND it MUST project maintenance question owner surface, opened date, and review cadence fields
 - AND it MUST project decision date and proof refs for decided maintenance questions
 - AND it MUST project maintenance question and review trigger rows
 - AND the human-readable status report MUST include the unresolved question count
+- AND the human-readable status report MUST include the decided question count
+- AND the human-readable status report MUST include the deferred question count
 - AND valid maintenance posture MUST NOT change a `closed` residue report into `open_residue`
 
 #### Scenario: harness map carries governed deferred maintenance questions

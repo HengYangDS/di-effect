@@ -185,11 +185,16 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 ## Maintenance Question Queue
 
-| Question                        | Status     | Owner surface     | Opened     | Decision date | Review cadence     | Decision surface                    |
-| ------------------------------- | ---------- | ----------------- | ---------- | ------------- | ------------------ | ----------------------------------- |
-| Status report artifact posture  | unresolved | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec or ADR                     |
-| Strong claim Chronicle evidence | decided    | completion-claims | 2026-06-05 | 2026-06-05    | on-closeout-claim  | OpenSpec control-plane coordination |
-| Generated map source            | deferred   | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec agent-surface contracts    |
+| Question                        | Status   | Owner surface     | Opened     | Decision date | Review cadence     | Decision surface                    |
+| ------------------------------- | -------- | ----------------- | ---------- | ------------- | ------------------ | ----------------------------------- |
+| Status report artifact posture  | decided  | machine-manifests | 2026-06-05 | 2026-06-05    | on-contract-change | OpenSpec agent-surface contracts    |
+| Strong claim Chronicle evidence | decided  | completion-claims | 2026-06-05 | 2026-06-05    | on-closeout-claim  | OpenSpec control-plane coordination |
+| Generated map source            | deferred | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec agent-surface contracts    |
+
+Decision for status report artifact posture: the generated harness status report remains an
+on-demand read-only command projection. Tracking it as a DocOS artifact would duplicate machine-map
+and repository path authority unless a future OpenSpec change supplies source ownership and
+freshness proof.
 
 Decision for strong claim Chronicle evidence: stronger completion claims require bounded Chronicle
 refs. Retained proof evidence can support the claim, but it cannot replace Chronicle evidence.
@@ -221,8 +226,7 @@ checked JSON map remains the bounded machine manifest.
 
 ## Open Questions
 
-1. Should the generated harness status report eventually become a tracked DocOS artifact, or remain
-   an on-demand read-only command projection?
+None.
 
 ## Deferred Questions
 

@@ -143,6 +143,10 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
                     summary.get('unresolved_maintenance_question_count', 0),
                 ),
                 (
+                    'Decided questions',
+                    summary.get('decided_maintenance_question_count', 0),
+                ),
+                (
                     'Deferred questions',
                     summary.get('deferred_maintenance_question_count', 0),
                 ),

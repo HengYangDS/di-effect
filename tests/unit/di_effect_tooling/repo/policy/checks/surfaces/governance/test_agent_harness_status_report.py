@@ -324,6 +324,8 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     assert report['summary']['surface_family_count'] == 12
     assert report['summary']['maintenance_question_count'] == 3
     assert report['summary']['unresolved_maintenance_question_count'] == 3
+    assert report['summary']['decided_maintenance_question_count'] == 0
+    assert report['summary']['deferred_maintenance_question_count'] == 0
     assert report['summary']['review_trigger_count'] == 3
     assert report['summary']['feedback_loop_count'] == 1
     assert report['summary']['open_residue_count'] == 2
@@ -369,6 +371,8 @@ def test_build_agent_harness_status_report_reports_closed_when_no_open_residue(
     assert report['summary']['open_residue_count'] == 0
     assert report['summary']['maintenance_question_count'] == 3
     assert report['summary']['unresolved_maintenance_question_count'] == 3
+    assert report['summary']['decided_maintenance_question_count'] == 0
+    assert report['summary']['deferred_maintenance_question_count'] == 0
     assert report['summary']['review_trigger_count'] == 3
     assert report['summary']['feedback_loop_count'] == 1
     assert report['open_residue'] == ()
@@ -388,6 +392,8 @@ def test_build_agent_harness_status_report_projects_decided_maintenance_question
     question = report['maintenance_questions'][1]
     assert report['summary']['maintenance_question_count'] == 3
     assert report['summary']['unresolved_maintenance_question_count'] == 2
+    assert report['summary']['decided_maintenance_question_count'] == 1
+    assert report['summary']['deferred_maintenance_question_count'] == 0
     assert question['id'] == 'strong-claim-chronicle-evidence'
     assert question['status'] == 'decided'
     assert question['decision_date'] == '2026-06-05'
@@ -409,6 +415,7 @@ def test_build_agent_harness_status_report_projects_deferred_maintenance_questio
     question = report['maintenance_questions'][2]
     assert report['summary']['maintenance_question_count'] == 3
     assert report['summary']['unresolved_maintenance_question_count'] == 2
+    assert report['summary']['decided_maintenance_question_count'] == 0
     assert report['summary']['deferred_maintenance_question_count'] == 1
     assert question['id'] == 'generated-map-source'
     assert question['status'] == 'deferred'
@@ -428,6 +435,7 @@ def test_build_agent_harness_status_report_reports_invalid_missing_map(tmp_path:
     assert report['status'] == module.REPORT_STATUS_INVALID
     assert report['summary']['validation_issue_count'] == 1
     assert report['summary']['unresolved_maintenance_question_count'] == 0
+    assert report['summary']['decided_maintenance_question_count'] == 0
     assert report['summary']['deferred_maintenance_question_count'] == 0
     assert report['surface_families'] == ()
     assert report['maintenance_questions'] == ()
