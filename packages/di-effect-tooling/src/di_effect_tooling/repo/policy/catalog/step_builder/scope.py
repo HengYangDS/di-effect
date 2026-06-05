@@ -64,8 +64,8 @@ def _apply_changed_file_target_scopes(
     )
     _extend_scoped_targets(
         context['portability_imports_command'],
-        policy_targets._collect_compat_import_targets(root, changed_files),
-        full_scan_required=policy_targets._requires_full_compat_import_scan(changed_files),
+        policy_targets._collect_portability_import_targets(root, changed_files),
+        full_scan_required=policy_targets._requires_full_portability_import_scan(changed_files),
         too_long_message='Portability import targets too long for inline args; scanning full tree.',
         label='portability-imports',
         root=root,

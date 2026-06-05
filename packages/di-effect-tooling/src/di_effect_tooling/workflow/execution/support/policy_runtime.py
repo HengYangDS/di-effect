@@ -33,8 +33,8 @@ DEFAULT_FAST_STEP_ENV_OVERRIDES: dict[str, dict[str, str]] = {
         'DI_EFFECT_CLI_COMPLETIONS_CACHE': '1',
         'DI_EFFECT_CLI_SCRIPT_CACHE': '1',
     },
-    'Check compat imports': {
-        'DI_EFFECT_COMPAT_IMPORTS_CACHE': '1',
+    'Check portability imports': {
+        'DI_EFFECT_PORTABILITY_IMPORTS_CACHE': '1',
     },
     'Check CLI inventory': {
         'DI_EFFECT_CLI_INVENTORY_CACHE': '1',

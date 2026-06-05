@@ -126,7 +126,7 @@ def _render_module_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
 def _render_dependency_bullets(root: Path, paths: Iterable[Path]) -> list[str]:
     return [
         (
-            f'{format_path(path, root)}: package imports {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module} but does not declare runtime dependency `{PORTABILITY_IMPORT_DEFAULTS.required_typing_extensions_dependency}`'
+            f'{format_path(path, root)}: package imports {PORTABILITY_IMPORT_DEFAULTS.typing_backport_canonical_module} but does not declare runtime dependency `{PORTABILITY_IMPORT_DEFAULTS.required_typing_backport_dependency}`'
         )
         for path in paths
     ]

@@ -49,14 +49,15 @@ def _write_pyproject(package_dir: Path, dependencies: str) -> Path:
 # ============================================================================
 
 
-def test_collect_check_result_allows_typing_extensions_without_legacy_dependency_gate(
+def test_collect_check_result_rejects_typing_extensions_import_without_dependency_gate(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     package_dir = tmp_path / 'packages' / 'pkg-demo'
+    package_file = package_dir / 'src' / 'pkg_demo' / 'protocols.py'
     _write_pyproject(package_dir, '')
     write_text_fixture(
-        package_dir / 'src' / 'pkg_demo' / 'protocols.py',
+        package_file,
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
     )
 
@@ -69,7 +70,7 @@ def test_collect_check_result_allows_typing_extensions_without_legacy_dependency
     )
 
     assert result.cache_hit is False
-    assert result.violations == ()
+    assert result.violations == ((package_file, 1, 'from typing_extensions import Protocol'),)
     assert result.disallowed_portability_module_paths == ()
     assert result.dependency_violations == ()
 
@@ -166,14 +167,15 @@ def test_collect_check_result_scopes_to_requested_paths(
     assert result.dependency_violations == ()
 
 
-def test_collect_check_result_accepts_declared_typing_extensions_dependency(
+def test_collect_check_result_rejects_declared_typing_extensions_dependency(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     package_dir = tmp_path / 'packages' / 'pkg-demo'
+    package_file = package_dir / 'src' / 'pkg_demo' / 'protocols.py'
     _write_pyproject(package_dir, '  "typing-extensions>=4.0",')
     write_text_fixture(
-        package_dir / 'src' / 'pkg_demo' / 'protocols.py',
+        package_file,
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
     )
 
@@ -185,12 +187,12 @@ def test_collect_check_result_accepts_declared_typing_extensions_dependency(
         script_path=tmp_path / CHECK_ENTRYPOINT,
     )
 
-    assert result.violations == ()
+    assert result.violations == ((package_file, 1, 'from typing_extensions import Protocol'),)
     assert result.disallowed_portability_module_paths == ()
     assert result.dependency_violations == ()
 
 
-def test_collect_check_result_scoped_package_file_does_not_require_legacy_runtime_dependency(
+def test_collect_check_result_scoped_package_file_rejects_typing_extensions_import(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -210,7 +212,7 @@ def test_collect_check_result_scoped_package_file_does_not_require_legacy_runtim
         script_path=tmp_path / CHECK_ENTRYPOINT,
     )
 
-    assert result.violations == ()
+    assert result.violations == ((package_file, 1, 'from typing_extensions import Protocol'),)
     assert result.disallowed_portability_module_paths == ()
     assert result.dependency_violations == ()
     assert result.targets == (package_file.resolve(),)

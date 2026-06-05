@@ -75,7 +75,7 @@ def test_scan_file_accepts_typing_symbol_via_alias_attribute(tmp_path: Path) -> 
     assert hits == []
 
 
-def test_scan_file_accepts_typing_extensions_import(tmp_path: Path) -> None:
+def test_scan_file_rejects_typing_extensions_import(tmp_path: Path) -> None:
     path = write_text_fixture(
         tmp_path / 'demo.py',
         'from typing_extensions import Protocol\n\nclass Demo(Protocol):\n    pass\n',
@@ -83,7 +83,7 @@ def test_scan_file_accepts_typing_extensions_import(tmp_path: Path) -> None:
 
     hits, uses_typing_extensions = scan_module.scan_file(path, is_script=False)
 
-    assert hits == []
+    assert hits == [(1, 'from typing_extensions import Protocol')]
     assert uses_typing_extensions is False
 
 
@@ -614,6 +614,8 @@ def test_derived_policy_retired_typing_backport_authority() -> None:
     assert defaults.typing_backport_canonical_module == ''
     assert defaults.required_typing_backport_dependency == ''
     assert defaults.disallowed_typing_symbols == set()
+    assert 'typing_extensions' in defaults.disallowed_backports
+    assert 'from typing_extensions import' in defaults.import_text_scan_hints
 
 
 def test_default_scan_targets_configured_portability_roots() -> None:

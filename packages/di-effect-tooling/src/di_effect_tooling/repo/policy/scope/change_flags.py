@@ -48,8 +48,10 @@ from di_effect_tooling.repo.policy.scope.surfaces.governance import HOSTED_CI_SC
 from di_effect_tooling.repo.policy.scope.surfaces.governance import IDE_CONFIG_SCOPE_PATHS
 from di_effect_tooling.repo.policy.scope.surfaces.governance import OPENSPEC_TAXONOMY_SCOPE_PATHS
 from di_effect_tooling.repo.policy.scope.surfaces.governance import QUALITY_INVENTORY_EXACT_PATHS
-from di_effect_tooling.repo.policy.scope.surfaces.portability import COMPAT_IMPORTS_EXTRA_TARGETS
-from di_effect_tooling.repo.policy.scope.surfaces.portability import COMPAT_IMPORTS_SCOPE_PATHS
+from di_effect_tooling.repo.policy.scope.surfaces.portability import (
+    PORTABILITY_IMPORTS_EXTRA_TARGETS,
+)
+from di_effect_tooling.repo.policy.scope.surfaces.portability import PORTABILITY_IMPORTS_SCOPE_PATHS
 from di_effect_tooling.repo.policy.scope.surfaces.resource import RESOURCE_SCOPE_PATHS
 from di_effect_tooling.repo.policy.scope.surfaces.resource import RESOURCE_URI_SCAN_SUFFIXES
 from di_effect_tooling.repo.runtime.surface_registry.catalog import COMMAND_PLANE_SOURCE_PATHS
@@ -101,14 +103,14 @@ def _matches_path_target(path: str, target: str) -> bool:
     return path == target or path.startswith(target + '/')
 
 
-def _is_compat_import_path(path: str) -> bool:
-    if path in COMPAT_IMPORTS_SCOPE_PATHS:
+def _is_portability_import_path(path: str) -> bool:
+    if path in PORTABILITY_IMPORTS_SCOPE_PATHS:
         return True
     if path.startswith(f'{PACKAGES_DIRNAME}/') and path.endswith(('.py', 'pyproject.toml')):
         return True
     if not _is_python_path(path):
         return False
-    return any(_matches_path_target(path, target) for target in COMPAT_IMPORTS_EXTRA_TARGETS)
+    return any(_matches_path_target(path, target) for target in PORTABILITY_IMPORTS_EXTRA_TARGETS)
 
 
 def _is_resource_uri_path(path: str) -> bool:
@@ -205,7 +207,7 @@ def _build_change_flags(paths: list[str]) -> dict[str, bool]:
         'execution_surface_private_access': any(
             _is_execution_surface_private_access_path(path) for path in normalized
         ),
-        'portability_imports': any(_is_compat_import_path(path) for path in normalized),
+        'portability_imports': any(_is_portability_import_path(path) for path in normalized),
         'openspec_taxonomy': any(_is_openspec_taxonomy_path(path) for path in normalized),
         'docs_ssot_md': any(
             is_ssot_doc_path(path, docs_dirname=DOCS_DIRNAME)

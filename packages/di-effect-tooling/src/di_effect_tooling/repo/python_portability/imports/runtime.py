@@ -227,10 +227,10 @@ def _collect_dependency_violations(
 ) -> list[Path]:
     defaults = _defaults()
     dependency_violations: list[Path] = []
-    if not defaults.required_typing_extensions_dependency:
+    if not defaults.required_typing_backport_dependency:
         return dependency_violations
     for package_dir in sorted(packages_using_typing_extensions):
-        if package_declares_dependency(package_dir, defaults.required_typing_extensions_dependency):
+        if package_declares_dependency(package_dir, defaults.required_typing_backport_dependency):
             continue
         dependency_violations.append(package_dir / 'pyproject.toml')
     return dependency_violations

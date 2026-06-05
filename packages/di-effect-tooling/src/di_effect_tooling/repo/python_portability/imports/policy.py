@@ -181,14 +181,16 @@ def _build_import_text_scan_hints() -> tuple[str, ...]:
 
 _DISALLOWED_MODULES = _flat_compat_module_names()
 _RETIRED_FOUNDATION_MODULE = 'di_effect_foundation'
+_RETIRED_TYPING_BACKPORT_MODULE = 'typing_extensions'
 _DISALLOWED_RUNTIME_MODULES = _portability_runtime_modules()
 _DISALLOWED_STDLIB_MODULE_SYMBOLS = _portability_stdlib_module_symbols()
 _DISALLOWED_TYPING_SYMBOLS: set[str] = set()
-_DISALLOWED_BACKPORTS = _portability_backports()
+_DISALLOWED_BACKPORTS = _unique_strings(
+    (*_portability_backports(), _RETIRED_TYPING_BACKPORT_MODULE)
+)
 _DISALLOWED_STDLIB = _portability_stdlib_modules()
 _TYPING_BACKPORT_CANONICAL_MODULE = ''
 _REQUIRED_TYPING_BACKPORT_DEPENDENCY = ''
-_REQUIRED_TYPING_EXTENSIONS_DEPENDENCY = _REQUIRED_TYPING_BACKPORT_DEPENDENCY
 _SCRIPT_TOML_MODULES = _script_toml_modules()
 _DISALLOWED_STDLIB_SYMBOL_MAP = _build_stdlib_symbol_map()
 _IMPORT_TEXT_SCAN_HINTS = _build_import_text_scan_hints()
@@ -210,7 +212,6 @@ DEFAULTS = RuntimeNamespace(
     disallowed_stdlib=_DISALLOWED_STDLIB,
     typing_backport_canonical_module=_TYPING_BACKPORT_CANONICAL_MODULE,
     required_typing_backport_dependency=_REQUIRED_TYPING_BACKPORT_DEPENDENCY,
-    required_typing_extensions_dependency=_REQUIRED_TYPING_EXTENSIONS_DEPENDENCY,
     script_toml_modules=_SCRIPT_TOML_MODULES,
     extra_paths=PYTHON_PORTABILITY_IMPORT_EXTRA_ROOTS,
     disallowed_stdlib_symbol_map=_DISALLOWED_STDLIB_SYMBOL_MAP,

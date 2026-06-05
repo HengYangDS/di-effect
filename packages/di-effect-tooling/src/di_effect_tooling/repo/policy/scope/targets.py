@@ -1,7 +1,7 @@
 """Target collection helpers for scoped policy checks.
 
 Responsibility: Resolve changed-file target sets for scoped policy commands beyond markdown/text.
-Usage: Import from policy step builders that need package, Python, compat, or registry scope data.
+Usage: Import from policy step builders that need package, Python, import, or registry scope data.
 Boundary: Pure target collection only; markdown/text scope helpers live in `text_targets.py`.
 """
 
@@ -48,8 +48,12 @@ from di_effect_tooling.repo.policy.scope.surfaces.imports import (
 )
 from di_effect_tooling.repo.policy.scope.surfaces.layout import MODULE_LAYOUT_FULL_SCAN_PATHS
 from di_effect_tooling.repo.policy.scope.surfaces.layout import MODULE_LAYOUT_FULL_SCAN_PREFIXES
-from di_effect_tooling.repo.policy.scope.surfaces.portability import COMPAT_IMPORTS_EXTRA_TARGETS
-from di_effect_tooling.repo.policy.scope.surfaces.portability import COMPAT_IMPORTS_FULL_SCAN_PATHS
+from di_effect_tooling.repo.policy.scope.surfaces.portability import (
+    PORTABILITY_IMPORTS_EXTRA_TARGETS,
+)
+from di_effect_tooling.repo.policy.scope.surfaces.portability import (
+    PORTABILITY_IMPORTS_FULL_SCAN_PATHS,
+)
 from di_effect_tooling.repo.policy.scope.surfaces.resource import RESOURCE_URI_FULL_SCAN_PATHS
 from di_effect_tooling.repo.policy.scope.surfaces.resource import RESOURCE_URI_SCAN_SUFFIXES
 
@@ -94,11 +98,11 @@ def _matches_target_root(path: str, target: str) -> bool:
     return path == target or path.startswith(target + '/')
 
 
-def _requires_full_compat_import_scan(changed_files: list[str] | None) -> bool:
+def _requires_full_portability_import_scan(changed_files: list[str] | None) -> bool:
     if not changed_files:
         return False
     normalized = set(policy_change_flags._normalize_changed(changed_files))
-    return any(path in normalized for path in COMPAT_IMPORTS_FULL_SCAN_PATHS)
+    return any(path in normalized for path in PORTABILITY_IMPORTS_FULL_SCAN_PATHS)
 
 
 def _requires_full_resource_uri_scan(changed_files: list[str] | None) -> bool:
@@ -163,7 +167,10 @@ def _requires_full_doc_registry_sync_scan(changed_files: list[str] | None) -> bo
     return any(path in normalized for path in DOC_REGISTRY_SYNC_FULL_SCAN_PATHS)
 
 
-def _collect_compat_import_targets(root: Path, changed_files: list[str] | None) -> list[str]:
+def _collect_portability_import_targets(
+    root: Path,
+    changed_files: list[str] | None,
+) -> list[str]:
     if not changed_files:
         return []
     normalized = policy_change_flags._normalize_changed(changed_files)
@@ -184,7 +191,9 @@ def _collect_compat_import_targets(root: Path, changed_files: list[str] | None) 
             continue
         if not (
             path.startswith('packages/')
-            or any(_matches_target_root(path, target) for target in COMPAT_IMPORTS_EXTRA_TARGETS)
+            or any(
+                _matches_target_root(path, target) for target in PORTABILITY_IMPORTS_EXTRA_TARGETS
+            )
         ):
             continue
         if not full_path.is_file():
