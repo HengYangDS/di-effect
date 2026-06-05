@@ -227,6 +227,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
                 bullets=_feedback_loop_lines(feedback_loops),
             )
         )
+    _append_residue_ledger_section(sections, report)
     open_residue = tuple(mapping_sequence(report.get('open_residue')))
     if open_residue:
         sections.append(section_payload('Open residue', bullets=_open_residue_lines(open_residue)))
@@ -267,6 +268,17 @@ def _append_external_reference_model_section(
                 'External reference models',
                 bullets=_external_reference_model_lines(external_reference_models),
             )
+        )
+
+
+def _append_residue_ledger_section(
+    sections: list[dict[str, object]],
+    report: dict[str, object],
+) -> None:
+    residue_rows = tuple(mapping_sequence(report.get('residue_status')))
+    if residue_rows:
+        sections.append(
+            section_payload('Residue ledger', bullets=_residue_ledger_lines(residue_rows))
         )
 
 
@@ -386,6 +398,27 @@ def _feedback_loop_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]
             f'{_field_text(item, "id")}: {_field_text(item, "failure_signal")} -> '
             f'{_field_text(item, "implementation_response")}'
         )
+    return tuple(lines)
+
+
+def _residue_ledger_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        parts = [
+            f'{_field_text(item, "id")} [{_field_text(item, "status")}/'
+            f'{_field_text(item, "owner_surface")}]: {_field_text(item, "summary")}',
+            f'findings: {_join_values(string_sequence(item.get("source_finding_ids")))}',
+        ]
+        proof_refs = string_sequence(item.get('proof_refs'))
+        if proof_refs:
+            parts.append(f'proof refs: {_join_values(proof_refs)}')
+        next_action = _field_text(item, 'next_action')
+        if next_action:
+            parts.append(f'next action: {next_action}')
+        rationale = _field_text(item, 'rationale')
+        if rationale:
+            parts.append(f'rationale: {rationale}')
+        lines.append(' | '.join(parts))
     return tuple(lines)
 
 

@@ -2533,6 +2533,16 @@ emitted payload shape.
 - AND the rendering MUST remain derived from the report payload without changing JSON schema version
 - AND it MUST NOT promote external reference models into repository authority
 
+#### Scenario: human status report renders the full residue ledger
+
+- GIVEN the read-only harness status report contains residue status rows
+- WHEN `di-effect repo check governance agent-harness-status` renders the human-readable report
+- THEN the human-readable report MUST include every residue row id, status, owner surface, summary,
+  and source finding ids from the report payload
+- AND it MUST expose optional proof refs, next action, or rationale when present
+- AND the rendering MUST remain derived from the report payload without changing JSON schema version
+- AND the human report MUST NOT hide accepted or closed residue rows when no open residue remains
+
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
 Agent-facing harness maintenance posture MUST keep unresolved design questions, deferred design

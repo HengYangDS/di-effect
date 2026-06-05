@@ -411,6 +411,114 @@ def test_agent_harness_status_cli_renders_external_reference_models(
     ) in output
 
 
+def test_agent_harness_status_cli_renders_residue_ledger_rows(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 4,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'open_residue',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 0,
+                'external_reference_count': 0,
+                'maintenance_question_count': 0,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 0,
+                'deferred_maintenance_question_count': 0,
+                'review_trigger_count': 0,
+                'feedback_loop_count': 0,
+                'external_mechanism_facet_count': 0,
+                'residue_counts': {'accepted': 1, 'closed': 1, 'open': 1, 'rejected': 1},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'external_reference_models': (),
+            'external_mechanism_coverage': (),
+            'maintenance_questions': (),
+            'review_triggers': (),
+            'feedback_loops': (),
+            'residue_status': (
+                {
+                    'id': 'wide-harness-coverage-principle',
+                    'status': 'accepted',
+                    'owner_surface': 'machine-manifests',
+                    'source_finding_ids': ('coverage-wide-harness',),
+                    'summary': 'Harness coverage stays wider than one tool.',
+                    'proof_refs': ('docs/_meta/agent_harness_surface_map.json',),
+                },
+                {
+                    'id': 'agent-harness-doctor',
+                    'status': 'closed',
+                    'owner_surface': 'proof-lanes',
+                    'source_finding_ids': ('next-harness-doctor',),
+                    'summary': 'Doctor validates the map.',
+                    'proof_refs': (
+                        'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py',
+                    ),
+                },
+                {
+                    'id': 'generated-map-source',
+                    'status': 'open',
+                    'owner_surface': 'machine-manifests',
+                    'source_finding_ids': (),
+                    'summary': 'Generated map source is deferred.',
+                    'next_action': 'Revisit when a second governed source exists.',
+                },
+                {
+                    'id': 'external-authority-import',
+                    'status': 'rejected',
+                    'owner_surface': 'openspec',
+                    'source_finding_ids': ('coverage-wide-harness',),
+                    'summary': 'External project authority is not imported.',
+                    'rationale': 'External references remain evidence.',
+                },
+            ),
+            'open_residue': (
+                {
+                    'id': 'generated-map-source',
+                    'status': 'open',
+                    'owner_surface': 'machine-manifests',
+                    'source_finding_ids': (),
+                    'summary': 'Generated map source is deferred.',
+                    'next_action': 'Revisit when a second governed source exists.',
+                },
+            ),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert 'Residue ledger' in output
+    assert (
+        'wide-harness-coverage-principle [accepted/machine-manifests]: '
+        'Harness coverage stays wider than one tool. | findings: coverage-wide-harness | '
+        'proof refs: docs/_meta/agent_harness_surface_map.json'
+    ) in output
+    assert (
+        'agent-harness-doctor [closed/proof-lanes]: Doctor validates the map. | '
+        'findings: next-harness-doctor | proof refs: '
+        'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py'
+    ) in output
+    assert (
+        'generated-map-source [open/machine-manifests]: Generated map source is deferred. | '
+        'findings: none | next action: Revisit when a second governed source exists.'
+    ) in output
+    assert (
+        'external-authority-import [rejected/openspec]: External project authority is not imported. | '
+        'findings: coverage-wide-harness | rationale: External references remain evidence.'
+    ) in output
+
+
 def test_agent_harness_status_cli_renders_authority_refs(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
