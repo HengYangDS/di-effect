@@ -9,6 +9,14 @@ from attrs import evolve
 from di_effect_contracts.repo.ir.families import IR_FAMILY_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
+from di_effect_contracts.repo.style.audits import IMPLEMENTATION_STYLE_AUDIT_SCHEMA_VERSION
+from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
+    REQUIRED_TERMINAL_STYLE_AUDITS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
+    REQUIRED_TERMINAL_STYLE_SURFACES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import terminal_style_audits
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     TERMINAL_ARCHITECTURE_CONTRACT_SCHEMA_VERSION,
 )
@@ -26,6 +34,9 @@ from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     validate_terminal_role_membranes,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
+    validate_terminal_style_audits,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
     REQUIRED_TERMINAL_IR_FAMILIES,
@@ -83,6 +94,23 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert membrane['deletion_test']
         assert membrane['agent_budget_note']
         assert membrane['performance_note']
+
+    style_rows = cast(list[Mapping[str, object]], payload['style_audits'])
+    style_ids = {row['audit_id'] for row in style_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_AUDITS) <= style_ids
+    style_surfaces = {row['surface_kind'] for row in style_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_SURFACES) <= style_surfaces
+    for audit in style_rows:
+        assert audit['schema_version'] == IMPLEMENTATION_STYLE_AUDIT_SCHEMA_VERSION
+        assert audit['current_risk']
+        assert audit['terminal_rewrite']
+        assert audit['pure_core_candidates']
+        assert audit['effect_program_candidates']
+        assert audit['provider_handler_candidates']
+        assert audit['generated_projection_candidates']
+        assert audit['local_mechanism_deletion_candidates']
+        assert audit['proof_closure']
+        assert audit['forbidden_coupling']
 
 
 def test_terminal_role_membrane_validation_rejects_current_support_without_evidence() -> None:
@@ -173,6 +201,44 @@ def test_terminal_role_membrane_registry_covers_bp034_framework_anchors() -> Non
     assert all(membrane.performance_note for membrane in membranes.values())
     assert membranes['membrane.query.ibis'].role_kind == 'front_end'
     assert membranes['membrane.query.substrait'].role_kind == 'compiler_target'
+
+
+def test_terminal_style_audit_records_cover_bp034_migration_surfaces() -> None:
+    audits = {audit.audit_id: audit for audit in terminal_style_audits()}
+
+    assert set(REQUIRED_TERMINAL_STYLE_AUDITS) == set(audits)
+    assert len(audits) == 6
+    assert {
+        'cli',
+        'runner',
+        'service',
+        'policy',
+        'adapter',
+        'data_pipeline',
+    } == {audit.surface_kind for audit in audits.values()}
+    assert audits['style.cli.command-surfaces'].rail == 'system'
+    assert audits['style.data-pipelines.ir-lowering'].rail == 'capability'
+    assert all(audit.pure_core_candidates for audit in audits.values())
+    assert all(audit.effect_program_candidates for audit in audits.values())
+    assert all(audit.provider_handler_candidates for audit in audits.values())
+    assert all(audit.local_mechanism_deletion_candidates for audit in audits.values())
+    assert 'provider-config-owns-dataset-meaning' in (
+        audits['style.data-pipelines.ir-lowering'].forbidden_coupling
+    )
+
+
+def test_terminal_style_audit_validation_rejects_missing_surface() -> None:
+    audit = terminal_style_audits()[0]
+    missing_ids = sorted(set(REQUIRED_TERMINAL_STYLE_AUDITS) - {audit.audit_id})
+
+    assert validate_terminal_style_audits((audit,)) == (
+        f'missing terminal implementation style audits: {",".join(missing_ids)}',
+        'terminal implementation style audits must include the runner surface',
+        'terminal implementation style audits must include the service surface',
+        'terminal implementation style audits must include the policy surface',
+        'terminal implementation style audits must include the adapter surface',
+        'terminal implementation style audits must include the data_pipeline surface',
+    )
 
 
 def test_collect_terminal_framework_overclaim_issues_flags_current_support_claim(

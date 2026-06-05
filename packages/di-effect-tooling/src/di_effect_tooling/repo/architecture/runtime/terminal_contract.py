@@ -25,7 +25,16 @@ from di_effect_contracts.repo.ir.families import validate_ir_families
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_contracts.repo.providers.frameworks import FrameworkRoleMembrane
 from di_effect_contracts.repo.providers.frameworks import validate_framework_role_membranes
+from di_effect_contracts.repo.style.audits import ImplementationStyleAudit
+from di_effect_contracts.repo.style.audits import validate_implementation_style_audits
 from di_effect_stdlib.io.text import read_lines
+from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
+    REQUIRED_TERMINAL_STYLE_AUDITS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
+    REQUIRED_TERMINAL_STYLE_SURFACES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import terminal_style_audits
 from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
     REQUIRED_TERMINAL_IR_FAMILIES,
 )
@@ -90,6 +99,7 @@ class TerminalArchitectureContract:
     support_claim: str = TERMINAL_SUPPORT_CLAIM
     ir_families: tuple[IRFamily, ...] = field(factory=tuple, converter=tuple)
     role_membranes: tuple[FrameworkRoleMembrane, ...] = field(factory=tuple, converter=tuple)
+    style_audits: tuple[ImplementationStyleAudit, ...] = field(factory=tuple, converter=tuple)
 
     def __attrs_post_init__(self) -> None:
         """Install default terminal families and membranes when omitted."""
@@ -97,6 +107,8 @@ class TerminalArchitectureContract:
             object.__setattr__(self, 'ir_families', terminal_ir_families())
         if not self.role_membranes:
             object.__setattr__(self, 'role_membranes', terminal_role_membranes())
+        if not self.style_audits:
+            object.__setattr__(self, 'style_audits', terminal_style_audits())
 
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-friendly terminal contract projection."""
@@ -108,6 +120,7 @@ class TerminalArchitectureContract:
             'support_claim': self.support_claim,
             'ir_families': [row.to_dict() for row in self.ir_families],
             'role_membranes': [row.to_dict() for row in self.role_membranes],
+            'style_audits': [row.to_dict() for row in self.style_audits],
         }
 
 
@@ -131,6 +144,7 @@ def validate_terminal_architecture_contract(
         issues.append('terminal implementation flow must preserve DI-Effect lowering order')
     issues.extend(validate_terminal_ir_families(contract.ir_families))
     issues.extend(validate_terminal_role_membranes(contract.role_membranes))
+    issues.extend(validate_terminal_style_audits(contract.style_audits))
     return tuple(issues)
 
 
@@ -152,6 +166,18 @@ def validate_terminal_role_membranes(
         membranes,
         required_membrane_ids=REQUIRED_TERMINAL_ROLE_MEMBRANES,
         missing_label='terminal role membranes',
+    )
+
+
+def validate_terminal_style_audits(
+    audits: Sequence[ImplementationStyleAudit],
+) -> tuple[str, ...]:
+    """Return validation issues for terminal implementation style audit records."""
+    return validate_implementation_style_audits(
+        audits,
+        required_audit_ids=REQUIRED_TERMINAL_STYLE_AUDITS,
+        required_surface_kinds=REQUIRED_TERMINAL_STYLE_SURFACES,
+        missing_label='terminal implementation style audits',
     )
 
 
