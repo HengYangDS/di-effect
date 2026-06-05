@@ -106,23 +106,19 @@ def test_ordered_steps_respect_dependencies() -> None:
 
 def test_validation_reports_unknown_edges() -> None:
     import hypothesis.strategies as st
-    from hypothesis import assume
     from hypothesis import given
 
     from di_effect_data.pipeline.spec.core import PipelineSpec
     from tests._factories import step_spec_factory
 
-    name_strategy = st.text(
-        alphabet=st.characters(min_codepoint=97, max_codepoint=122),
-        min_size=1,
-        max_size=6,
+    step_names_strategy = st.integers(min_value=1, max_value=6).map(
+        lambda size: tuple(f'step_{index}' for index in range(size))
     )
 
-    @given(st.lists(name_strategy, min_size=1, max_size=6, unique=True), name_strategy)
-    def _check(step_names: object, extra_name: str) -> None:
-        assume(extra_name not in step_names)
+    @given(step_names_strategy)
+    def _check(step_names: tuple[str, ...]) -> None:
         steps = [step_spec_factory(name=name) for name in step_names]
-        edges = [(step_names[0], extra_name)]
+        edges = [(step_names[0], 'unknown_step')]
         spec = PipelineSpec(name='prop', steps=steps, edges=edges)
         issues = spec.validate(strict=True)
         assert any('edge references unknown step' in issue.message for issue in issues)

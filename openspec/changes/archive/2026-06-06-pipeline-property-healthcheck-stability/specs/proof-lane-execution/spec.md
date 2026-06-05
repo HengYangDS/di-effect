@@ -17,3 +17,12 @@ same semantic cases directly.
 - THEN the generator MUST produce unique step names from a bounded size without filtering arbitrary
   text values
 - AND the property MUST continue proving that strict pipeline validation reports cycles
+
+#### Scenario: pipeline unknown-edge property uses direct unique step-name generation
+
+- GIVEN the changed-test lane includes pipeline property tests
+- WHEN Hypothesis generates step names for unknown-edge validation properties
+- THEN the generator MUST produce unique step names from a bounded size without filtering arbitrary
+  text values
+- AND the property MUST continue proving that strict pipeline validation reports unknown edge
+  references

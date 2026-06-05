@@ -5,7 +5,7 @@
 ## Status
 
 - State: archived
-- Progress: 4/4 completed
+- Progress: 5/5 completed
 - Last Updated: 2026-06-06
 
 ---
@@ -14,6 +14,7 @@
 
 - [x] Replace filtered unique text generation with bounded size-to-name generation.
 - [x] Preserve the cycle validation property assertion.
+- [x] Preserve the unknown-edge validation property assertion.
 
 ## Verification
 
