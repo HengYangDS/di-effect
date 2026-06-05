@@ -212,17 +212,17 @@ Taxonomy coordinates classify derived routing and review context. They do not re
 - `defaults-governance`: `lifecycle`, `surface`, `consumer`, `authority`
 - `document-lifecycle`: `lifecycle`, `surface`, `consumer`, `authority`
 - `evidence-thresholds`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
-- `ir-governance`: `lifecycle`, `authority`
-- `kernel`: `lifecycle`, `surface`, `consumer`, `authority`
+- `ir-governance`: `lifecycle`, `surface`, `authority`
+- `kernel`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
 - `layer-direction`: `lifecycle`, `surface`, `consumer`, `authority`
 - `mcp-bridge-contracts`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
 - `mcp-configuration-governance`: `lifecycle`, `surface`, `consumer`, `authority`
 - `official-surface-reuse`: `lifecycle`, `surface`, `consumer`, `authority`
-- `openspec-validation`: `lifecycle`, `surface`, `consumer`, `authority`
+- `openspec-validation`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
 - `output-governance`: `lifecycle`, `surface`, `consumer`, `authority`
 - `package-isolation`: `lifecycle`, `surface`, `consumer`, `authority`
 - `pipeline-ir`: `lifecycle`, `surface`, `backend_boundary`
-- `proof-baseline`: `lifecycle`, `surface`, `consumer`, `authority`
+- `proof-baseline`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
 - `proof-lane-execution`: `lifecycle`, `surface`, `execution`, `consumer`, `authority`
 - `provider-boundaries`: `lifecycle`, `surface`, `consumer`, `authority`
 - `repo-ontology-governance`: `lifecycle`, `surface`, `consumer`, `authority`
@@ -234,49 +234,50 @@ Taxonomy coordinates classify derived routing and review context. They do not re
 ### Recommended Facets
 
 - `agent-surface-contracts`: `authority=repo-local`; `consumer=agent,hybrid`;
-  `lifecycle=activation,authoring,runtime,validation`; `surface=skills,docs,schema,cli`
+  `lifecycle=activation,authoring,runtime,validation,archive`; `surface=skills,docs,schema,cli,mcp`
 - `agent-telemetry`: `consumer=agent,human`;
   `lifecycle=activation,implementation,validation,runtime`; `surface=cli,docs`
 - `architecture-modeling`: `authority=repo-local`; `consumer=human,hybrid`;
-  `lifecycle=authoring,validation`; `surface=docs,schema`
+  `lifecycle=authoring,validation`; `surface=docs,schema,cli`
 - `change-lifecycle`: `authority=official,repo-local`; `consumer=human,agent`; `execution=host`;
   `lifecycle=authoring,implementation,archive,validation`; `surface=cli,docs,schema`
 - `control-plane-coordination`: `authority=repo-local`; `consumer=agent,hybrid,human`;
   `lifecycle=implementation,runtime,validation,archive`; `surface=docs,schema,cli`
-- `data-platform`: `consumer=agent,human`; `lifecycle=authoring,validation,runtime`;
+- `data-platform`: `consumer=agent,human`; `lifecycle=authoring,validation,runtime,archive`;
   `support_status=current-lts,target-design,deferred-post-lts`; `surface=cli,docs,schema`
 - `defaults-governance`: `authority=repo-local`; `consumer=human,hybrid`;
   `lifecycle=authoring,validation`; `surface=schema,docs`
 - `document-lifecycle`: `authority=repo-local`; `consumer=human,hybrid,agent`;
-  `lifecycle=authoring,validation,archive,runtime`; `surface=docs,schema,cli`
+  `lifecycle=authoring,validation,archive,runtime,implementation`; `surface=docs,schema,cli,skills`
 - `evidence-thresholds`: `authority=repo-local`; `consumer=human,hybrid`;
   `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs`
-- `ir-governance`: `authority=repo-local`; `lifecycle=validation,runtime,archive`
-- `kernel`: `authority=repo-local`; `consumer=agent,human`;
-  `lifecycle=authoring,validation,runtime,implementation`; `surface=cli,docs,schema`
-- `layer-direction`: `authority=repo-local`; `consumer=human,hybrid`;
-  `lifecycle=authoring,validation`; `surface=docs,schema`
+- `ir-governance`: `authority=repo-local`; `lifecycle=validation,runtime,archive`; `surface=schema`
+- `kernel`: `authority=repo-local`; `consumer=agent,human`; `execution=host`;
+  `lifecycle=authoring,validation,runtime,implementation,archive`; `surface=cli,docs,schema`
+- `layer-direction`: `authority=repo-local`; `consumer=human,hybrid,agent`;
+  `lifecycle=authoring,validation,implementation`; `surface=docs,schema`
 - `mcp-bridge-contracts`: `authority=official,repo-local`; `consumer=agent,hybrid`;
   `execution=host,container`; `lifecycle=runtime,validation`; `surface=mcp,cli`
 - `mcp-configuration-governance`: `authority=repo-local`; `consumer=agent,hybrid`;
-  `lifecycle=authoring,validation`; `surface=mcp,schema`
+  `lifecycle=authoring,validation,runtime`; `surface=mcp,schema`
 - `official-surface-reuse`: `authority=official,repo-local`; `consumer=human,agent`;
   `lifecycle=authoring,validation,archive`; `surface=cli,docs`
-- `openspec-validation`: `authority=repo-local`; `consumer=human,agent`;
-  `lifecycle=validation,authoring,archive`; `surface=schema,docs,cli`
+- `openspec-validation`: `authority=repo-local`; `consumer=human,agent`; `execution=host,container`;
+  `lifecycle=validation,authoring,archive,runtime`; `surface=schema,docs,cli`
 - `output-governance`: `authority=repo-local`; `consumer=human,agent`;
   `lifecycle=runtime,validation`; `surface=cli,mcp,schema`
-- `package-isolation`: `authority=repo-local`; `consumer=human,hybrid`;
-  `lifecycle=authoring,validation`; `surface=schema,docs`
+- `package-isolation`: `authority=repo-local`; `consumer=human,hybrid,agent`;
+  `lifecycle=authoring,validation,implementation`; `surface=schema,docs,cli,mcp`
 - `pipeline-ir`: `backend_boundary=repo-owned-ir,adapter-projection,external-runtime`;
-  `lifecycle=authoring,validation,runtime`; `surface=cli,docs`
-- `proof-baseline`: `authority=repo-local`; `consumer=human,agent`; `lifecycle=validation`;
-  `surface=cli,docs,schema`
+  `lifecycle=authoring,validation,runtime,implementation`; `surface=cli,docs`
+- `proof-baseline`: `authority=repo-local`; `consumer=human,agent`; `execution=container`;
+  `lifecycle=validation,authoring,implementation,runtime`; `surface=cli,docs,schema,skills`
 - `proof-lane-execution`: `authority=official,repo-local`; `consumer=agent,hybrid,human`;
-  `execution=host,container`; `lifecycle=validation,runtime`; `surface=cli,mcp,docs,schema`
+  `execution=host,container`; `lifecycle=validation,runtime,archive`;
+  `surface=cli,mcp,docs,schema,skills`
 - `provider-boundaries`: `authority=repo-local`; `consumer=agent,hybrid,human`;
-  `lifecycle=implementation,validation`; `surface=docs,schema,cli`
-- `repo-ontology-governance`: `authority=repo-local`; `consumer=human,hybrid`;
+  `lifecycle=implementation,validation,runtime`; `surface=docs,schema,cli`
+- `repo-ontology-governance`: `authority=repo-local`; `consumer=human,hybrid,agent`;
   `lifecycle=authoring,validation`; `surface=schema,docs`
 - `runtime-boundary-loading`: `authority=repo-local`; `consumer=agent,hybrid`;
   `execution=host,container`; `lifecycle=runtime,validation`; `surface=schema,docs`

@@ -5,7 +5,7 @@ routing_question = "Is the change about which layers may depend on which other l
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
-lifecycle = ["authoring", "validation"]
+lifecycle = ["authoring", "validation", "implementation"]
 surface = ["docs", "schema"]
-consumer = ["human", "hybrid"]
+consumer = ["human", "hybrid", "agent"]
 authority = ["repo-local"]

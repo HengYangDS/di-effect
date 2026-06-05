@@ -5,7 +5,7 @@ routing_question = "Is the change about how provider-specific adapters stop at t
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
-lifecycle = ["implementation", "validation"]
+lifecycle = ["implementation", "validation", "runtime"]
 surface = ["docs", "schema", "cli"]
 consumer = ["agent", "hybrid", "human"]
 authority = ["repo-local"]

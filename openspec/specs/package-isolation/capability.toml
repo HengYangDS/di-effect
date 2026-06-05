@@ -5,7 +5,7 @@ routing_question = "Is the change about what belongs inside a package boundary o
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
-lifecycle = ["authoring", "validation"]
-surface = ["schema", "docs"]
-consumer = ["human", "hybrid"]
+lifecycle = ["authoring", "validation", "implementation"]
+surface = ["schema", "docs", "cli", "mcp"]
+consumer = ["human", "hybrid", "agent"]
 authority = ["repo-local"]

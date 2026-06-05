@@ -5,6 +5,6 @@ routing_question = "Does the change alter PipelineSpec lowering, query IR, audit
 decision_axes = ["lifecycle", "surface", "backend_boundary"]
 
 [recommended_facets]
-lifecycle = ["authoring", "validation", "runtime"]
+lifecycle = ["authoring", "validation", "runtime", "implementation"]
 surface = ["cli", "docs"]
 backend_boundary = ["repo-owned-ir", "adapter-projection", "external-runtime"]

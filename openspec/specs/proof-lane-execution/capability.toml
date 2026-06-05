@@ -5,8 +5,8 @@ routing_question = "Is the change about how proof lanes batch work, choose execu
 decision_axes = ["lifecycle", "surface", "execution", "consumer", "authority"]
 
 [recommended_facets]
-lifecycle = ["validation", "runtime"]
-surface = ["cli", "mcp", "docs", "schema"]
+lifecycle = ["validation", "runtime", "archive"]
+surface = ["cli", "mcp", "docs", "schema", "skills"]
 execution = ["host", "container"]
 consumer = ["agent", "hybrid", "human"]
 authority = ["official", "repo-local"]

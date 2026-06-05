@@ -6,7 +6,7 @@ decision_axes = ["lifecycle", "surface", "consumer", "support_status"]
 aliases = []
 
 [recommended_facets]
-lifecycle = ["authoring", "validation", "runtime"]
+lifecycle = ["authoring", "validation", "runtime", "archive"]
 surface = ["cli", "docs", "schema"]
 consumer = ["agent", "human"]
 support_status = ["current-lts", "target-design", "deferred-post-lts"]
