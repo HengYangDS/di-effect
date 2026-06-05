@@ -279,9 +279,9 @@ Key takeaways:
 | Databases           | PostgreSQL, MySQL, MSSQL, DolphinDB, Redis (protocol-compatible engines such as Dragonfly), DuckDB | DI providers for clients        | Pooling via config          |
 | Messaging           | Kafka, RabbitMQ                                                                                    | Source/sink steps + DI          | Ack policy at step boundary |
 | ML/AI               | PyTorch                                                                                            | Training steps + artifacts      | Keep payloads small         |
-| Quality             | Great Expectations, Soda, Pandera                                                                  | Quality adapters                | Fail or warn                |
+| Quality             | Repo quality checks, optional GX/Soda/Pandera probes                                               | Quality evidence adapters       | Fail or warn                |
 | Catalog/Lineage     | DataHub, OpenMetadata, OpenLineage                                                                 | Catalog adapters                | Publish metadata            |
-| Schema              | Pandera, PyArrow                                                                                   | Schema adapters                 | Versioned contracts         |
+| Schema              | PyArrow contracts, optional Pandera probe                                                          | Schema adapters                 | Versioned contracts         |
 | Governance          | RBAC, PII redaction                                                                                | Governance adapters             | Policy enforcement          |
 
 ### Integration Patterns
@@ -293,7 +293,8 @@ Patterns:
 - Dataset IO managers for storage and lineage.
 - Orchestrator adapters for scheduling and context binding.
 - Hooks for metrics, tracing, and audit events.
-- Quality adapters for validation and gating.
+- Quality evidence adapters for validation and gating; external engines remain optional probes until
+  promoted by an owned contract.
 - Catalog adapters for data map registration.
 
 **Continued**:
@@ -328,17 +329,17 @@ Platform scope and boundary:
 
 ## Platform Service Map
 
-| Layer         | Service        | Responsibility                    | Extension                                 |
-| ------------- | -------------- | --------------------------------- | ----------------------------------------- |
-| Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api     | `di-effect-adapters`, `di-effect-surface` |
-| Transform     | SQL/DolphinDB  | `.sql`/`.dos` execution           | `di-effect-adapters`                      |
-| Compute       | distributed    | Dask/Ray execution                | `di-effect-data`                          |
-| Orchestration | adapters       | Airflow/Dagster/Prefect/DS        | `di-effect-orchestration`                 |
-| Quality       | validation     | Great Expectations, Soda, Pandera | `di-effect-governance`                    |
-| Catalog       | metadata       | DataHub, OpenMetadata             | `di-effect-governance`                    |
-| Lineage       | graph export   | OpenLineage                       | `di-effect-governance`                    |
-| Observability | metrics/traces | hooks + OTel                      | `di-effect-observability`                 |
-| Governance    | policies       | RBAC/ABAC, redaction              | `di-effect-governance`                    |
+| Layer         | Service        | Responsibility                                          | Extension                                 |
+| ------------- | -------------- | ------------------------------------------------------- | ----------------------------------------- |
+| Ingestion     | connectors     | RDBMS, file, ftp, s3/oss, api                           | `di-effect-adapters`, `di-effect-surface` |
+| Transform     | SQL/DolphinDB  | `.sql`/`.dos` execution                                 | `di-effect-adapters`                      |
+| Compute       | distributed    | Dask/Ray execution                                      | `di-effect-data`                          |
+| Orchestration | adapters       | Airflow/Dagster/Prefect/DS                              | `di-effect-orchestration`                 |
+| Quality       | validation     | Repo quality evidence + optional GX/Soda/Pandera probes | `di-effect-governance`                    |
+| Catalog       | metadata       | DataHub, OpenMetadata                                   | `di-effect-governance`                    |
+| Lineage       | graph export   | OpenLineage                                             | `di-effect-governance`                    |
+| Observability | metrics/traces | hooks + OTel                                            | `di-effect-observability`                 |
+| Governance    | policies       | RBAC/ABAC, redaction                                    | `di-effect-governance`                    |
 
 Notes:
 

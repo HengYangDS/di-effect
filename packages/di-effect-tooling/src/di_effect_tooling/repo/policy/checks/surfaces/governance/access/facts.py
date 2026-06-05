@@ -348,10 +348,6 @@ class _ReferenceVisitor(ast.NodeVisitor):
         self._record_literal(node)
         self.generic_visit(node)
 
-    def visit_Str(self, node: ast.AST) -> None:
-        self._record_literal(node)
-        self.generic_visit(node)
-
     def _record_literal(self, node: ast.AST) -> None:
         value = string_literal_value(node)
         if value is not None:

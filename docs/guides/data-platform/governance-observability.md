@@ -601,12 +601,12 @@ Key takeaways:
 
 Recommended integrations:
 
-| Area       | Options                         | Notes             |
-| ---------- | ------------------------------- | ----------------- |
-| Validation | Great Expectations, Soda Core   | adapter-owned     |
-| Contracts  | Pydantic 2, marshmallow         | schema validation |
-| Catalog    | DataHub, OpenMetadata, Amundsen | metadata registry |
-| Lineage    | OpenLineage                     | dataset lineage   |
+| Area       | Options                                      | Notes                            |
+| ---------- | -------------------------------------------- | -------------------------------- |
+| Validation | Repo quality checks, optional GX/Soda probes | quality meaning stays repo-owned |
+| Contracts  | Pydantic 2, marshmallow                      | schema validation                |
+| Catalog    | DataHub, OpenMetadata, Amundsen              | metadata registry                |
+| Lineage    | OpenLineage                                  | dataset lineage                  |
 
 PoC (data map + lineage + quality engines):
 
@@ -615,7 +615,7 @@ PoC (data map + lineage + quality engines):
 - Engines:
 
   - Built-in checks: `di_effect_data.quality`
-  - Optional adapters: Great Expectations + Soda Core (`di_effect_data.quality.engines`)
+  - Optional probes: Great Expectations + Soda Core (`di_effect_data.quality.engines`)
   - Optional engines are only executed when installed; the PoC reports availability.
   - Install extras ([ENV-05](../reference/runbook-registry.md),
     [ENV-06](../reference/runbook-registry.md)).

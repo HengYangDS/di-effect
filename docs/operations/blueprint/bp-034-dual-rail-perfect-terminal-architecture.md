@@ -229,7 +229,7 @@ duplication, or express a missing semantic category.
 | `ServiceBoundaryIR`    | API, SDK, MCP, gRPC, HTTP, Flight SQL boundary      | Smithy, TypeSpec, OpenAPI, Buf/Protobuf, gRPC                          | transport schema as truth           |
 | `CarrierPublicationIR` | file/protocol publication contract                  | Arrow, Parquet, Zarr, Icechunk, safetensors, Arrow IPC, Flight SQL     | carrier as semantic owner           |
 | `NativeHotPathIR`      | layout, dtype, update epoch, memory sharing, fences | Rust mmap/shared memory, NumPy memmap, Arrow IPC mmap, safetensors     | raw file conventions                |
-| `EvidenceIR`           | lineage, telemetry, quality, provenance refs        | OpenLineage, OTel, OpenMetadata, Great Expectations, Soda, Pandera     | dashboard or portal fact            |
+| `EvidenceIR`           | lineage, telemetry, quality, provenance refs        | OpenLineage, OTel, OpenMetadata, optional GX/Soda/Pandera probes       | dashboard or portal fact            |
 
 ### Query IR Clarification
 
@@ -273,7 +273,7 @@ treated as a logical relational exchange artifact. Neither is the repo-wide IR c
 | metadata and catalog     | OpenMetadata                                                                                                                         | portal and collaboration projection                      |
 | lineage                  | OpenLineage                                                                                                                          | evidence transport                                       |
 | telemetry                | OpenTelemetry, Prometheus/Grafana projection                                                                                         | runtime witness and operations projection                |
-| data quality             | repo `QualityCheckIR`, CEL, DolphinDB checks, Pandera, Great Expectations, Soda                                                      | quality meaning stays repo-owned                         |
+| data quality             | repo `QualityCheckIR`, CEL, DolphinDB checks, optional GX/Soda/Pandera probes                                                        | quality meaning stays repo-owned                         |
 | ML registry              | MLflow, W&B, Neptune, ClearML as projections                                                                                         | `ModelContract` owns model truth                         |
 | feature store            | Feast as projection/serving backend                                                                                                  | `FeatureContract` owns feature truth                     |
 | model serving            | FastAPI, gRPC, BentoML, KServe, Seldon                                                                                               | generated from `ServiceBoundaryIR` and `ModelContract`   |

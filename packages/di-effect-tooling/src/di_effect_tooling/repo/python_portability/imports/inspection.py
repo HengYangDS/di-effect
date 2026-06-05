@@ -271,10 +271,6 @@ class _PortabilityImportVisitor(ast.NodeVisitor):
         """Track whether the source tree contains a literal ``-c`` token."""
         self._mark_inline_python_command_token(node)
 
-    def visit_Str(self, node: ast.AST) -> None:
-        """Track legacy string literal nodes on Python 3.7 and older."""
-        self._mark_inline_python_command_token(node)
-
     def visit_Import(self, node: ast.Import) -> None:
         """Scan one ``import ...`` statement for direct portability violations."""
         lineno = _node_lineno(node)

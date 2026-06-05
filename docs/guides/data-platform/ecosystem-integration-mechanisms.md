@@ -39,7 +39,7 @@ Every ecosystem bridge must have exactly one semantic owner:
 | Stream and reactive ingress          | Kafka topics, RabbitMQ queues, Rx local reactive flows                | `di-effect-orchestration`                                | `runtime.integrations.registry`                            | stream helpers and optional probes                            | orchestration integration registry tests        |
 | Catalog and metadata                 | Dataset identity, owner, tags, table FQN, schema publication          | `di-effect-governance`                                   | `runtime.integrations.registry`                            | DataHub and OpenMetadata catalog helpers                      | governance registry tests                       |
 | Lineage                              | Run/input/output lineage with IR facets                               | `di-effect-governance`                                   | `runtime.integrations.registry`                            | OpenLineage events and Marquez service backend                | OpenLineage distribution and service-only tests |
-| Transform and quality                | dbt compile manifests, Great Expectations validation, Soda scans      | `di-effect-data`                                         | `quality.integrations.registry`                            | data-quality engine adapters                                  | dataeng requirement drift tests                 |
+| Transform and quality                | dbt compile manifests, repo quality evidence, GX/Soda probes          | `di-effect-data`                                         | `quality.integrations.registry`                            | data-quality compatibility probes                             | dataeng requirement drift tests                 |
 | Database/cache/object-store adapters | DolphinDB, DuckDB, ADBC, SQLAlchemy, RDBMS, Redis, S3, OSS            | `di-effect-adapters`                                     | `integrations.registry`                                    | adapter sessions, pools, cache, object-store helpers          | adapter registry drift tests                    |
 | Network data ingress/egress          | HTTP API pulls, FTP vendor drops, SFTP secure file exchange           | `di-effect-data`                                         | `runtime.integrations.registry`, IO specs, policy registry | API source, FTP/SFTP object-store connectors                  | network connector and data-runtime drift tests  |
 | Tabular/lake/compute runtime         | pandas, Polars, PyArrow, fsspec, Delta Lake, Dask, Ray, memmap        | `di-effect-data`                                         | `runtime.integrations.registry`                            | tabular frames, lakehouse helpers, distributed clients        | data-runtime registry drift tests               |
@@ -70,7 +70,8 @@ The intended flow is:
    aligned through `di_effect_data.io.connectors.semantics`.
 1. Materialize tabular/lake/compute runtime helpers through
    `di_effect_data.runtime.integrations.registry`.
-1. Validate data products with dbt/Great Expectations/Soda through the data-quality registry.
+1. Validate data products through the repo-owned data-quality registry; dbt/GX/Soda remain optional
+   compatibility probes until a concrete adapter contract promotes a backend.
 1. Observe and operate through OpenTelemetry, Prometheus, MCP smoke, and repo tool-stack checks.
 
 ---

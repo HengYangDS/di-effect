@@ -78,7 +78,8 @@ canonical for production semantics.
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-optional-pydantic-db.lock`](requirements-optional-pydantic-db.lock): db lockfile
   ([RUN-72][runbook-runbook-registry-justfile-and-ci]).
-- [`requirements-optional-pydantic-dataeng.txt`](requirements-optional-pydantic-dataeng.txt): soda
+- [`requirements-optional-pydantic-dataeng.txt`](requirements-optional-pydantic-dataeng.txt): data
+  engineering and data-quality resolver lane
   ([RUN-63](../../docs/guides/reference/runbook-registry.md#dependency--tooling-sync)).
 - [`requirements-optional-pydantic-dataeng.lock`][guide-requirements-optional-pydantic-dataeng]:
   dataeng lockfile ([RUN-72][runbook-runbook-registry-justfile-and-ci]).

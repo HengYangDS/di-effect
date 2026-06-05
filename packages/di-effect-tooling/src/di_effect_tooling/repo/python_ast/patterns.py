@@ -113,11 +113,7 @@ def is_docstring_expr(node: ast.AST) -> bool:
 
 
 def unwrap_subscript_slice(node: ast.Subscript) -> ast.AST:
-    """Return a subscript slice expression across Python 3.8/3.9 AST shape drift."""
-    index_type = getattr(ast, 'Index', None)
-    if index_type is not None and isinstance(node.slice, index_type):
-        value = getattr(node.slice, 'value', node.slice)
-        return value if isinstance(value, ast.AST) else node.slice
+    """Return a Python 3.12+ subscript slice expression."""
     return node.slice
 
 
@@ -127,7 +123,7 @@ def top_level_statement_spans(
     *,
     initial_cursor: int = 0,
 ) -> list[tuple[ast.stmt, int, int]]:
-    """Return source-line spans for top-level statements across pre-3.8 AST shapes."""
+    """Return source-line spans for top-level statements."""
     spans: list[tuple[ast.stmt, int, int]] = []
     cursor = max(0, initial_cursor)
     for index, node in enumerate(body):

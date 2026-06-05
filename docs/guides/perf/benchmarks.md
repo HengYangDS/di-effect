@@ -312,7 +312,7 @@ di-effect test benchmark baseline save initial
 ```bash
 # Create new baseline for this environment
 di-effect test benchmarks
-di-effect test benchmark baseline save ci_py311
+di-effect test benchmark baseline save ci_current
 ```
 
 ---

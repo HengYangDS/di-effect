@@ -20,19 +20,6 @@ from di_effect_tooling.repo.python_ast.resolution.literals import is_literal_val
 from di_effect_tooling.repo.python_ast.resolution.literals import string_literal_value
 
 # ============================================================================
-# Private Helpers
-# ============================================================================
-
-
-def _legacy_ast_node(class_name: str, **attrs: object) -> ast.AST:
-    node_type = type(class_name, (ast.AST,), {'_fields': tuple(attrs)})
-    node = node_type()
-    for key, value in attrs.items():
-        setattr(node, key, value)
-    return node
-
-
-# ============================================================================
 # Tests
 # ============================================================================
 
@@ -114,21 +101,13 @@ def test_bind_direct_or_attribute_helper_name_resolver_matches_bound_helpers() -
     assert resolver(foreign_call) is None
 
 
-def test_literal_helpers_support_legacy_ast_literal_nodes() -> None:
-    assert string_literal_value(_legacy_ast_node('Str', s='value')) == 'value'
-    assert is_literal_value(_legacy_ast_node('NameConstant', value=None), None) is True
+def test_literal_helpers_use_python312_constant_nodes() -> None:
+    assert string_literal_value(ast.Constant(value='value')) == 'value'
+    assert is_literal_value(ast.Constant(value=None), None) is True
 
 
-def test_unwrap_subscript_slice_supports_legacy_ast_index_shape() -> None:
-    index_type = getattr(ast, 'Index', None)
-    if index_type is None:
-        return
-
-    subscript = ast.Subscript(
-        value=ast.Name(id='items', ctx=ast.Load()),
-        slice=index_type(value=ast.Constant(value=0)),
-        ctx=ast.Load(),
-    )
+def test_unwrap_subscript_slice_returns_python312_slice() -> None:
+    subscript = ast.parse('items[0]\n').body[0].value
 
     assert is_literal_value(unwrap_subscript_slice(subscript), 0) is True
 
