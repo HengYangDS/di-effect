@@ -39,8 +39,8 @@ subset. This slice closes that record gap without changing execution behavior.
 
 - Rejected parallel workflow:
 
-  - Creating a second taxonomy registry outside the terminal contract would split authority and
-    make BP-034 harder to verify.
+  - Creating a second taxonomy registry outside the terminal contract would split authority and make
+    BP-034 harder to verify.
 
 ---
 

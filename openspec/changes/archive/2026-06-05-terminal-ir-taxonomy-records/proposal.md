@@ -6,8 +6,8 @@
 
 The terminal architecture blueprint defines a full dual-rail IR taxonomy, but the machine-readable
 terminal contract still exposes only the first subset. That leaves important capability-plane
-concepts such as `QueryIR`, `TrainingIR`, `BacktestIR`, `PortfolioRiskIR`, and
-`ServiceBoundaryIR` recoverable from prose instead of contract records.
+concepts such as `QueryIR`, `TrainingIR`, `BacktestIR`, `PortfolioRiskIR`, and `ServiceBoundaryIR`
+recoverable from prose instead of contract records.
 
 This change makes the terminal taxonomy explicit in code so agents, proof packs, and framework
 membranes can reason from bounded records instead of rereading BP-034 tables.
@@ -44,9 +44,8 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `ir-governance`: subject=terminal-ir-taxonomy-records; reuse=extend;
-  change=extend terminal machine-readable IR-family records from first subset to full BP-034
-  taxonomy
+- `ir-governance`: subject=terminal-ir-taxonomy-records; reuse=extend; change=extend terminal
+  machine-readable IR-family records from first subset to full BP-034 taxonomy
 
 ---
 

@@ -14,12 +14,11 @@ record shape MUST live in shared contracts rather than a terminal-local tooling 
 
 - GIVEN terminal architecture contract records are built
 - WHEN the IR-family set is validated
-- THEN it MUST include `IntentIR`, `SubjectGraphIR`, `PolicyIR`, `OpenSpecChangeIR`,
-  `ProofGraphIR`, `TransitionPlanIR`, `RolePlanIR`, `HandoffIR`, `ChronicleFactIR`,
-  `DataSourceIR`, `DatasetIR`, `PipelineGraphIR`, `QueryIR`, `ExecutionIR`, `FeatureIR`,
-  `LabelIR`, `TrainingIR`, `ModelIR`, `BacktestIR`, `SignalIR`, `PortfolioRiskIR`,
-  `ServiceBoundaryIR`, `CarrierPublicationIR`, `NativeHotPathIR`, and `EvidenceIR`
-  equivalents
+- THEN it MUST include `IntentIR`, `SubjectGraphIR`, `PolicyIR`, `OpenSpecChangeIR`, `ProofGraphIR`,
+  `TransitionPlanIR`, `RolePlanIR`, `HandoffIR`, `ChronicleFactIR`, `DataSourceIR`, `DatasetIR`,
+  `PipelineGraphIR`, `QueryIR`, `ExecutionIR`, `FeatureIR`, `LabelIR`, `TrainingIR`, `ModelIR`,
+  `BacktestIR`, `SignalIR`, `PortfolioRiskIR`, `ServiceBoundaryIR`, `CarrierPublicationIR`,
+  `NativeHotPathIR`, and `EvidenceIR` equivalents
 - AND the set MUST include both system and capability rail records
 - AND each IR family MUST name allowed backends and forbidden ownership
 
