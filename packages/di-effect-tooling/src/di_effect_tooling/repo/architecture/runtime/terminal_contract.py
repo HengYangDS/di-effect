@@ -22,12 +22,22 @@ from di_effect_contracts.repo.ir.families import IR_RAIL_CAPABILITY
 from di_effect_contracts.repo.ir.families import IR_RAIL_SYSTEM
 from di_effect_contracts.repo.ir.families import IRFamily
 from di_effect_contracts.repo.ir.families import validate_ir_families
+from di_effect_contracts.repo.proofs.hot_path.policy.validation import (
+    validate_native_hot_path_proof_packs,
+)
+from di_effect_contracts.repo.proofs.hot_path.records.packs import NativeHotPathProofPack
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_contracts.repo.providers.frameworks import FrameworkRoleMembrane
 from di_effect_contracts.repo.providers.frameworks import validate_framework_role_membranes
 from di_effect_contracts.repo.style.audits import ImplementationStyleAudit
 from di_effect_contracts.repo.style.audits import validate_implementation_style_audits
 from di_effect_stdlib.io.text import read_lines
+from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
+    REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
+    terminal_hot_path_proof_packs,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
     REQUIRED_TERMINAL_STYLE_AUDITS,
 )
@@ -100,15 +110,25 @@ class TerminalArchitectureContract:
     ir_families: tuple[IRFamily, ...] = field(factory=tuple, converter=tuple)
     role_membranes: tuple[FrameworkRoleMembrane, ...] = field(factory=tuple, converter=tuple)
     style_audits: tuple[ImplementationStyleAudit, ...] = field(factory=tuple, converter=tuple)
+    hot_path_proof_packs: tuple[NativeHotPathProofPack, ...] = field(
+        factory=tuple,
+        converter=tuple,
+    )
 
     def __attrs_post_init__(self) -> None:
-        """Install default terminal families and membranes when omitted."""
+        """Install default terminal evidence rows when omitted."""
         if not self.ir_families:
             object.__setattr__(self, 'ir_families', terminal_ir_families())
         if not self.role_membranes:
             object.__setattr__(self, 'role_membranes', terminal_role_membranes())
         if not self.style_audits:
             object.__setattr__(self, 'style_audits', terminal_style_audits())
+        if not self.hot_path_proof_packs:
+            object.__setattr__(
+                self,
+                'hot_path_proof_packs',
+                terminal_hot_path_proof_packs(),
+            )
 
     def to_dict(self) -> dict[str, object]:
         """Return a JSON-friendly terminal contract projection."""
@@ -121,6 +141,7 @@ class TerminalArchitectureContract:
             'ir_families': [row.to_dict() for row in self.ir_families],
             'role_membranes': [row.to_dict() for row in self.role_membranes],
             'style_audits': [row.to_dict() for row in self.style_audits],
+            'hot_path_proof_packs': [row.to_dict() for row in self.hot_path_proof_packs],
         }
 
 
@@ -145,6 +166,7 @@ def validate_terminal_architecture_contract(
     issues.extend(validate_terminal_ir_families(contract.ir_families))
     issues.extend(validate_terminal_role_membranes(contract.role_membranes))
     issues.extend(validate_terminal_style_audits(contract.style_audits))
+    issues.extend(validate_terminal_hot_path_proof_packs(contract.hot_path_proof_packs))
     return tuple(issues)
 
 
@@ -178,6 +200,17 @@ def validate_terminal_style_audits(
         required_audit_ids=REQUIRED_TERMINAL_STYLE_AUDITS,
         required_surface_kinds=REQUIRED_TERMINAL_STYLE_SURFACES,
         missing_label='terminal implementation style audits',
+    )
+
+
+def validate_terminal_hot_path_proof_packs(
+    proof_packs: Sequence[NativeHotPathProofPack],
+) -> tuple[str, ...]:
+    """Return validation issues for terminal hot-path proof-pack records."""
+    return validate_native_hot_path_proof_packs(
+        proof_packs,
+        required_proof_pack_ids=REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
+        missing_label='terminal native hot-path proof packs',
     )
 
 

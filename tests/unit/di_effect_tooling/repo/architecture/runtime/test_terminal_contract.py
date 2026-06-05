@@ -7,9 +7,18 @@ from typing import cast
 from attrs import evolve
 
 from di_effect_contracts.repo.ir.families import IR_FAMILY_SCHEMA_VERSION
+from di_effect_contracts.repo.proofs.hot_path.shared.constants import (
+    NATIVE_HOT_PATH_PROOF_PACK_SCHEMA_VERSION,
+)
 from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_contracts.repo.style.audits import IMPLEMENTATION_STYLE_AUDIT_SCHEMA_VERSION
+from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
+    REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
+    terminal_hot_path_proof_packs,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal.style_audits import (
     REQUIRED_TERMINAL_STYLE_AUDITS,
 )
@@ -31,6 +40,9 @@ from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     validate_terminal_architecture_contract,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
+    validate_terminal_hot_path_proof_packs,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     validate_terminal_role_membranes,
@@ -111,6 +123,22 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert audit['local_mechanism_deletion_candidates']
         assert audit['proof_closure']
         assert audit['forbidden_coupling']
+
+    proof_rows = cast(list[Mapping[str, object]], payload['hot_path_proof_packs'])
+    proof_ids = {row['proof_pack_id'] for row in proof_rows}
+    assert set(REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS) <= proof_ids
+    for proof_pack in proof_rows:
+        assert proof_pack['schema_version'] == NATIVE_HOT_PATH_PROOF_PACK_SCHEMA_VERSION
+        assert proof_pack['support_claim'] == 'target-proof-only'
+        assert proof_pack['alpha_consumer_count'] == 32
+        assert proof_pack['poc_refs']
+        assert proof_pack['representative_shapes']
+        assert proof_pack['benchmark_observations']
+        assert proof_pack['carrier_decisions']
+        assert proof_pack['publication_contract']
+        assert proof_pack['envelope']
+        assert proof_pack['unsupported_runtime_claims']
+        assert proof_pack['conclusions']
 
 
 def test_terminal_role_membrane_validation_rejects_current_support_without_evidence() -> None:
@@ -224,6 +252,59 @@ def test_terminal_style_audit_records_cover_bp034_migration_surfaces() -> None:
     assert all(audit.local_mechanism_deletion_candidates for audit in audits.values())
     assert 'provider-config-owns-dataset-meaning' in (
         audits['style.data-pipelines.ir-lowering'].forbidden_coupling
+    )
+
+
+def test_terminal_hot_path_proof_pack_preserves_carrier_role_split() -> None:
+    proof_pack = terminal_hot_path_proof_packs()[0]
+
+    assert validate_terminal_hot_path_proof_packs((proof_pack,)) == ()
+    assert proof_pack.proof_pack_id == 'native-hot-path.alpha-publication-role-split'
+    assert proof_pack.alpha_consumer_count == 32
+    assert proof_pack.unsupported_runtime_claims.to_dict() == {
+        'provider_execution': False,
+        'target_backend_execution': False,
+        'rust_hot_path_runtime': False,
+        'zarr_as_strict_memmap_replacement': False,
+        'arrow_or_safetensors_as_mutable_ndarray_owner': False,
+        'benchmark_as_production_sla': False,
+    }
+
+    carrier_roles = {row.carrier_id: row for row in proof_pack.carrier_decisions}
+    assert set(carrier_roles) == {
+        'carrier.raw-memmap',
+        'carrier.npy-open-memmap',
+        'carrier.rust-mmap-shared-memory',
+        'carrier.safetensors',
+        'carrier.arrow-ipc-mmap',
+        'carrier.zarr-v3',
+        'carrier.icechunk',
+        'carrier.parquet-iceberg',
+    }
+    assert carrier_roles['carrier.zarr-v3'].strict_memmap_replacement is False
+    assert carrier_roles['carrier.zarr-v3'].same_host_memory_mapping is False
+    assert carrier_roles['carrier.raw-memmap'].same_host_memory_mapping is True
+    assert carrier_roles['carrier.safetensors'].mutable is False
+    assert carrier_roles['carrier.arrow-ipc-mmap'].inline_metadata is True
+    assert carrier_roles['carrier.rust-mmap-shared-memory'].mutable is True
+
+    benchmark = {row.benchmark_id: row for row in proof_pack.benchmark_observations}
+    large_zarr = benchmark['bench.large.zarr-v3.row-uncompressed-copy']
+    assert (
+        benchmark['bench.large.npy-open-memmap.row-copy'].logical_read_mb_per_wall_s
+        > large_zarr.logical_read_mb_per_wall_s
+    )
+    assert (
+        benchmark['bench.large.raw-memmap.row-copy'].logical_read_mb_per_wall_s
+        > large_zarr.logical_read_mb_per_wall_s
+    )
+    assert 'not-production-sla' in proof_pack.conclusions[-1]
+
+
+def test_terminal_hot_path_proof_pack_validation_rejects_missing_pack() -> None:
+    assert validate_terminal_hot_path_proof_packs(()) == (
+        'missing terminal native hot-path proof packs: '
+        'native-hot-path.alpha-publication-role-split',
     )
 
 
