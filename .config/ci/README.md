@@ -382,7 +382,7 @@ instead of pushing a task branch.
   to avoid dependency conflicts.
 - Policy jobs can run changed-only when a base SHA is available; disable with
   `DI_EFFECT_POLICY_CHANGED_ONLY=0` to always run full policy.
-- Hosted GitLab keeps `policy`, `precommit`, and `gitleaks` always on, but documentation,
+- Hosted GitLab keeps `policy`, fast-lane `precommit`, and `gitleaks` always on, but documentation,
   architecture, portability, default tests, and optional pydantic lanes use job-level
   `rules:changes` so unrelated pushes do not pay runner startup, dependency bootstrap, or artifact
   upload cost for those lanes. Schedules, manual/API/triggered runs, and tags run the heavy lanes

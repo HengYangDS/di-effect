@@ -314,80 +314,22 @@ files = [
 ]
 
 [[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
-
-[[tool.mypy.overrides]]
-# Bootstrap mode: suppress internal package errors until typing gaps are closed.
-module = [
-  "backports.*",
-  "singledispatchmethod",
-  "async_generator",
-  "importlib_metadata",
-  "importlib_resources",
-  "tomli",
-]
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
 module = [
   "cachetools",
-  "cachetools.*",
   "click",
-  "click.*",
-  "coverage",
-  "coverage.*",
-  "cyclopts",
-  "cyclopts.*",
-  "contextvars",
-  "contextvars.*",
   "defusedxml",
   "defusedxml.*",
   "graphlib",
   "importlib.resources",
   "importlib.resources.*",
   "jsonschema",
-  "jsonschema.*",
   "lazy_object_proxy",
-  "immutables",
-  "marshmallow",
-  "packaging",
   "packaging.*",
   "pluggy",
-  "pluggy.*",
-  "pre_commit",
   "pre_commit.*",
-  "pydantic",
-  "prometheus_client",
-  "prometheus_client.*",
-  "pymysql",
-  "pymysql.*",
-  "structlog.typing",
-  "structlog.typing.*",
-  "temporalio",
-  "temporalio.*",
-  "typer",
-  "typer.*",
   "yaml",
-  "yaml.*",
-  "annotated_doc",
-  "annotated_doc.*",
-  "anyio",
-  "anyio.*",
-  "tenacity",
-  "tenacity.*",
   "tomllib",
-  "mdformat",
-  "mdformat.*",
-  "mcp",
-  "mcp.*",
-  "zoneinfo",
   "importlib.metadata",
-  "airflow",
-  "airflow.*",
-  "pytest",
-  "_pytest",
-  "_pytest.*",
 ]
 ignore_missing_imports = true
 follow_imports = "skip"

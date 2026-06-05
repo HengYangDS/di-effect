@@ -403,7 +403,7 @@ def test_hosted_github_precommit_installs_shellcheck_before_hooks(surface: Path)
         if isinstance(step, dict) and isinstance(step.get('run'), str)
     ]
 
-    assert step_names.index('Install ShellCheck') < step_names.index('Run scoped pre-commit')
+    assert step_names.index('Install ShellCheck') < step_names.index('Run fast-lane pre-commit')
     assert any('sh .config/ci/scripts/install_shellcheck.sh' in run for run in step_runs)
 
 

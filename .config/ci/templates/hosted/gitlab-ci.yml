@@ -19,6 +19,7 @@ stages:
 # Global Settings
 # ==============================================================================
 variables:
+  GIT_DEPTH: "0"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_ROOT_USER_ACTION: "ignore"
   PIP_CACHE_DIR: "var/cache/pip"
@@ -94,6 +95,7 @@ variables:
 
 default:
   interruptible: true
+  timeout: 60m
 
 cache:
 - <<: *dependency_cache
@@ -410,6 +412,7 @@ policy:
     - var/reports/compliance/
     - var/tools/mcp/smoke/
 
+# Fast-lane pre-commit subset; full Python quality gates stay in policy.
 precommit:
   stage: policy
   script:
@@ -750,7 +753,8 @@ tests:
     - 'repo_path_bootstrap.py'
     - 'sitecustomize.py'
   script:
-  - di-effect test run --no-cov-fail
+  - di-effect test run --no-cov-fail --coverage-json var/reports/tests/coverage.json
+  - di-effect repo check quality advisory --diff-coverage-json var/reports/tests/coverage.json
   artifacts:
     when: always
     paths:

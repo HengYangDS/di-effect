@@ -10,6 +10,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PIP_ROOT_USER_ACTION: "ignore"
@@ -33,6 +36,7 @@ jobs:
   # ---------------------------------------------------------------------------
   policy:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       DI_EFFECT_CLI_SMOKE_JOBS: "8"
       DI_EFFECT_MERMAID_CACHE: "1"
@@ -45,6 +49,8 @@ jobs:
     steps:
     - &checkout
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
     - &setup-python-312
       uses: actions/setup-python@v5
       with:
@@ -242,6 +248,7 @@ jobs:
   # ---------------------------------------------------------------------------
   gitleaks:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       GITHUB_EVENT_BEFORE: ${{ github.event.before }}
@@ -310,8 +317,11 @@ jobs:
   # ---------------------------------------------------------------------------
   # Documentation Checks
   # ---------------------------------------------------------------------------
+  # Fast-lane pre-commit subset; full Python quality gates stay in policy.
   precommit:
+    name: Pre-commit fast lane
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       GITHUB_EVENT_BEFORE: ${{ github.event.before }}
@@ -328,7 +338,7 @@ jobs:
       with:
         node-version-file: '.node-version'
         cache: 'npm'
-    - name: Run scoped pre-commit
+    - name: Run fast-lane pre-commit
       run: |
         base=""
         head="${GITHUB_SHA:-HEAD}"
@@ -349,6 +359,7 @@ jobs:
 
   docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
     - *checkout
     - *setup-python-312
@@ -380,6 +391,7 @@ jobs:
   # ---------------------------------------------------------------------------
   architecture:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       GITHUB_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       GITHUB_EVENT_BEFORE: ${{ github.event.before }}
@@ -422,19 +434,23 @@ jobs:
   # ---------------------------------------------------------------------------
   tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
     - *checkout
     - *setup-python-312
     - *upgrade-pip
     - *install-dev-deps-lock
     - name: Tests
-      run: di-effect test run --no-cov-fail
+      run: di-effect test run --no-cov-fail --coverage-json var/reports/tests/coverage.json
+    - name: Advisory quality checks
+      run: di-effect repo check quality advisory --diff-coverage-json var/reports/tests/coverage.json
 
   # ---------------------------------------------------------------------------
   # Cross-Platform Smoke
   # ---------------------------------------------------------------------------
   cross-platform-smoke:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -463,6 +479,7 @@ jobs:
   # ---------------------------------------------------------------------------
   refactor-opportunity-scan:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     if: ${{ github.event_name == 'schedule' }}
     steps:
     - *checkout
@@ -491,6 +508,7 @@ jobs:
   # ---------------------------------------------------------------------------
   benchmarks:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     if: ${{ github.event_name == 'schedule' }}
     steps:
     - *checkout
@@ -528,6 +546,7 @@ jobs:
   # ---------------------------------------------------------------------------
   tests-pydantic:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
     - *checkout
     - *setup-python-312
@@ -538,6 +557,7 @@ jobs:
 
   tests-pydantic-profiles:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     if: ${{ vars.ENABLE_PYDANTIC_PROFILES == '1' }}
     strategy:
       fail-fast: false
@@ -556,6 +576,7 @@ jobs:
   # ---------------------------------------------------------------------------
   python-portability-matrix:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
