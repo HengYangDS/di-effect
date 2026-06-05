@@ -18,7 +18,6 @@ compatibility help text as active-source residue.
 
   Rejected because it preserves an executable compatibility surface after check-only defaulting is
   already canonical.
-
 - Remove `--check` from every command in the repo.
 
   Rejected because many command surfaces still use `--check` as a real mode switch. This change is

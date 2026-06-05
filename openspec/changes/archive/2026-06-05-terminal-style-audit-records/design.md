@@ -6,8 +6,8 @@
 
 The terminal architecture already exposes machine-readable IR-family and framework membrane rows.
 BP-034 Phase 3 still requires a style audit before broad DI-Effect migration, but the audit shape is
-not yet a reusable contract. Without a compact record, future work can drift back to local
-judgment, scattered prose, or large rewrite attempts.
+not yet a reusable contract. Without a compact record, future work can drift back to local judgment,
+scattered prose, or large rewrite attempts.
 
 ---
 
