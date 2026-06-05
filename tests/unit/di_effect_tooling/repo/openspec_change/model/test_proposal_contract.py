@@ -253,3 +253,9 @@ def test_parse_dynamic_facet_metadata_keeps_unique_ordered_values() -> None:
         'execution': ('host', 'container'),
         'authority': ('official', 'repo-local'),
     }
+
+
+def test_parse_dynamic_facet_metadata_docstring_does_not_call_active_facets_optional() -> None:
+    docstring = parsing_module.parse_dynamic_facet_metadata.__doc__ or ''
+
+    assert 'optional' not in docstring.lower()

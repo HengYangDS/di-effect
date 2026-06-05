@@ -73,7 +73,7 @@ def parse_proposal_capability_sections(
 
 
 def parse_dynamic_facet_metadata(metadata: str) -> dict[str, tuple[str, ...]]:
-    """Parse optional proposal dynamic facet metadata from one bullet."""
+    """Parse proposal dynamic facet metadata from one bullet."""
     mapping: dict[str, list[str]] = {}
     for match in FACET_METADATA_RE.finditer(str(metadata or '')):
         axis = str(match.group('axis') or '').strip().lower()

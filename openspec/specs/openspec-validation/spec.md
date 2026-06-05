@@ -83,6 +83,14 @@ coverage policy without changing direct capability ownership semantics.
 - AND it MUST point contributors to the tracked dynamic facet coverage policy instead of defining a
   proposal-specific policy
 
+#### Scenario: schema and project config instructions present active facet coverage
+
+- GIVEN the project OpenSpec configuration or custom schema instructions describe proposal
+  capability metadata
+- WHEN those instructions mention dynamic facets
+- THEN they MUST describe active facet coverage as mandatory proposal metadata
+- AND they MUST reference the tracked dynamic facet coverage policy
+
 ### Requirement: Capability Registry And Taxonomy Projection Stay Consistent
 
 Repository OpenSpec validation MUST fail when capability-local profiles, live capability specs, and

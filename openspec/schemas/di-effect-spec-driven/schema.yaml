@@ -12,7 +12,7 @@ artifacts:
 
     Sections:
 
-    - **Why**: 1-2 short paragraphs on the problem or opportunity and why now.
+    - **Why**: 1-2 short paragraphs on the problem or opportunity and why the change is needed.
 
     - **What Changes**: Split into **In scope** and **Out of scope** bullets.
 
@@ -23,7 +23,11 @@ artifacts:
       - **Modified Capabilities**: Only for live requirement changes. Each bullet
         MUST name the live capability directly and MUST use `subject=`, `reuse=`,
         and `change=` metadata.
-        Optional `facet:<axis>=<value[,value]>` metadata may add dynamic context.
+      - Active capability bullets MUST declare dynamic facet metadata that
+        satisfies `.config/tooling/repo/openspec_dynamic_facets.toml`; the
+        tracked policy requires `facet:lifecycle`, `facet:surface`, and one
+        authority coverage axis such as `facet:authority`, `facet:support_status`,
+        or `facet:backend_boundary`.
 
     - **Impact**: Affected code/tests, interfaces, migrations, or operational
       risks.
@@ -38,7 +42,7 @@ artifacts:
     - Do not promote a new capability for facet-only variation; create one only when the
       owner object, primary invariant, or authoritative semantic layer changes.
     - Record secondary impacts in Impact or design.md, not as duplicate owners.
-    - Use optional dynamic facets only as additive context, never as ownership.
+    - Use dynamic facets only as additive context, never as ownership.
     - `subject=` names the semantic object being changed; keep it stable and
       specific enough that one change can be judged for duplication or overlap.
     - One active subject must not be split across multiple capability owners;

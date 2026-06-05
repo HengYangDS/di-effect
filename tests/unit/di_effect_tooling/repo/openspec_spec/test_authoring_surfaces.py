@@ -13,8 +13,10 @@ from tests._factories import repository_root
 # ============================================================================
 
 AUTHORING_SURFACES = (
+    Path('openspec/config.yaml'),
     Path('openspec/changes/README.md'),
     Path('openspec/changes/template.md'),
+    Path('openspec/schemas/di-effect-spec-driven/schema.yaml'),
     Path('openspec/schemas/di-effect-spec-driven/templates/proposal.md'),
 )
 
@@ -51,3 +53,5 @@ def test_openspec_authoring_surfaces_do_not_present_active_facets_as_optional() 
     assert 'Optional `facet:' not in combined
     assert 'optional dynamic context' not in combined
     assert 'facet:AXIS=VALUE' not in combined
+    assert 'Optional `facet:<axis>' not in combined
+    assert 'Use optional dynamic facets' not in combined

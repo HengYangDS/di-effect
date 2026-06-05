@@ -518,3 +518,10 @@ tracked dynamic facet coverage policy rather than as a separate SDD routing regi
 - WHEN it describes required dynamic facet coverage
 - THEN it MUST project the tracked dynamic facet coverage policy
 - AND it MUST NOT define a second proposal-specific facet registry
+
+#### Scenario: schema and configuration surfaces stay projections
+
+- GIVEN OpenSpec schema instructions or project configuration describe proposal facet coverage
+- WHEN maintainers update active proposal facet coverage rules
+- THEN those instructions MUST project the tracked dynamic facet coverage policy
+- AND they MUST NOT define independent coverage axes or authority groups
