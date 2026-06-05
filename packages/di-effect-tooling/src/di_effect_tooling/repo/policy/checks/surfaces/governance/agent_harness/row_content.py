@@ -71,6 +71,7 @@ _REQUIRED_REVIEW_TRIGGER_IDS = frozenset(
         'new-harness-surface',
         'harness-improvement-claim',
         'completion-defect-recurrence',
+        'dirty-handoff-worktree-residue',
     }
 )
 _REQUIRED_FEEDBACK_LOOP_IDS = frozenset({'test-first-feedback-loop'})

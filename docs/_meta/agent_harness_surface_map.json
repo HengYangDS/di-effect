@@ -551,6 +551,16 @@
         "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
         "openspec/specs/control-plane-coordination/spec.md#scenario-publication-completion-becomes-ready-only-with-public-ref-ci-and-chronicle-proof"
       ]
+    },
+    {
+      "id": "dirty-handoff-worktree-residue",
+      "trigger": "A closed, superseded, or patch-equivalent handoff task worktree remains dirty after its relevant work has reached dev.",
+      "required_action": "Review task worktree hygiene, avoid stashing, and close or explicitly preserve the local task branch through repository closeout rules.",
+      "owner_surface": "task-worktrees",
+      "proof_refs": [
+        "AGENTS.md",
+        "docs/studies/dossiers/agent-harness-surface-map.md#review-triggers"
+      ]
     }
   ],
   "feedback_loops": [

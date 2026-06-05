@@ -128,6 +128,7 @@ def _valid_payload() -> dict[str, object]:
             _review_trigger('new-harness-surface'),
             _review_trigger('harness-improvement-claim'),
             _review_trigger('completion-defect-recurrence'),
+            _review_trigger('dirty-handoff-worktree-residue'),
         ],
         'feedback_loops': [
             _feedback_loop('test-first-feedback-loop'),
@@ -367,7 +368,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     assert report['summary']['unresolved_maintenance_question_count'] == 3
     assert report['summary']['decided_maintenance_question_count'] == 0
     assert report['summary']['deferred_maintenance_question_count'] == 0
-    assert report['summary']['review_trigger_count'] == 3
+    assert report['summary']['review_trigger_count'] == 4
     assert report['summary']['feedback_loop_count'] == 1
     assert report['summary']['open_residue_count'] == 2
     assert report['validation_issues'] == ()
@@ -433,6 +434,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
         'new-harness-surface',
         'harness-improvement-claim',
         'completion-defect-recurrence',
+        'dirty-handoff-worktree-residue',
     ]
     assert report['review_triggers'][0]['owner_surface'] == 'machine-manifests'
     assert report['review_triggers'][0]['proof_refs'] == (
@@ -529,7 +531,7 @@ def test_build_agent_harness_status_report_reports_closed_when_no_open_residue(
     assert report['summary']['unresolved_maintenance_question_count'] == 3
     assert report['summary']['decided_maintenance_question_count'] == 0
     assert report['summary']['deferred_maintenance_question_count'] == 0
-    assert report['summary']['review_trigger_count'] == 3
+    assert report['summary']['review_trigger_count'] == 4
     assert report['summary']['feedback_loop_count'] == 1
     assert report['open_residue'] == ()
 

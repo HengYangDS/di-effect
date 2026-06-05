@@ -153,6 +153,7 @@ def _valid_payload() -> dict[str, object]:
             _review_trigger('new-harness-surface'),
             _review_trigger('harness-improvement-claim'),
             _review_trigger('completion-defect-recurrence'),
+            _review_trigger('dirty-handoff-worktree-residue'),
         ],
         'feedback_loops': [
             _feedback_loop('test-first-feedback-loop'),

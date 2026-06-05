@@ -2712,6 +2712,15 @@ notes.
 - AND the human-readable status report MUST render review trigger owner surfaces and proof refs
 - AND valid maintenance posture MUST NOT change a `closed` residue report into `open_residue`
 
+#### Scenario: harness map carries dirty handoff worktree review trigger
+
+- GIVEN `docs/_meta/agent_harness_surface_map.json` carries the agent harness surface map
+- WHEN `di-effect repo check governance agent-harness` validates maintenance posture
+- THEN the map MUST include the `dirty-handoff-worktree-residue` review trigger row
+- AND that row MUST route to the `task-worktrees` owner surface
+- AND that row MUST carry repository-local proof refs
+- AND the trigger MUST NOT inspect, mutate, or delete unrelated task worktrees
+
 ### Requirement: Agent Harness Feedback Loops Stay Test-First
 
 Agent-facing harness maps and derived status reports MUST preserve a machine-readable test-first
