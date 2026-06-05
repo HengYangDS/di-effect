@@ -1,7 +1,7 @@
 # Changelog
 
 - **Status**: Active
-- **Last Updated**: 2026-05-27
+- **Last Updated**: 2026-06-05
 
 All notable changes to the di-effect monorepo will be documented in this file.
 
@@ -20,7 +20,45 @@ All notable changes to the di-effect monorepo will be documented in this file.
 
 ## [Unreleased]
 
-- No unreleased entries yet.
+### Package impact summary
+
+- [`di-effect-tooling`](packages/di-effect-tooling/README.md) and
+  [`di-effect-cli`](packages/di-effect-cli/README.md): OpenSpec lifecycle, policy gates,
+  work-tracking runtime readiness, CI publication controls, CLI help locks, terminal architecture
+  contracts, and agent-harness governance all continue to converge on tracked, test-backed
+  mechanisms.
+- [`di-effect-core`](packages/di-effect-core/README.md),
+  [`di-effect-stdlib`](packages/di-effect-stdlib/README.md), and the runtime package train: no
+  public runtime API break is introduced by these governance changes; Python 3.12 remains the
+  runtime floor while 3.13 and 3.14 remain portability lanes.
+- Repository guidance surfaces, OpenSpec specs, skills, rules, host projections, and generated DocOS
+  artifacts now carry stronger projection and formatting checks so release-facing docs stay in sync
+  with the governed source surfaces.
+
+### Changed
+
+- OpenSpec validation now requires active proposal facets to be covered by machine-readable
+  capability profiles and aggregate contract tests, reducing the chance that lifecycle proposals
+  rely on prose-only intent.
+- Terminal architecture governance now publishes full terminal IR-family records and role membrane
+  records as explicit contracts instead of leaving those concepts recoverable only from blueprint
+  prose.
+- Agent-harness governance now records deferred maintenance questions and harness status artifact
+  posture as explicit, test-backed decisions with OpenSpec coverage and generated surface-map
+  updates.
+- Rules, guidance, and host projection surfaces gained stricter link-label, taxonomy, and projection
+  checks, including AI Assistant rule projection governance and markdown formatting protection for
+  archived OpenSpec specs.
+
+### Fixed
+
+- Removed residual MCP auth-token fallback options from work-tracking command surfaces and refreshed
+  the CLI help contract lock so command snapshots match the canonical runtime behavior.
+- Removed GitLab CI skip alias residue from pipeline publication helpers and added residue checks so
+  break-glass publication remains explicit instead of relying on deprecated aliases.
+- Refreshed DocOS catalog metadata, OpenSpec taxonomy output, semantic identifier review entries,
+  and generated policy artifacts after governed surface changes so pre-push and hosted CI gates
+  prove the same repository state.
 
 ---
 
@@ -227,8 +265,7 @@ di-effect ecosystem with 30 packages across 5 tiers.
 ### Documentation
 
 - **157 SSOT markdown files** with complete alignment
-- Code quality report:
-  [`docs/guides/reference/code-quality-report.md`][implementation-code-quality-report]
+- Testing strategy: [`docs/guides/reference/testing-strategy.md`][implementation-testing-strategy]
 - Benchmark guide: [`tests/benchmarks/README.md`](tests/benchmarks/README.md)
 - Migration guide: [`docs/guides/usage/migration-guide.md`](docs/guides/usage/migration-guide.md)
 
@@ -393,4 +430,4 @@ di-effect ecosystem with 30 packages across 5 tiers.
 
 [implementation-benchmark-baseline]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_baseline.py
 [implementation-benchmark-compare]: packages/di-effect-tooling/src/di_effect_tooling/tests/cli/benchmark_compare.py
-[implementation-code-quality-report]: docs/guides/reference/code-quality-report.md
+[implementation-testing-strategy]: docs/guides/reference/testing-strategy.md
