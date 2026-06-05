@@ -9,8 +9,8 @@ modules, and extend residue-boundary so those shells cannot return.
 
 The canonical runtime APIs already use explicit selection and explicit registry construction:
 `select_map_backend()`, `build_config_loaders()`, and `build_config_sources()`. The modules still
-exposed old global mutation/reset function names whose only behavior was to raise
-`RuntimeError` saying the global registry had been removed.
+exposed old global mutation/reset function names whose only behavior was to raise `RuntimeError`
+saying the global registry had been removed.
 
 Those failure-only functions kept historical API names alive in active packages and tests.
 

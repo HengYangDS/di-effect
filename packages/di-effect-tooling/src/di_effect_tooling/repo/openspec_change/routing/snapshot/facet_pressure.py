@@ -215,7 +215,8 @@ def _profile_repair_candidate_rows(
         )
     for row in unused_declared_axes:
         rows.append(_unused_axis_repair_candidate(row))
-    return sorted(rows, key=_profile_repair_candidate_sort_key)
+    rows.sort(key=_profile_repair_candidate_sort_key)
+    return rows
 
 
 def _pressure_repair_candidate(

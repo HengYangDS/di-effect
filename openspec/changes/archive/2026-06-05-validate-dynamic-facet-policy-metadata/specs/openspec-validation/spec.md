@@ -41,8 +41,7 @@ dynamic facet coverage policy.
 - GIVEN the dynamic facet registry omits `[meta]` or declares invalid identity metadata
 - WHEN dynamic facet policy validation runs
 - THEN validation MUST fail before capability profile or active proposal coverage consumers treat
-  the
-  registry as valid
+  the registry as valid
 - AND accepted metadata MUST require positive integer `version`, `active` `status`, and `updated` in
   `YYYY-MM-DD` format
 

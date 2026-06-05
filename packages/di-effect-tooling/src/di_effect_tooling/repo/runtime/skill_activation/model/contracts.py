@@ -335,9 +335,9 @@ def _mcp_profile_token_ownership_rule(context: PolicyContext) -> tuple[Validatio
 
 
 def _subject_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
-    contract = context.get('contract')
+    contract = mapping_or_empty(context.get('contract'))
     rows = tuple(mapping_sequence(context.get('rows')))
-    if not isinstance(contract, Mapping) or not subject_contract_enabled(contract):
+    if not subject_contract_enabled(contract):
         return ()
     contract_names = frozenset(str(row['name']) for row in rows if isinstance(row.get('name'), str))
     return _issues_from_messages(
@@ -349,12 +349,11 @@ def _subject_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...
 
 def _overlap_contract_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     root = context.get('root')
-    contract = context.get('contract')
+    contract = mapping_or_empty(context.get('contract'))
     rows = tuple(mapping_sequence(context.get('rows')))
     require_repo_closure = context.get('require_repo_closure')
     if (
         not isinstance(root, Path)
-        or not isinstance(contract, Mapping)
         or not subject_contract_enabled(contract)
         or not require_repo_closure
     ):
@@ -402,8 +401,8 @@ def _reference_navigation_rule(context: PolicyContext) -> tuple[ValidationIssue,
 
 def _retired_skill_name_rule(context: PolicyContext) -> tuple[ValidationIssue, ...]:
     root = context.get('root')
-    contract = context.get('contract')
-    if not isinstance(root, Path) or not isinstance(contract, Mapping):
+    contract = mapping_or_empty(context.get('contract'))
+    if not isinstance(root, Path):
         return ()
     if not subject_contract_enabled(contract):
         return ()

@@ -178,7 +178,7 @@ def test_resolve_extra_search_paths_deduplicates(
     monkeypatch.setattr(run_ty, 'package_src_paths', lambda _root: [first, second, first])
     monkeypatch.setattr(run_ty, '_python_environment_search_paths', list)
     paths = run_ty._resolve_extra_search_paths(tmp_path)  # noqa: SLF001
-    assert paths == [str(first.resolve()), str(second.resolve())]
+    assert paths == [str(tmp_path.resolve()), str(first.resolve()), str(second.resolve())]
 
 
 def test_should_batch_windows_targets_when_command_is_too_long(

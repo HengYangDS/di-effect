@@ -4,9 +4,9 @@
 
 ## Boundary
 
-The owner surface is the shared subject-card contract in
-`di_effect_contracts.repo.subjects.cards`. The terminal architecture helper owns the selected
-BP-034 row set. This keeps reusable schema authority separate from the terminal default records.
+The owner surface is the shared subject-card contract in `di_effect_contracts.repo.subjects.cards`.
+The terminal architecture helper owns the selected BP-034 row set. This keeps reusable schema
+authority separate from the terminal default records.
 
 The row set is target navigation data:
 
@@ -48,15 +48,13 @@ package, docs, dataset, feature, model, backtest, service, hot_projection
 
 ## Alternatives
 
-- Put subject cards directly in `TerminalArchitectureContract`.
-  Rejected because the row shape is useful for capsules, semantic graph projections, and proof
-  lanes beyond BP-034.
-- Generate cards by scanning the repository.
-  Rejected because the first landing needs explicit owner and proof facts, not another heuristic
-  discovery layer.
-- Treat existing governance subjects as the subject-card schema.
-  Rejected because `GovernanceSubject` is transition-planning input and lacks allowed roots,
-  proof-command refs, evidence refs, and token-budget constraints.
+- Put subject cards directly in `TerminalArchitectureContract`. Rejected because the row shape is
+  useful for capsules, semantic graph projections, and proof lanes beyond BP-034.
+- Generate cards by scanning the repository. Rejected because the first landing needs explicit owner
+  and proof facts, not another heuristic discovery layer.
+- Treat existing governance subjects as the subject-card schema. Rejected because
+  `GovernanceSubject` is transition-planning input and lacks allowed roots, proof-command refs,
+  evidence refs, and token-budget constraints.
 
 ## Proof
 

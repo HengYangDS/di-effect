@@ -56,7 +56,12 @@ None.
     packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/dynamic_facets/loading.py
     ```
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/dynamic_facets/metadata.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/sources/dynamic_facets/metadata.py
+    ```
+
   - `tests/unit/di_effect_tooling/repo/openspec_spec/sources/dynamic_facets/test_loading.py`
   - `openspec/specs/openspec-validation/spec.md`
   - `openspec/specs/taxonomy-governance/spec.md`

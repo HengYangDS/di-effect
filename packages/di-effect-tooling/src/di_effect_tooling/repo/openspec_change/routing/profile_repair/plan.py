@@ -130,7 +130,8 @@ def _annotated_candidates(routing_snapshot: Mapping[str, object]) -> list[dict[s
     facet_pressure = _as_dict(routing_snapshot.get('facet_pressure'))
     rows = _as_dict_list(facet_pressure.get('profile_repair_candidates'))
     candidates = [_annotated_candidate(row) for row in rows]
-    return sorted(candidates, key=_candidate_sort_key)
+    candidates.sort(key=_candidate_sort_key)
+    return candidates
 
 
 def _annotated_candidate(row: Mapping[str, object]) -> dict[str, object]:

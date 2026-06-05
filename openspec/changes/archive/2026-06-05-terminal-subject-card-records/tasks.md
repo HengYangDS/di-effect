@@ -15,7 +15,7 @@
 - [x] 0.1 Confirm BP-034 subject-card obligation and target-only boundary.
 - [x] 0.2 Confirm `agent-surface-contracts` capability routing.
 - [x] 0.3 Confirm card fields bind owner, allowed roots, contracts, proof, evidence, Chronicle, and
-      token-budget facts.
+  token-budget facts.
 
 ---
 

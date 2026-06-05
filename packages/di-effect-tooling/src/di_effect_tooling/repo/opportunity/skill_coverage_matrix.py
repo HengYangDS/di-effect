@@ -18,6 +18,7 @@ from di_effect_tooling.repo.opportunity.skill_proof.contract import escape_markd
 from di_effect_tooling.repo.opportunity.skill_proof.proofs import skill_proof_suite
 from di_effect_tooling.repo.runtime.skill_activation.model.contracts import load_contract_payload
 from di_effect_tooling.repo.runtime.skill_activation.model.scope import match_skill_names
+from di_effect_tooling.runtime.shape import int_value
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
@@ -127,7 +128,7 @@ def _skill_matrix_row(
         'operation': str(row.get('operation') or '').strip(),
         'authority': str(row.get('authority') or '').strip(),
         'lifecycle': str(row.get('lifecycle') or '').strip(),
-        'priority': int(row.get('priority') or 0),
+        'priority': int_value(row.get('priority'), default=0),
         'intent_tokens': string_sequence(row.get('intent_tokens')),
         'path_glob_count': len(string_sequence(row.get('path_globs'))),
         'may_coactivate': string_sequence(row.get('may_coactivate')),

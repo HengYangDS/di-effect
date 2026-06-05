@@ -23,6 +23,7 @@ from di_effect_tooling.repo.runtime.profile_defaults.sources import optional_pro
 from di_effect_tooling.repo.runtime.profile_defaults.sources import optional_profile_int
 from di_effect_tooling.repo.runtime.profile_defaults.sources import optional_profile_text
 from di_effect_tooling.repo.runtime.profile_defaults.sources import required_profile_bool
+from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -211,11 +212,11 @@ def _profile_steps(profile: Mapping[str, object]) -> tuple[Mapping[str, object],
     raw_steps = profile.get('steps') or []
     if not isinstance(raw_steps, list):
         raise TypeError('policy profile steps must be a list of tables')
-    steps = []
+    steps: list[dict[str, object]] = []
     for raw_step in raw_steps:
         if not isinstance(raw_step, Mapping):
             raise TypeError('policy profile step entries must be tables')
-        steps.append(raw_step)
+        steps.append(mapping_or_empty(raw_step))
     return tuple(steps)
 
 

@@ -30,6 +30,7 @@ from di_effect_orchestration.runtime.compiled.runtime_plans import build_orchest
 from di_effect_orchestration.runtime.projections.runtime_plans import (
     build_projection_bundle_pack_manifest,
 )
+from di_effect_tooling.runtime.shape import mapping_or_empty
 
 # ============================================================================
 # Types and Constants
@@ -210,10 +211,10 @@ def _packs_from_payload(payload: Mapping[str, object]) -> tuple[Mapping[str, obj
     packs = payload.get('packs')
     if not isinstance(packs, list):
         return ()
-    rows = []
+    rows: list[dict[str, object]] = []
     for pack in packs:
         if isinstance(pack, Mapping):
-            rows.append(pack)
+            rows.append(mapping_or_empty(pack))
     return tuple(rows)
 
 

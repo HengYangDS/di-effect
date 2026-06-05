@@ -327,7 +327,7 @@ def _load_min_supported_python(root: Path) -> tuple[int, int]:
 def _resolve_extra_search_paths(root: Path) -> list[str]:
     paths: list[str] = []
     seen = set()
-    for src_path in [*package_src_paths(root), *_python_environment_search_paths()]:
+    for src_path in [root, *package_src_paths(root), *_python_environment_search_paths()]:
         normalized = str(src_path.resolve())
         if normalized in seen:
             continue

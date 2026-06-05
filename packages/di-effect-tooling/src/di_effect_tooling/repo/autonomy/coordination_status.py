@@ -227,8 +227,8 @@ def _worktree_rows(root: Path) -> list[Mapping[str, object]]:
 
 
 def _parse_worktree_porcelain(output: str) -> list[dict[str, object]]:
-    rows = []
-    current = {}
+    rows: list[dict[str, object]] = []
+    current: dict[str, object] = {}
     for raw_line in str(output or '').splitlines():
         line = raw_line.strip()
         if not line:

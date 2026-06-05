@@ -237,8 +237,8 @@ def _parse_phase_spec(spec: str) -> dict[str, object]:
 
 
 def _dedupe_phase_rows(rows: Iterable[Mapping[str, object]]) -> list[dict[str, object]]:
-    result = []
-    seen = set()
+    result: list[dict[str, object]] = []
+    seen: set[str] = set()
     for row in rows:
         phase_id = _normalize_token(row.get('id'), default='phase')
         if phase_id in seen:

@@ -526,7 +526,7 @@ def _activation_contract_opportunities(root: Path) -> list[dict[str, object]]:
     if not (root / POLICY_PATH).is_file():
         return []
     report = collect_contract_report(root, enforce_repo_closure=False)
-    rows = []
+    rows: list[dict[str, object]] = []
     for index, entry in enumerate(report.issues, start=1):
         if not str(entry.code).startswith('skill_activation_contract.'):
             continue

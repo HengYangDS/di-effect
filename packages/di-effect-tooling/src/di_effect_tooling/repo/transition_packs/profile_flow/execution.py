@@ -258,7 +258,7 @@ def _side_effects(
         )
         and not blocked
     )
-    payload = {}
+    payload: dict[str, object] = {}
     for field_name in _SIDE_EFFECT_FIELDS:
         payload[f'will_{field_name}'] = _will_side_effect(
             field_name,
