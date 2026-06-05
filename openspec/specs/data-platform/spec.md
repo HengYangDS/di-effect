@@ -637,3 +637,11 @@ separate hot matrix publication semantics from carrier-specific runtime mechanis
   MUST remain false
 - AND runtime activation MUST require a separate adapter or native implementation slice with
   evidence, rollback, and carrier replacement proof
+
+#### Scenario: proof pack contract tests keep typed helper boundaries
+
+- GIVEN native hot-path proof-pack contract tests build representative proof-pack and
+  carrier-decision records
+- WHEN strict quality gates inspect those helpers
+- THEN helper return types MUST name the canonical proof-pack and carrier-decision record types
+- AND the tests MUST NOT rely on untyped helper return boundaries to exercise proof-pack validation

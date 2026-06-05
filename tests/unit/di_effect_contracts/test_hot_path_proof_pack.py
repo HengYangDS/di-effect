@@ -11,6 +11,7 @@ from di_effect_contracts.repo.artifacts.envelopes import build_artifact_source_m
 from di_effect_contracts.repo.proofs.hot_path.policy.validation import (
     validate_native_hot_path_proof_pack,
 )
+from di_effect_contracts.repo.proofs.hot_path.records.carriers import HotPathCarrierDecision
 from di_effect_contracts.repo.proofs.hot_path.records.carriers import (
     build_hot_path_carrier_decision,
 )
@@ -20,6 +21,7 @@ from di_effect_contracts.repo.proofs.hot_path.records.matrices import (
 from di_effect_contracts.repo.proofs.hot_path.records.matrices import (
     build_hot_path_representative_shape,
 )
+from di_effect_contracts.repo.proofs.hot_path.records.packs import NativeHotPathProofPack
 from di_effect_contracts.repo.proofs.hot_path.records.packs import build_native_hot_path_proof_pack
 from di_effect_contracts.repo.proofs.hot_path.shared.constants import HOT_PATH_PROOF_SUPPORT_CLAIM
 from di_effect_contracts.repo.proofs.hot_path.shared.constants import HOT_PATH_PUBLICATION_FLOW
@@ -32,7 +34,7 @@ from di_effect_contracts.repo.proofs.hot_path.shared.constants import (
 # ============================================================================
 
 
-def _valid_proof_pack():
+def _valid_proof_pack() -> NativeHotPathProofPack:
     envelope = build_artifact_envelope(
         artifact_kind='NativeHotPathProofPack',
         owner_refs=('data-platform', 'NativeHotPathIR'),
@@ -84,7 +86,7 @@ def _valid_proof_pack():
     )
 
 
-def _valid_carrier_decisions():
+def _valid_carrier_decisions() -> tuple[HotPathCarrierDecision, ...]:
     common_refs = ('NativeHotPathIR', 'HotMatrixPublication')
     return (
         build_hot_path_carrier_decision(
