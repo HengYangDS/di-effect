@@ -19,7 +19,6 @@ bootstrap kernels apply those settings.
 
   Rejected because direct internal calls are not the governed operator surface, and accepting
   ignored options preserves historical residue as live behavior.
-
 - Remove public command-plane config controls from `di-effect env`.
 
   Rejected because those controls are real shared command-plane behavior, not bootstrap-kernel

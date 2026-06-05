@@ -19,8 +19,8 @@ residue.
 
 In scope:
 
-- Remove no-op `--config`, `--config-section`, and `--log-json` parsing from the internal
-  host-env control kernel.
+- Remove no-op `--config`, `--config-section`, and `--log-json` parsing from the internal host-env
+  control kernel.
 - Remove no-op `--config`, `--config-section`, and `--log-json` parsing from the internal
   requirements control kernel.
 - Prove those internal kernels reject the retired no-op options and do not advertise them in help.
