@@ -23,49 +23,49 @@ ignored_issue_keys = ["edges.redundant"]
 [[spec_builders]]
 label = "multi_sink_poc"
 module = "examples.data_platform.fusion._multi_sink.pipeline"
-callable = "build_multi_sink_poc"
+callable = "build_multi_sink_spec"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "object_store_to_db_poc"
 module = "examples.data_platform.ingestion._hybrid_storage.pipeline"
-callable = "build_object_store_to_db_poc"
+callable = "build_object_store_to_db_spec"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "db_to_object_store_poc"
 module = "examples.data_platform.ingestion._hybrid_storage.pipeline"
-callable = "build_db_to_object_store_poc"
+callable = "build_db_to_object_store_spec"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "rdbms_poc"
 module = "examples.data_platform.ingestion._rdbms_connector.pipeline"
-callable = "build_rdbms_poc"
+callable = "build_rdbms_spec"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "multi_source_fusion_poc"
 module = "examples.data_platform.fusion._multi_source_fusion.pipeline"
-callable = "build_multi_source_poc"
+callable = "build_multi_source_fusion_spec"
 mode = "base_dir_db_csv"
 
 [[spec_builders]]
 label = "multi_source_pit_poc"
 module = "examples.data_platform.fusion._multi_source_pit.pipeline"
-callable = "build_multi_source_pit_poc"
+callable = "build_multi_source_pit_spec"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "cdc_pit_poc"
 module = "examples.data_platform.cdc_pit._cdc_to_pit.pipeline"
-callable = "build_cdc_pit_poc"
+callable = "build_cdc_pit_spec"
 mode = "base_dir"
 
 [[spec_builders]]
 label = "binlog_cdc_pit_poc"
 module = "examples.data_platform.cdc_pit._binlog_realtime.pipeline"
-callable = "build_binlog_cdc_poc"
+callable = "build_binlog_cdc_spec"
 mode = "base_dir"
 
 [[spec_builders]]
@@ -77,25 +77,25 @@ mode = "no_args"
 [[spec_builders]]
 label = "stage1_monitoring_spec"
 module = "examples.data_platform.observability._pipeline_monitoring.pipeline"
-callable = "build_stage1_monitoring_spec"
+callable = "build_pipeline_monitoring_spec"
 mode = "no_args"
 
 [[spec_builders]]
 label = "stage2_governance_spec"
 module = "examples.data_platform.governance._catalog_access.pipeline"
-callable = "build_stage2_governance_spec"
+callable = "build_catalog_governance_spec"
 mode = "no_args"
 
 [[spec_builders]]
 label = "stage3_streaming_spec"
 module = "examples.data_platform.streaming._micro_batch.pipeline"
-callable = "build_stage3_streaming_spec"
+callable = "build_micro_batch_streaming_spec"
 mode = "no_args"
 
 [[spec_builders]]
 label = "stage5_feature_store_spec"
 module = "examples.data_platform.feature_store.workflow.pipeline"
-callable = "build_stage5_feature_store_spec"
+callable = "build_feature_store_spec"
 mode = "no_args"
 
 [[spec_builders]]
