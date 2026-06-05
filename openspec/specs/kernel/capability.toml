@@ -5,7 +5,7 @@ routing_question = "Is the change about the repository core, bootstrap logic, or
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
-lifecycle = ["authoring", "validation", "runtime"]
+lifecycle = ["authoring", "validation", "runtime", "implementation"]
 surface = ["cli", "docs", "schema"]
 consumer = ["agent", "human"]
 authority = ["repo-local"]

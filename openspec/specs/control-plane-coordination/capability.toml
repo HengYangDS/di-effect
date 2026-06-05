@@ -5,7 +5,7 @@ routing_question = "Is the change about how multiple agents coordinate, claim wo
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
-lifecycle = ["implementation", "runtime"]
+lifecycle = ["implementation", "runtime", "validation", "archive"]
 surface = ["docs", "schema", "cli"]
-consumer = ["agent", "hybrid"]
+consumer = ["agent", "hybrid", "human"]
 authority = ["repo-local"]

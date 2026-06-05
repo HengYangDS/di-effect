@@ -5,7 +5,7 @@ routing_question = "Is the change about repository validation of OpenSpec artifa
 decision_axes = ["lifecycle", "surface", "consumer", "authority"]
 
 [recommended_facets]
-lifecycle = ["validation", "authoring"]
+lifecycle = ["validation", "authoring", "archive"]
 surface = ["schema", "docs", "cli"]
 consumer = ["human", "agent"]
 authority = ["repo-local"]
