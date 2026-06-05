@@ -251,30 +251,6 @@ def describe_shared_checkout_session_diagnostics(
     )
 
 
-def describe_shared_checkout_session_conflict(
-    checkout_root: Path,
-    *,
-    current_agent_id: str = '',
-    lease_snapshot: _LeaseSnapshot | None = None,
-    runtime_dir: Path | None = None,
-    current_time: float | None = None,
-    process_snapshot: _ProcessSnapshot | None = None,
-    cwd_resolver: _CwdResolver | None = None,
-    current_ancestor_pids: Sequence[int] | None = None,
-) -> str:
-    """Return a writer conflict for compatibility with older session-guard callers."""
-    return describe_shared_checkout_writer_conflict(
-        checkout_root,
-        current_agent_id=current_agent_id,
-        lease_snapshot=lease_snapshot,
-        runtime_dir=runtime_dir,
-        current_time=current_time,
-        process_snapshot=process_snapshot,
-        cwd_resolver=cwd_resolver,
-        current_ancestor_pids=current_ancestor_pids,
-    )
-
-
 # ============================================================================
 # Private Helpers
 # ============================================================================

@@ -405,6 +405,8 @@ def _active_epoch_residue_issue(path: str, line_no: int, text: str) -> str:
         return f'{path}:{line_no} contains retired typing backport guidance marker'
     if _ACTIVE_TYPING_BACKPORT_EXECUTABLE_LANE_RE.search(text):
         return f'{path}:{line_no} contains retired typing backport executable lane marker'
+    if _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE.search(text):
+        return f'{path}:{line_no} contains retired control-plane session alias marker'
     return ''
 
 
@@ -661,6 +663,10 @@ _ACTIVE_TYPING_BACKPORT_EXECUTABLE_LANE_RE = re.compile(
     r'packages_using_typing_extensions|'
     r'uses_typing_extensions'
     r')\b'
+)
+_ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE = re.compile(
+    r'\bdescribe_shared_checkout_session_conflict\b|'
+    r'\bfor compatibility with older session-guard callers\b'
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

@@ -39,13 +39,13 @@ def test_list_active_agent_sessions_classifies_current_active_and_stale(
     assert roles == {101: 'current', 102: 'active', 103: 'stale'}
 
 
-def test_shared_checkout_conflict_ignores_current_session(
+def test_shared_checkout_writer_conflict_ignores_current_session_without_lease(
     tmp_path: Path,
 ) -> None:
     root = tmp_path / 'repo'
     root.mkdir()
 
-    message = module.describe_shared_checkout_session_conflict(
+    message = module.describe_shared_checkout_writer_conflict(
         root,
         process_snapshot=[(101, 'codex-aarch64-apple-darwin app-server')],
         cwd_resolver={101: root}.get,
@@ -55,13 +55,13 @@ def test_shared_checkout_conflict_ignores_current_session(
     assert message == ''
 
 
-def test_shared_checkout_processes_are_diagnostic_without_writer_lease(
+def test_shared_checkout_writer_conflict_keeps_processes_diagnostic_without_lease(
     tmp_path: Path,
 ) -> None:
     root = tmp_path / 'repo'
     root.mkdir()
 
-    message = module.describe_shared_checkout_session_conflict(
+    message = module.describe_shared_checkout_writer_conflict(
         root,
         process_snapshot=[
             (101, 'codex-aarch64-apple-darwin app-server'),

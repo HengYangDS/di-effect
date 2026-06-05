@@ -7,9 +7,7 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
-
 ## Requirements
-
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -821,7 +819,8 @@ the owner metadata rather than hard-coded upgraded values.
 
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
 surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired typing-backport
-guidance, or retired typing-backport executable lane markers as active authority.
+guidance, retired typing-backport executable lane markers, or retired control-plane
+session-conflict alias markers as active authority.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -866,6 +865,14 @@ guidance, or retired typing-backport executable lane markers as active authority
 - GIVEN active package, tool, CI, githook, or active document surfaces introduce typing-backport
   dependency-lane markers such as `typing_backport_canonical_module`,
   `required_typing_backport_dependency`, or `uses_typing_extensions`
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND negative tests MAY keep those identifiers only as forbidden-surface evidence
+
+#### Scenario: active source cannot preserve retired control-plane session aliases
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce the retired
+  shared-checkout session-conflict compatibility callable or its wrapper-only wording
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND negative tests MAY keep those identifiers only as forbidden-surface evidence

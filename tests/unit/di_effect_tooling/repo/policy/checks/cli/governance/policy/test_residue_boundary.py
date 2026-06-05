@@ -199,6 +199,28 @@ def test_collect_issues_flags_active_typing_backport_executable_lane() -> None:
     ]
 
 
+def test_collect_issues_flags_active_control_plane_session_aliases() -> None:
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (31, 'def describe_shared_checkout_session_conflict(root):'),
+            (
+                32,
+                '    """Return a writer conflict for compatibility with older session-guard callers."""',
+            ),
+        ],
+        'tests/unit/example_test.py': [
+            (9, "assert not hasattr(module, 'describe_shared_checkout_session_conflict')"),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:31 contains retired control-plane session alias marker',
+        'packages/di-effect-tooling/src/example.py:32 contains retired control-plane session alias marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

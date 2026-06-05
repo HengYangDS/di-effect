@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do
@@ -2223,8 +2221,9 @@ and hosted-CI emulation semantics.
 ### Requirement: Single-Writer Remediation Diagnostics
 
 Single-writer checks MUST remain read-only, MUST use active writer leases as the blocking authority
-for checkout mutation, and MUST provide remediation guidance that distinguishes safe session
-migration from stale-session cleanup.
+for checkout mutation, MUST expose the canonical writer-conflict runtime surface without retired
+session-conflict compatibility aliases, and MUST provide remediation guidance that distinguishes
+safe session migration from stale-session cleanup.
 
 #### Scenario: single-writer diagnostics classify sessions
 
@@ -2240,7 +2239,7 @@ migration from stale-session cleanup.
 - GIVEN other active sessions share the checkout root
 - WHEN the single-writer check reports diagnostics
 - THEN the hint MUST direct operators to close or move sessions into separate linked task worktrees
-  before mutation when needed
+  before checkout mutation
 - AND stale-session cleanup MUST be described as an explicit operator action outside the check
 
 #### Scenario: active writer leases are the blocking authority
@@ -2256,6 +2255,14 @@ migration from stale-session cleanup.
 - WHEN single-writer validation runs
 - THEN stale leases MUST be reported as non-blocking diagnostics
 - AND takeover or cleanup MUST remain an explicit operator command outside validation
+
+#### Scenario: legacy session-conflict compatibility alias is absent
+
+- GIVEN active control-plane runtime source exposes shared-checkout conflict helpers
+- WHEN callers need mutation blocking diagnostics for one checkout
+- THEN they MUST call the canonical writer-conflict helper directly
+- AND active runtime source MUST NOT preserve a session-conflict compatibility alias that forwards
+  to the writer-conflict helper
 
 ### Requirement: Markdownlint Proof Lanes Exclude GitLab Local Runtime Artifacts
 
