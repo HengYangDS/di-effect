@@ -669,6 +669,14 @@ parent package, including in tests and repository-governed support code.
 - AND it MUST NOT use `from package.subpackage import module as local_name`
 - AND symbol imports MAY continue to use `from package.module import Symbol`
 
+#### Scenario: policy contract tests bind concrete module namespaces directly
+
+- GIVEN a policy contract test needs to patch or call helper functions on a concrete module
+  namespace
+- WHEN the test imports that module namespace
+- THEN it MUST use `import package.subpackage.module as local_name`
+- AND it MUST NOT use `from package.subpackage import module as local_name`
+
 ### Requirement: Module-Layout Name Shape Rejects Suffix-Heavy Library Stems
 
 The module-layout proof gate MUST use tracked name-shape policy to reject governed library modules
