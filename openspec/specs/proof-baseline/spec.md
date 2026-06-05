@@ -7,7 +7,9 @@
 Baseline proof requirements such as tests, lint, builds, and coverage.
 
 ---
+
 ## Requirements
+
 ### Requirement: Test Coverage Threshold
 
 The test suite MUST maintain a minimum coverage percentage as defined in
@@ -1175,19 +1177,10 @@ when the same extension remains valid for other tool-bound paths.
 - THEN the gate MUST fail
 - AND the report MUST include the rejected path and migration guidance
 
-[config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
-[contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-retained]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[contract-artifact-defaults-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
-[implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-[implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
-
 ### Requirement: Ty Proof Lanes Resolve Repository Runtime Paths
 
-Repository `ty` proof lanes MUST statically resolve the same repository-local import roots that
-repo command entrypoints expose at runtime.
+Repository `ty` proof lanes MUST statically resolve the same repository-local import roots that repo
+command entrypoints expose at runtime.
 
 #### Scenario: package-level ty resolves repo-local example imports
 
@@ -1204,3 +1197,12 @@ repo command entrypoints expose at runtime.
 - WHEN package-level `di-effect repo check quality ty` runs for the affected package
 - THEN the repair MUST narrow dynamic payload boundaries explicitly
 - AND the repair MUST preserve existing rendering, ordering, and validation semantics
+
+[config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
+[contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-retained]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[contract-artifact-defaults-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
+[implementation-artifact-layout-governance]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
+[implementation-artifact-layout-text]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/config/layout.py
