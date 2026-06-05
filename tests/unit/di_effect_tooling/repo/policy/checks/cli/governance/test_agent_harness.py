@@ -103,3 +103,47 @@ def test_agent_harness_status_cli_fails_invalid_report(
     assert 'Agent Harness Status' in output
     assert re.search(r'^  Status\s+: invalid$', output, flags=re.MULTILINE)
     assert 'missing map' in output
+
+
+def test_agent_harness_status_cli_renders_feedback_loop_count(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 1,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 12,
+                'maintenance_question_count': 3,
+                'review_trigger_count': 3,
+                'feedback_loop_count': 1,
+                'residue_counts': {'closed': 7},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'maintenance_questions': (),
+            'review_triggers': (),
+            'feedback_loops': (
+                {
+                    'id': 'test-first-feedback-loop',
+                    'failure_signal': 'Focused tests fail before implementation.',
+                },
+            ),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert re.search(r'^  Feedback loops\s+: 1$', output, flags=re.MULTILINE)

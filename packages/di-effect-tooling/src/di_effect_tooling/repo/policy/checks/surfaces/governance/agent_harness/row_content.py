@@ -48,6 +48,7 @@ _REQUIRED_COVERAGE_FINDING_IDS = frozenset(
         'gap-no-single-harness-map',
         'next-chronicle-claim-binding',
         'next-harness-doctor',
+        'gap-no-test-first-feedback-loop',
     }
 )
 _REQUIRED_MAINTENANCE_QUESTION_IDS = frozenset(
@@ -64,6 +65,7 @@ _REQUIRED_REVIEW_TRIGGER_IDS = frozenset(
         'completion-defect-recurrence',
     }
 )
+_REQUIRED_FEEDBACK_LOOP_IDS = frozenset({'test-first-feedback-loop'})
 
 # ============================================================================
 # Public API
@@ -318,6 +320,49 @@ def collect_review_trigger_issues(
         )
 
 
+def collect_feedback_loop_issues(
+    root: Path,
+    payload: Mapping[str, object],
+    issues: list[str],
+    *,
+    map_rel_path: Path,
+) -> None:
+    """Append feedback-loop row-content validation issues."""
+    rows = _mapping_list(payload.get('feedback_loops'))
+    if not rows:
+        issues.append(f'{map_rel_path.as_posix()}: feedback_loops must be a non-empty list')
+        return
+    ids = tuple(_string(item.get('id')) for item in rows)
+    _collect_required_id_issues(
+        issues,
+        map_rel_path=map_rel_path,
+        field='feedback_loops',
+        actual_ids=ids,
+        required_ids=_REQUIRED_FEEDBACK_LOOP_IDS,
+    )
+    _collect_duplicate_id_issues(
+        issues,
+        map_rel_path=map_rel_path,
+        field='feedback_loops',
+        actual_ids=ids,
+    )
+    for item in rows:
+        loop_id = _string(item.get('id')) or '<missing-id>'
+        prefix = f'{map_rel_path.as_posix()}: feedback_loops[{loop_id}]'
+        _collect_required_text_field_issues(
+            item,
+            issues,
+            prefix=prefix,
+            fields=('intent', 'failure_signal', 'implementation_response', 'refactor_signal'),
+        )
+        proof_refs = _string_tuple(item.get('proof_refs'))
+        if not proof_refs:
+            issues.append(f'{prefix}.proof_refs must be a non-empty list')
+            continue
+        for raw_ref in proof_refs:
+            _collect_repo_artifact_ref_issue(root, raw_ref, prefix, 'proof_refs', issues)
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================
@@ -346,6 +391,31 @@ def _collect_covered_by_ref_issue(
     top_level_field = ref_path.split('.', maxsplit=1)[0]
     if top_level_field not in payload:
         issues.append(f'{prefix}.covered_by references unknown map field: {raw_ref}')
+
+
+def _collect_repo_artifact_ref_issue(
+    root: Path,
+    raw_ref: str,
+    prefix: str,
+    field: str,
+    issues: list[str],
+) -> None:
+    if not raw_ref:
+        issues.append(f'{prefix}.{field} contains an empty ref')
+        return
+    if raw_ref.startswith(('http://', 'https://')):
+        issues.append(f'{prefix}.{field} must reference repository artifacts: {raw_ref}')
+        return
+    ref_path = raw_ref.split('#', maxsplit=1)[0]
+    if not ref_path:
+        issues.append(f'{prefix}.{field} contains an empty path')
+        return
+    if '*' in ref_path:
+        if not tuple(root.glob(ref_path)):
+            issues.append(f'{prefix}.{field} glob has no matches: {raw_ref}')
+        return
+    if not (root / ref_path).exists():
+        issues.append(f'{prefix}.{field} missing repository artifact: {raw_ref}')
 
 
 def _collect_required_id_issues(

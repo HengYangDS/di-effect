@@ -47,6 +47,7 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
     residue_rows = _mapping_list(payload.get('residue_status'))
     maintenance_questions = _mapping_list(payload.get('maintenance_questions'))
     review_triggers = _mapping_list(payload.get('review_triggers'))
+    feedback_loops = _mapping_list(payload.get('feedback_loops'))
     open_residue = tuple(row for row in residue_rows if _string(row.get('status')) == 'open')
     status = _report_status(validation_issues=validation_issues, open_residue=open_residue)
     authority = _mapping(payload.get('authority'))
@@ -66,6 +67,7 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
             _maintenance_question_projection(row) for row in maintenance_questions
         ),
         'review_triggers': tuple(_review_trigger_projection(row) for row in review_triggers),
+        'feedback_loops': tuple(_feedback_loop_projection(row) for row in feedback_loops),
         'residue_status': tuple(_residue_projection(row) for row in residue_rows),
         'open_residue': tuple(_residue_projection(row) for row in open_residue),
         'validation_issues': validation_issues,
@@ -89,6 +91,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'coverage_finding_count': 0,
             'maintenance_question_count': 0,
             'review_trigger_count': 0,
+            'feedback_loop_count': 0,
             'residue_counts': {},
             'open_residue_count': 0,
             'validation_issue_count': len(validation_issues),
@@ -96,6 +99,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
         'surface_families': (),
         'maintenance_questions': (),
         'review_triggers': (),
+        'feedback_loops': (),
         'residue_status': (),
         'open_residue': (),
         'validation_issues': validation_issues,
@@ -138,6 +142,7 @@ def _summary(
         'coverage_finding_count': len(_mapping_list(payload.get('coverage_findings'))),
         'maintenance_question_count': len(_mapping_list(payload.get('maintenance_questions'))),
         'review_trigger_count': len(_mapping_list(payload.get('review_triggers'))),
+        'feedback_loop_count': len(_mapping_list(payload.get('feedback_loops'))),
         'residue_counts': dict(sorted(residue_counts.items())),
         'open_residue_count': int(residue_counts.get('open', 0)),
         'validation_issue_count': len(validation_issues),
@@ -169,6 +174,18 @@ def _review_trigger_projection(row: Mapping[str, object]) -> dict[str, object]:
         'trigger': _string(row.get('trigger')),
         'required_action': _string(row.get('required_action')),
     }
+
+
+def _feedback_loop_projection(row: Mapping[str, object]) -> dict[str, object]:
+    projected: dict[str, object] = {
+        'id': _string(row.get('id')),
+        'intent': _string(row.get('intent')),
+        'failure_signal': _string(row.get('failure_signal')),
+        'implementation_response': _string(row.get('implementation_response')),
+        'refactor_signal': _string(row.get('refactor_signal')),
+        'proof_refs': _string_tuple(row.get('proof_refs')),
+    }
+    return projected
 
 
 def _residue_projection(row: Mapping[str, object]) -> dict[str, object]:

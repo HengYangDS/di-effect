@@ -75,6 +75,19 @@ def _write_authority_files(root: Path) -> None:
         '| --- | --- |\n'
         '| Agent Harness Surface Map | maintain the checked harness map |\n',
     )
+    write_text_fixture(
+        root
+        / 'tests'
+        / 'unit'
+        / 'di_effect_tooling'
+        / 'repo'
+        / 'policy'
+        / 'checks'
+        / 'surfaces'
+        / 'governance'
+        / 'test_agent_harness.py',
+        'def test_feedback_loop_contract() -> None:\n    assert True\n',
+    )
 
 
 def _valid_payload() -> dict[str, object]:
@@ -126,6 +139,7 @@ def _valid_payload() -> dict[str, object]:
             _coverage_finding('gap-no-single-harness-map'),
             _coverage_finding('next-chronicle-claim-binding'),
             _coverage_finding('next-harness-doctor'),
+            _coverage_finding('gap-no-test-first-feedback-loop'),
         ],
         'maintenance_questions': [
             _maintenance_question('status-report-artifact-posture'),
@@ -136,6 +150,9 @@ def _valid_payload() -> dict[str, object]:
             _review_trigger('new-harness-surface'),
             _review_trigger('harness-improvement-claim'),
             _review_trigger('completion-defect-recurrence'),
+        ],
+        'feedback_loops': [
+            _feedback_loop('test-first-feedback-loop'),
         ],
         'residue_status': [
             _residue(
@@ -161,6 +178,11 @@ def _valid_payload() -> dict[str, object]:
             _residue('agent-harness-residue-status', status='closed', source_finding_ids=[]),
             _residue('generated-harness-status-report', status='open', source_finding_ids=[]),
             _residue('external-vocabulary-drift-guard', status='open', source_finding_ids=[]),
+            _residue(
+                'test-first-feedback-loop-contract',
+                status='closed',
+                source_finding_ids=['gap-no-test-first-feedback-loop'],
+            ),
         ],
     }
 
@@ -230,6 +252,20 @@ def _review_trigger(row_id: str) -> dict[str, object]:
         'id': row_id,
         'trigger': row_id,
         'required_action': row_id,
+    }
+
+
+def _feedback_loop(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'intent': 'Write a failing executable expectation before behavior implementation.',
+        'failure_signal': 'A focused unit or OpenSpec validation fails for the missing contract.',
+        'implementation_response': 'Apply the minimum production change that makes the signal pass.',
+        'refactor_signal': 'Refactor only after green when duplication or boundary pressure remains.',
+        'proof_refs': [
+            'tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py',
+            'openspec/specs/agent-surface-contracts/spec.md',
+        ],
     }
 
 
@@ -572,6 +608,52 @@ def test_collect_agent_harness_surface_map_issues_flags_missing_review_trigger_a
     assert (
         'docs/_meta/agent_harness_surface_map.json: '
         'review_triggers[new-harness-surface].required_action must be non-empty'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_feedback_loop(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['feedback_loops'] = []
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: feedback_loops must be a non-empty list'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_required_feedback_loop(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['feedback_loops'] = [_feedback_loop('implementation-proof-loop')]
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: feedback_loops missing ids: '
+        "['test-first-feedback-loop']"
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_feedback_loop_content(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    loop = dict(payload['feedback_loops'][0])
+    loop['failure_signal'] = ''
+    payload['feedback_loops'] = [loop]
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'feedback_loops[test-first-feedback-loop].failure_signal must be non-empty'
     ) in issues
 
 

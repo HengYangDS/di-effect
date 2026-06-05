@@ -34,6 +34,9 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_
     collect_external_reference_issues,
 )
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
+    collect_feedback_loop_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
     collect_maintenance_question_issues,
 )
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
@@ -95,6 +98,7 @@ _REQUIRED_RESIDUE_STATUS_IDS = frozenset(
         'agent-harness-residue-status',
         'generated-harness-status-report',
         'external-vocabulary-drift-guard',
+        'test-first-feedback-loop-contract',
     }
 )
 _VALID_RESIDUE_STATUSES = frozenset({'accepted', 'closed', 'open', 'rejected'})
@@ -137,6 +141,7 @@ def collect_agent_harness_surface_map_issues(root: Path) -> Sequence[str]:
     collect_coverage_finding_issues(payload, issues, map_rel_path=MAP_REL_PATH)
     collect_maintenance_question_issues(payload, issues, map_rel_path=MAP_REL_PATH)
     collect_review_trigger_issues(payload, issues, map_rel_path=MAP_REL_PATH)
+    collect_feedback_loop_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
     _collect_residue_status_issues(root, payload, issues)
     issues.extend(collect_dossier_residue_drift_issues(root, payload, map_rel_path=MAP_REL_PATH))
     return tuple(issues)
