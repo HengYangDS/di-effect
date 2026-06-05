@@ -113,9 +113,8 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-10]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
-  admitted by the Python portability authority for a missing typing surface; runtime backport
-  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
+  new governed Python portability contract; runtime backport wrappers are retired.
 - **Dependency Policy**: `pyrsistent` is core; `immutables` is optional (extras `immutables`).
 - **Python runtime boundary**: MapBackend selection lives in
   [`di_effect_core.runtime.maps.backend`][ref-1]

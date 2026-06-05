@@ -106,9 +106,8 @@ This ADR defines which budgets apply.
   projections.
 - **Dependency reuse**: If revisited, prefer stdlib `concurrent.futures` or optional `joblib` over
   custom pools.
-- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
-  admitted by the Python portability authority for a missing typing surface; runtime backport
-  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
+  new governed Python portability contract; runtime backport wrappers are retired.
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).

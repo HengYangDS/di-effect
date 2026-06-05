@@ -162,12 +162,33 @@ def test_collect_issues_flags_ci_pydantic_epoch_residue() -> None:
     ]
 
 
-def test_filter_scan_paths_includes_ci_guidance() -> None:
+def test_collect_issues_flags_active_typing_backport_guidance() -> None:
+    line_map = {
+        'docs/adr/templates/adr-template.md': [
+            (
+                144,
+                'Prefer stdlib typing surfaces; use `typing_extensions` only when admitted.',
+            ),
+        ],
+        'packages/di-effect-tooling/src/example.py': [
+            (18, "_RETIRED_TYPING_BACKPORT_MODULE = 'typing_extensions'"),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'docs/adr/templates/adr-template.md:144 contains retired typing backport guidance marker',
+    ]
+
+
+def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [
             '.config/ci/README.md',
             '.config/ci/templates/hosted/gitlab-ci.yml',
             '.config/tooling/repo/optional_dependencies.toml',
+            'docs/adr/templates/adr-template.md',
         ],
         include_tests=True,
     )
@@ -175,6 +196,7 @@ def test_filter_scan_paths_includes_ci_guidance() -> None:
     assert paths == [
         '.config/ci/README.md',
         '.config/ci/templates/hosted/gitlab-ci.yml',
+        'docs/adr/templates/adr-template.md',
     ]
 
 

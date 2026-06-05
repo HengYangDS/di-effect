@@ -124,9 +124,8 @@ targets while supporting version management, concurrency safety, and deep immuta
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-9]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
-  admitted by the Python portability authority for a missing typing surface; runtime backport
-  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
+  new governed Python portability contract; runtime backport wrappers are retired.
 - **Project Standard**: Simple value objects use [`attrs.frozen`][ref-1] (wrapper with
   capability-driven slots guard for Generic + slots); **no dataclasses**
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).

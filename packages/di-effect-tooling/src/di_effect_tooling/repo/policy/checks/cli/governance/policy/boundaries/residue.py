@@ -401,6 +401,8 @@ def _active_epoch_residue_issue(path: str, line_no: int, text: str) -> str:
         return f'{path}:{line_no} contains retired py36 support marker'
     if _ACTIVE_PYDANTIC1_RE.search(text):
         return f'{path}:{line_no} contains retired Pydantic 1 support marker'
+    if _ACTIVE_TYPING_BACKPORT_GUIDANCE_RE.search(text):
+        return f'{path}:{line_no} contains retired typing backport guidance marker'
     return ''
 
 
@@ -602,6 +604,7 @@ _INCLUDE_PREFIXES: Sequence[str] = (
     '.config/ci/',
     '.githooks/',
     'docs/adr/accepted/',
+    'docs/adr/templates/',
     'docs/guides/data-platform/',
     'docs/operations/blueprint/',
     'docs/planning/design-prep/',
@@ -627,6 +630,7 @@ _COMPAT_PATH_RE = re.compile(r'(^|[/_.-])compat(?:ibility)?([/_.-]|$)')
 _OWNER_ALIAS_RE = re.compile(r'--owner\b|\bowner\b')
 _ACTIVE_DOCUMENT_PREFIXES: Sequence[str] = (
     'docs/adr/accepted/',
+    'docs/adr/templates/',
     'docs/guides/data-platform/',
     'docs/operations/blueprint/',
     'docs/planning/design-prep/',
@@ -643,6 +647,10 @@ _ACTIVE_PYTHON36_SUPPORT_RE = re.compile(
 )
 _ACTIVE_PY36_RE = re.compile(r'\bpy36\+?(?:-safe)?\b', re.I)
 _ACTIVE_PYDANTIC1_RE = re.compile(r'\bpydantic(?:\s+v?1|1)\b', re.I)
+_ACTIVE_TYPING_BACKPORT_GUIDANCE_RE = re.compile(
+    r'\btyping_extensions\b.*\bonly\s+when\b|\bonly\s+when\b.*\btyping_extensions\b',
+    re.I,
+)
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
     ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),

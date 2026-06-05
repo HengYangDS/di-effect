@@ -119,9 +119,8 @@ This ADR defines which budgets apply.
   projections.
 - **Context Isolation**: Request scope uses stdlib `contextvars`; retired compatibility-lane
   backport notes remain in [ADR-008](adr-008-backports-integration.md) as historical context.
-- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
-  admitted by the Python portability authority for a missing typing surface; runtime backport
-  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
+  new governed Python portability contract; runtime backport wrappers are retired.
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend

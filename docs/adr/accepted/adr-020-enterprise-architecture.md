@@ -134,9 +134,8 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
-  admitted by the Python portability authority for a missing typing surface; runtime backport
-  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
+  new governed Python portability contract; runtime backport wrappers are retired.
 - **Project Standard**: Use [`attrs.frozen`][ref-3] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-4]).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.

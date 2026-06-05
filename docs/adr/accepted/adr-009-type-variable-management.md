@@ -127,9 +127,8 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
-  admitted by the Python portability authority for a missing typing surface; runtime backport
-  wrappers are retired.
+- **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
+  new governed Python portability contract; runtime backport wrappers are retired.
 - **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2]; no PEP 695
   syntax; use classic TypeVar.
 - **Dependency Policy**: Prefer Python 3.12 stdlib `typing`; avoid extra typing libraries in core.
