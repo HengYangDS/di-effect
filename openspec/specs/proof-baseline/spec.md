@@ -852,7 +852,8 @@ and it MUST reject retired CI GitLab skip alias markers and retired section-gove
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
 markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers,
 retired decision-ledger legacy Impact migration markers, and retired active-doc `links.spec`
-metadata markers, and retired doc redirect mapping source alias markers in active source.
+metadata markers, retired doc redirect mapping source alias markers, and retired module-layout proof
+section markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -949,6 +950,15 @@ metadata markers, and retired doc redirect mapping source alias markers in activ
 - THEN the proof MUST fail with the concrete path and line
 - AND redirect mapping duplication checks MUST use the canonical `DocRedirectMappingSource` class
   directly
+
+#### Scenario: active source cannot preserve retired module-layout proof section headers
+
+- GIVEN active package, test, tool, CI, or githook surfaces introduce retired module-layout proof
+  section headers
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND the module-layout normalizer MUST report those headers as unknown instead of absorbing them
+  into proof helper sections
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 

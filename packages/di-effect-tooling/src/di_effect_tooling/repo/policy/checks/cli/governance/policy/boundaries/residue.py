@@ -811,6 +811,10 @@ _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
             re.I,
         ),
     ),
+    (
+        'retired module-layout proof section marker',
+        re.compile(r'^\s*#\s*(?:Compatibility Surface|Direct Delegations)\s*$'),
+    ),
     ('root-scripts fixture marker', re.compile(r"\btmp_path\s*/\s*['\"]scripts['\"]")),
 )
 _HUNK_NEW_LINE_RE = re.compile(r'\+(\d+)(?:,\d+)?')

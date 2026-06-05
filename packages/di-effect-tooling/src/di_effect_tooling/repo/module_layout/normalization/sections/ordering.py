@@ -18,6 +18,7 @@ from di_effect_tooling.repo.module_layout.policy_parsing import context_spec
 # ============================================================================
 
 _PROOF_SECTION_CONTEXTS = {'test', 'scenario_suite', 'pytest_plugin', 'test_support'}
+_RETIRED_PROOF_SECTION_NAMES = {'Compatibility Surface', 'Direct Delegations'}
 
 # ============================================================================
 # Public API
@@ -118,16 +119,21 @@ def _proof_section_name(
 
     helper_section = helper_section_for_context(schema, context) or 'Private Helpers'
     lowered = canonical.lower()
+    retired = canonical in _RETIRED_PROOF_SECTION_NAMES
     if canonical in {'Types and Constants', 'Config'} and 'Test Data' in order:
         return 'Test Data'
-    if canonical in {'Exports', 'Public API', 'Compatibility Surface', 'Direct Delegations'}:
+    if canonical in {'Exports', 'Public API'}:
         return helper_section if helper_section in order else 'Private Helpers'
-    if any(token in lowered for token in ('stub', 'double', 'fake')) and 'Fakes' in order:
+    if (
+        not retired
+        and any(token in lowered for token in ('stub', 'double', 'fake'))
+        and 'Fakes' in order
+    ):
         return 'Fakes'
-    if _section_contains_fake_definition(content) and 'Fakes' in order:
+    if not retired and _section_contains_fake_definition(content) and 'Fakes' in order:
         return 'Fakes'
-    if _section_contains_test_definition(content) and 'Tests' in order:
+    if not retired and _section_contains_test_definition(content) and 'Tests' in order:
         return 'Tests'
-    if helper_section in order:
+    if not retired and helper_section in order:
         return helper_section
     return canonical

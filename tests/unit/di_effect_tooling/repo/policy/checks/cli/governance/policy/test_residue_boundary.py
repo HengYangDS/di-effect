@@ -664,6 +664,26 @@ def test_collect_issues_flags_retired_doc_redirect_mapping_source_aliases() -> N
     ]
 
 
+def test_collect_issues_flags_retired_module_layout_proof_section_headers() -> None:
+    compatibility_header = '# Compatibility ' + 'Surface'
+    delegation_header = '# Direct ' + 'Delegations'
+    line_map = {
+        'packages/demo.py': [
+            (8, compatibility_header),
+        ],
+        'tests/unit/test_demo.py': [
+            (12, delegation_header),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo.py:8 contains retired module-layout proof section marker',
+        'tests/unit/test_demo.py:12 contains retired module-layout proof section marker',
+    ]
+
+
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
     alias_key = ''.join(('ow', 'ner'))
