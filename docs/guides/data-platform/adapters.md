@@ -110,9 +110,7 @@ Notes:
 Run key helper:
 
 ```python
-from typing import Mapping, Sequence
-
-from typing_extensions import Protocol
+from typing import Mapping, Protocol, Sequence
 
 
 class SqlExecutor(Protocol):

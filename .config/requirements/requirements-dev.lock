@@ -421,7 +421,6 @@ typer==0.26.7
     # via -r .config/requirements/requirements-dev.txt
 typing-extensions==4.15.0
     # via
-    #   -r .config/requirements/requirements-dev.txt
     #   anyio
     #   beautifulsoup4
     #   cyclonedx-python-lib

@@ -18,8 +18,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Protocol
 from typing import cast
-
-from typing_extensions import runtime_checkable
+from typing import runtime_checkable
 
 from di_effect_cli.doctor.output.serializers import safe_json
 from di_effect_core.injector.variants.core import Injector

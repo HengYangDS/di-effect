@@ -326,7 +326,7 @@ except DependencyNotFoundError as e:
 ### Performance Optimization
 
 ```python
-## ADR-008: backports
+## ADR-008: retired runtime-backport boundary
 from typing import Any
 import inspect
 from functools import cache, cached_property

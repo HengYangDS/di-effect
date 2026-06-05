@@ -20,8 +20,9 @@ Reference-only vocabulary. Terms here clarify language; owner pages and SSOT dec
   key decision, rationale, and consequences.
 - **Artifact root**: The `var/` tree where all generated outputs and tool state must live; see
   [Artifact Paths](artifact-paths.md).
-- **Python-portability boundary**: The single import path for backports and shims; callers must not
-  version-check directly; see [ADR-032 Python Portability Boundary][adr-python-portability].
+- **Python-portability boundary**: The repository authority for active Python runtime floors,
+  admitted portability imports, and syntax constraints; callers must not version-check directly; see
+  [ADR-032 Python Portability Boundary][adr-python-portability].
 - **DI**: Dependency Injection; components declare dependencies and an injector provides them.
 - **DRY**: Don't Repeat Yourself; eliminate redundant knowledge and duplicated logic.
 - **Gate**: A required check or policy that must pass before merge/release.

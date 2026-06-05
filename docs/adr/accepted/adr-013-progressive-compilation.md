@@ -82,7 +82,7 @@ structures and only rebuild when registry or graph versions change.
   ExecutionPlan Canonicalization Contract).
 - Retention-aware invalidation aligned with Scope version binding
   ([ADR-001](adr-001-immutability.md), [ADR-005](adr-005-scope-abstraction.md)).
-- Stable topological ordering for dependency graphs (stdlib or backport graphlib).
+- Stable topological ordering for dependency graphs using stdlib `graphlib`.
 
 ### Assumptions
 
@@ -111,13 +111,11 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Backports**: Allowed; graphlib is imported via stdlib path (backport provides the same module
-  path) per [ADR-008](adr-008-backports-integration.md)/
-  [ADR-032](adr-032-python-portability-boundary.md).
+- **Graph runtime**: Use Python 3.12 stdlib `graphlib`; do not add graphlib backport wrappers.
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib/backports; avoid custom graph algorithms.
+- **Dependency reuse**: Prefer stdlib graph algorithms; avoid custom graph algorithms.
 
 **Continued**:
 
@@ -232,7 +230,7 @@ at implementation stage.
 
 1. Plan lookup, incremental compile, and full compile meet the defined targets on CI baselines.
 1. Deterministic token generation is verified with property tests.
-1. graphlib_backport path is exercised on Python < 3.9.
+1. stdlib `graphlib.TopologicalSorter` path is exercised.
 
 ---
 
@@ -249,7 +247,7 @@ at implementation stage.
 
 - **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
 - **[ADR-016](adr-016-global-cache.md)**: Global cache
-- **[ADR-008](adr-008-backports-integration.md)**: Backports integration
+- **[ADR-008](adr-008-backports-integration.md)**: Retired runtime-backport boundary
 - **[ADR-032](adr-032-python-portability-boundary.md)**: Python portability boundary
 
 ---
@@ -311,8 +309,7 @@ def topo_order(edges: Any) -> Any:
 
 Notes:
 
-- Use stdlib graphlib when available; fall back to graphlib_backport with the same import path
-  semantics.
+- Use stdlib `graphlib.TopologicalSorter`.
 - Topological order feeds canonicalization and cache keys.
 
 ---

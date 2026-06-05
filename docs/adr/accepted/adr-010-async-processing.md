@@ -104,11 +104,10 @@ This ADR defines which budgets apply.
 ## Constraints
 
 - **Runtime**: Use asyncio only; no alternative event loops.
-- **Backports**: Use the repo-owned `run_sync_callable` helper (executor-backed) for legacy runtime
-  notes; shared backports must follow [ADR-008](adr-008-backports-integration.md).
-- **Async context managers**: Use `asynccontextmanager` from
-  [ADR-008](adr-008-backports-integration.md) (async-generator backport on Python < 3.7).
-- **Context propagation**: Request scope uses contextvars (stdlib or backport).
+- **Sync offload**: Use the repo-owned `run_sync_callable` helper (executor-backed) for sync work
+  inside async flows.
+- **Async context managers**: Use Python 3.12 stdlib `contextlib.asynccontextmanager`.
+- **Context propagation**: Request scope uses Python 3.12 stdlib `contextvars`.
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-6]; CI matrices and [tox.ini](../../../tox.ini) are
@@ -119,7 +118,8 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib and backports; avoid custom event loop wrappers.
+- **Dependency reuse**: Prefer Python 3.12 stdlib and repo-owned helpers; avoid custom event loop
+  wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
@@ -201,11 +201,11 @@ flowchart LR
 
 ### Risks and Mitigations
 
-| Risk                       | Impact                               | Level  | Mitigation                                                         |
-| -------------------------- | ------------------------------------ | ------ | ------------------------------------------------------------------ |
-| Context switching overhead | Lower gains for CPU work             | Medium | Document suitable scenarios                                        |
-| Version gaps               | Older runtimes need executor offload | Medium | Canonical repo helper `run_sync_callable` plus event-loop fallback |
-| Ordering ambiguity         | Non-deterministic resolution         | Medium | Preserve gather order and stable plan ordering                     |
+| Risk                       | Impact                                | Level  | Mitigation                                                  |
+| -------------------------- | ------------------------------------- | ------ | ----------------------------------------------------------- |
+| Context switching overhead | Lower gains for CPU work              | Medium | Document suitable scenarios                                 |
+| Sync bridging drift        | Sync providers diverge in async flows | Medium | Canonical repo helper `run_sync_callable` plus parity tests |
+| Ordering ambiguity         | Non-deterministic resolution          | Medium | Preserve gather order and stable plan ordering              |
 
 ---
 
@@ -213,8 +213,8 @@ flowchart LR
 
 - **Default path**: Sync Injector remains the primary API.
 - **Async path**: AsyncInjector is optional and explicit.
-- **Fallback**: Provide the repo-owned executor-backed `run_sync_callable` helper where needed; any
-  shared backport must follow [ADR-008](adr-008-backports-integration.md).
+- **Fallback**: Provide the repo-owned executor-backed `run_sync_callable` helper where needed;
+  ADR-008 remains historical context for retired runtime backport paths.
 
 ---
 
@@ -229,7 +229,7 @@ flowchart LR
 
 ## References
 
-- **[ADR-008](adr-008-backports-integration.md)**: Backports integration
+- **[ADR-008](adr-008-backports-integration.md)**: Retired runtime-backport boundary
 - **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
 - **[ADR-013](adr-013-progressive-compilation.md)**: Progressive compilation
 

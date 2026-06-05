@@ -22,9 +22,8 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any
 from typing import Protocol
+from typing import TypedDict
 from typing import cast
-
-from typing_extensions import TypedDict
 
 from di_effect_stdlib.io.path_scan import DEFAULT_SKIP_PARTS
 from di_effect_stdlib.io.path_scan import iter_repo_paths_by_suffix

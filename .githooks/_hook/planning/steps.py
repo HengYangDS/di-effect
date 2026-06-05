@@ -8,9 +8,9 @@ from collections import OrderedDict
 from collections.abc import Callable
 from collections.abc import Iterable
 from collections.abc import Sequence
+from typing import TypedDict
 
 from attrs import frozen
-from typing_extensions import TypedDict
 
 # ============================================================================
 # Types and Constants

@@ -112,8 +112,9 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Backports**: Allowed; typing-only backports use `typing_extensions`
-  ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
+  admitted by the Python portability authority for a missing typing surface; runtime backport
+  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 

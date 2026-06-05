@@ -194,8 +194,8 @@ Before adding a new third-party dependency, all criteria below must hold:
   removing existing helpers to offset added surface area.
 - **No hot-path regressions**: Do not add runtime overhead to core hot paths; optional extras are
   required for heavy or optional features.
-- **Boundary fit**: Compatibility/backport behavior must live behind the Python-portability boundary
-  and follow fail-fast rules for required deps.
+- **Boundary fit**: Runtime-floor and portability-import behavior must live behind the
+  Python-portability boundary and follow fail-fast rules for required deps.
 - **MECE/SSOT alignment**: Dependencies must fit the existing grouping and marker rules; do not
   introduce overlapping capabilities or duplicate sources of truth.
 

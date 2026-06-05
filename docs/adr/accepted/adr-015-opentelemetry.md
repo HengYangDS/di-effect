@@ -82,7 +82,7 @@ configuration?
 - Optional plugin-based tracing.
 - Clear activation mechanism.
 - Stable hook contracts.
-- Context propagation across async boundaries (contextvars/backport).
+- Context propagation across async boundaries using Python 3.12 stdlib `contextvars`.
 - Stable span naming and attribute conventions.
 
 ### Assumptions
@@ -90,7 +90,7 @@ configuration?
 - **Core dependencies**: OpenTelemetry API/SDK are extension dependencies; exporters are optional
   and app-managed.
 - **Exporter config**: Exporters are configured by the application, not core.
-- **Contextvars**: Async context propagation relies on contextvars (stdlib or backport).
+- **Contextvars**: Async context propagation relies on Python 3.12 stdlib `contextvars`.
 
 ### Non-Goals
 
@@ -118,8 +118,9 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Backports**: Allowed; typing-only backports use `typing_extensions`
-  ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
+  admitted by the Python portability authority for a missing typing surface; runtime backport
+  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 

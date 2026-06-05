@@ -11,8 +11,7 @@ Boundary: bundle orchestration and report writing only; concrete checks own thei
 
 from collections.abc import Sequence
 from pathlib import Path
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping

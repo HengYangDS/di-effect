@@ -14,10 +14,9 @@ import traceback
 from collections.abc import Mapping
 from typing import Any
 from typing import Protocol
+from typing import TypedDict
 from typing import cast
-
-from typing_extensions import TypedDict
-from typing_extensions import runtime_checkable
+from typing import runtime_checkable
 
 from di_effect_core.constants import DEFAULT_MAX_RECURSION_DEPTH
 

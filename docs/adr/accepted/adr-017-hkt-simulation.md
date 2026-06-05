@@ -111,16 +111,15 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Backports**: Allowed; typing-only backports use `typing_extensions`
-  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
-  [ADR-008](adr-008-backports-integration.md).
-- **Type system**: Use typing and typing_extensions only; no type-checker plugins.
+- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
+  admitted by the Python portability authority for a missing typing surface; runtime backport
+  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
+- **Type system**: Use Python 3.12 stdlib `typing`; no type-checker plugins.
 - **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2].
 - **TypeVar Policy**: Core type variables follow [ADR-009](adr-009-type-variable-management.md).
 - **FP Boundary**: Result and Effect are the only FP abstractions in core
   ([ADR-003](adr-003-effect-standardization.md)).
-- **Dependency Policy**: Limit typing dependencies to stdlib and `typing_extensions`; avoid external
-  typing plugins in core.
+- **Dependency Policy**: Limit typing dependencies to stdlib; avoid external typing plugins in core.
 
 **Continued**:
 
@@ -249,8 +248,7 @@ in extensions.
 #### Protocol Sketch - Illustrative Only
 
 ```python
-from typing import Callable, TypeVar
-from typing_extensions import Protocol
+from typing import Callable, Protocol, TypeVar
 
 A = TypeVar("A")
 B = TypeVar("B")

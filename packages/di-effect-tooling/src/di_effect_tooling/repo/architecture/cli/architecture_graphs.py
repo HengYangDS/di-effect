@@ -13,8 +13,7 @@ sibling package modules.
 
 from collections.abc import Callable
 from pathlib import Path
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 import di_effect_tooling.lint.cli.import_linter as import_linter
 import di_effect_tooling.repo.architecture.cli.grimp as grimp

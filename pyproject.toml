@@ -533,7 +533,7 @@ ignore-names = [
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
-ignore-decorators = ["typing.overload", "typing_extensions.overload"]
+ignore-decorators = ["typing.overload"]
 
 [tool.ruff.lint.pydoclint]
 ignore-one-line-docstrings = true

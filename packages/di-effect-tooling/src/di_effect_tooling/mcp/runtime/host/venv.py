@@ -68,6 +68,7 @@ def resolve_mcp_python(
     venv_path_value = str(venv_path)
     candidate = _venv_python_path(venv_path_value)
     if Path(candidate).exists():
+        _require_mcp_venv_python_floor(candidate)
         if ensure_venv_flag:
             _ensure_mcp(candidate, runtime_spec.mcp_version)
             _ensure_repo_packages(candidate, repo_root_path, runtime_spec.repo_packages)
@@ -79,12 +80,7 @@ def resolve_mcp_python(
         return candidate
     if not ensure_venv_flag:
         return python_cmd
-    major, minor = _python_version(python_cmd)
-    if (major, minor) < _MIN_MCP_VENV_PYTHON:
-        raise SystemExit(
-            'Python >= 3.12 required for MCP venv. '
-            'Run with a 3.12+ interpreter or pass --mcp-python <path>.'
-        )
+    _require_mcp_venv_python_floor(python_cmd)
     return _ensure_venv(
         venv_path_value,
         python_cmd,
@@ -109,6 +105,15 @@ def _python_version(python_cmd: str) -> tuple[int, int]:
     output = command_stdout(result).strip()
     major, minor = output.split('.')
     return int(major), int(minor)
+
+
+def _require_mcp_venv_python_floor(python_cmd: str) -> None:
+    major, minor = _python_version(python_cmd)
+    if (major, minor) < _MIN_MCP_VENV_PYTHON:
+        raise SystemExit(
+            'Python >= 3.12 required for MCP venv. '
+            'Run with a 3.12+ interpreter or pass --mcp-python <path>.'
+        )
 
 
 def _resolve_explicit_python(python_cmd: str) -> str:
@@ -439,14 +444,3 @@ def _compatible_upper_bound(version: str) -> str | None:
 
 def _install_spec(python_path: str, install_spec: str) -> None:
     run_command([python_path, '-m', 'pip', 'install', install_spec], check=True)
-
-
-# ============================================================================
-# Module State
-# ============================================================================
-
-_INSTALL_SPEC_PATTERN = re.compile(
-    r'^\s*(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]+\])?\s*(?P<specifier>.*)$'
-)
-_MIN_COMPATIBLE_RELEASE_PARTS = 2
-_SPECIFIER_OPERATORS = ('===', '==', '!=', '>=', '<=', '~=', '>', '<')

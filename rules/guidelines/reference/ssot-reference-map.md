@@ -49,7 +49,8 @@ map points to the domain map (or the parent document for split sections).
 - Value-object standard: direct `attrs` imports with package-local dependency declarations.
 - Stdlib APIs: import Python 3.12 modules directly (`functools`, `contextlib`, `datetime`,
   `importlib.metadata`, `importlib.resources`, `pathlib`, `shlex`, `tomllib`, `zoneinfo`).
-- Typing extensions: `typing_extensions` where runtime or static contracts require it.
+- Typing surfaces: prefer Python 3.12 stdlib `typing`; use `typing_extensions` only when the Python
+  portability authority admits a missing future typing surface.
 - Process execution compat: use `di_effect_tooling.process.commands.execution.run.run_command` on
   repo Python surfaces; use `stdout/stderr=subprocess.PIPE` plus `universal_newlines=True` in
   self-contained hooks/tests that cannot rely on repo imports.

@@ -29,8 +29,8 @@ links:
 > **Boundary Statement**: This ADR governs di-effect-core core TypeVar definitions and naming rules;
 > user code and plugins are out of scope.
 >
-> **Ops Note**: No dual-path dependencies; enforcement is via review and type-checking policy
-> (runtime backports are handled in [ADR-008](adr-008-backports-integration.md)).
+> **Ops Note**: No dual-path dependencies; enforcement is via review and type-checking policy;
+> runtime backport wrappers are retired.
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -101,8 +101,8 @@ composable, and stable across modules under Python 3.12-3.14?
 
 **Continued**:
 
-- **Decorator signatures**: Use ParamSpec/Concatenate from typing_extensions; ParamSpec is
-  local-only and not part of the core registry.
+- **Decorator signatures**: Use `ParamSpec`/`Concatenate` from Python 3.12 stdlib `typing`;
+  `ParamSpec` is local-only and not part of the core registry.
 
 ### Assumptions
 
@@ -127,12 +127,12 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-3]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Backports**: `typing_extensions` is the only allowed typing backport; runtime backports are
-  handled in [ADR-008](adr-008-backports-integration.md).
+- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
+  admitted by the Python portability authority for a missing typing surface; runtime backport
+  wrappers are retired.
 - **Project Standard**: Follow [Guidelines: Context + Rationale (Docs Mirror)][ref-2]; no PEP 695
   syntax; use classic TypeVar.
-- **Dependency Policy**: Restrict typing dependencies to `typing_extensions`; avoid extra typing
-  libraries in core.
+- **Dependency Policy**: Prefer Python 3.12 stdlib `typing`; avoid extra typing libraries in core.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
@@ -290,12 +290,12 @@ TypeVars but cannot shadow core names.
 
 ## References
 
-- **[ADR-008](adr-008-backports-integration.md)**: Runtime backports (out of scope here)
+- **[ADR-008](adr-008-backports-integration.md)**: Retired runtime-backport boundary
 - **[ADR-023](adr-023-result-type-definition.md)**: Result type definition depends on this TypeVar
   policy
 - PEP 483: The Theory of Type Hints
 - PEP 484: Type Hints
-- typing_extensions documentation
+- Python `typing` documentation
 
 ---
 

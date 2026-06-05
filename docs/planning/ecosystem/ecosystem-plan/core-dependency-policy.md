@@ -17,7 +17,7 @@ APIs are imported directly and no compatibility package owns backports or facade
 
 `di-effect-core` owns only dependencies needed by core runtime semantics:
 
-- value-object and typing metadata: `attrs`, `typing-extensions`, `packaging`
+- value-object and metadata support: `attrs`, `packaging`
 - immutable data and map backend policy: `pyrsistent`
 - plugin/runtime support: `pluggy`, `lazy-object-proxy`
 - bounded cache/resilience support: `cachetools`

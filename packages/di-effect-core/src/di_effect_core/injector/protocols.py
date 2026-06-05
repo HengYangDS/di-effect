@@ -15,8 +15,7 @@ from collections.abc import Awaitable
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 from typing import Protocol
-
-from typing_extensions import runtime_checkable
+from typing import runtime_checkable
 
 from di_effect_core.graph.core import DependencyGraph
 from di_effect_core.hooks.core import HookManager

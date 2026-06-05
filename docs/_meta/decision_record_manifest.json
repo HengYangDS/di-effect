@@ -180,7 +180,6 @@
       "record_reviewed": "2026-05-13",
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [
-        "ADR-008",
         "ADR-009",
         "ADR-012",
         "ADR-013",
@@ -237,7 +236,6 @@
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [
         "ADR-002",
-        "ADR-008",
         "ADR-009",
         "ADR-017",
         "ADR-023",
@@ -263,7 +261,6 @@
       "references": [
         "ADR-002",
         "ADR-007",
-        "ADR-008",
         "ADR-009",
         "ADR-011",
         "ADR-023",
@@ -567,7 +564,6 @@
       "references": [
         "ADR-002",
         "ADR-003",
-        "ADR-008",
         "ADR-009",
         "ADR-023"
       ],
@@ -668,7 +664,6 @@
       "references": [
         "ADR-002",
         "ADR-007",
-        "ADR-008",
         "ADR-011",
         "ADR-017",
         "ADR-022",
@@ -790,7 +785,6 @@
       "record_reviewed": "2026-05-13",
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [
-        "ADR-008",
         "ADR-009",
         "ADR-011",
         "ADR-023",
@@ -842,7 +836,6 @@
       "references": [
         "ADR-004",
         "ADR-007",
-        "ADR-008",
         "ADR-009",
         "ADR-021",
         "ADR-023",
@@ -869,7 +862,6 @@
       "reference_map": "[ADR Index](../adr-index.md)",
       "references": [
         "ADR-001",
-        "ADR-008",
         "ADR-009",
         "ADR-011",
         "ADR-012",

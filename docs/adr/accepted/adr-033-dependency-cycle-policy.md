@@ -92,7 +92,7 @@ explicit lazy breaks?
 ### Assumptions
 
 - Dependency graphs use DepKey identity ([ADR-030](adr-030-dependency-key-policy.md)).
-- graphlib or graphlib_backport provides deterministic cycle detection.
+- stdlib `graphlib` provides deterministic cycle detection.
 - Lazy dependencies are declared explicitly by the provider signature or registration.
 
 ### Non-Goals
@@ -113,8 +113,7 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-5]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Backports**: Use `graphlib` stdlib or `graphlib_backport` on Python < 3.9
-  ([ADR-008](adr-008-backports-integration.md)).
+- **Graph runtime**: Use Python 3.12 stdlib `graphlib`; do not add graphlib backport wrappers.
 - **DepKey identity**: Dependency identity uses DepKey wrappers
   ([ADR-030](adr-030-dependency-key-policy.md)).
 - **Error policy**: Dependency cycles are framework errors
@@ -128,7 +127,7 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib/backports and `lazy-object-proxy` where a Lazy proxy is
+- **Dependency reuse**: Prefer stdlib graph algorithms and `lazy-object-proxy` where a Lazy proxy is
   required; avoid bespoke graph algorithms.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -259,7 +258,7 @@ flowchart LR
 ## References
 
 - [ADR-007](adr-007-exceptions-implementation.md): Exceptions implementation strategy
-- [ADR-008](adr-008-backports-integration.md): Backports integration
+- [ADR-008](adr-008-backports-integration.md): Retired runtime-backport boundary
 - [ADR-028](adr-028-error-channel-policy.md): Error channel policy
 - [ADR-030](adr-030-dependency-key-policy.md): Dependency key policy
 - [ADR-001](adr-001-immutability.md): Immutability for core data structures

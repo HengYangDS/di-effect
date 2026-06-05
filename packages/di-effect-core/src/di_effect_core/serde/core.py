@@ -26,9 +26,9 @@ from functools import singledispatch
 from typing import Final
 from typing import Protocol
 from typing import cast
+from typing import runtime_checkable
 
 import attrs
-from typing_extensions import runtime_checkable
 
 from di_effect_core.constants import DEFAULT_ENCODING
 from di_effect_core.constants import DEFAULT_MAX_COLLECTION_SIZE

@@ -1,4 +1,4 @@
-"""Repo dev requirements helpers (SSOT).
+"""Repo dev requirements helpers.
 
 Responsibility: Load and normalize ``[tool.di_effect.dev_requirements]`` from root pyproject.
 Usage: Import collect_dev_requirements()/load_dev_requirements_config() for repo tooling.

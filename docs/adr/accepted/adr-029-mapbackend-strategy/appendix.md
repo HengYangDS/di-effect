@@ -14,8 +14,7 @@ Date: 2026-04-14
 ## MapBackend selection sketch - illustrative
 
 ```python
-from typing import Any, Callable, Iterable, Optional, Tuple
-from typing_extensions import Protocol
+from typing import Any, Callable, Iterable, Optional, Protocol, Tuple
 from collections.abc import Mapping
 
 

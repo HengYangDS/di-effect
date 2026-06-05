@@ -45,9 +45,9 @@ package), **Planned** (not delivered).
 
 ### Tier 1: Core
 
-| Package        | Dependencies                                                                           | Responsibility                                   | Status      |
-| -------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------- |
-| di-effect-core | attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools | Core runtime + Effect + computation algebra + DI | Implemented |
+| Package        | Dependencies                                                        | Responsibility                                   | Status      |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------------ | ----------- |
+| di-effect-core | attrs, pyrsistent, pluggy, lazy-object-proxy, packaging, cachetools | Core runtime + Effect + computation algebra + DI | Implemented |
 
 ### Tier 2: Domain Extensions
 

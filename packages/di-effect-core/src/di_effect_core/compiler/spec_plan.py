@@ -11,8 +11,7 @@ Boundary: No execution logic.
 
 from typing import Protocol
 from typing import TypeVar
-
-from typing_extensions import runtime_checkable
+from typing import runtime_checkable
 
 # ============================================================================
 # Types and Constants

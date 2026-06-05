@@ -18,9 +18,9 @@ Project-specific reference for Python 3.12-3.14 support.
 
 | Feature                                      | Canonical Form                                 | When                                      |
 | -------------------------------------------- | ---------------------------------------------- | ----------------------------------------- |
-| Protocol                                     | `typing_extensions.Protocol` when required     | Runtime-visible protocol contracts        |
-| ParamSpec                                    | `typing_extensions.ParamSpec`                  | Decorator signatures                      |
-| Literal                                      | `typing_extensions.Literal` when required      | Runtime-visible literal contracts         |
+| Protocol                                     | `typing.Protocol`                              | Runtime-visible protocol contracts        |
+| ParamSpec                                    | `typing.ParamSpec`                             | Decorator signatures                      |
+| Literal                                      | `typing.Literal`                               | Runtime-visible literal contracts         |
 | TYPE_CHECKING                                | `typing.TYPE_CHECKING`                         | Circular imports                          |
 | cache / cached_property                      | `functools.cache`, `functools.cached_property` | General cache helpers                     |
 | singledispatchmethod                         | `functools.singledispatchmethod`               | Dispatch method definitions               |

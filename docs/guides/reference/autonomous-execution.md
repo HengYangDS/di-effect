@@ -258,14 +258,14 @@ Docker runtime substrate:
 - Local emulator defaults are pinned to repo-local files:
   [`.config/ci/emulators/act.yml`](../../../.config/ci/emulators/act.yml) and
   [`.config/ci/emulators/gitlab.yml`](../../../.config/ci/emulators/gitlab.yml).
-- Local tox compatibility matrix lanes are pinned to:
+- Local tox matrix projection lanes are pinned to:
   [`.config/ci/emulators/act.matrix.yml`](../../../.config/ci/emulators/act.matrix.yml) and
   [`.config/ci/emulators/gitlab.matrix.yml`][config-gitlab-matrix].
 - Optional container shell (after runtime start) via [`justfile`](../../../justfile):
   `autonomy-tmux`, which delegates to Docker Compose runtime exec.
 - CI emulator readiness check (after runtime start): `di-effect ci emulation --mode check`.
 - Execute both emulator lanes (after runtime start): `di-effect ci emulation --mode both`.
-- Execute both tox compatibility matrix lanes (after runtime start):
+- Execute both tox matrix projection lanes (after runtime start):
   `di-effect ci emulation --mode both --act-workflow .config/ci/emulators/act.matrix.yml
   --gitlab-pipeline-file .config/ci/emulators/gitlab.matrix.yml`.
 

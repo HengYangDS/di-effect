@@ -14,9 +14,8 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
+from typing import TypedDict
 from typing import cast
-
-from typing_extensions import TypedDict
 
 from di_effect_tooling.repo.paths.output import ensure_output_dir
 from di_effect_tooling.repo.runtime.artifacts.writing.json_mapping import write_json_mapping_path

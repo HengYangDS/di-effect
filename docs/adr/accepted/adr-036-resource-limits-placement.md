@@ -64,7 +64,7 @@ links:
 The di-effect ecosystem follows a five-tier architecture
 ([ADR-020](adr-020-enterprise-architecture.md)):
 
-1. **Compat**: Runtime backports and backends
+1. **Runtime boundary**: Python 3.12 stdlib surfaces and backend selection
 1. **Core**: Pure dependency injection kernel
 1. **Stdlib**: Optional utilities (config/serde/logging)
 1. **Extensions**: Specialized packages (perf, observability, data, orchestration)
@@ -123,8 +123,7 @@ This ADR resolves the placement question definitively.
 
 ### Assumptions
 
-- Core depends on: compat, typing-extensions, packaging, pyrsistent, pluggy, lazy-object-proxy,
-  cachetools
+- Core depends on: attrs, packaging, pyrsistent, pluggy, lazy-object-proxy, cachetools
 - Extensions depend on core but not on each other
 - Users install optional runtime extras explicitly (for example
   `pip install di-effect-core[resilience] di-effect-stdlib[parallel] di-effect-adapters[redis]`)

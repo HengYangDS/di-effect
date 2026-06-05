@@ -10,8 +10,7 @@ import time
 from collections.abc import Mapping as MappingABC
 from collections.abc import Sequence
 from pathlib import Path
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping

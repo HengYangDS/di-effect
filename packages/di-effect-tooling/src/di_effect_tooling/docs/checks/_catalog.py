@@ -11,8 +11,7 @@ Boundary: internal constants and lightweight planning contracts only; no command
 
 from collections.abc import Callable
 from collections.abc import Sequence
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 from di_effect_tooling.repo.policy.contracts.root_guidance import ROOT_GUIDANCE_DOC_TARGETS
 

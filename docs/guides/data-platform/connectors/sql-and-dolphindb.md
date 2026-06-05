@@ -197,9 +197,7 @@ Notes:
 - **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
-from typing import Mapping
-
-from typing_extensions import Protocol
+from typing import Mapping, Protocol
 
 
 class SourceConnector(Protocol):
@@ -421,9 +419,7 @@ Notes:
 - **Reference map**: [SQL-First Extraction and Loading](#sql-first-extraction-and-loading)
 
 ```python
-from typing import Mapping
-
-from typing_extensions import Protocol
+from typing import Mapping, Protocol
 
 
 class DolphinDbClient(Protocol):

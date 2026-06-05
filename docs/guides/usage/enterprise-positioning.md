@@ -281,10 +281,12 @@ Non-negotiables:
 
 - Mechanism: reuse curated packages from [`pyproject.toml`](../../../pyproject.toml).
 - Reuse: standard retry/cache/logging/metrics across services.
-- Constraints: no core dependency inflation; optional dependencies lazy; use compat/backports.
+- Constraints: no core dependency inflation; optional dependencies lazy; use stdlib and admitted
+  optional packages through canonical boundaries.
 - ADR links: [ADR-020](../../adr/accepted/adr-020-enterprise-architecture.md),
   [ADR-025](../../adr/accepted/adr-025-optional-dependencies.md),
-  [ADR-008](../../adr/accepted/adr-008-backports-integration.md).
+  [ADR-008](../../adr/accepted/adr-008-backports-integration.md) for retired runtime-backport
+  context.
 - Example: [APP-REUSE-001][ref-2].
 
 ### Provider Manifest - Data-Driven Registration

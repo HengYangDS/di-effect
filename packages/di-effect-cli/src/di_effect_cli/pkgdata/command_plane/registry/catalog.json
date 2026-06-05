@@ -3914,7 +3914,7 @@
         "tox-matrix"
       ],
       "module": "di_effect_tooling.tests.matrix.tox",
-      "help": "Run the tox compatibility matrix inside Docker.",
+      "help": "Run the Python 3.12+ tox matrix projection inside Docker.",
       "example": "di-effect test tox-matrix --pull"
     },
     {

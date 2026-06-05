@@ -273,7 +273,7 @@ a second documentation authority.
   [RUN-41](docs/guides/reference/runbook-registry.md).
 - Smoke scripts (env-gated): [RUN-24](docs/guides/reference/runbook-registry.md) /
   [RUN-25](docs/guides/reference/runbook-registry.md) (set `DI_EFFECT_SMOKE_ENABLE=1`).
-- Run tox quality gates: [RUN-98](docs/guides/reference/runbook-registry.md).
+- Optional tox matrix projection: [RUN-98](docs/guides/reference/runbook-registry.md).
 
 ### Tooling and IDE
 

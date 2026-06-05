@@ -14,8 +14,7 @@ Boundary: Executes local repo commands only; no network access or remote publica
 import re
 import sys
 from pathlib import Path
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.io.text import read_text

@@ -127,7 +127,7 @@ def test_resolve_explicit_python_accepts_path_command(monkeypatch: pytest.Monkey
     assert resolved == '/opt/py/bin/python3.12'
 
 
-def test_resolve_mcp_python_rejects_pre_python312_managed_venv(
+def test_resolve_mcp_python_rejects_pre_python312_creation_interpreter(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setattr(
@@ -148,6 +148,40 @@ def test_resolve_mcp_python_rejects_pre_python312_managed_venv(
             python_cmd='python3.11',
             ensure_venv_flag=True,
         )
+
+
+def test_resolve_mcp_python_rejects_existing_pre_python312_managed_venv(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    venv_python = tmp_path / 'mcp' / 'bin' / 'python'
+    venv_python.parent.mkdir(parents=True)
+    venv_python.write_text('', encoding='utf-8')
+    queried: list[str] = []
+    monkeypatch.setattr(
+        venv_module,
+        '_resolve_layout',
+        lambda *_args: SimpleNamespace(var_dirname='var', venv_dirname='venvs'),
+    )
+    monkeypatch.setattr(venv_module, '_resolve_runtime_spec', lambda *_args: SimpleNamespace())
+    monkeypatch.setattr(
+        venv_module, 'resolve_venv_path', lambda *_args, **_kwargs: tmp_path / 'mcp'
+    )
+
+    def fake_python_version(python_cmd: str) -> tuple[int, int]:
+        queried.append(python_cmd)
+        return 3, 11
+
+    monkeypatch.setattr(venv_module, '_python_version', fake_python_version)
+
+    with pytest.raises(SystemExit, match='Python >= 3.12 required for MCP venv'):
+        venv_module.resolve_mcp_python(
+            repo_root_path=str(tmp_path),
+            mcp_python=None,
+            python_cmd='python3.12',
+            ensure_venv_flag=False,
+        )
+
+    assert queried == [str(venv_python)]
 
 
 def test_resolve_explicit_python_preserves_repo_venv_symlink_path(tmp_path: Path) -> None:

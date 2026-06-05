@@ -10,8 +10,7 @@ Boundary: structural contracts only; no command construction, scope discovery, o
 # ============================================================================
 
 from pathlib import Path
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 # ============================================================================
 # Types and Constants

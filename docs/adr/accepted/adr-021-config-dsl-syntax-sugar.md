@@ -84,7 +84,8 @@ without compromising type safety?
 - Optional configuration-driven setup.
 - Clear boundary between config layer and core APIs.
 - Validation and mapping tools for configuration input.
-- Use standard formats (TOML/JSON/.env) with existing parsers/backports, not custom parsers.
+- Use standard formats (TOML/JSON/.env) with stdlib parsers or admitted optional packages, not
+  custom parsers.
 - Map configuration into typed [`attrs.frozen`][ref-1] objects before execution.
 - Support layered config (defaults, env overrides, secrets) without custom DSLs.
 
@@ -119,8 +120,8 @@ This ADR defines which budgets apply.
 - **Error policy**: Config errors are framework errors ([ADR-028](adr-028-error-channel-policy.md))
   and must be safe-loggable ([ADR-011](adr-011-observability-strategy.md),
   [ADR-026](adr-026-serialization-strategy.md)).
-- **Backports**: Allowed; parsing uses stdlib/backports
-  ([ADR-008](adr-008-backports-integration.md)) when the relevant scope requires it.
+- **Parsing compatibility**: Use Python 3.12 stdlib parsers where available and optional
+  dependencies for non-stdlib formats; do not add local parser or backport wrappers.
 - **Project Standard**: Use [`attrs.frozen`][ref-4] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-5]).
 
@@ -138,7 +139,7 @@ custom DSL in core.
 
 **Notes**:
 
-- Config layer parses TOML/JSON/.env via stdlib/backports or optional dependencies.
+- Config layer parses TOML/JSON/.env via Python 3.12 stdlib and optional dependencies.
 - YAML parsing is out of core scope; users may supply their own parser if the relevant scope
   requires it.
 - The adapter maps config to typed [`attrs.frozen`][ref-6] models before [`Injector`][ref-7]

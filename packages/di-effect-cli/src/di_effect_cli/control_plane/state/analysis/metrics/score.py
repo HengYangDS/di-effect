@@ -11,8 +11,7 @@ Boundary: Pure scoring logic; no persistence or I/O.
 
 from datetime import datetime
 from pathlib import Path
-
-from typing_extensions import TypedDict
+from typing import TypedDict
 
 from di_effect_cli.control_plane.core.time import parse_ts
 from di_effect_cli.control_plane.payload.coercion import object_dict

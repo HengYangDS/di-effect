@@ -68,12 +68,12 @@ di-effect-core supports multiple optional capabilities (observability, backends,
 adapters). These features should not force hard dependencies at import time, but must remain
 discoverable, version-checked, and observable when activated.
 
-The core package includes independent implementations for exceptions, backports, backends, and
-serde; the optional loader is a core module that coexists with these foundations.
+The core package includes independent implementations for exceptions, backend selection, and serde;
+the optional loader is a core module that coexists with these foundations.
 
 The existing optional loader in prior code provides a strong baseline: lazy imports, version
 validation, thread safety, and hook integration. di-effect-core will implement an independent module
-with equivalent semantics, aligned with core exceptions and backports.
+with equivalent semantics, aligned with core exceptions and backend selection.
 
 ---
 
@@ -97,7 +97,7 @@ deterministic behavior, version validation, thread safety, and observability?
 - Provide `optional_available(optional_proxy, override=None)` for SSOT availability checks.
 - Provide `require_optional(optional_proxy, feature, label, module=None)` for consistent optional
   import handling.
-- Version validation uses PEP 440 specifiers and `importlib.metadata` via backports.
+- Version validation uses PEP 440 specifiers and Python 3.12 stdlib `importlib.metadata`.
 - Version lookup uses a bounded LRU cache to avoid repeated metadata calls.
 - Provide an opt-in hook adapter (`optional_with_hooks`) that emits `di.optional.resolve`
   ([ADR-027](adr-027-hook-contracts.md)).
@@ -108,8 +108,7 @@ deterministic behavior, version validation, thread safety, and observability?
 ### Assumptions
 
 - [`di_effect_core.exceptions.DependencyError`][ref-2] exists and is the canonical error type.
-- [`importlib.metadata`][ref-3] provides `version()` for package lookup (backports shim remains
-  available).
+- [`importlib.metadata`][ref-3] provides `version()` for package lookup.
 - [`di_effect_core.hooks.core.HookManager`][ref-4] is the plugin manager; optional hook emission
   uses it ([ADR-027](adr-027-hook-contracts.md)).
 - `lazy-object-proxy` and `packaging` are core dependencies.
@@ -138,9 +137,7 @@ This ADR defines which budgets apply.
   bespoke frameworks.
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
 - **Error Type**: Use [`di_effect_core.exceptions.DependencyError`][ref-5] only.
-- **Backports**: Version lookup must use [`importlib.metadata`][ref-6] (backports shim remains
-  available) ([ADR-008](adr-008-backports-integration.md),
-  [ADR-032](adr-032-python-portability-boundary.md)).
+- **Package metadata**: Version lookup must use Python 3.12 stdlib [`importlib.metadata`][ref-6].
 - **Extension index**: Optional extensions are listed in
   [ADR-020](adr-020-enterprise-architecture.md).
 
@@ -308,8 +305,7 @@ flowchart LR
 
 ## Compatibility Strategy
 
-- Use [`importlib.metadata`][ref-14] for version lookup across Python versions (backports shim
-  remains available).
+- Use Python 3.12 stdlib [`importlib.metadata`][ref-14] for version lookup.
 - Use PEP 440 validation via `packaging.SpecifierSet`.
 - Keep error semantics aligned with `DependencyError`.
 - Maintain API parity with prior optional loader to ease migration.
@@ -330,7 +326,7 @@ flowchart LR
 ## References
 
 - **[ADR-007](adr-007-exceptions-implementation.md)**: Exceptions implementation strategy
-- **[ADR-008](adr-008-backports-integration.md)**: Backports Integration
+- **[ADR-008](adr-008-backports-integration.md)**: Retired runtime-backport boundary
 - **[ADR-030](adr-030-dependency-key-policy.md)**: Dependency key policy
 - **[ADR-032](adr-032-python-portability-boundary.md)**: Python portability boundary
 - **[ADR-011](adr-011-observability-strategy.md)**: Observability Strategy

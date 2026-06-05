@@ -119,8 +119,9 @@ This ADR defines which budgets apply.
   projections.
 - **Context Isolation**: Request scope uses stdlib `contextvars`; retired compatibility-lane
   backport notes remain in [ADR-008](adr-008-backports-integration.md) as historical context.
-- **Backports**: Allowed; typing-only backports use `typing_extensions`
-  ([ADR-009](adr-009-type-variable-management.md)).
+- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
+  admitted by the Python portability authority for a missing typing surface; runtime backport
+  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Immutability**: Core DI components follow [ADR-001](adr-001-immutability.md); MapBackend
@@ -130,7 +131,7 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in
+- **Dependency reuse**: Prefer stdlib and admitted packages listed in
   [`pyproject.toml`](../../../pyproject.toml) (no custom context stacks).
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 
@@ -185,7 +186,7 @@ This ADR defines which budgets apply.
 ### Derivation Steps - From Invariants to Design
 
 1. Lifecycle consistency -> define Singleton/Transient/Request.
-1. Isolation invariant -> Request uses contextvars or backport.
+1. Isolation invariant -> Request uses Python 3.12 stdlib `contextvars`.
 
 ---
 
@@ -227,11 +228,11 @@ manipulates scope storage directly.
 
 ### Risks and Mitigations
 
-| Risk                     | Impact                              | Level  | Mitigation                                |
-| ------------------------ | ----------------------------------- | ------ | ----------------------------------------- |
-| contextvars availability | 3.6 requires `contextvars` backport | Medium | Backport dependency and fallback strategy |
-| Misused scope            | Resource leaks                      | Medium | Documentation and cleanup hooks           |
-| Version mixing           | Inconsistent instances              | Medium | Scope version binding + reset rules       |
+| Risk                  | Impact                              | Level  | Mitigation                                 |
+| --------------------- | ----------------------------------- | ------ | ------------------------------------------ |
+| Scope context leakage | Request/session state crosses tasks | Medium | `contextvars` token reset on scope exit    |
+| Misused scope         | Resource leaks                      | Medium | Documentation and cleanup hooks            |
+| Version mixing        | Inconsistent instances              | Medium | Scope version binding + explicit reset API |
 
 ---
 
@@ -248,7 +249,7 @@ manipulates scope storage directly.
 
 - **[ADR-001](adr-001-immutability.md)**: Immutability for core data structures
 - **[ADR-029](adr-029-mapbackend-strategy.md)**: MapBackend strategy and diagnostics
-- **[ADR-008](adr-008-backports-integration.md)**: Backports integration
+- **[ADR-008](adr-008-backports-integration.md)**: Retired runtime-backport boundary
 - **[ADR-012](adr-012-thread-safety.md)**: Thread safety strategy
 - **[ADR-032](adr-032-python-portability-boundary.md)**: Python portability boundary
 
@@ -331,7 +332,7 @@ class ScopeManager:
 
 Notes:
 
-- Request scope uses contextvars (stdlib or backport with the same import path).
+- Request scope uses Python 3.12 stdlib `contextvars`.
 - Session scope is bound explicitly via SessionToken for cross-thread sharing.
 - Scope binds to a version; new versions require a new Scope or explicit reset.
 

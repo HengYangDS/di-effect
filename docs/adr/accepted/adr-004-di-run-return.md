@@ -114,9 +114,9 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Backports**: Allowed; typing-only backports use `typing_extensions`
-  ([ADR-009](adr-009-type-variable-management.md)); runtime gaps use
-  [ADR-008](adr-008-backports-integration.md).
+- **Typing compatibility**: Prefer stdlib typing surfaces; use `typing_extensions` only when
+  admitted by the Python portability authority for a missing typing surface; runtime backport
+  wrappers are retired ([ADR-009](adr-009-type-variable-management.md)).
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
 - **Observability**: Exceptions and Result logs use safe encoding
@@ -125,7 +125,7 @@ This ADR defines which budgets apply.
 **Continued**:
 
 - **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **Dependency reuse**: Prefer stdlib/backports and packages listed in
+- **Dependency reuse**: Prefer stdlib and admitted packages listed in
   [`pyproject.toml`](../../../pyproject.toml); avoid bespoke wrappers.
 - **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
 

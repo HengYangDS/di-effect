@@ -1,7 +1,7 @@
-"""Package-owned Docker tox-matrix CLI and runtime.
+"""Package-owned Docker tox-matrix projection runtime.
 
 Responsibility: expose the canonical Docker tox-matrix CLI,
-execute the compatibility matrix, and write the JSON report.
+execute the Python 3.12+ matrix projection, and write the JSON report.
 Usage: invoke via `di-effect test tox-matrix`
 or call `run(args)` from package workflows/tests.
 Boundary: CLI binding plus matrix execution and report writing only.
@@ -57,7 +57,10 @@ DEFAULTS = RuntimeNamespace(
 # CLI
 # ============================================================================
 
-app = typer.Typer(help='Run tox env matrix inside Docker.', add_completion=False)
+app = typer.Typer(
+    help='Run the Python 3.12+ tox matrix projection inside Docker.',
+    add_completion=False,
+)
 
 TOX_EXTRA_ARGS_OPTION = typer.Option(
     DEFAULTS.tox_extra_args,
@@ -123,7 +126,7 @@ def command(  # noqa: PLR0913
 
 
 def run(args: RuntimeNamespace) -> int:
-    """Run tox compatibility envs in Docker across supported Python versions."""
+    """Run tox matrix envs in Docker across active Python versions."""
     versions = parse_versions(str(getattr(args, 'versions', DEFAULTS.versions)))
     root = repo_root()
     report_path = resolve_repo_path(root, str(getattr(args, 'report_path', DEFAULTS.report_path)))

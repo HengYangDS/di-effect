@@ -26,7 +26,7 @@ _MAJOR_DIVIDER = '# ============================================================
 _MINOR_DIVIDER = '# ---------------------------------------------------------------------------'
 _MIN_VARIANTS = 2
 _RUNTIME_GROUPS = [
-    ('Type System + Metadata', ['attrs', 'typing-extensions', 'packaging']),
+    ('Type System + Metadata', ['attrs', 'packaging']),
     ('Immutable Data', ['pyrsistent']),
     ('Plugin/Runtime', ['pluggy', 'lazy-object-proxy']),
     ('Caching/Resilience', ['cachetools', 'tenacity']),

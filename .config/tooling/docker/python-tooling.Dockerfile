@@ -17,7 +17,6 @@ RUN pip install --no-cache-dir --upgrade pip \
         pyyaml \
         sqlalchemy \
         typer \
-        typing-extensions \
         uvicorn
 
 RUN pip install --no-cache-dir 'dolphindb>=3.0.4.2' || true
