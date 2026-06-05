@@ -7,7 +7,9 @@
 Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo OpenSpec Validation Tracks Direct Capability Semantics
 
 Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract
@@ -407,8 +409,8 @@ from axes that are retained by live capability profiles.
 ### Requirement: Routing Signals Publish Residual Governance
 
 Repository OpenSpec routing-signal artifacts MUST publish residual governance metadata that
-distinguishes archived facet diagnostics, live capability adoption signals, and profile repair
-state without changing route resolution behavior.
+distinguishes archived facet diagnostics, live capability adoption signals, and profile repair state
+without changing route resolution behavior.
 
 #### Scenario: routing JSON separates archived invalid facets
 
