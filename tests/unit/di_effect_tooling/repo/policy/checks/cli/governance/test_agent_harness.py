@@ -334,6 +334,83 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
     ) in output
 
 
+def test_agent_harness_status_cli_renders_external_reference_models(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 4,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 0,
+                'external_reference_count': 2,
+                'maintenance_question_count': 0,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 0,
+                'deferred_maintenance_question_count': 0,
+                'review_trigger_count': 0,
+                'feedback_loop_count': 0,
+                'external_mechanism_facet_count': 2,
+                'residue_counts': {'closed': 1},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'external_reference_models': (
+                {
+                    'id': 'github-spec-kit',
+                    'name': 'GitHub Spec Kit',
+                    'observed_date': '2026-06-05',
+                    'observed_pattern': 'Spec-driven implementation workflow.',
+                    'repo_decision': 'Use as external evidence only.',
+                    'mechanism_facets': ('spec-change-lifecycle', 'implementation-execution'),
+                    'repo_projection_refs': ('surface_families', 'proof_lanes'),
+                },
+                {
+                    'id': 'superpowers',
+                    'name': 'Superpowers',
+                    'observed_date': '2026-06-05',
+                    'observed_pattern': 'Method, skill, and review-loop packaging.',
+                    'repo_decision': 'Absorb bounded patterns without importing authority.',
+                    'mechanism_facets': ('skills-methods',),
+                    'repo_projection_refs': ('skills/README.md',),
+                },
+            ),
+            'external_mechanism_coverage': (),
+            'maintenance_questions': (),
+            'review_triggers': (),
+            'feedback_loops': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert 'External reference models' in output
+    assert (
+        'github-spec-kit (GitHub Spec Kit) @ 2026-06-05: '
+        'Spec-driven implementation workflow. -> Use as external evidence only. | '
+        'facets: spec-change-lifecycle, implementation-execution | '
+        'refs: surface_families, proof_lanes'
+    ) in output
+    assert (
+        'superpowers (Superpowers) @ 2026-06-05: '
+        'Method, skill, and review-loop packaging. -> '
+        'Absorb bounded patterns without importing authority. | '
+        'facets: skills-methods | refs: skills/README.md'
+    ) in output
+
+
 def test_agent_harness_status_cli_renders_authority_refs(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,

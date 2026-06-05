@@ -202,6 +202,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
             section_payload('Coverage findings', bullets=_coverage_finding_lines(coverage_findings))
         )
     _append_maintenance_posture_section(sections, report)
+    _append_external_reference_model_section(sections, report)
     external_mechanism_coverage = tuple(mapping_sequence(report.get('external_mechanism_coverage')))
     if external_mechanism_coverage:
         sections.append(
@@ -255,6 +256,20 @@ def _append_maintenance_posture_section(
         )
 
 
+def _append_external_reference_model_section(
+    sections: list[dict[str, object]],
+    report: dict[str, object],
+) -> None:
+    external_reference_models = tuple(mapping_sequence(report.get('external_reference_models')))
+    if external_reference_models:
+        sections.append(
+            section_payload(
+                'External reference models',
+                bullets=_external_reference_model_lines(external_reference_models),
+            )
+        )
+
+
 def _authority_lines(authority: dict[str, object]) -> tuple[str, ...]:
     ordered_keys = [key for key in _AUTHORITY_FIELD_ORDER if _field_text(authority, key)]
     ordered_keys.extend(sorted(key for key in authority if key not in _AUTHORITY_FIELD_ORDER))
@@ -297,6 +312,20 @@ def _maintenance_question_lines(rows: tuple[dict[str, object], ...]) -> tuple[st
         if proof_refs:
             parts.append(f'proof refs: {_join_values(proof_refs)}')
         lines.append(' | '.join(parts))
+    return tuple(lines)
+
+
+def _external_reference_model_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        facets = _join_values(string_sequence(item.get('mechanism_facets')))
+        projection_refs = _join_values(string_sequence(item.get('repo_projection_refs')))
+        lines.append(
+            f'{_field_text(item, "id")} ({_field_text(item, "name")}) @ '
+            f'{_field_text(item, "observed_date")}: '
+            f'{_field_text(item, "observed_pattern")} -> {_field_text(item, "repo_decision")} | '
+            f'facets: {facets} | refs: {projection_refs}'
+        )
     return tuple(lines)
 
 
