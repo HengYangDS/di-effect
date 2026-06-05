@@ -1716,6 +1716,16 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND routing snapshot, profile-repair planning, and rendering helpers MUST remain projection
   helpers rather than owning CLI runtime time
 
+#### Scenario: resource catalog generation supplies generated time from the core clock boundary
+
+- GIVEN resource catalog generation builds registry and lock artifacts from resource pack entries
+- WHEN it constructs registry and lock payloads
+- THEN it MUST obtain default generated timestamps from a core `Clock` boundary
+- AND it MUST pass those timestamps through the registry and lock builders' explicit `generated_at`
+  inputs
+- AND check mode MUST continue to preserve existing artifact timestamps rather than forcing a fresh
+  runtime timestamp
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for

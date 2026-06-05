@@ -11,6 +11,7 @@ import pytest
 import di_effect_tooling.repo.resource.catalog.generation.control as control
 import di_effect_tooling.repo.resource.catalog.generation.entries as entries
 import di_effect_tooling.repo.resource.catalog.generation.packs as packs
+from di_effect_core.runtime.clock.frozen import FrozenClock
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -23,6 +24,8 @@ def test_run_registry_writes_registry_and_lock_via_shared_text_helper(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    registry_kwargs = {}
+    lock_kwargs = {}
     monkeypatch.setattr(control, 'repo_root', lambda: tmp_path)
     monkeypatch.setattr(control, 'load_pack_specs', lambda _packs_root: ([{'id': 'pack-a'}], []))
     monkeypatch.setattr(
@@ -30,11 +33,26 @@ def test_run_registry_writes_registry_and_lock_via_shared_text_helper(
         '_collect_registry_data',
         lambda _packs, _registry_path: ([{'uri': 'ddb://demo/thing'}], {'pack-a': '1.0.0'}, []),
     )
+
+    def _fake_registry_payload(*args: object, **kwargs: object) -> dict[str, str]:
+        del args
+        registry_kwargs.update(kwargs)
+        return {'kind': 'registry'}
+
+    def _fake_lock_payload(*args: object, **kwargs: object) -> dict[str, str]:
+        del args
+        lock_kwargs.update(kwargs)
+        return {'kind': 'lock'}
+
     monkeypatch.setattr(
-        control, 'build_resource_registry_payload', lambda *args, **kwargs: {'kind': 'registry'}
+        control,
+        'build_resource_registry_payload',
+        _fake_registry_payload,
     )
     monkeypatch.setattr(
-        control, 'build_resource_lock_payload', lambda *args, **kwargs: {'kind': 'lock'}
+        control,
+        'build_resource_lock_payload',
+        _fake_lock_payload,
     )
     monkeypatch.setattr(
         control, 'build_pack_sources_payload', lambda *_args, **_kwargs: {'pack-a': []}
@@ -48,10 +66,13 @@ def test_run_registry_writes_registry_and_lock_via_shared_text_helper(
             lock='resources/locks/release.lock.json',
             release='local',
             check=False,
-        )
+        ),
+        clock=FrozenClock(wall_time=1_700_000_000.5, monotonic_time=7.0),
     )
 
     assert exit_code == 0
+    assert registry_kwargs['generated_at'] == '2023-11-14T22:13:20Z'
+    assert lock_kwargs['generated_at'] == '2023-11-14T22:13:20Z'
     assert (tmp_path / 'resources' / 'registry' / 'resources.json').read_text(
         encoding='utf-8'
     ) == 'registry\n'
@@ -144,13 +165,16 @@ def test_collect_pack_entries_rejects_retired_scripts_root(
     monkeypatch.setattr(entries, 'extract_catalog_metadata_overrides', lambda _metadata: ({}, []))
 
     collected, errors = entries.collect_pack_entries(
-        TestNamespace(
+        packs.PackSpec(
             name='examples',
             root_path=pack_root,
             types=['sql'],
             owners=[],
             tags=[],
             org='di-effect',
+            version='1.0.0',
+            registry=None,
+            manifest_path=pack_root / 'manifest.toml',
         )
     )
 

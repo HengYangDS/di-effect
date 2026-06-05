@@ -12,7 +12,9 @@ Boundary: workflow control only; pack loading, entry parsing, and artifact rende
 from pathlib import Path
 
 import di_effect_tooling.repo.resource.catalog.generation.defaults as defaults
-from di_effect_stdlib.runtime.time import utc_now
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
+from di_effect_stdlib.runtime.time import format_utc_timestamp
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.repo.paths.resolution import resolve_repo_path
 from di_effect_tooling.repo.resource.catalog.artifacts import build_pack_sources_payload
@@ -37,7 +39,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 # ============================================================================
 
 
-def run_registry(args: object) -> int:
+def run_registry(args: object, *, clock: Clock | None = None) -> int:
     """Execute the resource registry generation workflow."""
     runtime_args = require_runtime_namespace(args)
     root = repo_root()
@@ -55,7 +57,8 @@ def run_registry(args: object) -> int:
         _emit_error_block('Resource registry errors detected:', errors)
         return 1
 
-    registry_generated_at = utc_now()
+    active_clock = system_clock() if clock is None else clock
+    registry_generated_at = format_utc_timestamp(active_clock.utc_now())
     lock_generated_at = registry_generated_at
     check = namespace_bool(runtime_args, 'check')
     if check:
