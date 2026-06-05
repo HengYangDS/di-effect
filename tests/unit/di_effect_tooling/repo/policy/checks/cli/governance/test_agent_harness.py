@@ -96,5 +96,6 @@ def test_agent_harness_status_cli_fails_invalid_report(
 
     output = capsys.readouterr().out
     assert exit_code == 1
-    assert 'Agent harness status: invalid' in output
+    assert 'Agent Harness Status' in output
+    assert 'Status            : invalid' in output
     assert 'missing map' in output

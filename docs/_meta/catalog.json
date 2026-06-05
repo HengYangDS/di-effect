@@ -1427,7 +1427,7 @@
       "path": "guides/reference/openspec-profile-repair.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3189,
+      "size_bytes": 4021,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",

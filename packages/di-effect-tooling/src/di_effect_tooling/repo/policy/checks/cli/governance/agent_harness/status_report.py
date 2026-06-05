@@ -14,7 +14,8 @@ from typing import Annotated
 from lazy_object_proxy import Proxy
 
 from di_effect_tooling.cli.reporting.output import emit_json_document
-from di_effect_tooling.cli.reporting.output import emit_report
+from di_effect_tooling.cli.reporting.presentation import section_payload
+from di_effect_tooling.cli.reporting.structured import emit_structured_report
 from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts
 from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import cyclopts_app_main
 from di_effect_tooling.cli.runtime_support.frameworks.cyclopts import prepare_cyclopts_callback_args
@@ -29,6 +30,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 )
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.runtime.shape import mapping_or_empty
+from di_effect_tooling.runtime.shape import mapping_sequence
 from di_effect_tooling.runtime.shape import string_sequence
 
 # ============================================================================
@@ -112,7 +114,11 @@ def run(args: object) -> int:
     if bool(getattr(args, 'json_output', False)):
         emit_json_document(report, sort_keys=True)
     else:
-        emit_report(_render_human_report(report))
+        emit_structured_report(
+            'Agent Harness Status',
+            _human_report_sections(report),
+            report_type='agent_harness_status',
+        )
     return 1 if report.get('status') == REPORT_STATUS_INVALID else 0
 
 
@@ -121,28 +127,37 @@ def run(args: object) -> int:
 # ============================================================================
 
 
-def _render_human_report(report: dict[str, object]) -> str:
+def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object], ...]:
     summary = mapping_or_empty(report.get('summary'))
     residue_counts = mapping_or_empty(summary.get('residue_counts'))
-    lines = [
-        f'Agent harness status: {report.get("status")}',
-        f'Source map: {report.get("source_map_ref")}',
-        f'Surfaces: {summary.get("surface_family_count", 0)}',
-        f'Residue: {_format_residue_counts(residue_counts)}',
-        f'Validation issues: {summary.get("validation_issue_count", 0)}',
+    sections = [
+        section_payload(
+            'Summary',
+            rows=(
+                ('Status', report.get('status')),
+                ('Source map', report.get('source_map_ref')),
+                ('Surfaces', summary.get('surface_family_count', 0)),
+                ('Residue', _format_residue_counts(residue_counts)),
+                ('Validation issues', summary.get('validation_issue_count', 0)),
+            ),
+        )
     ]
-    open_residue = tuple(item for item in report.get('open_residue', ()) if isinstance(item, dict))
+    open_residue = tuple(mapping_sequence(report.get('open_residue')))
     if open_residue:
-        lines.append('Open residue:')
-        for item in open_residue:
-            next_action = str(item.get('next_action') or '').strip()
-            owner = str(item.get('owner_surface') or '').strip()
-            lines.append(f'- {item.get("id")} [{owner}]: {next_action}')
+        sections.append(section_payload('Open residue', bullets=_open_residue_lines(open_residue)))
     issues = string_sequence(report.get('validation_issues'))
     if issues:
-        lines.append('Validation detail:')
-        lines.extend(f'- {issue}' for issue in issues)
-    return '\n'.join(lines)
+        sections.append(section_payload('Validation detail', bullets=issues))
+    return tuple(sections)
+
+
+def _open_residue_lines(open_residue: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in open_residue:
+        next_action = str(item.get('next_action') or '').strip()
+        owner = str(item.get('owner_surface') or '').strip()
+        lines.append(f'{item.get("id")} [{owner}]: {next_action}')
+    return tuple(lines)
 
 
 def _format_residue_counts(residue_counts: dict[str, object]) -> str:

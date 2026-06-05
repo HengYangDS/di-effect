@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import cast
 
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 
 # ============================================================================
@@ -313,14 +314,14 @@ def _collect_external_vocabulary_drift_issues(
     for rel_path in _external_vocabulary_target_paths(root, payload):
         source_path = root / rel_path
         try:
-            source = read_text(source_path, encoding='utf-8')
+            lines = read_lines(source_path, encoding='utf-8')
         except OSError as exc:
             issues.append(
                 f'{MAP_REL_PATH.as_posix()}: external vocabulary target unreadable '
                 f'{rel_path}: {exc}'
             )
             continue
-        for line_no, line in enumerate(source.splitlines(), 1):
+        for line_no, line in enumerate(lines, 1):
             for term in terms:
                 if term.lower() not in line.lower():
                     continue
