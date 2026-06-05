@@ -16,14 +16,15 @@ It is deliberately split into two claims:
 1. **Current LTS truth**: what the repository already implements or normatively requires under the
    active Python 3.12+ support contract.
 1. **Terminal target design**: what the system should become after governed activation gates,
-   including the P312 and target-backend material retained in the locked design-prep quarry.
+   including the P312 and target-backend material preserved from the retired design-prep quarry.
 
-The retained `task/kernel-convergence-design-prep` worktree remains a dirty locked quarry, not a
-merge source and not current implementation truth. Its current terminal queue reports zero
-current-LTS actionable slices and 302 post-LTS deferred entries. That material can inform design,
-but current implementation claims must still be supported by tracked `dev` docs plus tracked `dev`
-code. The post-LTS material is now expected to flow through the read-only deferred pack ledger
-rather than through prompt history or direct design-prep mutation.
+`task/kernel-convergence-design-prep` is no longer a current linked worktree or branch. Its prior
+quarry material is preserved only through tracked ledgers, archived OpenSpec evidence, and the
+blueprint account. The terminal queue reports zero current-LTS actionable slices and 302 post-LTS
+deferred entries. That material can inform design, but current implementation claims must still be
+supported by tracked `dev` docs plus tracked `dev` code. The post-LTS material is now expected to
+flow through the read-only deferred pack ledger rather than through prompt history or direct
+design-prep mutation.
 
 Current support for external project governance and quant/data-platform scenarios is therefore:
 
@@ -313,15 +314,15 @@ Keep:
 
 1. `dev` as coordination and integration root.
 1. `task/*` worktrees as mutation slices.
-1. `task/kernel-convergence-design-prep` as locked quarry until retirement criteria close.
+1. the retired `task/kernel-convergence-design-prep` quarry as ledger-backed evidence only.
 1. `design-prep-terminal`, `design-prep-slices`, and `design-prep-resolutions` as quarry accounting
    surfaces.
 
 Gate:
 
 1. `openspec list` has no unintended active changes.
-1. `di-effect repo task-branch audit-closeout` has no unexpected closeout candidates; the locked
-   design-prep quarry remains an explicit retained worktree until its retirement criteria close.
+1. `di-effect repo task-branch audit-closeout` has no unexpected closeout candidates; the retired
+   design-prep quarry must not reappear as a linked implementation worktree.
 1. direct mutation happens only in a linked `task/*` worktree.
 
 ### Phase 1: Final Architecture Record

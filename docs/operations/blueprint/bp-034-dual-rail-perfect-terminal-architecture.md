@@ -33,13 +33,15 @@ This document separates four kinds of claims.
 | Claim class        | Meaning                                                                       | Allowed use                                      |
 | ------------------ | ----------------------------------------------------------------------------- | ------------------------------------------------ |
 | current dev truth  | tracked `dev` docs, specs, code, and generated facts                          | may describe current support                     |
-| design-prep target | retained `task/kernel-convergence-design-prep` material                       | may guide target design and future slices        |
+| design-prep target | retired design-prep quarry material preserved through tracked ledgers/docs    | may guide target design and future slices        |
 | PoC evidence       | bounded local experiments, including `/tmp/di-effect-framework-poc/results/*` | may guide admission gates, not production claims |
 | inference          | architecture judgment derived from the above                                  | must be labeled as a plan or target              |
 
-The retained design-prep worktree is a quarry. It is not an implementation source and must not be
-bulk merged. Any absorption happens through a named subject, OpenSpec change or blueprint update,
-code and docs when behavioral, proof, and closeout evidence.
+The design-prep branch/worktree has been retired from the current Git topology. Its surviving
+material is a quarry only through tracked ledgers, archived OpenSpec evidence, and this blueprint.
+It is not an implementation source and must not be bulk merged or recreated as one. Any further
+absorption happens through a named subject, OpenSpec change or blueprint update, code and docs when
+behavioral, proof, and closeout evidence.
 
 Current dev already contains the semantic spine:
 
@@ -761,8 +763,8 @@ not copy quarry files into current truth.
 1. Run a style audit over CLI, runners, services, policy, adapters, and data pipelines.
 1. Convert one Rail A subject and one Rail B subject end to end through the DI-Effect style.
 1. Promote the hot-path PoC into a tracked proof pack with representative alpha-consumer shapes.
-1. Keep design-prep locked as quarry until every family above is either implemented, queued,
-   deferred, or rejected by the existing terminal absorption workflow.
+1. Keep design-prep retired as a physical branch/worktree and route every remaining family through
+   implementation, queueing, deferral, or rejection by the existing terminal absorption workflow.
 
 ## Acceptance Criteria
 

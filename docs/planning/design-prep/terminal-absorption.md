@@ -4,8 +4,13 @@
 
 ## Fact Boundary
 
-The retained `task/kernel-convergence-design-prep` worktree is a dirty, locked quarry, not current
-`dev` truth. The current terminal slice report accounts for 455 open queued or deferred entries:
+The design-prep branch and linked worktree are no longer part of the current Git topology. Current
+worktree inspection on 2026-06-05 found no `task/kernel-convergence-design-prep` branch or linked
+worktree. The remaining design-prep authority is this tracked absorption account,
+`.config/tooling/repo/design_prep_resolutions.toml`, the read-only report builders, and
+[BP-034](../../operations/blueprint/bp-034-dual-rail-perfect-terminal-architecture.md).
+
+The terminal slice report accounts for 455 open queued or deferred entries:
 
 | Disposition              | Count | Terminal disposition                             |
 | ------------------------ | ----: | ------------------------------------------------ |
@@ -13,7 +18,7 @@ The retained `task/kernel-convergence-design-prep` worktree is a dirty, locked q
 | `deferred_post_lts`      |   302 | deferred to post-LTS/backend packs               |
 
 The terminal report remains a planning guardrail: future absorption must happen through bounded
-changes, not by bulk merging the dirty quarry.
+changes, not by recreating or bulk merging the retired quarry.
 
 ---
 
@@ -45,7 +50,7 @@ Current Python epoch absorption can only pull from `queued_design_fact` and
 1. Focused unit or policy proof.
 1. Python 3.12 epoch readiness and module-layout gates before closeout.
 
-Bulk import from the design-prep worktree is not an allowed path.
+Bulk import from design-prep material is not an allowed path.
 
 ---
 
@@ -66,19 +71,19 @@ epoch evidence, and `manual_review_before_slice` must be reviewed before it beco
 Use `di-effect repo task-branch design-prep-resolutions` to inspect tracked per-path decisions from
 `.config/tooling/repo/design_prep_resolutions.toml`.
 
-Resolution decisions let the active queue shrink without mutating the retained design-prep worktree.
-Supported decisions are `absorbed`, `rejected`, `deferred_post_lts`, and `manual_review`. Each
-decision must include a reason and evidence. `design-prep-terminal` applies valid decisions after
-extraction-ledger classification; `design-prep-slices` then reflects the updated terminal
-dispositions.
+Resolution decisions let the active queue shrink without restoring or mutating the retired
+design-prep worktree. Supported decisions are `absorbed`, `rejected`, `deferred_post_lts`, and
+`manual_review`. Each decision must include a reason and evidence. `design-prep-terminal` applies
+valid decisions after extraction-ledger classification; `design-prep-slices` then reflects the
+updated terminal dispositions.
 
 Initial rejected decisions cover stale `.aiassistant` and `examples/README.md` design-prep facts
 that would regress current command-plane guidance if copied back into `dev`.
 
 The 2026-05-18 stale-small-slice pack rejects retained `tools/*`, `conftest.py`, and generated
 `var/reports` paths that would roll back current command-plane, MCP/autonomy, pytest bootstrap, or
-generated-report truth. This closes those paths as accounting decisions only; it does not remove the
-retained design-prep worktree or reject future governed tool/runtime work.
+generated-report truth. This closes those paths as accounting decisions only; it does not reject
+future governed tool/runtime work.
 
 The 2026-05-18 planning-archive pack rejects retained `docs/planning/archive/` and
 `docs/planning/ecosystem/archive/` quarry paths as direct absorption candidates. Current planning
@@ -169,15 +174,15 @@ This keeps coordination status short without hiding review-required state.
 
 ## Retirement Gate
 
-The retained design-prep worktree is not ready for deletion merely because this terminal account
-exists. Retirement requires:
+The branch/worktree retirement state is now closed at the Git-topology level. The remaining gate is
+semantic, not physical:
 
-1. A current `design-prep-terminal` report.
-1. Useful facts and epoch candidates either implemented or explicitly queued.
-1. Post-LTS material deferred and non-executable.
-1. Rejected paths recorded as closed evidence.
-1. Dirty worktree state preserved before deletion.
-1. Closeout through the canonical task-branch workflow.
+1. keep a current `design-prep-terminal` report available as read-only accounting;
+1. move useful facts and epoch candidates into bounded OpenSpec or blueprint slices;
+1. keep post-LTS material deferred and non-executable until activation;
+1. keep rejected paths recorded as closed evidence;
+1. do not recreate `task/kernel-convergence-design-prep` as an implementation source; and
+1. close future slices through the canonical task-branch workflow.
 
-Until those conditions are satisfied, `task/kernel-convergence-design-prep` remains a retained
-quarry with a bounded account, not an active implementation source.
+`task/kernel-convergence-design-prep` is therefore a retired quarry whose surviving material is the
+tracked ledger and blueprint account, not an active branch, worktree, or merge source.
