@@ -24,17 +24,6 @@ class TestIterRegistryDocuments:
         assert len(result) == 2
         assert result[0]['path'] == 'a.md'
 
-    def test_docs_fallback_key(self) -> None:
-        payload = {'docs': [{'path': 'c.md'}]}
-        result = iter_registry_documents(payload)
-        assert len(result) == 1
-
-    def test_entries_fallback_key(self) -> None:
-        payload = {'entries': [{'path': 'retired.md'}]}
-        result = iter_registry_documents(payload)
-        assert len(result) == 1
-        assert result[0]['path'] == 'retired.md'
-
     def test_empty_payload(self) -> None:
         assert iter_registry_documents({}) == []
 

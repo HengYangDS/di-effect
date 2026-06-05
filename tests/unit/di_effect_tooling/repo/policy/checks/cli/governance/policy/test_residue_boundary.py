@@ -593,6 +593,22 @@ def test_collect_issues_flags_retired_python_ast_literal_fallbacks() -> None:
     ]
 
 
+def test_collect_issues_flags_retired_docos_registry_legacy_keys() -> None:
+    line_map = {
+        'packages/demo.py': [
+            (4, '"""Return registry document rows from current or legacy payload keys."""'),
+            (5, "for legacy_key in ('docs', 'entries'):"),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo.py:4 contains retired DocOS registry legacy key marker',
+        'packages/demo.py:5 contains retired DocOS registry legacy key marker',
+    ]
+
+
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
     alias_key = ''.join(('ow', 'ner'))

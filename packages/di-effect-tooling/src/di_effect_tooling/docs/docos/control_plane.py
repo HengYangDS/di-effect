@@ -40,16 +40,10 @@ def load_toml_payload(path: Path) -> dict:
 
 
 def iter_registry_documents(payload: dict) -> list[dict]:
-    """Return registry document rows from current or legacy payload keys."""
+    """Return registry document rows from the canonical payload key."""
     raw = payload.get('documents')
     if not isinstance(raw, list):
-        for legacy_key in ('docs', 'entries'):
-            fallback = payload.get(legacy_key)
-            if isinstance(fallback, list):
-                raw = fallback
-                break
-        else:
-            raw = []
+        raw = []
     return [dict(item) for item in raw if isinstance(item, dict)]
 
 

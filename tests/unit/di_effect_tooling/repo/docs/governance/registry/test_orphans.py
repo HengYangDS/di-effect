@@ -24,7 +24,7 @@ def _write_registry(path: Path, entries: list[str]) -> None:
     write_toml_mapping_file(
         path,
         {
-            'docs': [{'path': entry} for entry in entries],
+            'documents': [{'path': entry} for entry in entries],
         },
     )
 

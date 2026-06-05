@@ -115,25 +115,6 @@ def test_catalog_docs_relative_paths(tmp_path: Path) -> None:
     assert by_path['missing.md']['exists'] is False
 
 
-def test_catalog_retired_entries_key(tmp_path: Path) -> None:
-    """Backward compat: [[entries]] key still works when [[documents]] absent."""
-    root = tmp_path
-    meta = root / 'docs' / '_meta'
-    meta.mkdir(parents=True)
-    (root / 'docs' / 'guide.md').write_text('# Guide\n', encoding='utf-8')
-    write_toml_mapping(
-        meta / 'registry.toml',
-        {
-            'meta': {'version': 1},
-            'entries': [{'path': 'docs/guide.md', 'zone': 'docs'}],
-        },
-    )
-    out = generate_catalog(root)
-    data = load_json_mapping_file(out)
-    assert data['entry_count'] == 1
-    assert data['entries'][0]['zone'] == 'docs'
-
-
 def test_generate_catalog_writes_lf_line_endings(tmp_path: Path) -> None:
     root = _setup(tmp_path)
     out = generate_catalog(root)

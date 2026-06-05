@@ -748,6 +748,11 @@ _ACTIVE_LEGACY_AST_LITERAL_FALLBACK_RE = re.compile(
     r'\bast\.(?:Str|NameConstant|Num|Bytes|Index)\b|'
     r'\bgetattr\(\s*[^,\n]+,\s*[\'"]s[\'"](?:\s*,|\s*\))'
 )
+_ACTIVE_DOCOS_REGISTRY_LEGACY_KEY_RE = re.compile(
+    r'\bcurrent or legacy payload keys\b|'
+    r"\blegacy_key\s+in\s+\(['\"]docs['\"],\s*['\"]entries['\"]\)|"
+    r'\bBackward compat:\s*\[\[entries\]\]\s+key still works\b'
+)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -762,6 +767,7 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired global registry failure shell marker', _ACTIVE_GLOBAL_REGISTRY_FAILURE_SHELL_RE),
     ('retired CDC field alias failure shell marker', _ACTIVE_CDC_FIELD_ALIAS_FAILURE_SHELL_RE),
     ('retired Python AST literal fallback marker', _ACTIVE_LEGACY_AST_LITERAL_FALLBACK_RE),
+    ('retired DocOS registry legacy key marker', _ACTIVE_DOCOS_REGISTRY_LEGACY_KEY_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
