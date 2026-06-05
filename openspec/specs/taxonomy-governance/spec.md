@@ -385,6 +385,16 @@ creating a second owner registry.
 - AND the audit MUST NOT rewrite archives, live specs, profiles, or the dynamic facet registry
   directly
 
+#### Scenario: audit residuals publish bounded disposition channels
+
+- GIVEN an SDD control-plane audit identifies archived invalid facets, no-history capabilities,
+  stale projections, or dirty workspace residue
+- WHEN the audit classifies those rows as residual review signals
+- THEN the audit MUST distinguish retained archive evidence, routing review, projection
+  regeneration, and lifecycle closeout as bounded disposition channels
+- AND those disposition channels MUST NOT rewrite archives, live specs, profiles, generated
+  projections, or the dynamic facet registry directly
+
 ### Requirement: Profile Repair Applies Confirmed Recommendation Gaps Locally
 
 The repository OpenSpec taxonomy MUST repair confirmed high-history facet recommendation gaps in

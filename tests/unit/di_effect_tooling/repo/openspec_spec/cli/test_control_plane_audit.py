@@ -13,6 +13,7 @@ import pytest
 
 import di_effect_tooling.repo.openspec_spec.cli.control_plane_audit as control_plane_audit_module
 from di_effect_core.runtime.clock.frozen import FrozenClock
+from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
     build_control_plane_audit_integrity,
 )
@@ -99,7 +100,7 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     boundary_classes = {
         str(boundary_class['id']): boundary_class for boundary_class in _classes(payload)
     }
-    assert payload['schema_version'] == 3
+    assert payload['schema_version'] == 4
     assert payload['generated_at'] == '2026-06-06T00:00:00Z'
     assert summary['boundary_class_count'] == 4
     assert summary['row_count'] == len(rows)
@@ -123,6 +124,17 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
         row.get('review_classification') == 'residual_signal'
         for row in _rows(boundary_classes['residual_review_signal'])
     )
+    residual_rows = tuple(_rows(boundary_classes['residual_review_signal']))
+    assert {row.get('residual_disposition') for row in residual_rows} == {
+        residual.RESIDUAL_DISPOSITION_ARCHIVE_RETAINED,
+        residual.RESIDUAL_DISPOSITION_ADOPTION_EVIDENCE,
+        residual.RESIDUAL_DISPOSITION_PROJECTION_REGENERATION,
+        residual.RESIDUAL_DISPOSITION_LIFECYCLE_CLOSEOUT,
+    }
+    assert all(
+        row.get('resolution_channel') in residual.RESOLUTION_CHANNELS for row in residual_rows
+    )
+    assert all(str(row.get('closure_action', '')).strip() for row in residual_rows)
 
 
 def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) -> None:
@@ -138,6 +150,8 @@ def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) 
     assert '## Residual Review Signal' in rendered
     assert '## Integrity' in rendered
     assert '| Status | passed |' in rendered
+    assert '| Item | Status | Role | Trace | Audit Mutation | Disposition |' in rendered
+    assert residual.RESIDUAL_DISPOSITION_ARCHIVE_RETAINED in rendered
     assert '| Covered rows |' in rendered
     assert '| Gap rows | 0 |' in rendered
     assert 'di-effect repo openspec control-plane-audit' in rendered
@@ -180,18 +194,28 @@ def test_control_plane_audit_integrity_reports_shape_issues() -> None:
                 'path': 'openspec/specs/demo/spec.md',
                 'coverage_status': 'review',
             },
+            {
+                'id': 'residual',
+                'boundary_class': 'mutable_truth',
+                'command': 'di-effect repo openspec demo',
+                'coverage_status': 'review',
+                'audit_mutation_allowed': False,
+                'review_classification': residual.RESIDUAL_REVIEW_CLASSIFICATION,
+                'residual_disposition': 'unknown',
+            },
         ),
         boundary_class_ids=('mutable_truth',),
     )
 
     assert integrity['status'] == 'review'
-    assert integrity['issue_count'] == 8
+    assert integrity['issue_count'] == 10
     assert integrity['checks'] == {
         'row_ids_unique': False,
         'boundary_classes_known': False,
         'rows_traceable': False,
         'coverage_status_known': False,
         'audit_mutation_disallowed': False,
+        'residual_disposition_known': False,
     }
     assert integrity['duplicate_row_ids'] == ['duplicate']
     assert integrity['rows_without_id'] == ['<missing-id>#3']
@@ -200,6 +224,8 @@ def test_control_plane_audit_integrity_reports_shape_issues() -> None:
     assert integrity['rows_without_trace'] == ['duplicate#1']
     assert integrity['rows_without_status'] == ['duplicate#2']
     assert integrity['rows_without_mutation_policy'] == ['duplicate#2', '<missing-id>#3']
+    assert integrity['rows_with_unknown_residual_disposition'] == ['residual#4']
+    assert integrity['rows_with_unknown_resolution_channel'] == ['residual#4']
 
 
 def test_control_plane_audit_main_reexecs_with_output_overrides_and_runtime_options(
@@ -289,7 +315,7 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     rendered = (tmp_path / Path(output_markdown)).read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 3
+    assert payload['schema_version'] == 4
     assert payload['generated_at'] == '2023-11-14T22:13:20Z'
     assert summary['boundary_class_count'] == 4
     assert summary['mutable_truth'] == 5
@@ -301,7 +327,13 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     assert payload['integrity']['issue_count'] == 0
     assert all(row['audit_mutation_allowed'] is False for row in _rows(payload))
     assert all(row.get('coverage_status') in {'covered', 'review'} for row in _rows(payload))
+    assert all(
+        row.get('residual_disposition') in residual.RESIDUAL_DISPOSITIONS
+        for row in _rows(payload)
+        if row.get('review_classification') == residual.RESIDUAL_REVIEW_CLASSIFICATION
+    )
     assert 'OpenSpec SDD Control Plane Audit' in rendered
     assert '## Integrity' in rendered
+    assert residual.RESIDUAL_DISPOSITION_LIFECYCLE_CLOSEOUT in rendered
     assert '| Review rows | 4 |' in rendered
     assert 'di-effect repo openspec check change-completeness' in rendered
