@@ -519,31 +519,23 @@ level = "L2"
 patterns = ["examples/README.md"]
 required_fields = []
 required_headings = [
-  "🎯 Quick Start",
-  "📖 Glossary (Quantitative Finance Terms)",
-  "📚 Learning Path",
-  "📂 Directory Structure",
-  "📊 Coverage Matrix",
-  "🎓 Learning Recommendations",
-  "💡 Best Practices",
-  "⚡ Performance Tips",
-  "🔍 FAQ",
-  "📚 Additional Resources",
-  "🤝 Contributing",
+  "Directory Contract",
+  "Run",
+  "Subject Map",
+  "Core",
+  "Pipeline DSL",
+  "Data Platform",
+  "More Navigation",
 ]
 heading_order = [
-  "di-effect Examples - Quantitative Data Platform Learning Path",
-  "🎯 Quick Start",
-  "📖 Glossary (Quantitative Finance Terms)",
-  "📚 Learning Path",
-  "📂 Directory Structure",
-  "📊 Coverage Matrix",
-  "🎓 Learning Recommendations",
-  "💡 Best Practices",
-  "⚡ Performance Tips",
-  "🔍 FAQ",
-  "📚 Additional Resources",
-  "🤝 Contributing",
+  "di-effect Examples",
+  "Directory Contract",
+  "Run",
+  "Subject Map",
+  "Core",
+  "Pipeline DSL",
+  "Data Platform",
+  "More Navigation",
 ]
 h1_required = true
 max_heading_level = 3
