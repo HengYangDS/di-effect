@@ -103,5 +103,5 @@ If live specs are already synchronized or the change is doc or tooling-only, use
 di-effect repo openspec official archive <slug> --yes --skip-specs
 ```
 
-[schema-openspec-templates]: ../schemas/di-effect-spec-driven/templates/
 [dynamic-facet-policy]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
+[schema-openspec-templates]: ../schemas/di-effect-spec-driven/templates/

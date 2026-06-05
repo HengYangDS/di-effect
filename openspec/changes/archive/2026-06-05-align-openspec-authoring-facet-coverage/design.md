@@ -14,10 +14,10 @@ facet metadata is optional for active proposals.
 ## Decisions
 
 1. Keep the dynamic facet registry as the only mutable coverage-policy SSOT.
-2. Update README and template prose as projections of that policy rather than as a new registry.
-3. Keep archived history compatibility explicit: old omitted facets can remain readable, while
+1. Update README and template prose as projections of that policy rather than as a new registry.
+1. Keep archived history compatibility explicit: old omitted facets can remain readable, while
    active proposal bullets must satisfy the tracked policy.
-4. Use a real-file unit test to guard the authoring surfaces because the regression is documentation
+1. Use a real-file unit test to guard the authoring surfaces because the regression is documentation
    and template drift, not parser behavior.
 
 ---

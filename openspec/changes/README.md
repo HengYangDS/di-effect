@@ -134,9 +134,10 @@ Vendor-specific wrapper roots are optional consumers only.
 - Every capability bullet MUST declare `subject=` and `reuse=` metadata. Allowed reuse decisions are
   `reuse`, `extend`, `extract`, and `new`.
 - Active capability bullets MUST declare `facet:<axis>=<value[,value]>` metadata that satisfies the
-  tracked coverage policy in [`.config/tooling/repo/openspec_dynamic_facets.toml`][dynamic-facet-policy].
-  The tracked policy requires `facet:lifecycle`, `facet:surface`, and at least one authority coverage
-  axis: `facet:authority`, `facet:support_status`, or `facet:backend_boundary`.
+  tracked coverage policy in
+  [`.config/tooling/repo/openspec_dynamic_facets.toml`][dynamic-facet-policy]. The tracked policy
+  requires `facet:lifecycle`, `facet:surface`, and at least one authority coverage axis:
+  `facet:authority`, `facet:support_status`, or `facet:backend_boundary`.
 - Additional valid facet metadata may add dynamic routing context on a capability bullet, but facets
   never change ownership.
 - Archived history may be reported as unresolved evidence, but active changes must not rely on
@@ -158,13 +159,13 @@ Vendor-specific wrapper roots are optional consumers only.
 - Clarity: lead with a concise summary, then add details.
 - Style: use consistent terminology and short active sentences.
 
+[dynamic-facet-policy]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
 [implementation-active-change-artifact-paths]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
 [implementation-archive-layout]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/archive/layout.py
 [implementation-artifact-paths]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/artifact_paths.py
 [implementation-change-completeness]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/checks/change_completeness.py
 [implementation-official-archive]: ../../packages/di-effect-tooling/src/di_effect_tooling/openspec/cli/official.py
 [implementation-taxonomy-check]: ../../packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/taxonomy/check.py
-[dynamic-facet-policy]: ../../.config/tooling/repo/openspec_dynamic_facets.toml
 [schema-di-effect-spec-driven]: ../schemas/di-effect-spec-driven/schema.yaml
 [skill-openspec-archive]: ../../skills/openspec-change-archive/SKILL.md
 [skill-openspec-explore]: ../../skills/openspec-change-explore/SKILL.md
