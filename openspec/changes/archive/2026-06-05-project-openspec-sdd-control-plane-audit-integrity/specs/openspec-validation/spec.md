@@ -25,8 +25,8 @@ changes.
   workspace residue
 - WHEN the audit completes
 - THEN the evidence MUST remain read-only
-- AND any mutation to live specs, capability profiles, dynamic facet policy, active changes,
-  archive history, or generated projections MUST occur through a separate explicit OpenSpec change
+- AND any mutation to live specs, capability profiles, dynamic facet policy, active changes, archive
+  history, or generated projections MUST occur through a separate explicit OpenSpec change
 
 #### Scenario: audit evidence distinguishes gaps from owner decisions
 
@@ -78,8 +78,8 @@ changes.
 - GIVEN the audit payload contains one or more gap or review rows
 - WHEN the control-plane audit command completes
 - THEN the command MUST still complete as a read-only report
-- AND mutation or enforcement MUST remain owned by explicit OpenSpec changes and existing
-  validation gates rather than by the audit status projection
+- AND mutation or enforcement MUST remain owned by explicit OpenSpec changes and existing validation
+  gates rather than by the audit status projection
 
 #### Scenario: audit payload publishes integrity checks
 
