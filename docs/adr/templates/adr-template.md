@@ -35,7 +35,7 @@ links:
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
 > **Usage**: \[Start from invariants and assumptions, then constraints and design; state explicit
-> in/out-of-scope; remove optional sections instead of labeling them; keep SSOT references\]
+> in/out-of-scope; remove optional sections instead of labeling them; keep owner references\]
 >
 > **Operating Model**: Follow [Decision Record Operating Model][ref-2].
 >
@@ -56,7 +56,7 @@ Problem:
 Decision:
 Constraints:
 Non-goals:
-SSOT owner and references:
+Fact owner and references:
 Compatibility impact:
 Migration + rollback plan:
 Acceptance gates (performance checks):
@@ -131,7 +131,7 @@ repetition\]
 
 ### Performance and Stability Targets
 
-**Budget note**: Targets are centralized in the SSOT performance targets. This ADR defines which
+**Budget note**: Targets are centralized in the performance-target authority. This ADR defines which
 budgets apply; do not duplicate target values here.
 
 ---
@@ -145,10 +145,10 @@ budgets apply; do not duplicate target values here.
   a new governed Python portability contract; do not add runtime backport wrappers\]
 - **Project Standard**: \[e.g., direct `attrs.frozen` imports with package-local dependency; see
   [Guidelines: Context + Rationale (Docs Mirror)][ref-1]\]
-- **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are SSOT in
+- **Dependency Versions**: \[Minimums + key dependencies; pins/ranges are owned by
   [`pyproject.toml`](../../../pyproject.toml) and lock files\]
 - **Version Policy**: [Old versions pinned, newer versions use ranges; see dependency constraints]
-- **SSOT**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
+- **Owner surfaces**: [Dependencies/compatibility/versions/CI only referenced here, not duplicated]
 
 ---
 
@@ -163,7 +163,7 @@ budgets apply; do not duplicate target values here.
 | [Semantic invariant]   | [Design/constraint/proof]    |
 | [Behavioral invariant] | [Design/constraint/test]     |
 
-### Key Object Mapping - SSOT
+### Key Object Mapping - Authority
 
 > This table should include only objects in scope and avoid cross-layer duplication.
 
@@ -282,7 +282,7 @@ flowchart LR
 System and performance check results are in
 [Performance and Test Results](#performance-and-test-results). If there are no performance targets
 or checks, remove this section and "Acceptance". If only partial performance checks exist, state
-coverage and gaps; keep targets as SSOT here. If you use estimates, label them explicitly and
+coverage and gaps; keep targets owned by this ADR. If you use estimates, label them explicitly and
 describe the method; prefer measured data.
 
 **Acceptance**: Implementation stage only.

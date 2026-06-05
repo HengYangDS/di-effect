@@ -29,8 +29,8 @@ links:
 > **Boundary Statement**: This ADR defines the return semantics and error boundary for Injector.run;
 > it applies to [di-effect-core](../../../packages/di-effect-core/README.md).
 >
-> **Ops Note**: Result semantics are SSOT in [ADR-023](adr-023-result-type-definition.md); framework
-> exception hierarchy is defined in [ADR-007](adr-007-exceptions-implementation.md).
+> **Ops Note**: Result semantics are defined in [ADR-023](adr-023-result-type-definition.md);
+> framework exception hierarchy is defined in [ADR-007](adr-007-exceptions-implementation.md).
 >
 > **Release Gate**: See "Acceptance" in [Impact Assessment](#impact-assessment) (if applicable)
 >
@@ -123,10 +123,10 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
+- **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib and admitted packages listed in
   [`pyproject.toml`](../../../pyproject.toml); avoid bespoke wrappers.
-- **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
+- **Authority**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
@@ -141,7 +141,7 @@ This ADR defines which budgets apply.
 | Boundary clarity | Framework errors are exceptions, not Failure values |
 | Composability    | Business errors are Failure values in Result        |
 
-### Key Object Mapping - SSOT
+### Key Object Mapping - Authority
 
 | Component        | Data Structure | Rationale                            |
 | ---------------- | -------------- | ------------------------------------ |

@@ -84,7 +84,7 @@ composable, and stable across modules under Python 3.12-3.14?
 
 ### Functional Requirements
 
-- **SSOT registry**: Core TypeVars are defined once in the registry; core modules import them
+- **Authority registry**: Core TypeVars are defined once in the registry; core modules import them
   directly (no local redefinitions or renamed forwarding aliases).
 - **Single import path**: Core and user code import TypeVars from [`di_effect_core.types`][ref-1];
   the package root does not provide forwarding aliases for them.
@@ -134,17 +134,17 @@ This ADR defines which budgets apply.
 - **Dependency Policy**: Prefer Python 3.12 stdlib `typing`; avoid extra typing libraries in core.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+- **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml) and
   lock files; older versions may be pinned while newer versions use compatible ranges.
-- **SSOT**: Python compatibility is defined in [Python portability authority][ref-3]; dependency
-  versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
+- **Authority**: Python compatibility is defined in [Python portability authority][ref-3];
+  dependency versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
   [tox.ini](../../../tox.ini) is a matrix projection.
 
 ---
 
 ## Decision
 
-**Selected Approach**: A core TypeVar Registry (SSOT) plus strict naming and variance rules, with
+**Selected Approach**: A core TypeVar registry authority plus strict naming and variance rules, with
 local-only TypeVars governed by Rule of Three.
 
 ### Key Properties Coverage
@@ -155,17 +155,17 @@ local-only TypeVars governed by Rule of Three.
 | Variance soundness              | Invariance for mixed positions; explicit contravariance only for callbacks |
 | Composability without remapping | Naming and promotion rules prevent binding drift                           |
 
-### Key Object Mapping - SSOT
+### Key Object Mapping - Authority
 
-| Component           | Data Structure                                                                                                              | Rationale                                          |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| TypeVar Registry    | Module [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py) (R, E, T, E_contra, T_contra) | Single binding for core semantics                  |
-| Local Mapping Names | Local names (U, V, F)                                                                                                       | Clear intent in combinators without polluting SSOT |
-| Read-only Views     | Local covariant Protocols                                                                                                   | Safe covariance without changing core invariance   |
+| Component           | Data Structure                                                                                                              | Rationale                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| TypeVar Registry    | Module [`di_effect_core.types`](../../../packages/di-effect-core/src/di_effect_core/types.py) (R, E, T, E_contra, T_contra) | Single binding for core semantics                          |
+| Local Mapping Names | Local names (U, V, F)                                                                                                       | Clear intent in combinators without polluting the registry |
+| Read-only Views     | Local covariant Protocols                                                                                                   | Safe covariance without changing core invariance           |
 
 **Notes**: A/B are reserved for theoretical laws and must not appear in public API signatures.
 Read-only covariant Protocols are allowed only as local views and must not shadow registry names.
-The registry module is the only SSOT for core TypeVars.
+The registry module is the only authority for core TypeVars.
 
 ---
 
@@ -340,7 +340,7 @@ def map_result(result: Result[E, T], f: Callable[[T], U]) -> Result[E, U]:
     return result.map(f)
 ```
 
-### TypeVar Registry - SSOT
+### TypeVar Registry - Authority
 
 | Name     | Variance      | Bound     | Meaning                        |
 | -------- | ------------- | --------- | ------------------------------ |
@@ -366,7 +366,7 @@ Python typing does not allow `bound=Exception` with `covariant=True` on the same
 TypeVars remain invariant in the registry; any covariance is a property of read-only Protocol views,
 not the registry definition.
 
-### Naming Conventions - SSOT
+### Naming Conventions - Authority
 
 | Use Case                | Name(s)            | Notes                                                                 |
 | ----------------------- | ------------------ | --------------------------------------------------------------------- |

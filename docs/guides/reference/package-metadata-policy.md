@@ -1,8 +1,8 @@
 # Package Metadata Policy
 
-- **Goal**: Keep package metadata SSOT, MECE, and DRY across the monorepo.
+- **Goal**: Keep package metadata authoritative, MECE, and DRY across the monorepo.
 - **Scope**: `packages/*/pyproject.toml` (PEP 621). Root [`pyproject.toml`](../../../pyproject.toml)
-  is tooling SSOT.
+  is tooling authority.
 - **Owner**: Architecture Committee
 - **Status**: Active
 - **Last Updated**: 2026-04-26
@@ -14,7 +14,7 @@
 
 - Each package declares its direct dependencies only; transitive deps are not a contract.
 - Version, `requires-python`, license, authors, and readme are consistent across packages.
-- Root [`pyproject.toml`](../../../pyproject.toml) remains tooling SSOT. Use
+- Root [`pyproject.toml`](../../../pyproject.toml) remains tooling authority. Use
   `di-effect docs release bump <version-or-part>` to align one release train end to end: package
   `project.version` fields, internal `di-effect-*>=X.Y.Z` dependency floors, and affected
   `packages/*/requirements.txt` outputs. By default it also mirrors the chosen version into the
@@ -31,13 +31,13 @@
 
 ## Notes
 
-- Machine SSOT lives in
+- Machine authority lives in
   [`package_metadata.toml`](../../../.config/tooling/repo/package_metadata.toml).
 - Every package must declare one topology row with `track`, `role`, `disposition`, `reason`, and
   `target` when folded.
 - [`assembly_dependency_contracts.toml`][policy-assembly-dependency-contracts] is a derived
   enforcement surface. It must admit the internal dependencies that topology requires and must not
-  silently contradict package topology truth.
+  silently contradict the package topology contract.
 - `track` expresses whether the package belongs to the shared substrate/boundary layer, the
   repository self-hosting system, or the `di-effect` capability system: `shared`, `system`, or
   `capability`.
@@ -50,7 +50,7 @@
 - `disposition = "dissolve"` means the package is residue that must disappear through redistribution
   rather than by folding into one host.
 - A package may still exist physically while marked `fold`; during that period it is not
-  architecture truth, only migration residue.
+  architecture authority, only migration residue.
 - A package with `disposition = "keep"` must not add direct internal dependencies on packages marked
   `fold` or `dissolve`; route through the canonical keep host instead.
 - Derived enforcement surfaces such as
@@ -135,7 +135,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 | `[build-system]`          | `hatchling`              | Single build backend across packages.             |
 | `project.name`            | `di-effect-*`            | Distribution name, kebab-case.                    |
 | `project.version`         | Monorepo release version | Keep versions aligned for a single release train. |
-| `project.requires-python` | `>=3.12,<3.15`           | SSOT for supported Python range.                  |
+| `project.requires-python` | `>=3.12,<3.15`           | Authority for supported Python range.             |
 | `project.license`         | Apache-2.0               | Use the root [LICENSE](../../../LICENSE).         |
 | `project.readme`          | `README.md` (Markdown)   | Use the file + content-type form.                 |
 | `project.authors`         | `di-effect contributors` | Shared authorship line.                           |
@@ -180,7 +180,7 @@ Keep the metadata keys in this order: `name`, `version`, `description`, `readme`
 - Within a package, a dependency must use the same marker set across dependency groups (dependencies
   vs extras).
 - Align optional dependency markers with upstream `requires_python` to avoid unsupported installs.
-- Keep third-party minimums aligned with [`pyproject.toml`](../../../pyproject.toml) SSOT
+- Keep third-party minimums aligned with [`pyproject.toml`](../../../pyproject.toml) authority
   (ADR-008/032).
 
 ### New Dependency Evaluation (Python 3.12+)
@@ -196,8 +196,8 @@ Before adding a new third-party dependency, all criteria below must hold:
   required for heavy or optional features.
 - **Boundary fit**: Runtime-floor and portability-import behavior must live behind the
   Python-portability boundary and follow fail-fast rules for required deps.
-- **MECE/SSOT alignment**: Dependencies must fit the existing grouping and marker rules; do not
-  introduce overlapping capabilities or duplicate sources of truth.
+- **MECE/authority alignment**: Dependencies must fit the existing grouping and marker rules; do not
+  introduce overlapping capabilities or duplicate authority sources.
 
 If a dependency fails any criterion, do not add it; refactor or consolidate existing code instead.
 
@@ -284,7 +284,7 @@ Checks passing:
 - [RUN-02](runbook-registry.md) (dependency consistency)
 - [RUN-03](runbook-registry.md) (package metadata consistency)
 - [RUN-04](runbook-registry.md) (optional dependency usage)
-- [RUN-05](runbook-registry.md) (optional extras MECE/SSOT)
+- [RUN-05](runbook-registry.md) (optional extras MECE/authority)
 - [RUN-08](runbook-registry.md) (package build target consistency)
 
 ---

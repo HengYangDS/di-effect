@@ -126,10 +126,10 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
+- **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib graph algorithms and `lazy-object-proxy` where a Lazy proxy is
   required; avoid bespoke graph algorithms.
-- **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
+- **Authority**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
@@ -145,7 +145,7 @@ with runtime guards.
 | Determinism     | graphlib-based detection with stable ordering |
 | Explicit breaks | Lazy edges are required to break cycles       |
 
-### Key Object Mapping - SSOT
+### Key Object Mapping - Authority
 
 | Component    | Data Structure                                                                                                                                                | Rationale                  |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |

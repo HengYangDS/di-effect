@@ -9,8 +9,8 @@ development manifest.
 ## Role
 
 - **Role**: Generated outputs (do not edit by hand).
-- **Authority**: Dependency truth stays in `pyproject.toml` package metadata and `tool.di_effect.*`
-  requirement tables. Files here are install-time projections only.
+- **Authority**: Dependency authority stays in `pyproject.toml` package metadata and
+  `tool.di_effect.*` requirement tables. Files here are install-time projections only.
 - **Consumers**:
   [Environment Setup](../../docs/guides/reference/runbook-registry.md#environment-setup)
   ([ENV-03](../../docs/guides/reference/runbook-registry.md),
@@ -34,7 +34,7 @@ epochs. They are separate projections for different install surfaces:
   for broad ecosystem slices. A profile is a resolver lane, not proof that every included framework
   has been admitted into the semantic architecture.
 - `*.lock`: pinned resolver outputs for reproducible installs. Locks are evidence artifacts over a
-  generated manifest, not a new source of dependency truth.
+  generated manifest, not a new dependency authority.
 
 The deeper design issue is projection granularity. A broad optional profile such as `dataeng` can
 mix unrelated roles, for example compute, quality, storage, and orchestration adapters. New

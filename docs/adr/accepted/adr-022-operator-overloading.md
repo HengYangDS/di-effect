@@ -108,7 +108,7 @@ This ADR defines which budgets apply.
 - **Compatibility**: Python 3.12 runtime floor; Python 3.13/3.14 portability lanes in
   [Python portability authority][ref-4]; CI matrices and [tox.ini](../../../tox.ini) are
   projections.
-- **Operator Precedence**: Python operator precedence rules are SSOT for grouping.
+- **Operator Precedence**: Python operator precedence rules govern grouping.
 - **Typing portability**: Use stdlib typing surfaces directly; future typing-backport use requires a
   new governed Python portability contract; runtime backport wrappers are retired.
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
@@ -119,8 +119,8 @@ This ADR defines which budgets apply.
 - **Dependency Policy**: Operator sugar must not introduce new core dependencies.
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
-- **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
+- **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml).
+- **Authority**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
@@ -140,7 +140,7 @@ semantics.
 Breaking change: `|` no longer aliases `map`; `<<` is the only map operator. Choice/Alternative is
 now `|`.
 
-SSOT: The table above is authoritative for operator meaning; formal definitions in Mathematical
+Authority: The table above is authoritative for operator meaning; formal definitions in Mathematical
 Derivation derive from it.
 
 No operator is assigned to sequencing without a value; use `.flat_map(lambda _: ...)` or `.then()`

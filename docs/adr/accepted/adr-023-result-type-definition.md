@@ -128,7 +128,7 @@ stable?
 - **Error accumulation**: validated or collect-all semantics are separate extensions.
 - **Wire protocols**: stable serialization formats are handled at the application boundary.
 - **BaseException capture**: system-exit conditions remain outside the error channel.
-- **Typing.Union as SSOT**: a Union alias is not a semantic definition of Result.
+- **Typing.Union as authority**: a Union alias is not a semantic definition of Result.
 - **Convenience combinators**: map_or/map_or_else, apply, swap (only for Exception-valued Success),
   zip/zip_with, ensure live in [`di_effect_core.result.combinators`][ref-2], and
   inspect_success/inspect_failure live in [`di_effect_core.result.inspectors`][ref-3] (see
@@ -156,7 +156,7 @@ This ADR defines which budgets apply.
   explicit subset only.
 - **TypeVar Policy**: Must follow [ADR-009](adr-009-type-variable-management.md) TypeVar Registry
   and naming conventions.
-- **Safe Encoder**: Safe encoding contract and adapters are SSOT in
+- **Safe Encoder**: Safe encoding contract and adapters are defined in
   [ADR-026](adr-026-serialization-strategy.md); Result logging uses
   [`di_effect_core.serde.safe_encode`][ref-6].
 - **Result Representation**: Result is a closed hierarchy; typing.Union may be used locally for
@@ -166,10 +166,10 @@ This ADR defines which budgets apply.
 
 - **Dependency reuse**: Prefer mature packages in [`pyproject.toml`](../../../pyproject.toml); avoid
   bespoke frameworks.
-- **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
+- **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml) and
   lock files.
-- **SSOT**: Python compatibility is defined in [Python portability authority][ref-12]; dependency
-  versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
+- **Authority**: Python compatibility is defined in [Python portability authority][ref-12];
+  dependency versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
   [tox.ini](../../../tox.ini) is a matrix projection.
 
 ---
@@ -188,7 +188,7 @@ encoder contract.
 | Deterministic failure | Failure short-circuits in O(1)                |
 | Safe logging          | Safe encoder and redaction defaults           |
 
-#### Key Object Mapping - SSOT
+#### Key Object Mapping - Authority
 
 | Component   | Data Structure                                                                                                                                                                                                                                                        | Rationale                                       |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
@@ -217,7 +217,7 @@ encoder contract.
 - Error channel policy is defined in [ADR-028](adr-028-error-channel-policy.md); framework errors
   only enter Result via explicit boundary APIs.
 
-#### Core API Surface - SSOT
+#### Core API Surface - Authority
 
 - **Constructors**: `Result.success(value, *, tracing=None, audit=None)`,
   `Result.failure(error, *, tracing=None, audit=None)`, `Success(...)`, `Failure(...)`.
@@ -228,7 +228,7 @@ encoder contract.
   part of core).
 - **Diagnostics and observability**: `error_chain`, `with_tracing`, `with_audit`.
 
-#### Boundary APIs - SSOT
+#### Boundary APIs - Authority
 
 - **Exception capture**: `attempt(...)` and `safe(exceptions=...)` in
   [`di_effect_core.result.safe`][ref-8].
@@ -240,7 +240,7 @@ encoder contract.
 - **Safe logging**: `to_log_dict(...)` in [`di_effect_core.result.logging`][ref-10], delegating to
   [`di_effect_core.serde.safe_encode`][ref-11] ([ADR-026](adr-026-serialization-strategy.md)).
 
-#### Metadata Merge Rules - SSOT
+#### Metadata Merge Rules - Authority
 
 - `map` / `map_error`: preserve tracing and audit metadata unchanged.
 - `flat_map` / `or_else`: merge caller metadata with returned Result metadata (right-biased).

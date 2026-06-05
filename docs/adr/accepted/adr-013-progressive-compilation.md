@@ -114,12 +114,12 @@ This ADR defines which budgets apply.
 - **Graph runtime**: Use Python 3.12 stdlib `graphlib`; do not add graphlib backport wrappers.
 - **Project Standard**: Use [`attrs.frozen`][ref-1] for simple value objects; no dataclasses
   ([Guidelines: Context + Rationale (Docs Mirror)][ref-2]).
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
+- **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer stdlib graph algorithms; avoid custom graph algorithms.
 
 **Continued**:
 
-- **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
+- **Authority**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 

@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Official OpenSpec CLI, schema, and template surfaces remain the semantic source of truth while
+Official OpenSpec CLI, schema, and template surfaces remain the lifecycle semantics authority while
 repo-local lifecycle extensions stay additive.
 
 ---
@@ -13,10 +13,10 @@ repo-local lifecycle extensions stay additive.
 
 ### Requirement: Official OpenSpec Surfaces Remain Primary
 
-Repository OpenSpec automation MUST treat the official OpenSpec CLI as the semantic source of truth,
-while repository-local checks, shared skills, templates, or closeout helpers may add policy
-validation, compatibility rules, workflow acceleration, or historical-layout normalization without
-redefining artifact lifecycle, schema semantics, or folder semantics.
+Repository OpenSpec automation MUST treat the official OpenSpec CLI as semantic authority, while
+repository-local checks, shared skills, templates, or closeout helpers may add policy validation,
+compatibility rules, workflow acceleration, or historical-layout normalization without redefining
+artifact lifecycle, schema semantics, or folder semantics.
 
 #### Scenario: Official authoring surfaces are used first
 
@@ -48,9 +48,8 @@ redefining artifact lifecycle, schema semantics, or folder semantics.
 
 - GIVEN an archived change contains a capability label not present in [`openspec/specs/`](../)
 - WHEN taxonomy questions arise during maintenance
-- THEN [`openspec/specs/`](../) MUST remain the source of truth for the live taxonomy
-- AND the archived label is treated as historical evidence only unless the live registry declares an
-  explicit alias
+- THEN `openspec/specs/` MUST remain the live taxonomy authority
+- AND archived labels MUST remain historical evidence unless the live registry declares an alias
 
 ### Requirement: Official Surface Adoption Evidence Proves Additive Reuse
 

@@ -117,10 +117,10 @@ This ADR defines which budgets apply.
 
 **Continued**:
 
-- **Dependency Versions**: Version ranges SSOT in [pyproject.toml](../../../pyproject.toml).
+- **Dependency Versions**: Version ranges are owned by [pyproject.toml](../../../pyproject.toml).
 - **Dependency reuse**: Prefer Python 3.12 stdlib and repo-owned helpers; avoid custom event loop
   wrappers.
-- **SSOT**: Compatibility and dependency policy are referenced here, not duplicated.
+- **Authority**: Compatibility and dependency policy are referenced here, not duplicated.
 
 ---
 
