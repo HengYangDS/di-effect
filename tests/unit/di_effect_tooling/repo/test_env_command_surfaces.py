@@ -7,6 +7,7 @@
 import os
 from pathlib import Path
 
+import di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.residue as check_residue_boundary
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.repo.runtime.paths.root import resolve_repo_root
 
@@ -109,30 +110,24 @@ _NO_EXPORT_NOISE_FILES = (
         'packages/di-effect-tooling/src/di_effect_tooling/repo/requirements/cli/optional_groups.py'
     ),
 )
-_FORBIDDEN_BOOTSTRAP_COMMANDS = (
-    'python -m repo_path_bootstrap env',
-    'python -m di_effect_tooling.repo.commands.env.manage_host_env',
-    'python -m di_effect_tooling.repo.commands.env.install_requirements',
-    'python -m di_effect_tooling.repo.host_env.control',
-    'python -m di_effect_tooling.repo.host_env doctor',
-    'python -m di_effect_tooling.repo.host_env apply',
-    'python -m di_effect_tooling.repo.host_env python --ensure',
-    'python -m di_effect_tooling.repo.requirements.control',
-    'python -m di_effect_tooling.repo.requirements --group dev',
-    'python -m di_effect_tooling.repo.requirements --group optional-pydantic',
-    'python -m di_effect_tooling.repo.requirements --group optional-pydantic-governance',
-    'di_effect_tooling.repo.host_env apply',
-    'di_effect_tooling.repo.host_env python --ensure',
-    'python -m di_effect_cli.doctor env install',
-    'python -m di_effect_cli.doctor env python --ensure',
-)
-_FORBIDDEN_RUNTIME_HINT_COMMANDS = (
-    'python -m di_effect_tooling.repo.commands.env.manage_host_env',
-    'python -m di_effect_tooling.repo.commands.env.install_requirements',
-    'python -m repo_path_bootstrap env',
-    'python -m di_effect_tooling.repo.host_env.control',
-    'python -m di_effect_tooling.repo.requirements.control',
-)
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _retired_env_bootstrap_command_issues(paths: tuple[Path, ...]) -> list[str]:
+    line_map: dict[str, list[tuple[int, str]]] = {}
+    for rel_path in paths:
+        lines = (_REPO_ROOT / rel_path).read_text(encoding='utf-8').splitlines()
+        line_map[rel_path.as_posix()] = list(enumerate(lines, start=1))
+
+    return [
+        issue
+        for issue in check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+        if 'retired env bootstrap command marker' in issue
+    ]
+
 
 # ============================================================================
 # Tests
@@ -147,15 +142,7 @@ def test_active_bootstrap_surfaces_use_public_env_plane() -> None:
 
 
 def test_active_bootstrap_surfaces_do_not_advertise_internal_or_retired_bootstrap_forms() -> None:
-    violations: list[str] = []
-    for rel_path in _ACTIVE_SURFACES:
-        for line_no, line in enumerate(
-            (_REPO_ROOT / rel_path).read_text(encoding='utf-8').splitlines(),
-            start=1,
-        ):
-            if any(token in line for token in _FORBIDDEN_BOOTSTRAP_COMMANDS):
-                violations.append(f'{rel_path.as_posix()}:{line_no}: {line.strip()}')
-    assert violations == []
+    assert _retired_env_bootstrap_command_issues(_ACTIVE_SURFACES) == []
 
 
 def test_runtime_hints_use_public_env_commands() -> None:
@@ -217,15 +204,7 @@ def test_root_command_rejects_system_python_override_for_local_runs() -> None:
 
 
 def test_runtime_hints_do_not_leak_bootstrap_or_internal_control_commands() -> None:
-    violations: list[str] = []
-    for rel_path in _RUNTIME_HINT_FILES:
-        for line_no, line in enumerate(
-            (_REPO_ROOT / rel_path).read_text(encoding='utf-8').splitlines(),
-            start=1,
-        ):
-            if any(token in line for token in _FORBIDDEN_RUNTIME_HINT_COMMANDS):
-                violations.append(f'{rel_path.as_posix()}:{line_no}: {line.strip()}')
-    assert violations == []
+    assert _retired_env_bootstrap_command_issues(_RUNTIME_HINT_FILES) == []
 
 
 def test_env_command_kernels_do_not_declare_export_noise() -> None:

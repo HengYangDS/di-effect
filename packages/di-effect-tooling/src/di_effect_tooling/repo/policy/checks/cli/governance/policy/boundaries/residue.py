@@ -27,6 +27,12 @@ from di_effect_tooling.process.commands.execution.run import run_command as exec
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
+from di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.retired_command_markers import (
+    RETIRED_ENV_BOOTSTRAP_COMMAND_RE,
+)
+from di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.retired_command_markers import (
+    RETIRED_PYTHON_MODULE_COMMAND_RE,
+)
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -768,40 +774,6 @@ _ACTIVE_DOC_REDIRECT_MAPPING_SOURCE_ALIAS_RE = re.compile(r'\bCompatibilityMappi
 _OPTIONAL_PYDANTIC_COMPAT_IMPORT_ALIAS_RE = re.compile(
     r'\bimport\s+di_effect_core\.optional\.frameworks\.pydantic\s+as\s+compat\b'
 )
-_RETIRED_PYTHON_MODULE_COMMAND_RE = re.compile(
-    r'\bpython\s+-m\s+(?:'
-    r'di_effect_cli\.doctor\s+control-plane\b|'
-    r'di_effect_cli\.doctor(?=\s*(?:[\'"`)]|$))|'
-    r'di_effect_tooling\.repo\.autonomy\.runtime\.single_agent|'
-    r'di_effect_tooling\.repo\.temporal_runtime(?:\.(?:admin|governance_cycle|schedules|worker))?|'
-    r'di_effect_tooling\.python\.cli\.mypy(?:\.__init__)?|'
-    r'di_effect_tooling\.docs\.quality\.markdown\.lint_runtime|'
-    r'di_effect_tooling\.mcp|'
-    r'di_effect_tooling\.repo\.commands\.checks\.(?:'
-    r'cli\.(?:config|inventory|framework|json_rendering)|'
-    r'compat\.imports|'
-    r'config\.format\.(?:selection|template_schema)|'
-    r'config\.automation\.quality_tooling_inventory|'
-    r'governance\.language\.naming|'
-    r'governance\.policy\.surfaces\.(?:'
-    r'governance_fact_access|command_kernel_boundaries|'
-    r'execution_surface_private_access|text_boundary_usage|command_literals'
-    r')|'
-    r'paths\.resolution|'
-    r'runtime\.execution_boundary'
-    r')|'
-    r'di_effect_tooling\.repo\.commands\.run\.(?:'
-    r'analysis\.(?:architecture_graphs|grimp|pyan|pyreverse)|'
-    r'python\.style\.ruff|'
-    r'docs\.mermaid\.(?:render|layout_compare)|'
-    r'quality\.audits\.(?:strict|advisory)|'
-    r'quality\.scoped_pre_commit|'
-    r'runtime\.(?:integration\.(?:stack|suite)|wsgi_service)|'
-    r'work_tracking\.runtime\.provider|'
-    r'workspace\.ide\.apply'
-    r')'
-    r')\b'
-)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -826,6 +798,7 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
         'retired doc redirect mapping source alias marker',
         _ACTIVE_DOC_REDIRECT_MAPPING_SOURCE_ALIAS_RE,
     ),
+    ('retired env bootstrap command marker', RETIRED_ENV_BOOTSTRAP_COMMAND_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
@@ -858,7 +831,7 @@ _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ),
     (
         'retired python module command marker',
-        _RETIRED_PYTHON_MODULE_COMMAND_RE,
+        RETIRED_PYTHON_MODULE_COMMAND_RE,
     ),
     ('root-scripts fixture marker', re.compile(r"\btmp_path\s*/\s*['\"]scripts['\"]")),
 )

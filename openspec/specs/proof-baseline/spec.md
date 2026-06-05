@@ -854,7 +854,7 @@ markers, retired Python AST literal fallback markers, retired DocOS registry leg
 retired decision-ledger legacy Impact migration markers, and retired active-doc `links.spec`
 metadata markers, retired doc redirect mapping source alias markers, and retired module-layout proof
 section markers, retired optional Pydantic compat import alias markers, and retired Python module
-command markers in active source.
+command markers, and retired env/bootstrap command markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -977,6 +977,15 @@ command markers in active source.
 - THEN the proof MUST fail with the concrete path and line
 - AND CLI inventory tests MUST use broad command-plane entrypoint assertions rather than preserving
   per-command retired module strings
+
+#### Scenario: active source cannot preserve retired env/bootstrap command invocations
+
+- GIVEN active package, test, tool, CI, githook, onboarding, runbook, generated inventory, or
+  OpenSpec surfaces introduce retired env/bootstrap module invocation forms
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND env command surface tests MUST reuse the residue-boundary marker instead of preserving
+  per-command retired bootstrap strings
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 
