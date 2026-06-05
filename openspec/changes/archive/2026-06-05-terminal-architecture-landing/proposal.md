@@ -48,9 +48,9 @@ None.
 - `ir-governance`: subject=terminal-architecture-contract; reuse=extend; change=terminal IR family
   and selected-framework membrane records must be machine-readable and validation-backed;
   facet:surface=schema; facet:consumer=agent
-- `data-platform`: subject=terminal-framework-membranes; reuse=extend; change=SeaTunnel,
-  DolphinDB, Arrow, Parquet, Zarr, and Rust hot-path target roles must remain target-design
-  membranes until proof and promotion evidence exists; facet:support_status=target-design
+- `data-platform`: subject=terminal-framework-membranes; reuse=extend; change=SeaTunnel, DolphinDB,
+  Arrow, Parquet, Zarr, and Rust hot-path target roles must remain target-design membranes until
+  proof and promotion evidence exists; facet:support_status=target-design
 
 ---
 
