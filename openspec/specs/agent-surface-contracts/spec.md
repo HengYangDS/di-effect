@@ -2417,7 +2417,7 @@ emitted payload shape.
 - THEN the command MUST emit one JSON document with source map ref, authority refs, summary, surface
   family projections, external reference projections, external mechanism coverage, residue status
   rows, open residue rows, and validation issues
-- AND the JSON report schema version MUST be `4`
+- AND the JSON report schema version MUST be `7`
 - AND the JSON report status MUST be `open_residue` when the source map is valid and at least one
   residue row remains open
 
@@ -2505,7 +2505,7 @@ emitted payload shape.
   `coverage_findings` rows
 - AND the JSON report summary MUST include conversation constraint, completeness test, and coverage
   finding counts
-- AND the JSON report schema version MUST be `4`
+- AND the JSON report schema version MUST be `7`
 - AND the human-readable status report MUST include the context, completeness, and coverage rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2515,7 +2515,7 @@ emitted payload shape.
   boundaries
 - WHEN the read-only harness status report is built
 - THEN each JSON `surface_families` row MUST include `role`, `gap`, and `must_not_own`
-- AND the JSON report schema version MUST be `4`
+- AND the JSON report schema version MUST be `7`
 - AND the human-readable status report MUST include surface boundary rows with the surface role and
   negative authority boundary
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
@@ -2557,7 +2557,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains a `tao_chain`
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include the Tao chain from the source map
-- AND the JSON report schema version MUST be `5`
+- AND the JSON report schema version MUST be `7`
 - AND the human-readable status report MUST render the Tao chain
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2566,7 +2566,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains a thesis and `last_updated` date
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include the thesis and map update date from the source map
-- AND the JSON report schema version MUST be `6`
+- AND the JSON report schema version MUST be `7`
 - AND the human-readable status report MUST render the thesis and map update date
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2578,6 +2578,15 @@ emitted payload shape.
 - AND the JSON report schema version MUST be `7`
 - AND the human-readable status report MUST render those proof refs with the context rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
+
+#### Scenario: status report schema assertions stay current
+
+- GIVEN the formal `agent-surface-contracts` specification contains agent harness status-report
+  schema-version assertions
+- WHEN the status-report implementation publishes a new schema version
+- THEN every formal status-report schema-version assertion MUST name the current implementation
+  schema version
+- AND stale older schema-version assertions MUST fail focused governance tests before closeout
 
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 

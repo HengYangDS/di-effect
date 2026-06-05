@@ -4,10 +4,12 @@
 # Imports
 # ============================================================================
 
+import re
 from pathlib import Path
 
 import di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.status_report as module
 from di_effect_stdlib.config.loaders.formats.json.write import write_json_mapping
+from di_effect_stdlib.io.text import read_text
 from tests._factories import write_text_fixture
 
 # ============================================================================
@@ -316,6 +318,19 @@ def _write_valid_repo(root: Path, payload: dict[str, object] | None = None) -> N
 # ============================================================================
 # Tests
 # ============================================================================
+
+
+def test_agent_harness_status_spec_schema_mentions_match_report_schema() -> None:
+    repo_root = Path(__file__).resolve().parents[8]
+    spec_text = read_text(
+        repo_root / 'openspec' / 'specs' / 'agent-surface-contracts' / 'spec.md',
+        encoding='utf-8',
+    )
+    schema_mentions = set(
+        re.findall(r'JSON report schema version MUST be `(?P<version>\d+)`', spec_text)
+    )
+
+    assert schema_mentions == {str(module.REPORT_SCHEMA_VERSION)}
 
 
 def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path) -> None:
