@@ -1707,6 +1707,15 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND it MUST pass that timestamp through the audit report builder's explicit `generated_at` input
 - AND the audit report builder MUST remain a projection helper rather than owning CLI runtime time
 
+#### Scenario: OpenSpec routing projection CLIs supply generated time from the core clock boundary
+
+- GIVEN the OpenSpec routing-signals and profile-repair plan CLIs build derived evidence artifacts
+- WHEN they construct generated JSON payloads
+- THEN they MUST obtain generated timestamps from a core `Clock` boundary
+- AND they MUST preserve canonical UTC timestamp rendering for the payload fields
+- AND routing snapshot, profile-repair planning, and rendering helpers MUST remain projection
+  helpers rather than owning CLI runtime time
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for
