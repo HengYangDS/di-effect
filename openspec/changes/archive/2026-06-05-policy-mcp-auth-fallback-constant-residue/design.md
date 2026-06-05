@@ -19,7 +19,6 @@ fallback marker as active-source residue.
 
   Rejected because inactive constants make a retired fallback look like supported policy
   configuration.
-
 - Leave active operational examples unchanged as historical evidence.
 
   Rejected because these blueprint files are active operator guidance. Historical evidence belongs
