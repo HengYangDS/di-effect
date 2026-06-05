@@ -151,12 +151,12 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 ## External Reference Models
 
-| Reference       | Observed harness pattern                                                                     | Repository use                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| OpenSpec        | Proposal, specs, design, tasks, apply, archive.                                              | Keep repo-local OpenSpec governance as normative transition lifecycle.                         |
-| GitHub Spec Kit | Constitution, specify, plan, tasks, implement, analyze, extensions, presets.                 | Treat as evidence that workflow artifacts and phase commands are harness surfaces.             |
-| Superpowers     | Skills, automatic skill checks, TDD, worktrees, subagent development, review, branch finish. | Treat as evidence that skills and methods are harness surfaces, not only prompts or executors. |
-| MCP             | Client/server protocol, tools, resources, prompts, transports.                               | Treat as adapter/projection membrane; keep repo-local MCP bridge thin over canonical tools.    |
+| Reference       | Observed harness pattern                                                                     | Mechanism facets                                                                           | Repository projection                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| OpenSpec        | Proposal, specs, design, tasks, apply, archive.                                              | Spec change lifecycle, task decomposition, archive closeout.                               | Repo-local OpenSpec specs/changes and agent-surface contracts remain the normative transition projection. |
+| GitHub Spec Kit | Constitution, specify, plan, tasks, implement, analyze, extensions, presets.                 | Governing principles, spec change lifecycle, task decomposition, implementation execution. | Used as comparison evidence for surface families, OpenSpec contracts, and proof lanes.                    |
+| Superpowers     | Skills, automatic skill checks, TDD, worktrees, subagent development, review, branch finish. | Skills/methods, quality feedback loop, isolated worktrees, review closeout.                | Used as comparison evidence for tracked skills, task worktrees, and proof-lane feedback loops.            |
+| MCP             | Client/server protocol, tools, resources, prompts, transports.                               | Tool/resource protocol and adapter membrane.                                               | Used as comparison evidence for the repo-local MCP projection layer and thin bridge guidance.             |
 
 ## Gaps
 

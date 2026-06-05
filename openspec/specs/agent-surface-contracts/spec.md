@@ -2217,6 +2217,8 @@ as owner fields.
   Superpowers, or MCP
 - WHEN those references are used in repository analysis
 - THEN they MUST remain evidence or comparison models
+- AND they MUST name bounded mechanism facets that explain the harness pattern being absorbed
+- AND they MUST name repo-local projection refs where that mechanism is represented
 - AND they MUST NOT become repository authority without a separate governed transition
 
 #### Scenario: long-context harness conclusions expose coverage and residue
@@ -2250,6 +2252,9 @@ as owner fields.
 - WHEN `di-effect repo check governance agent-harness` validates those references
 - THEN each external reference row MUST carry an `observed_date`
 - AND the observed date MUST use `YYYY-MM-DD`
+- AND each external reference row MUST carry non-empty bounded `mechanism_facets`
+- AND each external reference row MUST carry non-empty `repo_projection_refs` to map fields or
+  repository artifacts
 - AND the check MUST NOT fetch remote references during local validation
 
 ### Requirement: Agent Harness Surface Maps Have A Read-Only Doctor
@@ -2363,7 +2368,8 @@ emitted payload shape.
 - GIVEN `docs/_meta/agent_harness_surface_map.json` declares residue status rows
 - WHEN `di-effect repo check governance agent-harness-status --json` runs
 - THEN the command MUST emit one JSON document with source map ref, authority refs, summary, surface
-  family projections, residue status rows, open residue rows, and validation issues
+  family projections, external reference projections, residue status rows, open residue rows, and
+  validation issues
 - AND the JSON report status MUST be `open_residue` when the source map is valid and at least one
   residue row remains open
 

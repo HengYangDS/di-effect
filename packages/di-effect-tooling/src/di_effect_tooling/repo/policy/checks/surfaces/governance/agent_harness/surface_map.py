@@ -21,6 +21,9 @@ from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.dossier_consistency import (
     collect_dossier_residue_drift_issues,
 )
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.external_references import (
+    collect_external_reference_issues,
+)
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
     collect_completeness_test_issues,
 )
@@ -29,9 +32,6 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_
 )
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
     collect_coverage_finding_issues,
-)
-from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
-    collect_external_reference_issues,
 )
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
     collect_feedback_loop_issues,
@@ -134,7 +134,7 @@ def collect_agent_harness_surface_map_issues(root: Path) -> Sequence[str]:
     _collect_top_level_issues(payload, issues)
     _collect_authority_issues(root, payload, issues)
     _collect_surface_family_issues(root, payload, issues)
-    collect_external_reference_issues(payload, issues, map_rel_path=MAP_REL_PATH)
+    collect_external_reference_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
     _collect_external_vocabulary_drift_issues(root, payload, issues)
     collect_conversation_constraint_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
     collect_completeness_test_issues(payload, issues, map_rel_path=MAP_REL_PATH)

@@ -44,6 +44,7 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
         return _invalid_report(validation_issues)
 
     surface_families = _mapping_list(payload.get('surface_families'))
+    external_references = _mapping_list(payload.get('external_reference_models'))
     residue_rows = _mapping_list(payload.get('residue_status'))
     maintenance_questions = _mapping_list(payload.get('maintenance_questions'))
     review_triggers = _mapping_list(payload.get('review_triggers'))
@@ -63,6 +64,9 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
             validation_issues=validation_issues,
         ),
         'surface_families': tuple(_surface_projection(row) for row in surface_families),
+        'external_reference_models': tuple(
+            _external_reference_projection(row) for row in external_references
+        ),
         'maintenance_questions': tuple(
             _maintenance_question_projection(row) for row in maintenance_questions
         ),
@@ -100,6 +104,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'validation_issue_count': len(validation_issues),
         },
         'surface_families': (),
+        'external_reference_models': (),
         'maintenance_questions': (),
         'review_triggers': (),
         'feedback_loops': (),
@@ -168,6 +173,18 @@ def _surface_projection(row: Mapping[str, object]) -> dict[str, object]:
         'tao_layer': _string(row.get('tao_layer')),
         'axis': _string(row.get('axis')),
         'canonical_paths': _string_tuple(row.get('canonical_paths')),
+    }
+
+
+def _external_reference_projection(row: Mapping[str, object]) -> dict[str, object]:
+    return {
+        'id': _string(row.get('id')),
+        'name': _string(row.get('name')),
+        'observed_date': _string(row.get('observed_date')),
+        'observed_pattern': _string(row.get('observed_pattern')),
+        'repo_decision': _string(row.get('repo_decision')),
+        'mechanism_facets': _string_tuple(row.get('mechanism_facets')),
+        'repo_projection_refs': _string_tuple(row.get('repo_projection_refs')),
     }
 
 

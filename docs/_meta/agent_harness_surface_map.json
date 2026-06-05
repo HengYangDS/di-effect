@@ -243,7 +243,16 @@
       "reference_url": "https://github.com/Fission-AI/OpenSpec",
       "observed_date": "2026-06-05",
       "observed_pattern": "Proposal, specs, design, tasks, apply, and archive workflow for AI-assisted specification changes.",
-      "repo_decision": "Use repo-local OpenSpec governance as normative change lifecycle; treat upstream workflow as reference only."
+      "repo_decision": "Use repo-local OpenSpec governance as normative change lifecycle; treat upstream workflow as reference only.",
+      "mechanism_facets": [
+        "spec-change-lifecycle",
+        "task-decomposition",
+        "archive-closeout"
+      ],
+      "repo_projection_refs": [
+        "surface_families",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-stay-bounded-to-tao-layers"
+      ]
     },
     {
       "id": "github-spec-kit",
@@ -251,7 +260,18 @@
       "reference_url": "https://github.com/github/spec-kit",
       "observed_date": "2026-06-05",
       "observed_pattern": "Constitution, specify, plan, tasks, implement, analyze, and extension/preset workflow.",
-      "repo_decision": "Use as external evidence that spec-driven workflow stacks are harness surfaces; do not import its phase gates as repo authority."
+      "repo_decision": "Use as external evidence that spec-driven workflow stacks are harness surfaces; do not import its phase gates as repo authority.",
+      "mechanism_facets": [
+        "governing-principles",
+        "spec-change-lifecycle",
+        "task-decomposition",
+        "implementation-execution"
+      ],
+      "repo_projection_refs": [
+        "surface_families",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-stay-bounded-to-tao-layers",
+        "openspec/specs/proof-lane-execution/spec.md"
+      ]
     },
     {
       "id": "superpowers",
@@ -259,7 +279,18 @@
       "reference_url": "https://github.com/obra/superpowers",
       "observed_date": "2026-06-05",
       "observed_pattern": "Composable skills, automatic skill checks, TDD, worktrees, subagent-driven development, review, and branch finish workflow.",
-      "repo_decision": "Use as external evidence that skills and methods are harness surfaces; keep repository skills as the canonical tracked skill layer."
+      "repo_decision": "Use as external evidence that skills and methods are harness surfaces; keep repository skills as the canonical tracked skill layer.",
+      "mechanism_facets": [
+        "skills-methods",
+        "quality-feedback-loop",
+        "isolated-worktrees",
+        "review-closeout"
+      ],
+      "repo_projection_refs": [
+        "surface_families",
+        "skills/README.md",
+        "rules/agents/agents.md"
+      ]
     },
     {
       "id": "mcp",
@@ -267,7 +298,15 @@
       "reference_url": "https://modelcontextprotocol.io/docs/learn/architecture",
       "observed_date": "2026-06-05",
       "observed_pattern": "Protocol membrane for clients, servers, tools, resources, prompts, and transports.",
-      "repo_decision": "Use MCP as adapter/projection layer; do not let MCP own tool semantics or lifecycle truth."
+      "repo_decision": "Use MCP as adapter/projection layer; do not let MCP own tool semantics or lifecycle truth.",
+      "mechanism_facets": [
+        "tool-resource-protocol",
+        "adapter-membrane"
+      ],
+      "repo_projection_refs": [
+        "surface_families",
+        "tools/mcp/README.md"
+      ]
     }
   ],
   "conversation_constraints": [

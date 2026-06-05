@@ -2846,7 +2846,7 @@
       "path": "studies/dossiers/agent-harness-surface-map.md",
       "zone": "RESEARCH",
       "exists": true,
-      "size_bytes": 29701,
+      "size_bytes": 30325,
       "knowledge_class": "descriptive",
       "authority": "canonical",
       "render": "sphinx",

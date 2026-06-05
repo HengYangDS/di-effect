@@ -187,6 +187,8 @@ def _external_reference(reference_id: str, decision: str) -> dict[str, object]:
         'observed_date': '2026-06-05',
         'observed_pattern': 'pattern',
         'repo_decision': decision,
+        'mechanism_facets': ['spec-change-lifecycle'],
+        'repo_projection_refs': ['surface_families'],
     }
 
 
@@ -323,6 +325,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['summary']['surface_family_count'] == 12
     assert report['summary']['maintenance_question_count'] == 3
+    assert report['summary']['external_reference_count'] == 4
     assert report['summary']['unresolved_maintenance_question_count'] == 3
     assert report['summary']['decided_maintenance_question_count'] == 0
     assert report['summary']['deferred_maintenance_question_count'] == 0
@@ -335,6 +338,14 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
         'strong-claim-chronicle-evidence',
         'generated-map-source',
     ]
+    assert [item['id'] for item in report['external_reference_models']] == [
+        'openspec-upstream',
+        'github-spec-kit',
+        'superpowers',
+        'mcp',
+    ]
+    assert report['external_reference_models'][0]['mechanism_facets'] == ('spec-change-lifecycle',)
+    assert report['external_reference_models'][0]['repo_projection_refs'] == ('surface_families',)
     assert report['maintenance_questions'][0]['owner_surface'] == 'machine-manifests'
     assert report['maintenance_questions'][0]['opened_date'] == '2026-06-05'
     assert report['maintenance_questions'][0]['review_cadence'] == 'on-trigger'
@@ -438,6 +449,7 @@ def test_build_agent_harness_status_report_reports_invalid_missing_map(tmp_path:
     assert report['summary']['decided_maintenance_question_count'] == 0
     assert report['summary']['deferred_maintenance_question_count'] == 0
     assert report['surface_families'] == ()
+    assert report['external_reference_models'] == ()
     assert report['maintenance_questions'] == ()
     assert report['review_triggers'] == ()
     assert report['feedback_loops'] == ()

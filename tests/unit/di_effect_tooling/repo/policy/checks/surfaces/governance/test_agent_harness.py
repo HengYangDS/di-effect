@@ -221,6 +221,8 @@ def _external_reference(reference_id: str, decision: str) -> dict[str, object]:
         'observed_date': '2026-06-05',
         'observed_pattern': 'pattern',
         'repo_decision': decision,
+        'mechanism_facets': ['spec-change-lifecycle'],
+        'repo_projection_refs': ['surface_families'],
     }
 
 

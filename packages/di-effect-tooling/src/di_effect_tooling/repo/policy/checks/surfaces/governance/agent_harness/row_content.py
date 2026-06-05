@@ -21,9 +21,6 @@ from typing import cast
 # ============================================================================
 
 _ISO_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
-_REQUIRED_EXTERNAL_REFERENCE_IDS = frozenset(
-    {'openspec-upstream', 'github-spec-kit', 'superpowers', 'mcp'}
-)
 _REQUIRED_CONSTRAINT_IDS = frozenset(
     {
         'best-practice-research',
@@ -85,62 +82,6 @@ def collect_top_level_date_issues(
     """Append top-level date validation issues for one harness map payload."""
     if _parse_iso_date(_string(payload.get('last_updated'))) is None:
         issues.append(f'{map_rel_path.as_posix()}: last_updated must use YYYY-MM-DD')
-
-
-def collect_external_reference_issues(
-    payload: Mapping[str, object],
-    issues: list[str],
-    *,
-    map_rel_path: Path,
-) -> None:
-    """Append external reference row-content validation issues."""
-    refs = _mapping_list(payload.get('external_reference_models'))
-    if not refs:
-        issues.append(
-            f'{map_rel_path.as_posix()}: external_reference_models must be a non-empty list'
-        )
-        return
-    ids = tuple(_string(item.get('id')) for item in refs)
-    _collect_required_id_issues(
-        issues,
-        map_rel_path=map_rel_path,
-        field='external_reference_models',
-        actual_ids=ids,
-        required_ids=_REQUIRED_EXTERNAL_REFERENCE_IDS,
-    )
-    _collect_duplicate_id_issues(
-        issues,
-        map_rel_path=map_rel_path,
-        field='external_reference_models',
-        actual_ids=ids,
-    )
-    last_updated = _parse_iso_date(_string(payload.get('last_updated')))
-    for item in refs:
-        ref_id = _string(item.get('id')) or '<missing-id>'
-        prefix = f'{map_rel_path.as_posix()}: external_reference_models[{ref_id}]'
-        _collect_required_text_field_issues(item, issues, prefix=prefix, fields=('name',))
-        url = _string(item.get('reference_url'))
-        if not url.startswith(('https://', 'http://')):
-            issues.append(f'{prefix}.reference_url must be absolute HTTP(S)')
-        observed_date = _string(item.get('observed_date'))
-        parsed_observed_date = _parse_iso_date(observed_date)
-        if parsed_observed_date is None:
-            issues.append(f'{prefix}.observed_date must use YYYY-MM-DD')
-        elif last_updated is not None and parsed_observed_date > last_updated:
-            issues.append(f'{prefix}.observed_date must not be later than last_updated')
-        _collect_required_text_field_issues(
-            item,
-            issues,
-            prefix=prefix,
-            fields=('observed_pattern', 'repo_decision'),
-        )
-        decision = _string(item.get('repo_decision'))
-        if decision and not any(
-            token in decision.lower() for token in ('reference', 'evidence', 'do not', 'not ')
-        ):
-            issues.append(
-                f'{prefix}.repo_decision must keep the reference evidentiary or non-authoritative'
-            )
 
 
 def collect_conversation_constraint_issues(
