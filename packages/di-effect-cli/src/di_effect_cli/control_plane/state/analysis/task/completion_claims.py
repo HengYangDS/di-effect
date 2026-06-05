@@ -24,6 +24,9 @@ from di_effect_tooling.git.commands.refs import git_ref_exists
 from di_effect_tooling.process.commands.execution.run import run_command
 from di_effect_tooling.process.commands.results.access import command_ok
 from di_effect_tooling.process.commands.results.access import command_stdout
+from di_effect_tooling.repo.chronicle.loading import load_transition_chronicle_rows
+from di_effect_tooling.repo.chronicle.paths import CHRONICLE_JSONL_REL
+from di_effect_tooling.repo.chronicle.reference_compaction import CHRONICLE_REF_PREVIEW_LIMIT
 from di_effect_tooling.repo.opportunity.evidence.remote_ci import (
     remote_ci_public_ref_success_gap_detail_from_rows,
 )
@@ -37,6 +40,7 @@ _PUBLICATION_PUBLIC_REFS = {
     'master': 'origin/master',
 }
 _REMOTE_CI_EVIDENCE_REF = 'var/evidence/ci/remote-pipelines.events.jsonl'
+_CHRONICLE_EVIDENCE_REF = CHRONICLE_JSONL_REL.as_posix()
 
 # ============================================================================
 # Public API
@@ -53,19 +57,34 @@ def completion_claims_from_closeout_plan(
     """Return typed completion claims derived from one closeout-plan-like payload."""
     plan = closeout_plan if isinstance(closeout_plan, dict) else {}
     local_ready = bool(plan.get('closeout_ready'))
+    context = _completion_claim_context(root=root, evidence_context=evidence_context)
+    task_id, resolved_task_branch = _completion_task_identity(plan, task_branch=task_branch)
+    chronicle_refs = _chronicle_refs_for_task(
+        context,
+        task_id=task_id,
+        task_branch=resolved_task_branch,
+    )
+    local_blocking_gaps = [] if local_ready else _local_completion_blocking_gaps(plan)
+    if local_ready and not chronicle_refs:
+        local_blocking_gaps.append('chronicle_evidence')
+    local_ready = local_ready and not local_blocking_gaps
     publication_claim = _publication_completion_claim(
         plan,
-        root=root,
+        context=context,
         task_branch=task_branch,
-        evidence_context=evidence_context,
+        chronicle_refs=chronicle_refs,
     )
     publication_ready = bool(publication_claim.get('ready'))
+    local_proof_refs = list_tokens(plan.get('proof_commands'))
+    local_evidence_refs = _unique_tokens(chronicle_refs)
     return {
         'local_task_complete': {
             'claim_type': 'local_task_complete',
             'ready': local_ready,
-            'proof_refs': list_tokens(plan.get('proof_commands')),
-            'blocking_gaps': [] if local_ready else _local_completion_blocking_gaps(plan),
+            'proof_refs': local_proof_refs,
+            'chronicle_refs': chronicle_refs,
+            'evidence_refs': local_evidence_refs,
+            'blocking_gaps': _unique_tokens(local_blocking_gaps),
             'stronger_claims_not_satisfied': (
                 ['publication_complete'] if local_ready and not publication_ready else []
             ),
@@ -79,16 +98,19 @@ def resolve_completion_claim_context(root: Path | None) -> dict[str, object]:
     if root is None:
         return {'root': None}
     repo_root = Path(root)
+    chronicle_rows = _chronicle_rows(repo_root)
     if not _repo_is_git_checkout(repo_root):
         return {
             'root': repo_root,
             'repo_is_git_checkout': False,
+            'chronicle_rows': chronicle_rows,
         }
     public_ref_shas = _current_public_ref_shas(repo_root)
     return {
         'root': repo_root,
         'repo_is_git_checkout': True,
         'workspace_dirty': _git_worktree_dirty(repo_root),
+        'chronicle_rows': chronicle_rows,
         'public_ref_shas': public_ref_shas,
         'remote_ci_public_ref_success_gap': _remote_ci_public_ref_success_gap(
             repo_root,
@@ -116,21 +138,23 @@ def _local_completion_blocking_gaps(closeout_plan: dict[str, object]) -> list[st
 def _publication_completion_claim(
     closeout_plan: dict[str, object],
     *,
-    root: Path | None,
     task_branch: str,
-    evidence_context: Mapping[str, object] | None,
+    context: Mapping[str, object],
+    chronicle_refs: Sequence[str],
 ) -> dict[str, object]:
     evidence = _publication_completion_evidence(
         closeout_plan,
-        root=root,
         task_branch=task_branch,
-        evidence_context=evidence_context,
+        context=context,
+        chronicle_refs=chronicle_refs,
     )
     blocking_gaps = list(evidence.get('blocking_gaps', []))
     return {
         'claim_type': 'publication_complete',
         'ready': not blocking_gaps,
         'proof_refs': list(evidence.get('proof_refs', [])),
+        'chronicle_refs': list(evidence.get('chronicle_refs', [])),
+        'evidence_refs': list(evidence.get('evidence_refs', [])),
         'blocking_gaps': blocking_gaps,
         'stronger_claims_not_satisfied': [],
     }
@@ -139,16 +163,26 @@ def _publication_completion_claim(
 def _publication_completion_evidence(
     closeout_plan: dict[str, object],
     *,
-    root: Path | None,
     task_branch: str,
-    evidence_context: Mapping[str, object] | None,
+    context: Mapping[str, object],
+    chronicle_refs: Sequence[str],
 ) -> dict[str, list[str]]:
-    context = _completion_claim_context(root=root, evidence_context=evidence_context)
     repo_root = _completion_claim_context_root(context)
     if repo_root is None:
-        return {'proof_refs': [], 'blocking_gaps': ['publication_proof']}
+        return {
+            'proof_refs': [],
+            'chronicle_refs': [],
+            'evidence_refs': [],
+            'blocking_gaps': ['publication_proof', 'chronicle_evidence'],
+        }
     if not bool(context.get('repo_is_git_checkout')):
-        return {'proof_refs': [], 'blocking_gaps': ['publication_proof']}
+        return {
+            'proof_refs': [],
+            'chronicle_refs': list(chronicle_refs),
+            'evidence_refs': _unique_tokens(chronicle_refs),
+            'blocking_gaps': ['publication_proof']
+            + ([] if chronicle_refs else ['chronicle_evidence']),
+        }
     proof_refs, blocking_gaps = _publication_completion_preconditions(
         closeout_plan,
         context=context,
@@ -160,8 +194,12 @@ def _publication_completion_evidence(
         blocking_gaps.append(ci_gap)
     else:
         proof_refs.append(_REMOTE_CI_EVIDENCE_REF)
+    if not chronicle_refs:
+        blocking_gaps.append('chronicle_evidence')
     return {
         'proof_refs': _unique_tokens(proof_refs),
+        'chronicle_refs': _unique_tokens(chronicle_refs),
+        'evidence_refs': _unique_tokens([_REMOTE_CI_EVIDENCE_REF, *chronicle_refs]),
         'blocking_gaps': _unique_tokens(blocking_gaps),
     }
 
@@ -217,6 +255,118 @@ def _publication_base_blocking_gaps(
     if bool(context.get('workspace_dirty')):
         blocking_gaps.append('workspace_clean')
     return blocking_gaps
+
+
+def _completion_task_identity(
+    closeout_plan: dict[str, object],
+    *,
+    task_branch: str,
+) -> tuple[str, str]:
+    branch = _task_branch_from_closeout_plan(closeout_plan) or _normalize_task_branch(task_branch)
+    task_id = text_token(closeout_plan.get('task_id')) or text_token(
+        closeout_plan.get('subject_id')
+    )
+    if not task_id and branch.startswith('task/'):
+        task_id = branch.removeprefix('task/')
+    return task_id, branch
+
+
+def _chronicle_rows(root: Path) -> tuple[Mapping[str, object], ...]:
+    return tuple(load_transition_chronicle_rows(root / CHRONICLE_JSONL_REL))
+
+
+def _chronicle_refs_for_task(
+    context: Mapping[str, object],
+    *,
+    task_id: str,
+    task_branch: str,
+) -> list[str]:
+    rows = context.get('chronicle_rows')
+    if not isinstance(rows, Sequence):
+        return []
+    refs: list[str] = []
+    for row in rows:
+        if not isinstance(row, Mapping):
+            continue
+        if not _chronicle_row_matches_task(row, task_id=task_id, task_branch=task_branch):
+            continue
+        refs.append(_chronicle_ref(row, task_id=task_id, task_branch=task_branch))
+        if len(refs) >= CHRONICLE_REF_PREVIEW_LIMIT:
+            break
+    return _unique_tokens(refs)
+
+
+def _chronicle_row_matches_task(
+    row: Mapping[str, object],
+    *,
+    task_id: str,
+    task_branch: str,
+) -> bool:
+    if task_id and task_id in {
+        _chronicle_row_text(row, 'task_id'),
+        _chronicle_payload_text(row, 'task_id'),
+        _task_id_from_branch(_chronicle_row_text(row, 'task_branch')),
+        _task_id_from_branch(_chronicle_payload_text(row, 'task_branch')),
+    }:
+        return True
+    return bool(
+        task_branch
+        and task_branch
+        in {
+            _chronicle_row_text(row, 'task_branch'),
+            _chronicle_payload_text(row, 'task_branch'),
+        }
+    )
+
+
+def _chronicle_ref(
+    row: Mapping[str, object],
+    *,
+    task_id: str,
+    task_branch: str,
+) -> str:
+    event_id = _chronicle_row_text(row, 'event_id') or _chronicle_payload_text(row, 'event_id')
+    if event_id:
+        return f'{_CHRONICLE_EVIDENCE_REF}#event_id={event_id}'
+    row_task_id = (
+        task_id
+        or _chronicle_row_text(row, 'task_id')
+        or _chronicle_payload_text(
+            row,
+            'task_id',
+        )
+    )
+    if row_task_id:
+        return f'{_CHRONICLE_EVIDENCE_REF}#task={row_task_id}'
+    row_task_branch = (
+        task_branch
+        or _chronicle_row_text(
+            row,
+            'task_branch',
+        )
+        or _chronicle_payload_text(row, 'task_branch')
+    )
+    if row_task_branch:
+        return f'{_CHRONICLE_EVIDENCE_REF}#task_branch={row_task_branch}'
+    return _CHRONICLE_EVIDENCE_REF
+
+
+def _chronicle_row_text(row: Mapping[str, object], field: str) -> str:
+    return text_token(row.get(field))
+
+
+def _chronicle_payload_text(row: Mapping[str, object], field: str) -> str:
+    payload = row.get('payload')
+    if not isinstance(payload, Mapping):
+        return ''
+    return text_token(payload.get(field))
+
+
+def _task_id_from_branch(branch: str) -> str:
+    token = _normalize_task_branch(branch)
+    if token.startswith('task/'):
+        return token.removeprefix('task/')
+    return ''
 
 
 def _publication_task_branch_state(

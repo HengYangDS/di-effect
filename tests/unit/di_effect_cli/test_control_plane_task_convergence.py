@@ -4,6 +4,7 @@
 # Imports
 # ============================================================================
 
+import json
 from pathlib import Path
 
 import pytest
@@ -52,12 +53,45 @@ def _ready_closeout_plan() -> dict[str, object]:
     }
 
 
+def _write_task_chronicle(
+    root: Path,
+    *,
+    task_id: str = 'task-1',
+    task_branch: str = 'task/task-1',
+    event_id: str = 'event-task-1',
+) -> None:
+    chronicle = root / 'var' / 'system' / 'chronicle.jsonl'
+    chronicle.parent.mkdir(parents=True, exist_ok=True)
+    chronicle.write_text(
+        json.dumps(
+            {
+                'type': 'kernel.chronicle',
+                'entry_kind': 'transition',
+                'event_type': 'task.handoff',
+                'recorded_at_utc': '2099-01-02T03:04:05Z',
+                'event_id': event_id,
+                'task_id': task_id,
+                'task_branch': task_branch,
+                'payload': {
+                    'type': 'task.handoff',
+                    'task_id': task_id,
+                    'task_branch': task_branch,
+                    'event_id': event_id,
+                },
+            }
+        )
+        + '\n',
+        encoding='utf-8',
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
 
 
-def test_convergence_profile_reports_ready_local_completion_claim() -> None:
+def test_convergence_profile_reports_ready_local_completion_claim(tmp_path: Path) -> None:
+    _write_task_chronicle(tmp_path)
     task = _task_with_capsule(
         {
             'next_action': 'run targeted proof',
@@ -82,6 +116,7 @@ def test_convergence_profile_reports_ready_local_completion_claim() -> None:
         task,
         task_id='task-1',
         tasks={'task-1': task},
+        root=tmp_path,
     )
 
     claims = profile['completion_claims']
@@ -90,6 +125,8 @@ def test_convergence_profile_reports_ready_local_completion_claim() -> None:
     assert local_claim['proof_refs'] == [
         'pytest tests/unit/di_effect_cli/test_control_plane_task_convergence.py'
     ]
+    assert local_claim['chronicle_refs'] == ['var/system/chronicle.jsonl#event_id=event-task-1']
+    assert local_claim['evidence_refs'] == ['var/system/chronicle.jsonl#event_id=event-task-1']
     assert local_claim['blocking_gaps'] == []
     assert local_claim['stronger_claims_not_satisfied'] == ['publication_complete']
 
@@ -148,7 +185,9 @@ def test_convergence_profile_keeps_publication_completion_conservative() -> None
         'claim_type': 'publication_complete',
         'ready': False,
         'proof_refs': [],
-        'blocking_gaps': ['publication_proof'],
+        'chronicle_refs': [],
+        'evidence_refs': [],
+        'blocking_gaps': ['publication_proof', 'chronicle_evidence'],
         'stronger_claims_not_satisfied': [],
     }
 
@@ -188,6 +227,7 @@ def test_convergence_profiles_reuse_completion_claim_context(
 
 
 def test_status_task_payload_exposes_completion_claims(tmp_path: Path) -> None:
+    _write_task_chronicle(tmp_path)
     task = _task_with_capsule(
         {
             'next_action': 'run targeted proof',
@@ -219,6 +259,9 @@ def test_status_task_payload_exposes_completion_claims(tmp_path: Path) -> None:
     )
 
     assert payload['completion_claims']['local_task_complete']['ready'] is True
+    assert payload['completion_claims']['local_task_complete']['chronicle_refs'] == [
+        'var/system/chronicle.jsonl#event_id=event-task-1'
+    ]
     assert payload['completion_claims']['publication_complete']['ready'] is False
     assert payload['completion_claims']['local_task_complete']['stronger_claims_not_satisfied'] == [
         'publication_complete'
@@ -229,6 +272,7 @@ def test_completion_claims_report_ready_publication_when_public_refs_are_proven(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
+    _write_task_chronicle(tmp_path)
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, '_git_worktree_dirty', lambda _root: False)
     monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
@@ -261,13 +305,36 @@ def test_completion_claims_report_ready_publication_when_public_refs_are_proven(
     assert 'origin/dev@0644a556d356' in publication_claim['proof_refs']
     assert 'origin/master@0644a556d356' in publication_claim['proof_refs']
     assert 'var/evidence/ci/remote-pipelines.events.jsonl' in publication_claim['proof_refs']
+    assert publication_claim['chronicle_refs'] == [
+        'var/system/chronicle.jsonl#event_id=event-task-1'
+    ]
+    assert 'var/evidence/ci/remote-pipelines.events.jsonl' in publication_claim['evidence_refs']
+    assert 'var/system/chronicle.jsonl#event_id=event-task-1' in publication_claim['evidence_refs']
     assert claims['local_task_complete']['stronger_claims_not_satisfied'] == []
+
+
+def test_completion_claims_block_local_completion_without_chronicle_evidence(
+    tmp_path: Path,
+) -> None:
+    claims = claims_module.completion_claims_from_closeout_plan(
+        _ready_closeout_plan(),
+        root=tmp_path,
+        task_branch='task/task-1',
+    )
+
+    local_claim = claims['local_task_complete']
+    assert local_claim['ready'] is False
+    assert local_claim['chronicle_refs'] == []
+    assert local_claim['evidence_refs'] == []
+    assert local_claim['blocking_gaps'] == ['chronicle_evidence']
+    assert local_claim['stronger_claims_not_satisfied'] == []
 
 
 def test_completion_claims_block_publication_when_task_branch_is_not_public(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
+    _write_task_chronicle(tmp_path)
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, '_git_worktree_dirty', lambda _root: False)
     monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
@@ -303,6 +370,7 @@ def test_completion_claims_require_local_task_branch_role(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
+    _write_task_chronicle(tmp_path)
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, '_git_worktree_dirty', lambda _root: False)
     monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
@@ -332,6 +400,7 @@ def test_completion_claims_treat_unknown_git_dirty_state_as_blocking(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
+    _write_task_chronicle(tmp_path)
     monkeypatch.setattr(claims_module, '_repo_is_git_checkout', lambda _root: True)
     monkeypatch.setattr(claims_module, 'git_is_dirty', lambda _root: None)
     monkeypatch.setattr(claims_module, 'git_ref_exists', lambda _root, _ref: True)
@@ -357,6 +426,7 @@ def test_completion_claims_treat_unknown_git_dirty_state_as_blocking(
 
 
 def test_awareness_task_report_exposes_completion_claims(tmp_path: Path) -> None:
+    _write_task_chronicle(tmp_path)
     task = _task_with_capsule(
         {
             'next_action': 'run targeted proof',
@@ -389,5 +459,8 @@ def test_awareness_task_report_exposes_completion_claims(tmp_path: Path) -> None
 
     claims = reports['task-1']['completion_claims']
     assert claims['local_task_complete']['ready'] is True
+    assert claims['local_task_complete']['chronicle_refs'] == [
+        'var/system/chronicle.jsonl#event_id=event-task-1'
+    ]
     assert claims['publication_complete']['ready'] is False
     assert claims['publication_complete']['blocking_gaps'] == ['publication_proof']

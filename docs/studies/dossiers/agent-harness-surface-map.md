@@ -1,6 +1,6 @@
 # Agent Harness Surface Map Dossier
 
-- **Last Updated**: 2026-06-04
+- **Last Updated**: 2026-06-05
 - **Status**: Candidate
 - **Research class**: architecture exploration
 - **Source corpus**: Tao, agent rules, active directive, OpenSpec specs, skills, MCP guidance,
@@ -57,19 +57,19 @@ authority. They occupy different positions in the chain.
 
 ## Findings
 
-| Label              | Finding                                                                                | Notes                                                                                     |
-| ------------------ | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Fact               | Tao is explicitly not a routing registry, projection surface, rule list, or mechanism. | Harness cannot become a new root ontology.                                                |
-| Fact               | OpenSpec lives inside the transition layer as normative change lifecycle.              | It is harness surface for transition, not Tao.                                            |
-| Fact               | The tracked skill layer owns agent-agnostic workflow bodies and machine interfaces.    | Skills are harness because they shape agent action before implementation.                 |
-| Fact               | MCP is a bridge membrane over tools/resources/profiles.                                | It is harness because it shapes available capabilities, but it must not own semantics.    |
-| Fact               | Control-plane runtime owns local tasks, leases, awareness, handoff, and closeout.      | It is harness because it shapes execution state and coordination.                         |
-| Fact               | Chronicle is the only judged record of execution truth.                                | It is harness closeout ground, not planning prose.                                        |
-| Inference          | A complete harness analysis must cover all layers from Tao through Chronicle.          | A prompt-only or executor-only definition is materially incomplete.                       |
-| Inference          | The prior typed completion-claim implementation is valid but narrow.                   | It covers one projection gap; it does not map the whole harness.                          |
-| Recommendation     | Keep the JSON map as machine-readable surface inventory.                               | It gives future checks and status projections a stable source to consume.                 |
-| Recommendation     | Do not import Spec Kit or Superpowers as workflow authority.                           | Their patterns should be mined as evidence and translated through existing repo surfaces. |
-| Decision Candidate | Add a future harness doctor that checks each mapped surface exists and stays bounded.  | This requires a separate OpenSpec change and executable proof.                            |
+| Label            | Finding                                                                                | Notes                                                                                     |
+| ---------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Fact             | Tao is explicitly not a routing registry, projection surface, rule list, or mechanism. | Harness cannot become a new root ontology.                                                |
+| Fact             | OpenSpec lives inside the transition layer as normative change lifecycle.              | It is harness surface for transition, not Tao.                                            |
+| Fact             | The tracked skill layer owns agent-agnostic workflow bodies and machine interfaces.    | Skills are harness because they shape agent action before implementation.                 |
+| Fact             | MCP is a bridge membrane over tools/resources/profiles.                                | It is harness because it shapes available capabilities, but it must not own semantics.    |
+| Fact             | Control-plane runtime owns local tasks, leases, awareness, handoff, and closeout.      | It is harness because it shapes execution state and coordination.                         |
+| Fact             | Chronicle is the only judged record of execution truth.                                | It is harness closeout ground, not planning prose.                                        |
+| Inference        | A complete harness analysis must cover all layers from Tao through Chronicle.          | A prompt-only or executor-only definition is materially incomplete.                       |
+| Inference        | The prior typed completion-claim implementation is valid but narrow.                   | It covers one projection gap; it does not map the whole harness.                          |
+| Recommendation   | Keep the JSON map as machine-readable surface inventory.                               | It gives future checks and status projections a stable source to consume.                 |
+| Recommendation   | Do not import Spec Kit or Superpowers as workflow authority.                           | Their patterns should be mined as evidence and translated through existing repo surfaces. |
+| Closed hardening | Add a harness doctor that checks each mapped surface exists and stays bounded.         | Closed by the read-only agent harness governance check.                                   |
 
 ## Conversation Coverage Ledger
 
@@ -84,7 +84,7 @@ raised across the conversation.
 | Think from Tao and first principles                          | Defines harness as the Tao-chain membrane from intent to judged evidence.                                        | Tao remains the source text; the map must not become a second ontology.             |
 | Allow creative or destructive design                         | Identifies authority-flattening and wrapper preservation as defects; keeps only bounded owner surfaces.          | Destructive cleanup still requires subject-specific OpenSpec transitions.           |
 | Treat OpenSpec, Spec Kit, Superpowers, and skills as harness | Classifies them as harness surfaces or external harness analogues, not as out-of-scope tooling.                  | Only repo-local OpenSpec and tracked skills are normative here.                     |
-| Move from analysis to implementation                         | Adds machine JSON, research dossier, doc registry projection, and OpenSpec delta requirements.                   | Harness doctor and Chronicle-bound claims are intentionally future changes.         |
+| Move from analysis to implementation                         | Adds machine JSON, research dossier, doc registry projection, OpenSpec delta requirements, and doctor proof.     | Chronicle-bound claims are closed by a separate control-plane hardening change.     |
 | Close out without overclaiming                               | Records completion claims as one projection and requires wider mapped-family evaluation for full claims.         | Full execution truth still depends on validation, archive, and task closeout proof. |
 
 ## First-Principles Completeness Tests
@@ -111,21 +111,21 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | Add a new top-level harness capability                 | Reject             | The problem is classification and boundary, not an unowned new lifecycle.                        |
 | Collapse host wrapper roots into tracked truth         | Accept when scoped | Host roots should remain consumers; canonical truth belongs to repo-tracked surfaces.            |
 | Require every harness claim to name evaluated surfaces | Accept             | This directly prevents the local-slice overclaim that triggered the renewed analysis.            |
-| Add a harness doctor that checks mapped surfaces       | Candidate          | Useful after the map stabilizes; it needs a separate OpenSpec change and tests.                  |
-| Bind completion claims to Chronicle evidence           | Candidate          | Strong fit for closeout rigor, but it belongs to the control-plane completion-claim slice.       |
+| Add a harness doctor that checks mapped surfaces       | Closed             | Implemented as a read-only repository governance check.                                          |
+| Bind completion claims to Chronicle evidence           | Closed by slice    | Closed in the control-plane completion-claim read model.                                         |
 
 ## Tao Alignment
 
-| Tao anchor  | Harness reading                                       | Current repository surface                                                            | Residual risk                                                       |
-| ----------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Tao         | Source of judgment and compression.                   | `system/tao.md`                                                                       | External workflow terms can smuggle in a second ontology.           |
-| Subject     | The governed semantic object.                         | OpenSpec capability, doc registry entry, package owner, task subject.                 | One chat can blur multiple subjects into one broad "harness" topic. |
-| Contract    | Portable, machine-checkable obligations.              | Agent rules, active directive JSON, skills interface, docs registry, OpenSpec delta.  | Some surfaces list paths without layer semantics.                   |
-| IR          | Normalized intent before execution.                   | OpenSpec proposal/design/tasks, MCP profile composition, control-plane task metadata. | Intent can remain chat-local if not projected into artifacts.       |
-| Transition  | Governed movement over subjects.                      | Task worktree, OpenSpec apply/archive, local closeout, integration replay.            | Execution can look done before publication or CI proof exists.      |
-| Inscription | Binding of executed transition to artifacts and refs. | Commit, task closeout archive, proof commands, retained evidence rows.                | Proof can be reported generically instead of claim-attached.        |
-| Chronicle   | Judged execution truth.                               | `var/system/chronicle.jsonl`, control-plane event stream, retained evidence.          | Completion claims are not yet chronicle-bound.                      |
-| Evolve      | Compaction and repair from observed execution truth.  | OpenSpec archive, closeout audit, policy gates, future harness doctor.                | Without a map, repeated harness debates can stay unbounded.         |
+| Tao anchor  | Harness reading                                       | Current repository surface                                                            | Residual risk                                                                     |
+| ----------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Tao         | Source of judgment and compression.                   | `system/tao.md`                                                                       | External workflow terms can smuggle in a second ontology.                         |
+| Subject     | The governed semantic object.                         | OpenSpec capability, doc registry entry, package owner, task subject.                 | One chat can blur multiple subjects into one broad "harness" topic.               |
+| Contract    | Portable, machine-checkable obligations.              | Agent rules, active directive JSON, skills interface, docs registry, OpenSpec delta.  | Some surfaces list paths without layer semantics.                                 |
+| IR          | Normalized intent before execution.                   | OpenSpec proposal/design/tasks, MCP profile composition, control-plane task metadata. | Intent can remain chat-local if not projected into artifacts.                     |
+| Transition  | Governed movement over subjects.                      | Task worktree, OpenSpec apply/archive, local closeout, integration replay.            | Execution can look done before publication or CI proof exists.                    |
+| Inscription | Binding of executed transition to artifacts and refs. | Commit, task closeout archive, proof commands, retained evidence rows.                | Proof can be reported generically instead of claim-attached.                      |
+| Chronicle   | Judged execution truth.                               | `var/system/chronicle.jsonl`, control-plane event stream, retained evidence.          | Completion claims are not yet chronicle-bound.                                    |
+| Evolve      | Compaction and repair from observed execution truth.  | OpenSpec archive, closeout audit, policy gates, harness doctor.                       | Without status and coverage projections, repeated harness debates can stay broad. |
 
 ## Surface Map
 
@@ -155,13 +155,13 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 ## Gaps
 
-| Gap                                                        | Impact | Closure candidate                                                                                       |
-| ---------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------- |
-| No harness map before this change                          | high   | `docs/_meta/agent_harness_surface_map.json` closes the first inventory gap.                             |
-| Completion claims are not chronicle-bound                  | medium | Future change can bind claim readiness to Chronicle or retained execution events.                       |
-| No harness doctor                                          | medium | Future CLI check can validate that required harness surfaces exist and do not claim neighboring layers. |
-| External workflow vocabulary can drift into authority text | medium | Keep external tools in research evidence or explicit OpenSpec rationale, not agent entrypoint truth.    |
-| Spec, skill, MCP, and control-plane maps are separate      | medium | Future generated projection can render a single human/JSON harness status report from canonical maps.   |
+| Gap                                                        | Impact | Closure candidate                                                                                     |
+| ---------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| No harness map before this change                          | high   | `docs/_meta/agent_harness_surface_map.json` closes the first inventory gap.                           |
+| Completion claims need Chronicle-bound proof               | medium | Control-plane completion claims now bind readiness to matching Chronicle task evidence.               |
+| Harness doctor is structural, not semantic drift detection | medium | Future doctor v2 can compare map semantics with repo registry and status projections.                 |
+| External workflow vocabulary can drift into authority text | medium | Keep external tools in research evidence or explicit OpenSpec rationale, not agent entrypoint truth.  |
+| Spec, skill, MCP, and control-plane maps are separate      | medium | Future generated projection can render a single human/JSON harness status report from canonical maps. |
 
 ## Risks
 
@@ -174,19 +174,19 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 ## Promotion Map
 
-| Finding to promote                | Target surface                                             | Required proof                                                     |
-| --------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
-| Harness map is required context   | `openspec/specs/agent-surface-contracts/spec.md`           | OpenSpec validate and docs registry checks.                        |
-| Machine map should be consumable  | `docs/_meta/agent_harness_surface_map.json`                | JSON parse validation and docs/OpenSpec references.                |
-| Future harness doctor             | `di-effect control-plane` or `di-effect repo check` change | Separate OpenSpec change, focused unit tests, and closeout proof.  |
-| Chronicle-bound completion claims | control-plane completion-claim read model                  | Separate OpenSpec change and tests with retained Chronicle events. |
+| Finding to promote                | Target surface                                   | Required proof                                                      |
+| --------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------- |
+| Harness map is required context   | `openspec/specs/agent-surface-contracts/spec.md` | OpenSpec validate and docs registry checks.                         |
+| Machine map should be consumable  | `docs/_meta/agent_harness_surface_map.json`      | JSON parse validation and docs/OpenSpec references.                 |
+| Harness doctor v2                 | repository governance check                      | Separate OpenSpec change, semantic drift tests, and closeout proof. |
+| Chronicle-bound completion claims | control-plane completion-claim read model        | Closed by control-plane tests with retained Chronicle events.       |
 
 ## Open Questions
 
-1. Should the future harness doctor live under `di-effect control-plane check` because it is
-   agent-facing, or under `di-effect repo check` because it validates repo surfaces?
-1. Should Chronicle-bound completion claims require direct Chronicle events, or is retained proof
-   evidence with Chronicle refs enough?
+1. Should harness doctor v2 stay under `di-effect repo check`, or should a derived status report
+   provide the agent-facing summary while the doctor remains structural?
+1. Should Chronicle-bound completion claims require direct Chronicle events for every stronger
+   claim, or allow retained proof evidence that carries explicit Chronicle refs?
 1. Should the machine map become generated from multiple SSOT files after the first stable schema
    proves useful?
 

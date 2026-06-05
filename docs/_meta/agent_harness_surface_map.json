@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2026-06-04",
+  "last_updated": "2026-06-05",
   "authority": {
     "source_text": "system/tao.md",
     "normative_authority_ref": "openspec/specs/agent-surface-contracts/spec.md",
@@ -338,7 +338,7 @@
     {
       "id": "repo-change-bounded",
       "question": "Does this change implement every future harness hardening opportunity?",
-      "expected_answer": "No. It closes the inventory and normative coverage gap, while Chronicle-bound claims and a harness doctor remain candidate follow-up changes."
+      "expected_answer": "No. It closes the inventory and normative coverage gap; the harness doctor and Chronicle-bound completion claims are separate hardening slices."
     }
   ],
   "coverage_findings": [
@@ -354,13 +354,13 @@
     },
     {
       "id": "next-chronicle-claim-binding",
-      "finding": "Future harness hardening should bind completion claims to Chronicle event evidence, not only closeout plans and retained CI rows.",
-      "status": "candidate"
+      "finding": "Completion claims bind readiness to Chronicle event evidence instead of relying only on closeout plans and retained CI rows.",
+      "status": "closed-by-chronicle-bound-completion-claims"
     },
     {
       "id": "next-harness-doctor",
-      "finding": "A future CLI doctor can validate that required harness surfaces exist, have one authority, and do not claim neighboring layers.",
-      "status": "candidate"
+      "finding": "The CLI doctor validates that required harness surfaces exist, stay bounded, and do not promote neighboring authority.",
+      "status": "closed-by-agent-harness-doctor"
     }
   ]
 }
