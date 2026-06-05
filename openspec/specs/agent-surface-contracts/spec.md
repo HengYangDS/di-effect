@@ -2255,7 +2255,18 @@ as owner fields.
 - AND each external reference row MUST carry non-empty bounded `mechanism_facets`
 - AND each external reference row MUST carry non-empty `repo_projection_refs` to map fields or
   repository artifacts
+- AND each `repo_projection_refs` entry that points at a repository Markdown artifact with a
+  `#anchor` MUST resolve that anchor to a heading in the artifact
+- AND `repo_projection_refs` entries with anchors MUST NOT point at non-Markdown artifacts
 - AND the check MUST NOT fetch remote references during local validation
+
+#### Scenario: external harness projection refs resolve markdown anchors
+
+- GIVEN an external harness reference row declares `repo_projection_refs`
+- WHEN a projection ref points at a repository Markdown artifact with a `#anchor`
+- THEN the agent harness doctor MUST require that anchor to resolve to a heading in that artifact
+- AND a projection ref with an anchor MUST NOT point at a non-Markdown artifact
+- AND map-field projection refs without repository paths MUST remain valid field-level refs
 
 ### Requirement: Agent Harness Surface Maps Have A Read-Only Doctor
 

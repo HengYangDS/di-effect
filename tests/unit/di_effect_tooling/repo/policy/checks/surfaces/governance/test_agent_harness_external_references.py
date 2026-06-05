@@ -89,6 +89,24 @@ def test_collect_external_reference_issues_accepts_mechanism_mapping(tmp_path: P
             lambda row: row.__setitem__('repo_projection_refs', ['docs/harness-proof.md']),
             '',
         ),
+        (
+            lambda row: row.__setitem__(
+                'repo_projection_refs', ['docs/harness-proof.md#local-projection']
+            ),
+            '',
+        ),
+        (
+            lambda row: row.__setitem__(
+                'repo_projection_refs', ['docs/harness-proof.md#missing-projection']
+            ),
+            'external_reference_models[openspec-upstream].repo_projection_refs anchor '
+            '#missing-projection does not exist: docs/harness-proof.md#missing-projection',
+        ),
+        (
+            lambda row: row.__setitem__('repo_projection_refs', ['docs/harness-proof.txt#proof']),
+            'external_reference_models[openspec-upstream].repo_projection_refs anchor target must '
+            'be Markdown: docs/harness-proof.txt#proof',
+        ),
     ],
 )
 def test_collect_external_reference_issues_flags_invalid_mechanism_mapping(
@@ -96,8 +114,11 @@ def test_collect_external_reference_issues_flags_invalid_mechanism_mapping(
     mutation: Callable[[dict[str, object]], object],
     expected_issue: str,
 ) -> None:
-    if not expected_issue:
-        write_text_fixture(tmp_path / 'docs' / 'harness-proof.md', '# Proof\n')
+    write_text_fixture(
+        tmp_path / 'docs' / 'harness-proof.md',
+        '# Proof\n\n## Local Projection\n',
+    )
+    write_text_fixture(tmp_path / 'docs' / 'harness-proof.txt', 'Proof\n')
     payload = _payload_with_external_reference()
     refs = list(payload['external_reference_models'])
     ref = dict(refs[0])
