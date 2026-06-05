@@ -5,17 +5,21 @@
 # ============================================================================
 
 from collections.abc import Mapping
+from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 import pytest
 
 import di_effect_tooling.repo.openspec_spec.cli.control_plane_audit as control_plane_audit_module
+from di_effect_core.runtime.clock.frozen import FrozenClock
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
     build_control_plane_audit_payload,
 )
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
     render_control_plane_audit_markdown,
 )
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
 )
@@ -53,13 +57,19 @@ def _disable_reexec(monkeypatch: pytest.MonkeyPatch, module: object) -> None:  #
 def _classes(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     raw = payload.get('boundary_classes', ())
     assert isinstance(raw, list)
-    return tuple(item for item in raw if isinstance(item, dict))
+    return tuple(cast(Mapping[str, object], item) for item in raw if isinstance(item, dict))
 
 
 def _rows(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:
     raw = payload.get('rows', ())
     assert isinstance(raw, list)
-    return tuple(item for item in raw if isinstance(item, dict))
+    return tuple(cast(Mapping[str, object], item) for item in raw if isinstance(item, dict))
+
+
+def _summary(payload: Mapping[str, object]) -> Mapping[str, object]:
+    raw = payload.get('summary', {})
+    assert isinstance(raw, dict)
+    return cast(Mapping[str, object], raw)
 
 
 # ============================================================================
@@ -82,15 +92,16 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     payload = build_control_plane_audit_payload(tmp_path, generated_at='2026-06-06T00:00:00Z')
 
     rows = _rows(payload)
+    summary = _summary(payload)
     boundary_classes = {
         str(boundary_class['id']): boundary_class for boundary_class in _classes(payload)
     }
     assert payload['schema_version'] == 2
     assert payload['generated_at'] == '2026-06-06T00:00:00Z'
-    assert payload['summary']['boundary_class_count'] == 4
-    assert payload['summary']['row_count'] == len(rows)
-    assert payload['summary']['gap_count'] == 0
-    assert payload['summary']['review_count'] == 4
+    assert summary['boundary_class_count'] == 4
+    assert summary['row_count'] == len(rows)
+    assert summary['gap_count'] == 0
+    assert summary['review_count'] == 4
     assert set(boundary_classes) == {
         'mutable_truth',
         'derived_projection',
@@ -103,7 +114,7 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     assert any(row['id'] == 'sdd-control-plane-audit-report' for row in rows)
     assert any(
         row.get('review_classification') == 'residual_signal'
-        for row in boundary_classes['residual_review_signal']['rows']
+        for row in _rows(boundary_classes['residual_review_signal'])
     )
 
 
@@ -128,14 +139,15 @@ def test_control_plane_audit_payload_reports_required_surface_gaps(tmp_path: Pat
     (tmp_path / '.config' / 'tooling' / 'repo' / 'openspec_dynamic_facets.toml').unlink()
 
     payload = build_control_plane_audit_payload(tmp_path, generated_at='2026-06-06T00:00:00Z')
+    summary = _summary(payload)
 
     rows_by_id = {str(row['id']): row for row in _rows(payload)}
     facet_policy = rows_by_id['dynamic-facet-policy']
     assert facet_policy['coverage_status'] == 'gap'
     assert facet_policy['observed_count'] == 0
     assert facet_policy['required_count'] == 1
-    assert payload['summary']['gap_count'] == 1
-    assert payload['summary']['review_count'] == 4
+    assert summary['gap_count'] == 1
+    assert summary['review_count'] == 4
 
 
 def test_control_plane_audit_main_reexecs_with_output_overrides_and_runtime_options(
@@ -149,8 +161,13 @@ def test_control_plane_audit_main_reexecs_with_output_overrides_and_runtime_opti
     monkeypatch.setattr(control_plane_audit_module, 'repo_root', lambda: tmp_path)
 
     def _fake_reexec(
-        module_name: object, argv: object, *, root: object, reexec_env: object, env: object = None
-    ) -> int:  # noqa: ANN001
+        module_name: str,
+        argv: Sequence[str],
+        *,
+        root: Path,
+        reexec_env: str,
+        env: object = None,
+    ) -> int:
         del env
         calls['module_name'] = module_name
         calls['argv'] = tuple(argv)
@@ -200,25 +217,32 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     _write_minimal_openspec_control_plane(tmp_path)
     monkeypatch.setattr(control_plane_audit_module, 'repo_root', lambda: tmp_path)
     _disable_reexec(monkeypatch, control_plane_audit_module)
+    output_json = 'var/artifacts/openspec/control_plane_audit.test.json'
+    output_markdown = 'var/artifacts/openspec/control_plane_audit.test.md'
     args = TestNamespace(
-        output_json='var/artifacts/openspec/control_plane_audit.test.json',
-        output_markdown='var/artifacts/openspec/control_plane_audit.test.md',
+        output_json=output_json,
+        output_markdown=output_markdown,
         config_path=None,
         config_section=None,
         log_json=False,
     )
 
-    exit_code = control_plane_audit_module._run(args)  # noqa: SLF001
+    exit_code = control_plane_audit_module._run(  # noqa: SLF001
+        cast(RuntimeNamespace, args),
+        clock=FrozenClock(wall_time=1_700_000_000.5, monotonic_time=7.0),
+    )
 
-    payload = load_json_mapping_file(tmp_path / Path(args.output_json))
-    rendered = (tmp_path / Path(args.output_markdown)).read_text(encoding='utf-8')
+    payload = load_json_mapping_file(tmp_path / Path(output_json))
+    summary = _summary(payload)
+    rendered = (tmp_path / Path(output_markdown)).read_text(encoding='utf-8')
 
     assert exit_code == 0
     assert payload['schema_version'] == 2
-    assert payload['summary']['boundary_class_count'] == 4
-    assert payload['summary']['mutable_truth'] == 5
-    assert payload['summary']['gap_count'] == 0
-    assert payload['summary']['review_count'] == 4
+    assert payload['generated_at'] == '2023-11-14T22:13:20Z'
+    assert summary['boundary_class_count'] == 4
+    assert summary['mutable_truth'] == 5
+    assert summary['gap_count'] == 0
+    assert summary['review_count'] == 4
     assert all(row['audit_mutation_allowed'] is False for row in _rows(payload))
     assert all(row.get('coverage_status') in {'covered', 'review'} for row in _rows(payload))
     assert 'OpenSpec SDD Control Plane Audit' in rendered

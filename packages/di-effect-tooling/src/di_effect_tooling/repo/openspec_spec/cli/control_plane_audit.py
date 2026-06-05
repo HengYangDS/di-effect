@@ -13,7 +13,9 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 from typing import cast
 
-from di_effect_stdlib.runtime.time import utc_now
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
+from di_effect_stdlib.runtime.time import format_utc_timestamp
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -99,7 +101,7 @@ def _build_reexec_argv(args: RuntimeNamespace) -> Sequence[str]:
     return build_control_reexec_argv(args, *tokens)
 
 
-def _run(args: RuntimeNamespace) -> int:
+def _run(args: RuntimeNamespace, *, clock: Clock | None = None) -> int:
     root = repo_root()
     reexec_exit_code = maybe_reexec_module_in_host_env(
         _MODULE_NAME,
@@ -110,7 +112,11 @@ def _run(args: RuntimeNamespace) -> int:
     if reexec_exit_code is not None:
         return reexec_exit_code
 
-    payload = build_control_plane_audit_payload(root, generated_at=utc_now())
+    active_clock = system_clock() if clock is None else clock
+    payload = build_control_plane_audit_payload(
+        root,
+        generated_at=format_utc_timestamp(active_clock.utc_now()),
+    )
     output_json = namespace_str(args, 'output_json')
     output_markdown = namespace_str(args, 'output_markdown')
     json_path = write_json_mapping_output(root, output_json, payload)

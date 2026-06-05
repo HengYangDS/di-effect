@@ -1699,6 +1699,14 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND the data-map snapshot builder MUST remain an artifact projection helper rather than owning
   command runtime time
 
+#### Scenario: control-plane audit CLI supplies generated time from the core clock boundary
+
+- GIVEN the OpenSpec control-plane audit CLI builds generated evidence artifacts
+- WHEN it constructs the audit payload
+- THEN it MUST obtain the generated timestamp from a core `Clock` boundary
+- AND it MUST pass that timestamp through the audit report builder's explicit `generated_at` input
+- AND the audit report builder MUST remain a projection helper rather than owning CLI runtime time
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for
