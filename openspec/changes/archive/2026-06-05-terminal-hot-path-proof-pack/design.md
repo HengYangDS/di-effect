@@ -49,8 +49,8 @@ The terminal proof pack records:
 - two representative alpha shapes, `(240, 6000)` and `(240, 30000)`;
 - eight-reader benchmark settings and row-copy throughput observations;
 - the target alpha consumer count of `32`;
-- carrier decisions for raw memmap, `.npy open_memmap`, Rust mmap/shared memory, safetensors,
-  Arrow IPC mmap, Zarr v3, Icechunk, and Parquet/Iceberg;
+- carrier decisions for raw memmap, `.npy open_memmap`, Rust mmap/shared memory, safetensors, Arrow
+  IPC mmap, Zarr v3, Icechunk, and Parquet/Iceberg;
 - a publication flow from `NativeHotPathIR` through `HotMatrixPublication`, epoch manifest, carrier
   payload, fence or atomic swap, `EvidenceBundle`, and `ChronicleFact`.
 

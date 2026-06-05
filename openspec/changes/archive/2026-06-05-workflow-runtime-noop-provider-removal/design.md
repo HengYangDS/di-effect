@@ -17,8 +17,8 @@ commit steps to help-command placeholders.
 
 - Keep the no-op provider as a dry-run strategy.
 
-  Rejected because dry-run behavior is already represented by workflow planning and commit flags;
-  a runtime provider should represent real runtime authority.
+  Rejected because dry-run behavior is already represented by workflow planning and commit flags; a
+  runtime provider should represent real runtime authority.
 - Keep no-op only for explicit overrides.
 
   Rejected because it leaves the retired execution surface available and keeps tests normalizing

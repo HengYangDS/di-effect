@@ -36,14 +36,13 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=dynamic-facet-coverage-loader-naming; reuse=extend;
-  change=OpenSpec validation must keep the shared dynamic facet coverage policy loader
-  surface-neutral across capability profile and active proposal validation;
-  facet:lifecycle=validation; facet:surface=schema; facet:authority=repo-local;
-  facet:consumer=agent
-- `taxonomy-governance`: subject=dynamic-facet-coverage-policy-ssot; reuse=extend;
-  change=taxonomy governance must prevent shared dynamic facet coverage policy naming from narrowing
-  back to profile-only authority; facet:lifecycle=validation,authoring; facet:surface=schema,docs;
+- `openspec-validation`: subject=dynamic-facet-coverage-loader-naming; reuse=extend; change=OpenSpec
+  validation must keep the shared dynamic facet coverage policy loader surface-neutral across
+  capability profile and active proposal validation; facet:lifecycle=validation;
+  facet:surface=schema; facet:authority=repo-local; facet:consumer=agent
+- `taxonomy-governance`: subject=dynamic-facet-coverage-policy-ssot; reuse=extend; change=taxonomy
+  governance must prevent shared dynamic facet coverage policy naming from narrowing back to
+  profile-only authority; facet:lifecycle=validation,authoring; facet:surface=schema,docs;
   facet:authority=repo-local; facet:consumer=agent,human
 
 ---
