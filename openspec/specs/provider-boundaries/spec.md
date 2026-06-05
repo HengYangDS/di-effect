@@ -7,7 +7,9 @@
 Provider adapter boundary contracts across neutral ports.
 
 ---
+
 ## Requirements
+
 ### Requirement: Provider Boundary Isolation
 
 Each work-tracking provider adapter MUST implement the `ControlPlanePort` interface without leaking
@@ -251,7 +253,7 @@ the terminal contract helper.
   mechanisms
 - WHEN terminal role membranes are validated
 - THEN Pants, Dagger, Temporal, SeaTunnel, DolphinDB, OpenMetadata, OpenLineage, OpenTelemetry,
-  Arrow, Parquet, Zarr, Icechunk, Polars, DuckDB, DataFusion, Ibis, SQLGlot, Substrait, and Rust
-  hot path MUST have terminal membrane records
+  Arrow, Parquet, Zarr, Icechunk, Polars, DuckDB, DataFusion, Ibis, SQLGlot, Substrait, and Rust hot
+  path MUST have terminal membrane records
 - AND each row MUST include a deletion test, warm alternate, cold exit substrate, forbidden
   ownership, proof obligations, and performance note
