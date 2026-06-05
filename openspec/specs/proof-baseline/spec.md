@@ -987,6 +987,14 @@ command markers, and retired env/bootstrap command markers in active source.
 - AND env command surface tests MUST reuse the residue-boundary marker instead of preserving
   per-command retired bootstrap strings
 
+#### Scenario: residue-boundary helper surfaces stay inventoried
+
+- GIVEN the residue-boundary policy uses a package-owned CLI helper surface for retired command
+  marker patterns
+- WHEN runtime surface registry projections enumerate package-owned policy check CLI surfaces
+- THEN the helper surface MUST be listed in the canonical policy surface inventory
+- AND surface migration closure proof MUST treat that helper as a tracked canonical source
+
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 
 - GIVEN active package, policy, tool, CI, githook, or active document surfaces introduce retired MCP

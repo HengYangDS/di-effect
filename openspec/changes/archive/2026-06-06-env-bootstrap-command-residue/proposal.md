@@ -14,6 +14,7 @@ forms alive inside a broad surface test instead of expressing them as centralize
 ## Scope
 
 - Add a residue-boundary marker for retired env/bootstrap module invocation forms.
+- Register the shared retired-command marker helper in the canonical policy surface inventory.
 - Replace the env surface test's local forbidden-command constants with shared residue-boundary
   scanning.
 - Keep the positive env command-plane assertions for public env commands.
@@ -28,7 +29,8 @@ None.
 ### Modified Capabilities
 
 - `proof-baseline`: subject=env-bootstrap-command-residue; reuse=extend; change=active
-  residue-boundary rejects retired env/bootstrap module invocation forms.
+  residue-boundary rejects retired env/bootstrap module invocation forms and keeps shared helper
+  surfaces inventoried.
 
 ## Non-Goals
 
