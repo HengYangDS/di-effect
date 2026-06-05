@@ -699,7 +699,9 @@ _ACTIVE_MCP_AUTH_TOKEN_FALLBACK_RE = re.compile(
     r'\buse_mcp_auth_token_fallback\b|'
     r'--use-mcp-auth-token-fallback\b|'
     r'--no-mcp-auth-token-fallback\b|'
-    r'\bWORK_TRACKING_MCP_FALLBACK_OPTION_HELP\b'
+    r'\bWORK_TRACKING_MCP_FALLBACK_OPTION_HELP\b|'
+    r'\b[A-Z0-9_]*USE_MCP_AUTH_FALLBACK(?:_ENV)?\b|'
+    r'\bDI_EFFECT_POLICY_WORK_TRACKING_[A-Z0-9_]*MCP_AUTH_FALLBACK\b'
 )
 _ACTIVE_CI_GITLAB_SKIP_ALIAS_RE = re.compile(r'--skip-gitlab-ci-lint\b|\bskip_gitlab_ci_lint\b')
 _ACTIVE_SECTION_GOVERNANCE_CHECK_NOOP_RE = re.compile(

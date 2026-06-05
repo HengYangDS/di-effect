@@ -230,7 +230,6 @@ Optional policy-gate integration:
    ```
 
 1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE=false`
-1. `DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK=true`
 1. Environment:
 
    ```shell

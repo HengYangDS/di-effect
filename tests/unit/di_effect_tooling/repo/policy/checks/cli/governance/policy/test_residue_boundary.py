@@ -291,11 +291,18 @@ def test_collect_issues_flags_active_mcp_auth_token_fallback_markers() -> None:
     no_flag = '--no-' + 'mcp-auth-token-fallback'
     field = 'use_' + 'mcp_auth_token_fallback'
     helper = 'WORK_TRACKING_' + 'MCP_FALLBACK_OPTION_HELP'
+    policy_constant = ''.join(
+        ('POLICY_WORK_TRACKING_', 'MASTER_SWITCH_', 'USE_', 'MCP_', 'AUTH_', 'FALLBACK_ENV')
+    )
+    policy_env = ''.join(
+        ('DI_EFFECT_POLICY_WORK_TRACKING_', 'MASTER_SWITCH_', 'USE_', 'MCP_', 'AUTH_', 'FALLBACK')
+    )
     line_map = {
         'packages/di-effect-tooling/src/example.py': [
             (71, f'option = "{flag}/{no_flag}"'),
             (72, f'{field} = True'),
             (73, f'help = {helper}'),
+            (74, f'{policy_constant} = "{policy_env}"'),
         ],
         'tests/unit/example_test.py': [
             (16, 'assert "mcp-auth-token-fallback" not in help_text'),
@@ -308,6 +315,7 @@ def test_collect_issues_flags_active_mcp_auth_token_fallback_markers() -> None:
         'packages/di-effect-tooling/src/example.py:71 contains retired MCP auth-token fallback marker',
         'packages/di-effect-tooling/src/example.py:72 contains retired MCP auth-token fallback marker',
         'packages/di-effect-tooling/src/example.py:73 contains retired MCP auth-token fallback marker',
+        'packages/di-effect-tooling/src/example.py:74 contains retired MCP auth-token fallback marker',
     ]
 
 

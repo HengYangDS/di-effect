@@ -431,12 +431,6 @@ reason = "current identifies the active module spec restored while loading polic
 
 [[symbol_entries]]
 path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
-symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK_ENV"
-decision = "retain"
-reason = "name mirrors the work-tracking master-switch environment variable contract for MCP authentication fallback."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
 symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_REQUIRE_READY_ENV"
 decision = "retain"
 reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for readiness gating."
@@ -452,12 +446,6 @@ path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/const
 symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_RUN_CUTOVER_DRY_RUN_ENV"
 decision = "retain"
 reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for cutover dry-run execution."
-
-[[symbol_entries]]
-path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"
-symbol = "POLICY_WORK_TRACKING_MASTER_SWITCH_SNAPSHOT_USE_MCP_AUTH_FALLBACK_ENV"
-decision = "retain"
-reason = "name mirrors the work-tracking master-switch snapshot environment variable contract for MCP authentication fallback."
 
 [[symbol_entries]]
 path = "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/model/constants.py"

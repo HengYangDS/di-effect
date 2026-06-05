@@ -73,7 +73,6 @@ $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_CONTINUE_ON_FAILURE='true'
 $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_RUN_CUTOVER_DRY_RUN='false'
 $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_ENV_FILE='.config/env/tools/.env.tools.local'
 $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_NO_ENV_FILE='false'
-$env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_USE_MCP_AUTH_FALLBACK='true'
 $env:DI_EFFECT_POLICY_WORK_TRACKING_MASTER_SWITCH_OUTPUT_JSON='var/artifacts/work_tracking/master_switch_drill/switch_control_plane/policy.live.json'
 di-effect policy run --mode fast --working-tree-scope
 ```
