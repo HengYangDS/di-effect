@@ -821,8 +821,8 @@ the owner metadata rather than hard-coded upgraded values.
 
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
 surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired typing-backport
-guidance, retired typing-backport executable lane markers, or retired control-plane session-conflict
-alias markers as active authority.
+guidance, retired typing-backport executable lane markers, retired control-plane session-conflict
+alias markers, or retired config-extension alias markers as active authority.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -878,6 +878,14 @@ alias markers as active authority.
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND negative tests MAY keep those identifiers only as forbidden-surface evidence
+
+#### Scenario: active source cannot preserve retired config extension aliases
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce the retired `.tml`
+  config-extension alias
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND negative tests MAY keep that extension literal only as forbidden-surface evidence
 
 ### Requirement: Python Quality Cache Preflight Matches Tool Target Semantics
 

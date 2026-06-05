@@ -221,6 +221,23 @@ def test_collect_issues_flags_active_control_plane_session_aliases() -> None:
     ]
 
 
+def test_collect_issues_flags_active_tml_config_extension_aliases() -> None:
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (41, "extra_loaders = {'.tml': load_toml_mapping}"),
+        ],
+        'tests/unit/example_test.py': [
+            (11, "assert '.tml' not in supported_extensions"),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:41 contains retired config extension alias marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

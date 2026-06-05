@@ -50,10 +50,7 @@ def _load_health_overrides() -> Mapping[str, Mapping[str, object]]:
         path = _REPO_ROOT / path
     if not path.exists():
         return {}
-    if path.suffix in ('.toml', '.tml'):
-        payload = load_toml_mapping(path)
-    else:
-        payload = load_json_mapping(path)
+    payload = load_toml_mapping(path) if path.suffix == '.toml' else load_json_mapping(path)
     overrides: dict[str, dict[str, object]] = {}
     for dataset_id, fields in payload.items():
         if isinstance(fields, Mapping):

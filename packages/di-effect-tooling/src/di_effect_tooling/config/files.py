@@ -2,7 +2,7 @@
 
 Responsibility: Load mapping config files and resolve nested sections.
 Usage: Call load_config_mapping/resolve_config_section in CLI flows.
-Boundary: Prefer TOML for repo config; JSON remains tool-native/backward-compatible only.
+Boundary: Prefer TOML for repo config; JSON remains tool-native machine mapping input only.
 """
 
 # ============================================================================
@@ -16,14 +16,12 @@ from typing import Any
 
 from di_effect_core.exceptions.configuration.config import ConfigError
 from di_effect_stdlib.config.loaders.dispatch import build_config_loaders
-from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _TOOLING_DEFAULT_LOADER_SUFFIXES = frozenset({'.json', '.toml'})
-_TOOLING_EXTRA_LOADERS = {'.tml': load_toml_mapping}
 
 # ============================================================================
 # Public API
@@ -107,7 +105,7 @@ def load_config_mapping(
 def _config_format_name(extension: str) -> str:
     if extension == '.json':
         return 'JSON'
-    if extension in ('.toml', '.tml'):
+    if extension == '.toml':
         return 'TOML'
     return extension.lstrip('.').upper() or 'CONFIG'
 
@@ -117,9 +115,5 @@ def _build_loader_map(
 ) -> dict[str, Callable[[str], Mapping[str, object]]]:
     if loaders is None:
         resolved_defaults = build_config_loaders()
-        loader_map = {
-            suffix: resolved_defaults[suffix] for suffix in _TOOLING_DEFAULT_LOADER_SUFFIXES
-        }
-        loader_map.update(_TOOLING_EXTRA_LOADERS)
-        return loader_map
+        return {suffix: resolved_defaults[suffix] for suffix in _TOOLING_DEFAULT_LOADER_SUFFIXES}
     return build_config_loaders(include_defaults=False, extra_loaders=loaders)

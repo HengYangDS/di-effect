@@ -2320,9 +2320,9 @@ publication.
 
 - GIVEN a Docker full-policy run has no session handoff batch under `var/reports/handoffs`
 - AND `var/artifacts/handoffs/recovery_contract.json` is absent
-- WHEN the handoff recovery contract checker runs
-- THEN it MUST report a valid empty state
-- AND it MUST continue to fail when handoff batches exist but the contract artifact is missing
+- WHEN the full policy evaluates root artifacts
+- THEN the missing recovery artifact MUST NOT fail root artifact policy
+- AND the full policy MUST continue evaluating the remaining proof steps
 
 #### Scenario: strict publication proof rejects retired alias fixtures
 
@@ -2331,6 +2331,14 @@ publication.
 - WHEN test fixtures describe skill metadata, activation contracts, or relation-proof acceptance
 - THEN they MUST use the current subject and primary-skill vocabulary
 - AND they MUST NOT reintroduce retired responsible-agent alias markers
+
+#### Scenario: config loaders reject retired TOML extension aliases
+
+- GIVEN active package or tool code loads TOML configuration or TOML-like health override input
+- WHEN the loader accepts repository-default config file extensions
+- THEN `.toml` MUST be the only default TOML file extension
+- AND the retired `.tml` extension alias MUST NOT be accepted by default loaders or active
+  data-map health override routing
 
 ### Requirement: Strict Push Type Proof Narrows Boundary Payloads
 

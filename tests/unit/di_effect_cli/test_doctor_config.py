@@ -56,11 +56,12 @@ def test_load_config_file_rejects_bad_files(tmp_path: Path) -> None:
         load_config_mapping(str(invalid_json), section=None)
 
 
-def test_load_config_file_supports_tml_alias(tmp_path: Path) -> None:
+def test_load_config_file_rejects_tml_alias(tmp_path: Path) -> None:
     config_path = tmp_path / 'config.tml'
     write_toml_text_file(config_path, 'alpha = 1\n')
 
-    assert load_config_mapping(str(config_path), section=None) == {'alpha': 1}
+    with pytest.raises(ConfigError, match='Unsupported config file extension'):
+        load_config_mapping(str(config_path), section=None)
 
 
 def test_load_config_file_normalizes_custom_loader_extensions(tmp_path: Path) -> None:
