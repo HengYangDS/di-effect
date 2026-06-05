@@ -76,8 +76,8 @@ coverage policy without changing direct capability ownership semantics.
 
 #### Scenario: authoring guidance presents active facet coverage as mandatory
 
-- GIVEN repository authoring guidance or proposal templates describe active proposal capability
-  bullets
+- GIVEN repository authoring guidance, proposal templates, or the capability taxonomy routing README
+  describe active proposal capability bullets
 - WHEN the guidance names dynamic facet metadata
 - THEN it MUST describe active facet coverage as mandatory
 - AND it MUST point contributors to the tracked dynamic facet coverage policy instead of defining a
@@ -85,8 +85,8 @@ coverage policy without changing direct capability ownership semantics.
 
 #### Scenario: schema and project config instructions present active facet coverage
 
-- GIVEN the project OpenSpec configuration or custom schema instructions describe proposal
-  capability metadata
+- GIVEN the project OpenSpec configuration, custom schema instructions, or capability taxonomy
+  routing guidance describe proposal capability metadata
 - WHEN those instructions mention dynamic facets
 - THEN they MUST describe active facet coverage as mandatory proposal metadata
 - AND they MUST reference the tracked dynamic facet coverage policy

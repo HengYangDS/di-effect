@@ -54,7 +54,8 @@ This repository keeps ownership single-layered:
 - If work spans multiple independent capability invariants, split it into multiple changes or
   separately classified change units.
 - Dynamic context such as lifecycle stage, semantic surface, execution packaging, authority layer,
-  or consumer belongs in optional proposal facets, not in the owner tree.
+  or consumer belongs in proposal facets, not in the owner tree; active proposal capability bullets
+  must satisfy the tracked dynamic facet coverage policy.
 - A new capability is justified only when the owner object, primary invariant, or authoritative
   semantic layer changes. Facet-only variation stays inside the existing capability.
 - Archived history interpretation stays in the derived layer only. Routing evidence may classify
@@ -337,8 +338,11 @@ These groups are for human navigation only. They do not create a second ownershi
    look similar.
 1. Put the change under [`openspec/changes/`](../changes/README.md)
    (`openspec/changes/<slug>/specs/<capability>/spec.md`).
-1. Record any orthogonal dynamic context with optional `facet:<axis>=<value>` metadata in the
-   proposal.
+1. For active proposal capability bullets, declare dynamic facet coverage from the tracked policy:
+   `facet:lifecycle`, `facet:surface`, and at least one authority coverage axis such as
+   `facet:authority`, `facet:support_status`, or `facet:backend_boundary`.
+1. Record any additional orthogonal dynamic context with valid `facet:<axis>=<value>` metadata in
+   the proposal.
 1. Do not create a new capability for facet-only variation; create one only when the owner object,
    primary invariant, or authoritative semantic layer changes.
 1. Record secondary impacts in proposal, design, or tasks instead of duplicating owners.
@@ -349,13 +353,16 @@ One live requirement, one live capability owner.
 
 ## Dynamic Facets
 
-Optional proposal metadata may add dynamic context without changing ownership:
+Active proposal capability bullets must declare dynamic facet coverage without changing ownership:
 
 - Syntax: `facet:<axis>=<value[,value]>`
-- Example: `facet:surface=mcp; facet:execution=container; facet:authority=repo-local`
+- Required coverage: `facet:lifecycle`, `facet:surface`, and at least one authority coverage axis
+  such as `facet:authority`, `facet:support_status`, or `facet:backend_boundary`
+- Example: `facet:lifecycle=runtime; facet:surface=mcp; facet:authority=repo-local`
 - Registry: [`.config/tooling/repo/openspec_dynamic_facets.toml`][config-openspec-dynamic-facets]
 
-Facet metadata is additive only. Omission remains valid.
+Additional facet metadata is additive only. Archived omissions remain historical diagnostics; active
+proposal omissions do not satisfy repository validation.
 
 Archived history may use the tracked history-normalization policy to translate older facet axes or
 values into the current registry for evidence purposes. Active proposals must still use the current

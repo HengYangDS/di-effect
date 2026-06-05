@@ -522,7 +522,8 @@ tracked dynamic facet coverage policy rather than as a separate SDD routing regi
 
 #### Scenario: authoring surfaces project the coverage policy
 
-- GIVEN an authoring surface explains proposal capability bullet metadata
+- GIVEN an authoring surface or capability taxonomy routing README explains proposal capability
+  bullet metadata
 - WHEN it describes required dynamic facet coverage
 - THEN it MUST project the tracked dynamic facet coverage policy
 - AND it MUST NOT define a second proposal-specific facet registry

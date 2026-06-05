@@ -18,6 +18,7 @@ AUTHORING_SURFACES = (
     Path('openspec/changes/template.md'),
     Path('openspec/schemas/di-effect-spec-driven/schema.yaml'),
     Path('openspec/schemas/di-effect-spec-driven/templates/proposal.md'),
+    Path('openspec/specs/README.md'),
 )
 
 # ============================================================================
@@ -51,6 +52,8 @@ def test_openspec_authoring_surfaces_do_not_present_active_facets_as_optional() 
     combined = '\n'.join(_tracked_text(path) for path in AUTHORING_SURFACES)
 
     assert 'Optional `facet:' not in combined
+    assert 'Optional proposal metadata' not in combined
+    assert 'Omission remains valid' not in combined
     assert 'optional dynamic context' not in combined
     assert 'facet:AXIS=VALUE' not in combined
     assert 'Optional `facet:<axis>' not in combined
