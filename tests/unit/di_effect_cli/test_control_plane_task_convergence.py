@@ -4,7 +4,6 @@
 # Imports
 # ============================================================================
 
-import json
 from pathlib import Path
 
 import pytest
@@ -16,6 +15,7 @@ import di_effect_cli.control_plane.state.analysis.task.convergence as convergenc
 from di_effect_cli.control_plane.state.analysis.task.convergence import (
     resolve_task_convergence_profile_sources,
 )
+from tests._json import write_jsonl_documents_file
 from tests._namespace import TestNamespace
 
 # ============================================================================
@@ -61,9 +61,9 @@ def _write_task_chronicle(
     event_id: str = 'event-task-1',
 ) -> None:
     chronicle = root / 'var' / 'system' / 'chronicle.jsonl'
-    chronicle.parent.mkdir(parents=True, exist_ok=True)
-    chronicle.write_text(
-        json.dumps(
+    write_jsonl_documents_file(
+        chronicle,
+        [
             {
                 'type': 'kernel.chronicle',
                 'entry_kind': 'transition',
@@ -79,9 +79,8 @@ def _write_task_chronicle(
                     'event_id': event_id,
                 },
             }
-        )
-        + '\n',
-        encoding='utf-8',
+        ],
+        ensure_parent=True,
     )
 
 

@@ -1422,6 +1422,13 @@ public-ref, and remote-CI proof evidence rather than as a new lifecycle authorit
   evidence
 - AND the publication claim MUST include bounded Chronicle evidence refs
 
+#### Scenario: completion-claim Chronicle fixtures use canonical JSONL boundaries
+
+- GIVEN tests synthesize Chronicle rows for task convergence completion-claim projections
+- WHEN those fixtures write JSONL evidence files
+- THEN they MUST use the canonical test JSONL writer helpers
+- AND they MUST NOT compose JSON strings with direct text-boundary file writes
+
 ### Requirement: Agent Handoff Uses Compact Workcell Context
 
 Agentic transition work MUST prefer compact workcell context over full run payloads when continuing
