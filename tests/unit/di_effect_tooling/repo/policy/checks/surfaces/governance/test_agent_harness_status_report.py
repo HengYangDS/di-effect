@@ -321,9 +321,13 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 5
+    assert report['schema_version'] == 6
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
+    assert report['map_last_updated'] == '2026-06-05'
+    assert report['thesis'] == (
+        'An agent harness is the composed operating membrane. It is not a new lifecycle authority.'
+    )
     assert report['tao_chain'] == (
         'tao',
         'subject',
@@ -439,7 +443,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 5
+    assert report['schema_version'] == 6
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {

@@ -2552,6 +2552,15 @@ emitted payload shape.
 - AND the human-readable status report MUST render the Tao chain
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
+#### Scenario: status report projects harness thesis and freshness
+
+- GIVEN the harness surface map contains a thesis and `last_updated` date
+- WHEN the read-only harness status report is built
+- THEN the JSON report MUST include the thesis and map update date from the source map
+- AND the JSON report schema version MUST be `6`
+- AND the human-readable status report MUST render the thesis and map update date
+- AND the rendering MUST remain derived from the report payload without mutating runtime state
+
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
 Agent-facing harness maintenance posture MUST keep unresolved design questions, deferred design

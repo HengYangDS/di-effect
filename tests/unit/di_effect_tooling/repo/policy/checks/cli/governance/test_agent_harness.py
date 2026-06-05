@@ -46,7 +46,7 @@ def test_agent_harness_status_cli_emits_json_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -67,7 +67,7 @@ def test_agent_harness_status_cli_emits_json_report(
     payload = json.loads(capsys.readouterr().out)
     assert exit_code == 0
     assert payload['status'] == 'open_residue'
-    assert payload['schema_version'] == 5
+    assert payload['schema_version'] == 6
     assert payload['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
 
 
@@ -81,7 +81,7 @@ def test_agent_harness_status_cli_fails_invalid_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'invalid',
             'authority': {},
@@ -116,7 +116,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -165,7 +165,7 @@ def test_agent_harness_status_cli_renders_external_mechanism_facet_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -209,7 +209,7 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -285,7 +285,7 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -344,7 +344,7 @@ def test_agent_harness_status_cli_renders_external_reference_models(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -421,7 +421,7 @@ def test_agent_harness_status_cli_renders_residue_ledger_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -529,7 +529,7 @@ def test_agent_harness_status_cli_renders_authority_refs(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {
@@ -580,7 +580,7 @@ def test_agent_harness_status_cli_renders_tao_chain(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -630,6 +630,61 @@ def test_agent_harness_status_cli_renders_tao_chain(
     )
 
 
+def test_agent_harness_status_cli_renders_harness_thesis(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 6,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {},
+            'thesis': (
+                'An agent harness is the composed operating membrane. '
+                'It is not a new lifecycle authority.'
+            ),
+            'map_last_updated': '2026-06-05',
+            'summary': {
+                'surface_family_count': 0,
+                'external_reference_count': 0,
+                'maintenance_question_count': 0,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 0,
+                'deferred_maintenance_question_count': 0,
+                'review_trigger_count': 0,
+                'feedback_loop_count': 0,
+                'external_mechanism_facet_count': 0,
+                'residue_counts': {'closed': 1},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'external_reference_models': (),
+            'external_mechanism_coverage': (),
+            'maintenance_questions': (),
+            'review_triggers': (),
+            'feedback_loops': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert 'Harness thesis' in output
+    assert (
+        'updated=2026-06-05 | An agent harness is the composed operating membrane. '
+        'It is not a new lifecycle authority.'
+    ) in output
+
+
 def test_agent_harness_status_cli_renders_maintenance_posture_rows(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
@@ -640,7 +695,7 @@ def test_agent_harness_status_cli_renders_maintenance_posture_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -726,7 +781,7 @@ def test_agent_harness_status_cli_renders_context_proof_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 5,
+            'schema_version': 6,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},

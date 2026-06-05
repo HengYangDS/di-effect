@@ -175,6 +175,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
         )
     ]
     _append_authority_section(sections, report)
+    _append_thesis_section(sections, report)
     _append_tao_chain_section(sections, report)
     surface_families = tuple(mapping_sequence(report.get('surface_families')))
     if surface_families:
@@ -242,6 +243,18 @@ def _append_authority_section(sections: list[dict[str, object]], report: dict[st
     authority = mapping_or_empty(report.get('authority'))
     if authority:
         sections.append(section_payload('Authority refs', bullets=_authority_lines(authority)))
+
+
+def _append_thesis_section(sections: list[dict[str, object]], report: dict[str, object]) -> None:
+    thesis = str(report.get('thesis') or '').strip()
+    map_last_updated = str(report.get('map_last_updated') or '').strip()
+    if thesis or map_last_updated:
+        sections.append(
+            section_payload(
+                'Harness thesis',
+                bullets=(f'updated={map_last_updated or "unknown"} | {thesis}',),
+            )
+        )
 
 
 def _append_tao_chain_section(sections: list[dict[str, object]], report: dict[str, object]) -> None:

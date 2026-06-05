@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 5
+REPORT_SCHEMA_VERSION = 6
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -61,6 +61,8 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
         'source_map_ref': MAP_REL_PATH.as_posix(),
         'status': status,
         'authority': dict(authority),
+        'thesis': _string(payload.get('thesis')),
+        'map_last_updated': _string(payload.get('last_updated')),
         'tao_chain': _string_tuple(payload.get('tao_chain')),
         'summary': _summary(
             payload,
@@ -104,6 +106,8 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
         'source_map_ref': MAP_REL_PATH.as_posix(),
         'status': REPORT_STATUS_INVALID,
         'authority': {},
+        'thesis': '',
+        'map_last_updated': '',
         'tao_chain': (),
         'summary': {
             'surface_family_count': 0,
