@@ -15,8 +15,8 @@ though the validator accepts one or more axes from the group.
 
 In scope:
 
-- Update OpenSpec project configuration, schema instructions, and proposal template text to say
-  "at least one authority coverage axis."
+- Update OpenSpec project configuration, schema instructions, and proposal template text to say "at
+  least one authority coverage axis."
 - Add regression coverage preventing authoring surfaces from reverting to exact-one wording.
 - Add OpenSpec scenarios that require authoring guidance to preserve authority coverage group
   semantics.
