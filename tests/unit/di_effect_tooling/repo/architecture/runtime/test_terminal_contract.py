@@ -29,6 +29,10 @@ from di_effect_contracts.repo.style.gates import validate_implementation_style_g
 from di_effect_contracts.repo.style.pilots import IMPLEMENTATION_STYLE_PILOT_SCHEMA_VERSION
 from di_effect_contracts.repo.style.pilots import STYLE_PILOT_STATUS_TARGET_RECORDED
 from di_effect_contracts.repo.style.pilots import STYLE_PILOT_SUPPORT_CLAIM
+from di_effect_contracts.repo.subjects.cards import SUBJECT_CARD_SCHEMA_VERSION
+from di_effect_contracts.repo.subjects.cards import SUBJECT_CARD_SUPPORT_CLAIM
+from di_effect_contracts.repo.subjects.cards import SubjectCard
+from di_effect_contracts.repo.subjects.cards import validate_subject_cards
 from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
     REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
 )
@@ -68,6 +72,15 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
     REQUIRED_TERMINAL_STYLE_PILOTS,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import terminal_style_pilots
+from di_effect_tooling.repo.architecture.runtime.terminal.subject_cards import (
+    REQUIRED_TERMINAL_SUBJECT_CARD_KINDS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.subject_cards import (
+    REQUIRED_TERMINAL_SUBJECT_CARDS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.subject_cards import (
+    terminal_subject_cards,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     TERMINAL_ARCHITECTURE_CONTRACT_SCHEMA_VERSION,
 )
@@ -134,6 +147,17 @@ def _validate_terminal_style_gates(
     )
 
 
+def _validate_terminal_subject_cards(
+    cards: tuple[SubjectCard, ...],
+) -> tuple[str, ...]:
+    return validate_subject_cards(
+        cards,
+        required_subject_ids=REQUIRED_TERMINAL_SUBJECT_CARDS,
+        required_subject_kinds=REQUIRED_TERMINAL_SUBJECT_CARD_KINDS,
+        missing_label='terminal subject cards',
+    )
+
+
 # ============================================================================
 # Tests
 # ============================================================================
@@ -157,6 +181,27 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         'EvidenceBundle',
         'ChronicleFact',
     ]
+
+    subject_rows = cast(list[Mapping[str, object]], payload['subject_cards'])
+    subject_ids = {row['subject_id'] for row in subject_rows}
+    assert set(REQUIRED_TERMINAL_SUBJECT_CARDS) <= subject_ids
+    subject_kinds = {row['subject_kind'] for row in subject_rows}
+    assert set(REQUIRED_TERMINAL_SUBJECT_CARD_KINDS) <= subject_kinds
+    for subject_card in subject_rows:
+        assert subject_card['schema_version'] == SUBJECT_CARD_SCHEMA_VERSION
+        assert subject_card['support_claim'] == SUBJECT_CARD_SUPPORT_CLAIM
+        assert subject_card['owner_package']
+        assert subject_card['owner_surface']
+        assert subject_card['contract_refs']
+        assert subject_card['allowed_root_refs']
+        assert subject_card['ir_family_refs']
+        assert subject_card['artifact_refs']
+        assert subject_card['proof_closure_refs']
+        assert subject_card['proof_command_refs']
+        assert subject_card['evidence_refs']
+        assert subject_card['chronicle_refs']
+        assert subject_card['forbidden_context_refs']
+        assert subject_card['token_budget_note']
 
     ir_rows = cast(list[Mapping[str, object]], payload['ir_families'])
     family_ids = {row['family_id'] for row in ir_rows}
@@ -335,6 +380,45 @@ def test_terminal_ir_taxonomy_covers_full_bp034_query_and_capability_band() -> N
         'ibis' not in family.allowed_backends
         for family in families.values()
         if family.family_id != 'query-ir'
+    )
+
+
+def test_terminal_subject_card_records_cover_bp034_agentic_surfaces() -> None:
+    cards = {card.subject_id: card for card in terminal_subject_cards()}
+    families = {family.family_id for family in terminal_ir_families()}
+
+    assert _validate_terminal_subject_cards(tuple(cards.values())) == ()
+    assert set(REQUIRED_TERMINAL_SUBJECT_CARDS) == set(cards)
+    assert len(cards) == 8
+    assert {
+        'package',
+        'docs',
+        'dataset',
+        'feature',
+        'model',
+        'backtest',
+        'service',
+        'hot_projection',
+    } == {card.subject_kind for card in cards.values()}
+    assert {'system', 'shared', 'capability'} == {card.rail for card in cards.values()}
+    assert all(set(card.ir_family_refs) <= families for card in cards.values())
+    assert all(card.owner_surface for card in cards.values())
+    assert all(card.contract_refs for card in cards.values())
+    assert all(card.allowed_root_refs for card in cards.values())
+    assert all(card.proof_closure_refs for card in cards.values())
+    assert all(card.proof_command_refs for card in cards.values())
+    assert all(card.support_claim == 'target-subject-card-only' for card in cards.values())
+    assert (
+        'bulk-design-prep-copy'
+        in cards['subject.docs.terminal-architecture-blueprint'].forbidden_context_refs
+    )
+    assert (
+        'warehouse-table-as-only-truth'
+        in cards['subject.dataset.quant-market-data'].forbidden_context_refs
+    )
+    assert (
+        'raw-file-convention'
+        in cards['subject.hot-projection.alpha-matrix-publication'].forbidden_context_refs
     )
 
 
@@ -533,6 +617,22 @@ def test_terminal_hot_path_proof_pack_validation_rejects_missing_pack() -> None:
     assert validate_terminal_hot_path_proof_packs(()) == (
         'missing terminal native hot-path proof packs: '
         'native-hot-path.alpha-publication-role-split',
+    )
+
+
+def test_terminal_subject_card_validation_rejects_missing_kind() -> None:
+    card = terminal_subject_cards()[0]
+    missing_ids = sorted(set(REQUIRED_TERMINAL_SUBJECT_CARDS) - {card.subject_id})
+
+    assert _validate_terminal_subject_cards((card,)) == (
+        f'missing terminal subject cards: {",".join(missing_ids)}',
+        'terminal subject cards must include the docs kind',
+        'terminal subject cards must include the dataset kind',
+        'terminal subject cards must include the feature kind',
+        'terminal subject cards must include the model kind',
+        'terminal subject cards must include the backtest kind',
+        'terminal subject cards must include the service kind',
+        'terminal subject cards must include the hot_projection kind',
     )
 
 

@@ -37,6 +37,8 @@ from di_effect_contracts.repo.style.gates import ImplementationStyleGate
 from di_effect_contracts.repo.style.gates import validate_implementation_style_gates
 from di_effect_contracts.repo.style.pilots import ImplementationStylePilot
 from di_effect_contracts.repo.style.pilots import validate_implementation_style_pilots
+from di_effect_contracts.repo.subjects.cards import SubjectCard
+from di_effect_contracts.repo.subjects.cards import validate_subject_cards
 from di_effect_stdlib.io.text import read_lines
 from di_effect_tooling.repo.architecture.runtime.terminal.hot_path_proof_pack import (
     REQUIRED_TERMINAL_HOT_PATH_PROOF_PACKS,
@@ -77,6 +79,15 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
     REQUIRED_TERMINAL_STYLE_PILOTS,
 )
 from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import terminal_style_pilots
+from di_effect_tooling.repo.architecture.runtime.terminal.subject_cards import (
+    REQUIRED_TERMINAL_SUBJECT_CARD_KINDS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.subject_cards import (
+    REQUIRED_TERMINAL_SUBJECT_CARDS,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.subject_cards import (
+    terminal_subject_cards,
+)
 from di_effect_tooling.repo.architecture.runtime.terminal_ir_taxonomy import (
     REQUIRED_TERMINAL_IR_FAMILIES,
 )
@@ -139,6 +150,7 @@ class TerminalArchitectureContract:
     public_flow: tuple[str, ...] = TERMINAL_PUBLIC_FLOW
     implementation_flow: tuple[str, ...] = TERMINAL_IMPLEMENTATION_FLOW
     support_claim: str = TERMINAL_SUPPORT_CLAIM
+    subject_cards: tuple[SubjectCard, ...] = field(factory=tuple, converter=tuple)
     ir_families: tuple[IRFamily, ...] = field(factory=tuple, converter=tuple)
     role_membranes: tuple[FrameworkRoleMembrane, ...] = field(factory=tuple, converter=tuple)
     style_audits: tuple[ImplementationStyleAudit, ...] = field(factory=tuple, converter=tuple)
@@ -152,6 +164,8 @@ class TerminalArchitectureContract:
 
     def __attrs_post_init__(self) -> None:
         """Install default terminal evidence rows when omitted."""
+        if not self.subject_cards:
+            object.__setattr__(self, 'subject_cards', terminal_subject_cards())
         if not self.ir_families:
             object.__setattr__(self, 'ir_families', terminal_ir_families())
         if not self.role_membranes:
@@ -179,6 +193,7 @@ class TerminalArchitectureContract:
             'public_flow': list(self.public_flow),
             'implementation_flow': list(self.implementation_flow),
             'support_claim': self.support_claim,
+            'subject_cards': [row.to_dict() for row in self.subject_cards],
             'ir_families': [row.to_dict() for row in self.ir_families],
             'role_membranes': [row.to_dict() for row in self.role_membranes],
             'style_audits': [row.to_dict() for row in self.style_audits],
@@ -207,6 +222,7 @@ def validate_terminal_architecture_contract(
         )
     if contract.implementation_flow != TERMINAL_IMPLEMENTATION_FLOW:
         issues.append('terminal implementation flow must preserve DI-Effect lowering order')
+    issues.extend(_validate_terminal_subject_cards(contract.subject_cards))
     issues.extend(validate_terminal_ir_families(contract.ir_families))
     issues.extend(validate_terminal_role_membranes(contract.role_membranes))
     issues.extend(validate_terminal_style_audits(contract.style_audits))
@@ -340,6 +356,17 @@ def _validate_terminal_style_gates(
         required_gate_ids=REQUIRED_TERMINAL_STYLE_GATES,
         required_surface_kinds=REQUIRED_TERMINAL_STYLE_GATE_SURFACES,
         missing_label='terminal implementation style gates',
+    )
+
+
+def _validate_terminal_subject_cards(
+    cards: Sequence[SubjectCard],
+) -> tuple[str, ...]:
+    return validate_subject_cards(
+        cards,
+        required_subject_ids=REQUIRED_TERMINAL_SUBJECT_CARDS,
+        required_subject_kinds=REQUIRED_TERMINAL_SUBJECT_CARD_KINDS,
+        missing_label='terminal subject cards',
     )
 
 
