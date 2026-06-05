@@ -84,6 +84,8 @@ coverage policy without changing direct capability ownership semantics.
   proposal-specific policy
 - AND regression coverage MUST derive required axis tokens and accepted authority coverage tokens
   from that tracked policy rather than duplicating them as test-local constants
+- AND regression coverage MUST derive the canonical policy path from the dynamic facet policy loader
+  rather than matching only the policy filename
 
 #### Scenario: schema and project config instructions present active facet coverage
 

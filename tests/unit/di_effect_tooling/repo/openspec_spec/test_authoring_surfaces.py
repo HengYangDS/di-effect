@@ -7,6 +7,9 @@
 from pathlib import Path
 
 from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
+    OPENSPEC_DYNAMIC_FACETS_POLICY_PATH,
+)
+from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
     load_dynamic_facet_coverage_policy,
 )
 from tests._factories import repository_root
@@ -52,7 +55,7 @@ def test_openspec_authoring_surfaces_project_dynamic_facet_coverage_policy() -> 
     for path in AUTHORING_SURFACES:
         text = _tracked_text(path)
 
-        assert 'openspec_dynamic_facets.toml' in text, path.as_posix()
+        assert OPENSPEC_DYNAMIC_FACETS_POLICY_PATH in text, path.as_posix()
         for token in policy_tokens:
             assert token in text, path.as_posix()
 
