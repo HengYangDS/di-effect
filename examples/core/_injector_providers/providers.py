@@ -31,7 +31,7 @@ def provide_database_config() -> DatabaseConfig:
     example_module_output(__name__).info('provider_database_config')
     host = get_env('DI_EFFECT_EXAMPLE_DB_HOST', default=resolve_default_host())
     port = get_env_int('DI_EFFECT_EXAMPLE_DB_PORT', default=5432)
-    database = get_env('DI_EFFECT_EXAMPLE_DB_NAME', default='production_db')
+    database = get_env('DI_EFFECT_EXAMPLE_DB_NAME', default='example_db')
     return DatabaseConfig(host=host, port=port, database=database)
 
 

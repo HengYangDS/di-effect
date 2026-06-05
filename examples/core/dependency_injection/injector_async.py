@@ -1,12 +1,12 @@
-"""Contracts Layer: Concurrency - Async Injector.
+"""Core async dependency injection example.
 
-Demonstrates AsyncInjector for concurrent dependency resolution.
-
-Architecture Layer: Contracts (Core Runtime)
-Contract: Async dependency resolution
-Reference: ADR-010, ADR-012
-
-Run: di-effect repo workflow examples --example examples.core.dependency_injection.injector_async
+Responsibility:
+    Demonstrate ``AsyncInjector`` registration and awaited resolution.
+Usage:
+    Run with ``di-effect repo workflow examples --example
+    examples.core.dependency_injection.injector_async``.
+Boundary:
+    Async DI behavior only; external async IO and provider execution stay simulated.
 """
 
 # ============================================================================
@@ -84,7 +84,7 @@ class _AsyncUserRepository:
 async def _async_main() -> Result[str, dict]:
     """Async main function."""
     output = example_output('di-effect.examples.core.dependency_injection.injector_async')
-    output.section('Contracts Layer: Concurrency - Async Injector')
+    output.section('Core Injector: Async Resolution')
     output.blank()
     output.info('Contract: AsyncInjector for concurrent dependency resolution')
     output.info('Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)')

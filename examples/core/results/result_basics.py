@@ -1,24 +1,11 @@
-"""Contracts Layer: Result Contract - Basics.
+"""Core Result basics example.
 
-Architecture Layer: Contracts (Core Runtime)
-Contract: Result[E, T] - explicit error handling without exceptions
-Reference: ADR-023 (Result boundaries), ADR-028 (Error taxonomy)
-
-This example demonstrates Result[E, T] monad for explicit error handling:
-- Success(value: T) for successful operations
-- Failure(error: E) for business errors (not exceptions)
-- Type-safe error handling without try/catch
-- Railway-oriented programming foundation
-
-Key Concepts:
-    - Business Errors vs Platform Exceptions: Business logic errors (invalid input,
-      not found, etc.) use Result. Platform failures (network, disk) use exceptions.
-    - Explicit vs Implicit: Result forces explicit handling at compile time.
-      No silent failures or forgotten error checks.
-    - Composition: Result supports map/flat_map for functional composition
-      (see result_patterns.py).
-
-Run: di-effect repo workflow examples --example examples.core.results.result_basics
+Responsibility:
+    Demonstrate explicit success and failure channels with ``Result[E, T]``.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.core.results.result_basics``.
+Boundary:
+    Expected business errors use ``Result``; unexpected platform failures stay exceptions.
 """
 
 # ============================================================================

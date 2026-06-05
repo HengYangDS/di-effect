@@ -35,7 +35,7 @@ def greet(name: Param[str]) -> str:
 def build_hello_pipeline() -> PipelineSpec:
     """Build the simplest possible pipeline.
 
-    The pipeline DSL uses a fluent API:
+    The pipeline DSL uses explicit builder construction:
     1. pipeline('name') - Start building a pipeline
     2. .steps(...) - Add steps to the pipeline
     3. .build() - Finalize and return the PipelineSpec

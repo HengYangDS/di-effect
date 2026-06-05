@@ -1,12 +1,12 @@
-"""Contracts Layer: Injector Contract - Service Registration.
+"""Core dependency graph registration example.
 
-Demonstrates DI graph construction with Inject[T] markers.
-
-Architecture Layer: Runtime Contracts
-Contract: Injector - dependency graph resolution
-Reference: ADR-010, ADR-012
-
-Run: di-effect repo workflow examples --example examples.core.dependency_injection.injector_dependencies
+Responsibility:
+    Demonstrate recursive dependency resolution through ``Inject[T]`` markers.
+Usage:
+    Run with ``di-effect repo workflow examples --example
+    examples.core.dependency_injection.injector_dependencies``.
+Boundary:
+    Core injector graph behavior only; external database connectivity stays mocked.
 """
 
 # ============================================================================
@@ -85,7 +85,7 @@ class _UserRepository:
 def main() -> None:
     """Demonstrate Injector contract."""
     output = example_output('di-effect.examples.core.dependency_injection.injector_dependencies')
-    output.section('Contracts Layer: Injector Contract - Service Registration')
+    output.section('Core Injector: Service Registration')
     output.blank()
     output.info('Contract: Injector resolves dependency graphs with Inject[T]')
     output.info('Reference: ADR-010 (Concurrency), ADR-012 (DI boundaries)')

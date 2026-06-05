@@ -433,6 +433,19 @@ without introducing second owner layers, generated runtime state, or path-shaped
 - AND default sweep entries, runnable data-platform entries, non-runner spec-source entries, and
   opt-in e2e entries MUST remain distinguishable in that catalog
 
+#### Scenario: public examples use current subject and proof wording
+
+- GIVEN a maintainer edits public Python examples or private support code that emits public example
+  output
+- WHEN example source, module docstrings, console section titles, or test stories describe the
+  example
+- THEN they MUST use current semantic subject names and proof boundaries
+- AND they MUST NOT retain obsolete architecture, contract-layer, solution-layer, learning-stage,
+  production-posture, platform-posture, proof-of-concept, or fluent-API labels as public example
+  identity
+- AND normalized public examples MUST declare responsibility, usage, and boundary in the module
+  docstring before being treated as shape-complete
+
 [config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
 [implementation-mcp-server-runbook]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py
 [implementation-mcp-server-spec-native]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

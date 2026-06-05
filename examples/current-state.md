@@ -21,12 +21,14 @@ competing hand-written inventories.
 
 ## Closed In This Pass
 
-| Issue                                           | Resolution                                                                                                    |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Default sweep used stale fluent `Injector` API. | DI examples now register services through the current explicit `Injector.register(...)` API.                  |
-| Workflow selections were duplicated.            | Default and data-platform workflows now consume the shared workflow catalog.                                  |
-| Index coverage was hand-picked.                 | The index smoke test now requires every cataloged public Python entrypoint to exist and appear in `index.md`. |
-| Runnable and non-runner examples were mixed.    | `hot_path/pipeline.py` remains a public spec source, not a narrative runner; it is excluded from sweeps.      |
+| Issue                                           | Resolution                                                                                                        |
+| ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Default sweep used stale fluent `Injector` API. | DI examples now register services through the current explicit `Injector.register(...)` API.                      |
+| Workflow selections were duplicated.            | Default and data-platform workflows now consume the shared workflow catalog.                                      |
+| Index coverage was hand-picked.                 | The index smoke test now requires every cataloged public Python entrypoint to exist and appear in `index.md`.     |
+| Runnable and non-runner examples were mixed.    | `hot_path/pipeline.py` remains a public spec source, not a narrative runner; it is excluded from sweeps.          |
+| Core examples retained old layer wording.       | The first public core batch now uses semantic subject wording and declares responsibility, usage, and boundary.   |
+| Support prose leaked stale posture labels.      | Private runner output, provider defaults, pipeline DSL prose, and factor-scheduler prose now use current wording. |
 
 ---
 
@@ -42,7 +44,8 @@ competing hand-written inventories.
 
 ### Phase 2: Normalize Public Example Shape
 
-- Standardize public module docstrings around responsibility, usage, and support boundary.
+- Continue standardizing public module docstrings around responsibility, usage, and support
+  boundary.
 - Replace old architecture posture wording with subject and proof wording.
 - Keep private `_...` implementation modules out of public navigation tables.
 - Ensure every public runner returns a deterministic payload or exit code that tests can assert.

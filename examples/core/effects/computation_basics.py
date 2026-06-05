@@ -1,10 +1,11 @@
-"""Contracts Layer: Computation Contract - Basics.
+"""Core Computation basics example.
 
-Architecture Layer: Contracts (Core Runtime)
-Contract: Computation[R, E, T] - function with dependency metadata
-Reference: ADR-012 (DI boundaries), Computation wraps Effect
-
-Run: di-effect repo workflow examples --example examples.core.effects.computation_basics
+Responsibility:
+    Demonstrate ``Computation`` metadata and injector execution.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.core.effects.computation_basics``.
+Boundary:
+    Core computation and DI integration only; pipeline scheduling stays in data examples.
 """
 
 # ============================================================================
@@ -72,7 +73,7 @@ def complex_computation(
 def main() -> None:
     """Demonstrate Computation[R, E, T] contract."""
     output = example_output('di-effect.examples.core.effects.computation_basics')
-    output.section('Contracts Layer: Computation Contract - Basics')
+    output.section('Core Computation: Basics')
     output.blank()
     output.info('Contract: Computation wraps functions with dependency metadata')
     output.info('Reference: ADR-012 (DI boundaries)')

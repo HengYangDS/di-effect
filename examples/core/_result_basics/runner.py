@@ -46,7 +46,7 @@ def run_result_basics_demo() -> None:
           error: Division by zero
     """
     output = example_output('di-effect.examples.result_basics')
-    output.section('Contracts Layer: Result Contract - Basics')
+    output.section('Core Result: Basics')
     output.blank()
     output.info('Contract: Result[E, T] separates business errors from exceptions')
     output.info('Reference: ADR-023 (Result boundaries), ADR-028 (Error taxonomy)')

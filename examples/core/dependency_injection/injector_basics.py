@@ -1,16 +1,12 @@
-"""Contracts Layer: Injector Contract - Basics.
+"""Core dependency injection basics example.
 
-Architecture Layer: Contracts (Core DI)
-Contract: Injector - dependency injection container
-Reference: ADR-012 (DI boundaries), ADR-007 (Scope management)
-
-This example demonstrates the core concepts of dependency injection in di-effect:
-- Service definition with clear responsibilities
-- Dependency markers (Inject[T]) for explicit DI
-- Service registration (automatic constructor inspection)
-- Service resolution with automatic dependency graph construction
-
-Run: di-effect repo workflow examples --example examples.core.dependency_injection.injector_basics
+Responsibility:
+    Demonstrate service registration and constructor injection with ``Injector``.
+Usage:
+    Run with ``di-effect repo workflow examples --example
+    examples.core.dependency_injection.injector_basics``.
+Boundary:
+    Core DI behavior only; persistence and provider execution stay outside this example.
 """
 
 # ============================================================================

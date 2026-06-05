@@ -29,7 +29,7 @@ from examples.data_platform.orchestration._factor_scheduler.types import FactorC
 def run_factor_scheduler_demo() -> int:
     """Demonstrate factor calculation orchestration with DI.
 
-    This example shows a realistic quantitative platform scenario:
+    This example shows a quant-like data-platform workflow:
     1. Setup DI container with all infrastructure services
     2. Register business logic services with dependency injection
     3. Run daily factor calculation job
@@ -51,9 +51,7 @@ def run_factor_scheduler_demo() -> int:
         int: Exit code for CLI execution.
     """
     output = example_output('di-effect.examples.factor_scheduler')
-    output.section(
-        'Factor Calculation Scheduler - Quantitative Platform Orchestration', width=PRINT_WIDTH
-    )
+    output.section('Factor Calculation Scheduler - Data-Platform Orchestration', width=PRINT_WIDTH)
     output.blank()
 
     output.section('Setup: Create Injector and register services', char='-')
@@ -107,5 +105,5 @@ def _related_examples() -> None:
         Previous: examples/data_platform/quant/daily_factor_pipeline.py - Pipeline DSL approach
         Alternative: examples/pipeline_dsl/pipeline.py - Compare with pipeline pattern
         See also: examples/data_platform/observability/pipeline_monitoring.py - Add observability
-        Pattern: Service orchestration with DI - real-world quantitative platform scenario
+        Pattern: Service orchestration with DI - quant-like data-platform workflow
     """

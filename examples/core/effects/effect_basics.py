@@ -1,10 +1,11 @@
-"""Contracts Layer: Effect Contract - Basics.
+"""Core Effect basics example.
 
-Architecture Layer: Contracts (Core Runtime)
-Contract: Effect[R, E, T] - context-dependent computation
-Reference: ADR-023 (Effect boundaries), Reader + Result monad
-
-Run: di-effect repo workflow examples --example examples.core.effects.effect_basics
+Responsibility:
+    Demonstrate context-dependent computation with ``Effect[R, E, T]``.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.core.effects.effect_basics``.
+Boundary:
+    Core Effect composition only; real network clients and side effects stay outside.
 """
 
 # ============================================================================
@@ -61,7 +62,7 @@ def build_url(key: str) -> Effect[Config, str, str]:
 def main() -> None:  # noqa: PLR0915 - narrative example
     """Demonstrate Effect[R, E, T] contract."""
     output = example_output('di-effect.examples.core.effects.effect_basics')
-    output.section('Contracts Layer: Effect Contract - Basics')
+    output.section('Core Effect: Basics')
     output.blank()
     output.info('Contract: Effect[R, E, T] defers computation until context provided')
     output.info('Reference: ADR-023 (Effect boundaries), Reader + Result monad')

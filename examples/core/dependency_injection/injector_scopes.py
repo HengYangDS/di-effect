@@ -1,12 +1,12 @@
-"""Contracts Layer: Injector Contract - Scopes.
+"""Core dependency injection scope example.
 
-Demonstrates SINGLETON and TRANSIENT scopes.
-
-Architecture Layer: Contracts (Core Runtime)
-Contract: Service lifecycle with scopes
-Reference: ADR-010, ADR-016
-
-Run: di-effect repo workflow examples --example examples.core.dependency_injection.injector_scopes
+Responsibility:
+    Demonstrate ``SINGLETON`` and ``TRANSIENT`` service lifetimes.
+Usage:
+    Run with ``di-effect repo workflow examples --example
+    examples.core.dependency_injection.injector_scopes``.
+Boundary:
+    Core service lifecycle behavior only; request frameworks and pools stay local doubles.
 """
 
 # ============================================================================
@@ -86,7 +86,7 @@ class _RequestHandler:
 def main() -> None:
     """Demonstrate scope contract."""
     output = example_output('di-effect.examples.core.dependency_injection.injector_scopes')
-    output.section('Contracts Layer: Injector Contract - Scopes')
+    output.section('Core Injector: Scopes')
     output.blank()
     output.info('Contract: SINGLETON (shared) vs TRANSIENT (per-resolution)')
     output.info('Reference: ADR-010 (Concurrency), ADR-016 (Cache)')

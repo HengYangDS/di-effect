@@ -1,12 +1,11 @@
-"""Contracts Layer: Result Contract - Composition.
+"""Core Result composition example.
 
-Demonstrates Result composition with map and flat_map.
-
-Architecture Layer: Contracts (Core Runtime)
-Contract: Railway-oriented programming with Result
-Reference: ADR-023
-
-Run: di-effect repo workflow examples --example examples.core.results.result_patterns
+Responsibility:
+    Demonstrate ``map`` and ``flat_map`` composition over explicit error channels.
+Usage:
+    Run with ``di-effect repo workflow examples --example examples.core.results.result_patterns``.
+Boundary:
+    Core Result composition only; workflow orchestration stays in pipeline examples.
 """
 
 # ============================================================================
@@ -53,7 +52,7 @@ def validate_range(n: int, min_val: int, max_val: int) -> Result[str, int]:
 def main() -> None:
     """Demonstrate Result composition."""
     output = example_output('di-effect.examples.core.results.result_patterns')
-    output.section('Contracts Layer: Result Contract - Composition')
+    output.section('Core Result: Composition')
     output.blank()
     output.info('Contract: Railway-oriented programming with map/flat_map')
     output.blank()
