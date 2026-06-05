@@ -18,16 +18,14 @@ from pathlib import Path
 from attrs import field
 from attrs import frozen
 
+from di_effect_contracts.repo.providers.frameworks import ROLE_KIND_COMPILER_TARGET
+from di_effect_contracts.repo.providers.frameworks import ROLE_KIND_EFFECT_HANDLER
+from di_effect_contracts.repo.providers.frameworks import ROLE_KIND_PROOF_TOOL
+from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
+from di_effect_contracts.repo.providers.frameworks import FrameworkRoleMembrane
+from di_effect_contracts.repo.providers.frameworks import validate_framework_role_membranes
 from di_effect_stdlib.io.text import read_lines
-from di_effect_tooling.repo.architecture.runtime.terminal_records import SUPPORT_STATUS_CURRENT_LTS
-from di_effect_tooling.repo.architecture.runtime.terminal_records import (
-    SUPPORT_STATUS_DEFERRED_POST_LTS,
-)
-from di_effect_tooling.repo.architecture.runtime.terminal_records import (
-    SUPPORT_STATUS_TARGET_DESIGN,
-)
 from di_effect_tooling.repo.architecture.runtime.terminal_records import TerminalIRFamily
-from di_effect_tooling.repo.architecture.runtime.terminal_records import TerminalRoleMembrane
 
 # ============================================================================
 # Types and Constants
@@ -66,13 +64,6 @@ REQUIRED_TERMINAL_ROLE_MEMBRANES = (
     'membrane.data.ingest.seatunnel',
     'membrane.data.warehouse.dolphindb',
 )
-_ALLOWED_SUPPORT_STATUSES = frozenset(
-    {
-        SUPPORT_STATUS_CURRENT_LTS,
-        SUPPORT_STATUS_TARGET_DESIGN,
-        SUPPORT_STATUS_DEFERRED_POST_LTS,
-    }
-)
 _ACTIVE_DOC_SKIP_PARTS = frozenset({'archive', '_generated'})
 _CURRENT_SUPPORT_MARKERS = (
     'current-active',
@@ -107,7 +98,7 @@ class TerminalArchitectureContract:
     implementation_flow: tuple[str, ...] = TERMINAL_IMPLEMENTATION_FLOW
     support_claim: str = TERMINAL_SUPPORT_CLAIM
     ir_families: tuple[TerminalIRFamily, ...] = field(factory=tuple, converter=tuple)
-    role_membranes: tuple[TerminalRoleMembrane, ...] = field(factory=tuple, converter=tuple)
+    role_membranes: tuple[FrameworkRoleMembrane, ...] = field(factory=tuple, converter=tuple)
 
     def __attrs_post_init__(self) -> None:
         """Install default terminal families and membranes when omitted."""
@@ -196,17 +187,17 @@ def terminal_ir_families() -> tuple[TerminalIRFamily, ...]:
     )
 
 
-def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
+def terminal_role_membranes() -> tuple[FrameworkRoleMembrane, ...]:
     """Return first terminal role membranes for selected framework anchors."""
     return (
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.proof.pants',
             domain='system.proof',
             owner_package='di-effect-tooling',
             owner_ref='di_effect_tooling.repo.architecture.runtime.terminal_contract',
             framework='pants',
             role='proof-graph-and-changed-scope-target-selection',
-            role_kind='proof_tool',
+            role_kind=ROLE_KIND_PROOF_TOOL,
             canonical_inputs=('SubjectGraphIR', 'ProofGraphIR', 'changed file set'),
             runtime_outputs=('pants target selection', 'proof selection evidence'),
             proof_obligations=('changed-scope-parity', 'no-false-negative-selection'),
@@ -218,14 +209,14 @@ def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
             agent_budget_note='Use generated target/proof packets instead of repo-wide search.',
             performance_note='Measure changed-proof latency and false-negative parity before promotion.',
         ),
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.delivery.dagger',
             domain='system.delivery',
             owner_package='di-effect-tooling',
             owner_ref='di_effect_tooling.repo.architecture.runtime.terminal_contract',
             framework='dagger',
             role='local-hosted-cloud-delivery-program',
-            role_kind='effect_handler',
+            role_kind=ROLE_KIND_EFFECT_HANDLER,
             canonical_inputs=('TransitionPlanIR', 'ProofGraphIR', 'container profile'),
             runtime_outputs=('dagger pipeline run', 'delivery evidence refs'),
             proof_obligations=('local-hosted-parity', 'evidence-output-parity'),
@@ -237,14 +228,14 @@ def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
             agent_budget_note='Agents reference one delivery packet instead of CI YAML and shell logs.',
             performance_note='Compare local and hosted wall time plus cache hit behavior before promotion.',
         ),
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.hotpath.rust',
             domain='capability.hot-path',
             owner_package='di-effect-data',
             owner_ref='NativeHotPathIR target contract',
             framework='rust',
             role='native-hot-path-provider-rail',
-            role_kind='effect_handler',
+            role_kind=ROLE_KIND_EFFECT_HANDLER,
             canonical_inputs=('NativeHotPathIR', 'HotMatrixPublication', 'ArtifactEnvelope'),
             runtime_outputs=('native kernel artifact', 'fence evidence', 'benchmark evidence'),
             proof_obligations=(
@@ -260,14 +251,14 @@ def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
             agent_budget_note='Expose benchmark/evidence refs, not large native logs.',
             performance_note='Promote only after representative alpha-reader latency and consistency proof.',
         ),
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.carrier.arrow',
             domain='capability.carrier',
             owner_package='di-effect-data',
             owner_ref='CarrierPublicationIR target contract',
             framework='arrow',
             role='columnar-interchange-abi-and-mmap-handoff',
-            role_kind='compiler_target',
+            role_kind=ROLE_KIND_COMPILER_TARGET,
             canonical_inputs=('CarrierPublicationIR', 'SchemaContract', 'ArtifactEnvelope'),
             runtime_outputs=('arrow-ipc artifact', 'schema evidence'),
             proof_obligations=('schema-roundtrip', 'mmap-read-smoke'),
@@ -279,14 +270,14 @@ def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
             agent_budget_note='Agents consume schema and artifact refs instead of table previews.',
             performance_note='Track zero-copy or mmap read value separately from semantic correctness.',
         ),
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.carrier.parquet',
             domain='capability.carrier',
             owner_package='di-effect-data',
             owner_ref='CarrierPublicationIR target contract',
             framework='parquet',
             role='durable-tabular-archive-and-cold-exit',
-            role_kind='compiler_target',
+            role_kind=ROLE_KIND_COMPILER_TARGET,
             canonical_inputs=('CarrierPublicationIR', 'DatasetContract', 'SchemaContract'),
             runtime_outputs=('parquet artifact', 'archive evidence'),
             proof_obligations=('schema-roundtrip', 'cold-replay-smoke'),
@@ -298,14 +289,14 @@ def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
             agent_budget_note='Use manifest refs instead of embedding row samples in agent packets.',
             performance_note='Optimize for durable replay and cross-engine reads, not hot mutable arrays.',
         ),
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.carrier.zarr',
             domain='capability.carrier',
             owner_package='di-effect-data',
             owner_ref='CarrierPublicationIR target contract',
             framework='zarr',
             role='durable-governed-n-dimensional-array-publication',
-            role_kind='compiler_target',
+            role_kind=ROLE_KIND_COMPILER_TARGET,
             canonical_inputs=('CarrierPublicationIR', 'ArrayContract', 'ArtifactEnvelope'),
             runtime_outputs=('zarr-v3 store', 'array metadata evidence'),
             proof_obligations=('metadata-roundtrip', 'chunk-consistency-proof'),
@@ -317,14 +308,14 @@ def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
             agent_budget_note='Agents inspect array metadata refs, not chunk payloads.',
             performance_note='Use for durable array publication; do not promote as universal memmap replacement.',
         ),
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.data.ingest.seatunnel',
             domain='capability.ingest',
             owner_package='di-effect-data',
             owner_ref='di_effect_data.platform.target_architecture',
             framework='seatunnel',
             role='primary-ingest-and-cdc-target',
-            role_kind='effect_handler',
+            role_kind=ROLE_KIND_EFFECT_HANDLER,
             canonical_inputs=('DataSourceContract', 'DatasetContract', 'PipelineGraphIR'),
             runtime_outputs=('seatunnel plan', 'ingest evidence'),
             proof_obligations=('connector-profile-proof', 'replay-or-parity-evidence'),
@@ -340,14 +331,14 @@ def terminal_role_membranes() -> tuple[TerminalRoleMembrane, ...]:
             agent_budget_note='Agent packets reference source and ingest-plan ids only.',
             performance_note='Measure connector coverage, replay latency, and failure recovery.',
         ),
-        TerminalRoleMembrane(
+        FrameworkRoleMembrane(
             membrane_id='membrane.data.warehouse.dolphindb',
             domain='capability.warehouse',
             owner_package='di-effect-data',
             owner_ref='di_effect_data.platform.target_architecture',
             framework='dolphindb',
             role='quant-warehouse-and-pit-system-of-record-target',
-            role_kind='effect_handler',
+            role_kind=ROLE_KIND_EFFECT_HANDLER,
             canonical_inputs=('DatasetContract', 'ExecutionIR', 'WarehouseExecutionArtifact'),
             runtime_outputs=('dolphindb script', 'warehouse evidence'),
             proof_obligations=('pit-correctness-proof', 'native-script-render-proof'),
@@ -409,25 +400,21 @@ def validate_terminal_ir_families(families: Sequence[TerminalIRFamily]) -> tuple
 
 
 def validate_terminal_role_membranes(
-    membranes: Sequence[TerminalRoleMembrane],
+    membranes: Sequence[FrameworkRoleMembrane],
 ) -> tuple[str, ...]:
     """Return validation issues for terminal role membrane records."""
-    issues = []
-    membrane_ids = [row.membrane_id for row in membranes]
-    issues.extend(_duplicate_value_issues(membrane_ids, label='role membrane'))
-    missing = sorted(set(REQUIRED_TERMINAL_ROLE_MEMBRANES) - set(membrane_ids))
-    if missing:
-        issues.append('missing terminal role membranes: {}'.format(','.join(missing)))
-    for row in membranes:
-        issues.extend(_terminal_role_membrane_issues(row))
-    return tuple(issues)
+    return validate_framework_role_membranes(
+        membranes,
+        required_membrane_ids=REQUIRED_TERMINAL_ROLE_MEMBRANES,
+        missing_label='terminal role membranes',
+    )
 
 
 def collect_terminal_framework_overclaim_issues(
     root: Path,
     *,
     paths: Sequence[Path],
-    membranes: Sequence[TerminalRoleMembrane] | None = None,
+    membranes: Sequence[FrameworkRoleMembrane] | None = None,
 ) -> tuple[str, ...]:
     """Return active-doc lines that overclaim target frameworks as current support."""
     effective_membranes = tuple(membranes or terminal_role_membranes())
@@ -458,43 +445,6 @@ def collect_terminal_framework_overclaim_issues(
 # ============================================================================
 # Private Helpers
 # ============================================================================
-
-
-def _terminal_role_membrane_issues(row: TerminalRoleMembrane) -> list[str]:
-    issues = []
-    required_text = {
-        'domain': row.domain,
-        'owner_package': row.owner_package,
-        'owner_ref': row.owner_ref,
-        'framework': row.framework,
-        'role': row.role,
-        'role_kind': row.role_kind,
-        'fallback_path': row.fallback_path,
-        'warm_alternate': row.warm_alternate,
-        'cold_exit_substrate': row.cold_exit_substrate,
-        'deletion_test': row.deletion_test,
-        'agent_budget_note': row.agent_budget_note,
-        'performance_note': row.performance_note,
-    }
-    for field_name, value in required_text.items():
-        if not value:
-            issues.append(f'{row.membrane_id} missing {field_name}')
-    required_sequences = {
-        'canonical_inputs': row.canonical_inputs,
-        'runtime_outputs': row.runtime_outputs,
-        'proof_obligations': row.proof_obligations,
-        'forbidden_ownership': row.forbidden_ownership,
-    }
-    for field_name, value in required_sequences.items():
-        if not value:
-            issues.append(f'{row.membrane_id} missing {field_name}')
-    if row.support_status not in _ALLOWED_SUPPORT_STATUSES:
-        issues.append(f'{row.membrane_id} uses unsupported support status: {row.support_status}')
-    if row.support_status == SUPPORT_STATUS_CURRENT_LTS and not row.promotion_evidence_refs:
-        issues.append(f'{row.membrane_id} current-lts support requires promotion evidence refs')
-    if row.domain == 'global':
-        issues.append(f'{row.membrane_id} must use a concrete owner domain rather than global')
-    return issues
 
 
 def _duplicate_value_issues(values: Iterable[str], *, label: str) -> list[str]:

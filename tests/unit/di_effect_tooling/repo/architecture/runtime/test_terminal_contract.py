@@ -1,9 +1,13 @@
 """Tests for terminal architecture contract helpers."""
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
 
 from attrs import evolve
 
+from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
+from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     REQUIRED_TERMINAL_IR_FAMILIES,
 )
@@ -29,7 +33,6 @@ from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
     validate_terminal_role_membranes,
 )
-from di_effect_tooling.repo.architecture.runtime.terminal_records import SUPPORT_STATUS_CURRENT_LTS
 
 
 def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes() -> None:
@@ -51,14 +54,17 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         'ChronicleFact',
     ]
 
-    family_ids = {row['family_id'] for row in payload['ir_families']}
+    ir_rows = cast(list[Mapping[str, object]], payload['ir_families'])
+    family_ids = {row['family_id'] for row in ir_rows}
     assert set(REQUIRED_TERMINAL_IR_FAMILIES) <= family_ids
-    rails = {row['rail'] for row in payload['ir_families']}
+    rails = {row['rail'] for row in ir_rows}
     assert {'system', 'capability'} <= rails
 
-    membrane_ids = {row['membrane_id'] for row in payload['role_membranes']}
+    membrane_rows = cast(list[Mapping[str, object]], payload['role_membranes'])
+    membrane_ids = {row['membrane_id'] for row in membrane_rows}
     assert set(REQUIRED_TERMINAL_ROLE_MEMBRANES) <= membrane_ids
-    for membrane in payload['role_membranes']:
+    for membrane in membrane_rows:
+        assert membrane['schema_version'] == FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
         assert membrane['support_status'] == 'target-design'
         assert membrane['domain'] != 'global'
         assert membrane['canonical_inputs']
