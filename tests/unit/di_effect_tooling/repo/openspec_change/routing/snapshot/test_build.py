@@ -477,7 +477,10 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
     )
     snapshot = module._RoutingSnapshotAccumulator(
         unresolved_routes=[{'capability': 'retired-validation'}],
-        invalid_facet_entries=[{'capability': 'openspec-validation'}],
+        invalid_facet_entries=[
+            {'capability': 'openspec-validation', 'state': 'active'},
+            {'capability': 'openspec-validation', 'state': 'archived'},
+        ],
         missing_change_entries=[{'capability': 'openspec-validation'}],
         entries_without_change=1,
         entries_with_facets=1,
@@ -525,7 +528,7 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
         ],
         'resolution_issue_counts': {
             'unknown_routes': 1,
-            'invalid_facet_entries': 1,
+            'invalid_facet_entries': 2,
         },
         'facet_pressure_counts': {
             'decision_axis_gaps': 1,
@@ -541,7 +544,9 @@ def test_build_topology_health_and_summary_capture_usage_counts() -> None:
         'proposal_entries_scanned': 3,
         'entries_without_change': 1,
         'resolved_entries': 2,
-        'invalid_facet_entries': 1,
+        'invalid_facet_entries': 2,
+        'active_invalid_facet_entries': 1,
+        'archived_invalid_facet_entries': 1,
         'unresolved_routes': 1,
         'used_live_capabilities': 1,
         'unused_live_capabilities': 1,

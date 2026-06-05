@@ -469,17 +469,14 @@ def _build_residual_governance(
     unresolved_routes: Sequence[dict[str, object]],
     facet_pressure: Mapping[str, object],
 ) -> dict[str, object]:
-    archived_invalid = [
-        entry for entry in invalid_facet_entries if entry.get('state') != ACTIVE_CHANGE_STATE
-    ]
-    active_invalid = [
-        entry for entry in invalid_facet_entries if entry.get('state') == ACTIVE_CHANGE_STATE
-    ]
+    active_invalid_count, archived_invalid_count = _invalid_facet_lifecycle_counts(
+        invalid_facet_entries
+    )
     no_history = [signal.capability for signal in signals if signal.total_count == 0]
     return {
         'archive_facet_metadata': {
-            'archived_invalid_facet_entries': len(archived_invalid),
-            'active_invalid_facet_entries': len(active_invalid),
+            'archived_invalid_facet_entries': archived_invalid_count,
+            'active_invalid_facet_entries': active_invalid_count,
             'handling': 'preserve-archive-text',
             'ssot': '.config/tooling/repo/openspec_dynamic_facets.toml',
         },
@@ -534,6 +531,9 @@ def _build_routing_snapshot_summary(
     recommendation_gaps = _dict_list(facet_pressure.get('recommendation_gaps'))
     unused_declared_axes = _dict_list(facet_pressure.get('unused_declared_axes'))
     profile_repair_candidates = _dict_list(facet_pressure.get('profile_repair_candidates'))
+    active_invalid_count, archived_invalid_count = _invalid_facet_lifecycle_counts(
+        snapshot.invalid_facet_entries
+    )
     return {
         'live_capabilities': len(live_catalog),
         'active_changes_scanned': len(active_change_dirs(root)),
@@ -542,6 +542,8 @@ def _build_routing_snapshot_summary(
         'entries_without_change': snapshot.entries_without_change,
         'resolved_entries': sum(signal.total_count for signal in signals),
         'invalid_facet_entries': len(snapshot.invalid_facet_entries),
+        'active_invalid_facet_entries': active_invalid_count,
+        'archived_invalid_facet_entries': archived_invalid_count,
         'unresolved_routes': len(snapshot.unresolved_routes),
         'used_live_capabilities': used_live_capabilities,
         'unused_live_capabilities': len(accumulators) - used_live_capabilities,
@@ -589,6 +591,13 @@ def _build_routing_snapshot_payload(
         'residual_governance': residual_governance,
         'unresolved_routes': snapshot.unresolved_routes,
     }
+
+
+def _invalid_facet_lifecycle_counts(
+    entries: Sequence[Mapping[str, object]],
+) -> tuple[int, int]:
+    active_count = sum(1 for entry in entries if entry.get('state') == ACTIVE_CHANGE_STATE)
+    return active_count, len(entries) - active_count
 
 
 def _dict_list(value: object) -> list[dict[str, object]]:

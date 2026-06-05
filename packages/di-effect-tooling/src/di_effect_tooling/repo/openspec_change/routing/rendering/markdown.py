@@ -51,6 +51,12 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
         '- Proposal entries scanned: {}'.format(_dict_int(summary, 'proposal_entries_scanned')),
         '- Resolved entries: {}'.format(_dict_int(summary, 'resolved_entries')),
         '- Invalid facet entries: {}'.format(_dict_int(summary, 'invalid_facet_entries')),
+        '- Active invalid facet entries: {}'.format(
+            _dict_int(summary, 'active_invalid_facet_entries')
+        ),
+        '- Archived invalid facet entries: {}'.format(
+            _dict_int(summary, 'archived_invalid_facet_entries')
+        ),
         '- Entries without `change=`: {}'.format(_dict_int(summary, 'entries_without_change')),
         '- Entries with facets: {}'.format(_dict_int(summary, 'entries_with_facets')),
         '- Facet decision-axis pressure entries: {}'.format(

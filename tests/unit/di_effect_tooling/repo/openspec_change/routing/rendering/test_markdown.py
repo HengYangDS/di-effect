@@ -25,6 +25,9 @@ from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
     _render_unresolved_routes,
 )
+from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
+    render_routing_signal_markdown,
+)
 
 # ============================================================================
 # Tests
@@ -55,6 +58,38 @@ def test_render_signal_table_and_routing_aids_include_core_fields() -> None:
     assert aids == [
         '- `openspec-validation`: axes=`surface`, `authority`; invariant=repo-local validation; question=validation?'
     ]
+
+
+def test_render_routing_signal_markdown_labels_invalid_facet_lifecycle_counts() -> None:
+    rendered = render_routing_signal_markdown(
+        {
+            'summary': {
+                'live_capabilities': 1,
+                'families_declared': 1,
+                'families_used': 1,
+                'active_changes_scanned': 0,
+                'archived_changes_scanned': 2,
+                'proposal_entries_scanned': 3,
+                'resolved_entries': 3,
+                'invalid_facet_entries': 3,
+                'active_invalid_facet_entries': 1,
+                'archived_invalid_facet_entries': 2,
+            },
+            'signals': [],
+            'family_coverage': [],
+            'history_gaps': {},
+            'facet_coverage': {},
+            'facet_pressure': {},
+            'facet_issues': [],
+            'topology_health': {},
+            'residual_governance': {},
+            'unresolved_routes': [],
+        }
+    )
+
+    assert '- Invalid facet entries: 3' in rendered
+    assert '- Active invalid facet entries: 1' in rendered
+    assert '- Archived invalid facet entries: 2' in rendered
 
 
 def test_render_family_and_facet_coverage_emit_expected_rows() -> None:
