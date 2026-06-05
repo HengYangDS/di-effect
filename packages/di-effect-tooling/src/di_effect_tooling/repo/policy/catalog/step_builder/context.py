@@ -368,7 +368,6 @@ def _build_operational_command_context(
     )
     section_governance_command = build_repo_governance_check_command(
         'sections',
-        '--check',
         '--atlas-out',
         'var/reports/compliance/section-governance.json',
     )

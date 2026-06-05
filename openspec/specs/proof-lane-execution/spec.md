@@ -885,6 +885,15 @@ invocation, and proof-lane composition remain warning-free and unambiguous.
 - AND script-local policy path selection MUST remain available through the dedicated policy flag
 - AND the proof step MUST compose cleanly with the governed CLI framework surface
 
+#### Scenario: retired default-check no-op is rejected
+
+- GIVEN an operator invokes the section-governance CLI in its default check mode
+- WHEN the operator passes the retired `--check` no-op to
+  `di-effect repo check governance sections` or `di-effect repo check governance root-sections`
+- THEN the CLI MUST reject the unsupported option
+- AND policy-lane command composition MUST invoke the default check mode without emitting that
+  retired flag
+
 ### Requirement: Serial Hook Shadow Runtime Avoids Wrapper Python Startup
 
 Serial Docker-backed hook shadow execution MUST use a direct host-side runtime adapter when the

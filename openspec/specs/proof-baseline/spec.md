@@ -824,7 +824,8 @@ surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired ty
 guidance, retired typing-backport executable lane markers, retired control-plane session-conflict
 alias markers, retired config-extension alias markers, retired JSON config-section compatibility
 markers, retired bootstrap config no-op markers, or retired MCP auth-token fallback markers as
-active authority, and it MUST reject retired CI GitLab skip alias markers in active source.
+active authority, and it MUST reject retired CI GitLab skip alias markers and retired
+section-governance default-check no-op markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -835,6 +836,15 @@ active authority, and it MUST reject retired CI GitLab skip alias markers in act
 - THEN the proof MUST fail with the concrete path and line
 - AND maintainers MUST update the active surface to the current Python 3.12 epoch or move the fact
   into historical archive evidence
+
+#### Scenario: active source cannot preserve retired section-governance check no-ops
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired
+  section-governance default-check no-op command markers
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND active command surfaces MUST use the section-governance default check mode without that
+  retired flag
 
 #### Scenario: historical records remain outside active residue authority
 

@@ -122,7 +122,7 @@ repos:
     always_run: true
   - id: check-section-governance
     name: Check section governance
-    entry: di-effect repo check governance sections --check --changed-only
+    entry: di-effect repo check governance sections --changed-only
     language: system
     pass_filenames: true
     always_run: true

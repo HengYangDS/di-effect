@@ -36,8 +36,7 @@ def test_build_governance_args_uses_root_profile_and_config(tmp_path: Path) -> N
         fix=False,
         paths=['justfile'],
     )
-    assert args[:6] == [
-        '--check',
+    assert args == [
         '--policy-config',
         (tmp_path / '.config/tooling/repo/section_governance.toml').as_posix(),
         '--profile',
@@ -67,6 +66,18 @@ def test_main_delegates_to_governance_checker(
         'root-critical',
         'justfile',
     ]
+
+
+def test_main_rejects_retired_check_option(monkeypatch: pytest.MonkeyPatch) -> None:
+    messages = capture_emit_calls(monkeypatch, command_lifecycle_module, attr='emit_check_error')
+    monkeypatch.setattr(
+        sections_module,
+        'main',
+        lambda argv: (_ for _ in ()).throw(AssertionError('should not delegate')),
+    )
+
+    assert module.main(['--check']) == 2
+    assert messages == [(('Section headers',), {'reason': 'unsupported option(s): --check'})]
 
 
 def test_build_governance_args_uses_policy_constants(

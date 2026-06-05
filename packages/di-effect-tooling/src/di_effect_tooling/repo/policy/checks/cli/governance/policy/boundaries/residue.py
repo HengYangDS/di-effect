@@ -424,6 +424,8 @@ def _active_alias_residue_issue(path: str, line_no: int, text: str) -> str:
         return f'{path}:{line_no} contains retired MCP auth-token fallback marker'
     if _ACTIVE_CI_GITLAB_SKIP_ALIAS_RE.search(text):
         return f'{path}:{line_no} contains retired CI GitLab skip alias marker'
+    if _ACTIVE_SECTION_GOVERNANCE_CHECK_NOOP_RE.search(text):
+        return f'{path}:{line_no} contains retired section-governance check no-op marker'
     return ''
 
 
@@ -700,6 +702,10 @@ _ACTIVE_MCP_AUTH_TOKEN_FALLBACK_RE = re.compile(
     r'\bWORK_TRACKING_MCP_FALLBACK_OPTION_HELP\b'
 )
 _ACTIVE_CI_GITLAB_SKIP_ALIAS_RE = re.compile(r'--skip-gitlab-ci-lint\b|\bskip_gitlab_ci_lint\b')
+_ACTIVE_SECTION_GOVERNANCE_CHECK_NOOP_RE = re.compile(
+    r'\brepo check governance (?:root-)?sections --check\b|'
+    r'\bRetained for CLI compatibility; check-only is the default behavior\b'
+)
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
     ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),

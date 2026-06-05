@@ -332,6 +332,30 @@ def test_collect_issues_flags_active_ci_gitlab_skip_alias_markers() -> None:
     ]
 
 
+def test_collect_issues_flags_active_section_governance_check_noop_markers() -> None:
+    sections_command = 'repo check governance sections --' + 'check'
+    root_sections_command = 'repo check governance root-sections --' + 'check'
+    help_text = 'Retained for CLI ' + 'compatibility; check-only is the default behavior'
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (91, f'command = "{sections_command}"'),
+            (92, f'command = "{root_sections_command}"'),
+            (93, f'help_text = "{help_text}"'),
+        ],
+        'tests/unit/example_test.py': [
+            (20, 'assert "sections --" + "check" not in command'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:91 contains retired section-governance check no-op marker',
+        'packages/di-effect-tooling/src/example.py:92 contains retired section-governance check no-op marker',
+        'packages/di-effect-tooling/src/example.py:93 contains retired section-governance check no-op marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

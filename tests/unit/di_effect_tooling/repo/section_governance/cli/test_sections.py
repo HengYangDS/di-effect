@@ -100,7 +100,6 @@ def _policy(
 
 def _options(**overrides: object) -> cli_module.SectionGovernanceOptions:
     defaults = {
-        'check': False,
         'fix': False,
         'changed_only': False,
         'base': None,
@@ -345,7 +344,6 @@ def test_run_prepares_cli_args_before_building_options(monkeypatch: pytest.Monke
 
     exit_code = cli_module.run(
         ctx=ctx,
-        check=True,
         fix=True,
         changed_only=True,
         base='origin/dev',
@@ -371,7 +369,6 @@ def test_run_prepares_cli_args_before_building_options(monkeypatch: pytest.Monke
     assert calls['ctx'] is ctx
     assert calls['prepare_kwargs']['script_path'] == Path(cli_module.__file__)
     assert calls['options'] == cli_module.SectionGovernanceOptions(
-        check=True,
         fix=True,
         changed_only=True,
         base='origin/dev',
@@ -686,9 +683,20 @@ def test_help_uses_distinct_policy_config_option_without_duplicate_warning() -> 
     output = unwrapped_plain_output(result.output)
     assert '--policy-config' in output
     assert '--config ' in output
+    assert '--check' not in output
     assert not any(
         'parameter --config is used more than once' in str(item.message).lower() for item in caught
     )
+
+
+def test_retired_check_option_is_rejected() -> None:
+    runner = CliRunner()
+    command = get_typer_command(cli_module.app)
+
+    result = invoke_with_stable_terminal(runner, command, ['--check'])
+
+    assert result.exit_code != 0
+    assert 'No such option' in unwrapped_plain_output(result.output)
 
 
 def test_run_fail_on_regression_requires_baseline_without_policy_default(

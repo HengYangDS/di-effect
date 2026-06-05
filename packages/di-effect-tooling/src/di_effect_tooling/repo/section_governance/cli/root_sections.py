@@ -29,7 +29,7 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 _USAGE = build_command_plane_tool_text(
     'repo.check.governance.root-sections',
-    '[--check|--fix]',
+    '[--fix]',
     '[PATH ...]',
 )
 _DESCRIPTION = 'Root config section governance check (root-critical profile).'
@@ -44,12 +44,13 @@ def _build_governance_args(root: Path, *, fix: bool, paths: Sequence[str]) -> li
         resolve_env_policy_defaults()
     )
     args = [
-        '--fix' if fix else '--check',
         '--policy-config',
         (root / SECTION_GOVERNANCE_CONFIG_DEFAULT_PATH).as_posix(),
         '--profile',
         env_root_profile or SECTION_GOVERNANCE_ROOT_CRITICAL_PROFILE,
     ]
+    if fix:
+        args.insert(0, '--fix')
     args.extend(paths)
     return args
 
@@ -57,7 +58,7 @@ def _build_governance_args(root: Path, *, fix: bool, paths: Sequence[str]) -> li
 def _parse_root_section_tokens(tokens: Sequence[str]) -> CompactCliArgs:
     return parse_compact_cli_args(
         tokens,
-        flag_options={'--fix': ('fix', True), '--check': ('fix', False)},
+        flag_options={'--fix': ('fix', True)},
         defaults={'fix': False},
         allow_positionals=True,
         unsupported_option_message='unsupported option(s): {option}',

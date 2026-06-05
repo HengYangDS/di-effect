@@ -64,7 +64,6 @@ def _policy() -> Policy:
 
 def _options(**overrides: object) -> module.SectionGovernanceOptions:
     payload = {
-        'check': False,
         'fix': False,
         'changed_only': False,
         'base': None,

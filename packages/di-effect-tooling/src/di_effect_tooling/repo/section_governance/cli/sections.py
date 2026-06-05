@@ -48,7 +48,6 @@ from di_effect_tooling.repo.section_governance.runtime.targets import filter_tar
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_candidates
 from di_effect_tooling.repo.section_governance.runtime.targets import resolve_profile
 from attrs import frozen
-from di_effect_tooling.cli.runtime_support.contracts.surface import check_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
 
 # ============================================================================
@@ -72,9 +71,6 @@ PATHS_ARGUMENT = typer.Argument(None)
 @app.command()
 def run(
     ctx: typer.Context,
-    check: bool = check_option(
-        help_text='Retained for CLI compatibility; check-only is the default behavior.',
-    ),
     fix: bool = typer.Option(False, '--fix', help='Apply in-place fixes when possible.'),
     changed_only: bool = typer.Option(
         False,
@@ -140,7 +136,6 @@ def run(
 class SectionGovernanceOptions:
     """Normalized CLI options for section governance."""
 
-    check: bool
     fix: bool
     changed_only: bool
     base: str | None
@@ -168,7 +163,6 @@ def _run_section_governance_check(args: RuntimeNamespace) -> int:
 
 def _options_from_args(args: RuntimeNamespace) -> SectionGovernanceOptions:
     return SectionGovernanceOptions(
-        check=bool(args.check),
         fix=bool(args.fix),
         changed_only=bool(args.changed_only),
         base=args.base,

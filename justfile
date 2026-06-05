@@ -58,7 +58,7 @@ policy:
 lint:
     just docker-gate-up
     just docker-gate-exec args="di-effect repo check boundaries execution"
-    just docker-gate-exec args="di-effect repo check governance sections --check"
+    just docker-gate-exec args="di-effect repo check governance sections"
     just docker-gate-exec args="di-effect repo check cli config"
     just docker-gate-exec args="di-effect repo check quality ruff format --check packages tests examples tools docs conftest.py sitecustomize.py"
     just docker-gate-exec args="di-effect repo check quality mypy --no-daemon"
@@ -82,13 +82,13 @@ format:
 
 format-check:
     just docker-gate-up
-    just docker-gate-exec args="di-effect repo check governance sections --check"
+    just docker-gate-exec args="di-effect repo check governance sections"
     just docker-gate-exec args="di-effect repo pre-commit run --all-files --hook pretty-format-ini-check"
     just docker-gate-exec args="di-effect repo check quality ruff format --check packages tests examples tools docs conftest.py sitecustomize.py"
 
 section-headers:
     just docker-gate-up
-    just docker-gate-exec args="di-effect repo check governance root-sections --check"
+    just docker-gate-exec args="di-effect repo check governance root-sections"
 
 section-governance-fix:
     just docker-gate-up
@@ -688,7 +688,7 @@ rollout-autonomy-runtime-hardening:
 rollout-autonomy-format-governance:
     just docker-gate-up
     just docker-gate-exec args="di-effect repo check quality format-selection"
-    just docker-gate-exec args="di-effect repo check governance sections --check"
+    just docker-gate-exec args="di-effect repo check governance sections"
     just docker-gate-exec args="di-effect repo check governance residue-boundary --full-scope"
 
 rollout-autonomy-ci-parity-hardening:
