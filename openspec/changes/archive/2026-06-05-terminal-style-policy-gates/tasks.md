@@ -15,7 +15,7 @@
 - [x] 0.1 Confirm BP-034 Phase 3 style-gate obligation.
 - [x] 0.2 Confirm `ir-governance` capability routing.
 - [x] 0.3 Confirm gate fields bind examples, forbidden patterns, enforcement refs, proof refs, and
-      negative fixtures.
+  negative fixtures.
 
 ---
 
