@@ -521,7 +521,8 @@ and MUST use a managed short pytest temp root so Windows proof paths remain boun
 #### Scenario: changed tests scrub hook-control env and use managed basetemp
 
 - GIVEN `di-effect test changed` is launched from a hook or policy runtime that already exports
-  `DI_EFFECT_CHANGED_FILES_MANIFEST` or `DI_EFFECT_PRE_PUSH_*` control env vars
+  `DI_EFFECT_CHANGED_FILES_MANIFEST`, `DI_EFFECT_PRE_PUSH_*`, or `DI_EFFECT_HOOK_RUNTIME_REEXEC`
+  control env vars
 - WHEN it delegates to `di-effect test run`
 - THEN it MUST clear the manifest and hook-control env vars from the child test process
 - AND it MUST preserve only test-runner env required by the selected proof surface, such as

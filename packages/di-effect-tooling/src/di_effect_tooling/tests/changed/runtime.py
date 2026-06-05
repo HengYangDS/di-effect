@@ -67,6 +67,7 @@ _RUN_TESTS_BASETEMP = str(Path('var') / 'tmp' / 'pytest')
 _TEST_ENV_STRIP_NAMES = (
     *control_plane_env_groups.ALL_CONTROL_PLANE_TRANSPORT_ENV_NAMES,
     'DI_EFFECT_HOOKS',
+    'DI_EFFECT_HOOK_RUNTIME_REEXEC',
 )
 _TEST_ENV_STRIP_PREFIXES = (
     'DI_EFFECT_PRE_COMMIT_',
