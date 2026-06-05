@@ -46,6 +46,15 @@ changes.
 - AND each row MUST include either a repo-relative path or a public command identity
 - AND every row MUST mark direct mutation as disallowed from the audit surface
 
+#### Scenario: audit command stays in help and type proof surfaces
+
+- GIVEN `di-effect repo openspec control-plane-audit` is published as a repository CLI command
+- WHEN maintainers run the CLI help contract and tooling type proof
+- THEN the tracked help contract lock MUST include the audit command
+- AND the audit payload summary MUST expose boundary-class counts without untyped nested indexing
+- AND `di-effect repo check quality ty packages/di-effect-tooling` MUST pass for the audit report
+  builder
+
 #### Scenario: audit command remains a projection rather than a gate
 
 - GIVEN audit rows include missing coverage classes, stale projection classes, archived diagnostics,

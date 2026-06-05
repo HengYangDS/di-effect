@@ -65,10 +65,12 @@ _MUTATION_AUTHORITY = 'explicit OpenSpec change lifecycle'
 def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[str, object]:
     """Build the read-only SDD control-plane audit payload."""
     rows = _audit_rows(root)
-    boundary_classes = []
+    boundary_classes: list[dict[str, object]] = []
+    class_counts: dict[str, int] = {}
     for boundary_class in _BOUNDARY_CLASSES:
         class_id = boundary_class['id']
         class_rows = tuple(row for row in rows if row.get('boundary_class') == class_id)
+        class_counts[class_id] = len(class_rows)
         boundary_classes.append(
             {
                 **boundary_class,
@@ -79,7 +81,7 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
     summary = {
         **_status_summary(rows),
         'boundary_class_count': len(boundary_classes),
-        **{item['id']: item['summary']['row_count'] for item in boundary_classes},
+        **class_counts,
     }
     return {
         'schema_version': CONTROL_PLANE_AUDIT_SCHEMA_VERSION,

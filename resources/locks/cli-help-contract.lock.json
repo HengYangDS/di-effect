@@ -3618,6 +3618,21 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo openspec control-plane-audit",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--log-json",
+        "--output-json",
+        "--output-markdown"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_spec/cli/control_plane_audit.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo openspec full-chain-drill",
       "help_exit_code": 0,
       "options": [

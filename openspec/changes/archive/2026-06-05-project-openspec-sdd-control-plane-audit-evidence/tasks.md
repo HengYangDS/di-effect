@@ -5,7 +5,7 @@
 ## Status
 
 - State: archived
-- Progress: 8/8 completed
+- Progress: 9/9 completed
 - Last Updated: 2026-06-06
 
 ---
@@ -23,3 +23,4 @@
 - [x] Run focused pytest coverage.
 - [x] Run OpenSpec active-change gates.
 - [x] Archive the change and rerun post-archive gates.
+- [x] Run CLI help contract and tooling `ty` proof for the published command surface.

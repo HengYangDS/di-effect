@@ -6,9 +6,8 @@
 
 The control-plane audit report now enumerates SDD boundary classes, but each row only reports its
 identity and trace. Maintainers still have to infer whether a row is covered, a missing required
-surface, or residual review evidence. That weakens the audit as a closeout surface because a
-machine consumer cannot separate actionable gaps from accepted idle lifecycle states or residual
-signals.
+surface, or residual review evidence. That weakens the audit as a closeout surface because a machine
+consumer cannot separate actionable gaps from accepted idle lifecycle states or residual signals.
 
 ## What Changes
 
@@ -42,9 +41,14 @@ None.
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected artifacts:
+
   - `var/artifacts/openspec/control_plane_audit.json`
   - `var/artifacts/openspec/control_plane_audit.md`
+
 - Affected tests:
+
   - focused control-plane audit payload and rendering tests
