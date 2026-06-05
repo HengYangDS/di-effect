@@ -827,7 +827,8 @@ markers, retired bootstrap config no-op markers, or retired MCP auth-token fallb
 including policy environment-key constants and env fallback metadata fields, as active authority,
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
-markers, and retired global registry failure-shell markers in active source.
+markers, retired global registry failure-shell markers, and retired CDC field-alias failure-shell
+markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -873,6 +874,15 @@ markers, and retired global registry failure-shell markers in active source.
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND active callers MUST use explicit selection or registry construction APIs directly
+
+#### Scenario: active source cannot preserve retired CDC field-alias failure shells
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired CDC field
+  alias rejection helpers, removed error messages, or old event-field names
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND CDC event normalization MUST use the canonical event schema directly without historical alias
+  rejection branches
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 

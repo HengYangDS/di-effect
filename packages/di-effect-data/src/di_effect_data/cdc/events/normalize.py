@@ -31,15 +31,6 @@ _ALLOWED_OPS = {
     'd': 'd',
     'r': 'c',
 }
-_DEPRECATED_FIELDS = (
-    'after',
-    'before',
-    'data',
-    'op_ts',
-    'op_type',
-    'payload_hash',
-    'ts',
-)
 
 # ============================================================================
 # Public API
@@ -72,7 +63,6 @@ def normalize_cdc_event(event: Mapping[str, object]) -> Event:
     pk = event.get('pk')
     if pk is None:
         raise ValueError('cdc event missing pk')
-    _reject_deprecated_fields(event)
     op = _normalize_op(event.get('op'))
     source_ts = require_source_ts(event)
     source_seq = normalize_int(event.get('source_seq', 0))
@@ -135,14 +125,6 @@ def _normalize_op(value: object) -> str:
     if op is None:
         raise ValueError(f'unsupported cdc op: {value!r}')
     return op
-
-
-def _reject_deprecated_fields(event: Mapping[str, object]) -> None:
-    """Reject deprecated CDC field aliases."""
-    deprecated = [key for key in _DEPRECATED_FIELDS if key in event]
-    if deprecated:
-        names = ', '.join(sorted(deprecated))
-        raise ValueError(f'cdc event contains deprecated fields: {names}')
 
 
 def _normalize_hash(value: object, payload: object) -> str:

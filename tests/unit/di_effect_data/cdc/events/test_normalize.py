@@ -43,8 +43,6 @@ def test_normalize_cdc_event_populates_fields() -> None:
     assert normalized['source_seq'] == 1
     assert normalized['payload'] == event['payload']
     assert normalized['hash'].startswith('sha256:')
-    assert 'op_type' not in normalized
-    assert 'op_ts' not in normalized
 
 
 def test_normalize_cdc_event_errors() -> None:
@@ -60,19 +58,6 @@ def test_normalize_cdc_event_errors() -> None:
         normalize_cdc_event({'pk': '1', 'source_ts': '2026-01-01T00:00:00', 'payload': {}})
     with pytest.raises(ValueError):
         normalize_cdc_event({'pk': '1', 'op': 'c', 'source_ts': '2026-01-01T00:00:00'})
-    base = {'pk': '1', 'op': 'c', 'source_ts': '2026-01-01T00:00:00', 'payload': {}}
-    deprecated_cases = [
-        ('op_type', 'c'),
-        ('op_ts', '2026-01-01T00:00:00'),
-        ('payload_hash', 'sha256:deadbeef'),
-        ('after', {'order_id': 1}),
-        ('before', {'order_id': 1}),
-        ('data', {'order_id': 1}),
-        ('ts', '2026-01-01T00:00:00'),
-    ]
-    for key, value in deprecated_cases:
-        with pytest.raises(ValueError, match='deprecated'):
-            normalize_cdc_event(dict(base, **{key: value}))
 
 
 def test_payload_text_and_hash() -> None:
