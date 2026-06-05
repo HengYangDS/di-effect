@@ -38,8 +38,7 @@ authority coverage axis such as `facet:authority`, `facet:support_status`, or
 ### Modified Capabilities
 
 - `EXISTING_CAPABILITY_NAME`: subject=STABLE_SUBJECT; reuse=reuse|extend|extract;
-  change=LIVE_BEHAVIOR_CHANGE; facet:lifecycle=VALUE; facet:surface=VALUE;
-  facet:authority=VALUE
+  change=LIVE_BEHAVIOR_CHANGE; facet:lifecycle=VALUE; facet:surface=VALUE; facet:authority=VALUE
 
 If one work item spans multiple independent live capability invariants, split it into separate
 changes or separately classified change units before implementation.
