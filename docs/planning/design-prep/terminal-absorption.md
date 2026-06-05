@@ -1,5 +1,9 @@
 # Design-Prep Terminal Absorption
 
+- **Status**: Active
+- **Last Updated**: 2026-06-05
+- **Reference map**: [Planning Directory](../README.md)
+
 ---
 
 ## Fact Boundary

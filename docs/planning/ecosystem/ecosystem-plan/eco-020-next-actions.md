@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Next Actions
 
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-04-14
 - **Reference map**:
   [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)

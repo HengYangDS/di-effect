@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Documentation Portal Deployment Checklist
 
-- **Status**: Ready for Deployment
+- **Status**: Archived
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](../README.md)
 - **Doc ID**: DOC-ROOT-013
@@ -54,9 +54,9 @@ Current state: infrastructure ready, local build validated, deployment ready.
 
 ### Account and Project Setup
 
-- [ ] Create ReadTheDocs account (if the relevant scope requires it). URL:
-  [app.readthedocs.org](https://app.readthedocs.org/accounts/login/). Login via GitHub OAuth.
-- [ ] Import project. URL: [app.readthedocs.org/dashboard/import][ref-1]. Select the repository
+- [ ] Create ReadTheDocs account (if the relevant scope requires it). Historical URL:
+  `app.readthedocs.org/accounts/login/`. Login via GitHub OAuth.
+- [ ] Import project. Historical URL: `app.readthedocs.org/dashboard/import`. Select the repository
   mirror or your fork, project name `di-effect`.
 
 ### Project Configuration
@@ -259,9 +259,9 @@ Nice-to-have (non-blocking):
 
 ReadTheDocs support:
 
-- Documentation: [docs.readthedocs.com](https://docs.readthedocs.com/platform/stable/)
-- Support: [ReadTheDocs support](https://docs.readthedocs.com/platform/stable/support.html)
-- Status: [status.readthedocs.io](https://status.readthedocs.io/en/latest/)
+- Documentation: `docs.readthedocs.com/platform/stable/`
+- Support: `docs.readthedocs.com/platform/stable/support.html`
+- Status: `status.readthedocs.io/en/latest/`
 
 Project contacts:
 
@@ -366,8 +366,7 @@ Common issues and fixes:
 ## Checklist Metadata
 
 - **Prepared by**: Documentation Optimization Team
-- **Status**: Ready for Deployment
+- **Status**: Archived
 - **Next**: Execute ReadTheDocs setup (see "ReadTheDocs Setup")
 
-[ref-1]: https://app.readthedocs.org/accounts/login/?next=/dashboard/import/
 [ref-2]: ../../.config/requirements/requirements-dev.txt

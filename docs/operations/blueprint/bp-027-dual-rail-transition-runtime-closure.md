@@ -5,6 +5,10 @@ Date: 2026-05-15
 
 # Dual-Rail Transition Runtime Closure
 
+- **Status**: Active
+- **Last Updated**: 2026-05-15
+- **Reference map**: [Blueprint Index](README.md)
+
 ## Fact Boundary
 
 This blueprint is current-LTS truth for the `dev` line after kernel-convergence was merged. It

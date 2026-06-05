@@ -49,7 +49,7 @@ def _seed_required_files(tmp_path: Path) -> None:
         '\n'.join(
             [
                 '# planning index',
-                '## Current Authority Mapping (Wave-2)',
+                '## Archive (Historical Planning Docs)',
                 *(Path(path).name for path, _archive_expected in module.TOPIC_FILES),
             ]
         ),

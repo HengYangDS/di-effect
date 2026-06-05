@@ -154,7 +154,7 @@ def test_quality_runs_strict_contract_precheck(
         contracts_warn_only=True,
         uniqueness_warn_only=True,
         uniqueness_threshold=0.95,
-        contracts_strict_paths=['docs/planning/02'],
+        contracts_strict_paths=['docs/planning'],
     )
     code = rollout_batches._run_quality(context)  # noqa: SLF001
     assert code == 0
@@ -167,7 +167,7 @@ def test_quality_runs_strict_contract_precheck(
     contracts_command = build_docs_governance_check_command('contracts')
     assert strict_contracts[: len(contracts_command)] == contracts_command
     assert strict_contracts[strict_contracts.index('--root') + 1] == '.'
-    assert 'docs/planning/02' in strict_contracts
+    assert 'docs/planning' in strict_contracts
     assert '--warn-only' not in strict_contracts
     assert global_contracts[: len(contracts_command)] == contracts_command
     assert global_contracts[global_contracts.index('--root') + 1] == '.'
@@ -201,7 +201,7 @@ def test_quality_skips_strict_precheck_when_contracts_fail_mode(
         contracts_warn_only=False,
         uniqueness_warn_only=True,
         uniqueness_threshold=0.95,
-        contracts_strict_paths=['docs/planning/02'],
+        contracts_strict_paths=['docs/planning'],
     )
     code = rollout_batches._run_quality(context)  # noqa: SLF001
     assert code == 0

@@ -7,7 +7,7 @@ Date: 2026-04-14
 
 - **Document Series**: 00 Planning (Appendix)
 - **Parent**: [Ecosystem Plan (Monorepo + Extensions)](../archive/eco-001-ecosystem-plan.md)
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Planning Index](../README.md)
 

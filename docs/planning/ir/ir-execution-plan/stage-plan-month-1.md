@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Stage Plan (Month 1)
 
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-03-31
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 

@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Stage 2-6 Execution Breakdown
 
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-03-31
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 

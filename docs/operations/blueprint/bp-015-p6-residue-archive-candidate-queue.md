@@ -5,38 +5,39 @@
 
 ## Goal
 
-Move the `Archive Candidate` marker in `planning/02` from passive wording to an executable queue so
-that subsequent archive actions remain auditable, reversible, and batchable.
+Keep the retained `Archive Candidate` marker set in current planning archive files executable, so
+subsequent archive actions remain auditable, reversible, and batchable.
 
 ---
 
 ## 2. Queue Scope
 
-| Document                                               | Current Role               | Queue Status         | Archive Trigger Condition                                              |
-| ------------------------------------------------------ | -------------------------- | -------------------- | ---------------------------------------------------------------------- |
-| `04-enterprise-agentic-full-picture-blueprint.md`      | Removed from `planning/02` | Archived (Finalized) | Blueprints `02/03/05` cover all operational entrypoints with evidence  |
-| `10-authority-lock-gitlab-single-master-plan.md`       | Removed from `planning/02` | Archived (Finalized) | Blueprints `02/03/12` cover authority-lock operations and rollback     |
-| `13-information-architecture-canonicalization-plan.md` | Removed from `planning/02` | Archived (Finalized) | Blueprints `01/02/08` cover DocOS and structure-governance entrypoints |
-| `07-enterprise-agentic-master-execution-plan.md`       | Removed from `planning/02` | Archived (Finalized) | Blueprints `02/03/07` cover execution overview and batch progression   |
+| Document                                            | Current Role                 | Queue Status         | Archive Trigger Condition                                              |
+| --------------------------------------------------- | ---------------------------- | -------------------- | ---------------------------------------------------------------------- |
+| `enterprise-agentic-full-picture-blueprint.md`      | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `02/03/05` cover all operational entrypoints with evidence  |
+| `authority-lock-gitlab-single-master-plan.md`       | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `02/03/12` cover authority-lock operations and rollback     |
+| `information-architecture-canonicalization-plan.md` | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `01/02/08` cover DocOS and structure-governance entrypoints |
+| `enterprise-agentic-master-execution-plan.md`       | `planning/ecosystem/archive` | Archived (Finalized) | Blueprints `02/03/07` cover execution overview and batch progression   |
 
 ---
 
 ## Wave-1 Apply Results (2026-03-19)
 
-1. The three historical topics `04/10/13` were moved into `docs/ssot/planning/00/archive/`.
+1. The three historical topics `04/10/13` were moved into `docs/planning/ecosystem/archive/`.
 1. The original paths kept temporary pointers during Wave-1 and Wave-2, and those pointers were
    fully removed in Wave-3.
-1. `planning/02/README.md` converged on `Archived (Finalized)` and now includes the archive entry
+1. `docs/planning/README.md` converged on `Archived (Finalized)` and now includes the archive entry
    paths.
 
 ---
 
 ## Wave-2 Apply Results (2026-03-19)
 
-1. The historical overview in `07` was moved into `docs/ssot/planning/00/archive/`.
+1. The historical overview in `07` was moved into `docs/planning/ecosystem/archive/`.
 1. The original path used a migration-window pointer during Wave-2 and that pointer was removed in
    Wave-3.
-1. `planning/02/README.md` and the registry were synchronized to the `Archived (Finalized)` mapping.
+1. `docs/planning/README.md` and the registry were synchronized to the `Archived (Finalized)`
+   mapping.
 
 ---
 
@@ -44,8 +45,8 @@ that subsequent archive actions remain auditable, reversible, and batchable.
 
 1. Migration-window pointers were removed directly instead of being kept for an extended observation
    period.
-1. Every active entrypoint in `planning/02` and its related documents now links to `00/02_ARCHIVE`
-   or to the blueprint authority documents.
+1. Every active planning entrypoint and its related documents now link to current archive paths or
+   to the blueprint authority documents.
 1. The queue status converged on `Archived (Finalized)`.
 
 ---
@@ -73,12 +74,12 @@ di-effect docs check fast
 di-effect policy run --mode fast --working-tree-scope
 
 # apply (execute queue items one by one)
-# - move candidate document bodies into docs/ssot/planning/00/archive/
-# - update docs/ssot/planning/02/README.md authority mappings
+# - move candidate document bodies into docs/planning/**/archive/
+# - update docs/planning/README.md authority mappings
 # - finalize directly by default; keep temporary pointers only for high-risk topics with an explicit exemption
 
 # format changed docs
-di-effect docs format markdown docs/ssot/planning docs/local-first-decoupling-blueprint
+di-effect docs format markdown docs/planning docs/operations/blueprint
 
 # validate
 di-effect docs sync archive-candidate-queue
@@ -107,6 +108,6 @@ Rollback rules:
 ## Acceptance Criteria
 
 1. Every queued document declares `Current Authority` and `Archive Candidate` metadata.
-1. After every archival move, `planning/02/README.md` still keeps a readable mapping and no broken
+1. After every archival move, `docs/planning/README.md` still keeps a readable mapping and no broken
    links appear.
 1. Documentation and policy gates remain green throughout the process.

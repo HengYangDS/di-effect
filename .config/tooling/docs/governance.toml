@@ -29,8 +29,34 @@ patterns = [
   "docs/_generated/**/*.md",
   "docs/_meta/health-report.md",
 ]
-max_age_days = 0
+max_age_days = 30
 metadata_field = "Last Updated"
+metadata_required = false
+
+[doc_classes.decision_records]
+patterns = [
+  "docs/adr/accepted/*.md",
+  "docs/dec/accepted/*.md",
+]
+max_age_days = 90
+metadata_field = "record_reviewed"
+metadata_required = true
+
+[doc_classes.decision_appendices]
+patterns = [
+  "docs/adr/accepted/*/appendix.md",
+]
+max_age_days = 180
+metadata_field = "Last Updated"
+metadata_required = true
+
+[doc_classes.decision_templates]
+patterns = [
+  "docs/adr/templates/*.md",
+  "docs/dec/templates/*.md",
+]
+max_age_days = 365
+metadata_field = "record_reviewed"
 metadata_required = false
 
 [doc_classes.core]

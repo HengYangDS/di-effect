@@ -47,7 +47,7 @@ def test_collect_issues_accepts_semantic_stage_markers(tmp_path: Path) -> None:
 
 
 def test_collect_issues_expands_directory_targets(tmp_path: Path) -> None:
-    docs_root = tmp_path / 'docs' / 'planning' / '02'
+    docs_root = tmp_path / 'docs' / 'planning'
     docs_root.mkdir(parents=True, exist_ok=True)
     (docs_root / 'A.md').write_text('Stage baseline_alignment is green.\n', encoding='utf-8')
     (docs_root / 'B.md').write_text(
@@ -55,6 +55,6 @@ def test_collect_issues_expands_directory_targets(tmp_path: Path) -> None:
     )
     issues = module._collect_issues(  # noqa: SLF001
         tmp_path,
-        targets=('docs/planning/02',),
+        targets=('docs/planning',),
     )
     assert issues == []

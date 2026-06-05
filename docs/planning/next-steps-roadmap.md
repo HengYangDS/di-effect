@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Documentation System Next Steps Roadmap
 
-- **Status**: Planning
+- **Status**: Archived
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
 - **Current State**: Phase 1-9 complete, production ready

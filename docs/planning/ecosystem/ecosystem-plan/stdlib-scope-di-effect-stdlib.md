@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Stdlib Scope (di-effect-stdlib)
 
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-03-01
 - **Reference map**:
   [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)

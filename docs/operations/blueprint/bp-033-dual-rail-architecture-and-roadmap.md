@@ -5,6 +5,10 @@ Date: 2026-05-18
 
 # Dual-Rail Architecture And Roadmap
 
+- **Status**: Active
+- **Last Updated**: 2026-05-18
+- **Reference map**: [Blueprint Index](README.md)
+
 ## Fact Boundary
 
 This blueprint is the current-LTS architecture and implementation roadmap for the branch where

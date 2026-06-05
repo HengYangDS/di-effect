@@ -1,7 +1,7 @@
 """Package-owned archive-candidate queue CLI and runtime.
 
-Responsibility: expose the canonical dry-run CLI, validate the planning
-archive-candidate queue contract, and orchestrate optional gate commands.
+Responsibility: expose the canonical dry-run CLI, validate the planning archive-candidate queue
+contract, and orchestrate optional gate commands.
 Usage: invoke via `di-effect docs sync archive-candidate-queue`
 or call `run(args)` from package tests/workflows.
 Boundary: CLI binding plus repo-local doc checks and report writing only.
@@ -71,7 +71,7 @@ class _ArchiveCandidateQueueArgs(Protocol):
 # ============================================================================
 
 app = typer.Typer(
-    help='Validate planning/02 archive-candidate queue dry-run.',
+    help='Validate the planning archive-candidate queue dry-run.',
     add_completion=False,
 )
 
@@ -160,7 +160,7 @@ def _base_checks(root: Path) -> list[_CheckRow]:
             required_tokens=_QUEUE_REQUIRED_TOKENS,
         ),
         _check_file_tokens(
-            label='planning/02 index mapping',
+            label='planning index mapping',
             path=root / PLANNING_INDEX_PATH,
             required_tokens=_PLANNING_INDEX_REQUIRED_TOKENS,
         ),
@@ -314,22 +314,22 @@ def _build_payload(checks: Sequence[_CheckRow]) -> _CheckRow:
 # ============================================================================
 
 QUEUE_DOC = 'docs/operations/blueprint/bp-015-p6-residue-archive-candidate-queue.md'
-PLANNING_INDEX_PATH = 'docs/planning/02/README.md'
+PLANNING_INDEX_PATH = 'docs/planning/README.md'
 TOPIC_FILES = (
     (
-        'docs/planning/00/archive/04-enterprise-agentic-full-picture-blueprint.md',
+        'docs/planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md',
         'Yes',
     ),
     (
-        'docs/planning/00/archive/07-enterprise-agentic-master-execution-plan.md',
+        'docs/planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md',
         'Yes',
     ),
     (
-        'docs/planning/00/archive/10-authority-lock-gitlab-single-master-plan.md',
+        'docs/planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md',
         'Yes',
     ),
     (
-        'docs/planning/00/archive/13-information-architecture-canonicalization-plan.md',
+        'docs/planning/ecosystem/archive/information-architecture-canonicalization-plan.md',
         'Yes',
     ),
 )
@@ -339,7 +339,7 @@ _QUEUE_REQUIRED_TOKENS = (
     '## 5. Evidence and Rollback',
 )
 _PLANNING_INDEX_REQUIRED_TOKENS = (
-    '## Current Authority Mapping (Wave-2)',
+    '## Archive (Historical Planning Docs)',
     *(Path(path).name for path, _archive_expected in TOPIC_FILES),
 )
 _TOPIC_REQUIRED_TEMPLATES = (

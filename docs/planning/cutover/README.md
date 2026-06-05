@@ -35,9 +35,9 @@ Historical runtime-brand terms found in this folder are treated as:
 
 ---
 
-## Current Authority Mapping (Wave-2)
+## Historical Authority Mapping (Wave-2)
 
-This table is the active mapping baseline for the current pruning wave.
+This table records the completed pruning wave for legacy `planning/02` topics.
 
 | Historical File Name                                   | Final Location in This Section                                                                                                                     | Current Authority                          | Final Status         |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------- |
@@ -46,7 +46,8 @@ This table is the active mapping baseline for the current pruning wave.
 | `10-authority-lock-gitlab-single-master-plan.md`       | [`../ecosystem/archive/authority-lock-gitlab-single-master-plan.md`](../ecosystem/archive/authority-lock-gitlab-single-master-plan.md)             | `docs/operations/blueprint/02`, `03`, `12` | Archived (Finalized) |
 | `13-information-architecture-canonicalization-plan.md` | [`../ecosystem/archive/information-architecture-canonicalization-plan.md`](../ecosystem/archive/information-architecture-canonicalization-plan.md) | `docs/operations/blueprint/01`, `02`, `08` | Archived (Finalized) |
 
-The migration-window pointer files have been removed from `planning/02`; only archive copies remain.
+The migration-window pointer files have been removed from legacy `planning/02`; only archive copies
+remain.
 
 ---
 

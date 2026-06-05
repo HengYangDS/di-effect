@@ -6,7 +6,7 @@ Date: 2026-04-14
 # Next Steps Roadmap Appendix
 
 - **Parent**: [Documentation System Next Steps Roadmap](next-steps-roadmap.md)
-- **Status**: Planning
+- **Status**: Archived
 - **Last Updated**: 2026-03-01
 - **Reference map**: [SSOT Index](README.md)
 

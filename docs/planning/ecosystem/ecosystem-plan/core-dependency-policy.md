@@ -5,7 +5,7 @@ Date: 2026-05-22
 
 # Core Dependency Policy
 
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-05-22
 - **Reference map**:
   [Ecosystem Plan (Monorepo + Extensions)](../../archive/eco-001-ecosystem-plan.md)

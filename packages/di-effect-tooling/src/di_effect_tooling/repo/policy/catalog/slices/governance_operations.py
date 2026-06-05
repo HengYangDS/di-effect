@@ -101,7 +101,7 @@ def _build_governance_operations_steps(context: PolicyStepContext) -> list[Polic
         *(
             [
                 build_policy_step(
-                    'Run planning/02 archive queue dry-run',
+                    'Run planning archive queue dry-run',
                     context['planning_archive_candidate_queue_dry_run_command'],
                 )
             ]

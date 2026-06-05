@@ -5,7 +5,7 @@ Date: 2026-04-14
 
 # Data Platform Scenario Mapping
 
-- **Status**: Active
+- **Status**: Archived
 - **Last Updated**: 2026-05-28
 - **Reference map**: [IR Execution Plan (Pipeline + Query IR + Audit Envelope)][ref-1]
 

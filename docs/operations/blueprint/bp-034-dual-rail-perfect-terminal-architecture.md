@@ -5,6 +5,10 @@ Date: 2026-06-04
 
 # Dual-Rail Perfect Terminal Architecture And Full-Chain Landing Plan
 
+- **Status**: Active
+- **Last Updated**: 2026-06-04
+- **Reference map**: [Blueprint Index](README.md)
+
 ## Purpose
 
 This blueprint is the tracked design anchor for the terminal architecture requested after the
