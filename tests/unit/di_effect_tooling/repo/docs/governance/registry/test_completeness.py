@@ -59,7 +59,7 @@ def test_check_registry_completeness_detects_missing_fields(tmp_path: Path) -> N
     assert 'portal' in violations[0]
 
 
-def test_check_registry_completeness_accepts_retired_entries_key(tmp_path: Path) -> None:
+def test_check_registry_completeness_ignores_retired_entries_key(tmp_path: Path) -> None:
     registry_path = tmp_path / 'registry.toml'
     write_toml_mapping_file(
         registry_path,
@@ -70,8 +70,7 @@ def test_check_registry_completeness_accepts_retired_entries_key(tmp_path: Path)
 
     violations = check_registry_completeness(registry_path)
 
-    assert len(violations) == 1
-    assert 'knowledge_class' in violations[0]
+    assert violations == []
 
 
 def test_visible_registry_completeness_issues_truncates_long_lists() -> None:

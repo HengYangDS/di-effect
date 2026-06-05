@@ -5,7 +5,7 @@ smallest public example entrypoint, then points to the proof command or local ev
 makes the example current. It is not a learning-stage tree, a solution catalog, a fixture dump, or a
 runtime artifact bucket.
 
-## What This Surface Proves
+## Directory Contract
 
 | Subject                            | Directory                          | Current role                                                                                                                                     |
 | ---------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -62,7 +62,7 @@ or target-design boundaries unless a separate tracked adapter and proof lane pro
 
 ---
 
-## Proof Commands
+## Run
 
 ```bash
 di-effect repo workflow examples --example examples.core.dependency_injection.injector_basics
