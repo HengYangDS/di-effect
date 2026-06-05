@@ -18,7 +18,6 @@ residue.
 
   Rejected because the hosted-CI stage is no longer GitLab-specific and the old flag preserves a
   provider-specific compatibility path as active behavior.
-
 - Remove skip support entirely.
 
   Rejected because the canonical hosted-CI skip option is still a real local pipeline control.

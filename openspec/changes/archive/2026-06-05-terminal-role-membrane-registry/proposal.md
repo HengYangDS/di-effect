@@ -10,8 +10,8 @@ role map and Phase 4 deletion-test set, including Temporal, OpenMetadata, OpenLi
 DuckDB, DataFusion, Icechunk, and query authoring tools.
 
 This change moves the terminal membrane row set into a concrete registry module and expands the
-target-design records so framework choices are bounded by shared membrane contracts instead of
-being recovered from prose.
+target-design records so framework choices are bounded by shared membrane contracts instead of being
+recovered from prose.
 
 ---
 
@@ -44,9 +44,8 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `provider-boundaries`: subject=terminal-role-membrane-registry; reuse=extend;
-  change=expand terminal selected framework membranes and move terminal row ownership out of the
-  contract helper
+- `provider-boundaries`: subject=terminal-role-membrane-registry; reuse=extend; change=expand
+  terminal selected framework membranes and move terminal row ownership out of the contract helper
 
 ---
 

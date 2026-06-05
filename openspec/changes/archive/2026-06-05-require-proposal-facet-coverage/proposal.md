@@ -36,11 +36,10 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=active-proposal-facet-coverage; reuse=extend;
-  change=active change completeness must require proposal capability bullets to declare dynamic
-  facet metadata covering the tracked required axes and one configured authority coverage axis;
-  facet:lifecycle=validation; facet:surface=cli,schema; facet:authority=repo-local;
-  facet:consumer=agent,human
+- `openspec-validation`: subject=active-proposal-facet-coverage; reuse=extend; change=active change
+  completeness must require proposal capability bullets to declare dynamic facet metadata covering
+  the tracked required axes and one configured authority coverage axis; facet:lifecycle=validation;
+  facet:surface=cli,schema; facet:authority=repo-local; facet:consumer=agent,human
 - `taxonomy-governance`: subject=sdd-facet-coverage-ssot; reuse=extend; change=taxonomy governance
   must treat active proposal facet coverage as a projection of the tracked dynamic facet coverage
   policy rather than as a second SDD registry; facet:lifecycle=authoring,validation;

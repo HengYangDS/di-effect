@@ -4,8 +4,8 @@
 
 ## Why
 
-The CI pipeline now owns a provider-neutral hosted-CI lint stage, but its CLI still accepted the
-old GitLab-specific skip flag as an alias for `--skip-hosted-ci-lint`.
+The CI pipeline now owns a provider-neutral hosted-CI lint stage, but its CLI still accepted the old
+GitLab-specific skip flag as an alias for `--skip-hosted-ci-lint`.
 
 Keeping the alias makes a retired provider-specific command surface active even though the stage is
 now shared across hosted CI providers. Operators should use the canonical hosted-CI skip flag, and
@@ -38,8 +38,8 @@ None.
 
 ### Modified Capabilities
 
-- `proof-lane-execution`: subject=local-ci-hosted-ci-skip; reuse=extend; change=CI pipeline
-  rejects the retired GitLab-specific skip alias and keeps the canonical hosted-CI skip option;
+- `proof-lane-execution`: subject=local-ci-hosted-ci-skip; reuse=extend; change=CI pipeline rejects
+  the retired GitLab-specific skip alias and keeps the canonical hosted-CI skip option;
   facet:surface=cli; facet:lifecycle=validation
 - `proof-baseline`: subject=active-residue-boundary; reuse=extend; change=residue-boundary rejects
   active CI GitLab skip alias markers; facet:surface=quality; facet:consumer=agent

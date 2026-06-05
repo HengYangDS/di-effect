@@ -5,9 +5,8 @@
 ## Context
 
 The dynamic facet registry now owns both allowed facet axes/values and the minimum
-capability-profile
-coverage policy. Active SDD proposals still passed with no facet metadata, so required context could
-be absent at the first routing boundary.
+capability-profile coverage policy. Active SDD proposals still passed with no facet metadata, so
+required context could be absent at the first routing boundary.
 
 ---
 
