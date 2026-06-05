@@ -14,6 +14,7 @@ from pathlib import Path
 
 from di_effect_tooling.git.commands.graph import git_patch_equivalent_commits
 from di_effect_tooling.process.commands.results.access import command_ok
+from di_effect_tooling.process.commands.results.access import command_output
 from di_effect_tooling.process.commands.results.access import command_stdout
 from di_effect_tooling.process.commands.results.checked import command_failure_message
 from di_effect_tooling.process.commands.results.checked import require_command_ok
@@ -110,10 +111,22 @@ def cherry_pick_commits(
     run_git_fn: RunGit,
 ) -> None:
     """Replay one linear commit range into the integration worktree."""
-    command = ['cherry-pick', *list(commits)]
+    replay_commits = list(commits)
+    command = ['cherry-pick', *replay_commits]
     result = run_git_fn(root, command, capture_output=True, disable_hooks=True)
     if command_ok(result):
         return
+    for _commit in replay_commits:
+        if not _cherry_pick_became_empty(result):
+            break
+        result = run_git_fn(
+            root,
+            ['cherry-pick', '--skip'],
+            capture_output=True,
+            disable_hooks=True,
+        )
+        if command_ok(result):
+            return
     abort_cherry_pick(root, run_git_fn=run_git_fn)
     raise RuntimeError(
         command_failure_message(
@@ -127,3 +140,14 @@ def cherry_pick_commits(
 def abort_cherry_pick(root: Path, *, run_git_fn: RunGit) -> None:
     """Best-effort cleanup for failed cherry-pick attempts."""
     run_git_fn(root, ['cherry-pick', '--abort'], capture_output=True, disable_hooks=True)
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _cherry_pick_became_empty(result: object) -> bool:
+    """Return whether Git stopped because the selected replay commit has no net effect."""
+    output = command_output(result, stderr_first=True).lower()
+    return 'cherry-pick is now empty' in output

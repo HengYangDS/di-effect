@@ -149,6 +149,41 @@ def test_closeout_task_branch_integrates_and_retires_clean_unlanded_worktree(
     assert deleted_ref.returncode != 0
 
 
+def test_closeout_task_branch_retires_source_when_replay_commit_is_already_absorbed(
+    tmp_path: Path,
+) -> None:
+    repo = init_repo(tmp_path)
+    run_git(repo, 'checkout', '-b', 'task/demo')
+    (repo / 'README.md').write_text('absorbed\n', encoding='utf-8')
+    (repo / 'guide.md').write_text('guide\n', encoding='utf-8')
+    run_git(repo, 'add', 'README.md', 'guide.md')
+    run_git(repo, 'commit', '-m', 'combined task effect')
+    run_git(repo, 'checkout', 'dev')
+    (repo / 'README.md').write_text('absorbed\n', encoding='utf-8')
+    run_git(repo, 'commit', '-am', 'absorb readme effect')
+    (repo / 'guide.md').write_text('guide\n', encoding='utf-8')
+    run_git(repo, 'add', 'guide.md')
+    run_git(repo, 'commit', '-m', 'absorb guide effect')
+    task_worktree = add_task_worktree(repo, tmp_path)
+    archive_root = tmp_path / 'archive'
+
+    result = closeout_module.closeout_task_branch(
+        repo,
+        branch_name='demo',
+        archive_root=archive_root,
+        delete=True,
+    )
+
+    assert result.integration_result is not None
+    assert result.retirement_result is not None
+    assert result.archive_result is None
+    assert not task_worktree.exists()
+    assert (repo / 'README.md').read_text(encoding='utf-8') == 'absorbed\n'
+    assert (repo / 'guide.md').read_text(encoding='utf-8') == 'guide\n'
+    deleted_ref = run_git(repo, 'rev-parse', '--verify', 'refs/heads/task/demo', check=False)
+    assert deleted_ref.returncode != 0
+
+
 def test_closeout_task_branch_archive_landed_ref_only_branch(tmp_path: Path) -> None:
     repo = init_repo(tmp_path)
     create_task_branch(repo)

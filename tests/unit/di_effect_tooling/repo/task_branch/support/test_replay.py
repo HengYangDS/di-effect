@@ -165,3 +165,34 @@ def test_cherry_pick_commits_aborts_and_raises_on_failure(tmp_path: Path) -> Non
 
     assert calls[0] == (['cherry-pick', 'c1', 'c2'], True)
     assert calls[1] == (['cherry-pick', '--abort'], True)
+
+
+def test_cherry_pick_commits_skips_empty_replay_commit(tmp_path: Path) -> None:
+    calls: list[tuple[list[str], bool]] = []
+    results = iter(
+        [
+            _completed(
+                returncode=1,
+                stderr='The previous cherry-pick is now empty, possibly due to conflict resolution.',
+            ),
+            _completed(),
+        ]
+    )
+
+    def _fake_run_git(
+        _root: Path,
+        args: list[str],
+        *,
+        capture_output: bool,
+        disable_hooks: bool = False,
+    ) -> CompletedProcess:
+        assert capture_output is True
+        calls.append((list(args), disable_hooks))
+        return next(results)
+
+    module.cherry_pick_commits(tmp_path, ('c1',), run_git_fn=_fake_run_git)
+
+    assert calls == [
+        (['cherry-pick', 'c1'], True),
+        (['cherry-pick', '--skip'], True),
+    ]

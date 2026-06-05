@@ -276,6 +276,7 @@ def closeout_task_branch(
                 current_root=status.current_root,
                 archive_root=archive_root,
                 expected_primary_branch=status.expected_branch,
+                preserve_unlanded=integration_result is not None,
                 delete=delete,
             )
             final_status = retirement_result.archive_result.primary_status
