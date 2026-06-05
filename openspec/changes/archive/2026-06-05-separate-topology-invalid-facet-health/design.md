@@ -4,9 +4,9 @@
 
 ## Context
 
-Topology health is the compact health view in routing-signal artifacts. The prior payload used the total
-invalid facet count in `resolution_issue_counts.invalid_facet_entries`. That total includes archived
-proposal history, which residual governance intentionally preserves rather than repairs.
+Topology health is the compact health view in routing-signal artifacts. The prior payload used the
+total invalid facet count in `resolution_issue_counts.invalid_facet_entries`. That total includes
+archived proposal history, which residual governance intentionally preserves rather than repairs.
 
 ---
 

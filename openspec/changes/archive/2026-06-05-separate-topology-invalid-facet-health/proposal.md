@@ -42,10 +42,10 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=topology-invalid-facet-health-counts; reuse=extend;
-  change=topology health separates active invalid facet repair pressure from archived diagnostic
-  inventory; facet:lifecycle=validation,runtime; facet:surface=cli,schema;
-  facet:authority=repo-local; facet:consumer=human,agent
+- `openspec-validation`: subject=topology-invalid-facet-health-counts; reuse=extend; change=topology
+  health separates active invalid facet repair pressure from archived diagnostic inventory;
+  facet:lifecycle=validation,runtime; facet:surface=cli,schema; facet:authority=repo-local;
+  facet:consumer=human,agent
 
 ---
 

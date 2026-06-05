@@ -42,10 +42,10 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=facet-issue-inventory-lifecycle; reuse=extend;
-  change=routing artifacts classify detailed invalid facet metadata inventory by active and
-  archived lifecycle state; facet:lifecycle=validation,runtime; facet:surface=cli,schema;
-  facet:authority=repo-local; facet:consumer=human,agent
+- `openspec-validation`: subject=facet-issue-inventory-lifecycle; reuse=extend; change=routing
+  artifacts classify detailed invalid facet metadata inventory by active and archived lifecycle
+  state; facet:lifecycle=validation,runtime; facet:surface=cli,schema; facet:authority=repo-local;
+  facet:consumer=human,agent
 
 ---
 
