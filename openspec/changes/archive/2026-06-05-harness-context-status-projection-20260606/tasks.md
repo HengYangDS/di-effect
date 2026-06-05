@@ -1,5 +1,15 @@
 # Tasks: Harness Context Status Projection
 
+---
+
+## Status
+
+- State: archived
+- Progress: 5/5 completed
+- Last Updated: 2026-06-06
+
+---
+
 ## Implementation
 
 - [x] Add failing status-report tests for context, completeness, and coverage projections.
