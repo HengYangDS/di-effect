@@ -1,8 +1,8 @@
-"""Agent harness dossier consistency checks.
+"""Agent harness research consistency checks.
 
-Responsibility: detect stale human-dossier claims that contradict closed residue rows.
+Responsibility: detect stale human research claims that contradict settled residue rows.
 Usage: called by the agent harness surface-map doctor.
-Boundary: read-only dossier inspection only; no map parsing or repository mutation.
+Boundary: read-only research-surface inspection only; no map parsing or repository mutation.
 """
 
 # ============================================================================
@@ -19,15 +19,45 @@ from di_effect_stdlib.io.text import read_lines
 # Types and Constants
 # ============================================================================
 
-_STALE_CLOSED_RESIDUE_DOSSIER_PHRASES = {
+_SETTLED_RESIDUE_STATUSES = frozenset({'accepted', 'closed'})
+_ANALYSIS_DOSSIER_SENTINEL = '<analysis-dossier>'
+_ROOT_RESEARCH_LEDGER_PATH = Path('docs') / 'studies' / 'README.md'
+_STALE_SETTLED_RESIDUE_RESEARCH_PHRASES = {
+    'wide-harness-coverage-principle': (
+        (
+            _ROOT_RESEARCH_LEDGER_PATH.as_posix(),
+            'promote coverage requirement through OpenSpec',
+        ),
+    ),
+    'agent-harness-doctor': (
+        (
+            _ROOT_RESEARCH_LEDGER_PATH.as_posix(),
+            'consider a future harness doctor',
+        ),
+    ),
     'external-vocabulary-drift-guard': (
-        'Requires a future scoped policy once the vocabulary list stabilizes.',
-        'Add a scoped prose or policy check for external harness vocabulary',
+        (
+            _ANALYSIS_DOSSIER_SENTINEL,
+            'Requires a future scoped policy once the vocabulary list stabilizes.',
+        ),
+        (
+            _ANALYSIS_DOSSIER_SENTINEL,
+            'Add a scoped prose or policy check for external harness vocabulary',
+        ),
     ),
     'generated-harness-status-report': (
-        'Generated harness status remains future work.',
-        'Future generated projection can render a single human/JSON harness status report',
-        'Requires a future read-only projection over current canonical maps.',
+        (
+            _ANALYSIS_DOSSIER_SENTINEL,
+            'Generated harness status remains future work.',
+        ),
+        (
+            _ANALYSIS_DOSSIER_SENTINEL,
+            'Future generated projection can render a single human/JSON harness status report',
+        ),
+        (
+            _ANALYSIS_DOSSIER_SENTINEL,
+            'Requires a future read-only projection over current canonical maps.',
+        ),
     ),
 }
 
@@ -42,32 +72,40 @@ def collect_dossier_residue_drift_issues(
     *,
     map_rel_path: Path,
 ) -> tuple[str, ...]:
-    """Return stale analysis-dossier issues for closed residue rows."""
+    """Return stale research-surface issues for settled residue rows."""
     dossier_path = _analysis_dossier_path(root, payload)
-    if dossier_path is None:
-        return ()
-    try:
-        lines = tuple(read_lines(dossier_path, encoding='utf-8'))
-    except OSError as exc:
-        return (
-            f'{map_rel_path.as_posix()}: authority.analysis_dossier unreadable path '
-            f'{dossier_path.relative_to(root).as_posix()}: {exc}',
-        )
-    dossier_rel = dossier_path.relative_to(root).as_posix()
+    line_cache: dict[str, tuple[str, ...]] = {}
     issues: list[str] = []
     for residue in _mapping_list(payload.get('residue_status')):
         residue_id = _string(residue.get('id'))
-        if _string(residue.get('status')) != 'closed':
+        status = _string(residue.get('status'))
+        if status not in _SETTLED_RESIDUE_STATUSES:
             continue
-        stale_phrases = _STALE_CLOSED_RESIDUE_DOSSIER_PHRASES.get(residue_id, ())
-        if stale_phrases:
+        stale_targets = _STALE_SETTLED_RESIDUE_RESEARCH_PHRASES.get(residue_id, ())
+        for raw_rel_path, stale_phrase in stale_targets:
+            target = _stale_target_path(
+                root,
+                raw_rel_path=raw_rel_path,
+                dossier_path=dossier_path,
+            )
+            if target is None:
+                continue
+            target_rel = target.relative_to(root).as_posix()
+            lines = _cached_lines(
+                root,
+                target_rel=target_rel,
+                line_cache=line_cache,
+                issues=issues,
+                map_rel_path=map_rel_path,
+            )
             _collect_one_residue_drift_issue(
                 issues,
                 lines=lines,
                 residue_id=residue_id,
-                stale_phrases=stale_phrases,
+                status=status,
+                stale_phrase=stale_phrase,
                 map_rel_path=map_rel_path,
-                dossier_rel=dossier_rel,
+                target_rel=target_rel,
             )
     return tuple(issues)
 
@@ -82,18 +120,49 @@ def _collect_one_residue_drift_issue(
     *,
     lines: tuple[str, ...],
     residue_id: str,
-    stale_phrases: tuple[str, ...],
+    status: str,
+    stale_phrase: str,
     map_rel_path: Path,
-    dossier_rel: str,
+    target_rel: str,
 ) -> None:
     for line_no, line in enumerate(lines, 1):
-        for phrase in stale_phrases:
-            if phrase not in line:
-                continue
-            issues.append(
-                f'{map_rel_path.as_posix()}: residue_status[{residue_id}] is closed '
-                f'but {dossier_rel}:{line_no} preserves stale dossier phrase {phrase!r}'
-            )
+        if stale_phrase not in line:
+            continue
+        issues.append(
+            f'{map_rel_path.as_posix()}: residue_status[{residue_id}] is {status} '
+            f'but {target_rel}:{line_no} preserves stale research phrase {stale_phrase!r}'
+        )
+
+
+def _cached_lines(
+    root: Path,
+    *,
+    target_rel: str,
+    line_cache: dict[str, tuple[str, ...]],
+    issues: list[str],
+    map_rel_path: Path,
+) -> tuple[str, ...]:
+    if target_rel in line_cache:
+        return line_cache[target_rel]
+    target_path = root / target_rel
+    try:
+        lines = tuple(read_lines(target_path, encoding='utf-8'))
+    except OSError as exc:
+        issues.append(f'{map_rel_path.as_posix()}: research surface unreadable {target_rel}: {exc}')
+        lines = ()
+    line_cache[target_rel] = lines
+    return lines
+
+
+def _stale_target_path(
+    root: Path,
+    *,
+    raw_rel_path: str,
+    dossier_path: Path | None,
+) -> Path | None:
+    if raw_rel_path == _ANALYSIS_DOSSIER_SENTINEL:
+        return dossier_path
+    return root / raw_rel_path
 
 
 def _analysis_dossier_path(root: Path, payload: Mapping[str, object]) -> Path | None:

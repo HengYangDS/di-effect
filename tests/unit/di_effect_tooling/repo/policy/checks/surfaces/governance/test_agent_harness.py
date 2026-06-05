@@ -66,6 +66,13 @@ def _write_authority_files(root: Path) -> None:
         '## Destructive Option Set\n\n'
         'Superpowers and Spec Kit are research evidence here.\n',
     )
+    write_text_fixture(
+        root / 'docs' / 'studies' / 'README.md',
+        '# Studies\n\n'
+        '| Dossier | Next transition |\n'
+        '| --- | --- |\n'
+        '| Agent Harness Surface Map | maintain the checked harness map |\n',
+    )
 
 
 def _valid_payload() -> dict[str, object]:
@@ -374,7 +381,7 @@ def test_collect_agent_harness_surface_map_issues_flags_open_residue_without_nex
     ) in issues
 
 
-def test_collect_agent_harness_surface_map_issues_flags_stale_dossier_phrase_for_closed_residue(
+def test_collect_agent_harness_surface_map_issues_flags_stale_research_phrase_for_settled_residue(
     tmp_path: Path,
 ) -> None:
     payload = _valid_payload()
@@ -398,8 +405,37 @@ def test_collect_agent_harness_surface_map_issues_flags_stale_dossier_phrase_for
     assert (
         'docs/_meta/agent_harness_surface_map.json: '
         'residue_status[generated-harness-status-report] is closed but '
-        'docs/studies/dossiers/agent-harness-surface-map.md:5 preserves stale dossier phrase '
+        'docs/studies/dossiers/agent-harness-surface-map.md:5 preserves stale research phrase '
         "'Generated harness status remains future work.'"
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_stale_root_research_ledger_phrase(
+    tmp_path: Path,
+) -> None:
+    _write_valid_repo(tmp_path)
+    write_text_fixture(
+        tmp_path / 'docs' / 'studies' / 'README.md',
+        '# Studies\n\n'
+        '| Dossier | Next transition |\n'
+        '| --- | --- |\n'
+        '| Agent Harness Surface Map | promote coverage requirement through OpenSpec and '
+        'consider a future harness doctor |\n',
+    )
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'residue_status[wide-harness-coverage-principle] is accepted but '
+        'docs/studies/README.md:5 preserves stale research phrase '
+        "'promote coverage requirement through OpenSpec'"
+    ) in issues
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'residue_status[agent-harness-doctor] is closed but '
+        'docs/studies/README.md:5 preserves stale research phrase '
+        "'consider a future harness doctor'"
     ) in issues
 
 

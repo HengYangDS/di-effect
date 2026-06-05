@@ -1,6 +1,6 @@
 # Dossier Index
 
-- **Last Updated**: 2026-05-14
+- **Last Updated**: 2026-06-05
 - **Status**: Exploratory index
 - **Purpose**: list the active compact research dossiers under `docs/studies`.
 
