@@ -1317,7 +1317,7 @@
       "path": "guides/reference/cli-config-precedence.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 3567,
+      "size_bytes": 3621,
       "knowledge_class": "procedural",
       "authority": "canonical",
       "render": "sphinx",
