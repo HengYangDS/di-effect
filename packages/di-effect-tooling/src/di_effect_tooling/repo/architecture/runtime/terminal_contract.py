@@ -33,6 +33,8 @@ from di_effect_contracts.repo.style.audits import ImplementationStyleAudit
 from di_effect_contracts.repo.style.audits import validate_implementation_style_audits
 from di_effect_contracts.repo.style.examples import ImplementationStyleExample
 from di_effect_contracts.repo.style.examples import validate_implementation_style_examples
+from di_effect_contracts.repo.style.gates import ImplementationStyleGate
+from di_effect_contracts.repo.style.gates import validate_implementation_style_gates
 from di_effect_contracts.repo.style.pilots import ImplementationStylePilot
 from di_effect_contracts.repo.style.pilots import validate_implementation_style_pilots
 from di_effect_stdlib.io.text import read_lines
@@ -61,6 +63,13 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import 
 from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
     terminal_style_examples,
 )
+from di_effect_tooling.repo.architecture.runtime.terminal.style_gates import (
+    REQUIRED_TERMINAL_STYLE_GATE_SURFACES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_gates import (
+    REQUIRED_TERMINAL_STYLE_GATES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_gates import terminal_style_gates
 from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
     REQUIRED_TERMINAL_STYLE_PILOT_RAILS,
 )
@@ -134,6 +143,7 @@ class TerminalArchitectureContract:
     role_membranes: tuple[FrameworkRoleMembrane, ...] = field(factory=tuple, converter=tuple)
     style_audits: tuple[ImplementationStyleAudit, ...] = field(factory=tuple, converter=tuple)
     style_examples: tuple[ImplementationStyleExample, ...] = field(factory=tuple, converter=tuple)
+    style_gates: tuple[ImplementationStyleGate, ...] = field(factory=tuple, converter=tuple)
     style_pilots: tuple[ImplementationStylePilot, ...] = field(factory=tuple, converter=tuple)
     hot_path_proof_packs: tuple[NativeHotPathProofPack, ...] = field(
         factory=tuple,
@@ -150,6 +160,8 @@ class TerminalArchitectureContract:
             object.__setattr__(self, 'style_audits', terminal_style_audits())
         if not self.style_examples:
             object.__setattr__(self, 'style_examples', terminal_style_examples())
+        if not self.style_gates:
+            object.__setattr__(self, 'style_gates', terminal_style_gates())
         if not self.style_pilots:
             object.__setattr__(self, 'style_pilots', terminal_style_pilots())
         if not self.hot_path_proof_packs:
@@ -171,6 +183,7 @@ class TerminalArchitectureContract:
             'role_membranes': [row.to_dict() for row in self.role_membranes],
             'style_audits': [row.to_dict() for row in self.style_audits],
             'style_examples': [row.to_dict() for row in self.style_examples],
+            'style_gates': [row.to_dict() for row in self.style_gates],
             'style_pilots': [row.to_dict() for row in self.style_pilots],
             'hot_path_proof_packs': [row.to_dict() for row in self.hot_path_proof_packs],
         }
@@ -198,6 +211,7 @@ def validate_terminal_architecture_contract(
     issues.extend(validate_terminal_role_membranes(contract.role_membranes))
     issues.extend(validate_terminal_style_audits(contract.style_audits))
     issues.extend(_validate_terminal_style_examples(contract.style_examples))
+    issues.extend(_validate_terminal_style_gates(contract.style_gates))
     issues.extend(validate_terminal_style_pilots(contract.style_pilots))
     issues.extend(validate_terminal_hot_path_proof_packs(contract.hot_path_proof_packs))
     return tuple(issues)
@@ -315,6 +329,17 @@ def _validate_terminal_style_examples(
         required_surface_kinds=REQUIRED_TERMINAL_STYLE_EXAMPLE_SURFACES,
         required_rails=REQUIRED_TERMINAL_STYLE_EXAMPLE_RAILS,
         missing_label='terminal implementation style examples',
+    )
+
+
+def _validate_terminal_style_gates(
+    gates: Sequence[ImplementationStyleGate],
+) -> tuple[str, ...]:
+    return validate_implementation_style_gates(
+        gates,
+        required_gate_ids=REQUIRED_TERMINAL_STYLE_GATES,
+        required_surface_kinds=REQUIRED_TERMINAL_STYLE_GATE_SURFACES,
+        missing_label='terminal implementation style gates',
     )
 
 

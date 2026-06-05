@@ -22,6 +22,10 @@ from di_effect_contracts.repo.style.examples import IMPLEMENTATION_STYLE_EXAMPLE
 from di_effect_contracts.repo.style.examples import STYLE_EXAMPLE_SUPPORT_CLAIM
 from di_effect_contracts.repo.style.examples import ImplementationStyleExample
 from di_effect_contracts.repo.style.examples import validate_implementation_style_examples
+from di_effect_contracts.repo.style.gates import IMPLEMENTATION_STYLE_GATE_SCHEMA_VERSION
+from di_effect_contracts.repo.style.gates import STYLE_GATE_SUPPORT_CLAIM
+from di_effect_contracts.repo.style.gates import ImplementationStyleGate
+from di_effect_contracts.repo.style.gates import validate_implementation_style_gates
 from di_effect_contracts.repo.style.pilots import IMPLEMENTATION_STYLE_PILOT_SCHEMA_VERSION
 from di_effect_contracts.repo.style.pilots import STYLE_PILOT_STATUS_TARGET_RECORDED
 from di_effect_contracts.repo.style.pilots import STYLE_PILOT_SUPPORT_CLAIM
@@ -50,6 +54,13 @@ from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import 
 from di_effect_tooling.repo.architecture.runtime.terminal.style_examples import (
     terminal_style_examples,
 )
+from di_effect_tooling.repo.architecture.runtime.terminal.style_gates import (
+    REQUIRED_TERMINAL_STYLE_GATE_SURFACES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_gates import (
+    REQUIRED_TERMINAL_STYLE_GATES,
+)
+from di_effect_tooling.repo.architecture.runtime.terminal.style_gates import terminal_style_gates
 from di_effect_tooling.repo.architecture.runtime.terminal.style_pilots import (
     REQUIRED_TERMINAL_STYLE_PILOT_RAILS,
 )
@@ -109,6 +120,17 @@ def _validate_terminal_style_examples(
         required_surface_kinds=REQUIRED_TERMINAL_STYLE_EXAMPLE_SURFACES,
         required_rails=REQUIRED_TERMINAL_STYLE_EXAMPLE_RAILS,
         missing_label='terminal implementation style examples',
+    )
+
+
+def _validate_terminal_style_gates(
+    gates: tuple[ImplementationStyleGate, ...],
+) -> tuple[str, ...]:
+    return validate_implementation_style_gates(
+        gates,
+        required_gate_ids=REQUIRED_TERMINAL_STYLE_GATES,
+        required_surface_kinds=REQUIRED_TERMINAL_STYLE_GATE_SURFACES,
+        missing_label='terminal implementation style gates',
     )
 
 
@@ -202,6 +224,22 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
         assert example['forbidden_patterns']
         assert example['proof_refs']
         assert example['deletion_test']
+
+    gate_rows = cast(list[Mapping[str, object]], payload['style_gates'])
+    gate_ids = {row['gate_id'] for row in gate_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_GATES) <= gate_ids
+    gate_surfaces = {row['surface_kind'] for row in gate_rows}
+    assert set(REQUIRED_TERMINAL_STYLE_GATE_SURFACES) <= gate_surfaces
+    for gate in gate_rows:
+        assert gate['schema_version'] == IMPLEMENTATION_STYLE_GATE_SCHEMA_VERSION
+        assert gate['support_claim'] == STYLE_GATE_SUPPORT_CLAIM
+        assert gate['example_refs']
+        assert gate['allowed_edge_refs']
+        assert gate['forbidden_pattern_refs']
+        assert gate['enforcement_refs']
+        assert gate['proof_tool_refs']
+        assert gate['negative_fixture_refs']
+        assert gate['deletion_test']
 
     pilot_rows = cast(list[Mapping[str, object]], payload['style_pilots'])
     pilot_ids = {row['pilot_id'] for row in pilot_rows}
@@ -392,6 +430,37 @@ def test_terminal_style_example_records_cover_phase3_guide_surfaces() -> None:
     assert all(example.support_claim == 'style-guide-example-only' for example in examples.values())
 
 
+def test_terminal_style_gate_records_cover_phase3_policy_boundaries() -> None:
+    gates = {gate.gate_id: gate for gate in terminal_style_gates()}
+    examples = {example.example_id: example for example in terminal_style_examples()}
+
+    assert _validate_terminal_style_gates(tuple(gates.values())) == ()
+    assert set(REQUIRED_TERMINAL_STYLE_GATES) == set(gates)
+    assert len(gates) == 3
+    assert {
+        'cli',
+        'adapter',
+        'data_pipeline',
+    } == {gate.surface_kind for gate in gates.values()}
+    for gate in gates.values():
+        assert set(gate.example_refs) <= set(examples)
+        example_patterns = {
+            pattern
+            for example_id in gate.example_refs
+            for pattern in examples[example_id].forbidden_patterns
+        }
+        assert set(gate.forbidden_pattern_refs) == example_patterns
+    assert (
+        'di-effect repo check cli framework'
+        in gates['style-gate.cli.parser-shell-semantics'].enforcement_refs
+    )
+    assert (
+        'di-effect repo check boundaries execution'
+        in gates['style-gate.adapter.provider-membrane-semantics'].enforcement_refs
+    )
+    assert all(gate.support_claim == 'target-policy-gate-only' for gate in gates.values())
+
+
 def test_terminal_style_pilot_records_cover_first_rail_subjects() -> None:
     pilots = {pilot.pilot_id: pilot for pilot in terminal_style_pilots()}
 
@@ -491,6 +560,17 @@ def test_terminal_style_example_validation_rejects_missing_surface_and_rail() ->
         'terminal implementation style examples must include the capability rail',
         'terminal implementation style examples must include the adapter surface',
         'terminal implementation style examples must include the data_pipeline surface',
+    )
+
+
+def test_terminal_style_gate_validation_rejects_missing_surface() -> None:
+    gate = terminal_style_gates()[0]
+    missing_ids = sorted(set(REQUIRED_TERMINAL_STYLE_GATES) - {gate.gate_id})
+
+    assert _validate_terminal_style_gates((gate,)) == (
+        f'missing terminal implementation style gates: {",".join(missing_ids)}',
+        'terminal implementation style gates must include the adapter surface',
+        'terminal implementation style gates must include the data_pipeline surface',
     )
 
 
