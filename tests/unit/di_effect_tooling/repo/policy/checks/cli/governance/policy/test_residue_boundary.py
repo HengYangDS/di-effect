@@ -630,6 +630,20 @@ def test_collect_issues_flags_retired_decision_ledger_legacy_impact_migration() 
     ]
 
 
+def test_collect_issues_flags_retired_active_doc_links_spec_key() -> None:
+    line_map = {
+        'docs/guides/demo.md': [
+            (8, '  spec: openspec/specs/change-lifecycle/spec.md'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'docs/guides/demo.md:8 contains retired active-doc links.spec marker',
+    ]
+
+
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
     alias_key = ''.join(('ow', 'ner'))

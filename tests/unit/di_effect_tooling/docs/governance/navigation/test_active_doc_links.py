@@ -41,20 +41,24 @@ def test_extract_spec_links_reads_list_form() -> None:
     ]
 
 
-def test_extract_spec_links_reads_retired_spec_key() -> None:
-    links = module._extract_spec_links(
-        '\n'.join(
-            [
-                '---',
-                'links:',
-                '  spec: openspec/specs/architecture-modeling/spec.md',
-                '---',
-                '',
-            ]
-        )
+def test_extract_spec_links_ignores_retired_spec_key() -> None:
+    text = '\n'.join(
+        [
+            '---',
+            'links:',
+            '  spec: openspec/specs/architecture-modeling/spec.md',
+            '---',
+            '',
+        ]
     )
 
-    assert links == [(3, 'openspec/specs/architecture-modeling/spec.md')]
+    links = module._extract_spec_links(text)
+
+    assert links == []
+    assert module._retired_spec_key_findings('docs/dec/accepted/demo.md', text) == [
+        'docs/dec/accepted/demo.md:3: frontmatter links.spec is retired; '
+        'use links list entries or links.specs',
+    ]
 
 
 def test_extract_body_spec_paths_skips_frontmatter_and_reads_body_paths() -> None:
@@ -197,6 +201,41 @@ def test_run_active_doc_links_ignores_archive_and_flags_active_docs(
     assert 'docs/dec/accepted/demo.md:3:' in rendered
     assert 'docs/dec/archive/demo.md:3:' not in rendered
     assert 'point active docs to live capability-local spec.md surfaces only' in rendered.lower()
+
+
+def test_run_active_doc_links_rejects_retired_spec_key(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    write_text_fixture(
+        tmp_path / 'openspec' / 'specs' / 'change-lifecycle' / 'spec.md',
+        '# Change lifecycle\n',
+    )
+    write_text_fixture(
+        tmp_path / 'openspec' / 'specs' / 'change-lifecycle' / 'capability.toml',
+        'name = "change-lifecycle"\n',
+    )
+    write_text_fixture(
+        tmp_path / 'docs' / 'dec' / 'accepted' / 'demo.md',
+        '\n'.join(
+            [
+                '---',
+                'links:',
+                '  spec: openspec/specs/change-lifecycle/spec.md',
+                '---',
+                '',
+            ]
+        ),
+    )
+    reports = capture_reports(monkeypatch)
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+
+    exit_code = module.run(TestNamespace(paths=[Path('docs/dec/accepted')]))
+
+    assert exit_code == 1
+    rendered = assert_failure_metadata(reports, 'Active doc OpenSpec spec-link')
+    assert 'docs/dec/accepted/demo.md:3: frontmatter links.spec is retired' in rendered
 
 
 def test_run_active_doc_links_accepts_live_capability_spec_path(

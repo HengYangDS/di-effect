@@ -238,9 +238,6 @@ def _consume_links_block_line(
 ) -> dict[str, int | bool]:
     if bool(state['in_specs']):
         return _consume_specs_list_item(state, line_no=line_no, stripped=stripped, links=links)
-    if key_match is not None and key_match.group('key') == 'spec':
-        _append_spec_link(links, line_no, key_match.group('value'))
-        return state
     if key_match is not None and key_match.group('key') == 'specs':
         inline_value = key_match.group('value').strip()
         if inline_value:
@@ -272,6 +269,35 @@ def _append_spec_link(links: list[tuple[int, str]], line_no: int, raw_value: str
     value = _strip_quotes(raw_value)
     if value:
         links.append((line_no, value))
+
+
+def _retired_spec_key_findings(rel_path: str, text: str) -> list[str]:
+    findings: list[str] = []
+    in_links = False
+    links_indent = -1
+    for line_no, line in _frontmatter_lines(text):
+        stripped = line.strip()
+        if not stripped:
+            continue
+        indent = _line_indent(line)
+        key_match = _KEY_VALUE_RE.match(stripped)
+        if in_links and key_match is not None and indent <= links_indent:
+            in_links = False
+        if not in_links:
+            if (
+                key_match is not None
+                and key_match.group('key') == 'links'
+                and not key_match.group('value').strip()
+            ):
+                in_links = True
+                links_indent = indent
+            continue
+        if key_match is not None and key_match.group('key') == 'spec':
+            findings.append(
+                f'{rel_path}:{line_no}: frontmatter links.spec is retired; '
+                'use links list entries or links.specs'
+            )
+    return findings
 
 
 def _body_start_line(text: str) -> int:
@@ -342,6 +368,7 @@ def _collect_active_doc_link_issues(
     for path in _iter_targets(root, paths):
         rel = path.relative_to(root).as_posix()
         text = read_text(path, encoding='utf-8')
+        issues.extend(_retired_spec_key_findings(rel, text))
         for line_no, spec_path in _extract_spec_links(text):
             issue = _validate_spec_link(root, rel, line_no, spec_path)
             if issue is not None:

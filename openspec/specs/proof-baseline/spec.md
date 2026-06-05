@@ -829,7 +829,8 @@ and it MUST reject retired CI GitLab skip alias markers and retired section-gove
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
 markers, retired global registry failure-shell markers, and retired CDC field-alias failure-shell
 markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers,
-and retired decision-ledger legacy Impact migration markers in active source.
+retired decision-ledger legacy Impact migration markers, and retired active-doc `links.spec`
+metadata markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -908,6 +909,15 @@ and retired decision-ledger legacy Impact migration markers in active source.
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND decision-ledger readers and guards MUST consume canonical six-cell rows directly
+
+#### Scenario: active docs cannot preserve retired OpenSpec links.spec metadata
+
+- GIVEN active document surfaces introduce retired singular `links.spec` metadata rows that point at
+  OpenSpec capability specs
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND active OpenSpec metadata links MUST use canonical `links` list entries or `links.specs`
+  collection items
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 

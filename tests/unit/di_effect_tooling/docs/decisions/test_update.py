@@ -117,7 +117,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
         tmp_path / 'docs' / 'adr' / 'accepted' / 'adr-001-demo.md',
         _decision_record('ADR')
         .replace("summary: 'Demo'", "summary: 'Existing summary'")
-        .replace('links:', 'links:\n  spec: openspec/specs/demo/spec.md'),
+        .replace('links:', 'links:\n  - openspec/specs/demo/spec.md'),
     )
     messages = capture_lines(monkeypatch)
 
@@ -142,7 +142,7 @@ def test_decision_update_rewrites_metadata_frontmatter_and_latest_ledger_row(
     assert 'superseded_by:\n' in updated
     assert 'supersedes: \n' not in updated
     assert 'superseded_by: \n' not in updated
-    assert 'links:\n  spec: openspec/specs/demo/spec.md\n' in updated
+    assert 'links:\n  - openspec/specs/demo/spec.md\n' in updated
     assert '\n---\n\n# ADR-001: Demo\n' in updated
     assert 'decision_version: 1.1\n' in updated
     assert '- **Decision Version**: 1.1' in updated

@@ -761,6 +761,9 @@ _ACTIVE_DECISION_LEDGER_LEGACY_IMPACT_RE = re.compile(
     r'\beither legacy or canonical ledger cells\b|'
     r'\bschema-only migration that adds missing ledger Impact cells\b'
 )
+_ACTIVE_DOC_LINKS_RETIRED_SPEC_KEY_RE = re.compile(
+    r'^\s*spec:\s*(?:\./)?openspec/specs/[A-Za-z0-9_.<>-]+/spec\.md\b'
+)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -780,6 +783,7 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
         'retired decision-ledger legacy impact migration marker',
         _ACTIVE_DECISION_LEDGER_LEGACY_IMPACT_RE,
     ),
+    ('retired active-doc links.spec marker', _ACTIVE_DOC_LINKS_RETIRED_SPEC_KEY_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
