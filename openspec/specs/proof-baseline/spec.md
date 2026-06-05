@@ -1223,6 +1223,19 @@ command entrypoints expose at runtime.
 - THEN the repair MUST narrow dynamic payload boundaries explicitly
 - AND the repair MUST preserve existing rendering, ordering, and validation semantics
 
+### Requirement: Core Computation Dependency Validation Stays Mypy-Clean
+
+Core computation dependency-validation helpers MUST preserve mypy-clean type narrowing under the
+active proof lane without adding redundant casts after a value is already narrowed.
+
+#### Scenario: primitive dependency warning uses the narrowed target type directly
+
+- GIVEN `Computation.validate_dependencies` has narrowed an injected dependency target before
+  checking primitive dependency types
+- WHEN `di-effect repo check quality mypy` evaluates the core computation module
+- THEN the primitive-type warning branch MUST use the narrowed target type directly
+- AND the proof MUST NOT require a redundant cast to access the target type name or warning payload
+
 [config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
 [contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
 [contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py

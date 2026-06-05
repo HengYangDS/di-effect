@@ -261,7 +261,7 @@ class Computation[R, E, T]:
                     )
                     continue
                 if target in PRIMITIVE_TYPES:
-                    target_type = cast(type, target)
+                    target_type = target
                     issues.append(
                         issue(
                             f"Primitive type '{target_type.__name__}' should use Value/ConfigKey.",
