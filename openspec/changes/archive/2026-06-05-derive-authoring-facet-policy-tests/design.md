@@ -48,8 +48,8 @@ guarding.
 
 - The test derives `facet:<axis>` tokens from `load_dynamic_facet_coverage_policy()`.
 - The test requires all axes in authority coverage groups to appear in authoring surfaces,
-  preserving
-  the documented choice set even though active proposals need only declare one axis from the group.
+  preserving the documented choice set even though active proposals need only declare one axis from
+  the group.
 
 ---
 

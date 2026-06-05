@@ -2,8 +2,8 @@
 
 ## Summary
 
-Route autonomy rollout tox-matrix projection through the registered command-plane surface instead
-of preserving a bare `tox` command row.
+Route autonomy rollout tox-matrix projection through the registered command-plane surface instead of
+preserving a bare `tox` command row.
 
 ## Problem
 
@@ -16,8 +16,8 @@ still built `tox -q` directly, which preserved a second executable path for the 
 - Update autonomy full-rollout command construction to use `test.tox-matrix` from the command-plane
   registry.
 - Add focused regression coverage for the generated command vector.
-- Extend `proof-lane-execution` so rollout automation cannot reintroduce bare tox as a second
-  matrix entrypoint.
+- Extend `proof-lane-execution` so rollout automation cannot reintroduce bare tox as a second matrix
+  entrypoint.
 
 ## Capabilities
 
