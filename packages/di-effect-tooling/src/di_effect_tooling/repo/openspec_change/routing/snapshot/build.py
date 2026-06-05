@@ -170,6 +170,12 @@ def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
         unresolved_routes=snapshot.unresolved_routes,
         facet_pressure=facet_pressure,
     )
+    residual_governance = _build_residual_governance(
+        signals,
+        invalid_facet_entries=snapshot.invalid_facet_entries,
+        unresolved_routes=snapshot.unresolved_routes,
+        facet_pressure=facet_pressure,
+    )
     summary = _build_routing_snapshot_summary(
         root,
         signals=signals,
@@ -190,6 +196,7 @@ def build_routing_signal_snapshot(root: Path) -> dict[str, object]:
         facet_axes=facet_axes,
         facet_pressure=facet_pressure,
         topology_health=topology_health,
+        residual_governance=residual_governance,
     )
 
 
@@ -455,6 +462,43 @@ def _build_topology_health(
     }
 
 
+def _build_residual_governance(
+    signals: Sequence[RoutingSignal],
+    *,
+    invalid_facet_entries: Sequence[dict[str, object]],
+    unresolved_routes: Sequence[dict[str, object]],
+    facet_pressure: Mapping[str, object],
+) -> dict[str, object]:
+    archived_invalid = [
+        entry for entry in invalid_facet_entries if entry.get('state') != ACTIVE_CHANGE_STATE
+    ]
+    active_invalid = [
+        entry for entry in invalid_facet_entries if entry.get('state') == ACTIVE_CHANGE_STATE
+    ]
+    no_history = [signal.capability for signal in signals if signal.total_count == 0]
+    return {
+        'archive_facet_metadata': {
+            'archived_invalid_facet_entries': len(archived_invalid),
+            'active_invalid_facet_entries': len(active_invalid),
+            'handling': 'preserve-archive-text',
+            'ssot': '.config/tooling/repo/openspec_dynamic_facets.toml',
+        },
+        'live_capability_adoption': {
+            'capabilities_without_history': no_history,
+            'count': len(no_history),
+            'handling': 'adoption-signal',
+            'ssot': 'openspec/specs/<capability>/spec.md',
+        },
+        'profile_repair_state': {
+            'profile_repair_candidates': len(
+                _dict_list(facet_pressure.get('profile_repair_candidates'))
+            ),
+            'unresolved_routes': len(unresolved_routes),
+            'handling': 'separate-from-residual-governance',
+        },
+    }
+
+
 def _build_signal_payload(signal: RoutingSignal) -> dict[str, object]:
     return {
         'capability': signal.capability,
@@ -524,6 +568,7 @@ def _build_routing_snapshot_payload(
     facet_axes: object,
     facet_pressure: object,
     topology_health: object,
+    residual_governance: object,
 ) -> dict[str, object]:
     return {
         'summary': summary,
@@ -541,6 +586,7 @@ def _build_routing_snapshot_payload(
         'facet_pressure': facet_pressure,
         'facet_issues': snapshot.invalid_facet_entries,
         'topology_health': topology_health,
+        'residual_governance': residual_governance,
         'unresolved_routes': snapshot.unresolved_routes,
     }
 

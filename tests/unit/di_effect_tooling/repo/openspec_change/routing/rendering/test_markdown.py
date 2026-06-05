@@ -14,6 +14,9 @@ from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _r
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
     _render_profile_repair_candidates,
 )
+from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
+    _render_residual_governance,
+)
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_routing_aids
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import _render_signal_table
 from di_effect_tooling.repo.openspec_change.routing.rendering.markdown import (
@@ -161,6 +164,25 @@ def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
     metadata_gaps = _render_metadata_gaps([])
     facet_issues = _render_facet_issues([])
     facet_pressure = _render_facet_pressure({})
+    residual = _render_residual_governance(
+        {
+            'archive_facet_metadata': {
+                'archived_invalid_facet_entries': 2,
+                'active_invalid_facet_entries': 0,
+                'handling': 'preserve-archive-text',
+            },
+            'live_capability_adoption': {
+                'capabilities_without_history': ['evidence-thresholds'],
+                'count': 1,
+                'handling': 'adoption-signal',
+            },
+            'profile_repair_state': {
+                'profile_repair_candidates': 0,
+                'unresolved_routes': 0,
+                'handling': 'separate-from-residual-governance',
+            },
+        }
+    )
     unresolved = _render_unresolved_routes(
         [
             {
@@ -191,6 +213,14 @@ def test_render_exception_and_health_sections_emit_stable_fallbacks() -> None:
     assert metadata_gaps == ['No `change=` metadata gaps were found.']
     assert facet_issues == ['No invalid facet metadata was recorded.']
     assert facet_pressure == ['No profile facet pressure was recorded.']
+    assert residual == [
+        '- Archived invalid facet entries: 2 (preserve-archive-text)',
+        '- Active invalid facet entries: 0',
+        '- No-history live capabilities: 1 (adoption-signal)',
+        '- Profile repair candidates: 0 (separate-from-residual-governance)',
+        '- Unresolved routes: 0',
+        '- Adoption-signal capabilities: `evidence-thresholds`',
+    ]
     assert unresolved == [
         '- `retired-capability` in `retired-change` (archived) is classified as `unknown`.'
     ]

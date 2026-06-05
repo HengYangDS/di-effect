@@ -37,6 +37,7 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
     profile_repair_candidates = _as_dict_list(facet_pressure.get('profile_repair_candidates'))
     facet_issues = _as_dict_list(snapshot.get('facet_issues'))
     topology_health = _as_dict(snapshot.get('topology_health'))
+    residual_governance = _as_dict(snapshot.get('residual_governance'))
     unresolved = _as_dict_list(snapshot.get('unresolved_routes'))
 
     lines = [
@@ -81,6 +82,8 @@ def render_routing_signal_markdown(snapshot: dict[str, object]) -> str:
     lines.extend(_render_profile_repair_candidates(profile_repair_candidates))
     lines.extend(['', '## Topology Health', ''])
     lines.extend(_render_topology_health(topology_health))
+    lines.extend(['', '## Residual Governance', ''])
+    lines.extend(_render_residual_governance(residual_governance))
     lines.extend(['', '## Metadata Gaps', ''])
     lines.extend(_render_metadata_gaps(_as_dict_list(history_gaps.get('entries_without_change'))))
     lines.extend(['', '## Facet Issues', ''])
@@ -394,6 +397,40 @@ def _render_topology_health(payload: Mapping[str, object]) -> list[str]:
         lines.append(
             '- Active-only capabilities: {}'.format(
                 ', '.join('`{}`'.format(str(item.get('capability') or '')) for item in active_only)
+            )
+        )
+    return lines
+
+
+def _render_residual_governance(payload: Mapping[str, object]) -> list[str]:
+    if not payload:
+        return ['No residual governance metadata was recorded.']
+    archive = _as_dict(payload.get('archive_facet_metadata'))
+    adoption = _as_dict(payload.get('live_capability_adoption'))
+    repair = _as_dict(payload.get('profile_repair_state'))
+    no_history = _as_string_list(adoption.get('capabilities_without_history'))
+    lines = [
+        '- Archived invalid facet entries: {} ({})'.format(
+            _dict_int(archive, 'archived_invalid_facet_entries'),
+            str(archive.get('handling') or 'unspecified'),
+        ),
+        '- Active invalid facet entries: {}'.format(
+            _dict_int(archive, 'active_invalid_facet_entries')
+        ),
+        '- No-history live capabilities: {} ({})'.format(
+            _dict_int(adoption, 'count'),
+            str(adoption.get('handling') or 'unspecified'),
+        ),
+        '- Profile repair candidates: {} ({})'.format(
+            _dict_int(repair, 'profile_repair_candidates'),
+            str(repair.get('handling') or 'unspecified'),
+        ),
+        '- Unresolved routes: {}'.format(_dict_int(repair, 'unresolved_routes')),
+    ]
+    if no_history:
+        lines.append(
+            '- Adoption-signal capabilities: {}'.format(
+                ', '.join(f'`{item}`' for item in no_history)
             )
         )
     return lines

@@ -609,6 +609,7 @@ def test_build_routing_snapshot_payload_shapes_final_document() -> None:
         topology_health={
             'resolution_issue_counts': {'unknown_routes': 1, 'invalid_facet_entries': 1}
         },
+        residual_governance={'archive_facet_metadata': {'archived_invalid_facet_entries': 1}},
     )
 
     assert payload == {
@@ -630,6 +631,7 @@ def test_build_routing_snapshot_payload_shapes_final_document() -> None:
         'topology_health': {
             'resolution_issue_counts': {'unknown_routes': 1, 'invalid_facet_entries': 1}
         },
+        'residual_governance': {'archive_facet_metadata': {'archived_invalid_facet_entries': 1}},
         'unresolved_routes': [{'capability': 'retired-validation'}],
     }
 
@@ -807,6 +809,23 @@ def test_render_routing_signal_markdown_includes_coverage_and_facets() -> None:
                     'profile_repair_candidates': 1,
                 },
             },
+            'residual_governance': {
+                'archive_facet_metadata': {
+                    'archived_invalid_facet_entries': 0,
+                    'active_invalid_facet_entries': 0,
+                    'handling': 'preserve-archive-text',
+                },
+                'live_capability_adoption': {
+                    'capabilities_without_history': [],
+                    'count': 0,
+                    'handling': 'adoption-signal',
+                },
+                'profile_repair_state': {
+                    'profile_repair_candidates': 1,
+                    'unresolved_routes': 0,
+                    'handling': 'separate-from-residual-governance',
+                },
+            },
             'unresolved_routes': [],
         }
     )
@@ -818,5 +837,6 @@ def test_render_routing_signal_markdown_includes_coverage_and_facets() -> None:
     assert '## Facet Pressure' in rendered
     assert '## Facet Profile Repair Candidates' in rendered
     assert '## Topology Health' in rendered
+    assert '## Residual Governance' in rendered
     assert '## Metadata Gaps' in rendered
     assert '`openspec-validation`' in rendered
