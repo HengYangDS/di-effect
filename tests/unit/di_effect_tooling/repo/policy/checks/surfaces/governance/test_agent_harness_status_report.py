@@ -205,6 +205,7 @@ def _coverage_finding(row_id: str) -> dict[str, object]:
         'id': row_id,
         'finding': row_id,
         'status': 'accepted',
+        'proof_refs': ['docs/studies/dossiers/agent-harness-surface-map.md'],
     }
 
 
@@ -278,6 +279,7 @@ def _test_row(row_id: str) -> dict[str, object]:
         'id': row_id,
         'question': row_id,
         'expected_answer': 'No. This must stay bounded.',
+        'proof_refs': ['docs/studies/dossiers/agent-harness-surface-map.md'],
     }
 
 
@@ -321,7 +323,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 6
+    assert report['schema_version'] == 7
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['map_last_updated'] == '2026-06-05'
@@ -389,6 +391,9 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
         'repo-change-bounded',
     ]
     assert report['completeness_tests'][0]['expected_answer'].startswith('No.')
+    assert report['completeness_tests'][0]['proof_refs'] == (
+        'docs/studies/dossiers/agent-harness-surface-map.md',
+    )
     assert [item['id'] for item in report['coverage_findings']] == [
         'coverage-wide-harness',
         'gap-no-single-harness-map',
@@ -397,6 +402,9 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
         'gap-no-test-first-feedback-loop',
     ]
     assert report['coverage_findings'][0]['status'] == 'accepted'
+    assert report['coverage_findings'][0]['proof_refs'] == (
+        'docs/studies/dossiers/agent-harness-surface-map.md',
+    )
     assert report['maintenance_questions'][0]['owner_surface'] == 'machine-manifests'
     assert report['maintenance_questions'][0]['opened_date'] == '2026-06-05'
     assert report['maintenance_questions'][0]['review_cadence'] == 'on-trigger'
@@ -443,7 +451,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 6
+    assert report['schema_version'] == 7
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {

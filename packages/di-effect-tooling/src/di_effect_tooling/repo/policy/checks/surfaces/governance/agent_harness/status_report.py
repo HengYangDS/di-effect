@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 6
+REPORT_SCHEMA_VERSION = 7
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -268,6 +268,7 @@ def _completeness_test_projection(row: Mapping[str, object]) -> dict[str, object
         'id': _string(row.get('id')),
         'question': _string(row.get('question')),
         'expected_answer': _string(row.get('expected_answer')),
+        'proof_refs': _string_tuple(row.get('proof_refs')),
     }
 
 
@@ -276,6 +277,7 @@ def _coverage_finding_projection(row: Mapping[str, object]) -> dict[str, object]
         'id': _string(row.get('id')),
         'finding': _string(row.get('finding')),
         'status': _string(row.get('status')),
+        'proof_refs': _string_tuple(row.get('proof_refs')),
     }
 
 

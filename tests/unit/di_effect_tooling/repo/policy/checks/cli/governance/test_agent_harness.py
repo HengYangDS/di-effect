@@ -46,7 +46,7 @@ def test_agent_harness_status_cli_emits_json_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -67,7 +67,7 @@ def test_agent_harness_status_cli_emits_json_report(
     payload = json.loads(capsys.readouterr().out)
     assert exit_code == 0
     assert payload['status'] == 'open_residue'
-    assert payload['schema_version'] == 6
+    assert payload['schema_version'] == 7
     assert payload['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
 
 
@@ -81,7 +81,7 @@ def test_agent_harness_status_cli_fails_invalid_report(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'invalid',
             'authority': {},
@@ -116,7 +116,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -165,7 +165,7 @@ def test_agent_harness_status_cli_renders_external_mechanism_facet_count(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -209,7 +209,7 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -285,7 +285,7 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -344,7 +344,7 @@ def test_agent_harness_status_cli_renders_external_reference_models(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -421,7 +421,7 @@ def test_agent_harness_status_cli_renders_residue_ledger_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'open_residue',
             'authority': {},
@@ -529,7 +529,7 @@ def test_agent_harness_status_cli_renders_authority_refs(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {
@@ -580,7 +580,7 @@ def test_agent_harness_status_cli_renders_tao_chain(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -640,7 +640,7 @@ def test_agent_harness_status_cli_renders_harness_thesis(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -695,7 +695,7 @@ def test_agent_harness_status_cli_renders_maintenance_posture_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -781,7 +781,7 @@ def test_agent_harness_status_cli_renders_context_proof_rows(
         status_module,
         'build_agent_harness_status_report',
         lambda _root: {
-            'schema_version': 6,
+            'schema_version': 7,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
             'status': 'closed',
             'authority': {},
@@ -814,6 +814,7 @@ def test_agent_harness_status_cli_renders_context_proof_rows(
                     'id': 'not-one-surface',
                     'question': 'Is the harness only one runner surface?',
                     'expected_answer': 'No. Harness spans authority, runtime, proof, and projection.',
+                    'proof_refs': ('docs/studies/dossiers/agent-harness-surface-map.md',),
                 },
             ),
             'coverage_findings': (
@@ -821,6 +822,7 @@ def test_agent_harness_status_cli_renders_context_proof_rows(
                     'id': 'coverage-wide-harness',
                     'finding': 'Harness coverage spans the Tao chain.',
                     'status': 'accepted',
+                    'proof_refs': ('openspec/specs/agent-surface-contracts/spec.md',),
                 },
             ),
             'maintenance_questions': (),
@@ -847,7 +849,11 @@ def test_agent_harness_status_cli_renders_context_proof_rows(
     assert 'Completeness tests' in output
     assert (
         'not-one-surface: Is the harness only one runner surface? -> '
-        'No. Harness spans authority, runtime, proof, and projection.'
+        'No. Harness spans authority, runtime, proof, and projection. | '
+        'proof refs: docs/studies/dossiers/agent-harness-surface-map.md'
     ) in output
     assert 'Coverage findings' in output
-    assert 'coverage-wide-harness [accepted]: Harness coverage spans the Tao chain.' in output
+    assert (
+        'coverage-wide-harness [accepted]: Harness coverage spans the Tao chain. | '
+        'proof refs: openspec/specs/agent-surface-contracts/spec.md'
+    ) in output

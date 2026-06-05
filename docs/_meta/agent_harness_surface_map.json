@@ -366,49 +366,85 @@
     {
       "id": "not-one-surface",
       "question": "Can a reader point to one surface and honestly call it the whole harness?",
-      "expected_answer": "No. The map requires the full Tao-to-Chronicle family or explicit exclusions."
+      "expected_answer": "No. The map requires the full Tao-to-Chronicle family or explicit exclusions.",
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#first-principles-completeness-tests",
+        "docs/_meta/agent_harness_surface_map.json#surface_families"
+      ]
     },
     {
       "id": "authority-not-flattened",
       "question": "Are OpenSpec, Spec Kit, Superpowers, MCP, skills, and control-plane surfaces treated as peers in authority?",
-      "expected_answer": "No. They can all be harness surfaces, but they occupy different Tao layers and authority axes."
+      "expected_answer": "No. They can all be harness surfaces, but they occupy different Tao layers and authority axes.",
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#tao-alignment",
+        "docs/_meta/agent_harness_surface_map.json#surface_families"
+      ]
     },
     {
       "id": "prior-claim-bounded",
       "question": "Does the typed completion-claim implementation cover the whole harness conversation?",
-      "expected_answer": "No. It is recorded as one narrow projection inside the wider surface map."
+      "expected_answer": "No. It is recorded as one narrow projection inside the wider surface map.",
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#findings",
+        "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py"
+      ]
     },
     {
       "id": "repo-change-bounded",
       "question": "Does this change implement every future harness hardening opportunity?",
-      "expected_answer": "No. It closes named residues only; remaining open work must stay explicit in residue_status."
+      "expected_answer": "No. It closes named residues only; remaining open work must stay explicit in residue_status.",
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#residue-status",
+        "docs/_meta/agent_harness_surface_map.json#residue_status"
+      ]
     }
   ],
   "coverage_findings": [
     {
       "id": "coverage-wide-harness",
       "finding": "Harness coverage must include normative, runtime, proof, projection, and archive surfaces.",
-      "status": "accepted"
+      "status": "accepted",
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#findings",
+        "docs/_meta/agent_harness_surface_map.json#surface_families"
+      ]
     },
     {
       "id": "gap-no-single-harness-map",
       "finding": "Before this map, no single machine-readable artifact classified the agent harness surfaces against the Tao chain.",
-      "status": "closed-by-this-map"
+      "status": "closed-by-this-map",
+      "proof_refs": [
+        "docs/studies/dossiers/agent-harness-surface-map.md#surface-map",
+        "docs/_meta/agent_harness_surface_map.json#surface_families"
+      ]
     },
     {
       "id": "next-chronicle-claim-binding",
       "finding": "Completion claims bind readiness to Chronicle event evidence instead of relying only on closeout plans and retained CI rows.",
-      "status": "closed-by-chronicle-bound-completion-claims"
+      "status": "closed-by-chronicle-bound-completion-claims",
+      "proof_refs": [
+        "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
+        "openspec/specs/control-plane-coordination/spec.md#scenario-task-convergence-distinguishes-local-completion-from-publication-completion"
+      ]
     },
     {
       "id": "next-harness-doctor",
       "finding": "The CLI doctor validates that required harness surfaces exist, stay bounded, and do not promote neighboring authority.",
-      "status": "closed-by-agent-harness-doctor"
+      "status": "closed-by-agent-harness-doctor",
+      "proof_refs": [
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py",
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py"
+      ]
     },
     {
       "id": "gap-no-test-first-feedback-loop",
       "finding": "Harness proof previously validated closeout but did not require a test-first feedback loop for behavior-changing harness work.",
-      "status": "closed-by-test-first-feedback-loop-contract"
+      "status": "closed-by-test-first-feedback-loop-contract",
+      "proof_refs": [
+        "docs/_meta/agent_harness_surface_map.json#feedback_loops",
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-feedback-loops-stay-test-first"
+      ]
     }
   ],
   "maintenance_questions": [

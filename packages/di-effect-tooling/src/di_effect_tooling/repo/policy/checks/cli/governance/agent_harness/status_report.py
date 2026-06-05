@@ -372,20 +372,28 @@ def _conversation_constraint_lines(rows: tuple[dict[str, object], ...]) -> tuple
 def _completeness_test_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
     lines: list[str] = []
     for item in rows:
-        lines.append(
+        parts = [
             f'{_field_text(item, "id")}: {_field_text(item, "question")} -> '
             f'{_field_text(item, "expected_answer")}'
-        )
+        ]
+        proof_refs = string_sequence(item.get('proof_refs'))
+        if proof_refs:
+            parts.append(f'proof refs: {_join_values(proof_refs)}')
+        lines.append(' | '.join(parts))
     return tuple(lines)
 
 
 def _coverage_finding_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
     lines: list[str] = []
     for item in rows:
-        lines.append(
+        parts = [
             f'{_field_text(item, "id")} [{_field_text(item, "status")}]: '
             f'{_field_text(item, "finding")}'
-        )
+        ]
+        proof_refs = string_sequence(item.get('proof_refs'))
+        if proof_refs:
+            parts.append(f'proof refs: {_join_values(proof_refs)}')
+        lines.append(' | '.join(parts))
     return tuple(lines)
 
 

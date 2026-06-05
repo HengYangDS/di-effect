@@ -239,6 +239,7 @@ def _coverage_finding(row_id: str) -> dict[str, object]:
         'id': row_id,
         'finding': row_id,
         'status': 'accepted',
+        'proof_refs': ['docs/studies/dossiers/agent-harness-surface-map.md'],
     }
 
 
@@ -319,6 +320,7 @@ def _test_row(row_id: str) -> dict[str, object]:
         'id': row_id,
         'question': row_id,
         'expected_answer': 'No. This must stay bounded.',
+        'proof_refs': ['docs/studies/dossiers/agent-harness-surface-map.md'],
     }
 
 

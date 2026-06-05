@@ -2213,11 +2213,11 @@ MUST name at least one load target, and activation routes MUST remain MECE over 
 
 ### Requirement: Agent Harness Surface Maps Stay Bounded To Tao Layers
 
-Agent-facing harness analysis MUST expose a bounded surface map that classifies repository harness
-surfaces by Tao layer and authority axis, names the canonical repository paths for each surface, and
-keeps external harness analogues as reference evidence rather than repository authority. The
-machine-readable authority map MUST name normative authority references as authority references, not
-as owner fields.
+Harness surface maps MUST classify repository agent-harness surfaces by Tao layer, authority axis,
+canonical paths, negative ownership boundaries, external reference posture, conversation coverage,
+review triggers, feedback loops, and claim-bound residue status. They MUST NOT promote external
+workflow vocabulary into agent activation authority, collapse neighboring surfaces into one
+mechanism, or treat host-specific wrapper roots as canonical repository truth.
 
 #### Scenario: harness map covers the full surface family
 
@@ -2285,6 +2285,15 @@ as owner fields.
 - THEN the agent harness doctor MUST require that anchor to resolve to a heading in that artifact
 - AND a projection ref with an anchor MUST NOT point at a non-Markdown artifact
 - AND map-field projection refs without repository paths MUST remain valid field-level refs
+
+#### Scenario: doctor validates context proof refs
+
+- GIVEN the harness map declares completeness tests and coverage findings
+- WHEN `di-effect repo check governance agent-harness` validates the map
+- THEN every completeness-test row MUST carry non-empty repository-local `proof_refs`
+- AND every coverage-finding row MUST carry non-empty repository-local `proof_refs`
+- AND those refs MUST obey the same repository artifact and Markdown-anchor validation used by other
+  harness proof refs
 
 ### Requirement: Agent Harness Surface Maps Have A Read-Only Doctor
 
@@ -2559,6 +2568,15 @@ emitted payload shape.
 - THEN the JSON report MUST include the thesis and map update date from the source map
 - AND the JSON report schema version MUST be `6`
 - AND the human-readable status report MUST render the thesis and map update date
+- AND the rendering MUST remain derived from the report payload without mutating runtime state
+
+#### Scenario: status report projects context proof refs
+
+- GIVEN the harness surface map contains completeness-test and coverage-finding proof refs
+- WHEN the read-only harness status report is built
+- THEN the JSON report MUST include those proof refs on completeness-test and coverage-finding rows
+- AND the JSON report schema version MUST be `7`
+- AND the human-readable status report MUST render those proof refs with the context rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable

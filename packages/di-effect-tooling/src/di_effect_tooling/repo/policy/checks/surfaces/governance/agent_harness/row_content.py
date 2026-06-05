@@ -132,6 +132,7 @@ def collect_conversation_constraint_issues(
 
 
 def collect_completeness_test_issues(
+    root: Path,
     payload: Mapping[str, object],
     issues: list[str],
     *,
@@ -165,9 +166,11 @@ def collect_completeness_test_issues(
             issues.append(f'{prefix}.expected_answer must be non-empty')
         elif not answer.startswith('No.'):
             issues.append(f'{prefix}.expected_answer must start with "No."')
+        _collect_proof_ref_issues(root, payload, item, issues, prefix=prefix)
 
 
 def collect_coverage_finding_issues(
+    root: Path,
     payload: Mapping[str, object],
     issues: list[str],
     *,
@@ -198,6 +201,7 @@ def collect_coverage_finding_issues(
         _collect_required_text_field_issues(
             item, issues, prefix=prefix, fields=('finding', 'status')
         )
+        _collect_proof_ref_issues(root, payload, item, issues, prefix=prefix)
 
 
 def collect_maintenance_question_issues(
@@ -365,6 +369,22 @@ def _collect_covered_by_ref_issue(
     issues: list[str],
 ) -> None:
     collect_map_or_artifact_ref_issue(root, payload, raw_ref, prefix, 'covered_by', issues)
+
+
+def _collect_proof_ref_issues(
+    root: Path,
+    payload: Mapping[str, object],
+    item: Mapping[str, object],
+    issues: list[str],
+    *,
+    prefix: str,
+) -> None:
+    proof_refs = _string_tuple(item.get('proof_refs'))
+    if not proof_refs:
+        issues.append(f'{prefix}.proof_refs must be a non-empty list')
+        return
+    for raw_ref in proof_refs:
+        collect_repo_artifact_ref_issue(root, payload, raw_ref, prefix, 'proof_refs', issues)
 
 
 def _collect_decided_maintenance_question_issues(
