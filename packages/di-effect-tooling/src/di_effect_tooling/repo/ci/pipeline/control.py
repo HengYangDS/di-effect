@@ -89,7 +89,6 @@ def command(  # noqa: PLR0913
     skip_hosted_ci_lint: bool = typer.Option(
         False,
         '--skip-hosted-ci-lint',
-        '--skip-gitlab-ci-lint',
         help='Skip hosted CI validation stage and suppress the duplicate policy copy.',
     ),
     skip_pre_commit: bool = typer.Option(

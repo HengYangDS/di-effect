@@ -311,6 +311,27 @@ def test_collect_issues_flags_active_mcp_auth_token_fallback_markers() -> None:
     ]
 
 
+def test_collect_issues_flags_active_ci_gitlab_skip_alias_markers() -> None:
+    flag = '--skip-' + 'gitlab-ci-lint'
+    field = 'skip_' + 'gitlab_ci_lint'
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (81, f'option = "{flag}"'),
+            (82, f'{field} = True'),
+        ],
+        'tests/unit/example_test.py': [
+            (18, 'assert "--skip-" + "gitlab-ci-lint" not in help_text'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:81 contains retired CI GitLab skip alias marker',
+        'packages/di-effect-tooling/src/example.py:82 contains retired CI GitLab skip alias marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

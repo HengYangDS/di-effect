@@ -786,12 +786,12 @@ cover GitHub and GitLab providers without thickening the pipeline entrypoint.
 - AND that stage MUST call `di_effect_tooling.repo.ci.cli.templates`
 - AND the downstream `pre_commit`, policy, and test stages MUST keep their existing order
 
-#### Scenario: compatibility skip flag remains accepted
+#### Scenario: retired GitLab-specific skip alias is rejected
 
-- GIVEN an operator still passes `--skip-gitlab-ci-lint`
+- GIVEN an operator passes the retired GitLab-specific hosted-CI skip alias
 - WHEN `di_effect_tooling.repo.ci.pipeline.control` parses its CLI options
-- THEN it MUST treat that flag as a compatibility alias for `--skip-hosted-ci-lint`
-- AND the hosted-CI validation stage MUST be skipped
+- THEN it MUST reject the unsupported option
+- AND operators MUST use `--skip-hosted-ci-lint` to skip the hosted-CI validation stage
 
 #### Scenario: shared hosted-CI validator can target one provider or both
 

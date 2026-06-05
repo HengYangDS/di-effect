@@ -824,7 +824,7 @@ surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired ty
 guidance, retired typing-backport executable lane markers, retired control-plane session-conflict
 alias markers, retired config-extension alias markers, retired JSON config-section compatibility
 markers, retired bootstrap config no-op markers, or retired MCP auth-token fallback markers as
-active authority.
+active authority, and it MUST reject retired CI GitLab skip alias markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -909,6 +909,14 @@ active authority.
 
 - GIVEN active package, tool, CI, githook, or active document surfaces introduce retired MCP
   auth-token fallback flags, helper names, or runtime parameter markers
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND negative tests MAY keep those markers only as forbidden-surface evidence
+
+#### Scenario: active source cannot preserve retired CI GitLab skip aliases
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired CI GitLab
+  skip alias markers
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND negative tests MAY keep those markers only as forbidden-surface evidence

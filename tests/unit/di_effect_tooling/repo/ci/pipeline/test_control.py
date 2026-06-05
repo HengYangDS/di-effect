@@ -49,6 +49,24 @@ def test_run_rejects_invalid_mode() -> None:
         module.run(default_args(_CI_PIPELINE_ARG_DEFAULTS, mode='bogus'))
 
 
+def test_command_help_excludes_retired_gitlab_ci_lint_skip_alias(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert module.main(['run', '--help']) == 0
+
+    retired_flag = '--skip-' + 'gitlab-ci-lint'
+    assert retired_flag not in capsys.readouterr().out
+
+
+def test_command_rejects_retired_gitlab_ci_lint_skip_alias() -> None:
+    retired_flag = '--skip-' + 'gitlab-ci-lint'
+
+    with pytest.raises(Exception) as exc_info:  # noqa: BLE001
+        module.main(['run', retired_flag])
+
+    assert retired_flag in str(exc_info.value)
+
+
 def test_run_returns_zero_when_no_steps_selected(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
