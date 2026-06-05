@@ -2301,6 +2301,15 @@ the machine-readable harness map without creating a new harness authority.
 - THEN it MUST read line-oriented authority text through the canonical repository text IO boundary
 - AND it MUST report line numbers without deriving lines through an ad hoc whole-text split boundary
 
+#### Scenario: doctor rejects stale dossier claims for closed residue
+
+- GIVEN the harness map marks a residue row as `closed`
+- AND the map authority block names an analysis dossier
+- WHEN `di-effect repo check governance agent-harness` validates the map
+- THEN the check MUST fail if the dossier preserves a known stale "future work" phrase for that
+  closed residue
+- AND the check MUST NOT fail for unrelated open questions that are not registered stale phrases
+
 ### Requirement: Agent Harness Status Reports Stay Derived
 
 Agent-facing harness status reports MUST be read-only projections over the machine-readable harness

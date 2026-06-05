@@ -374,6 +374,35 @@ def test_collect_agent_harness_surface_map_issues_flags_open_residue_without_nex
     ) in issues
 
 
+def test_collect_agent_harness_surface_map_issues_flags_stale_dossier_phrase_for_closed_residue(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['residue_status'][5] = _residue(
+        'generated-harness-status-report',
+        status='closed',
+        source_finding_ids=[],
+    )
+    _write_valid_repo(tmp_path, payload)
+    write_text_fixture(
+        tmp_path / 'docs' / 'studies' / 'dossiers' / 'agent-harness-surface-map.md',
+        '# Agent Harness Surface Map Dossier\n\n'
+        '## Conversation Coverage Ledger\n\n'
+        'Generated harness status remains future work.\n\n'
+        '## First-Principles Completeness Tests\n\n'
+        '## Destructive Option Set\n',
+    )
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'residue_status[generated-harness-status-report] is closed but '
+        'docs/studies/dossiers/agent-harness-surface-map.md:5 preserves stale dossier phrase '
+        "'Generated harness status remains future work.'"
+    ) in issues
+
+
 def test_collect_agent_harness_surface_map_issues_flags_unknown_residue_owner(
     tmp_path: Path,
 ) -> None:

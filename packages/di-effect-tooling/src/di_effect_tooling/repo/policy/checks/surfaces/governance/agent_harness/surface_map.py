@@ -18,6 +18,9 @@ from typing import cast
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.dossier_consistency import (
+    collect_dossier_residue_drift_issues,
+)
 
 # ============================================================================
 # Types and Constants
@@ -149,6 +152,7 @@ def collect_agent_harness_surface_map_issues(root: Path) -> Sequence[str]:
         required_ids=_REQUIRED_COVERAGE_FINDING_IDS,
     )
     _collect_residue_status_issues(root, payload, issues)
+    issues.extend(collect_dossier_residue_drift_issues(root, payload, map_rel_path=MAP_REL_PATH))
     return tuple(issues)
 
 
