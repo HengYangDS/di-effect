@@ -5,6 +5,7 @@
 # ============================================================================
 
 from collections.abc import Mapping
+from typing import NoReturn
 
 from di_effect_contracts.repo.governance.kernel.errors import build_governance_error
 from di_effect_contracts.repo.governance.kernel.intents import build_governance_intent
@@ -12,6 +13,7 @@ from di_effect_contracts.repo.governance.kernel.plans import build_governance_pl
 from di_effect_contracts.repo.governance.kernel.subjects import build_governance_subject
 from di_effect_contracts.repo.transitions.runtime.context.profiles import build_transition_profile
 from di_effect_core.result.base import Result
+from di_effect_core.runtime.clock.frozen import FrozenClock
 from di_effect_governance.kernel.adapters.runtime import GovernanceRuntimeAdapters
 from di_effect_governance.kernel.effects import GovernanceEffectEnv
 from di_effect_governance.kernel.runtime import GovernanceTransitionRuntime
@@ -67,6 +69,17 @@ class _FailingEvidencePublisher:
                 stage='evidence',
             )
         )
+
+
+class _BrokenClock:
+    def timestamp(self) -> float:
+        return 0.0
+
+    def monotonic(self) -> float:
+        return 0.0
+
+    def utc_now(self) -> NoReturn:
+        raise RuntimeError('clock unavailable')
 
 
 def _repo_kernel_subject() -> object:
@@ -189,6 +202,53 @@ def test_governance_transition_runtime_builds_observe_advise_outcome() -> None:
     assert outcome.run.metadata.to_dict()['proof.executed'] is False
     assert outcome.chronicle_event.to_dict()['event'] == 'governance.transition.advised'
     assert outcome.notes == 'planning runtime completed without mutation or proof execution'
+
+
+def test_governance_transition_runtime_uses_injected_clock_for_runtime_records() -> None:
+    subject = _repo_kernel_subject()
+    intent = _repo_kernel_intent()
+    runtime = GovernanceTransitionRuntime(
+        GovernanceEffectEnv(
+            subject_resolver=lambda _intent: [subject],
+            clock=FrozenClock(wall_time=1_700_000_000.5, monotonic_time=5.0),
+        ),
+    )
+
+    result = runtime.run_intent(intent, mode='observe')
+
+    assert result.is_success()
+    outcome = result.unwrap()
+    assert outcome.run.started_at == '2023-11-14T22:13:20.500000+00:00'
+    assert outcome.run.finished_at == '2023-11-14T22:13:20.500000+00:00'
+    assert outcome.run.metadata.to_dict()['runtime.recorded_at_utc'] == (
+        '2023-11-14T22:13:20.500000+00:00'
+    )
+    assert outcome.evidence_bundle.metadata.to_dict()['runtime.recorded_at_utc'] == (
+        '2023-11-14T22:13:20.500000+00:00'
+    )
+    assert outcome.chronicle_event.to_dict()['recorded_at_utc'] == (
+        '2023-11-14T22:13:20.500000+00:00'
+    )
+
+
+def test_governance_transition_runtime_returns_result_failure_when_clock_fails() -> None:
+    subject = _repo_kernel_subject()
+    intent = _repo_kernel_intent()
+    runtime = GovernanceTransitionRuntime(
+        GovernanceEffectEnv(
+            subject_resolver=lambda _intent: [subject],
+            clock=_BrokenClock(),
+        ),
+    )
+
+    result = runtime.run_intent(intent, mode='observe')
+    error = result.fold(lambda failure: failure, lambda _outcome: None)
+
+    assert result.is_failure()
+    assert error is not None
+    assert error.code == 'governance.runtime_clock_failed'
+    assert error.stage == 'run'
+    assert error.details.to_dict()['capability'] == 'clock.utc_now'
 
 
 def test_governance_transition_runtime_invokes_optional_runtime_adapters() -> None:

@@ -54,6 +54,7 @@ from .runtime_plans import build_governance_runtime_plan
 
 _OBSERVE_ADVISE_MODES = ('observe', 'advise')
 _UNSUPPORTED_MODE_CODE = 'governance.runtime_mode_unsupported'
+_RUNTIME_CLOCK_FAILED_CODE = 'governance.runtime_clock_failed'
 
 # ============================================================================
 # Public API
@@ -104,13 +105,16 @@ class GovernanceTransitionRuntime:
             plan_governance_transition(intent)
             .run(self.env)
             .flat_map(
-                lambda plan: _runtime_outcome_result(
-                    plan,
-                    mode=selected_mode,
-                    profile=selected_profile,
-                    pack_manifest=selected_pack,
-                    replay_commands=selected_replay_commands,
-                    metadata=metadata,
+                lambda plan: _runtime_recorded_at_result(self.env, intent).flat_map(
+                    lambda recorded_at_utc: _runtime_outcome_result(
+                        plan,
+                        mode=selected_mode,
+                        profile=selected_profile,
+                        pack_manifest=selected_pack,
+                        replay_commands=selected_replay_commands,
+                        metadata=metadata,
+                        recorded_at_utc=recorded_at_utc,
+                    )
                 )
             )
             .flat_map(
@@ -127,6 +131,27 @@ class GovernanceTransitionRuntime:
 # ============================================================================
 
 
+def _runtime_recorded_at_result(
+    env: GovernanceEffectEnv,
+    intent: GovernanceIntent,
+) -> Result[GovernanceError, str]:
+    try:
+        return Result.success(env.clock.utc_now().isoformat())
+    except Exception as exc:  # noqa: BLE001
+        return Result.failure(
+            build_governance_error(
+                _RUNTIME_CLOCK_FAILED_CODE,
+                str(exc),
+                stage='run',
+                subject_ids=intent.subject_ids,
+                details={
+                    'capability': 'clock.utc_now',
+                    'exception_type': type(exc).__name__,
+                },
+            )
+        )
+
+
 def _runtime_outcome_result(
     plan: GovernancePlan,
     *,
@@ -135,6 +160,7 @@ def _runtime_outcome_result(
     pack_manifest: TransitionPackManifest,
     replay_commands: tuple[str, ...],
     metadata: Mapping[str, object] | None,
+    recorded_at_utc: str,
 ) -> Result[GovernanceError, TransitionOutcome]:
     try:
         return Result.success(
@@ -145,6 +171,7 @@ def _runtime_outcome_result(
                 pack_manifest=pack_manifest,
                 replay_commands=replay_commands,
                 metadata=metadata,
+                recorded_at_utc=recorded_at_utc,
             )
         )
     except Exception as exc:  # noqa: BLE001
@@ -206,6 +233,7 @@ def _build_runtime_outcome(
     pack_manifest: TransitionPackManifest,
     replay_commands: tuple[str, ...],
     metadata: Mapping[str, object] | None,
+    recorded_at_utc: str,
 ) -> TransitionOutcome:
     runtime_plan = build_governance_runtime_plan(
         plan,
@@ -223,6 +251,7 @@ def _build_runtime_outcome(
         summary=f'governance transition planned in {mode} mode',
         metadata={
             'runtime.scope': 'planning',
+            'runtime.recorded_at_utc': recorded_at_utc,
             'governance.intent_id': plan.intent.intent_id,
         },
     )
@@ -231,8 +260,11 @@ def _build_runtime_outcome(
         status='succeeded',
         backend_refs=['governance.runtime.planning', f'mode.{mode}'],
         evidence_bundle=evidence,
+        started_at=recorded_at_utc,
+        finished_at=recorded_at_utc,
         metadata={
             'runtime.scope': 'planning',
+            'runtime.recorded_at_utc': recorded_at_utc,
             'mutation.executed': False,
             'proof.executed': False,
         },
@@ -245,16 +277,24 @@ def _build_runtime_outcome(
             transition_id=transition_id,
             plan_id=runtime_plan.plan_id,
             mode=mode,
+            recorded_at_utc=recorded_at_utc,
         ),
         notes='planning runtime completed without mutation or proof execution',
         metadata={
             'runtime.scope': 'planning',
+            'runtime.recorded_at_utc': recorded_at_utc,
             'governance.intent_id': plan.intent.intent_id,
         },
     )
 
 
-def _chronicle_event(*, transition_id: str, plan_id: str, mode: str) -> Mapping[str, object]:
+def _chronicle_event(
+    *,
+    transition_id: str,
+    plan_id: str,
+    mode: str,
+    recorded_at_utc: str,
+) -> Mapping[str, object]:
     event_suffix = 'advised' if mode == 'advise' else 'observed'
     return {
         'event': f'governance.transition.{event_suffix}',
@@ -262,6 +302,7 @@ def _chronicle_event(*, transition_id: str, plan_id: str, mode: str) -> Mapping[
         'plan_id': plan_id,
         'mode': mode,
         'runtime_scope': 'planning',
+        'recorded_at_utc': recorded_at_utc,
     }
 
 
