@@ -8,9 +8,7 @@ OpenSpec capability topology, routing, split and merge rules, explicit boundary 
 how live ownership stays MECE.
 
 ---
-
 ## Requirements
-
 ### Requirement: Live Capability Ownership Maps Directly To Live Spec Paths
 
 The repository OpenSpec taxonomy MUST keep one direct normative owner per live capability by mapping
@@ -491,3 +489,23 @@ live spec paths as ownership truth.
 - WHEN maintainers resolve the normative OpenSpec owner
 - THEN `openspec/specs/<capability>/spec.md` MUST remain the owner truth
 - AND the coverage metadata MUST remain routing and review support rather than a second owner layer
+
+### Requirement: Active Proposal Facet Coverage Uses Registry Policy
+
+The repository OpenSpec taxonomy MUST treat active proposal facet coverage as a projection of the
+tracked dynamic facet coverage policy rather than as a separate SDD routing registry.
+
+#### Scenario: proposal coverage policy has one SSOT
+
+- GIVEN `.config/tooling/repo/openspec_dynamic_facets.toml` declares required coverage axes and
+  authority axis groups
+- WHEN active proposal validation evaluates dynamic facet coverage
+- THEN it MUST use that tracked policy
+- AND it MUST NOT introduce proposal-specific facet coverage rules elsewhere
+
+#### Scenario: active proposal facets remain routing context
+
+- GIVEN an active proposal capability bullet declares required dynamic facet coverage
+- WHEN maintainers resolve the normative capability owner
+- THEN the direct capability name and matching delta spec MUST remain the owner truth
+- AND facet metadata MUST remain routing and review context rather than a second owner layer

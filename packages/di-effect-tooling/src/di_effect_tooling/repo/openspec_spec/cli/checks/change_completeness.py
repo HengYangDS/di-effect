@@ -116,7 +116,7 @@ def _guidance_text() -> str:
         'Each active change folder must contain at least: '
         + ', '.join(REQUIRED_ARTIFACTS)
         + ', one delta spec under specs/<capability>/spec.md, a valid proposal capability contract, '
-        'required `subject=` / `reuse=` capability metadata, optional dynamic facet metadata that matches the tracked registry, and a synchronized tasks.md status block. '
+        'required `subject=` / `reuse=` capability metadata, required dynamic facet coverage metadata that matches the tracked registry, and a synchronized tasks.md status block. '
         'Changes that introduce new capabilities or declare `reuse=extract` must include `design.md`. '
         'One active subject must not be split across multiple capability owners, and the same active subject must not appear in multiple active changes at once. '
         'A change slug must not exist in both active and archived lifecycle roots at the same time.'

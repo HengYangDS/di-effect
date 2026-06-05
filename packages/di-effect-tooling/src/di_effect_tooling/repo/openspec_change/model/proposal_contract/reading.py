@@ -33,6 +33,8 @@ from di_effect_tooling.repo.openspec_change.model.proposal_contract.validation i
 
 def read_proposal_capability_contract(
     proposal_path: Path,
+    *,
+    require_facet_coverage: bool = False,
 ) -> ProposalCapabilityContract:
     """Read and validate one proposal capability contract."""
     sections = empty_proposal_capability_sections()
@@ -50,6 +52,7 @@ def read_proposal_capability_contract(
         sections=sections,
         seen_titles=seen_titles,
         parse_errors=parse_errors,
+        require_facet_coverage=require_facet_coverage,
     )
     return ProposalCapabilityContract(
         exists=True,

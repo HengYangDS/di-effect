@@ -90,6 +90,26 @@ def validate_dynamic_facet_axes(
     return issues
 
 
+def validate_dynamic_facet_coverage_axes(
+    declared_axes: Iterable[str],
+    *,
+    required_coverage_axes: Iterable[str],
+    authority_axis_groups: Iterable[Iterable[str]],
+) -> list[str]:
+    """Validate declared facet-axis coverage against the tracked coverage policy."""
+    declared = {_normalize_axis_for_validation(axis) for axis in declared_axes}
+    issues: list[str] = []
+    for axis in required_coverage_axes:
+        normalized = _normalize_axis_for_validation(axis)
+        if normalized not in declared:
+            issues.append(f'required coverage axis `{normalized}`')
+    for group in authority_axis_groups:
+        normalized_group = tuple(_normalize_axis_for_validation(axis) for axis in group)
+        if declared.isdisjoint(normalized_group):
+            issues.append(f'one authority coverage axis from: {", ".join(normalized_group)}')
+    return issues
+
+
 # ============================================================================
 # Private Helpers
 # ============================================================================

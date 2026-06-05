@@ -118,6 +118,9 @@ def read_openspec_change_snapshot(folder: Path) -> OpenSpecChangeSnapshot:
         existing_artifacts=collect_required_artifact_presence(folder, required_artifacts),
         delta_spec_paths=delta_spec_paths,
         delta_capabilities=delta_capabilities,
-        proposal_contract=read_proposal_capability_contract(folder / 'proposal.md'),
+        proposal_contract=read_proposal_capability_contract(
+            folder / 'proposal.md',
+            require_facet_coverage=True,
+        ),
         tasks_status=read_openspec_tasks_status(folder / 'tasks.md'),
     )

@@ -47,10 +47,12 @@ def _write_proposal(
     modified: Sequence[str] = ('openspec-validation',),
     new_metadata: str = (
         'subject=demo-topology; reuse=new; primary invariant=demo top-level concern; '
-        'reason=demo routing'
+        'reason=demo routing; facet:lifecycle=authoring; facet:surface=docs; '
+        'facet:authority=repo-local'
     ),
     modified_metadata: str = (
-        'subject=demo-proof-runtime; reuse=extend; change=demo requirement update'
+        'subject=demo-proof-runtime; reuse=extend; change=demo requirement update; '
+        'facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local'
     ),
 ) -> None:
     """Write one proposal file with configurable capability sections."""

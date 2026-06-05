@@ -57,7 +57,9 @@ def _write_proposal(path: Path) -> None:
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extend; change=demo requirement update',
+                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extend; '
+                'change=demo requirement update; facet:lifecycle=validation; '
+                'facet:surface=docs; facet:authority=repo-local',
                 '',
                 '## Impact',
                 '',
@@ -203,7 +205,9 @@ def test_build_change_surface_aggregate_requires_design_for_extract_transition(
                 'None.',
                 '',
                 '### Modified Capabilities',
-                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extract; change=extract validation owner',
+                '- `openspec-validation`: subject=demo-proof-runtime; reuse=extract; '
+                'change=extract validation owner; facet:lifecycle=validation; '
+                'facet:surface=docs; facet:authority=repo-local',
                 '',
                 '## Impact',
                 '',

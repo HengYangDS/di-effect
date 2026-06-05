@@ -43,6 +43,9 @@ from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import 
 from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
     load_dynamic_facet_coverage_policy,
 )
+from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.validation import (
+    validate_dynamic_facet_coverage_axes,
+)
 from di_effect_tooling.repo.runtime.paths.root import repo_root
 
 # ============================================================================
@@ -250,21 +253,14 @@ def _validate_profile_coverage(
     authority_axis_groups: Iterable[Iterable[str]],
 ) -> list[str]:
     issues: list[str] = []
-    required_axes = tuple(required_coverage_axes)
-    axis_groups = tuple(tuple(group) for group in authority_axis_groups)
     for entry in profiles.values():
         declared_axes = set(entry.decision_axes) | set(entry.recommended_facets)
-        for axis in required_axes:
-            if axis not in declared_axes:
-                issues.append(
-                    f'capability `{entry.capability}` must declare required coverage axis `{axis}`'
-                )
-        for group in axis_groups:
-            if declared_axes.isdisjoint(group):
-                issues.append(
-                    f'capability `{entry.capability}` must declare one authority coverage axis '
-                    f'from: {", ".join(group)}'
-                )
+        for issue in validate_dynamic_facet_coverage_axes(
+            declared_axes,
+            required_coverage_axes=required_coverage_axes,
+            authority_axis_groups=authority_axis_groups,
+        ):
+            issues.append(f'capability `{entry.capability}` must declare {issue}')
     return issues
 
 

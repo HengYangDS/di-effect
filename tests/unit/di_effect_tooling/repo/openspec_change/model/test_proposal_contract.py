@@ -171,6 +171,57 @@ def test_read_proposal_capability_contract_merges_wrapped_metadata_lines(
     assert contract.issues == ()
 
 
+def test_read_proposal_capability_contract_can_require_facet_coverage(
+    tmp_path: Path,
+) -> None:
+    proposal_path = tmp_path / 'proposal.md'
+    write_text_fixture(
+        proposal_path,
+        _proposal_text(
+            modified_lines=[
+                '- `quality`: subject=proof-runtime; reuse=extend; change=demo update; '
+                'facet:lifecycle=validation'
+            ]
+        ),
+    )
+
+    contract = reading_module.read_proposal_capability_contract(
+        proposal_path,
+        require_facet_coverage=True,
+    )
+
+    assert (
+        'capability `quality` must declare dynamic facet metadata for required coverage axis `surface`'
+        in contract.issues
+    )
+    assert (
+        'capability `quality` must declare dynamic facet metadata for one authority coverage axis '
+        'from: authority, support_status, backend_boundary'
+    ) in contract.issues
+
+
+def test_read_proposal_capability_contract_accepts_complete_required_facet_coverage(
+    tmp_path: Path,
+) -> None:
+    proposal_path = tmp_path / 'proposal.md'
+    write_text_fixture(
+        proposal_path,
+        _proposal_text(
+            modified_lines=[
+                '- `quality`: subject=proof-runtime; reuse=extend; change=demo update; '
+                'facet:lifecycle=validation; facet:surface=docs; facet:authority=repo-local'
+            ]
+        ),
+    )
+
+    contract = reading_module.read_proposal_capability_contract(
+        proposal_path,
+        require_facet_coverage=True,
+    )
+
+    assert contract.issues == ()
+
+
 def test_read_proposal_capability_contract_keeps_parsed_sections_when_facet_policy_is_invalid(
     tmp_path: Path,
 ) -> None:

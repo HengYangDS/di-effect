@@ -53,3 +53,16 @@ def test_validate_dynamic_facet_axes_rejects_unknown_coverage_axes() -> None:
         'dynamic facet coverage required axis `missing-axis` is not declared in axes',
         'dynamic facet coverage authority axis group 1 uses unknown axis `support_status`',
     ]
+
+
+def test_validate_dynamic_facet_coverage_axes_reports_missing_policy_axes() -> None:
+    issues = validation_module.validate_dynamic_facet_coverage_axes(
+        ('lifecycle',),
+        required_coverage_axes=('lifecycle', 'surface'),
+        authority_axis_groups=(('authority', 'support_status'),),
+    )
+
+    assert issues == [
+        'required coverage axis `surface`',
+        'one authority coverage axis from: authority, support_status',
+    ]
