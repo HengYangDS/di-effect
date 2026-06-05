@@ -559,32 +559,37 @@ provide bounded maintenance for duplicate evidence.
 - AND it MAY remove older duplicate task directories and any now-empty batch directories
 - AND it MUST NOT remove unique task/head preservation evidence
 
-### Requirement: Local-First Authority Projection Uses One Explicit Dry-Run Surface
+### Requirement: Local-First Authority Projection Uses Repo Workflow Surface
 
-The local-first control-plane CLI MUST project task state into the configured authority only through
-one explicit command surface that defaults to dry-run.
+Local-first control-plane runtime surfaces MUST keep task mutation local. Provider projection MUST
+run through the registered work-tracking workflow command surface, which defaults to dry-run.
 
-#### Scenario: project dry-run plans authority mutations without writing the provider
+#### Scenario: workflow projection dry-run plans provider mutations without writing the target
 
 - GIVEN local runtime task state exists under `control_plane`
-- WHEN an operator runs `di-effect control-plane project`
-- THEN the command MUST load local runtime state and authority state
+- WHEN an operator runs
+  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab --dry-run`
+- THEN the command MUST load source and target provider task state
 - AND it MUST write a report describing planned create, update, transition, or close-stale actions
-- AND it MUST NOT mutate the authority provider
+- AND it MUST NOT mutate the target provider
 
-#### Scenario: project apply performs authority mutations explicitly
+#### Scenario: workflow projection apply performs provider mutations explicitly
 
-- GIVEN a valid authority provider is configured and ready
-- WHEN an operator runs `di-effect control-plane project --apply`
-- THEN the command MAY create, update, transition, or close authority tasks to match local runtime
-- AND the command MUST persist a machine-readable projection report
+- GIVEN valid source and target providers are configured and ready
+- WHEN an operator runs
+  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab --apply`
+- THEN the command MAY create, update, transition, or close target-provider tasks to match source
+  task state
+- AND it MUST persist a machine-readable projection report
 
-#### Scenario: project is rejected when authority is local control plane
+#### Scenario: local control-plane surfaces do not own provider projection
 
 - GIVEN the configured authority plane is `control_plane`
-- WHEN an operator runs `di-effect control-plane project`
-- THEN the command MUST fail closed
-- AND it MUST state that explicit provider projection is not required
+- WHEN local-first control-plane command surfaces handle task lifecycle, claim, release, note, or
+  status operations
+- THEN they MUST NOT perform provider projection side effects
+- AND provider projection MUST remain routed through the registered work-tracking workflow command
+  surface
 
 ### Requirement: Blocked Task States Require Explicit Reason
 

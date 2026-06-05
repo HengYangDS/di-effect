@@ -717,6 +717,13 @@ _ACTIVE_GITHOOK_ENV_FALLBACK_RE = re.compile(
     r'\b_fallback_resolve_tools_env_file\b|'
     r'\b_FALLBACKS\b'
 )
+_ACTIVE_CONTROL_PLANE_PROJECT_RESIDUE_RE = re.compile(
+    r'\bdi_effect_cli\.control_plane\.commands\.operations\.authority_sync\b|'
+    r'\blegacy_work_tracking_sync_removed\b|'
+    r'\bcontrol-plane\.project\b|'
+    r'\b_RETIRED_PROJECTION_MESSAGE\b|'
+    r'\bExternal authority projection is not available\b'
+)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -727,6 +734,7 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired section-governance check no-op marker', _ACTIVE_SECTION_GOVERNANCE_CHECK_NOOP_RE),
     ('retired workflow runtime noop provider marker', _ACTIVE_WORKFLOW_RUNTIME_NOOP_PROVIDER_RE),
     ('retired githook env fallback marker', _ACTIVE_GITHOOK_ENV_FALLBACK_RE),
+    ('retired control-plane project marker', _ACTIVE_CONTROL_PLANE_PROJECT_RESIDUE_RE),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

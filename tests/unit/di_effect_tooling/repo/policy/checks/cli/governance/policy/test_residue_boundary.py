@@ -441,6 +441,36 @@ def test_collect_issues_flags_active_githook_env_fallback_markers() -> None:
     ]
 
 
+def test_collect_issues_flags_retired_control_plane_project_markers() -> None:
+    authority_module = 'di_effect_cli.control_plane.commands.operations.' + 'authority_sync'
+    reason = 'legacy_work_tracking_sync_' + 'removed'
+    surface = 'control-plane.' + 'project'
+    retired_message = '_RETIRED_' + 'PROJECTION_MESSAGE'
+    unavailable_message = 'External authority projection is not ' + 'available'
+    line_map = {
+        'packages/di-effect-cli/src/example.py': [
+            (121, f'from {authority_module} import run_project'),
+            (122, f'reason = "{reason}"'),
+            (123, f'surface = "{surface}"'),
+            (124, f'{retired_message} = "removed"'),
+            (125, f'message = "{unavailable_message}"'),
+        ],
+        'tests/unit/example_test.py': [
+            (24, 'assert "control-plane." + "project" not in help_text'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-cli/src/example.py:121 contains retired control-plane project marker',
+        'packages/di-effect-cli/src/example.py:122 contains retired control-plane project marker',
+        'packages/di-effect-cli/src/example.py:123 contains retired control-plane project marker',
+        'packages/di-effect-cli/src/example.py:124 contains retired control-plane project marker',
+        'packages/di-effect-cli/src/example.py:125 contains retired control-plane project marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

@@ -13,7 +13,6 @@ from di_effect_cli.control_plane.commands.lease.leases import run_lease_acquire
 from di_effect_cli.control_plane.commands.lease.leases import run_lease_release
 from di_effect_cli.control_plane.commands.lease.leases import run_note
 from di_effect_cli.control_plane.commands.lease.leases import run_touch
-from di_effect_cli.control_plane.commands.operations.authority_sync import run_project
 from di_effect_cli.control_plane.commands.operations.compact import run_compact
 from di_effect_cli.control_plane.commands.operations.control_loops import run_pulse
 from di_effect_cli.control_plane.commands.operations.coordination.command import run_coord_ack
@@ -32,8 +31,6 @@ from di_effect_cli.control_plane.core.validation import force_note_option
 from di_effect_cli.control_plane.core.validation import note_kind_option
 from di_effect_cli.control_plane.core.validation import status_option
 from di_effect_cli.control_plane.wiring.context import ctx_args
-from di_effect_tooling.cli.runtime_support.contracts.env_file import env_file_option
-from di_effect_tooling.cli.runtime_support.contracts.env_file import no_env_file_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import dry_run_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import json_lines_option
 from di_effect_tooling.cli.runtime_support.contracts.surface import json_option
@@ -304,55 +301,6 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
                 all=all_actions,
                 note=note,
                 force=force,
-            )
-        )
-
-    @app.command('project')
-    def _project(
-        ctx: TyperContext,
-        apply: bool = typer_module.Option(
-            False,
-            '--apply',
-            help='Apply provider mutations. Without this flag, output a dry-run projection plan only.',
-        ),
-        prune_stale: bool = typer_module.Option(
-            False,
-            '--prune-stale/--no-prune-stale',
-            help='Transition authority-only tasks to done status.',
-        ),
-        env_file: str = env_file_option(
-            default='',
-            help_text='Dotenv file path used to overlay authority provider env values.',
-            typer_module=typer_module,
-        ),
-        no_env_file: bool = no_env_file_option(
-            help_text='Skip dotenv overlay and use process env only.',
-            typer_module=typer_module,
-        ),
-        report_json: str = typer_module.Option(
-            '',
-            '--report-json',
-            help='Optional repo-relative JSON report path override.',
-        ),
-        responsible_agent_id: str | None = typer_module.Option(
-            None,
-            '--responsible-agent-id',
-            help='Responsible agent id recorded for provider-created or updated tasks.',
-        ),
-        json_output: bool = json_option(typer_module=typer_module, help_text=None),
-        json_lines: bool = json_lines_option(typer_module=typer_module, help_text=None),
-    ) -> int:
-        return run_project(
-            ctx_args(
-                ctx,
-                apply=apply,
-                prune_stale=prune_stale,
-                env_file=env_file,
-                no_env_file=no_env_file,
-                report_json=report_json,
-                responsible_agent_id=str(responsible_agent_id or '').strip(),
-                json=json_output,
-                json_lines=json_lines,
             )
         )
 
