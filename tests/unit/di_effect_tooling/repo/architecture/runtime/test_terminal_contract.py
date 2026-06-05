@@ -6,6 +6,7 @@ from typing import cast
 
 from attrs import evolve
 
+from di_effect_contracts.repo.ir.families import IR_FAMILY_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import FRAMEWORK_ROLE_MEMBRANE_SCHEMA_VERSION
 from di_effect_contracts.repo.providers.frameworks import SUPPORT_STATUS_CURRENT_LTS
 from di_effect_tooling.repo.architecture.runtime.terminal_contract import (
@@ -59,6 +60,11 @@ def test_terminal_architecture_contract_projects_required_taxonomy_and_membranes
     assert set(REQUIRED_TERMINAL_IR_FAMILIES) <= family_ids
     rails = {row['rail'] for row in ir_rows}
     assert {'system', 'capability'} <= rails
+    for family in ir_rows:
+        assert family['schema_version'] == IR_FAMILY_SCHEMA_VERSION
+        assert family['owns']
+        assert family['allowed_backends']
+        assert family['forbidden_ownership']
 
     membrane_rows = cast(list[Mapping[str, object]], payload['role_membranes'])
     membrane_ids = {row['membrane_id'] for row in membrane_rows}
