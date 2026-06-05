@@ -10,7 +10,6 @@ Boundary: read-only map inspection only; no repository mutation or runtime state
 # Imports
 # ============================================================================
 
-import re
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
@@ -21,6 +20,21 @@ from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.dossier_consistency import (
     collect_dossier_residue_drift_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
+    collect_completeness_test_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
+    collect_conversation_constraint_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
+    collect_coverage_finding_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
+    collect_external_reference_issues,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.row_content import (
+    collect_top_level_date_issues,
 )
 
 # ============================================================================
@@ -33,7 +47,6 @@ CHECK_HINT = (
     'runtime var/ paths may stay absent in a clean checkout.'
 )
 MAP_REL_PATH = Path('docs') / '_meta' / 'agent_harness_surface_map.json'
-_ISO_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 _EXPECTED_SCHEMA_VERSION = 2
 _EXPECTED_TAO_CHAIN = (
     'tao',
@@ -61,41 +74,12 @@ _EXPECTED_SURFACE_IDS = (
     'machine-manifests',
     'completion-claims',
 )
-_REQUIRED_EXTERNAL_REFERENCE_IDS = frozenset(
-    {'openspec-upstream', 'github-spec-kit', 'superpowers', 'mcp'}
-)
 _EXTERNAL_VOCABULARY_TARGET_SURFACE_IDS = frozenset({'agent-entrypoints', 'active-directives'})
 _EXTERNAL_REFERENCE_TERM_ALIASES = {
     'github-spec-kit': ('Spec Kit', 'spec-kit'),
     'openspec-upstream': ('OpenSpec upstream',),
     'superpowers': ('Superpowers', 'obra/superpowers'),
 }
-_REQUIRED_CONSTRAINT_IDS = frozenset(
-    {
-        'best-practice-research',
-        'current-repo-grounding',
-        'tao-first-principles',
-        'creative-destructive-design',
-        'named-harness-analogues',
-        'implementation-and-closeout',
-    }
-)
-_REQUIRED_COMPLETENESS_TEST_IDS = frozenset(
-    {
-        'not-one-surface',
-        'authority-not-flattened',
-        'prior-claim-bounded',
-        'repo-change-bounded',
-    }
-)
-_REQUIRED_COVERAGE_FINDING_IDS = frozenset(
-    {
-        'coverage-wide-harness',
-        'gap-no-single-harness-map',
-        'next-chronicle-claim-binding',
-        'next-harness-doctor',
-    }
-)
 _REQUIRED_RESIDUE_STATUS_IDS = frozenset(
     {
         'wide-harness-coverage-principle',
@@ -138,21 +122,11 @@ def collect_agent_harness_surface_map_issues(root: Path) -> Sequence[str]:
     _collect_top_level_issues(payload, issues)
     _collect_authority_issues(root, payload, issues)
     _collect_surface_family_issues(root, payload, issues)
-    _collect_external_reference_issues(payload, issues)
+    collect_external_reference_issues(payload, issues, map_rel_path=MAP_REL_PATH)
     _collect_external_vocabulary_drift_issues(root, payload, issues)
-    _collect_id_list_issues(
-        payload,
-        issues,
-        field='conversation_constraints',
-        required_ids=_REQUIRED_CONSTRAINT_IDS,
-    )
-    _collect_completeness_test_issues(payload, issues)
-    _collect_id_list_issues(
-        payload,
-        issues,
-        field='coverage_findings',
-        required_ids=_REQUIRED_COVERAGE_FINDING_IDS,
-    )
+    collect_conversation_constraint_issues(root, payload, issues, map_rel_path=MAP_REL_PATH)
+    collect_completeness_test_issues(payload, issues, map_rel_path=MAP_REL_PATH)
+    collect_coverage_finding_issues(payload, issues, map_rel_path=MAP_REL_PATH)
     _collect_residue_status_issues(root, payload, issues)
     issues.extend(collect_dossier_residue_drift_issues(root, payload, map_rel_path=MAP_REL_PATH))
     return tuple(issues)
@@ -168,6 +142,7 @@ def _collect_top_level_issues(payload: Mapping[str, object], issues: list[str]) 
         issues.append(
             f'{MAP_REL_PATH.as_posix()}: schema_version must be {_EXPECTED_SCHEMA_VERSION}'
         )
+    collect_top_level_date_issues(payload, issues, map_rel_path=MAP_REL_PATH)
     if _string_tuple(payload.get('tao_chain')) != _EXPECTED_TAO_CHAIN:
         issues.append(f'{MAP_REL_PATH.as_posix()}: tao_chain must be {list(_EXPECTED_TAO_CHAIN)!r}')
     thesis = _string(payload.get('thesis'))
@@ -275,43 +250,6 @@ def _collect_canonical_path_issue(
         issues.append(f'{prefix}.canonical_paths missing path: {raw_path}')
 
 
-def _collect_external_reference_issues(
-    payload: Mapping[str, object],
-    issues: list[str],
-) -> None:
-    refs = _mapping_list(payload.get('external_reference_models'))
-    if not refs:
-        issues.append(
-            f'{MAP_REL_PATH.as_posix()}: external_reference_models must be a non-empty list'
-        )
-        return
-    ids = tuple(_string(item.get('id')) for item in refs)
-    _collect_required_id_issues(
-        issues,
-        field='external_reference_models',
-        actual_ids=ids,
-        required_ids=_REQUIRED_EXTERNAL_REFERENCE_IDS,
-    )
-    for item in refs:
-        ref_id = _string(item.get('id')) or '<missing-id>'
-        url = _string(item.get('reference_url'))
-        if not url.startswith(('https://', 'http://')):
-            issues.append(
-                f'{MAP_REL_PATH.as_posix()}: external_reference_models[{ref_id}].reference_url must be absolute HTTP(S)'
-            )
-        observed_date = _string(item.get('observed_date'))
-        if not _ISO_DATE_RE.match(observed_date):
-            issues.append(
-                f'{MAP_REL_PATH.as_posix()}: '
-                f'external_reference_models[{ref_id}].observed_date must use YYYY-MM-DD'
-            )
-        decision = _string(item.get('repo_decision')).lower()
-        if not any(token in decision for token in ('reference', 'evidence', 'do not', 'not ')):
-            issues.append(
-                f'{MAP_REL_PATH.as_posix()}: external_reference_models[{ref_id}].repo_decision must keep the reference evidentiary or non-authoritative'
-            )
-
-
 def _collect_external_vocabulary_drift_issues(
     root: Path,
     payload: Mapping[str, object],
@@ -392,48 +330,6 @@ def _resolved_text_target_paths(root: Path, raw_path: str) -> tuple[str, ...]:
     if path.is_file():
         return (path.relative_to(root).as_posix(),)
     return ()
-
-
-def _collect_id_list_issues(
-    payload: Mapping[str, object],
-    issues: list[str],
-    *,
-    field: str,
-    required_ids: frozenset[str],
-) -> None:
-    rows = _mapping_list(payload.get(field))
-    if not rows:
-        issues.append(f'{MAP_REL_PATH.as_posix()}: {field} must be a non-empty list')
-        return
-    _collect_required_id_issues(
-        issues,
-        field=field,
-        actual_ids=tuple(_string(item.get('id')) for item in rows),
-        required_ids=required_ids,
-    )
-
-
-def _collect_completeness_test_issues(
-    payload: Mapping[str, object],
-    issues: list[str],
-) -> None:
-    tests = _mapping_list(payload.get('completeness_tests'))
-    if not tests:
-        issues.append(f'{MAP_REL_PATH.as_posix()}: completeness_tests must be a non-empty list')
-        return
-    _collect_required_id_issues(
-        issues,
-        field='completeness_tests',
-        actual_ids=tuple(_string(item.get('id')) for item in tests),
-        required_ids=_REQUIRED_COMPLETENESS_TEST_IDS,
-    )
-    for item in tests:
-        test_id = _string(item.get('id')) or '<missing-id>'
-        answer = _string(item.get('expected_answer'))
-        if not answer.startswith('No.'):
-            issues.append(
-                f'{MAP_REL_PATH.as_posix()}: completeness_tests[{test_id}].expected_answer must start with "No."'
-            )
 
 
 def _collect_residue_status_issues(

@@ -78,7 +78,7 @@ def _write_authority_files(root: Path) -> None:
 def _valid_payload() -> dict[str, object]:
     return {
         'schema_version': 2,
-        'last_updated': '2026-06-04',
+        'last_updated': '2026-06-05',
         'authority': {
             'source_text': 'system/tao.md',
             'normative_authority_ref': 'openspec/specs/agent-surface-contracts/spec.md',
@@ -106,12 +106,12 @@ def _valid_payload() -> dict[str, object]:
             _external_reference('mcp', 'not a lifecycle authority'),
         ],
         'conversation_constraints': [
-            _id_row('best-practice-research'),
-            _id_row('current-repo-grounding'),
-            _id_row('tao-first-principles'),
-            _id_row('creative-destructive-design'),
-            _id_row('named-harness-analogues'),
-            _id_row('implementation-and-closeout'),
+            _constraint_row('best-practice-research'),
+            _constraint_row('current-repo-grounding'),
+            _constraint_row('tao-first-principles'),
+            _constraint_row('creative-destructive-design'),
+            _constraint_row('named-harness-analogues'),
+            _constraint_row('implementation-and-closeout'),
         ],
         'completeness_tests': [
             _test_row('not-one-surface'),
@@ -120,10 +120,10 @@ def _valid_payload() -> dict[str, object]:
             _test_row('repo-change-bounded'),
         ],
         'coverage_findings': [
-            _id_row('coverage-wide-harness'),
-            _id_row('gap-no-single-harness-map'),
-            _id_row('next-chronicle-claim-binding'),
-            _id_row('next-harness-doctor'),
+            _coverage_finding('coverage-wide-harness'),
+            _coverage_finding('gap-no-single-harness-map'),
+            _coverage_finding('next-chronicle-claim-binding'),
+            _coverage_finding('next-harness-doctor'),
         ],
         'residue_status': [
             _residue(
@@ -187,8 +187,20 @@ def _external_reference(reference_id: str, decision: str) -> dict[str, object]:
     }
 
 
-def _id_row(row_id: str) -> dict[str, object]:
-    return {'id': row_id, 'finding': row_id}
+def _constraint_row(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'constraint': row_id,
+        'covered_by': ['surface_families'],
+    }
+
+
+def _coverage_finding(row_id: str) -> dict[str, object]:
+    return {
+        'id': row_id,
+        'finding': row_id,
+        'status': 'accepted',
+    }
 
 
 def _residue(
@@ -334,6 +346,130 @@ def test_collect_agent_harness_surface_map_issues_flags_invalid_external_referen
     assert (
         'docs/_meta/agent_harness_surface_map.json: '
         'external_reference_models[openspec-upstream].observed_date must use YYYY-MM-DD'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_invalid_last_updated(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['last_updated'] = '2026-99-99'
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert 'docs/_meta/agent_harness_surface_map.json: last_updated must use YYYY-MM-DD' in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_external_reference_after_map_date(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['last_updated'] = '2026-06-04'
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'external_reference_models[openspec-upstream].observed_date must not be later '
+        'than last_updated'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_external_reference_content(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    refs = list(payload['external_reference_models'])
+    ref = dict(refs[0])
+    ref['observed_pattern'] = ''
+    refs[0] = ref
+    payload['external_reference_models'] = refs
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'external_reference_models[openspec-upstream].observed_pattern must be non-empty'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_conversation_constraint_without_coverage(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    constraints = list(payload['conversation_constraints'])
+    constraint = dict(constraints[0])
+    constraint['covered_by'] = []
+    constraints[0] = constraint
+    payload['conversation_constraints'] = constraints
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'conversation_constraints[best-practice-research].covered_by must be a non-empty list'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_unknown_conversation_coverage_ref(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    constraints = list(payload['conversation_constraints'])
+    constraint = dict(constraints[0])
+    constraint['covered_by'] = ['missing_map_field']
+    constraints[0] = constraint
+    payload['conversation_constraints'] = constraints
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'conversation_constraints[best-practice-research].covered_by references unknown map field: '
+        'missing_map_field'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_completeness_question(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    tests = list(payload['completeness_tests'])
+    test = dict(tests[0])
+    test['question'] = ''
+    tests[0] = test
+    payload['completeness_tests'] = tests
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'completeness_tests[not-one-surface].question must be non-empty'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_coverage_finding_status(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    findings = list(payload['coverage_findings'])
+    finding = dict(findings[0])
+    finding['status'] = ''
+    findings[0] = finding
+    payload['coverage_findings'] = findings
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'coverage_findings[coverage-wide-harness].status must be non-empty'
     ) in issues
 
 

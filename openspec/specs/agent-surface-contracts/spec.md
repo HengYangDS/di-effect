@@ -2328,6 +2328,19 @@ the machine-readable harness map without creating a new harness authority.
   for that settled residue
 - AND the check MUST NOT infer drift from unrelated `Candidate` research lifecycle status
 
+#### Scenario: doctor validates row-level harness evidence content
+
+- GIVEN the harness map carries external references, conversation constraints, completeness tests,
+  coverage findings, and residue rows
+- WHEN `di-effect repo check governance agent-harness` validates the map
+- THEN the map-level `last_updated` value MUST be a valid `YYYY-MM-DD` date
+- AND each external reference row MUST carry non-empty name, observed pattern, repository decision,
+  and observed date content
+- AND each external reference observed date MUST NOT exceed the map-level `last_updated` date
+- AND each conversation constraint row MUST carry non-empty constraint text and non-empty
+  `covered_by` references to map fields or repository artifacts
+- AND each completeness test and coverage finding row MUST carry non-empty judgment content
+
 ### Requirement: Agent Harness Status Reports Stay Derived
 
 Agent-facing harness status reports MUST be read-only projections over the machine-readable harness
