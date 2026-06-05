@@ -28,7 +28,6 @@ from di_effect_tooling.repo.runtime.paths.root import repo_root
 from di_effect_tooling.repo.work_tracking.policy import WORK_TRACKING_ARTIFACTS_ROOT
 from di_effect_tooling.repo.work_tracking.providers import default_adapter_provider
 from di_effect_tooling.repo.work_tracking.providers import default_master_provider
-from di_effect_tooling.work_tracking.runtime.env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 from di_effect_tooling.work_tracking.runtime.env import load_work_tracking_env_overlay
 from di_effect_tooling.work_tracking.runtime.env import temporary_env_overlay
 
@@ -86,11 +85,6 @@ def run(  # noqa: PLR0913
         '--report-json',
         help='Latest reconcile report path.',
     ),
-    use_mcp_auth_token_fallback: bool = typer.Option(
-        True,
-        '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
-    ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,
     log_json: bool = LOG_JSON_OPTION,
@@ -117,7 +111,6 @@ def run_reconcile(args: RuntimeNamespace) -> int:
         root=root,
         env_file=str(getattr(args, 'env_file', '') or '') or None,
         no_env_file=bool(getattr(args, 'no_env_file', False)),
-        use_mcp_auth_token_fallback=bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
     )
     with temporary_env_overlay(overlay):
         source_tasks, source_metadata = sync_runtime.load_task_state_snapshot(source_provider)

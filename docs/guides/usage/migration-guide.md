@@ -88,7 +88,6 @@ registration explicit. See [Application-Layer Minimization Patterns - SSOT][ref-
 - **Last Updated**: 2026-04-02
 - **Reference map**: [DI+Effect Framework Migration Guide](migration-guide.md)
 - Provider-specific work-tracking env-contract helpers have been removed.
-- MCP-derived provider fallback logic has been removed.
 - Migration action: update imports only. No compatibility forwarding layer remains.
 
 ### Work-tracking env migration
@@ -97,8 +96,6 @@ registration explicit. See [Application-Layer Minimization Patterns - SSOT][ref-
   process-plus-overlay resolution.
 - Use `di_effect_tooling.work_tracking.runtime.env.load_work_tracking_env_overlay()` when you need
   the overlay file payload only.
-- The `--use-mcp-auth-token-fallback` flag is now reserved for CLI stability only; it no longer
-  derives provider values from MCP env.
 - Read provider readiness from policy/runtime helpers after loading the env map instead of relying
   on provider-specific normalization helpers.
 
@@ -111,7 +108,6 @@ env_map, metadata = load_work_tracking_env(
     root=repo_root,
     env_file=".config/env/tools/.env.tools.local",
     no_env_file=False,
-    use_mcp_auth_token_fallback=False,
 )
 
 assert metadata == {

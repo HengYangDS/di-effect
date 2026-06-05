@@ -40,7 +40,6 @@ def _args(**overrides: object) -> object:
         'mcp_profile': module.DEFAULTS.mcp_profile,
         'env_file': module.DEFAULTS.env_file,
         'no_env_file': module.DEFAULTS.no_env_file,
-        'use_mcp_auth_token_fallback': module.DEFAULTS.use_mcp_auth_token_fallback,
         'json_output': module.DEFAULTS.json_output,
     }
     payload.update(overrides)
@@ -98,7 +97,6 @@ def test_run_passes_loaded_env_to_provider_and_runtime_checks(
             runtime_timeout=2.0,
             env_file='.config/env/tools/.env.tools.local',
             no_env_file=False,
-            use_mcp_auth_token_fallback=True,
         ),
         root=tmp_path,
         emit=lambda *_args, **_kwargs: None,
@@ -109,7 +107,6 @@ def test_run_passes_loaded_env_to_provider_and_runtime_checks(
         'root': tmp_path,
         'env_file': '.config/env/tools/.env.tools.local',
         'no_env_file': False,
-        'use_mcp_auth_token_fallback': True,
     }
     assert captured['lock_status']['provider'] == 'gitlab'
     assert captured['lock_status']['environ'] == {

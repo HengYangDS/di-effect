@@ -1,7 +1,7 @@
 """Work-tracking runtime env overlay helpers.
 
 Responsibility: Load repo-local env overlays and apply temporary process env state.
-Usage: Import in work-tracking scripts that support `--env-file` and MCP fallback flags.
+Usage: Import in work-tracking scripts that support `--env-file` overlays.
 Boundary: Local filesystem and process env only; no network access.
 """
 
@@ -20,14 +20,6 @@ from di_effect_tooling.repo.env.paths import TOOLS_ENV_LOCAL_REL
 from di_effect_tooling.repo.env.resolution import resolve_tools_env_cli_file
 
 # ============================================================================
-# Types and Constants
-# ============================================================================
-
-WORK_TRACKING_MCP_FALLBACK_OPTION_HELP = (
-    'Reserved flag; work-tracking env overlay no longer derives provider values from MCP env.'
-)
-
-# ============================================================================
 # Public API
 # ============================================================================
 
@@ -37,12 +29,10 @@ def load_work_tracking_env_overlay(
     root: Path,
     env_file: str | None,
     no_env_file: bool,
-    use_mcp_auth_token_fallback: bool = True,
     source_env: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, str], dict[str, bool]]:
     """Load overlay-only env values."""
     del source_env
-    del use_mcp_auth_token_fallback
     overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
     return overlay, _fallback_metadata()
 
@@ -52,11 +42,9 @@ def load_work_tracking_env(
     root: Path,
     env_file: str | None,
     no_env_file: bool,
-    use_mcp_auth_token_fallback: bool = True,
     source_env: Mapping[str, str] | None = None,
 ) -> tuple[dict[str, str], dict[str, bool]]:
     """Load process env plus optional overlay."""
-    del use_mcp_auth_token_fallback
     env = _string_env_map(source_env if source_env is not None else os.environ)
     overlay = _load_overlay_file(root=root, env_file=env_file, no_env_file=no_env_file)
     if overlay:
@@ -81,16 +69,9 @@ def build_work_tracking_env_cli_args(
     *,
     env_file: str | None,
     no_env_file: bool,
-    use_mcp_auth_token_fallback: bool,
 ) -> list[str]:
     """Build standard env-related CLI flags for work-tracking commands."""
-    args = build_work_tracking_env_file_cli_args(env_file=env_file, no_env_file=no_env_file)
-    args.append(
-        '--use-mcp-auth-token-fallback'
-        if bool(use_mcp_auth_token_fallback)
-        else '--no-mcp-auth-token-fallback'
-    )
-    return args
+    return build_work_tracking_env_file_cli_args(env_file=env_file, no_env_file=no_env_file)
 
 
 @contextmanager

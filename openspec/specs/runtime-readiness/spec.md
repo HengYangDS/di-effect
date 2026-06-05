@@ -210,13 +210,16 @@ compatibility-provider env resolver.
 - THEN it MUST consume the shared typed compatibility-provider env config
 - AND it MUST NOT reconstruct the endpoint contract through a separate script-local parser
 
-#### Scenario: placeholder token and URL values still allow MCP-derived fallback
+#### Scenario: env overlay resolution does not preserve retired MCP-derived fallback
 
-- GIVEN a compatibility-provider env payload contains placeholder token or base URL values
-- AND MCP auth or MCP URL inputs contain concrete values
-- WHEN the shared resolver is asked to apply fallback behavior
-- THEN it MUST derive the missing token or base URL before canonicalization
-- AND it MUST report whether fallback materially changed the env payload
+- GIVEN work-tracking provider readiness, projection, reconciliation, control-plane lock, or
+  problem-triggered acceptance loads provider environment values
+- WHEN the work-tracking env overlay resolver builds the effective environment
+- THEN only process environment values and the selected env-file overlay MUST contribute provider
+  values
+- AND command surfaces, profile defaults, report inputs, and env helpers MUST NOT preserve the
+  retired MCP auth-token fallback control
+- AND fallback metadata MUST report no token or URL fallback was applied
 
 ### Requirement: Canonical Local Runtime Services Stay Docker-Owned
 

@@ -72,11 +72,6 @@ def command(
         default=provider_status_runtime.DEFAULTS.no_env_file,
         help_text='Skip dotenv overlay and use process env only.',
     ),
-    use_mcp_auth_token_fallback: bool = typer.Option(
-        provider_status_runtime.DEFAULTS.use_mcp_auth_token_fallback,
-        '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help='Reserved no-op flag for CLI compatibility stability.',
-    ),
     json_output: bool = typer.Option(
         provider_status_runtime.DEFAULTS.json_output,
         '--json-output',

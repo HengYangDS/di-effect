@@ -41,7 +41,6 @@ DEFAULTS = RuntimeNamespace(
     env_file=TOOLS_ENV_LOCAL_REL,
     no_env_file=False,
     output_json='',
-    use_mcp_auth_token_fallback=True,
 )
 
 # ============================================================================
@@ -56,7 +55,6 @@ def run(args: RuntimeNamespace, *, root: Path | None = None) -> int:
         env_file=str(args.env_file),
         no_env_file=bool(args.no_env_file),
         output_json=str(args.output_json),
-        use_mcp_auth_token_fallback=bool(args.use_mcp_auth_token_fallback),
         root=root,
     )
 
@@ -67,7 +65,6 @@ def run_control_plane_lock_check(
     env_file: str,
     no_env_file: bool,
     output_json: str,
-    use_mcp_auth_token_fallback: bool = True,
     root: Path | None = None,
 ) -> int:
     """Execute control-plane lock checks and optional report emission."""
@@ -78,7 +75,6 @@ def run_control_plane_lock_check(
             root=base_root,
             env_file=str(env_file),
             no_env_file=bool(no_env_file),
-            use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
         )
     else:
         environ = {}
@@ -93,7 +89,6 @@ def run_control_plane_lock_check(
         strict_readiness=bool(strict_readiness),
         env_file=str(env_file),
         no_env_file=bool(no_env_file),
-        use_mcp_auth_token_fallback=bool(use_mcp_auth_token_fallback),
     )
     report = write_diagnostic_report(
         root=base_root,
@@ -317,7 +312,6 @@ def _build_report(
     strict_readiness: bool,
     env_file: str,
     no_env_file: bool,
-    use_mcp_auth_token_fallback: bool,
 ) -> dict[str, object]:
     providers: dict[str, dict[str, object]] = {}
     for provider in sorted(statuses):
@@ -337,7 +331,6 @@ def _build_report(
         'inputs': {
             'env_file': str(env_file),
             'no_env_file': bool(no_env_file),
-            'use_mcp_auth_token_fallback': bool(use_mcp_auth_token_fallback),
         },
         'ok': not issues,
         'issue_count': len(issues),

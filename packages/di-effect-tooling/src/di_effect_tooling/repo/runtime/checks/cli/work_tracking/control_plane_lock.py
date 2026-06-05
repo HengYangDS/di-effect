@@ -15,7 +15,6 @@ from di_effect_tooling.cli.runtime_support.entrypoint import typer
 from di_effect_tooling.cli.runtime_support.contracts.env_file import env_file_option
 from di_effect_tooling.cli.runtime_support.contracts.env_file import no_env_file_option
 import di_effect_tooling.repo.work_tracking.checks.control_plane_lock as control_plane_lock_runtime
-from di_effect_tooling.work_tracking.runtime.env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 
 # ============================================================================
 # Types and Constants
@@ -54,11 +53,6 @@ def run(
         control_plane_lock_runtime.DEFAULTS.output_json,
         '--output-json',
         help='Optional JSON report output path (repo-relative when not absolute).',
-    ),
-    use_mcp_auth_token_fallback: bool = typer.Option(
-        control_plane_lock_runtime.DEFAULTS.use_mcp_auth_token_fallback,
-        '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     config_path: str | None = CONFIG_OPTION,
     config_section: str | None = CONFIG_SECTION_OPTION,

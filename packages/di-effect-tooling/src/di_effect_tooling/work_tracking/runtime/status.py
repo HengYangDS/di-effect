@@ -40,7 +40,6 @@ DEFAULTS = RuntimeNamespace(
     mcp_profile=None,
     env_file=TOOLS_ENV_LOCAL_REL,
     no_env_file=False,
-    use_mcp_auth_token_fallback=True,
     json_output=False,
 )
 
@@ -186,7 +185,6 @@ def _resolve_environ(
         root=root,
         env_file=str(getattr(args, 'env_file', TOOLS_ENV_LOCAL_REL) or TOOLS_ENV_LOCAL_REL),
         no_env_file=bool(getattr(args, 'no_env_file', False)),
-        use_mcp_auth_token_fallback=bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
     )
     return env_map
 

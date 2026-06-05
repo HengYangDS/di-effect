@@ -5,6 +5,7 @@
 # ============================================================================
 
 import importlib
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ import pytest
 from di_effect_tooling.repo.runtime.command_plane_registry.catalog import (
     iter_command_plane_command_specs,
 )
+from tests._tooling_entrypoints_support import run_capture
 
 # ============================================================================
 # Test Data
@@ -68,6 +70,13 @@ DELIVERY_COMMAND_PATHS = (
     ('repo', 'workflow', 'examples'),
     ('repo', 'workflow', 'data-platform', 'golden-path'),
 )
+MCP_AUTH_FALLBACK_REMOVED_HELP_MODULES = (
+    'di_effect_tooling.repo.autonomy.acceptance.problem_triggered.control',
+    'di_effect_tooling.repo.runtime.checks.cli.work_tracking.control_plane_lock',
+    'di_effect_tooling.work_tracking.runtime.cli.provider',
+    'di_effect_tooling.work_tracking.sync.project',
+    'di_effect_tooling.work_tracking.sync.reconcile',
+)
 
 # ============================================================================
 # Private Helpers
@@ -108,3 +117,14 @@ def test_canonical_modules_do_not_depend_on_direct_path_guards(rel_path: str) ->
 @pytest.mark.parametrize('command_path', DELIVERY_COMMAND_PATHS)
 def test_delivery_subcommands_are_command_plane_paths(command_path: tuple[str, ...]) -> None:
     assert command_path in _registered_paths()
+
+
+@pytest.mark.parametrize('module_name', MCP_AUTH_FALLBACK_REMOVED_HELP_MODULES)
+def test_canonical_help_does_not_expose_retired_mcp_auth_fallback(module_name: str) -> None:
+    result = run_capture([sys.executable, '-m', module_name, '--help'])
+    retired_flag = 'mcp-auth-token-' + 'fallback'
+    retired_field = 'use_' + 'mcp_auth_token_fallback'
+
+    assert result.returncode == 0
+    assert retired_flag not in result.stdout
+    assert retired_field not in result.stdout

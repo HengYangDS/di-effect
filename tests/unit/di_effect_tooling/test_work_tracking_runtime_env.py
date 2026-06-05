@@ -32,7 +32,6 @@ def test_load_work_tracking_env_overlay_reads_env_file_without_fallbacks(tmp_pat
         root=tmp_path,
         env_file='.env.tools.local',
         no_env_file=False,
-        use_mcp_auth_token_fallback=True,
         source_env={},
     )
 
@@ -54,7 +53,6 @@ def test_load_work_tracking_env_merges_process_env_and_overlay(tmp_path: Path) -
         root=tmp_path,
         env_file='.env.tools.local',
         no_env_file=False,
-        use_mcp_auth_token_fallback=True,
         source_env={
             'DI_EFFECT_GITLAB_URL': 'https://gitlab.internal',
             'DI_EFFECT_GITLAB_TOKEN': 'process-token',
@@ -78,7 +76,6 @@ def test_load_work_tracking_env_overlay_returns_empty_when_no_env_file_requested
         root=tmp_path,
         env_file='.env.tools.local',
         no_env_file=True,
-        use_mcp_auth_token_fallback=False,
         source_env={},
     )
 
@@ -103,7 +100,6 @@ def test_load_work_tracking_env_overlay_falls_back_to_tools_example_when_local_m
         root=tmp_path,
         env_file='.config/env/tools/.env.tools.local',
         no_env_file=False,
-        use_mcp_auth_token_fallback=False,
         source_env={},
     )
 
@@ -148,27 +144,22 @@ def test_normalize_work_tracking_env_file_cli_value_falls_back_to_canonical_defa
     assert normalize_work_tracking_env_file_cli_value(' .env.custom ') == '.env.custom'
 
 
-def test_build_work_tracking_env_cli_args_appends_reserved_flag() -> None:
+def test_build_work_tracking_env_cli_args_emits_only_env_file_controls() -> None:
     assert build_work_tracking_env_cli_args(
         env_file='.config/env/tools/.env.tools.local',
         no_env_file=False,
-        use_mcp_auth_token_fallback=True,
     ) == [
         '--env-file',
         '.config/env/tools/.env.tools.local',
-        '--use-mcp-auth-token-fallback',
     ]
     assert build_work_tracking_env_cli_args(
         env_file='',
         no_env_file=False,
-        use_mcp_auth_token_fallback=True,
     ) == [
         '--env-file',
         '.config/env/tools/.env.tools.local',
-        '--use-mcp-auth-token-fallback',
     ]
     assert build_work_tracking_env_cli_args(
         env_file='.config/env/tools/.env.tools.local',
         no_env_file=True,
-        use_mcp_auth_token_fallback=False,
-    ) == ['--no-env-file', '--no-mcp-auth-token-fallback']
+    ) == ['--no-env-file']

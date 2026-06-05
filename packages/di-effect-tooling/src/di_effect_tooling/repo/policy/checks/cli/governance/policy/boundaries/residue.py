@@ -420,6 +420,8 @@ def _active_alias_residue_issue(path: str, line_no: int, text: str) -> str:
         return f'{path}:{line_no} contains retired JSON config section marker'
     if _ACTIVE_BOOTSTRAP_CONFIG_NOOP_RE.search(text):
         return f'{path}:{line_no} contains retired bootstrap config no-op marker'
+    if _ACTIVE_MCP_AUTH_TOKEN_FALLBACK_RE.search(text):
+        return f'{path}:{line_no} contains retired MCP auth-token fallback marker'
     return ''
 
 
@@ -688,6 +690,12 @@ _ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE = re.compile(
 _ACTIVE_BOOTSTRAP_CONFIG_NOOP_RE = re.compile(
     r'\bCompatibility no-op retained\b|\bstable invocation surfaces\b',
     re.I,
+)
+_ACTIVE_MCP_AUTH_TOKEN_FALLBACK_RE = re.compile(
+    r'\buse_mcp_auth_token_fallback\b|'
+    r'--use-mcp-auth-token-fallback\b|'
+    r'--no-mcp-auth-token-fallback\b|'
+    r'\bWORK_TRACKING_MCP_FALLBACK_OPTION_HELP\b'
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

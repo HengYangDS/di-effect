@@ -41,7 +41,6 @@ from di_effect_tooling.cli.runtime_support.contracts.surface import quiet_option
 from di_effect_tooling.cli.runtime_support.typing.typer import TyperApp
 from di_effect_tooling.cli.runtime_support.typing.typer import TyperContext
 from di_effect_tooling.cli.runtime_support.typing.typer import TyperModule
-from di_effect_tooling.work_tracking.runtime.env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 
 # ============================================================================
 # Public API
@@ -335,11 +334,6 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
             '--report-json',
             help='Optional repo-relative JSON report path override.',
         ),
-        use_mcp_auth_token_fallback: bool = typer_module.Option(
-            True,
-            '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-            help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
-        ),
         responsible_agent_id: str | None = typer_module.Option(
             None,
             '--responsible-agent-id',
@@ -356,7 +350,6 @@ def register_root_commands(app: TyperApp, typer_module: TyperModule) -> None:  #
                 env_file=env_file,
                 no_env_file=no_env_file,
                 report_json=report_json,
-                use_mcp_auth_token_fallback=use_mcp_auth_token_fallback,
                 responsible_agent_id=str(responsible_agent_id or '').strip(),
                 json=json_output,
                 json_lines=json_lines,

@@ -53,7 +53,6 @@ from di_effect_tooling.repo.runtime.profile_defaults.sources import optional_pro
 from di_effect_tooling.repo.work_tracking.policy import mcp_profile_for_provider
 from di_effect_tooling.repo.work_tracking.providers import default_adapter_provider
 from di_effect_tooling.repo.work_tracking.providers import default_master_provider
-from di_effect_tooling.work_tracking.runtime.env import WORK_TRACKING_MCP_FALLBACK_OPTION_HELP
 from di_effect_tooling.work_tracking.runtime.env import build_work_tracking_env_cli_args
 
 # ============================================================================
@@ -85,7 +84,6 @@ DEFAULTS = RuntimeNamespace(
     continue_on_failure=bool(_PROFILE_DEFAULTS.get('continue_on_failure')),
     env_file=optional_profile_text(_PROFILE_DEFAULTS.get('env_file')) or TOOLS_ENV_LOCAL_REL,
     no_env_file=bool(_PROFILE_DEFAULTS.get('no_env_file')),
-    use_mcp_auth_token_fallback=bool(_PROFILE_DEFAULTS.get('use_mcp_auth_token_fallback')),
     run_id=optional_profile_text(_PROFILE_DEFAULTS.get('run_id')),
     output_json=str(
         _PROFILE_DEFAULTS.get('output_json') or AUTONOMY_PROBLEM_TRIGGERED_ACCEPTANCE_LATEST_JSON
@@ -138,11 +136,6 @@ def run(  # noqa: PLR0913
     no_env_file: bool = no_env_file_option(
         default=DEFAULTS.no_env_file,
         help_text='Skip dotenv overlay and use process env only.',
-    ),
-    use_mcp_auth_token_fallback: bool = typer.Option(
-        DEFAULTS.use_mcp_auth_token_fallback,
-        '--use-mcp-auth-token-fallback/--no-mcp-auth-token-fallback',
-        help=WORK_TRACKING_MCP_FALLBACK_OPTION_HELP,
     ),
     run_id: str | None = typer.Option(DEFAULTS.run_id, '--run-id', help='Run id override.'),
     output_json: str = typer.Option(DEFAULTS.output_json, '--output-json', help='Latest report.'),
@@ -213,7 +206,6 @@ def run_problem_triggered_acceptance(args: DynamicValue) -> int:
             'env_file': optional_profile_text(getattr(args, 'env_file', None))
             or TOOLS_ENV_LOCAL_REL,
             'no_env_file': bool(args.no_env_file),
-            'use_mcp_auth_token_fallback': bool(args.use_mcp_auth_token_fallback),
         },
         'steps': rows,
         'summary': {
@@ -359,7 +351,6 @@ def _env_cli_args(args: DynamicValue) -> list[str]:
     return build_work_tracking_env_cli_args(
         env_file=optional_profile_text(getattr(args, 'env_file', None)),
         no_env_file=bool(getattr(args, 'no_env_file', False)),
-        use_mcp_auth_token_fallback=bool(getattr(args, 'use_mcp_auth_token_fallback', True)),
     )
 
 

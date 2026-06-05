@@ -286,6 +286,31 @@ def test_collect_issues_flags_active_bootstrap_config_noop_markers() -> None:
     ]
 
 
+def test_collect_issues_flags_active_mcp_auth_token_fallback_markers() -> None:
+    flag = '--use-' + 'mcp-auth-token-fallback'
+    no_flag = '--no-' + 'mcp-auth-token-fallback'
+    field = 'use_' + 'mcp_auth_token_fallback'
+    helper = 'WORK_TRACKING_' + 'MCP_FALLBACK_OPTION_HELP'
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (71, f'option = "{flag}/{no_flag}"'),
+            (72, f'{field} = True'),
+            (73, f'help = {helper}'),
+        ],
+        'tests/unit/example_test.py': [
+            (16, 'assert "mcp-auth-token-fallback" not in help_text'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:71 contains retired MCP auth-token fallback marker',
+        'packages/di-effect-tooling/src/example.py:72 contains retired MCP auth-token fallback marker',
+        'packages/di-effect-tooling/src/example.py:73 contains retired MCP auth-token fallback marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [
