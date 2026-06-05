@@ -144,6 +144,8 @@ class _PyanAnalyzer(Protocol):
 class _PyanInnerScope(Protocol):
     analyzer: _PyanAnalyzer
     scopename: str
+    inner_ns: str
+    inner_scope_node: _PyanNode
     _skip_inner_scope: bool
 
 
@@ -217,9 +219,13 @@ def _patch_pyan_inner_scopes(pyan_module: _PyanModule) -> None:
         inner_ns = analyzer.get_node_of_current_namespace().get_name()
         if inner_ns not in analyzer.scopes:
             analyzer.name_stack.pop()
+            fallback_node = analyzer.get_node_of_current_namespace()
+            self.inner_ns = fallback_node.get_name()
+            self.inner_scope_node = fallback_node
             self._skip_inner_scope = True
             return self
         self._skip_inner_scope = False
+        self.inner_ns = inner_ns
         analyzer.scope_stack.append(analyzer.scopes[inner_ns])
         analyzer.context_stack.append(scopename)
         return self

@@ -125,6 +125,103 @@ def test_build_call_graph_artifact_suppresses_pyan_info_logs(
     assert 'important pyan warning' in caplog.text
 
 
+def test_inner_scope_patch_preserves_pyan260_inner_namespace() -> None:
+    exits = []
+
+    class Node:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def get_name(self) -> str:
+            return self.name
+
+    class Analyzer:
+        def __init__(self) -> None:
+            self.name_stack = ['pkg']
+            self.scopes = {'pkg.<listcomp>': _Scope(type='function', defs={})}
+            self.scope_stack = []
+            self.context_stack = []
+
+        def get_node_of_current_namespace(self) -> Node:
+            return Node('.'.join(self.name_stack))
+
+    class ExecuteInInnerScope:
+        def __init__(self, analyzer: Analyzer, scopename: str) -> None:
+            self.analyzer = analyzer
+            self.scopename = scopename
+
+        def __enter__(self) -> object:
+            raise AssertionError('patched __enter__ should replace this method')
+
+        def __exit__(self, _errtype: object, _errvalue: object, _traceback: object) -> bool:
+            exits.append(self.inner_ns)
+            return False
+
+    pyan_module = TestNamespace(anutils=TestNamespace(ExecuteInInnerScope=ExecuteInInnerScope))
+
+    module._patch_pyan_inner_scopes(cast(module._PyanModule, pyan_module))
+
+    analyzer = Analyzer()
+    context = ExecuteInInnerScope(analyzer, '<listcomp>')
+
+    assert context.__enter__() is context
+    assert context.inner_ns == 'pkg.<listcomp>'
+    assert analyzer.context_stack == ['<listcomp>']
+    assert len(analyzer.scope_stack) == 1
+    assert context.__exit__(None, None, None) is False
+    assert exits == ['pkg.<listcomp>']
+
+
+def test_inner_scope_patch_exposes_fallback_namespace_when_scope_is_skipped() -> None:
+    exits = []
+
+    class Node:
+        def __init__(self, name: str) -> None:
+            self.name = name
+
+        def get_name(self) -> str:
+            return self.name
+
+    class Analyzer:
+        def __init__(self) -> None:
+            self.name_stack = ['pkg']
+            self.scopes = {'pkg': _Scope(type='module', defs={})}
+            self.scope_stack = []
+            self.context_stack = []
+
+        def get_node_of_current_namespace(self) -> Node:
+            return Node('.'.join(self.name_stack))
+
+    class ExecuteInInnerScope:
+        def __init__(self, analyzer: Analyzer, scopename: str) -> None:
+            self.analyzer = analyzer
+            self.scopename = scopename
+
+        def __enter__(self) -> object:
+            raise AssertionError('patched __enter__ should replace this method')
+
+        def __exit__(self, _errtype: object, _errvalue: object, _traceback: object) -> bool:
+            exits.append('original exit called')
+            return False
+
+    pyan_module = TestNamespace(anutils=TestNamespace(ExecuteInInnerScope=ExecuteInInnerScope))
+
+    module._patch_pyan_inner_scopes(cast(module._PyanModule, pyan_module))
+
+    analyzer = Analyzer()
+    context = ExecuteInInnerScope(analyzer, '<listcomp>')
+
+    assert context.__enter__() is context
+    assert context.inner_ns == 'pkg'
+    assert context.inner_scope_node.get_name() == 'pkg'
+    assert context._skip_inner_scope is True
+    assert analyzer.name_stack == ['pkg']
+    assert analyzer.scope_stack == []
+    assert analyzer.context_stack == []
+    assert context.__exit__(None, None, None) is False
+    assert exits == []
+
+
 def test_pep695_type_parameter_scopes_project_to_pyan_function_names() -> None:
     class_scope = _Scope(type='class', defs={'from_callable': None})
     function_scope = _Scope(type='function', defs={'fn': None})

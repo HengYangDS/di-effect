@@ -12,6 +12,7 @@ Boundary: one semantic owner for snapshot construction; signal rows and accumula
 from collections.abc import Mapping
 from collections.abc import Sequence
 from pathlib import Path
+from typing import cast
 
 from attrs import define
 from attrs import field
@@ -547,7 +548,7 @@ def _build_routing_snapshot_payload(
 def _dict_list(value: object) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
-    return [item for item in value if isinstance(item, dict)]
+    return [cast(dict[str, object], item) for item in value if isinstance(item, dict)]
 
 
 def _entry_count_sum(rows: Sequence[Mapping[str, object]]) -> int:
