@@ -20,7 +20,7 @@ from examples.data_platform.orchestration._factor_scheduler.runner import run_fa
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
     return run_factor_scheduler_demo()
 

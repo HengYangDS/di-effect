@@ -1,6 +1,7 @@
 # Feature Store Examples
 
 `feature_store/` owns the data-platform feature-store reference example.
+The public module is a payload runner: `main()` returns `dict[str, object]`.
 
 ## Public Example
 

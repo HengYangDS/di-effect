@@ -54,20 +54,32 @@ evidence closure through the filesystem runtime. Evidence and generated artifact
 
 ---
 
+## Proof Kinds
+
+The catalog assigns every public data-platform path one proof kind:
+
+- Payload runners return `dict[str, object]` and are part of the default data-platform examples
+  workflow.
+- Exit-code runners return `int` and provide local smoke proof for service-style examples.
+- The e2e runner returns `dict[str, object]` but only runs behind `--include-e2e`.
+- Spec sources expose builders such as `build_*_spec(...)` and do not define `main()`.
+
+---
+
 ## Leaves
 
-| Leaf                               | Current role                                                                                 |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- |
-| [`ingestion/`](ingestion/)         | Source connector and storage entrypoints feeding pipeline specs.                             |
-| [`cdc_pit/`](cdc_pit/)             | CDC event normalization, checkpoints, watermarks, and point-in-time state.                   |
-| [`fusion/`](fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            |
-| [`quant/`](quant/)                 | Quant-like current LTS reference workflows, compiled orchestration, and projection bundles.  |
-| [`governance/`](governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. |
-| [`observability/`](observability/) | Monitoring, health snapshots, watermarks, and hot-path data-map checks.                      |
-| [`orchestration/`](orchestration/) | DI-backed service orchestration examples and compile-boundary guidance.                      |
-| [`streaming/`](streaming/)         | Micro-batch processing with PIT parity and monitoring payloads.                              |
-| [`feature_store/`](feature_store/) | Feature computation, quality checks, serving payloads, and lineage snapshots.                |
-| [`hot_path/`](hot_path/)           | Hot-path specs compiled before Airflow and Dagster projection bundles.                       |
+| Leaf                               | Current role                                                                                 | Default proof                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`ingestion/`](ingestion/)         | Source connector and storage entrypoints feeding pipeline specs.                             | Payload runners.                                 |
+| [`cdc_pit/`](cdc_pit/)             | CDC event normalization, checkpoints, watermarks, and point-in-time state.                   | Payload runners.                                 |
+| [`fusion/`](fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                 |
+| [`quant/`](quant/)                 | Quant-like current LTS reference workflows, compiled orchestration, and projection bundles.  | Payload runners plus opt-in e2e runner.          |
+| [`governance/`](governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.   |
+| [`observability/`](observability/) | Monitoring, health snapshots, watermarks, and hot-path data-map checks.                      | Payload runners.                                 |
+| [`orchestration/`](orchestration/) | DI-backed service orchestration examples and compile-boundary guidance.                      | Exit-code local smoke runners.                   |
+| [`streaming/`](streaming/)         | Micro-batch processing with PIT parity and monitoring payloads.                              | Payload runner.                                  |
+| [`feature_store/`](feature_store/) | Feature computation, quality checks, serving payloads, and lineage snapshots.                | Payload runner.                                  |
+| [`hot_path/`](hot_path/)           | Hot-path specs compiled before Airflow and Dagster projection bundles.                       | Spec-source only; projection helpers are private. |
 
 `_runtime/` contains shared data-platform helper code. It is private support for these leaves, not a
 public example family.

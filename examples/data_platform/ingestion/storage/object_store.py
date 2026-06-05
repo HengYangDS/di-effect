@@ -21,7 +21,7 @@ from examples.data_platform.ingestion._object_store.runner import build_object_s
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return build_object_store_payload()
 

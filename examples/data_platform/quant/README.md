@@ -9,6 +9,10 @@ Airflow, Dagster, Prefect, DolphinScheduler, warehouses, metadata portals, linea
 model registries are downstream or target-design boundaries unless a separate adapter proof promotes
 them.
 
+`fundamental_pit.py`, `minute_bars.py`, and `tick_snapshot.py` are payload runners.
+`daily_factor_pipeline.py` is the opt-in e2e payload runner and is excluded from the default
+data-platform examples workflow.
+
 ## Public Examples
 
 | File                                                   | Current role                                                                                      |

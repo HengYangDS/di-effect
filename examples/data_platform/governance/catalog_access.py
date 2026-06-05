@@ -23,7 +23,7 @@ from examples.data_platform.governance._catalog_access.runner import (
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_catalog_governance_payload_summary()
 

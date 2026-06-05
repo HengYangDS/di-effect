@@ -22,7 +22,7 @@ from examples.data_platform.quant._daily_factor_pipeline._e2e.runners import (
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_quant_daily_e2e_payload()
 

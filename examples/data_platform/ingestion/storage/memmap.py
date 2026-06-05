@@ -21,7 +21,7 @@ from examples.data_platform.ingestion._memmap_storage.runner import _build_memma
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_memmap_payload()
 

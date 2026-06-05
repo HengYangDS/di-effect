@@ -21,7 +21,7 @@ from examples.data_platform.ingestion._hybrid_storage.runner import _build_db_ob
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_db_object_store_payload()
 

@@ -1,6 +1,7 @@
 # Data Ingestion Examples
 
 `ingestion/` owns data-platform examples for source connectors and storage entrypoints.
+Public modules in this leaf are payload runners: `main()` returns `dict[str, object]`.
 
 ## Public Areas
 

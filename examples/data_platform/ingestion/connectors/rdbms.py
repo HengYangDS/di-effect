@@ -21,7 +21,7 @@ from examples.data_platform.ingestion._rdbms_connector.runner import _build_rdbm
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_rdbms_payload()
 

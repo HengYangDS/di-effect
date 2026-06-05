@@ -21,7 +21,7 @@ from examples.data_platform.quant._fundamental_pit.runner import build_a_share_f
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return build_a_share_fundamental_payload()
 

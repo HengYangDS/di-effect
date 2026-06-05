@@ -23,7 +23,7 @@ from examples.data_platform.observability._hot_path_health.runner import (
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _run_hot_path_health_reference()
 

@@ -32,6 +32,8 @@ competing hand-written inventories.
 | Public docstrings were only partially shaped.   | Every cataloged public Python entrypoint now declares responsibility, usage, and boundary.                        |
 | Some public runners returned implicitly.        | Public narrative runners now return explicit exit codes; payload examples continue returning deterministic data.  |
 | Public code retained stale runtime idioms.      | Factory, marker, computation, and pipeline DSL runners now use current DI and local-runner contracts.             |
+| Data-platform proof kinds were implicit.        | The catalog now splits payload runners, exit-code runners, opt-in e2e, and spec sources.                         |
+| Data-platform public `main()` shapes were broad. | Public entrypoints now declare `dict[str, object]` payloads or `int` exit-code contracts.                        |
 
 ---
 
@@ -54,6 +56,8 @@ competing hand-written inventories.
 
 ### Phase 3: Tighten Data-Platform Semantics
 
+- Keep data-platform proof-kind classification in `example_catalog.py` authoritative: payload
+  runners, exit-code runners, opt-in e2e, and spec sources must stay disjoint.
 - Review each data-platform leaf for one durable subject, one narrative README, and one proof path.
 - Promote repeated helper behavior into `examples/data_platform/_runtime/` only when multiple leaves
   need the same implementation detail.

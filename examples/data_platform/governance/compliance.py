@@ -23,7 +23,7 @@ from examples.data_platform.governance._compliance.runner import (
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return build_compliance_guardrail_payload_summary()
 

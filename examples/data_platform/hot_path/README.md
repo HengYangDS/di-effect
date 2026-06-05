@@ -3,6 +3,8 @@
 `hot_path/` owns the canonical event-driven and reconcile pipeline specs shared by orchestration
 projections. It is a current LTS example of the compile-before-projection boundary for hot-path
 plans, not a provider runtime activation surface.
+The public module is a spec source: it exposes `build_*_spec(...)` functions and does not define
+`main()`.
 
 ## Public Example
 
@@ -29,8 +31,10 @@ provider execution.
 
 ---
 
-## Run
+## Proof
 
 ```bash
-di-effect repo workflow examples --example examples.data_platform.hot_path.pipeline
+di-effect test run --pytest-args tests/unit/examples/test_hot_path_pipelines.py \
+  tests/unit/examples/test_data_platform_orchestration_helpers.py \
+  --no-coverage --no-report --no-env-file
 ```

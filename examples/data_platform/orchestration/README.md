@@ -4,6 +4,7 @@
 wire runtime services. Provider adapter projection for data-platform specs is demonstrated by the
 quant and hot-path support modules, and those paths must compile repo-owned orchestration sources
 before projection.
+Public modules in this leaf are exit-code local smoke runners: `main()` returns `int`.
 
 ## Public Examples
 

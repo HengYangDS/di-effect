@@ -21,7 +21,7 @@ from examples.data_platform.fusion._multi_sink.runner import _build_multi_sink_p
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_multi_sink_payload()
 

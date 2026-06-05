@@ -21,7 +21,7 @@ from examples.data_platform.ingestion._dataframe_io.demo import build_dataframe_
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return build_dataframe_io_demo()
 

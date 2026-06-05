@@ -21,7 +21,7 @@ from examples.data_platform.feature_store.runtime.runner import _build_feature_s
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_feature_store_payload_summary()
 

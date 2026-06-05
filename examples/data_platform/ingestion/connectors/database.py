@@ -21,7 +21,7 @@ from examples.data_platform.ingestion._database.demo import build_connector_demo
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return build_connector_demo()
 

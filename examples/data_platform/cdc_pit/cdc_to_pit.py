@@ -21,7 +21,7 @@ from examples.data_platform.cdc_pit._cdc_to_pit.runner import _build_cdc_pit_pay
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_cdc_pit_payload()
 

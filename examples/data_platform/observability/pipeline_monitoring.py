@@ -23,7 +23,7 @@ from examples.data_platform.observability._pipeline_monitoring.runner import (
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_pipeline_monitoring_payload_summary()
 

@@ -21,7 +21,7 @@ from examples.data_platform.fusion._multi_source_pit.runner import _build_multi_
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_multi_source_pit_payload()
 

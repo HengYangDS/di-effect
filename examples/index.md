@@ -78,18 +78,18 @@ tables below list public entrypoints for lookup and command selection. Private `
 implementation support, including compiled orchestration and projection helpers, but are not
 separate example families.
 
-| Leaf                                             | Current role                                                                                 |
-| ------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| [`ingestion/`](data_platform/ingestion/)         | Source connectors and storage entrypoints feeding pipeline specs.                            |
-| [`cdc_pit/`](data_platform/cdc_pit/)             | CDC event handling and point-in-time state.                                                  |
-| [`fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            |
-| [`quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and projection sources.                           |
-| [`governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. |
-| [`observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and health snapshots.                                   |
-| [`orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary guidance.                                |
-| [`streaming/`](data_platform/streaming/)         | Stream and micro-batch processing with PIT parity.                                           |
-| [`feature_store/`](data_platform/feature_store/) | Feature-store reference pipeline and serving payloads.                                       |
-| [`hot_path/`](data_platform/hot_path/)           | Hot-path specs compiled before provider projection bundles.                                  |
+| Leaf                                             | Current role                                                                                 | Public proof kind                                |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| [`ingestion/`](data_platform/ingestion/)         | Source connectors and storage entrypoints feeding pipeline specs.                            | Payload runners.                                 |
+| [`cdc_pit/`](data_platform/cdc_pit/)             | CDC event handling and point-in-time state.                                                  | Payload runners.                                 |
+| [`fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                 |
+| [`quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and projection sources.                           | Payload runners plus opt-in e2e runner.          |
+| [`governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.   |
+| [`observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and health snapshots.                                   | Payload runners.                                 |
+| [`orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary guidance.                                | Exit-code local smoke runners.                   |
+| [`streaming/`](data_platform/streaming/)         | Stream and micro-batch processing with PIT parity.                                           | Payload runner.                                  |
+| [`feature_store/`](data_platform/feature_store/) | Feature-store reference pipeline and serving payloads.                                       | Payload runner.                                  |
+| [`hot_path/`](data_platform/hot_path/)           | Hot-path specs compiled before provider projection bundles.                                  | Spec-source only; projection helpers are private. |
 
 ### Ingestion
 

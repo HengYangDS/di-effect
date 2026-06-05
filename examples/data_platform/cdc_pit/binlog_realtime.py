@@ -21,7 +21,7 @@ from examples.data_platform.cdc_pit._binlog_realtime.runner import run_binlog_cd
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return run_binlog_cdc_demo()
 

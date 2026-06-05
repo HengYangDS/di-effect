@@ -63,6 +63,7 @@ the human lookup projection over that catalog.
 | External governance observe/advise  | [`data_platform/governance/external_runtime_profile/`](data_platform/governance/external_runtime_profile/) |
 | Data-platform golden path artifacts | `di-effect repo workflow data-platform golden-path`                                                        |
 | Orchestration precompile boundary   | `compile_orchestration_source(...)` before provider adapters or projection bundles                         |
+| Data-platform proof-kind catalog    | `DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS`, `DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS`, e2e, and spec-source paths |
 | Runtime artifact placement          | Root `var/` buckets, never `examples/var/`                                                                 |
 
 Current support is profile-driven planning plus explicit local observe/advise/apply proof and

@@ -1,6 +1,7 @@
 # Data Fusion Examples
 
 `fusion/` owns examples for combining data across sources and sinks.
+Public modules in this leaf are payload runners: `main()` returns `dict[str, object]`.
 
 ## Public Examples
 

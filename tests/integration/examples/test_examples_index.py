@@ -10,6 +10,16 @@ from pathlib import Path
 
 import pytest
 
+from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_E2E_EXAMPLE_PATH
+from di_effect_tooling.workflow.execution.example_catalog import (
+    DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS,
+)
+from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import (
+    DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS,
+)
+from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_SPEC_SOURCE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXAMPLE_PATHS
 from tests._factories import repository_root
 
@@ -58,6 +68,17 @@ class _FunctionReturnCounter(ast.NodeVisitor):
 
     def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:  # noqa: N802 - ast hook
         """Skip nested async function definitions."""
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _assert_no_duplicates(name: str, values: tuple[str, ...]) -> None:
+    """Assert one catalog tuple is unique."""
+    duplicates = sorted({value for value in values if values.count(value) > 1})
+    assert duplicates == [], name
 
 
 # ============================================================================
@@ -110,6 +131,95 @@ def test_cataloged_public_examples_declare_usage_boundary() -> None:
         missing = tuple(label for label in PUBLIC_DOCSTRING_LABELS if label not in docstring)
         if missing:
             offenders[example_path] = missing
+
+    assert offenders == {}
+
+
+def test_data_platform_catalog_declares_disjoint_proof_kinds() -> None:
+    _assert_no_duplicates('payload examples', DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS)
+    _assert_no_duplicates('exit-code examples', DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS)
+    _assert_no_duplicates('runnable examples', DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS)
+    _assert_no_duplicates('spec-source examples', DATA_PLATFORM_SPEC_SOURCE_PATHS)
+    _assert_no_duplicates('public examples', DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS)
+
+    payload = set(DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS)
+    exit_code = set(DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS)
+    e2e = {DATA_PLATFORM_E2E_EXAMPLE_PATH}
+    spec_source = set(DATA_PLATFORM_SPEC_SOURCE_PATHS)
+
+    assert len(payload | exit_code | e2e | spec_source) == (
+        len(payload) + len(exit_code) + len(e2e) + len(spec_source)
+    )
+    assert (
+        *DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS,
+        *DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS,
+    ) == DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS
+    assert set(DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS) == payload | exit_code | e2e | spec_source
+
+
+def test_data_platform_public_entrypoint_contracts_match_proof_kind() -> None:
+    root = repository_root()
+
+    expected_main_returns = dict.fromkeys(DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS, 'dict[str, object]')
+    expected_main_returns[DATA_PLATFORM_E2E_EXAMPLE_PATH] = 'dict[str, object]'
+    expected_main_returns.update(dict.fromkeys(DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS, 'int'))
+
+    offenders = {}
+    for example_path, expected_return in expected_main_returns.items():
+        module = ast.parse((root / example_path).read_text(encoding='utf-8'))
+        main_functions = [
+            node
+            for node in module.body
+            if isinstance(node, ast.FunctionDef) and node.name == 'main'
+        ]
+        annotation = (
+            ast.unparse(main_functions[0].returns)
+            if len(main_functions) == 1 and main_functions[0].returns
+            else '<missing>'
+        )
+        if len(main_functions) != 1 or annotation != expected_return:
+            offenders[example_path] = {
+                'main_functions': len(main_functions),
+                'annotation': annotation,
+                'expected': expected_return,
+            }
+
+    for example_path in DATA_PLATFORM_SPEC_SOURCE_PATHS:
+        module = ast.parse((root / example_path).read_text(encoding='utf-8'))
+        main_functions = [
+            node
+            for node in module.body
+            if isinstance(node, ast.FunctionDef) and node.name == 'main'
+        ]
+        spec_builders = [
+            node.name
+            for node in module.body
+            if isinstance(node, ast.FunctionDef)
+            and node.name.startswith('build_')
+            and node.name.endswith('_spec')
+        ]
+        if main_functions or not spec_builders:
+            offenders[example_path] = {
+                'main_functions': len(main_functions),
+                'spec_builders': spec_builders,
+                'expected': 'spec-source without main',
+            }
+
+    assert offenders == {}
+
+
+def test_data_platform_public_entrypoints_have_leaf_readmes() -> None:
+    root = repository_root()
+
+    offenders = {}
+    for example_path in DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS:
+        parts = Path(example_path).parts
+        if parts[:2] != ('examples', 'data_platform') or len(parts) < 3:
+            offenders[example_path] = 'not under examples/data_platform/<leaf>'
+            continue
+        readme = root / 'examples' / 'data_platform' / parts[2] / 'README.md'
+        if not readme.exists():
+            offenders[example_path] = readme.relative_to(root).as_posix()
 
     assert offenders == {}
 

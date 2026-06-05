@@ -44,14 +44,18 @@ from di_effect_stdlib.logging.output import ConsoleOutput
 output = ConsoleOutput()
 
 
-def main() -> None:
+def main() -> dict[str, object]:
     """Run the example."""
     output.section("<Example title>")
+    return {"example_subject": "<subject>"}
 
 
 if __name__ == "__main__":
     main()
 ```
+
+Use `main() -> int` only for service-style local smoke examples whose proof is an exit code. Use
+builder functions such as `build_*_spec(...)` without `main()` for spec-source examples.
 
 ## Naming Rules
 

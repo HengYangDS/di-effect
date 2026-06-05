@@ -8,6 +8,9 @@ state, advice, proof, evidence, Chronicle, and projection refs. Catalog and line
 metadata-shaped payloads; they do not make DataHub, OpenMetadata, OpenLineage, or any external
 portal the semantic owner of current support.
 
+The Python public modules are payload runners: `main()` returns `dict[str, object]`.
+`external_runtime_profile/` is a profile fixture, not a Python runner.
+
 ## Public Examples
 
 | File                                                     | Current role                                                             |

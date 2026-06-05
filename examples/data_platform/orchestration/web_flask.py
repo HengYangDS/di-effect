@@ -20,7 +20,7 @@ from examples.data_platform.orchestration._web_flask.runner import run_web_flask
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
     return run_web_flask_demo()
 

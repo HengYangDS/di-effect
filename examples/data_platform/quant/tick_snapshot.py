@@ -21,7 +21,7 @@ from examples.data_platform.quant._tick_snapshot.runner import build_a_share_tic
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return build_a_share_tick_snapshot_payload()
 

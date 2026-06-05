@@ -1,7 +1,7 @@
 """Canonical repository examples catalog.
 
 Responsibility:
-    Own workflow example path selection.
+    Own workflow example path selection and proof-kind classification.
 Usage:
     Import constants from workflow controls and tests.
 Boundary:
@@ -35,7 +35,7 @@ PIPELINE_DSL_EXAMPLE_PATHS = (
     'examples/pipeline_dsl/spec_plan_runner.py',
 )
 
-DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS = (
+DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS = (
     'examples/data_platform/ingestion/connectors/database.py',
     'examples/data_platform/ingestion/connectors/dataframe.py',
     'examples/data_platform/ingestion/connectors/rdbms.py',
@@ -58,10 +58,18 @@ DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS = (
     'examples/data_platform/governance/compliance.py',
     'examples/data_platform/observability/pipeline_monitoring.py',
     'examples/data_platform/observability/hot_path_health.py',
-    'examples/data_platform/orchestration/factor_scheduler.py',
-    'examples/data_platform/orchestration/web_flask.py',
     'examples/data_platform/streaming/micro_batch.py',
     'examples/data_platform/feature_store/reference_pipeline.py',
+)
+
+DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS = (
+    'examples/data_platform/orchestration/factor_scheduler.py',
+    'examples/data_platform/orchestration/web_flask.py',
+)
+
+DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS = (
+    *DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS,
+    *DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS,
 )
 
 DATA_PLATFORM_SPEC_SOURCE_PATHS = ('examples/data_platform/hot_path/pipeline.py',)

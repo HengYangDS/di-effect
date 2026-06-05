@@ -21,7 +21,7 @@ from examples.data_platform.quant._minute_bars.runner import build_a_share_minut
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return build_a_share_minute_payload()
 

@@ -23,7 +23,7 @@ from examples.data_platform.governance._datahub_integration.runner import (
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_datahub_catalog_payload_reference()
 

@@ -21,7 +21,7 @@ from examples.data_platform.ingestion._redis_snapshot.runner import _build_redis
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_redis_snapshot_payload()
 

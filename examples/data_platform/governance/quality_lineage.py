@@ -21,7 +21,7 @@ from examples.data_platform.governance._quality_lineage.runner import _run_quali
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _run_quality_lineage_reference()
 

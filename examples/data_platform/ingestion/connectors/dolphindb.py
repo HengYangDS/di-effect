@@ -23,7 +23,7 @@ from examples.data_platform.ingestion._dolphindb_timeseries.runner import (
 # ============================================================================
 
 
-def main() -> object:
+def main() -> dict[str, object]:
     """Run the example."""
     return _build_dolphindb_memmap_payload()
 
