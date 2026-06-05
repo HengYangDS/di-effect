@@ -58,6 +58,12 @@ _EXPECTED_SURFACE_IDS = (
 _REQUIRED_EXTERNAL_REFERENCE_IDS = frozenset(
     {'openspec-upstream', 'github-spec-kit', 'superpowers', 'mcp'}
 )
+_EXTERNAL_VOCABULARY_TARGET_SURFACE_IDS = frozenset({'agent-entrypoints', 'active-directives'})
+_EXTERNAL_REFERENCE_TERM_ALIASES = {
+    'github-spec-kit': ('Spec Kit', 'spec-kit'),
+    'openspec-upstream': ('OpenSpec upstream',),
+    'superpowers': ('Superpowers', 'obra/superpowers'),
+}
 _REQUIRED_CONSTRAINT_IDS = frozenset(
     {
         'best-practice-research',
@@ -127,6 +133,7 @@ def collect_agent_harness_surface_map_issues(root: Path) -> Sequence[str]:
     _collect_authority_issues(root, payload, issues)
     _collect_surface_family_issues(root, payload, issues)
     _collect_external_reference_issues(payload, issues)
+    _collect_external_vocabulary_drift_issues(root, payload, issues)
     _collect_id_list_issues(
         payload,
         issues,
@@ -290,6 +297,88 @@ def _collect_external_reference_issues(
             issues.append(
                 f'{MAP_REL_PATH.as_posix()}: external_reference_models[{ref_id}].repo_decision must keep the reference evidentiary or non-authoritative'
             )
+
+
+def _collect_external_vocabulary_drift_issues(
+    root: Path,
+    payload: Mapping[str, object],
+    issues: list[str],
+) -> None:
+    surface_ids = frozenset(
+        _string(item.get('id')) for item in _mapping_list(payload.get('surface_families'))
+    )
+    terms = _external_reference_terms(payload, local_surface_ids=surface_ids)
+    if not terms:
+        return
+    for rel_path in _external_vocabulary_target_paths(root, payload):
+        source_path = root / rel_path
+        try:
+            source = read_text(source_path, encoding='utf-8')
+        except OSError as exc:
+            issues.append(
+                f'{MAP_REL_PATH.as_posix()}: external vocabulary target unreadable '
+                f'{rel_path}: {exc}'
+            )
+            continue
+        for line_no, line in enumerate(source.splitlines(), 1):
+            for term in terms:
+                if term.lower() not in line.lower():
+                    continue
+                issues.append(
+                    f'{MAP_REL_PATH.as_posix()}: external vocabulary drift in '
+                    f'{rel_path}:{line_no}: external harness analogue {term!r} must stay '
+                    'in research evidence or OpenSpec rationale, not agent authority'
+                )
+                break
+
+
+def _external_reference_terms(
+    payload: Mapping[str, object],
+    *,
+    local_surface_ids: frozenset[str],
+) -> tuple[str, ...]:
+    terms: set[str] = set()
+    for item in _mapping_list(payload.get('external_reference_models')):
+        ref_id = _string(item.get('id'))
+        if not ref_id or ref_id in local_surface_ids:
+            continue
+        terms.update(
+            term.strip()
+            for term in _EXTERNAL_REFERENCE_TERM_ALIASES.get(ref_id, ())
+            if term.strip()
+        )
+        name = _string(item.get('name'))
+        if name:
+            terms.add(name)
+    return tuple(sorted(terms, key=lambda value: (-len(value), value.lower())))
+
+
+def _external_vocabulary_target_paths(
+    root: Path,
+    payload: Mapping[str, object],
+) -> tuple[str, ...]:
+    targets: set[str] = set()
+    for family in _mapping_list(payload.get('surface_families')):
+        if _string(family.get('id')) not in _EXTERNAL_VOCABULARY_TARGET_SURFACE_IDS:
+            continue
+        for raw_path in _string_tuple(family.get('canonical_paths')):
+            targets.update(_resolved_text_target_paths(root, raw_path))
+    return tuple(sorted(targets))
+
+
+def _resolved_text_target_paths(root: Path, raw_path: str) -> tuple[str, ...]:
+    if not raw_path or raw_path.startswith('var/'):
+        return ()
+    if '*' in raw_path:
+        return tuple(
+            sorted(
+                path.relative_to(root).as_posix() for path in root.glob(raw_path) if path.is_file()
+            )
+        )
+    path = root / raw_path
+    if path.is_file():
+        return (path.relative_to(root).as_posix(),)
+    return ()
 
 
 def _collect_id_list_issues(

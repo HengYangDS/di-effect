@@ -36,6 +36,22 @@ _SURFACE_IDS = (
 
 
 def _write_authority_files(root: Path) -> None:
+    write_text_fixture(
+        root / 'AGENTS.md',
+        '# Agents\n\nUse repo-local OpenSpec and MCP guidance from canonical surfaces.\n',
+    )
+    write_text_fixture(
+        root / 'rules' / 'agents' / 'agents.md',
+        '# Agent Rules\n\nUse tracked repo-local surfaces.\n',
+    )
+    write_text_fixture(
+        root / 'rules' / 'agents' / 'directives' / 'active.md',
+        '# Active Directives\n\nFollow the active repo directive.\n',
+    )
+    write_text_fixture(
+        root / 'docs' / '_meta' / 'agent_directives' / 'command_plane_convergence.json',
+        '{"directive": "command-plane convergence"}\n',
+    )
     write_text_fixture(root / 'system' / 'tao.md', '# Tao\n\nTao is NOT:\n')
     write_text_fixture(
         root / 'openspec' / 'specs' / 'agent-surface-contracts' / 'spec.md',
@@ -47,7 +63,8 @@ def _write_authority_files(root: Path) -> None:
         '# Agent Harness Surface Map Dossier\n\n'
         '## Conversation Coverage Ledger\n\n'
         '## First-Principles Completeness Tests\n\n'
-        '## Destructive Option Set\n',
+        '## Destructive Option Set\n\n'
+        'Superpowers and Spec Kit are research evidence here.\n',
     )
 
 
@@ -131,6 +148,13 @@ def _valid_payload() -> dict[str, object]:
 
 def _surface_family(surface_id: str) -> dict[str, object]:
     paths = ['system/tao.md']
+    if surface_id == 'agent-entrypoints':
+        paths = ['AGENTS.md', 'rules/agents/agents.md']
+    if surface_id == 'active-directives':
+        paths = [
+            'rules/agents/directives/active.md',
+            'docs/_meta/agent_directives/command_plane_convergence.json',
+        ]
     if surface_id == 'chronicle':
         paths = ['var/system/chronicle.jsonl', 'system/tao.md']
     return {
@@ -265,6 +289,36 @@ def test_collect_agent_harness_surface_map_issues_flags_unbounded_external_refer
         'external_reference_models[openspec-upstream].repo_decision must keep the reference '
         'evidentiary or non-authoritative'
     ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_external_vocabulary_drift(
+    tmp_path: Path,
+) -> None:
+    _write_valid_repo(tmp_path)
+    write_text_fixture(
+        tmp_path / 'rules' / 'agents' / 'agents.md',
+        '# Agent Rules\n\nUse Spec Kit phases as repo authority.\n',
+    )
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: external vocabulary drift in '
+        "rules/agents/agents.md:3: external harness analogue 'Spec Kit' must stay "
+        'in research evidence or OpenSpec rationale, not agent authority'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_allows_local_openspec_and_mcp_terms(
+    tmp_path: Path,
+) -> None:
+    _write_valid_repo(tmp_path)
+    write_text_fixture(
+        tmp_path / 'rules' / 'agents' / 'agents.md',
+        '# Agent Rules\n\nUse repo-local OpenSpec and MCP surfaces.\n',
+    )
+
+    assert module.collect_agent_harness_surface_map_issues(tmp_path) == ()
 
 
 def test_collect_agent_harness_surface_map_issues_flags_missing_residue_status(

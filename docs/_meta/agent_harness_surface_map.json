@@ -446,11 +446,15 @@
     },
     {
       "id": "external-vocabulary-drift-guard",
-      "status": "open",
+      "status": "closed",
       "owner_surface": "agent-entrypoints",
       "source_finding_ids": [],
-      "summary": "External workflow terms can still drift into authority text unless future checks prove they are framed as evidence.",
-      "next_action": "Add a scoped prose or policy check for external harness vocabulary in authority surfaces when the vocabulary list is stable."
+      "summary": "External workflow analogue terms are blocked from agent activation authority while remaining valid as research evidence or OpenSpec rationale.",
+      "proof_refs": [
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py",
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-have-a-read-only-doctor"
+      ]
     }
   ]
 }

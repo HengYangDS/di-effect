@@ -2284,6 +2284,15 @@ the machine-readable harness map without creating a new harness authority.
   comparison, or non-authoritative input
 - AND the check MUST NOT promote external references into repository authority
 
+#### Scenario: doctor blocks external vocabulary drift in agent authority
+
+- GIVEN the harness map declares external reference models and agent activation authority surfaces
+- WHEN `di-effect repo check governance agent-harness` validates those surfaces
+- THEN it MUST fail if agent-entrypoint or active-directive authority text contains external
+  analogue vocabulary such as `OpenSpec upstream`, `Spec Kit`, or `Superpowers`
+- AND it MUST NOT fail for repo-local `OpenSpec` or `MCP` wording
+- AND it MUST NOT scan research dossiers or OpenSpec rationale as agent-entrypoint authority
+
 ### Requirement: Agent Harness Status Reports Stay Derived
 
 Agent-facing harness status reports MUST be read-only projections over the machine-readable harness

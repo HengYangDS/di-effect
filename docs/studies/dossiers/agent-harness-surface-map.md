@@ -155,13 +155,13 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 ## Gaps
 
-| Gap                                                        | Impact | Closure candidate                                                                                    |
-| ---------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------- |
-| No harness map before this change                          | high   | Closed by `docs/_meta/agent_harness_surface_map.json`.                                               |
-| Completion claims need Chronicle-bound proof               | medium | Closed by control-plane completion claims that require matching Chronicle task evidence.             |
-| Harness doctor was structural, not status-bound            | medium | Closed by `residue_status` rows and governance validation of proof refs and next actions.            |
-| External workflow vocabulary can drift into authority text | medium | Keep external tools in research evidence or explicit OpenSpec rationale, not agent entrypoint truth. |
-| Spec, skill, MCP, and control-plane maps are separate      | medium | Closed by the read-only generated harness status report over the map and residue ledger.             |
+| Gap                                                        | Impact | Closure candidate                                                                                   |
+| ---------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
+| No harness map before this change                          | high   | Closed by `docs/_meta/agent_harness_surface_map.json`.                                              |
+| Completion claims need Chronicle-bound proof               | medium | Closed by control-plane completion claims that require matching Chronicle task evidence.            |
+| Harness doctor was structural, not status-bound            | medium | Closed by `residue_status` rows and governance validation of proof refs and next actions.           |
+| External workflow vocabulary can drift into authority text | medium | Closed by the agent-harness doctor that blocks external analogue terms in agent authority surfaces. |
+| Spec, skill, MCP, and control-plane maps are separate      | medium | Closed by the read-only generated harness status report over the map and residue ledger.            |
 
 ## Residue Status
 
@@ -173,7 +173,7 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | Chronicle-bound completion claims | closed   | completion-claims | Bound to completion-claim implementation, tests, and control-plane spec. |
 | Agent harness residue status      | closed   | machine-manifests | Bound to schema-v2 map, governance checker, tests, and spec.             |
 | Generated harness status report   | closed   | machine-manifests | Bound to the status report builder, CLI command, tests, and spec.        |
-| External vocabulary drift guard   | open     | agent-entrypoints | Requires a future scoped policy once the vocabulary list stabilizes.     |
+| External vocabulary drift guard   | closed   | agent-entrypoints | Bound to the agent-harness doctor, focused tests, and spec.              |
 
 ## Risks
 
@@ -193,6 +193,7 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | Residue status should be checked  | repository governance check                      | Closed by schema-v2 residue validation and focused tests.     |
 | Chronicle-bound completion claims | control-plane completion-claim read model        | Closed by control-plane tests with retained Chronicle events. |
 | Generated harness status report   | machine-manifest projection                      | Closed by read-only human and JSON report command proof.      |
+| External vocabulary drift guard   | agent-entrypoint authority check                 | Closed by scoped external analogue vocabulary drift proof.    |
 
 ## Open Questions
 
