@@ -479,14 +479,6 @@ def test_build_cli_inventory() -> None:
     assert 'di-effect repo workflow daily-snapshot' in commands
     assert 'di-effect control-plane' in commands
     assert 'di-effect doctor' in commands
-    assert 'python -m di_effect_tooling.repo.autonomy.runtime.single_agent' not in commands
-    assert 'python -m di_effect_cli.doctor control-plane' not in commands
-    assert 'python -m di_effect_cli.doctor' not in commands
-    assert 'python -m di_effect_tooling.repo.temporal_runtime' not in commands
-    assert 'python -m di_effect_tooling.repo.temporal_runtime.admin' not in commands
-    assert 'python -m di_effect_tooling.repo.temporal_runtime.governance_cycle' not in commands
-    assert 'python -m di_effect_tooling.repo.temporal_runtime.schedules' not in commands
-    assert 'python -m di_effect_tooling.repo.temporal_runtime.worker' not in commands
     assert 'di-effect repo package layout pkgdata' in commands
     assert 'di-effect repo package layout root' in commands
     assert 'di-effect repo package build' in commands
@@ -544,13 +536,10 @@ def test_build_cli_inventory() -> None:
     assert 'di-effect repo integration stack' in commands
     assert 'di-effect repo integration suite' in commands
     assert 'di-effect repo pre-commit scoped' in commands
-    assert 'python -m di_effect_tooling.python.cli.mypy.__init__' not in commands
     assert 'di-effect repo check quality mypy' in commands
-    assert 'python -m di_effect_tooling.python.cli.mypy' not in commands
     assert 'di-effect repo check quality ruff' in commands
     assert 'di-effect repo check quality ty' in commands
     assert 'di-effect docs check quality' in commands
-    assert 'python -m di_effect_tooling.docs.quality.markdown.lint_runtime' not in commands
     assert 'di-effect docs check prose' in commands
     assert 'di-effect docs mermaid render' in commands
     assert 'di-effect docs mermaid layout-compare' in commands
@@ -564,7 +553,6 @@ def test_build_cli_inventory() -> None:
     assert 'di-effect docs sync archive-candidate-queue' in commands
     assert 'di-effect docs sync design-doc-counts' in commands
     assert 'di-effect docs sync format-selection-guide' in commands
-    assert 'python -m di_effect_tooling.mcp' not in commands
     assert 'di-effect workspace mcp construct-profile' in commands
     assert 'di-effect workspace mcp explain-profile' in commands
     assert 'di-effect workspace mcp smoke' in commands
@@ -595,72 +583,6 @@ def test_build_cli_inventory() -> None:
     assert 'di-effect workspace ide sync' in commands
     assert 'di-effect repo openspec full-chain-drill' in commands
     assert 'di-effect test tox-matrix' in commands
-    assert 'python -m di_effect_tooling.repo.commands.checks.cli.config' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.checks.cli.inventory' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.checks.cli.framework' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.checks.cli.json_rendering' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.checks.compat.imports' not in commands
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.config.format.selection' not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.config.format.template_schema'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.governance.language.naming'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.governance.policy.surfaces.governance_fact_access'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.governance.policy.surfaces.command_kernel_boundaries'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.governance.policy.surfaces.execution_surface_private_access'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.governance.policy.surfaces.text_boundary_usage'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.governance.policy.surfaces.command_literals'
-        not in commands
-    )
-    assert 'python -m di_effect_tooling.repo.commands.checks.paths.resolution' not in commands
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.runtime.execution_boundary'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.run.analysis.architecture_graphs' not in commands
-    )
-    assert 'python -m di_effect_tooling.repo.commands.run.analysis.grimp' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.analysis.pyan' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.analysis.pyreverse' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.python.style.ruff' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.docs.mermaid.render' not in commands
-    assert (
-        'python -m di_effect_tooling.repo.commands.run.docs.mermaid.layout_compare' not in commands
-    )
-    assert 'python -m di_effect_tooling.repo.commands.run.quality.audits.strict' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.quality.audits.advisory' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.quality.scoped_pre_commit' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.runtime.integration.stack' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.runtime.integration.suite' not in commands
-    assert 'python -m di_effect_tooling.repo.commands.run.runtime.wsgi_service' not in commands
-    assert (
-        'python -m di_effect_tooling.repo.commands.run.work_tracking.runtime.provider'
-        not in commands
-    )
-    assert (
-        'python -m di_effect_tooling.repo.commands.checks.config.automation.quality_tooling_inventory'
-        not in commands
-    )
     assert not any(command.startswith('python -m di_effect_tooling.') for command in commands)
     assert not any(command.startswith('python -m di_effect_cli.') for command in commands)
 
@@ -691,8 +613,8 @@ def test_build_cli_inventory_prefers_public_command_plane_entry(
     entries = build_mod.build_cli_inventory(tmp_path)
     entry_by_command = {entry.command: entry for entry in entries}
 
-    assert (
-        'python -m di_effect_tooling.repo.commands.run.workspace.ide.apply' not in entry_by_command
+    assert not any(
+        command.startswith('python -m di_effect_tooling.') for command in entry_by_command
     )
     assert 'di-effect workspace ide apply' in entry_by_command
     assert (
