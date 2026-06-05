@@ -120,23 +120,22 @@ def test_repo_dev_requirements_keep_docformatter_out_of_python314() -> None:
     requirements = collect_dev_requirements(Path.cwd())
 
     assert (
-        "docformatter==1.7.5; python_version >= '3.12' and python_version < '3.14'" in requirements
+        "docformatter==1.7.8; python_version >= '3.12' and python_version < '3.14'" in requirements
     )
     assert (
-        "docformatter==1.7.5; python_version >= '3.12' and python_version < '3.15'"
+        "docformatter==1.7.8; python_version >= '3.12' and python_version < '3.15'"
         not in requirements
     )
 
 
-def test_repo_dev_lock_keeps_untokenize_out_of_python314() -> None:
+def test_repo_dev_lock_keeps_docformatter_out_of_python314() -> None:
     lock_text = (Path.cwd() / '.config/requirements/requirements-dev.lock').read_text(
         encoding='utf-8'
     )
 
-    assert "docformatter==1.7.5 ; python_full_version < '3.14'" in lock_text
-    assert "untokenize==0.1.1 ; python_full_version < '3.14'" in lock_text
-    assert "docformatter==1.7.5 ; python_full_version < '3.15'" not in lock_text
-    assert "untokenize==0.1.1 ; python_full_version < '3.15'" not in lock_text
+    assert "docformatter==1.7.8 ; python_full_version < '3.14'" in lock_text
+    assert "docformatter==1.7.8 ; python_full_version < '3.15'" not in lock_text
+    assert 'untokenize==' not in lock_text
 
 
 def test_repo_dev_requirements_use_python312_duckdb_floor() -> None:
