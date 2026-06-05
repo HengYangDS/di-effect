@@ -25,13 +25,14 @@ Findings:
 - Required explicit DepKey policy with wrappers and alias rules.
 - Required SESSION scope ADR update and tests.
 - Required HybridCache to be optional and performance-gated.
-- Required python portability package to avoid core-stdlib coupling.
+- Required Python portability tooling to avoid core-stdlib coupling without adding a runtime compat
+  package.
 
 Optimizations applied:
 
 - Added DepKey policy section.
 - Added prior Field-to-core mapping table (migration only).
-- Clarified stdlib boundary and compat option.
+- Clarified stdlib boundary and retired compat-package option.
 - Expanded extension panorama with responsibilities.
 - Added risk register and testing detail.
 

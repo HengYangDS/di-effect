@@ -130,6 +130,7 @@ def test_write_outputs_uses_shared_text_helper(
             (
                 output_path,
                 'optional-pydantic',
+                None,
                 ['redis>=5'],
                 ['pydantic>=2'],
             )
@@ -143,3 +144,15 @@ def test_write_outputs_uses_shared_text_helper(
         constraints=['pydantic>=2'],
     )
     assert capsys.readouterr().out.splitlines() == [f'Wrote {output_path}']
+
+
+def test_format_requirements_includes_profile_role() -> None:
+    text = module._format_requirements(  # noqa: SLF001
+        ['dask>=2026'],
+        'optional-pydantic-dataeng',
+        profile_role='Resolver lane for data engineering compatibility.',
+        constraints=['pydantic>=2'],
+    )
+
+    assert '# Profile role: Resolver lane for data engineering compatibility.' in text
+    assert text.index('# Profile role:') < text.index('# Constraints')

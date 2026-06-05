@@ -50,7 +50,8 @@ This roadmap is the executable subset approved for immediate delivery. Status is
 
 - [OK] Optional graph analysis path via networkx (extension-only import, core remains lean).
 - [OK] HybridCache policy gating (`di-effect-adapters.redis`).
-- [OK] Config adapter helpers (dynaconf/pydantic v1) as optional utilities.
+- [OK] Config adapter helpers (dynaconf plus Pydantic 2 validation) as optional utilities; canonical
+  config remains the stdlib env/file/layered loader surface.
 
 ### Stage 3: Tier-2 Extensions (Core-Adjacent)
 

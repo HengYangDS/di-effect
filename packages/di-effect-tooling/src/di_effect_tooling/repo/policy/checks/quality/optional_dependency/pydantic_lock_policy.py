@@ -10,8 +10,9 @@ Boundary: Pydantic lock files, profile floor exceptions, and Pydantic version co
 # ============================================================================
 
 import re
-from dataclasses import dataclass
 from pathlib import Path
+
+from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
 
@@ -27,7 +28,7 @@ _VERSION_PART_RE = re.compile(r'\d+')
 # ============================================================================
 
 
-@dataclass(frozen=True)
+@frozen
 class PydanticProfileFloorException:
     """Bounded exception for a vendor profile that caps Pydantic below the base floor."""
 
@@ -38,7 +39,7 @@ class PydanticProfileFloorException:
     expires_when: str
 
 
-@dataclass(frozen=True)
+@frozen
 class PydanticLockPolicy:
     """Optional Pydantic generated lockfile policy."""
 

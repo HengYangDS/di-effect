@@ -5,6 +5,7 @@
 # ============================================================================
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -124,6 +125,29 @@ def test_resolve_explicit_python_accepts_path_command(monkeypatch: pytest.Monkey
     resolved = venv_module._resolve_explicit_python('python3.12')  # noqa: SLF001
 
     assert resolved == '/opt/py/bin/python3.12'
+
+
+def test_resolve_mcp_python_rejects_pre_python312_managed_venv(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(
+        venv_module,
+        '_resolve_layout',
+        lambda *_args: SimpleNamespace(var_dirname='var', venv_dirname='venvs'),
+    )
+    monkeypatch.setattr(venv_module, '_resolve_runtime_spec', lambda *_args: SimpleNamespace())
+    monkeypatch.setattr(
+        venv_module, 'resolve_venv_path', lambda *_args, **_kwargs: tmp_path / 'mcp'
+    )
+    monkeypatch.setattr(venv_module, '_python_version', lambda _python_cmd: (3, 11))
+
+    with pytest.raises(SystemExit, match='Python >= 3.12 required for MCP venv'):
+        venv_module.resolve_mcp_python(
+            repo_root_path=str(tmp_path),
+            mcp_python=None,
+            python_cmd='python3.11',
+            ensure_venv_flag=True,
+        )
 
 
 def test_resolve_explicit_python_preserves_repo_venv_symlink_path(tmp_path: Path) -> None:

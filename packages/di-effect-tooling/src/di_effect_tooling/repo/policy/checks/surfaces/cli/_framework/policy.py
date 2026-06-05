@@ -9,10 +9,11 @@ Boundary: parse policy file with strict validation only.
 # Imports
 # ============================================================================
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
+
+from attrs import frozen
 
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_path_tuple_fields
 from di_effect_tooling.repo.runtime.policy.bind.sequences import bind_string_tuple_fields
@@ -65,7 +66,7 @@ _LAZY_POLICY_ATTRIBUTE_NAMES = (
 # ============================================================================
 
 
-@dataclass(frozen=True)
+@frozen
 class CliFrameworkMigrationProofGate:
     """One structured proof gate required before a CLI framework migration."""
 

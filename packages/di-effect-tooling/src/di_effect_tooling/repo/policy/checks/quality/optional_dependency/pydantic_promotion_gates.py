@@ -9,8 +9,9 @@ Boundary: Pydantic promotion proof gates only; owner, extra, and lock checks sta
 # Imports
 # ============================================================================
 
-from dataclasses import dataclass
 from typing import cast
+
+from attrs import frozen
 
 from di_effect_tooling.repo.runtime.command_plane_registry.resolution.lookup import (
     resolve_command_plane_command_spec_for_tool,
@@ -52,7 +53,7 @@ _EXPECTED_PYDANTIC_PROMOTION_PROOF_GATES: dict[
 # ============================================================================
 
 
-@dataclass(frozen=True)
+@frozen
 class PydanticPromotionProofGate:
     """Structured proof required before Pydantic can become mandatory."""
 

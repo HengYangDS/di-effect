@@ -28,6 +28,7 @@ class OptionalRequirementGroupsConfig:
     """Normalized optional requirement group config."""
 
     profiles: dict[str, tuple[str, ...]]
+    profile_roles: dict[str, str]
 
 
 @frozen
@@ -57,7 +58,9 @@ def load_optional_requirement_groups_config(root: Path) -> OptionalRequirementGr
             message='pyproject.toml optional requirements profile values must be lists of strings',
         )
 
-    return OptionalRequirementGroupsConfig(profiles=profiles)
+    profile_roles = _load_profile_roles(current, profiles)
+
+    return OptionalRequirementGroupsConfig(profiles=profiles, profile_roles=profile_roles)
 
 
 def load_optional_requirement_constraints_config(
@@ -102,3 +105,38 @@ def _load_optional_requirement_constraints_section(root: Path) -> object:
         root,
         path=('tool', 'di_effect', 'optional_requirements_constraints'),
     )
+
+
+def _load_profile_roles(
+    current: dict[str, object],
+    profiles: dict[str, tuple[str, ...]],
+) -> dict[str, str]:
+    roles_value = require_pyproject_mapping_value(
+        current.get('profile_roles') or {},
+        message='pyproject.toml optional requirements profile_roles must be a table of strings',
+    )
+    roles: dict[str, str] = {}
+    for profile, role in roles_value.items():
+        if not isinstance(profile, str) or not profile.strip():
+            raise TypeError(
+                'pyproject.toml optional requirements profile_roles keys must be non-empty strings'
+            )
+        if not isinstance(role, str) or not role.strip():
+            raise TypeError(
+                'pyproject.toml optional requirements profile_roles values must be non-empty strings'
+            )
+        roles[profile] = role.strip()
+
+    missing = sorted(set(profiles) - set(roles))
+    extra = sorted(set(roles) - set(profiles))
+    if missing:
+        raise TypeError(
+            'pyproject.toml optional requirements profile_roles missing profiles: '
+            + ', '.join(missing)
+        )
+    if extra:
+        raise TypeError(
+            'pyproject.toml optional requirements profile_roles unknown profiles: '
+            + ', '.join(extra)
+        )
+    return roles

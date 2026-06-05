@@ -137,8 +137,9 @@ This ADR defines which budgets apply.
   bespoke frameworks.
 - **Dependency Versions**: Version ranges are SSOT in [pyproject.toml](../../../pyproject.toml) and
   lock files; older versions may be pinned while newer versions use compatible ranges.
-- **SSOT**: Compatibility and dependency policy are defined in [`tox.ini`](../../../tox.ini) and
-  [`pyproject.toml`](../../../pyproject.toml); this ADR only references them.
+- **SSOT**: Python compatibility is defined in [Python portability authority][ref-3]; dependency
+  versions are defined in [pyproject.toml](../../../pyproject.toml) and lock files;
+  [tox.ini](../../../tox.ini) is a matrix projection.
 
 ---
 

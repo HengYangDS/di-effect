@@ -2,6 +2,7 @@
 # Source: packages/di-effect-orchestration/pyproject.toml
 # Do not edit by hand.
 # SSOT: pyproject.toml (project.dependencies).
+# Role: package-local pip compatibility projection, not an environment authority.
 
 di-effect-core>=0.4.0
 di-effect-stdlib>=0.4.0

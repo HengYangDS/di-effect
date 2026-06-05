@@ -132,6 +132,12 @@ dataeng = [
   "soda",
 ]
 
+[tool.di_effect.optional_requirements_groups.profile_roles]
+orchestration = "Resolver lane for orchestration adapter ecosystem compatibility; not a workflow-engine admission authority."
+governance = "Resolver lane for metadata and lineage adapter compatibility; not a governance-stack admission authority."
+db = "Resolver lane for database, object-store, and cache connector compatibility; not a storage architecture authority."
+dataeng = "Resolver lane for data engineering and data-quality ecosystem compatibility; not a lakehouse, quality, or compute-framework admission authority."
+
 # ------------------------------------------------------------------------------
 # Optional Requirements Constraints (SSOT)
 # ------------------------------------------------------------------------------

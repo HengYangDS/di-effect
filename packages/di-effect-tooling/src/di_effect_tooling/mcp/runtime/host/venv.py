@@ -38,6 +38,7 @@ _INSTALL_SPEC_PATTERN = re.compile(
 )
 _MIN_COMPATIBLE_RELEASE_PARTS = 2
 _SPECIFIER_OPERATORS = ('===', '==', '!=', '>=', '<=', '~=', '>', '<')
+_MIN_MCP_VENV_PYTHON = (3, 12)
 
 # ============================================================================
 # Public API
@@ -79,10 +80,10 @@ def resolve_mcp_python(
     if not ensure_venv_flag:
         return python_cmd
     major, minor = _python_version(python_cmd)
-    if (major, minor) < (3, 10):
+    if (major, minor) < _MIN_MCP_VENV_PYTHON:
         raise SystemExit(
-            'Python >= 3.10 required for MCP venv. '
-            'Run with a 3.10+ interpreter or pass --mcp-python <path>.'
+            'Python >= 3.12 required for MCP venv. '
+            'Run with a 3.12+ interpreter or pass --mcp-python <path>.'
         )
     return _ensure_venv(
         venv_path_value,

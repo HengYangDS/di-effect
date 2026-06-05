@@ -31,5 +31,5 @@ logging and config helpers reuse core serde and Result utilities where needed.
 
 Optional dependency loader lives in core (`di_effect_core.optional`); stdlib stays focused on
 higher-level utilities. Optional extras include python-dateutil, structlog, python-dotenv, dynaconf,
-and pydantic\<2. Validation adapters (pydantic\<2, marshmallow) now live in
-`di_effect_stdlib.interop.validation`.
+and Pydantic 2. Validation adapters (Pydantic 2, marshmallow) live behind optional extras and do not
+replace the canonical stdlib config source and loader surface.

@@ -40,6 +40,7 @@ HEADER_TEMPLATE = [
     '# Source: {source}',
     '# Do not edit by hand.',
     '# SSOT: pyproject.toml (project.dependencies).',
+    '# Role: package-local pip compatibility projection, not an environment authority.',
 ]
 
 # ============================================================================

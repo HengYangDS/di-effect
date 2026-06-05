@@ -33,6 +33,9 @@ def test_load_optional_requirement_groups_config_normalizes_sections(tmp_path: P
                         'profiles': {
                             'orchestration': ['airflow', 'dagster'],
                         },
+                        'profile_roles': {
+                            'orchestration': 'resolver lane for orchestration adapters',
+                        },
                     }
                 }
             }
@@ -43,6 +46,7 @@ def test_load_optional_requirement_groups_config_normalizes_sections(tmp_path: P
 
     assert config == OptionalRequirementGroupsConfig(
         profiles={'orchestration': ('airflow', 'dagster')},
+        profile_roles={'orchestration': 'resolver lane for orchestration adapters'},
     )
 
 
@@ -63,6 +67,7 @@ def test_load_optional_requirement_groups_config_rejects_invalid_profile_values(
                 'di_effect': {
                     'optional_requirements_groups': {
                         'profiles': {'orchestration': 'airflow'},
+                        'profile_roles': {'orchestration': 'resolver lane'},
                     }
                 }
             }
@@ -70,6 +75,50 @@ def test_load_optional_requirement_groups_config_rejects_invalid_profile_values(
     )
 
     with pytest.raises(TypeError, match='profile values must be lists of strings'):
+        load_optional_requirement_groups_config(tmp_path)
+
+
+def test_load_optional_requirement_groups_config_requires_profile_roles(
+    tmp_path: Path,
+) -> None:
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {
+            'tool': {
+                'di_effect': {
+                    'optional_requirements_groups': {
+                        'profiles': {'orchestration': ['airflow']},
+                    }
+                }
+            }
+        },
+    )
+
+    with pytest.raises(TypeError, match='profile_roles missing profiles: orchestration'):
+        load_optional_requirement_groups_config(tmp_path)
+
+
+def test_load_optional_requirement_groups_config_rejects_unknown_profile_roles(
+    tmp_path: Path,
+) -> None:
+    write_toml_mapping(
+        tmp_path / 'pyproject.toml',
+        {
+            'tool': {
+                'di_effect': {
+                    'optional_requirements_groups': {
+                        'profiles': {'orchestration': ['airflow']},
+                        'profile_roles': {
+                            'orchestration': 'resolver lane',
+                            'dataeng': 'stale role',
+                        },
+                    }
+                }
+            }
+        },
+    )
+
+    with pytest.raises(TypeError, match='profile_roles unknown profiles: dataeng'):
         load_optional_requirement_groups_config(tmp_path)
 
 

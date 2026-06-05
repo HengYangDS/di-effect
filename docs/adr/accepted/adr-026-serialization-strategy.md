@@ -296,8 +296,8 @@ flowchart LR
 ## Compatibility Strategy
 
 - **Fallback path**: stdlib `json` + `serde.safe_encode` (default).
-- **Fast path**: optional `orjson` adapter if installed (Python 3.7+); msgspec is evaluation-only
-  unless supplied by users.
+- **Fast path**: optional `orjson` adapter if installed in the Python 3.12+ runtime; msgspec is
+  evaluation-only unless supplied by users.
 - **Binary path**: optional `msgpack` adapter may be provided via the performance extra; not used
   for log-safe JSON.
 - **Selection rule**: explicit opt-in in application code or plugin registration.
@@ -376,7 +376,7 @@ def encode(obj: Any, obj_type: Any) -> Any:
 
 Notes:
 
-- `orjson` is an optional performance dependency (Python 3.7+).
+- `orjson` is an optional Python 3.12+ performance dependency.
 - Adapters must return `None` to defer when unsupported.
 - Use `serde.hooks.safe_encode_with_hooks` to invoke hook-based encoders.
 

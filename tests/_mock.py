@@ -14,10 +14,10 @@ from unittest.mock import Mock
 
 
 def mock_call_positional_args(mock: Mock) -> tuple[Any, ...]:
-    """Return the latest mock call's positional args on Python 3.7+."""
+    """Return the latest mock call's positional args."""
     return mock.call_args[0]
 
 
 def mock_call_keyword_args(mock: Mock) -> Mapping[str, Any]:
-    """Return the latest mock call's keyword args on Python 3.7+."""
+    """Return the latest mock call's keyword args."""
     return mock.call_args[1]

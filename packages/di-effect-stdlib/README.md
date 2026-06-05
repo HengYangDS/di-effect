@@ -35,6 +35,10 @@ are retained.
 
 ## Optional extras
 
+Optional extras expose adapter capability only. `di_effect_stdlib.config` remains the canonical
+environment, file, and layered mapping configuration surface; `config`, `pydantic`, and `validation`
+extras add optional loaders or validators without making dynaconf or Pydantic mandatory.
+
 - `bidict`
 - `filelock`
 - `humanize`

@@ -252,8 +252,8 @@ Docker runtime substrate:
   dedicated always-on Docker service in the autonomy runtime topology.
 - Container UX tools include `tmux`, `jq`, `ripgrep`, `fd`, and `yq`.
 - CI emulator toolchain in image includes `act`, `gitlab-ci-local`, `actionlint`, and `bun`.
-- Type-check toolchain in image includes `mypy` + supplemental `ty` (`ty` lane requires Python 3.8+
-  only; repository compatibility remains py312-py314 through matrix and policy gates).
+- Type-check toolchain in image includes `mypy` + supplemental `ty`; repository compatibility
+  remains py312-py314 through matrix and policy gates.
 - Compose runtime mounts `/var/run/docker.sock` to support CI emulation from inside container.
 - Local emulator defaults are pinned to repo-local files:
   [`.config/ci/emulators/act.yml`](../../../.config/ci/emulators/act.yml) and

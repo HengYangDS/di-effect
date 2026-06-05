@@ -19,8 +19,8 @@ This type summary is derived from [ADR-009](../adr/accepted/adr-009-type-variabl
 [ADR-029](../adr/accepted/adr-029-mapbackend-strategy.md),
 [ADR-030](../adr/accepted/adr-030-dependency-key-policy.md),
 [ADR-032](../adr/accepted/adr-032-python-portability-boundary.md),
-[ADR-033](../adr/accepted/adr-033-dependency-cycle-policy.md), and the core and compat source
-modules linked below.
+[ADR-033](../adr/accepted/adr-033-dependency-cycle-policy.md), the core source modules linked below,
+and the Python portability policy.
 
 ## Core Type Variables
 

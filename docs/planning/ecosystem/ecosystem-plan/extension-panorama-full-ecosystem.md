@@ -39,52 +39,52 @@ package), **Planned** (not delivered).
 
 ### Tooling (Internal)
 
-| Package           | Dependencies         | Responsibility            | Core Value                | Status      |
-| ----------------- | -------------------- | ------------------------- | ------------------------- | ----------- |
-| di-effect-tooling | core, compat, stdlib | Repo tooling + automation | CLI runtime + MCP helpers | Implemented |
+| Package           | Dependencies        | Responsibility            | Core Value                | Status      |
+| ----------------- | ------------------- | ------------------------- | ------------------------- | ----------- |
+| di-effect-tooling | core, stdlib, attrs | Repo tooling + automation | CLI runtime + MCP helpers | Implemented |
 
 ### Tier 1: Core
 
-| Package        | Dependencies                                                                                               | Responsibility                                   | Status      |
-| -------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------- |
-| di-effect-core | compat (attrs via compat), pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools | Core runtime + Effect + computation algebra + DI | Implemented |
+| Package        | Dependencies                                                                           | Responsibility                                   | Status      |
+| -------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------- |
+| di-effect-core | attrs, pyrsistent, pluggy, lazy-object-proxy, typing-extensions, packaging, cachetools | Core runtime + Effect + computation algebra + DI | Implemented |
 
 ### Tier 2: Domain Extensions
 
-| Package            | Dependencies                  | Responsibility    | Core Value                                                               | Status      |
-| ------------------ | ----------------------------- | ----------------- | ------------------------------------------------------------------------ | ----------- |
-| di-effect-data     | core, compat, stdlib, db      | Data pipeline DSL | Pipeline DSL + core computation adapters + Dask/Ray distributed bindings | Implemented |
-| di-effect-test     | core                          | Testing utilities | Mock injection + fixtures                                                | Implemented |
-| di-effect-cli      | core, compat, stdlib, tooling | CLI helpers       | Rich/typer/tqdm adapters                                                 | Implemented |
-| di-effect-security | core, compat                  | Security helpers  | bcrypt/pyjwt/crypto adapters                                             | Implemented |
+| Package            | Dependencies                      | Responsibility    | Core Value                                                               | Status      |
+| ------------------ | --------------------------------- | ----------------- | ------------------------------------------------------------------------ | ----------- |
+| di-effect-data     | core, stdlib, contracts, adapters | Data pipeline DSL | Pipeline DSL + core computation adapters + Dask/Ray distributed bindings | Implemented |
+| di-effect-test     | core                              | Testing utilities | Mock injection + fixtures                                                | Implemented |
+| di-effect-cli      | core, stdlib, tooling             | CLI helpers       | Rich/typer/tqdm adapters                                                 | Implemented |
+| di-effect-security | core                              | Security helpers  | bcrypt/pyjwt/crypto adapters                                             | Implemented |
 
 Runtime performance and resilience helpers now live in `di-effect-core.runtime.*`,
 `di-effect-stdlib.parallel`, and `di-effect-adapters.redis`.
 
 ### Tier 3: Integrations
 
-| Package            | Dependencies         | Responsibility        | Core Value                                                                           | Status      |
-| ------------------ | -------------------- | --------------------- | ------------------------------------------------------------------------------------ | ----------- |
-| di-effect-surface  | core, compat, stdlib | Invocation surface    | Request scope + ASGI/WSGI wrappers + gRPC/MCP transport helpers                      | Implemented |
-| di-effect-adapters | core, compat, stdlib | DB integration        | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
-| di-effect-adapters | core, compat         | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers                              | Implemented |
+| Package            | Dependencies | Responsibility        | Core Value                                                                           | Status      |
+| ------------------ | ------------ | --------------------- | ------------------------------------------------------------------------------------ | ----------- |
+| di-effect-surface  | core, stdlib | Invocation surface    | Request scope + ASGI/WSGI wrappers + gRPC/MCP transport helpers                      | Implemented |
+| di-effect-adapters | core, stdlib | DB integration        | Session scope + transaction + Postgres/MySQL/MSSQL/DolphinDB/Redis/DuckDB connectors | Implemented |
+| di-effect-adapters | core, stdlib | Cloud SDK integration | Env credentials + boto3 session/client/resource helpers                              | Implemented |
 
 ### Tier 4: Advanced Extensions
 
-| Package                 | Dependencies         | Responsibility | Core Value                    | Status      |
-| ----------------------- | -------------------- | -------------- | ----------------------------- | ----------- |
-| di-effect-observability | core, stdlib, compat | Observability  | OTel + Prometheus + structlog | Implemented |
+| Package                 | Dependencies | Responsibility | Core Value                    | Status      |
+| ----------------------- | ------------ | -------------- | ----------------------------- | ----------- |
+| di-effect-observability | core, stdlib | Observability  | OTel + Prometheus + structlog | Implemented |
 
 Event primitives now converge across `di-effect-contracts`, `di-effect-orchestration`, and
 `di-effect-adapters` rather than staying as a standalone package.
 
 ### Tier 5: Enterprise Scenarios
 
-| Package                 | Dependencies                  | Responsibility        | Core Value                                             | Status      |
-| ----------------------- | ----------------------------- | --------------------- | ------------------------------------------------------ | ----------- |
-| di-effect-orchestration | core, compat, contracts, data | Workflow coordination | Workflow engines + messaging + reactive + saga helpers | Implemented |
-| di-effect-governance    | core, compat                  | Data governance       | Lineage/catalog/metrics + DataHub/OpenLineage adapters | Implemented |
-| di-effect-ai            | core, compat                  | AI agent integration  | LangChain/LlamaIndex/MCP                               | Implemented |
+| Package                 | Dependencies          | Responsibility        | Core Value                                             | Status      |
+| ----------------------- | --------------------- | --------------------- | ------------------------------------------------------ | ----------- |
+| di-effect-orchestration | core, contracts, data | Workflow coordination | Workflow engines + messaging + reactive + saga helpers | Implemented |
+| di-effect-governance    | core, stdlib          | Data governance       | Lineage/catalog/metrics + DataHub/OpenLineage adapters | Implemented |
+| di-effect-ai            | core, stdlib          | AI agent integration  | LangChain/LlamaIndex/MCP                               | Implemented |
 
 #### Platform Verticals (Future Optional)
 

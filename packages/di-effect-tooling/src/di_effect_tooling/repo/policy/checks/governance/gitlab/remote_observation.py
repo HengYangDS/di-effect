@@ -11,8 +11,9 @@ Boundary: read-only evidence validation; this module never mutates GitLab or def
 
 from collections.abc import Mapping
 from collections.abc import Sequence
-from dataclasses import dataclass
 from pathlib import Path
+
+from attrs import frozen
 
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_document
 from di_effect_stdlib.io.text import read_text
@@ -22,7 +23,7 @@ from di_effect_stdlib.io.text import read_text
 # ============================================================================
 
 
-@dataclass(frozen=True)
+@frozen
 class GitLabRemoteObservationPolicy:
     """Tracked policy values needed to interpret GitLab API observations."""
 

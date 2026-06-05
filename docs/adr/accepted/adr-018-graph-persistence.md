@@ -121,8 +121,8 @@ This ADR defines which budgets apply.
   ([ADR-011](adr-011-observability-strategy.md)).
 - **Dependency Policy**: Avoid heavy rendering libraries in the core export path; optional renderers
   belong in extensions.
-- **Dependency reuse**: Use stdlib `json` with optional `orjson` (performance extra, Python 3.7+
-  only); reuse networkx for graph analysis when the relevant scope requires it.
+- **Dependency reuse**: Use stdlib `json` with optional `orjson` as the Python 3.12+ performance
+  extra; reuse networkx for graph analysis when the relevant scope requires it.
 
 **Continued**:
 
@@ -261,8 +261,7 @@ flowchart LR
 - **Mermaid**: Use baseline flowchart syntax supported by GitHub.
 - **JSON**: Include schema_version for backward compatibility.
 - **Scope naming**: Normalize prior scope values during export.
-- **Encoding**: Prefer `orjson` if available (Python 3.7+); fall back to stdlib `json` with sorted
-  keys.
+- **Encoding**: Prefer `orjson` if available; fall back to stdlib `json` with sorted keys.
 
 ---
 

@@ -88,7 +88,9 @@ by policy gates and CI templates but optional for day-to-day development.
   `requirements-optional-pydantic*.txt` and matching `.lock` files
   ([RUN-63](../docs/guides/reference/runbook-registry.md#dependency--tooling-sync),
   [RUN-73][runbook-justfile-ci-lock-optional]).
-- Pydantic profiles are `requirements-optional-pydantic-*.txt`; use one per env.
+- Pydantic profiles are `requirements-optional-pydantic-*.txt`; use one per env. They are resolver
+  lanes with explicit profile roles in `pyproject.toml`, not architecture admission authority for
+  included frameworks.
 
 ---
 

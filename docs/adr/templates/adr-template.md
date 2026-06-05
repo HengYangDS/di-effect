@@ -138,8 +138,9 @@ budgets apply; do not duplicate target values here.
 
 ## Constraints
 
-- **Compatibility**: \[Python version range; CI matrix is the SSOT in [`tox.ini`](../../../tox.ini)
-  `envlist`\]
+- **Compatibility**: \[Python version range; runtime and portability lanes are defined in
+  [Python portability authority](../../../.config/tooling/repo/python_portability_authority.toml);
+  CI matrices and [`tox.ini`](../../../tox.ini) are projections\]
 - **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
 - **Project Standard**: \[e.g., direct `attrs.frozen` imports with package-local dependency; see
   [Guidelines: Context + Rationale (Docs Mirror)][ref-1]\]
