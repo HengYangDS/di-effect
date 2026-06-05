@@ -15,6 +15,8 @@ Focused commands accept either a dotted module or a repository-relative Python p
 di-effect repo workflow examples --example examples/data_platform/quant/daily_factor_pipeline.py
 ```
 
+---
+
 ## Canonical Subjects
 
 | Subject        | Entry README                                         | Primary examples                                                                                                                              |
@@ -22,6 +24,8 @@ di-effect repo workflow examples --example examples/data_platform/quant/daily_fa
 | Core contracts | [`core/README.md`](core/README.md)                   | `dependency_injection/`, `results/`, `effects/`, `advanced/`                                                                                  |
 | Pipeline DSL   | [`pipeline_dsl/README.md`](pipeline_dsl/README.md)   | `pipeline_hello_world.py`, `pipeline.py`, `pipeline_steps.py`, `spec_plan_runner.py`                                                          |
 | Data platform  | [`data_platform/README.md`](data_platform/README.md) | `ingestion/`, `cdc_pit/`, `fusion/`, `quant/`, `governance/`, `observability/`, `orchestration/`, `streaming/`, `feature_store/`, `hot_path/` |
+
+---
 
 ## Pattern Lookup
 
@@ -41,6 +45,8 @@ di-effect repo workflow examples --example examples/data_platform/quant/daily_fa
 | Pipeline monitoring               | [`data_platform/observability/pipeline_monitoring.py`](data_platform/observability/pipeline_monitoring.py) |
 | Orchestration with DI             | [`data_platform/orchestration/factor_scheduler.py`](data_platform/orchestration/factor_scheduler.py)       |
 | Feature-store reference           | [`data_platform/feature_store/reference_pipeline.py`](data_platform/feature_store/reference_pipeline.py)   |
+
+---
 
 ## Runtime Output
 

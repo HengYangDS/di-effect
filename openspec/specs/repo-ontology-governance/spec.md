@@ -396,6 +396,16 @@ artifact-state axes.
 - AND generated runtime output MUST remain under root `var/`
 - AND format-selection policy MUST NOT allowlist generated artifact prefixes beneath `examples/`
 
+#### Scenario: examples navigation resolves public entrypoints through semantic leaves
+
+- GIVEN a maintainer opens the tracked examples navigation surfaces
+- WHEN `examples/index.md` lists lookup entries for public examples
+- THEN the index MUST group entries by the semantic top-level examples subjects
+- AND data-platform entries MUST resolve through the canonical `examples/data_platform/` leaves
+- AND the index MUST NOT promote private `_...` helper paths as standalone example families
+- AND the index MUST NOT represent generated runtime output under `examples/` as authored example
+  truth
+
 [config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
 [implementation-mcp-server-runbook]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py
 [implementation-mcp-server-spec-native]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

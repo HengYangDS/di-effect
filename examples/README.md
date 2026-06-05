@@ -19,6 +19,8 @@ repository root `var/`, never under [`examples/`](./).
 The following roots are intentionally absent because they create a second owner or encode posture
 instead of subject: `learning/`, `solutions/`, `fixtures/`, `_support/`, `production/`, and `var/`.
 
+---
+
 ## Run
 
 ```bash
@@ -26,6 +28,8 @@ di-effect repo workflow examples --example examples.core.dependency_injection.in
 di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world
 di-effect repo workflow data-platform examples --include-e2e
 ```
+
+---
 
 ## Subject Map
 
@@ -65,6 +69,8 @@ di-effect repo workflow data-platform examples --include-e2e
 | [`data_platform/streaming/`](data_platform/streaming/)         | Micro-batch and stream-processing examples.                                      |
 | [`data_platform/feature_store/`](data_platform/feature_store/) | Feature computation and serving reference pipeline.                              |
 | [`data_platform/hot_path/`](data_platform/hot_path/)           | Hot-path reconciliation specs and orchestration projections.                     |
+
+---
 
 ## More Navigation
 
