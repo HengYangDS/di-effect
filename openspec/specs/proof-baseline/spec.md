@@ -943,8 +943,8 @@ metadata markers, and retired doc redirect mapping source alias markers in activ
 
 #### Scenario: active source cannot preserve retired doc redirect mapping source aliases
 
-- GIVEN active package, tool, CI, githook, or active document surfaces introduce the retired
-  doc redirect mapping source alias name
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce the retired doc
+  redirect mapping source alias name
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND redirect mapping duplication checks MUST use the canonical `DocRedirectMappingSource` class
