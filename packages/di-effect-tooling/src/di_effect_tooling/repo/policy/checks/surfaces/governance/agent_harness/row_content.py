@@ -305,6 +305,7 @@ def collect_review_trigger_issues(
         field='review_triggers',
         actual_ids=ids,
     )
+    feedback_loop_ids = _feedback_loop_ids(payload)
     for item in rows:
         trigger_id = _string(item.get('id')) or '<missing-id>'
         prefix = f'{map_rel_path.as_posix()}: review_triggers[{trigger_id}]'
@@ -317,6 +318,12 @@ def collect_review_trigger_issues(
         owner_surface = _string(item.get('owner_surface'))
         if owner_surface not in _surface_family_ids(payload):
             issues.append(f'{prefix}.owner_surface must reference a declared surface family')
+        _collect_feedback_loop_ref_issues(
+            item,
+            issues,
+            feedback_loop_ids=feedback_loop_ids,
+            prefix=prefix,
+        )
         _collect_proof_ref_issues(root, payload, item, issues, prefix=prefix)
 
 
@@ -489,6 +496,30 @@ def _surface_family_ids(payload: Mapping[str, object]) -> frozenset[str]:
     return frozenset(
         _string(item.get('id')) for item in _mapping_list(payload.get('surface_families'))
     )
+
+
+def _feedback_loop_ids(payload: Mapping[str, object]) -> frozenset[str]:
+    return frozenset(
+        _string(item.get('id')) for item in _mapping_list(payload.get('feedback_loops'))
+    )
+
+
+def _collect_feedback_loop_ref_issues(
+    item: Mapping[str, object],
+    issues: list[str],
+    *,
+    feedback_loop_ids: frozenset[str],
+    prefix: str,
+) -> None:
+    feedback_loop_refs = _string_tuple(item.get('feedback_loop_refs'))
+    if not feedback_loop_refs:
+        issues.append(f'{prefix}.feedback_loop_refs must be a non-empty list')
+        return
+    for raw_ref in feedback_loop_refs:
+        if raw_ref not in feedback_loop_ids:
+            issues.append(
+                f'{prefix}.feedback_loop_refs references unknown feedback loop: {raw_ref}'
+            )
 
 
 def _string(value: object) -> str:

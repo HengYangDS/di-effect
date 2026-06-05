@@ -423,6 +423,9 @@ def _review_trigger_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...
         owner_surface = _field_text(item, 'owner_surface')
         if owner_surface:
             parts.append(f'owner={owner_surface}')
+        feedback_loop_refs = string_sequence(item.get('feedback_loop_refs'))
+        if feedback_loop_refs:
+            parts.append(f'feedback loops: {_join_values(feedback_loop_refs)}')
         proof_refs = string_sequence(item.get('proof_refs'))
         if proof_refs:
             parts.append(f'proof refs: {_join_values(proof_refs)}')

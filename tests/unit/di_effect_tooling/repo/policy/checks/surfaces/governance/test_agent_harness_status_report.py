@@ -262,6 +262,7 @@ def _review_trigger(row_id: str) -> dict[str, object]:
         'trigger': row_id,
         'required_action': row_id,
         'owner_surface': 'machine-manifests',
+        'feedback_loop_refs': ['test-first-feedback-loop'],
         'proof_refs': ['docs/studies/dossiers/agent-harness-surface-map.md'],
     }
 
@@ -342,7 +343,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 9
+    assert report['schema_version'] == 10
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['map_last_updated'] == '2026-06-05'
@@ -437,6 +438,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
         'dirty-handoff-worktree-residue',
     ]
     assert report['review_triggers'][0]['owner_surface'] == 'machine-manifests'
+    assert report['review_triggers'][0]['feedback_loop_refs'] == ('test-first-feedback-loop',)
     assert report['review_triggers'][0]['proof_refs'] == (
         'docs/studies/dossiers/agent-harness-surface-map.md',
     )
@@ -478,7 +480,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 9
+    assert report['schema_version'] == 10
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {

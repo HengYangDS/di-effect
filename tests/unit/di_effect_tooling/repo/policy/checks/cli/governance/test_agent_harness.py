@@ -240,6 +240,7 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
                     'trigger': 'A task claims to improve agent harness behavior.',
                     'required_action': 'Touch mapped surface families or record exclusions.',
                     'owner_surface': 'machine-manifests',
+                    'feedback_loop_refs': ('test-first-feedback-loop',),
                     'proof_refs': ('docs/studies/dossiers/agent-harness-surface-map.md',),
                 },
             ),
@@ -269,6 +270,7 @@ def test_agent_harness_status_cli_renders_actionable_harness_rows(
     assert (
         'harness-improvement-claim: A task claims to improve agent harness behavior. -> '
         'Touch mapped surface families or record exclusions. | owner=machine-manifests | '
+        'feedback loops: test-first-feedback-loop | '
         'proof refs: docs/studies/dossiers/agent-harness-surface-map.md'
     ) in output
     assert 'Feedback loop signals' in output

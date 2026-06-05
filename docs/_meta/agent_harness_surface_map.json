@@ -527,6 +527,9 @@
       "trigger": "A new agent entrypoint, skill family, MCP profile, OpenSpec schema, or control-plane provider is added.",
       "required_action": "Review the harness surface map and either update the mapped surface families or record an explicit exclusion.",
       "owner_surface": "machine-manifests",
+      "feedback_loop_refs": [
+        "test-first-feedback-loop"
+      ],
       "proof_refs": [
         "docs/studies/dossiers/agent-harness-surface-map.md#review-triggers",
         "docs/_meta/agent_harness_surface_map.json#surface_families"
@@ -537,6 +540,9 @@
       "trigger": "A task claims to improve agent harness behavior.",
       "required_action": "Require the task to touch the mapped surface families or explicitly exclude unaffected families in its rationale.",
       "owner_surface": "proof-lanes",
+      "feedback_loop_refs": [
+        "test-first-feedback-loop"
+      ],
       "proof_refs": [
         "docs/studies/dossiers/agent-harness-surface-map.md#review-triggers",
         "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-maintenance-posture-stays-machine-readable"
@@ -547,6 +553,9 @@
       "trigger": "Repeated completion or closeout defects appear in local or retained evidence.",
       "required_action": "Review whether publication completion or local completion claims need stricter Chronicle-bound evidence.",
       "owner_surface": "completion-claims",
+      "feedback_loop_refs": [
+        "test-first-feedback-loop"
+      ],
       "proof_refs": [
         "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
         "openspec/specs/control-plane-coordination/spec.md#scenario-publication-completion-becomes-ready-only-with-public-ref-ci-and-chronicle-proof"
@@ -557,6 +566,9 @@
       "trigger": "A closed, superseded, or patch-equivalent handoff task worktree remains dirty after its relevant work has reached dev.",
       "required_action": "Review task worktree hygiene, avoid stashing, and close or explicitly preserve the local task branch through repository closeout rules.",
       "owner_surface": "task-worktrees",
+      "feedback_loop_refs": [
+        "test-first-feedback-loop"
+      ],
       "proof_refs": [
         "AGENTS.md",
         "docs/studies/dossiers/agent-harness-surface-map.md#review-triggers"

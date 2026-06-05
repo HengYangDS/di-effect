@@ -279,6 +279,7 @@ def _review_trigger(row_id: str) -> dict[str, object]:
         'trigger': row_id,
         'required_action': row_id,
         'owner_surface': 'machine-manifests',
+        'feedback_loop_refs': ['test-first-feedback-loop'],
         'proof_refs': ['docs/studies/dossiers/agent-harness-surface-map.md'],
     }
 
