@@ -568,7 +568,8 @@ run through the registered work-tracking workflow command surface, which default
 
 - GIVEN local runtime task state exists under `control_plane`
 - WHEN an operator runs
-  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab --dry-run`
+  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab
+  --dry-run`
 - THEN the command MUST load source and target provider task state
 - AND it MUST write a report describing planned create, update, transition, or close-stale actions
 - AND it MUST NOT mutate the target provider
@@ -577,7 +578,8 @@ run through the registered work-tracking workflow command surface, which default
 
 - GIVEN valid source and target providers are configured and ready
 - WHEN an operator runs
-  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab --apply`
+  `di-effect repo workflow projection --source-provider control_plane --target-provider gitlab
+  --apply`
 - THEN the command MAY create, update, transition, or close target-provider tasks to match source
   task state
 - AND it MUST persist a machine-readable projection report
