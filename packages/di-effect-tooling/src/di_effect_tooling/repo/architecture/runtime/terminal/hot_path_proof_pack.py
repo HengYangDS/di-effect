@@ -71,7 +71,7 @@ def terminal_hot_path_proof_packs() -> tuple[NativeHotPathProofPack, ...]:
                 'target_backend_execution': False,
                 'rust_hot_path_runtime': False,
                 'zarr_as_strict_memmap_replacement': False,
-                'arrow_or_safetensors_as_mutable_ndarray_owner': False,
+                'arrow_or_safetensors_as_mutable_ndarray_authority': False,
                 'benchmark_as_production_sla': False,
             },
             conclusions=(

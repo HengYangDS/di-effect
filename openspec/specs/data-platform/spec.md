@@ -623,14 +623,14 @@ separate hot matrix publication semantics from carrier-specific runtime mechanis
 - AND Zarr v3 MUST remain a durable governed chunked N-D array carrier rather than a strict
   `numpy.memmap` replacement
 - AND Icechunk and Parquet/Iceberg MUST remain versioned object-store array or durable tabular exit
-  carriers rather than hot mutable ndarray owners
+  carriers rather than hot mutable ndarray authorities
 
 #### Scenario: proof pack does not activate target runtimes
 
 - GIVEN the native hot-path proof pack is valid
 - WHEN agents or tests inspect current support claims
 - THEN provider execution, target backend execution, Rust hot-path runtime support, Zarr as strict
-  memmap replacement, Arrow or safetensors as mutable ndarray owner, and benchmark-as-SLA claims
+  memmap replacement, Arrow or safetensors as mutable ndarray authority, and benchmark-as-SLA claims
   MUST remain false
 - AND runtime activation MUST require a separate adapter or native implementation slice with
   evidence, rollback, and carrier replacement proof
