@@ -19,7 +19,6 @@ explicitly false because no fallback path is applied.
 
   Rejected because this preserves a retired migration path as active command behavior and hides the
   fact that the env loader no longer derives provider values from MCP env inputs.
-
 - Remove env-file overlay controls at the same time.
 
   Rejected because `--env-file` and `--no-env-file` are active provider-readiness behavior, not
