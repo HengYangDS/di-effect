@@ -42,11 +42,10 @@ None.
   registry policy while preserving capability-local profile ownership;
   facet:lifecycle=authoring,validation; facet:surface=schema,docs; facet:authority=repo-local;
   facet:consumer=human,agent
-- `openspec-validation`: subject=validation-profile-coverage-policy; reuse=extend;
-  change=repo-local OpenSpec validation must fail capability-local profiles that omit required
-  coverage axes or omit all axes from a configured authority coverage group;
-  facet:lifecycle=validation; facet:surface=cli,schema; facet:authority=repo-local;
-  facet:consumer=human,agent
+- `openspec-validation`: subject=validation-profile-coverage-policy; reuse=extend; change=repo-local
+  OpenSpec validation must fail capability-local profiles that omit required coverage axes or omit
+  all axes from a configured authority coverage group; facet:lifecycle=validation;
+  facet:surface=cli,schema; facet:authority=repo-local; facet:consumer=human,agent
 
 ---
 

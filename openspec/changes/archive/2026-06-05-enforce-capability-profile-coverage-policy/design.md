@@ -31,15 +31,15 @@ becoming a hidden no-op.
 
 ### Use Authority Groups Instead Of A Mandatory Authority Axis
 
-Some profiles express authority through `support_status` or `backend_boundary` rather than the
-plain `authority` axis. The group model requires at least one accepted authority coverage axis while
+Some profiles express authority through `support_status` or `backend_boundary` rather than the plain
+`authority` axis. The group model requires at least one accepted authority coverage axis while
 avoiding false mandatory facets.
 
 ### Keep Profile Mutation Capability Local
 
 The live repair is limited to `openspec/specs/agent-telemetry/capability.toml`, where
-`authority = ["repo-local"]` records that telemetry coordination is repo-local profile guidance.
-No central capability registry is introduced.
+`authority = ["repo-local"]` records that telemetry coordination is repo-local profile guidance. No
+central capability registry is introduced.
 
 ---
 

@@ -8,7 +8,9 @@ OpenSpec capability topology, routing, split and merge rules, explicit boundary 
 how live ownership stays MECE.
 
 ---
+
 ## Requirements
+
 ### Requirement: Live Capability Ownership Maps Directly To Live Spec Paths
 
 The repository OpenSpec taxonomy MUST keep one direct normative owner per live capability by mapping

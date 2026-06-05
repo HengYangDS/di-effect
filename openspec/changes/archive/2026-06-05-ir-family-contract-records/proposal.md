@@ -42,9 +42,8 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `ir-governance`: subject=shared-ir-family-contract-records; reuse=extract;
-  change=extract reusable IR-family record and validation authority from terminal-local tooling into
-  shared contracts
+- `ir-governance`: subject=shared-ir-family-contract-records; reuse=extract; change=extract reusable
+  IR-family record and validation authority from terminal-local tooling into shared contracts
 
 ---
 

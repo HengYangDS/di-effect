@@ -4,11 +4,11 @@
 
 ## Context
 
-`TerminalIRFamily` lives in the terminal tooling runtime even though the shape describes a
-shared IR taxonomy unit. The framework membrane slice already moved selected framework admission
-facts into `di-effect-contracts`; IR-family records should follow the same ownership pattern so
-terminal architecture, proof packs, provider-boundary checks, and capability topology projections do
-not invent parallel row shapes.
+`TerminalIRFamily` lives in the terminal tooling runtime even though the shape describes a shared IR
+taxonomy unit. The framework membrane slice already moved selected framework admission facts into
+`di-effect-contracts`; IR-family records should follow the same ownership pattern so terminal
+architecture, proof packs, provider-boundary checks, and capability topology projections do not
+invent parallel row shapes.
 
 ---
 
@@ -53,8 +53,8 @@ not invent parallel row shapes.
 
 - Extract `IRFamily` into `di_effect_contracts.repo.ir.families`: the row is a shared contract
   object, not a terminal runtime behavior.
-- Add `IR_FAMILY_SCHEMA_VERSION` to each projection: downstream artifacts can distinguish the
-  shared record shape without inferring version from the terminal contract envelope.
+- Add `IR_FAMILY_SCHEMA_VERSION` to each projection: downstream artifacts can distinguish the shared
+  record shape without inferring version from the terminal contract envelope.
 - Keep terminal validation of required ids local: terminal architecture owns its selected subset,
   while the shared validator owns generic row validity, duplicate detection, required ids, and rail
   coverage.
