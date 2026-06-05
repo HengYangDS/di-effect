@@ -852,7 +852,7 @@ and it MUST reject retired CI GitLab skip alias markers and retired section-gove
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
 markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers,
 retired decision-ledger legacy Impact migration markers, and retired active-doc `links.spec`
-metadata markers in active source.
+metadata markers, and retired doc redirect mapping source alias markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -940,6 +940,15 @@ metadata markers in active source.
 - THEN the proof MUST fail with the concrete path and line
 - AND active OpenSpec metadata links MUST use canonical `links` list entries or `links.specs`
   collection items
+
+#### Scenario: active source cannot preserve retired doc redirect mapping source aliases
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce the retired
+  doc redirect mapping source alias name
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND redirect mapping duplication checks MUST use the canonical `DocRedirectMappingSource` class
+  directly
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 

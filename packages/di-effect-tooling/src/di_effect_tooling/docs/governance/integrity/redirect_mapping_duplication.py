@@ -33,7 +33,6 @@ from di_effect_tooling.runtime.shape import string_sequence
 # Types and Constants
 # ============================================================================
 
-CompatibilityMappingSource = DocRedirectMappingSource
 DEFAULT_REDIRECTS_PATH = DOC_REDIRECT_MAPPING_REDIRECTS_PATH
 _MAPPING_ROW_WIDTH = 2
 
@@ -91,7 +90,7 @@ def _check_redirect_mapping_duplication(
     root: Path,
     *,
     redirects_file: Path = Path(DEFAULT_REDIRECTS_PATH),
-    mapping_sources: Sequence[CompatibilityMappingSource] = DOC_REDIRECT_MAPPING_SOURCES,
+    mapping_sources: Sequence[DocRedirectMappingSource] = DOC_REDIRECT_MAPPING_SOURCES,
 ) -> list[str]:
     redirects_path = root / redirects_file
     if not redirects_path.is_file():
@@ -160,8 +159,8 @@ def _mapping_sources_for_scope(
     scope_paths: Sequence[str] | None,
     *,
     redirects_path: str,
-    mapping_sources: Sequence[CompatibilityMappingSource] = DOC_REDIRECT_MAPPING_SOURCES,
-) -> tuple[CompatibilityMappingSource, ...]:
+    mapping_sources: Sequence[DocRedirectMappingSource] = DOC_REDIRECT_MAPPING_SOURCES,
+) -> tuple[DocRedirectMappingSource, ...]:
     if scope_paths is None:
         return tuple(mapping_sources)
     normalized = {_normalize_path(path) for path in scope_paths}
@@ -175,7 +174,7 @@ def _mapping_sources_for_scope(
 def _check_mapping_source_against_redirects(
     redirect_entries: Sequence[dict],
     *,
-    source: CompatibilityMappingSource,
+    source: DocRedirectMappingSource,
 ) -> list[str]:
     module = import_module(source.module)
     raw = getattr(module, source.attribute, None)

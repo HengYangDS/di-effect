@@ -644,6 +644,26 @@ def test_collect_issues_flags_retired_active_doc_links_spec_key() -> None:
     ]
 
 
+def test_collect_issues_flags_retired_doc_redirect_mapping_source_aliases() -> None:
+    alias_name = 'Compatibility' + 'MappingSource'
+    line_map = {
+        'packages/demo.py': [
+            (4, f'{alias_name} = DocRedirectMappingSource'),
+            (5, f'mapping_source = module.{alias_name}(label="demo")'),
+        ],
+        'tests/unit/example_test.py': [
+            (7, f'assert not hasattr(module, "{alias_name}")'),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo.py:4 contains retired doc redirect mapping source alias marker',
+        'packages/demo.py:5 contains retired doc redirect mapping source alias marker',
+    ]
+
+
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
     alias_key = ''.join(('ow', 'ner'))

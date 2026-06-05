@@ -48,7 +48,7 @@ def test_check_flags_duplicate_exact_redirect_mapping(
         ),
     )
     mapping_sources = (
-        module.CompatibilityMappingSource(
+        module.DocRedirectMappingSource(
             label='fake.MAPPINGS',
             module='fake.module',
             attribute='MAPPINGS',
@@ -98,7 +98,7 @@ def test_check_flags_conflicting_prefix_redirect_mapping(
         ),
     )
     mapping_sources = (
-        module.CompatibilityMappingSource(
+        module.DocRedirectMappingSource(
             label='fake.MAPPINGS',
             module='fake.module',
             attribute='MAPPINGS',
@@ -140,7 +140,7 @@ def test_check_ignores_non_docs_and_uncovered_paths(
         ),
     )
     mapping_sources = (
-        module.CompatibilityMappingSource(
+        module.DocRedirectMappingSource(
             label='fake.MAPPINGS',
             module='fake.module',
             attribute='MAPPINGS',
