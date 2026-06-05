@@ -8,9 +8,7 @@ Official OpenSpec CLI, schema, and template surfaces remain the semantic source 
 repo-local lifecycle extensions stay additive.
 
 ---
-
 ## Requirements
-
 ### Requirement: Official OpenSpec Surfaces Remain Primary
 
 Repository OpenSpec automation MUST treat the official OpenSpec CLI as the semantic source of truth,
@@ -51,3 +49,24 @@ redefining artifact lifecycle, schema semantics, or folder semantics.
 - THEN [`openspec/specs/`](../) MUST remain the source of truth for the live taxonomy
 - AND the archived label is treated as historical evidence only unless the live registry declares an
   explicit alias
+
+### Requirement: Official Surface Adoption Evidence Proves Additive Reuse
+
+Repository official-surface reuse governance MUST retain evidence that repo-local OpenSpec helpers
+call or validate against official OpenSpec surfaces rather than replacing their semantics.
+
+#### Scenario: helper adoption evidence names the official surface
+
+- GIVEN a repo-local helper claims support for an OpenSpec lifecycle, schema, template, or archive
+  operation
+- WHEN maintainers record adoption evidence for that helper
+- THEN the evidence MUST name the official OpenSpec surface that remains authoritative
+- AND it MUST explain which repo-local policy is additive
+
+#### Scenario: adoption evidence rejects alternate authority
+
+- GIVEN a repo-local helper produces results that differ from the official OpenSpec surface
+- WHEN maintainers review official-surface reuse evidence
+- THEN the official OpenSpec surface MUST remain the semantic authority
+- AND any repo-local difference MUST be treated as additive policy, compatibility handling, or a bug
+  requiring explicit OpenSpec review
