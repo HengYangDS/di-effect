@@ -189,10 +189,14 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | ------------------------------- | ---------- | ----------------- | ---------- | ------------- | ------------------ | ----------------------------------- |
 | Status report artifact posture  | unresolved | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec or ADR                     |
 | Strong claim Chronicle evidence | decided    | completion-claims | 2026-06-05 | 2026-06-05    | on-closeout-claim  | OpenSpec control-plane coordination |
-| Generated map source            | unresolved | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec agent-surface contracts    |
+| Generated map source            | deferred   | machine-manifests | 2026-06-05 |               | on-contract-change | OpenSpec agent-surface contracts    |
 
 Decision for strong claim Chronicle evidence: stronger completion claims require bounded Chronicle
 refs. Retained proof evidence can support the claim, but it cannot replace Chronicle evidence.
+
+Deferred trigger for generated map source: revisit when agent harness facts gain a second governed
+source or repeated maintenance edits duplicate map content across tracked artifacts. Until then, the
+checked JSON map remains the bounded machine manifest.
 
 ## Risks
 
@@ -219,8 +223,12 @@ refs. Retained proof evidence can support the claim, but it cannot replace Chron
 
 1. Should the generated harness status report eventually become a tracked DocOS artifact, or remain
    an on-demand read-only command projection?
+
+## Deferred Questions
+
 1. Should the machine map become generated from multiple SSOT files after the first stable schema
-   proves useful?
+   proves useful? Deferred until a second governed source or repeated duplicated maintenance edits
+   exist.
 
 ## Review Triggers
 

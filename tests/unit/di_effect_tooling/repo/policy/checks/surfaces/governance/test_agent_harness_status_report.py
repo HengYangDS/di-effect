@@ -234,6 +234,21 @@ def _decided_maintenance_question(row_id: str) -> dict[str, object]:
     return row
 
 
+def _deferred_maintenance_question(row_id: str) -> dict[str, object]:
+    row = _maintenance_question(row_id)
+    row.update(
+        {
+            'status': 'deferred',
+            'revisit_trigger': 'Revisit when the machine map gains a second governed source.',
+            'proof_refs': [
+                'system/tao.md',
+                'openspec/specs/agent-surface-contracts/spec.md',
+            ],
+        }
+    )
+    return row
+
+
 def _review_trigger(row_id: str) -> dict[str, object]:
     return {
         'id': row_id,
@@ -382,12 +397,38 @@ def test_build_agent_harness_status_report_projects_decided_maintenance_question
     )
 
 
+def test_build_agent_harness_status_report_projects_deferred_maintenance_question(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['maintenance_questions'][2] = _deferred_maintenance_question('generated-map-source')
+    _write_valid_repo(tmp_path, payload)
+
+    report = module.build_agent_harness_status_report(tmp_path)
+
+    question = report['maintenance_questions'][2]
+    assert report['summary']['maintenance_question_count'] == 3
+    assert report['summary']['unresolved_maintenance_question_count'] == 2
+    assert report['summary']['deferred_maintenance_question_count'] == 1
+    assert question['id'] == 'generated-map-source'
+    assert question['status'] == 'deferred'
+    assert (
+        question['revisit_trigger']
+        == 'Revisit when the machine map gains a second governed source.'
+    )
+    assert question['proof_refs'] == (
+        'system/tao.md',
+        'openspec/specs/agent-surface-contracts/spec.md',
+    )
+
+
 def test_build_agent_harness_status_report_reports_invalid_missing_map(tmp_path: Path) -> None:
     report = module.build_agent_harness_status_report(tmp_path)
 
     assert report['status'] == module.REPORT_STATUS_INVALID
     assert report['summary']['validation_issue_count'] == 1
     assert report['summary']['unresolved_maintenance_question_count'] == 0
+    assert report['summary']['deferred_maintenance_question_count'] == 0
     assert report['surface_families'] == ()
     assert report['maintenance_questions'] == ()
     assert report['review_triggers'] == ()

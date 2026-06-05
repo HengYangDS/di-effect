@@ -148,4 +148,5 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
     output = capsys.readouterr().out
     assert exit_code == 0
     assert re.search(r'^  Unresolved questions\s+: 3$', output, flags=re.MULTILINE)
+    assert re.search(r'^  Deferred questions\s+: 0$', output, flags=re.MULTILINE)
     assert re.search(r'^  Feedback loops\s+: 1$', output, flags=re.MULTILINE)

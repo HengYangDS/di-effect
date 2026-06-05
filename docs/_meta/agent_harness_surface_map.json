@@ -402,12 +402,18 @@
     {
       "id": "generated-map-source",
       "question": "Should the machine map become generated from multiple SSOT files after the schema proves useful?",
-      "status": "unresolved",
+      "status": "deferred",
       "owner_surface": "machine-manifests",
       "opened_date": "2026-06-05",
       "review_cadence": "on-contract-change",
       "decision_surface": "OpenSpec agent-surface contracts",
-      "rationale": "The current checked JSON map is sufficient, while generated ownership would require a new source and synchronization proof."
+      "rationale": "The current checked JSON map is sufficient until a second governed source exists; generated ownership would require source extraction and synchronization proof.",
+      "revisit_trigger": "Revisit when agent harness facts gain a second governed source or a repeated maintenance edit duplicates map content across tracked artifacts.",
+      "proof_refs": [
+        "docs/_meta/agent_harness_surface_map.json",
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/row_content.py",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-maintenance-posture-stays-machine-readable"
+      ]
     }
   ],
   "review_triggers": [

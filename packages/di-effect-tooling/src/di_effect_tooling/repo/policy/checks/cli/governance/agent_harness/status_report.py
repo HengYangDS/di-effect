@@ -142,6 +142,10 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
                     'Unresolved questions',
                     summary.get('unresolved_maintenance_question_count', 0),
                 ),
+                (
+                    'Deferred questions',
+                    summary.get('deferred_maintenance_question_count', 0),
+                ),
                 ('Review triggers', summary.get('review_trigger_count', 0)),
                 ('Feedback loops', summary.get('feedback_loop_count', 0)),
                 ('Residue', _format_residue_counts(residue_counts)),

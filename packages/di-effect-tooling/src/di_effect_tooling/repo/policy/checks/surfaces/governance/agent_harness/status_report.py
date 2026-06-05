@@ -91,6 +91,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
             'coverage_finding_count': 0,
             'maintenance_question_count': 0,
             'unresolved_maintenance_question_count': 0,
+            'deferred_maintenance_question_count': 0,
             'review_trigger_count': 0,
             'feedback_loop_count': 0,
             'residue_counts': {},
@@ -146,6 +147,9 @@ def _summary(
         'unresolved_maintenance_question_count': sum(
             1 for row in maintenance_questions if _string(row.get('status')) == 'unresolved'
         ),
+        'deferred_maintenance_question_count': sum(
+            1 for row in maintenance_questions if _string(row.get('status')) == 'deferred'
+        ),
         'review_trigger_count': len(_mapping_list(payload.get('review_triggers'))),
         'feedback_loop_count': len(_mapping_list(payload.get('feedback_loops'))),
         'residue_counts': dict(sorted(residue_counts.items())),
@@ -180,6 +184,9 @@ def _maintenance_question_projection(row: Mapping[str, object]) -> dict[str, obj
     proof_refs = _string_tuple(row.get('proof_refs'))
     if proof_refs:
         projected['proof_refs'] = proof_refs
+    revisit_trigger = _string(row.get('revisit_trigger'))
+    if revisit_trigger:
+        projected['revisit_trigger'] = revisit_trigger
     return projected
 
 

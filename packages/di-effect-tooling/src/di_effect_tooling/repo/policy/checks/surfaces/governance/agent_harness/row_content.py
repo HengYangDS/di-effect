@@ -318,6 +318,8 @@ def collect_maintenance_question_issues(
                 opened_date=parsed_opened_date,
                 last_updated=last_updated,
             )
+        if status == 'deferred':
+            _collect_deferred_maintenance_question_issues(root, item, issues, prefix=prefix)
 
 
 def collect_review_trigger_issues(
@@ -476,6 +478,25 @@ def _collect_decided_maintenance_question_issues(
     proof_refs = _string_tuple(item.get('proof_refs'))
     if not proof_refs:
         issues.append(f'{prefix}.proof_refs must be non-empty for decided maintenance questions')
+        return
+    for raw_ref in proof_refs:
+        _collect_repo_artifact_ref_issue(root, raw_ref, prefix, 'proof_refs', issues)
+
+
+def _collect_deferred_maintenance_question_issues(
+    root: Path,
+    item: Mapping[str, object],
+    issues: list[str],
+    *,
+    prefix: str,
+) -> None:
+    if not _string(item.get('revisit_trigger')):
+        issues.append(
+            f'{prefix}.revisit_trigger must be non-empty for deferred maintenance questions'
+        )
+    proof_refs = _string_tuple(item.get('proof_refs'))
+    if not proof_refs:
+        issues.append(f'{prefix}.proof_refs must be non-empty for deferred maintenance questions')
         return
     for raw_ref in proof_refs:
         _collect_repo_artifact_ref_issue(root, raw_ref, prefix, 'proof_refs', issues)
