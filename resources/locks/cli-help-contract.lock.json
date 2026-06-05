@@ -1401,13 +1401,11 @@
         "--index-file",
         "--log-json",
         "--no-env-file",
-        "--no-mcp-auth-token",
         "--output-json",
         "--run-id",
         "--source-provider",
         "--target-provider",
-        "--trigger",
-        "--use-mcp-auth-token"
+        "--trigger"
       ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/autonomy/acceptance/problem_triggered/control.py",
@@ -3215,10 +3213,8 @@
         "--help",
         "--log-json",
         "--no-env-file",
-        "--no-mcp-auth-token",
         "--output-json",
-        "--strict-readiness",
-        "--use-mcp-auth-token"
+        "--strict-readiness"
       ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/runtime/checks/cli/work_tracking/control_plane_lock.py",
@@ -3249,12 +3245,10 @@
         "--log-json",
         "--mcp-profile",
         "--no-env-file",
-        "--no-mcp-auth-token",
         "--provider",
         "--require-ready",
         "--require-runtime",
-        "--runtime-timeout",
-        "--use-mcp-auth-token"
+        "--runtime-timeout"
       ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/runtime/cli/provider.py",
@@ -5009,14 +5003,12 @@
         "--keep-stale",
         "--log-json",
         "--no-env-file",
-        "--no-mcp-auth-token",
         "--output-json",
         "--prune-stale",
-        "--repo",
-        "--responsible-agent-",
+        "--report-j",
+        "--responsible-agent-id",
         "--source-provider",
-        "--target-provider",
-        "--use-mcp-auth-token"
+        "--target-provider"
       ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/project.py",
@@ -5035,12 +5027,10 @@
         "--log-json",
         "--max-diffs",
         "--no-env-file",
-        "--no-mcp-auth-toke",
         "--output-json",
-        "--rep",
+        "--report",
         "--source-provider",
-        "--target-provider",
-        "--use-mcp-auth-toke"
+        "--target-provider"
       ],
       "short_options": [],
       "source": "packages/di-effect-tooling/src/di_effect_tooling/work_tracking/sync/reconcile.py",
