@@ -492,6 +492,14 @@ live spec paths as ownership truth.
 - THEN `openspec/specs/<capability>/spec.md` MUST remain the owner truth
 - AND the coverage metadata MUST remain routing and review support rather than a second owner layer
 
+#### Scenario: coverage policy naming stays surface-neutral
+
+- GIVEN the tracked dynamic facet coverage policy is used by capability profiles and active
+  proposals
+- WHEN repository tooling documents or exposes the shared policy loader
+- THEN it MUST use surface-neutral dynamic facet coverage terminology
+- AND it MUST NOT describe the shared policy as profile-only authority
+
 ### Requirement: Active Proposal Facet Coverage Uses Registry Policy
 
 The repository OpenSpec taxonomy MUST treat active proposal facet coverage as a projection of the

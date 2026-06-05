@@ -1,8 +1,8 @@
 """OpenSpec dynamic-facet loading owner.
 
 Responsibility: load, normalize, validate, and cache the tracked dynamic-facet registry.
-Usage: import from capability-profile validation, routing normalization, taxonomy rendering, and
-owner-focused tests.
+Usage: import from capability-profile validation, proposal-contract validation, routing
+normalization, taxonomy rendering, and owner-focused tests.
 Boundary: dynamic-facet policy loading and owner-local axis model declarations only; mapping
 validation stays in the sibling owner module.
 """
@@ -45,7 +45,7 @@ class DynamicFacetAxis:
 
 @frozen
 class DynamicFacetCoveragePolicy:
-    """Tracked coverage requirements for capability-local facet profiles."""
+    """Tracked coverage requirements for dynamic facet declarations."""
 
     required_axes: tuple[str, ...]
     authority_axis_groups: tuple[tuple[str, ...], ...]
@@ -62,7 +62,7 @@ def load_dynamic_facet_axes() -> dict[str, tuple[str, ...]]:
 
 
 def load_dynamic_facet_coverage_policy() -> DynamicFacetCoveragePolicy:
-    """Return the tracked capability-profile coverage policy."""
+    """Return the tracked dynamic facet coverage policy."""
     return _load_coverage_policy()
 
 
