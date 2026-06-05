@@ -89,7 +89,7 @@ def run_command(
         str | None,
         cyclopts.Parameter(
             name='--config-section',
-            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            help='TOML table path for config defaults.',
             show_default=False,
         ),
     ] = None,

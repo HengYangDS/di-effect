@@ -285,6 +285,26 @@ def test_config_command_invalid_formats() -> None:
     assert 'Invalid export format' in plain_output(result.output)
 
 
+def test_config_command_template_json_rejects_config_section() -> None:
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--template',
+            '--template-format',
+            'json',
+            '--config-section',
+            'policy',
+            '--key',
+            'foo',
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'JSON config template does not support config sections' in plain_output(result.output)
+
+
 def test_init_requires_action() -> None:
     app = doctor_app.build_app()
     result = CliRunner().invoke(app, ['init'])
@@ -297,6 +317,26 @@ def test_init_invalid_template_format() -> None:
     result = CliRunner().invoke(app, ['init', '--template-format', 'bad', '--key', 'foo'])
     assert result.exit_code != 0
     assert 'Invalid template format' in plain_output(result.output)
+
+
+def test_init_template_json_rejects_config_section() -> None:
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'init',
+            '--template-format',
+            'json',
+            '--config-section',
+            'policy',
+            '--key',
+            'foo',
+            '--config',
+            '-',
+        ],
+    )
+    assert result.exit_code != 0
+    assert 'JSON config template does not support config sections' in plain_output(result.output)
 
 
 def test_init_reserved_plugin_name() -> None:

@@ -113,7 +113,7 @@ def run_repo_root(
         str | None,
         cyclopts.Parameter(
             name='--config-section',
-            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            help='TOML table path for config defaults.',
             show_default=False,
         ),
     ] = None,
@@ -147,7 +147,7 @@ def run_root_pyproject(
         str | None,
         cyclopts.Parameter(
             name='--config-section',
-            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            help='TOML table path for config defaults.',
             show_default=False,
         ),
     ] = None,
@@ -181,7 +181,7 @@ def run_tests(
         str | None,
         cyclopts.Parameter(
             name='--config-section',
-            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            help='TOML table path for config defaults.',
             show_default=False,
         ),
     ] = None,
@@ -215,7 +215,7 @@ def run_var(
         str | None,
         cyclopts.Parameter(
             name='--config-section',
-            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            help='TOML table path for config defaults.',
             show_default=False,
         ),
     ] = None,

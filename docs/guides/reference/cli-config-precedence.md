@@ -65,7 +65,7 @@ Keys map to option names (uppercased). Example:
 
 - Supported formats: TOML (`.toml`) and JSON (`.json`).
 - The config must contain a mapping at the top level.
-- `--config-section` accepts a dotted path (nested tables or keys).
+- `--config-section` accepts a TOML table path. JSON config files are top-level machine mappings.
 
 Example TOML:
 
@@ -79,16 +79,15 @@ Example JSON:
 
 ```json
 {
-  "policy": {
-    "evidence_dir": "var/evidence/policy",
-    "verbose_output": true
-  }
+  "evidence_dir": "var/evidence/policy",
+  "verbose_output": true
 }
 ```
 
 Then invoke:
 
 - `di-effect policy run --config config.toml --config-section policy`
+- `di-effect policy run --config config.json`
 
 ---
 

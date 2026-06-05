@@ -64,6 +64,21 @@ def test_load_config_file_rejects_tml_alias(tmp_path: Path) -> None:
         load_config_mapping(str(config_path), section=None)
 
 
+def test_load_json_config_rejects_config_section(tmp_path: Path) -> None:
+    config_path = tmp_path / 'config.json'
+    config_path.write_text('{"policy": {"alpha": 1}}\n', encoding='utf-8')
+
+    with pytest.raises(ConfigError, match='Config sections are supported only for TOML'):
+        load_config_mapping(str(config_path), section='policy')
+
+
+def test_load_toml_config_accepts_config_section(tmp_path: Path) -> None:
+    config_path = tmp_path / 'config.toml'
+    write_toml_text_file(config_path, '[policy]\nalpha = 1\n')
+
+    assert load_config_mapping(str(config_path), section='policy') == {'alpha': 1}
+
+
 def test_load_config_file_normalizes_custom_loader_extensions(tmp_path: Path) -> None:
     config_path = tmp_path / 'config.cfg'
     config_path.write_text('ignored', encoding='utf-8')
@@ -121,15 +136,25 @@ def test_set_nested_section_empty_section() -> None:
     assert payload['beta'] == 2
 
 
-def test_render_config_template_with_section() -> None:
+def test_render_config_template_rejects_json_section() -> None:
+    with pytest.raises(ValueError, match='JSON config template does not support config sections'):
+        config.render_config_template(
+            {'alpha': 1},
+            prefix='DI_EFFECT_',
+            config_section='policy',
+            template_format='json',
+        )
+
+
+def test_render_config_template_json_top_level() -> None:
     payload = config.render_config_template(
         {'alpha': 1},
         prefix='DI_EFFECT_',
-        config_section='policy',
+        config_section=None,
         template_format='json',
     )
     data = parse_json_mapping_text(payload)
-    assert data['policy']['alpha'] == 1
+    assert data['alpha'] == 1
 
 
 def test_render_config_template_toml_env_map() -> None:
@@ -157,14 +182,23 @@ def test_render_config_template_toml_no_keys() -> None:
     assert '# Env mapping:' not in payload
 
 
-def test_render_export_config_with_section() -> None:
+def test_render_export_config_rejects_json_section() -> None:
+    with pytest.raises(ValueError, match='JSON config export does not support config sections'):
+        config.render_export_config(
+            {'alpha': 1},
+            config_section='policy',
+            export_format='json',
+        )
+
+
+def test_render_export_config_json_top_level() -> None:
     payload = config.render_export_config(
         {'alpha': 1},
-        config_section='policy',
+        config_section=None,
         export_format='json',
     )
     data = parse_json_mapping_text(payload)
-    assert data['policy']['alpha'] == 1
+    assert data['alpha'] == 1
 
 
 def test_render_export_config_toml_section() -> None:

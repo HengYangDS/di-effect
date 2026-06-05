@@ -238,6 +238,28 @@ def test_collect_issues_flags_active_tml_config_extension_aliases() -> None:
     ]
 
 
+def test_collect_issues_flags_active_json_config_section_compatibility() -> None:
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (51, "help='Config section or JSON key path.'"),
+            (
+                52,
+                "help='Config section path (TOML tables; JSON key path only for compatibility).'",
+            ),
+        ],
+        'tests/unit/example_test.py': [
+            (12, "assert 'JSON key path' not in help_text"),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:51 contains retired JSON config section marker',
+        'packages/di-effect-tooling/src/example.py:52 contains retired JSON config section marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

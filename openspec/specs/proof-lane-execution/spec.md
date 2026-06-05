@@ -7,9 +7,7 @@
 How proof lanes execute safely, batch work, and verify end-to-end operational flows.
 
 ---
-
 ## Requirements
-
 ### Requirement: Pre-commit Uses a Safe File-Scoped Fast Path
 
 The repository pre-commit hook MUST prefer explicit file-scoped execution only when staged files do
@@ -2339,6 +2337,15 @@ publication.
 - THEN `.toml` MUST be the only default TOML file extension
 - AND the retired `.tml` extension alias MUST NOT be accepted by default loaders or active data-map
   health override routing
+
+#### Scenario: config sections require TOML config files
+
+- GIVEN active package or tool code loads CLI config defaults
+- WHEN a config section is requested
+- THEN TOML config files MUST resolve the section as a TOML table path
+- AND JSON config files MUST be accepted only as top-level machine mappings
+- AND non-TOML config files with a requested section MUST fail closed
+- AND doctor config template/export surfaces MUST NOT generate section-scoped JSON payloads
 
 ### Requirement: Strict Push Type Proof Narrows Boundary Payloads
 

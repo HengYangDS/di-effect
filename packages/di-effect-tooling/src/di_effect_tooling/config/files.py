@@ -2,7 +2,7 @@
 
 Responsibility: Load mapping config files and resolve nested sections.
 Usage: Call load_config_mapping/resolve_config_section in CLI flows.
-Boundary: Prefer TOML for repo config; JSON remains tool-native machine mapping input only.
+Boundary: Prefer TOML for repo config; JSON remains top-level tool-native machine mapping input only.
 """
 
 # ============================================================================
@@ -94,6 +94,13 @@ def load_config_mapping(
             message,
             path=str(config_path),
         ) from exc
+    if section and suffix != '.toml':
+        raise ConfigError(
+            'Config sections are supported only for TOML config files',
+            path=str(config_path),
+            section=section,
+            extension=suffix,
+        )
     return resolve_config_section(data, section)
 
 

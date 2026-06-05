@@ -52,7 +52,7 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
     config_section_option = typer.Option(
         None,
         '--config-section',
-        help='Config section for the template.',
+        help='TOML table path for config defaults.',
     )
     keys_option = typer.Option(
         None,
@@ -176,13 +176,16 @@ def register_init_command(app: TyperApp, typer: TyperModule) -> None:  # noqa: C
                     raise typer.BadParameter(f'Config output already exists: {output_path}')
                 if output_target.exists() and not force and dry_run:
                     messages.append(f'Would overwrite existing config: {output_path} (use --force)')
-            payload = config_ops.render_config_template(
-                template_values,
-                prefix=prefix,
-                config_section=config_section,
-                template_format=fmt,
-                surface=surface,
-            )
+            try:
+                payload = config_ops.render_config_template(
+                    template_values,
+                    prefix=prefix,
+                    config_section=config_section,
+                    template_format=fmt,
+                    surface=surface,
+                )
+            except ValueError as exc:
+                raise typer.BadParameter(str(exc)) from exc
             if dry_run:
                 if output_path == '-':
                     output_writers.write_plain_output(output_path, payload)

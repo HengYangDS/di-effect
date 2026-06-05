@@ -102,7 +102,7 @@ def run_command(
         str | None,
         cyclopts.Parameter(
             name='--config-section',
-            help='Config section path (TOML tables; JSON key path only for compatibility).',
+            help='TOML table path for config defaults.',
             show_default=False,
         ),
     ] = None,
@@ -416,6 +416,8 @@ def _active_alias_residue_issue(path: str, line_no: int, text: str) -> str:
         return f'{path}:{line_no} contains retired control-plane session alias marker'
     if _ACTIVE_TML_CONFIG_ALIAS_RE.search(text):
         return f'{path}:{line_no} contains retired config extension alias marker'
+    if _ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE.search(text):
+        return f'{path}:{line_no} contains retired JSON config section marker'
     return ''
 
 
@@ -678,6 +680,9 @@ _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE = re.compile(
     r'\bfor compatibility with older session-guard callers\b'
 )
 _ACTIVE_TML_CONFIG_ALIAS_RE = re.compile(r"['\"]\.tml['\"]")
+_ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE = re.compile(
+    r'\bConfig section or JSON key path\b|\bJSON key path(?: only for compatibility)?\b'
+)
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),
     ('forwarding-layer marker', re.compile(r'\bshim\s+layer(?:s)?\b', re.I)),

@@ -54,7 +54,7 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
     config_section_option = typer.Option(
         None,
         '--config-section',
-        help='Config section or JSON key path.',
+        help='TOML table path for config defaults.',
     )
     keys_option = typer.Option(
         None,
@@ -175,13 +175,16 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
             if not template_values:
                 raise typer.BadParameter('Template requires --surface or --key.')
             output_path = template_output or config_path or '-'
-            payload = config_ops.render_config_template(
-                template_values,
-                prefix=prefix,
-                config_section=config_section,
-                template_format=fmt,
-                surface=surface,
-            )
+            try:
+                payload = config_ops.render_config_template(
+                    template_values,
+                    prefix=prefix,
+                    config_section=config_section,
+                    template_format=fmt,
+                    surface=surface,
+                )
+            except ValueError as exc:
+                raise typer.BadParameter(str(exc)) from exc
             output_writers.write_plain_output(output_path, payload)
             return
         try:
@@ -206,11 +209,14 @@ def register_config_command(doctor: TyperApp, typer: TyperModule) -> None:  # no
         if export:
             export_values = {item.key: safe_json(item.value) for item in resolved}
             output_path = export_output or '-'
-            payload = config_ops.render_export_config(
-                export_values,
-                config_section=config_section,
-                export_format=export_format.strip().lower(),
-            )
+            try:
+                payload = config_ops.render_export_config(
+                    export_values,
+                    config_section=config_section,
+                    export_format=export_format.strip().lower(),
+                )
+            except ValueError as exc:
+                raise typer.BadParameter(str(exc)) from exc
             output_writers.write_plain_output(output_path, payload)
         else:
             config_ops.render_config(

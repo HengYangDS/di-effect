@@ -54,7 +54,7 @@ CONFIG_OPTION: Any = typer.Option(
 CONFIG_SECTION_OPTION: Any = typer.Option(
     None,
     '--config-section',
-    help='Config section path (TOML tables; JSON key path only for compatibility).',
+    help='TOML table path for config defaults.',
 )
 LOG_JSON_OPTION: Any = typer.Option(False, '--log-json', help='Emit JSON logs.')
 

@@ -25,7 +25,6 @@ from tests._doctor_support import DummyDistribution
 from tests._doctor_support import DummyEntryPoint
 from tests._json import load_json_mapping_file
 from tests._json import parse_json_mapping_text
-from tests._json import write_json_mapping_file
 from tests._namespace import TestNamespace
 from tests._namespace import module_double
 from tests._toml import write_toml_mapping_text_file
@@ -356,8 +355,8 @@ def test_doctor_plugins_check(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -
 def test_doctor_config_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from typer.testing import CliRunner
 
-    config_path = tmp_path / 'config.json'
-    write_json_mapping_file(config_path, {'policy': {'evidence_dir': 'from_file'}}, indent=None)
+    config_path = tmp_path / 'config.toml'
+    write_toml_mapping_text_file(config_path, '[policy]\nevidence_dir = "from_file"\n')
     monkeypatch.setenv('DI_EFFECT_RUN_POLICY_EVIDENCE_DIR', 'from_env')
     app = doctor_app.build_app()
     result = CliRunner().invoke(
@@ -410,8 +409,8 @@ def test_doctor_config_precedence(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 def test_doctor_config_strict(tmp_path: Path) -> None:
     from typer.testing import CliRunner
 
-    config_path = tmp_path / 'config.json'
-    write_json_mapping_file(config_path, {'policy': {'evidence_dir': 'from_file'}}, indent=None)
+    config_path = tmp_path / 'config.toml'
+    write_toml_mapping_text_file(config_path, '[policy]\nevidence_dir = "from_file"\n')
     app = doctor_app.build_app()
     result = CliRunner().invoke(
         app,
@@ -494,8 +493,6 @@ def test_doctor_config_export_json() -> None:
             'evidence_dir',
             '--set',
             'evidence_dir=from_cli',
-            '--config-section',
-            'policy',
             '--export',
             '--export-format',
             'json',
@@ -503,7 +500,32 @@ def test_doctor_config_export_json() -> None:
     )
     assert result.exit_code == 0
     payload = parse_json_mapping_text(result.output)
-    assert payload['policy']['evidence_dir'] == 'from_cli'
+    assert payload['evidence_dir'] == 'from_cli'
+
+
+def test_doctor_config_export_json_rejects_config_section() -> None:
+    from typer.testing import CliRunner
+
+    app = doctor_app.build_app()
+    result = CliRunner().invoke(
+        app,
+        [
+            'doctor',
+            'config',
+            '--key',
+            'evidence_dir',
+            '--set',
+            'evidence_dir=from_cli',
+            '--config-section',
+            'policy',
+            '--export',
+            '--export-format',
+            'json',
+        ],
+    )
+
+    assert result.exit_code != 0
+    assert 'JSON config export does not support config sections' in result.output
 
 
 def test_doctor_config_export_discovers_keys(
