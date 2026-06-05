@@ -61,13 +61,13 @@ lint:
     just docker-gate-exec args="di-effect repo check governance sections --check"
     just docker-gate-exec args="di-effect repo check cli config"
     just docker-gate-exec args="di-effect repo check quality ruff format --check packages tests examples tools docs conftest.py sitecustomize.py"
-    just docker-gate-exec args="di-effect repo check quality mypy"
+    just docker-gate-exec args="di-effect repo check quality mypy --no-daemon"
     just docker-gate-exec args="di-effect repo check quality ty"
     just docker-gate-exec args="di-effect repo check quality ruff check packages tests examples tools docs conftest.py sitecustomize.py"
 
 type-check:
     just docker-gate-up
-    just docker-gate-exec args="di-effect repo check quality mypy"
+    just docker-gate-exec args="di-effect repo check quality mypy --no-daemon"
     just docker-gate-exec args="di-effect repo check quality ty"
 
 ty-check:

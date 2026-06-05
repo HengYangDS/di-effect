@@ -26,6 +26,25 @@ def test_ci_runtime_policy_cli_passes_for_repository_surfaces() -> None:
     assert cli_module.main([]) == 0
 
 
+def test_hosted_ci_required_tokens_report_missing_entrypoint(tmp_path: Path) -> None:
+    workflow = tmp_path / '.github' / 'workflows' / 'ci.yml'
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text('name: CI\n', encoding='utf-8')
+    issues: list[str] = []
+
+    runtime_policy._check_hosted_ci_required_tokens(  # noqa: SLF001
+        issues,
+        tmp_path,
+        surfaces=(Path('.github/workflows/ci.yml'),),
+        required_tokens=('di-effect policy run --mode', '.pre-commit-fast.yaml'),
+    )
+
+    assert issues == [
+        '.github/workflows/ci.yml: missing shared hosted CI token(s): '
+        'di-effect policy run --mode; .pre-commit-fast.yaml'
+    ]
+
+
 def test_ci_runtime_policy_composes_cli_framework_proof_gate_issues(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

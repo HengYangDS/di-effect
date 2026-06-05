@@ -25,7 +25,7 @@
 - [ ] Manual human window lock (`var/tools/autonomous/locks/manual-window.lock`) handling is
   respected.
 - [ ] Agent/unattended git policy remains aligned with
-  [`.config/tooling/agents/git.unattended.toml`][ref-1].
+  [`.config/tooling/control_plane/git.unattended.toml`][ref-1].
 - [ ] Unexpected in-scope workspace changes were intentionally included and validated.
 
 ---

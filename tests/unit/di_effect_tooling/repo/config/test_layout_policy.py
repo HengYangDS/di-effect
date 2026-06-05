@@ -163,3 +163,26 @@ def test_pre_commit_lanes_frontload_config_layout_for_config_changes() -> None:
         assert hook['entry'] == 'di-effect repo check config layout'
         assert hook['pass_filenames'] is False
         assert hook['files'] == r'^\.config/'
+
+
+def test_fast_pre_commit_execution_boundary_selector_matches_full_lane() -> None:
+    root = repository_root()
+    full_hooks = _local_pre_commit_hooks(root / '.pre-commit-config.yaml')
+    fast_hooks = _local_pre_commit_hooks(root / '.pre-commit-fast.yaml')
+
+    full_hook = full_hooks['check-execution-boundary']
+    fast_hook = fast_hooks['check-execution-boundary']
+
+    assert fast_hook['entry'] == full_hook['entry']
+    assert fast_hook['pass_filenames'] == full_hook['pass_filenames']
+    assert fast_hook['files'] == full_hook['files']
+
+
+def _local_pre_commit_hooks(path: Path) -> dict[str, dict]:
+    payload = yaml.safe_load(path.read_text(encoding='utf-8'))
+    return {
+        hook['id']: hook
+        for repo in payload['repos']
+        if repo.get('repo') == 'local'
+        for hook in repo.get('hooks', [])
+    }

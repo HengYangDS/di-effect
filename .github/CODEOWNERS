@@ -9,4 +9,4 @@
 
 # SSOT and unattended agent policy
 /docs/ssot/guides/reference/09_AUTONOMOUS_EXECUTION.md @architecture-committee
-/.config/tooling/agents/git.unattended.toml @architecture-committee @platform-ops
+/.config/tooling/control_plane/git.unattended.toml @architecture-committee @platform-ops

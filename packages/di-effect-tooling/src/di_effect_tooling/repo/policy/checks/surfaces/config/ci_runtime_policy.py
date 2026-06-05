@@ -17,6 +17,7 @@ from typing import cast
 
 import yaml
 
+from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.python.policy import load_python_config
 from di_effect_tooling.python.policy import parse_python_major_minor
@@ -107,10 +108,12 @@ _HOSTED_GITHUB_SURFACES = (
     Path('.config/ci/templates/hosted/github-actions.yml'),
     Path('.github/workflows/ci.yml'),
 )
+_HOSTED_CI_REQUIRED_TOKEN_SURFACES = _HOSTED_GITHUB_SURFACES + _HOSTED_GITLAB_SURFACES
 _LOCAL_GITHUB_FAST_SURFACE = Path('.config/ci/emulators/act.yml')
 _LOCAL_GITHUB_MATRIX_SURFACE = Path('.config/ci/emulators/act.matrix.yml')
 _LOCAL_GITLAB_FAST_SURFACE = Path('.config/ci/emulators/gitlab.yml')
 _LOCAL_GITLAB_MATRIX_SURFACE = Path('.config/ci/emulators/gitlab.matrix.yml')
+_CI_TEMPLATE_CONSISTENCY_POLICY_PATH = Path('.config/tooling/repo/ci_template_consistency.toml')
 _PYTHON_AUTHORITY_SURFACE = Path('.config/tooling/repo/python_portability_authority.toml')
 _REQUIRED_CI_ROLE_DIRS = frozenset({'emulators', 'policies', 'scripts', 'templates'})
 _CI_REQUIRED_ROLE_PATH_PARTS = 4
@@ -157,6 +160,7 @@ def collect_ci_runtime_policy_issues(root: Path) -> list[str]:
     _check_ci_layout_policy(issues, root)
     _check_pydantic_policy(issues, root)
     _check_cli_framework_policy(issues)
+    _check_hosted_ci_required_tokens(issues, root)
     _check_hosted_gitlab_surfaces(issues, root, default_python, portability_lanes)
     _check_hosted_github_surfaces(issues, root, default_python, portability_lanes)
     check_hosted_optional_pydantic_smoke_surfaces(
@@ -313,6 +317,31 @@ def _check_cli_framework_policy(issues: list[str]) -> None:
                 f'cyclopts migration gate missing {fragment!r}'
             )
     issues.extend(collect_cli_framework_migration_proof_gate_issues())
+
+
+def _check_hosted_ci_required_tokens(
+    issues: list[str],
+    root: Path,
+    *,
+    surfaces: tuple[Path, ...] | None = None,
+    required_tokens: tuple[str, ...] | None = None,
+) -> None:
+    selected_surfaces = surfaces if surfaces is not None else _HOSTED_CI_REQUIRED_TOKEN_SURFACES
+    selected_tokens = required_tokens or _load_shared_hosted_ci_tokens(root)
+    for rel_path in selected_surfaces:
+        text = read_text(root / rel_path, encoding='utf-8')
+        missing = tuple(token for token in selected_tokens if token not in text)
+        if missing:
+            issues.append(f'{rel_path}: missing shared hosted CI token(s): ' + '; '.join(missing))
+
+
+def _load_shared_hosted_ci_tokens(root: Path) -> tuple[str, ...]:
+    payload = load_toml_mapping(root / _CI_TEMPLATE_CONSISTENCY_POLICY_PATH, encoding='utf-8')
+    rules = _mapping(payload.get('rules'))
+    tokens = rules.get('shared_required_tokens')
+    if not isinstance(tokens, list) or not all(isinstance(token, str) for token in tokens):
+        raise TypeError(f'{_CI_TEMPLATE_CONSISTENCY_POLICY_PATH}: invalid shared CI tokens')
+    return tuple(tokens)
 
 
 def _check_hosted_gitlab_surfaces(

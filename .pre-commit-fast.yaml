@@ -95,7 +95,7 @@ repos:
     entry: di-effect repo check boundaries execution
     language: system
     pass_filenames: false
-    files: ^(justfile|\.githooks/|packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control\.py|\.config/tooling/agents/git\.unattended\.toml|docs/guides/reference/autonomous-execution\.md)
+    files: ^(justfile|\.githooks/|packages/di-effect-tooling/src/di_effect_tooling/repo/ci/pipeline/control\.py|\.config/tooling/control_plane/git\.unattended\.toml|docs/guides/reference/autonomous-execution\.md|packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/execution_boundary\.py)
   - id: repo.check.layout.repo-root
     name: Check repo root layout
     entry: di-effect repo check layout repo-root

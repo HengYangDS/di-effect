@@ -77,6 +77,41 @@ detection scoped to the resolved file set instead of probing the entire reposito
 - AND the runner MUST continue using pre-commit-managed hook environments and file selectors
 - AND the canonical full config MUST remain on stock pre-commit orchestration semantics
 
+#### Scenario: fast-lane execution-boundary selector mirrors the full lane
+
+- GIVEN `.pre-commit-fast.yaml` carries the default fast-lane `check-execution-boundary` hook
+- AND `.pre-commit-config.yaml` carries the canonical full-lane `check-execution-boundary` hook
+- WHEN either selector is maintained
+- THEN the fast-lane selector MUST match the canonical full-lane selector
+- AND the selector MUST include the current control-plane unattended git policy path rather than
+  retired agent tooling paths
+
+#### Scenario: hosted CI retains shared proof-lane entry tokens
+
+- GIVEN hosted GitHub and GitLab CI surfaces project the repository proof lanes
+- AND `.config/tooling/repo/ci_template_consistency.toml` declares shared required CI tokens
+- WHEN hosted CI templates or generated workflow files are maintained
+- THEN CI runtime policy MUST fail when a shared hosted CI token is missing from any governed hosted
+  surface
+- AND the shared token set MUST include the fast pre-commit config invocation and policy profile
+  invocation surfaces
+
+#### Scenario: local justfile mypy recipes retain canonical non-daemon invocation
+
+- GIVEN local justfile quality recipes provide `lint` and `type-check` proof lanes
+- AND canonical pre-commit and policy mypy entrypoints use non-daemon mypy execution
+- WHEN local quality recipes are maintained
+- THEN each mypy quality recipe MUST invoke `di-effect repo check quality mypy --no-daemon`
+- AND local proof-lane reproduction MUST NOT rely on target-count daemon-selection heuristics
+
+#### Scenario: pre-commit Ruff hooks retain dev-requirement pin parity
+
+- GIVEN root dev requirements define the canonical Ruff executable version pin
+- AND `.pre-commit-config.yaml` and `.pre-commit-fast.yaml` both invoke `ruff-pre-commit`
+- WHEN Ruff versions are maintained
+- THEN each Ruff pre-commit hook repository revision MUST match the canonical Ruff executable pin
+- AND the full and fast pre-commit lanes MUST NOT carry independent Ruff hook revision drift
+
 ### Requirement: Changed-Only Hook Batches Respect Stable Package Boundaries
 
 Changed-only Python hook execution MUST batch targets by a stable package boundary when it cannot
