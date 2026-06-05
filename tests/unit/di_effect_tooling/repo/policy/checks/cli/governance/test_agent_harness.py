@@ -196,3 +196,79 @@ def test_agent_harness_status_cli_renders_external_mechanism_facet_count(
     output = capsys.readouterr().out
     assert exit_code == 0
     assert re.search(r'^  External mechanism facets\s+: 5$', output, flags=re.MULTILINE)
+
+
+def test_agent_harness_status_cli_renders_actionable_harness_rows(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 2,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 12,
+                'maintenance_question_count': 3,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 2,
+                'deferred_maintenance_question_count': 1,
+                'review_trigger_count': 1,
+                'feedback_loop_count': 1,
+                'external_mechanism_facet_count': 1,
+                'residue_counts': {'closed': 8},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'external_mechanism_coverage': (
+                {
+                    'facet': 'spec-change-lifecycle',
+                    'external_reference_ids': ('github-spec-kit', 'openspec-upstream'),
+                    'repo_projection_refs': ('feedback_loops', 'surface_families'),
+                },
+            ),
+            'maintenance_questions': (),
+            'review_triggers': (
+                {
+                    'id': 'harness-improvement-claim',
+                    'trigger': 'A task claims to improve agent harness behavior.',
+                    'required_action': 'Touch mapped surface families or record exclusions.',
+                },
+            ),
+            'feedback_loops': (
+                {
+                    'id': 'test-first-feedback-loop',
+                    'failure_signal': 'A focused test fails before implementation.',
+                    'implementation_response': 'Change only enough production code to pass.',
+                },
+            ),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert 'External mechanism coverage' in output
+    assert (
+        'spec-change-lifecycle [github-spec-kit, openspec-upstream]: '
+        'feedback_loops, surface_families'
+    ) in output
+    assert 'Review trigger actions' in output
+    assert (
+        'harness-improvement-claim: A task claims to improve agent harness behavior. -> '
+        'Touch mapped surface families or record exclusions.'
+    ) in output
+    assert 'Feedback loop signals' in output
+    assert (
+        'test-first-feedback-loop: A focused test fails before implementation. -> '
+        'Change only enough production code to pass.'
+    ) in output

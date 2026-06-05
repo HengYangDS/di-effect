@@ -9,6 +9,7 @@ Boundary: CLI rendering only; report construction lives in the package-owned sur
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from typing import Annotated
 
 from lazy_object_proxy import Proxy
@@ -162,6 +163,30 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
             ),
         )
     ]
+    external_mechanism_coverage = tuple(mapping_sequence(report.get('external_mechanism_coverage')))
+    if external_mechanism_coverage:
+        sections.append(
+            section_payload(
+                'External mechanism coverage',
+                bullets=_external_mechanism_coverage_lines(external_mechanism_coverage),
+            )
+        )
+    review_triggers = tuple(mapping_sequence(report.get('review_triggers')))
+    if review_triggers:
+        sections.append(
+            section_payload(
+                'Review trigger actions',
+                bullets=_review_trigger_lines(review_triggers),
+            )
+        )
+    feedback_loops = tuple(mapping_sequence(report.get('feedback_loops')))
+    if feedback_loops:
+        sections.append(
+            section_payload(
+                'Feedback loop signals',
+                bullets=_feedback_loop_lines(feedback_loops),
+            )
+        )
     open_residue = tuple(mapping_sequence(report.get('open_residue')))
     if open_residue:
         sections.append(section_payload('Open residue', bullets=_open_residue_lines(open_residue)))
@@ -171,11 +196,43 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
     return tuple(sections)
 
 
+def _external_mechanism_coverage_lines(
+    rows: tuple[dict[str, object], ...],
+) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        facet = _field_text(item, 'facet')
+        reference_ids = _join_values(string_sequence(item.get('external_reference_ids')))
+        projection_refs = _join_values(string_sequence(item.get('repo_projection_refs')))
+        lines.append(f'{facet} [{reference_ids}]: {projection_refs}')
+    return tuple(lines)
+
+
+def _review_trigger_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        lines.append(
+            f'{_field_text(item, "id")}: {_field_text(item, "trigger")} -> '
+            f'{_field_text(item, "required_action")}'
+        )
+    return tuple(lines)
+
+
+def _feedback_loop_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        lines.append(
+            f'{_field_text(item, "id")}: {_field_text(item, "failure_signal")} -> '
+            f'{_field_text(item, "implementation_response")}'
+        )
+    return tuple(lines)
+
+
 def _open_residue_lines(open_residue: tuple[dict[str, object], ...]) -> tuple[str, ...]:
     lines: list[str] = []
     for item in open_residue:
-        next_action = str(item.get('next_action') or '').strip()
-        owner = str(item.get('owner_surface') or '').strip()
+        next_action = _field_text(item, 'next_action')
+        owner = _field_text(item, 'owner_surface')
         lines.append(f'{item.get("id")} [{owner}]: {next_action}')
     return tuple(lines)
 
@@ -184,6 +241,14 @@ def _format_residue_counts(residue_counts: dict[str, object]) -> str:
     if not residue_counts:
         return 'none'
     return ', '.join(f'{key}={residue_counts[key]}' for key in sorted(residue_counts))
+
+
+def _join_values(values: Sequence[str]) -> str:
+    return ', '.join(values) if values else 'none'
+
+
+def _field_text(item: dict[str, object], field: str) -> str:
+    return str(item.get(field) or '').strip()
 
 
 # ============================================================================

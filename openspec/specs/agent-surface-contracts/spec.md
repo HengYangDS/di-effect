@@ -2476,6 +2476,17 @@ emitted payload shape.
 - THEN the projection helper MUST preserve the `dict[str, object]` return contract
 - AND the emitted keys and values MUST remain unchanged for JSON and human report consumers
 
+#### Scenario: human status report renders actionable harness posture
+
+- GIVEN the read-only harness status report contains external mechanism coverage rows, review
+  triggers, and feedback-loop rows
+- WHEN `di-effect repo check governance agent-harness-status` renders the human-readable report
+- THEN the human-readable report MUST include external mechanism coverage rows with their external
+  reference ids and repo projection refs
+- AND it MUST include review trigger required actions
+- AND it MUST include feedback-loop failure and implementation signals
+- AND the rendering MUST remain derived from the report payload without changing JSON schema version
+
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
 Agent-facing harness maintenance posture MUST keep unresolved design questions, deferred design
