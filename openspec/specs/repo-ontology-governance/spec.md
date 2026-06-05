@@ -366,18 +366,19 @@ be traced to a concrete provider surface before maintainers change repository po
 ### Requirement: Examples Topology Uses Semantic Capability Roots
 
 The repository examples tree MUST expose stable semantic roots that map to governed example subjects
-and MUST reject top-level roots that are only audience, lifecycle, packaging, helper, or
-artifact-state axes.
+without introducing second owner layers, generated runtime state, or path-shaped categories.
 
 #### Scenario: examples root has semantic public topology
 
 - GIVEN a maintainer inspects the tracked `examples/` tree
-- WHEN top-level public directories are listed
+- WHEN examples are organized by subject
 - THEN core contract examples MUST live under `examples/core/`
 - AND pipeline DSL examples MUST live under `examples/pipeline_dsl/`
 - AND data-platform examples MUST live under `examples/data_platform/`
 - AND notebooks MUST live under the capability root they teach
 - AND data-platform hot-path blueprints MUST remain under `examples/data_platform/`
+- AND `examples/__init__.py` MUST remain declaration-only so tooling resolves repo-owned examples as
+  a first-party package root before any external `examples` package
 
 #### Scenario: examples root rejects second owner layers
 

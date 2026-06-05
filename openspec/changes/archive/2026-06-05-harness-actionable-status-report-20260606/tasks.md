@@ -1,5 +1,15 @@
 # Tasks: Harness Actionable Status Report
 
+---
+
+## Status
+
+- State: archived
+- Progress: 5/5 completed
+- Last Updated: 2026-06-06
+
+---
+
 ## Implementation
 
 - [x] Add failing CLI coverage for actionable human harness status sections.
