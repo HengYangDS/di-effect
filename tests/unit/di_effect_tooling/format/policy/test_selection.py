@@ -58,7 +58,7 @@ def test_is_json_allowed_file_and_prefix() -> None:
         format_selection.is_json_allowed(
             'examples/var/artifacts/e2e/data_map_hot_path_health/data_map_snapshot.json'
         )
-        is True
+        is False
     )
     assert format_selection.is_json_allowed('system/kernel.schema.json') is True
     assert format_selection.is_json_allowed('system/routing.schema.json') is True

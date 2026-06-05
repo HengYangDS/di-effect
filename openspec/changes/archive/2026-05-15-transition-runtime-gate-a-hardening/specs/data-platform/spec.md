@@ -12,7 +12,7 @@ backend support.
 
 #### Scenario: tracked external profile runs through Gate A
 
-- GIVEN the tracked external runtime profile fixture under `examples/governance_and_quality/`
+- GIVEN the tracked external runtime profile fixture under `examples/data_platform/governance/`
 - WHEN the fixture is copied into a temporary external project and run with
   `di-effect repo governance external-run --filesystem-runtime`
 - THEN the runtime MUST produce a successful Gate A payload

@@ -8,7 +8,7 @@ import importlib
 
 import pytest
 
-import examples.governance_and_quality._datahub_integration.constants as module
+import examples.data_platform.governance._datahub_integration.constants as module
 
 # ============================================================================
 # Tests

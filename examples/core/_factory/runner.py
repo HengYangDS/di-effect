@@ -1,0 +1,53 @@
+"""Runner for the factory pattern example."""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from examples._runtime.output import example_module_output
+from examples.core._factory.factories import _create_database_injector
+from examples.core._factory.mysql import MySQLConfig
+from examples.core._factory.mysql import MySQLDatabase
+from examples.core._factory.postgres import PostgresConfig
+from examples.core._factory.postgres import PostgresDatabase
+from examples.core._factory.services import DataService
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def run_factory_demo() -> int:
+    """Demonstrate factory pattern with DI."""
+    output = example_module_output(__name__)
+    output.section('Tools Layer: Factory Pattern with DI')
+    output.blank()
+
+    output.section('Example 1: Using PostgreSQL via Factory Lambda', char='-')
+    injector_pg = _create_database_injector(PostgresConfig, PostgresDatabase)
+    service_pg = injector_pg.resolve(DataService)
+    output.block(f'Result:\n  {service_pg.process()}')
+    output.blank()
+
+    output.section('Example 2: Using MySQL via Factory Lambda', char='-')
+    injector_my = _create_database_injector(MySQLConfig, MySQLDatabase)
+    service_my = injector_my.resolve(DataService)
+    output.block(f'Result:\n  {service_my.process()}')
+    output.blank()
+
+    output.section('Example 3: Runtime Configuration', char='-')
+    output.info('Same DataService code (depends on Database protocol)')
+    output.info('Different database implementations (PostgreSQL vs MySQL)')
+    output.info('Configured via register(Protocol, factory=lambda: ...)')
+    output.info('Factory lambda resolves concrete implementation')
+    output.blank()
+
+    output.section('Factory Pattern with DI Demonstrated')
+    output.blank()
+    output.section('Key Takeaways')
+    output.info('1. Use Protocols to define interfaces')
+    output.info('2. Use factories to create concrete implementations')
+    output.info('3. DI container resolves Protocol to implementation')
+    output.info('4. Factory pattern allows switching implementations')
+    output.info('5. Keeps DataService decoupled from concrete DB')
+    return 0

@@ -33,7 +33,7 @@ def _import_fresh(module_name: str) -> object:
 def test_quant_daily_flow_builds_through_prefect_adapter(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
     fake_deployment = {'name': 'quant_daily_deployment'}
-    fake_example = module_double('examples.quant_scenarios._daily_factor_pipeline._projections')
+    fake_example = module_double('examples.data_platform.quant._daily_factor_pipeline._projections')
 
     import di_effect_orchestration.runtime.providers.dependencies as dependencies_module
 
@@ -54,7 +54,7 @@ def test_quant_daily_flow_builds_through_prefect_adapter(monkeypatch: pytest.Mon
     )
     monkeypatch.setitem(
         sys.modules,
-        'examples.quant_scenarios._daily_factor_pipeline._projections',
+        'examples.data_platform.quant._daily_factor_pipeline._projections',
         fake_example,
     )
 
@@ -72,7 +72,7 @@ def test_quant_daily_flow_falls_back_when_prefect_is_unavailable(
 ) -> None:
     calls = {}
     fake_deployment = {'name': 'quant_daily_deployment'}
-    fake_example = module_double('examples.quant_scenarios._daily_factor_pipeline._projections')
+    fake_example = module_double('examples.data_platform.quant._daily_factor_pipeline._projections')
 
     import di_effect_orchestration.runtime.providers.dependencies as dependencies_module
 
@@ -87,7 +87,7 @@ def test_quant_daily_flow_falls_back_when_prefect_is_unavailable(
     )
     monkeypatch.setitem(
         sys.modules,
-        'examples.quant_scenarios._daily_factor_pipeline._projections',
+        'examples.data_platform.quant._daily_factor_pipeline._projections',
         fake_example,
     )
 
@@ -108,7 +108,7 @@ def test_quant_daily_deploy_writes_registration_payload(
         'work_pool': 'etl',
         'automation': {'event': 'quant.ready'},
     }
-    fake_example = module_double('examples.quant_scenarios._daily_factor_pipeline._projections')
+    fake_example = module_double('examples.data_platform.quant._daily_factor_pipeline._projections')
 
     import di_effect_orchestration.runtime.providers.dependencies as dependencies_module
 
@@ -122,7 +122,7 @@ def test_quant_daily_deploy_writes_registration_payload(
     )
     monkeypatch.setitem(
         sys.modules,
-        'examples.quant_scenarios._daily_factor_pipeline._projections',
+        'examples.data_platform.quant._daily_factor_pipeline._projections',
         fake_example,
     )
 

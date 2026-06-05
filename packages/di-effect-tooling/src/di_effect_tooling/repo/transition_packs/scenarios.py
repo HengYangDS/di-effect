@@ -111,7 +111,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             proof_set_ids=('quant-daily-factor-example',),
             command_refs=(
                 'di-effect repo workflow examples '
-                '--example examples/quant_scenarios/daily_factor_pipeline.py',
+                '--example examples/data_platform/quant/daily_factor_pipeline.py',
             ),
             evidence_sink='var/evidence/quant-daily-factor',
         )
@@ -125,7 +125,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             proof_set_ids=('quant-fundamental-pit-example',),
             command_refs=(
                 'di-effect repo workflow examples '
-                '--example examples/quant_scenarios/fundamental_pit.py',
+                '--example examples/data_platform/quant/fundamental_pit.py',
             ),
             evidence_sink='var/evidence/quant-fundamental-pit',
         )
@@ -139,7 +139,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             proof_set_ids=('quant-minute-bars-example',),
             command_refs=(
                 'di-effect repo workflow examples '
-                '--example examples/quant_scenarios/minute_bars.py',
+                '--example examples/data_platform/quant/minute_bars.py',
             ),
             evidence_sink='var/evidence/quant-minute-bars',
         )
@@ -153,7 +153,7 @@ def transition_profile_scenario_defaults(value: object) -> Mapping[str, object]:
             proof_set_ids=('quant-tick-snapshot-example',),
             command_refs=(
                 'di-effect repo workflow examples '
-                '--example examples/quant_scenarios/tick_snapshot.py',
+                '--example examples/data_platform/quant/tick_snapshot.py',
             ),
             evidence_sink='var/evidence/quant-tick-snapshot',
         )

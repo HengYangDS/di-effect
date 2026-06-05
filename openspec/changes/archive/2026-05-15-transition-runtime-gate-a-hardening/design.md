@@ -94,7 +94,7 @@ Current documentation evidence keeps the boundary narrow:
   is a low-cognitive-load human view.
 - Add schema versions to filesystem adapter payloads at the file boundary. The core contracts stay
   provider-neutral; filesystem JSON becomes self-describing evidence.
-- Add the external runtime profile fixture under `examples/governance_and_quality/` because the
+- Add the external runtime profile fixture under `examples/data_platform/governance/` because the
   fixture demonstrates data-platform governance over a quant-like subject, not a new package API.
 - Treat `design-prep` as extraction input only:
 

@@ -32,36 +32,33 @@ def test_examples_readme_lists_files() -> None:
     assert readme.strip().startswith('# di-effect Examples')
 
     example_files = [
-        # Foundations (13 files - added injector_providers.py)
-        Path('foundations') / 'dependency_injection' / 'injector_basics.py',
-        Path('foundations') / 'dependency_injection' / 'injector_dependencies.py',
-        Path('foundations') / 'dependency_injection' / 'injector_scopes.py',
-        Path('foundations') / 'dependency_injection' / 'injector_async.py',
-        Path('foundations') / 'dependency_injection' / 'injector_providers.py',
-        Path('foundations') / 'results' / 'result_basics.py',
-        Path('foundations') / 'results' / 'result_patterns.py',
-        Path('foundations') / 'effects' / 'effect_basics.py',
-        Path('foundations') / 'effects' / 'effect_patterns.py',
-        Path('foundations') / 'effects' / 'computation_basics.py',
-        Path('foundations') / 'advanced' / 'markers.py',
-        Path('foundations') / 'advanced' / 'lazy_dependencies.py',
-        Path('foundations') / 'advanced' / 'factory.py',
-        # DSL and Pipelines (4 files - added 3 new)
-        Path('dsl_and_pipelines') / 'pipeline_hello_world.py',
-        Path('dsl_and_pipelines') / 'pipeline_steps.py',
-        Path('dsl_and_pipelines') / 'spec_plan_runner.py',
-        Path('dsl_and_pipelines') / 'pipeline.py',
-        # Data Ingestion (3 core files)
-        Path('data_ingestion') / 'connectors' / 'database.py',
-        Path('data_ingestion') / 'connectors' / 'dataframe.py',
-        Path('data_ingestion') / 'connectors' / 'rdbms.py',
-        # Orchestration
-        Path('orchestration') / 'factor_scheduler.py',
-        # CDC and PIT (2 files)
-        Path('cdc_and_pit') / 'cdc_to_pit.py',
-        Path('cdc_and_pit') / 'binlog_realtime.py',
-        # Quant Scenarios (1 core file)
-        Path('quant_scenarios') / 'daily_factor_pipeline.py',
+        # Core contracts.
+        Path('core') / 'dependency_injection' / 'injector_basics.py',
+        Path('core') / 'dependency_injection' / 'injector_dependencies.py',
+        Path('core') / 'dependency_injection' / 'injector_scopes.py',
+        Path('core') / 'dependency_injection' / 'injector_async.py',
+        Path('core') / 'dependency_injection' / 'injector_providers.py',
+        Path('core') / 'results' / 'result_basics.py',
+        Path('core') / 'results' / 'result_patterns.py',
+        Path('core') / 'effects' / 'effect_basics.py',
+        Path('core') / 'effects' / 'effect_patterns.py',
+        Path('core') / 'effects' / 'computation_basics.py',
+        Path('core') / 'advanced' / 'markers.py',
+        Path('core') / 'advanced' / 'lazy_dependencies.py',
+        Path('core') / 'advanced' / 'factory.py',
+        # Pipeline DSL.
+        Path('pipeline_dsl') / 'pipeline_hello_world.py',
+        Path('pipeline_dsl') / 'pipeline_steps.py',
+        Path('pipeline_dsl') / 'spec_plan_runner.py',
+        Path('pipeline_dsl') / 'pipeline.py',
+        # Data platform.
+        Path('data_platform') / 'ingestion' / 'connectors' / 'database.py',
+        Path('data_platform') / 'ingestion' / 'connectors' / 'dataframe.py',
+        Path('data_platform') / 'ingestion' / 'connectors' / 'rdbms.py',
+        Path('data_platform') / 'orchestration' / 'factor_scheduler.py',
+        Path('data_platform') / 'cdc_pit' / 'cdc_to_pit.py',
+        Path('data_platform') / 'cdc_pit' / 'binlog_realtime.py',
+        Path('data_platform') / 'quant' / 'daily_factor_pipeline.py',
     ]
 
     for relpath in example_files:

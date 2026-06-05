@@ -71,9 +71,9 @@ def test_repo_builds_definitions_through_projection_bundles(
             return self._definitions
 
     fake_quant_module = module_double(
-        'examples.quant_scenarios._daily_factor_pipeline._projections'
+        'examples.data_platform.quant._daily_factor_pipeline._projections'
     )
-    fake_hot_path_module = module_double('examples.solutions.data_platform._projections')
+    fake_hot_path_module = module_double('examples.data_platform.hot_path._projections')
 
     def _fake_build_quant_daily_dagster_projection_bundle(**kwargs: object) -> object:
         build_calls['quant_kwargs'] = dict(kwargs)
@@ -101,11 +101,11 @@ def test_repo_builds_definitions_through_projection_bundles(
     )
     monkeypatch.setitem(
         sys.modules,
-        'examples.quant_scenarios._daily_factor_pipeline._projections',
+        'examples.data_platform.quant._daily_factor_pipeline._projections',
         fake_quant_module,
     )
     monkeypatch.setitem(
-        sys.modules, 'examples.solutions.data_platform._projections', fake_hot_path_module
+        sys.modules, 'examples.data_platform.hot_path._projections', fake_hot_path_module
     )
 
     module = _import_fresh('di_effect_tooling.tools.dagster.workflows.repository')

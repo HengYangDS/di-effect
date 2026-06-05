@@ -51,29 +51,29 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_comma
 # ============================================================================
 
 _DATA_PLATFORM_EXAMPLES = (
-    'examples/data_ingestion/hybrid_storage.py',
-    'examples/data_ingestion/object_store.py',
-    'examples/data_ingestion/redis_snapshot.py',
-    'examples/data_ingestion/rdbms_connector.py',
-    'examples/data_ingestion/memmap_storage.py',
-    'examples/data_ingestion/dolphindb_timeseries.py',
-    'examples/quant_scenarios/fundamental_pit.py',
-    'examples/quant_scenarios/minute_bars.py',
-    'examples/quant_scenarios/tick_snapshot.py',
-    'examples/cdc_and_pit/cdc_to_pit.py',
-    'examples/cdc_and_pit/binlog_realtime.py',
-    'examples/data_fusion/multi_sink.py',
-    'examples/data_fusion/multi_source_fusion.py',
-    'examples/data_fusion/multi_source_pit.py',
-    'examples/governance_and_quality/datahub_integration.py',
-    'examples/governance_and_quality/quality_lineage.py',
-    'examples/advanced_production/monitoring.py',
-    'examples/advanced_production/governance.py',
-    'examples/advanced_production/streaming.py',
-    'examples/advanced_production/compliance.py',
-    'examples/advanced_production/feature_store.py',
+    'examples/data_platform/ingestion/storage/hybrid.py',
+    'examples/data_platform/ingestion/storage/object_store.py',
+    'examples/data_platform/ingestion/connectors/redis.py',
+    'examples/data_platform/ingestion/connectors/rdbms.py',
+    'examples/data_platform/ingestion/storage/memmap.py',
+    'examples/data_platform/ingestion/connectors/dolphindb.py',
+    'examples/data_platform/quant/fundamental_pit.py',
+    'examples/data_platform/quant/minute_bars.py',
+    'examples/data_platform/quant/tick_snapshot.py',
+    'examples/data_platform/cdc_pit/cdc_to_pit.py',
+    'examples/data_platform/cdc_pit/binlog_realtime.py',
+    'examples/data_platform/fusion/multi_sink.py',
+    'examples/data_platform/fusion/multi_source_fusion.py',
+    'examples/data_platform/fusion/multi_source_pit.py',
+    'examples/data_platform/governance/datahub_integration.py',
+    'examples/data_platform/governance/quality_lineage.py',
+    'examples/data_platform/observability/pipeline_monitoring.py',
+    'examples/data_platform/governance/catalog_access.py',
+    'examples/data_platform/streaming/micro_batch.py',
+    'examples/data_platform/governance/compliance.py',
+    'examples/data_platform/feature_store/reference_pipeline.py',
 )
-_E2E_EXAMPLE = 'examples/quant_scenarios/daily_factor_pipeline.py'
+_E2E_EXAMPLE = 'examples/data_platform/quant/daily_factor_pipeline.py'
 _DOLPHINDB_WAIT_RETRIES = 30
 _DOLPHINDB_WAIT_SLEEP_SECONDS = 2.0
 
@@ -419,7 +419,7 @@ def _env_float(env: dict[str, str], key: str, default: float) -> float:
 
 
 def _run_a_share_fundamental_pit(artifacts_dir: Path) -> dict[str, object]:
-    module = importlib.import_module('examples.quant_scenarios._fundamental_pit.runner')
+    module = importlib.import_module('examples.data_platform.quant._fundamental_pit.runner')
     run_a_share_fundamental_pit = module.run_a_share_fundamental_pit
     return dict(run_a_share_fundamental_pit(base_dir=artifacts_dir, keep_artifacts=True))
 

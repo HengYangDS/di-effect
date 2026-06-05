@@ -26,7 +26,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
     build_command_plane_tool_text,
 )
 from di_effect_tooling.repo.runtime.entrypoints.bootstrap import bootstrap_repo_paths
-from examples.quant_scenarios._daily_factor_pipeline._projections import (
+from examples.data_platform.quant._daily_factor_pipeline._projections import (
     build_quant_daily_prefect_projection_bundle,
 )
 

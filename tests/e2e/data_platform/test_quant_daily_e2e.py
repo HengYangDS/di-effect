@@ -37,7 +37,7 @@ def _truthy_env(name: str) -> bool:
 
 def _load_quant_daily_payload_builder() -> object:
     module = pytest.importorskip(
-        'examples.quant_scenarios._daily_factor_pipeline._e2e.runners',
+        'examples.data_platform.quant._daily_factor_pipeline._e2e.runners',
         reason=EXAMPLES_REASON,
     )
     return module._build_quant_daily_e2e_payload

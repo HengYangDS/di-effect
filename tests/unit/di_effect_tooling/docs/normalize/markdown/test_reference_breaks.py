@@ -137,7 +137,7 @@ def test_normalize_text_moves_standalone_badge_links_to_reference_definitions() 
         '# Guide\n\n'
         '[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]'
         '(https://colab.research.google.com/github/your-org/di-effect/blob/main/'
-        'examples/notebooks/quickstart/hello_di.ipynb)\n'
+        'examples/core/notebooks/quickstart/hello_di.ipynb)\n'
     )
 
     normalized, changed = module._normalize_text(  # noqa: SLF001
@@ -151,7 +151,7 @@ def test_normalize_text_moves_standalone_badge_links_to_reference_definitions() 
     assert '[ref-1]: https://colab.research.google.com/assets/colab-badge.svg\n' in normalized
     assert (
         '[ref-2]: https://colab.research.google.com/github/your-org/di-effect/blob/main/'
-        'examples/notebooks/quickstart/hello_di.ipynb\n'
+        'examples/core/notebooks/quickstart/hello_di.ipynb\n'
     ) in normalized
 
 

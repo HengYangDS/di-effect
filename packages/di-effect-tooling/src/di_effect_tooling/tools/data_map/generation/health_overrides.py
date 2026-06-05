@@ -100,7 +100,7 @@ def _build_health_overrides(
 
 def main() -> int:
     """Materialize data-map health override payloads."""
-    from examples.solutions.data_platform._shared._data_map_health import DEFAULT_HOT_PATH_HEALTH
+    from examples.data_platform._runtime._data_map_health import DEFAULT_HOT_PATH_HEALTH
 
     payload = _build_health_overrides(DEFAULT_HOT_PATH_HEALTH)
     output_path = _resolve_output_path()

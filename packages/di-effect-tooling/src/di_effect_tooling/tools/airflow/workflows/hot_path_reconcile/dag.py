@@ -7,7 +7,7 @@
 from di_effect_tooling.repo.runtime.entrypoints.bootstrap import bootstrap_repo_paths
 
 # isort: split
-from examples.solutions.data_platform._projections import (
+from examples.data_platform.hot_path._projections import (
     build_hot_path_reconcile_airflow_projection_bundle,
 )
 

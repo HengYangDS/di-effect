@@ -8,12 +8,12 @@ from pathlib import Path
 
 import pytest
 
-import examples.quant_scenarios._daily_factor_pipeline._airflow.execution as execution_module
-from examples.quant_scenarios._daily_factor_pipeline._airflow.context import _AirflowStepContext
-from examples.quant_scenarios._daily_factor_pipeline._airflow.pipeline import (
+import examples.data_platform.quant._daily_factor_pipeline._airflow.execution as execution_module
+from examples.data_platform.quant._daily_factor_pipeline._airflow.context import _AirflowStepContext
+from examples.data_platform.quant._daily_factor_pipeline._airflow.pipeline import (
     _build_quant_daily_airflow_pipeline,
 )
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines import (
+from examples.data_platform.quant._daily_factor_pipeline._pipeline.pipelines import (
     _build_quant_daily_pipeline,
 )
 from tests._namespace import TestNamespace

@@ -757,7 +757,7 @@ Dagster (L1 hot path, micro-batch):
 ```python
 from di_effect_orchestration.platforms.dagster import DagsterAdapter
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
-from examples.solutions.data_platform.hot_path import build_hot_path_l1_skeleton_spec
+from examples.data_platform.hot_path.pipeline import build_hot_path_l1_skeleton_spec
 
 spec = build_hot_path_l1_skeleton_spec()
 compiled = compile_orchestration_source(spec, None)
@@ -769,7 +769,7 @@ Airflow (L3 nightly reconcile and PIT final):
 ```python
 from di_effect_orchestration.platforms.airflow import AirflowAdapter
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
-from examples.solutions.data_platform.hot_path import build_hot_path_reconcile_spec
+from examples.data_platform.hot_path.pipeline import build_hot_path_reconcile_spec
 
 spec = build_hot_path_reconcile_spec()
 compiled = compile_orchestration_source(spec, None)
@@ -977,13 +977,13 @@ Example A: tick to minute to memmap (L1 + export)
 
 - Ingest tick -> minute aggregation -> publish minute_base + patch -> export memmap.
 - The same PipelineSpec runs locally and exports to Dagster for production.
-- Evidence: [`examples/advanced_production/streaming.py`][ref-5].
+- Evidence: [`examples/data_platform/streaming/micro_batch.py`][ref-5].
 
 Example B: fundamentals PIT + daily factors (L3)
 
 - Snapshot + CDC -> ODS zipper -> PIT query -> factor calculation -> export.
 - Ensures as-of correctness for backtests and audits.
-- Evidence: [`examples/advanced_production/monitoring.py`][ref-6].
+- Evidence: [`examples/data_platform/observability/pipeline_monitoring.py`][ref-6].
 
 Example C: intraday news and analyst notes (L2 patch)
 
@@ -1124,5 +1124,5 @@ Quarter (90-180 days):
 [ref-2]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
 [ref-3]: ../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/hot_path_reconcile/dag.py
 [ref-4]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[ref-5]: ../../../examples/advanced_production/streaming.py
-[ref-6]: ../../../examples/advanced_production/monitoring.py
+[ref-5]: ../../../examples/data_platform/streaming/micro_batch.py
+[ref-6]: ../../../examples/data_platform/observability/pipeline_monitoring.py

@@ -8,8 +8,8 @@ import sys
 
 import pytest
 
-import examples.quant_scenarios._daily_factor_pipeline._orchestration as _orchestration
-import examples.quant_scenarios._daily_factor_pipeline._projections as _projections
+import examples.data_platform.quant._daily_factor_pipeline._orchestration as _orchestration
+import examples.data_platform.quant._daily_factor_pipeline._projections as _projections
 from tests._namespace import TestNamespace
 from tests._namespace import module_double
 
@@ -24,7 +24,7 @@ def test_build_quant_daily_compiled_source_routes_base_variant(
     calls = {}
     fake_spec = object()
     fake_pipeline_module = module_double(
-        'examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines'
+        'examples.data_platform.quant._daily_factor_pipeline._pipeline.pipelines'
     )
 
     def _fake_build_quant_daily_pipeline(**kwargs: object) -> object:
@@ -38,7 +38,7 @@ def test_build_quant_daily_compiled_source_routes_base_variant(
     fake_pipeline_module._build_quant_daily_pipeline = _fake_build_quant_daily_pipeline
     monkeypatch.setitem(
         sys.modules,
-        'examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines',
+        'examples.data_platform.quant._daily_factor_pipeline._pipeline.pipelines',
         fake_pipeline_module,
     )
     monkeypatch.setattr(
@@ -63,7 +63,7 @@ def test_build_quant_daily_compiled_source_routes_airflow_variant(
     calls = {}
     fake_spec = object()
     fake_airflow_module = module_double(
-        'examples.quant_scenarios._daily_factor_pipeline._airflow.pipeline'
+        'examples.data_platform.quant._daily_factor_pipeline._airflow.pipeline'
     )
 
     def _fake_build_quant_daily_airflow_pipeline(**kwargs: object) -> object:
@@ -75,7 +75,7 @@ def test_build_quant_daily_compiled_source_routes_airflow_variant(
     )
     monkeypatch.setitem(
         sys.modules,
-        'examples.quant_scenarios._daily_factor_pipeline._airflow.pipeline',
+        'examples.data_platform.quant._daily_factor_pipeline._airflow.pipeline',
         fake_airflow_module,
     )
     monkeypatch.setattr(

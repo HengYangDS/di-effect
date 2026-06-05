@@ -43,11 +43,11 @@ LINK_TARGETS: tuple[str, ...] = tuple(
             'tools/likec4/README.md',
             'tools/mcp/README.md',
             'examples/reference.md',
-            'examples/cdc_and_pit/README.md',
-            'examples/data_ingestion/README.md',
-            'examples/dsl_and_pipelines/README.md',
-            'examples/orchestration/README.md',
-            'examples/quant_scenarios/README.md',
+            'examples/data_platform/cdc_pit/README.md',
+            'examples/data_platform/ingestion/README.md',
+            'examples/pipeline_dsl/README.md',
+            'examples/data_platform/orchestration/README.md',
+            'examples/data_platform/quant/README.md',
         )
     )
 )

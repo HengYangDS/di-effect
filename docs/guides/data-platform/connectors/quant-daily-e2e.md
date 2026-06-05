@@ -115,7 +115,7 @@ Checkpoint + watermark artifacts are persisted alongside the run:
 
 > **Section Goal**: Show the orchestration spec with CDC + PIT + factor sinks.
 
-File: [`examples/quant_scenarios/daily_factor_pipeline.py`][ref-1]
+File: [`examples/data_platform/quant/daily_factor_pipeline.py`][ref-1]
 
 ```python
 spec = (
@@ -249,8 +249,8 @@ python - <<'PY'
 import logging
 from pathlib import Path
 
-from examples.quant_scenarios._daily_factor_pipeline._pipeline.pipelines import _build_quant_daily_pipeline
-from examples.solutions.data_platform._shared._run_context import build_run_context
+from examples.data_platform.quant._daily_factor_pipeline._pipeline.pipelines import _build_quant_daily_pipeline
+from examples.data_platform._runtime._run_context import build_run_context
 
 logging.basicConfig(level='INFO', format='%(message)s')
 logger = logging.getLogger(__name__)
@@ -435,10 +435,10 @@ graph. For the fine-grained run, each step is executed as a task (XCom-backed):
 ```python
 from di_effect_orchestration.platforms.airflow import AirflowAdapter
 from di_effect_orchestration.runtime.compilation import compile_orchestration_source
-from examples.quant_scenarios._daily_factor_pipeline._airflow.execution import (
+from examples.data_platform.quant._daily_factor_pipeline._airflow.execution import (
     _run_quant_daily_airflow_step,
 )
-from examples.quant_scenarios._daily_factor_pipeline._airflow.pipeline import (
+from examples.data_platform.quant._daily_factor_pipeline._airflow.pipeline import (
     _build_quant_daily_airflow_pipeline,
 )
 
@@ -511,7 +511,7 @@ Logs + artifacts:
 Researcher code artifacts (emits `code_artifacts.json`):
 
 ```python
-from examples.quant_scenarios._daily_factor_pipeline._e2e.code_artifacts import (
+from examples.data_platform.quant._daily_factor_pipeline._e2e.code_artifacts import (
     _register_code_artifacts,
 )
 
@@ -525,7 +525,7 @@ _register_code_artifacts(base_dir)
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Quant Daily E2E](#data-platform---quant-daily-e2e)
-- Example: [`examples/quant_scenarios/daily_factor_pipeline.py`][ref-6]
+- Example: [`examples/data_platform/quant/daily_factor_pipeline.py`][ref-6]
 - SQL: `res://di-effect/examples/sql/common/examples/quant_scenarios/a_share_daily@v1`
 - DolphinDB script: `res://di-effect/examples/ddb/examples/quant_scenarios/quant_factor_daily@v1`
 - E2E test: `tests/e2e/data_platform/test_quant_daily_e2e.py::test_quant_daily_e2e_example`
@@ -585,10 +585,10 @@ ret,symbol,zscore,trade_date
 0.0028619774802063347,600519.SH,-0.5907177031835411,2026-02-09
 ```
 
-[ref-1]: ../../../../examples/quant_scenarios/daily_factor_pipeline.py
+[ref-1]: ../../../../examples/data_platform/quant/daily_factor_pipeline.py
 [ref-2]: ../../../../.config/env/integration/.env.integration.example
 [ref-3]: ../../../../tools/airflow/docker-compose.airflow.yml
 [ref-4]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/airflow/workflows/quant_daily/dag.py
 [ref-5]: ../../../../packages/di-effect-tooling/src/di_effect_tooling/tools/dagster/workflows/repository.py
-[ref-6]: ../../../../examples/quant_scenarios/daily_factor_pipeline.py
+[ref-6]: ../../../../examples/data_platform/quant/daily_factor_pipeline.py
 [ref-7]: ../../../../tests/e2e/data_platform/test_quant_daily_e2e.py

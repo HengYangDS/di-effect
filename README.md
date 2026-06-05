@@ -163,7 +163,7 @@ extension planning residue.
 - [skills/README.md](skills/README.md): Tracked agent-agnostic skills (`SKILL.md`-based reusable
   workflows).
 - [examples/README.md](examples/README.md): Minimal end-to-end examples (notebooks under
-  [examples/notebooks/](examples/notebooks/)).
+  [examples/core/notebooks/](examples/core/notebooks/)).
 - [rules/README.md](rules/README.md): Policy guardrails and guidelines.
 - [tools/README.md](tools/README.md): Tool configs and docker-compose definitions (runtime state in
   `var/tools/`).

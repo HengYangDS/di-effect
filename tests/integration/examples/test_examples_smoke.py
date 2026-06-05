@@ -6,14 +6,14 @@
 
 import pytest
 
-from examples.data_ingestion._database.constants import KAFKA_BOOTSTRAP
-from examples.data_ingestion.connectors.database import build_connector_demo
-from examples.dsl_and_pipelines.pipeline import build_export
-from examples.dsl_and_pipelines.pipeline import build_mermaid
-from examples.dsl_and_pipelines.pipeline import build_strict_issues
-from examples.foundations.effects.effect_basics import Config
-from examples.foundations.effects.effect_basics import build_url
-from examples.orchestration._web_flask.runner import app as wsgi_app
+from examples.core.effects.effect_basics import Config
+from examples.core.effects.effect_basics import build_url
+from examples.data_platform.ingestion._database.constants import KAFKA_BOOTSTRAP
+from examples.data_platform.ingestion.connectors.database import build_connector_demo
+from examples.data_platform.orchestration._web_flask.runner import app as wsgi_app
+from examples.pipeline_dsl.pipeline import build_export
+from examples.pipeline_dsl.pipeline import build_mermaid
+from examples.pipeline_dsl.pipeline import build_strict_issues
 from tests._json import parse_json_document_text
 
 # ============================================================================

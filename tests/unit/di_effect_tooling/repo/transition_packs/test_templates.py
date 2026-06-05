@@ -191,7 +191,7 @@ def test_transition_profile_template_quant_specific_scenario() -> None:
     assert payload['subject_refs'] == ['pipeline.a_share_minute_bars']
     assert payload['proof_set_ids'] == ['quant-minute-bars-example']
     assert payload['command_refs'] == [
-        'di-effect repo workflow examples --example examples/quant_scenarios/minute_bars.py'
+        'di-effect repo workflow examples --example examples/data_platform/quant/minute_bars.py'
     ]
     assert payload['evidence_sink_refs'] == ['var/evidence/quant-minute-bars']
     assert payload['metadata']['scenario.id'] == 'quant-minute-bars'

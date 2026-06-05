@@ -57,7 +57,7 @@ None.
   - `tests/unit/di_effect_tooling/repo/policy/checks/cli/governance/policy/test_residue_boundary.py`
   - active ADRs under `docs/adr/accepted/`
   - `docs/guides/data-platform/governance-observability.md`
-  - `examples/notebooks/README.md`
+  - `examples/core/notebooks/README.md`
   - `skills/di-effect-ci-emulator-drift-triage/references/hosted_ci_drift_reference.md`
   - `openspec/specs/proof-baseline/spec.md`
 

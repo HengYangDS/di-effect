@@ -63,7 +63,7 @@ None.
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/payloads.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/external/cli.py`
   - `packages/di-effect-governance/src/di_effect_governance/kernel/adapters/filesystem/*.py`
-  - `examples/governance_and_quality/external_runtime_profile/`
+  - `examples/data_platform/governance/external_runtime_profile/`
   - `tests/unit/di_effect_governance/test_external_cli.py`
   - `tests/unit/di_effect_governance/test_runtime_filesystem_adapters.py`
 

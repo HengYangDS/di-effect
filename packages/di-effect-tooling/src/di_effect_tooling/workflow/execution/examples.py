@@ -39,12 +39,12 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps
 # ============================================================================
 
 _DEFAULT_EXAMPLES = (
-    'examples/foundations/dependency_injection/injector_basics.py',
-    'examples/foundations/dependency_injection/injector_async.py',
-    'examples/orchestration/web_flask.py',
-    'examples/dsl_and_pipelines/pipeline_hello_world.py',
-    'examples/data_ingestion/connectors/dataframe.py',
-    'examples/data_ingestion/connectors/rdbms.py',
+    'examples/core/dependency_injection/injector_basics.py',
+    'examples/core/dependency_injection/injector_async.py',
+    'examples/data_platform/orchestration/web_flask.py',
+    'examples/pipeline_dsl/pipeline_hello_world.py',
+    'examples/data_platform/ingestion/connectors/dataframe.py',
+    'examples/data_platform/ingestion/connectors/rdbms.py',
 )
 
 # ============================================================================

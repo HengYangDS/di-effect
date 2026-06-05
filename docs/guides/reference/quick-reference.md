@@ -253,9 +253,9 @@ first with `di = di.use(Injector())`.
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [DI+Effect Framework - Quick Reference](quick-reference.md)
-- [`examples/foundations/dependency_injection/injector_basics.py`][implementation-injector-basics]
+- [`examples/core/dependency_injection/injector_basics.py`][implementation-injector-basics]
   (covered by [RUN-20](runbook-registry.md))
-- [`examples/foundations/dependency_injection/injector_async.py`][implementation-injector-async]
+- [`examples/core/dependency_injection/injector_async.py`][implementation-injector-async]
   (covered by [RUN-20](runbook-registry.md))
 - Full list: [`examples/README.md`](../../../examples/README.md)
 
@@ -707,8 +707,8 @@ package sources for implemented truth.
 [implementation-control]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/control.py
 [implementation-diff]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/diff.py
 [implementation-format-migration]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/compliance/reporting/format_migration.py
-[implementation-injector-async]: ../../../examples/foundations/dependency_injection/injector_async.py
-[implementation-injector-basics]: ../../../examples/foundations/dependency_injection/injector_basics.py
+[implementation-injector-async]: ../../../examples/core/dependency_injection/injector_async.py
+[implementation-injector-basics]: ../../../examples/core/dependency_injection/injector_basics.py
 [implementation-literals]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/command_surfaces/literals.py
 [implementation-module]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/scaffold/module.py
 [implementation-quality]: ../../../packages/di-effect-tooling/src/di_effect_tooling/docs/checks/commands/quality.py

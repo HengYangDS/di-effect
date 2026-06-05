@@ -8,15 +8,15 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
-from examples.governance_and_quality._hotpath_monitoring.constants import (
+from examples.data_platform.hot_path.pipeline import DATA_MAP_SNAPSHOT_TIME
+from examples.data_platform.hot_path.pipeline import build_hot_path_l1_skeleton_spec
+from examples.data_platform.hot_path.pipeline import build_hot_path_reconcile_spec
+from examples.data_platform.observability._hot_path_health.constants import (
     SNAPSHOT_TIME as HOT_PATH_HEALTH_SNAPSHOT_TIME,
 )
-from examples.governance_and_quality._hotpath_monitoring.runner import (
+from examples.data_platform.observability._hot_path_health.runner import (
     _build_hot_path_health_payload,
 )
-from examples.solutions.data_platform.hot_path import DATA_MAP_SNAPSHOT_TIME
-from examples.solutions.data_platform.hot_path import build_hot_path_l1_skeleton_spec
-from examples.solutions.data_platform.hot_path import build_hot_path_reconcile_spec
 from tests._json import parse_json_mapping_text
 
 # ============================================================================

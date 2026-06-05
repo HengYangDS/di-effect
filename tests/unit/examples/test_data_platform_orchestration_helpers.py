@@ -8,8 +8,8 @@ import sys
 
 import pytest
 
-import examples.solutions.data_platform._orchestration as _orchestration
-import examples.solutions.data_platform._projections as _projections
+import examples.data_platform.hot_path._orchestration as _orchestration
+import examples.data_platform.hot_path._projections as _projections
 from tests._namespace import TestNamespace
 from tests._namespace import module_double
 
@@ -23,7 +23,7 @@ def test_build_hot_path_l1_skeleton_compiled_source_routes_through_compile(
 ) -> None:
     calls = {}
     fake_spec = object()
-    fake_hot_path_module = module_double('examples.solutions.data_platform.hot_path')
+    fake_hot_path_module = module_double('examples.data_platform.hot_path.pipeline')
 
     def _fake_build_hot_path_l1_skeleton_spec(**kwargs: object) -> object:
         calls['build_kwargs'] = dict(kwargs)
@@ -32,7 +32,7 @@ def test_build_hot_path_l1_skeleton_compiled_source_routes_through_compile(
     fake_hot_path_module.build_hot_path_l1_skeleton_spec = _fake_build_hot_path_l1_skeleton_spec
     monkeypatch.setitem(
         sys.modules,
-        'examples.solutions.data_platform.hot_path',
+        'examples.data_platform.hot_path.pipeline',
         fake_hot_path_module,
     )
     monkeypatch.setattr(
@@ -51,12 +51,12 @@ def test_build_hot_path_reconcile_compiled_source_routes_through_compile(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     fake_spec = object()
-    fake_hot_path_module = module_double('examples.solutions.data_platform.hot_path')
+    fake_hot_path_module = module_double('examples.data_platform.hot_path.pipeline')
 
     fake_hot_path_module.build_hot_path_reconcile_spec = lambda **_kwargs: fake_spec
     monkeypatch.setitem(
         sys.modules,
-        'examples.solutions.data_platform.hot_path',
+        'examples.data_platform.hot_path.pipeline',
         fake_hot_path_module,
     )
     monkeypatch.setattr(

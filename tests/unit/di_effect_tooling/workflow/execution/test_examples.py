@@ -99,7 +99,7 @@ def test_run_examples_finalizes_failure_when_example_is_missing(
         root=tmp_path,
     )
 
-    expected = tmp_path / 'examples' / 'foundations' / 'dependency_injection' / 'injector_basics.py'
+    expected = tmp_path / 'examples' / 'core' / 'dependency_injection' / 'injector_basics.py'
     assert code == 1
     assert messages == [f'ERROR: Example not found: {expected}']
     assert finalize_calls[0]['exit_code'] == 1
@@ -109,12 +109,12 @@ def test_example_steps_keep_example_files_path_based_and_wrapper_module_canonica
     tmp_path: Path,
 ) -> None:
     for relative_path in (
-        'examples/foundations/dependency_injection/injector_basics.py',
-        'examples/foundations/dependency_injection/injector_async.py',
-        'examples/orchestration/web_flask.py',
-        'examples/dsl_and_pipelines/pipeline_hello_world.py',
-        'examples/data_ingestion/connectors/dataframe.py',
-        'examples/data_ingestion/connectors/rdbms.py',
+        'examples/core/dependency_injection/injector_basics.py',
+        'examples/core/dependency_injection/injector_async.py',
+        'examples/data_platform/orchestration/web_flask.py',
+        'examples/pipeline_dsl/pipeline_hello_world.py',
+        'examples/data_platform/ingestion/connectors/dataframe.py',
+        'examples/data_platform/ingestion/connectors/rdbms.py',
     ):
         path = tmp_path / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -124,7 +124,7 @@ def test_example_steps_keep_example_files_path_based_and_wrapper_module_canonica
 
     assert steps[0]['command'][:2] == [
         module.sys.executable,
-        str(tmp_path / 'examples/foundations/dependency_injection/injector_basics.py'),
+        str(tmp_path / 'examples/core/dependency_injection/injector_basics.py'),
     ]
     assert steps[-1]['command'] == build_required_command_plane_tool_command(
         'repo.workflow.wsgi-service',
@@ -136,13 +136,13 @@ def test_example_steps_keep_example_files_path_based_and_wrapper_module_canonica
 
 
 def test_example_steps_support_focused_module_selection(tmp_path: Path) -> None:
-    path = tmp_path / 'examples' / 'foundations' / 'results' / 'result_basics.py'
+    path = tmp_path / 'examples' / 'core' / 'results' / 'result_basics.py'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('print("ok")\n', encoding='utf-8')
 
     steps = module._example_steps(  # noqa: SLF001
         tmp_path,
-        selected_examples=('examples.foundations.results.result_basics',),
+        selected_examples=('examples.core.results.result_basics',),
     )
 
     assert steps == [

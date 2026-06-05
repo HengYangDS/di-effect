@@ -7,7 +7,7 @@
 from di_effect_tooling.repo.runtime.entrypoints.bootstrap import bootstrap_repo_paths
 
 # isort: split
-from examples.quant_scenarios._daily_factor_pipeline._projections import (
+from examples.data_platform.quant._daily_factor_pipeline._projections import (
     build_quant_daily_airflow_projection_bundle,
 )
 

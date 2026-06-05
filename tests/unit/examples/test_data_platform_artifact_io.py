@@ -6,8 +6,8 @@
 
 from pathlib import Path
 
-import examples.solutions.data_platform._shared._artifact_io as _artifact_io
-import examples.solutions.data_platform._shared._data_map_health as _data_map_health
+import examples.data_platform._runtime._artifact_io as _artifact_io
+import examples.data_platform._runtime._data_map_health as _data_map_health
 from tests._json import parse_json_mapping_text
 from tests._json import parse_jsonl_text
 

@@ -8,7 +8,7 @@ from functools import cache
 
 import pytest
 
-from examples.advanced_production._streaming.constants import CHECKPOINT_STORE_URI
+from examples.data_platform.streaming._micro_batch.constants import CHECKPOINT_STORE_URI
 from tests._allure import attach_json
 from tests._allure import attach_markdown
 from tests._allure import epic
@@ -35,36 +35,44 @@ def _import_module(path: str) -> object:
 @cache
 def _load_builders() -> object:
     return {
-        'binlog_cdc': _import_module('examples.cdc_and_pit.binlog_realtime').main,
-        'cdc_pit': _import_module('examples.cdc_and_pit.cdc_to_pit').main,
-        'multi_sink': _import_module('examples.data_fusion.multi_sink').main,
-        'multi_source': _import_module('examples.data_fusion.multi_source_fusion').main,
-        'multi_source_pit': _import_module('examples.data_fusion.multi_source_pit').main,
+        'binlog_cdc': _import_module('examples.data_platform.cdc_pit.binlog_realtime').main,
+        'cdc_pit': _import_module('examples.data_platform.cdc_pit.cdc_to_pit').main,
+        'multi_sink': _import_module('examples.data_platform.fusion.multi_sink').main,
+        'multi_source': _import_module('examples.data_platform.fusion.multi_source_fusion').main,
+        'multi_source_pit': _import_module('examples.data_platform.fusion.multi_source_pit').main,
         'hot_path_health': _import_module(
-            'examples.governance_and_quality.hotpath_monitoring'
+            'examples.data_platform.observability.hot_path_health'
         ).main,
-        'db_object_store': _import_module('examples.data_ingestion.storage.hybrid').main,
-        'dolphindb_memmap': _import_module('examples.data_ingestion.connectors.dolphindb').main,
-        'memmap': _import_module('examples.data_ingestion.storage.memmap').main,
+        'db_object_store': _import_module('examples.data_platform.ingestion.storage.hybrid').main,
+        'dolphindb_memmap': _import_module(
+            'examples.data_platform.ingestion.connectors.dolphindb'
+        ).main,
+        'memmap': _import_module('examples.data_platform.ingestion.storage.memmap').main,
         'object_store': _import_module(
-            'examples.data_ingestion.storage.object_store',
+            'examples.data_platform.ingestion.storage.object_store',
         ).build_object_store_payload,
-        'rdbms': _import_module('examples.data_ingestion.connectors.rdbms').main,
-        'redis_snapshot': _import_module('examples.data_ingestion.connectors.redis').main,
+        'rdbms': _import_module('examples.data_platform.ingestion.connectors.rdbms').main,
+        'redis_snapshot': _import_module('examples.data_platform.ingestion.connectors.redis').main,
         'a_share_fundamental': _import_module(
-            'examples.quant_scenarios.fundamental_pit',
+            'examples.data_platform.quant.fundamental_pit',
         ).build_a_share_fundamental_payload,
         'a_share_minute': _import_module(
-            'examples.quant_scenarios.minute_bars',
+            'examples.data_platform.quant.minute_bars',
         ).build_a_share_minute_payload,
         'a_share_tick_snapshot': _import_module(
-            'examples.quant_scenarios.tick_snapshot',
+            'examples.data_platform.quant.tick_snapshot',
         ).build_a_share_tick_snapshot_payload,
-        'stage1_monitoring': _import_module('examples.advanced_production.monitoring').main,
-        'stage2_governance': _import_module('examples.advanced_production.governance').main,
-        'stage3_streaming': _import_module('examples.advanced_production.streaming').main,
-        'stage4_compliance': _import_module('examples.advanced_production.compliance').main,
-        'stage5_feature_store': _import_module('examples.advanced_production.feature_store').main,
+        'stage1_monitoring': _import_module(
+            'examples.data_platform.observability.pipeline_monitoring'
+        ).main,
+        'stage2_governance': _import_module(
+            'examples.data_platform.governance.catalog_access'
+        ).main,
+        'stage3_streaming': _import_module('examples.data_platform.streaming.micro_batch').main,
+        'stage4_compliance': _import_module('examples.data_platform.governance.compliance').main,
+        'stage5_feature_store': _import_module(
+            'examples.data_platform.feature_store.reference_pipeline'
+        ).main,
     }
 
 

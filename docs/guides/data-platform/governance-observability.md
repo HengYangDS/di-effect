@@ -610,7 +610,7 @@ Recommended integrations:
 
 PoC (data map + lineage + quality engines):
 
-- Script: [`examples/governance_and_quality/quality_lineage.py`][ref-13]
+- Script: [`examples/data_platform/governance/quality_lineage.py`][ref-13]
 - Outputs: `data_map_snapshot.json`, `lineage_graph.json`, `quality_reports.json`
 - Engines:
 
@@ -622,7 +622,7 @@ PoC (data map + lineage + quality engines):
 
 DataHub emit PoC (catalog payloads):
 
-- Script: [`examples/governance_and_quality/datahub_integration.py`][ref-14]
+- Script: [`examples/data_platform/governance/datahub_integration.py`][ref-14]
 - Outputs: `datahub_payloads.json`, `datahub_emit_result.json`
 - Emit toggle: `DI_EFFECT_DATAHUB_EMIT=1` (default is build-only)
 - Target: `DI_EFFECT_DATAHUB_URL=http://localhost:8086` (DataHub GMS)
@@ -853,7 +853,7 @@ Notes:
 - Local tooling can merge health overrides via `DI_EFFECT_DATA_MAP_HEALTH_PATH` through
   `di-effect tools stacks up data_map` (JSON/TOML supported).
 - Sample overrides:
-  [`examples/governance_and_quality/data_map_health_overrides.sample.toml`][ref-15].
+  [`examples/data_platform/governance/data_map_health_overrides.sample.toml`][ref-15].
 - Generator surface: `di-effect tools stacks up data_map`.
 
 Operational anchor: [Data Platform - Operations Runbook - Hot Path SLA (5s)][ref-16]. Schema guide:
@@ -919,10 +919,10 @@ Notes:
 - **Status**: Active
 - **Last Updated**: 2026-03-01
 - **Reference map**: [Data Platform - Governance and Observability](governance-observability.md)
-- Example file: [`examples/advanced_production/monitoring.py`][ref-17]
-- Example file: [`examples/advanced_production/governance.py`][ref-18]
-- Example file: [`examples/governance_and_quality/hotpath_monitoring.py`][ref-19]
-- Example file: [`examples/advanced_production/compliance.py`][ref-20]
+- Example file: [`examples/data_platform/observability/pipeline_monitoring.py`][ref-17]
+- Example file: [`examples/data_platform/governance/catalog_access.py`][ref-18]
+- Example file: [`examples/data_platform/observability/hot_path_health.py`][ref-19]
+- Example file: [`examples/data_platform/governance/compliance.py`][ref-20]
 
   - Stage 4 emits audit events for access checks, redaction, and budget decisions.
 
@@ -937,15 +937,15 @@ Notes:
 [ref-10]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
 [ref-11]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
 [ref-12]: ../../../packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.toml
-[ref-13]: ../../../examples/governance_and_quality/quality_lineage.py
-[ref-14]: ../../../examples/governance_and_quality/datahub_integration.py
-[ref-15]: ../../../examples/governance_and_quality/data_map_health_overrides.sample.toml
+[ref-13]: ../../../examples/data_platform/governance/quality_lineage.py
+[ref-14]: ../../../examples/data_platform/governance/datahub_integration.py
+[ref-15]: ../../../examples/data_platform/governance/data_map_health_overrides.sample.toml
 [ref-16]: operations.md#data-platform---operations-runbook---hot-path-sla-5s
-[ref-17]: ../../../examples/advanced_production/monitoring.py
-[ref-18]: ../../../examples/advanced_production/governance.py
-[ref-19]: ../../../examples/governance_and_quality/hotpath_monitoring.py
+[ref-17]: ../../../examples/data_platform/observability/pipeline_monitoring.py
+[ref-18]: ../../../examples/data_platform/governance/catalog_access.py
+[ref-19]: ../../../examples/data_platform/observability/hot_path_health.py
 [ref-2]: #audit-and-compliance---events-schema-retention
-[ref-20]: ../../../examples/advanced_production/compliance.py
+[ref-20]: ../../../examples/data_platform/governance/compliance.py
 [ref-21]: ../../../tests/integration/data_platform/test_data_platform_examples.py
 [ref-22]: ../../../tests/integration/data_platform/test_data_platform_examples.py
 [ref-23]: ../../../tests/integration/data_platform/test_data_platform_examples.py

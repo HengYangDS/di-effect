@@ -151,7 +151,8 @@ def test_external_governance_cli_runs_tracked_example_profile(
     fixture_root = (
         Path(__file__).resolve().parents[3]
         / 'examples'
-        / 'governance_and_quality'
+        / 'data_platform'
+        / 'governance'
         / 'external_runtime_profile'
     )
     project_root = tmp_path / 'external_runtime_profile'

@@ -9,9 +9,7 @@ engines, provider execution, metadata portals, schedulers, and P312-only backend
 or deferred until separately proven.
 
 ---
-
 ## Requirements
-
 ### Requirement: REQ-PIT-001
 
 The platform MUST support point-in-time recovery.
@@ -273,13 +271,14 @@ accepted.
 
 ### Requirement: External Quant Fixture Demonstrates Current Observe/Advise Support
 
-The data-platform examples MUST include a tracked external project profile fixture that proves the
-current LTS observe/advise governance boundary over a quant-like subject without claiming target
-backend support.
+The data-platform examples MUST include a tracked external project profile fixture under the
+canonical examples topology that proves the current LTS observe/advise governance boundary over a
+quant-like subject without claiming target backend support.
 
 #### Scenario: tracked external profile runs through Gate A
 
-- GIVEN the tracked external runtime profile fixture under `examples/governance_and_quality/`
+- GIVEN the tracked external runtime profile fixture under
+  `examples/data_platform/governance/external_runtime_profile/`
 - WHEN the fixture is copied into a temporary external project and run with
   `di-effect repo governance external-run --filesystem-runtime`
 - THEN the runtime MUST produce a successful Gate A payload

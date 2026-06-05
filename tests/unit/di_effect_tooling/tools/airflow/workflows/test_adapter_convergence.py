@@ -46,7 +46,7 @@ def _airflow_workflow_root(root: Path) -> Path:
 def test_quant_daily_dag_builds_through_projection_bundle(monkeypatch: pytest.MonkeyPatch) -> None:
     calls = {}
     fake_projection_module = module_double(
-        'examples.quant_scenarios._daily_factor_pipeline._projections'
+        'examples.data_platform.quant._daily_factor_pipeline._projections'
     )
 
     class FakeBundle:
@@ -63,7 +63,7 @@ def test_quant_daily_dag_builds_through_projection_bundle(monkeypatch: pytest.Mo
     )
     monkeypatch.setitem(
         sys.modules,
-        'examples.quant_scenarios._daily_factor_pipeline._projections',
+        'examples.data_platform.quant._daily_factor_pipeline._projections',
         fake_projection_module,
     )
 
@@ -78,7 +78,7 @@ def test_hot_path_reconcile_dag_builds_through_projection_bundle(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls = {}
-    fake_projection_module = module_double('examples.solutions.data_platform._projections')
+    fake_projection_module = module_double('examples.data_platform.hot_path._projections')
 
     class FakeBundle:
         def projection(self, name: object) -> object:
@@ -94,7 +94,7 @@ def test_hot_path_reconcile_dag_builds_through_projection_bundle(
     )
 
     monkeypatch.setitem(
-        sys.modules, 'examples.solutions.data_platform._projections', fake_projection_module
+        sys.modules, 'examples.data_platform.hot_path._projections', fake_projection_module
     )
 
     module = _import_fresh('di_effect_tooling.tools.airflow.workflows.hot_path_reconcile.dag')

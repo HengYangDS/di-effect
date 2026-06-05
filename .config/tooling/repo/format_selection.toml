@@ -123,7 +123,7 @@ allowed_files = [
   ".config/lint/markdown/mermaid.json",
   ".config/lint/markdown/mermaid.puppeteer.json",
   "docs/_meta/agent_directives/command_plane_convergence.json",
-  "examples/governance_and_quality/external_runtime_profile/governance-profile.json",
+  "examples/data_platform/governance/external_runtime_profile/governance-profile.json",
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/catalog.json",
   "packages/di-effect-data/src/di_effect_data/pkgdata/policy/registry.json",
   "resources/locks/cli-help-contract.lock.json",
@@ -156,7 +156,6 @@ allowed_files = [
 ]
 # Prefix-level JSON allowances for schema/report directories.
 allowed_prefixes = [
-  "examples/var/artifacts/",
   "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/",
   "resources/schema/",
   "rules/lint/",
@@ -168,7 +167,7 @@ allowed_prefixes = [
 [json.disallowed]
 # JSON paths explicitly forbidden (with migration guidance to canonical formats).
 ".config/ci/test-impact-map.json" = "Changed-test impact-map is retired; remove the file."
-"examples/governance_and_quality/data_map_health_overrides.sample.json" = "Use examples/governance_and_quality/data_map_health_overrides.sample.toml instead."
+"examples/data_platform/governance/data_map_health_overrides.sample.json" = "Use examples/data_platform/governance/data_map_health_overrides.sample.toml instead."
 
 [extension_allowlist]
 # Canonical extension->prefix mapping consumed by format policy checks.
