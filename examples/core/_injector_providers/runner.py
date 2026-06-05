@@ -30,13 +30,13 @@ def run_injector_providers_demo() -> int:
 
     output.section('Example 1: Basic provider registration', char='-')
 
-    injector = (
-        Injector()
-        .register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
-        .register(DatabaseConnection, factory=provide_database_connection, scope=Scope.SINGLETON)
-        .register(Cache, factory=provide_cache, scope=Scope.SINGLETON)
-        .register(DataService, scope=Scope.SINGLETON)
+    injector = Injector()
+    injector.register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
+    injector.register(
+        DatabaseConnection, factory=provide_database_connection, scope=Scope.SINGLETON
     )
+    injector.register(Cache, factory=provide_cache, scope=Scope.SINGLETON)
+    injector.register(DataService, scope=Scope.SINGLETON)
 
     output.info('Registered 3 providers + 1 service')
     output.blank()
@@ -67,7 +67,8 @@ def run_injector_providers_demo() -> int:
 
     output.section('Example 3: TRANSIENT provider (new instance each time)', char='-')
 
-    injector_transient = Injector().register(Cache, factory=provide_cache, scope=Scope.TRANSIENT)
+    injector_transient = Injector()
+    injector_transient.register(Cache, factory=provide_cache, scope=Scope.TRANSIENT)
 
     cache1 = injector_transient.resolve(Cache)
     cache2 = injector_transient.resolve(Cache)
@@ -79,11 +80,9 @@ def run_injector_providers_demo() -> int:
 
     output.section('Example 4: Provider chains (provider depends on provider)', char='-')
 
-    injector_chain = (
-        Injector()
-        .register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
-        .register(ConnectionPool, factory=provide_connection_pool, scope=Scope.SINGLETON)
-    )
+    injector_chain = Injector()
+    injector_chain.register(DatabaseConfig, factory=provide_database_config, scope=Scope.SINGLETON)
+    injector_chain.register(ConnectionPool, factory=provide_connection_pool, scope=Scope.SINGLETON)
 
     output.info('Resolving ConnectionPool (will trigger DatabaseConfig provider):')
     pool = injector_chain.resolve(ConnectionPool)

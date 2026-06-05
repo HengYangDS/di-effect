@@ -77,12 +77,15 @@ public example family.
 ## Proof Commands
 
 ```bash
-di-effect repo workflow data-platform examples --include-e2e
+di-effect repo workflow data-platform examples
 di-effect repo workflow data-platform golden-path
 di-effect repo transition packs
 di-effect repo transition readiness --rail capability --output summary
 di-effect repo transition profile-template --scenario quant-data-platform --output json
 ```
+
+Use `di-effect repo workflow data-platform examples --include-e2e` only in an integration
+environment with the optional e2e dependencies and services available.
 
 Run the external governance profile when validating observe/advise behavior over a non-repo project
 shape:

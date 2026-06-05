@@ -67,11 +67,14 @@ or target-design boundaries unless a separate tracked adapter and proof lane pro
 ```bash
 di-effect repo workflow examples --example examples.core.dependency_injection.injector_basics
 di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world
-di-effect repo workflow data-platform examples --include-e2e
+di-effect repo workflow data-platform examples
 di-effect repo workflow data-platform golden-path
 di-effect repo transition packs
 di-effect repo transition readiness --rail capability --output summary
 ```
+
+Run `di-effect repo workflow data-platform examples --include-e2e` only in an integration
+environment with the optional e2e dependencies and services available.
 
 Run the external governance fixture when the question is local observe/advise evidence for a
 quant-like subject outside this repository:
@@ -130,4 +133,5 @@ di-effect repo governance external-run \
 
 - [`index.md`](index.md): concise example lookup by subject and public entrypoint.
 - [`reference.md`](reference.md): command, pattern, and support-boundary reference.
+- [`current-state.md`](current-state.md): catalog authority, closed issues, and follow-up plan.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): rules for adding or moving examples.

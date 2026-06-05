@@ -6,9 +6,12 @@
 di-effect repo workflow examples --example examples.core.dependency_injection.injector_basics
 di-effect repo workflow examples --example examples.pipeline_dsl.pipeline_hello_world
 di-effect repo workflow examples --example examples.data_platform.cdc_pit.cdc_to_pit
-di-effect repo workflow data-platform examples --include-e2e
+di-effect repo workflow data-platform examples
 di-effect repo workflow data-platform golden-path
 ```
+
+Run `di-effect repo workflow data-platform examples --include-e2e` only in an integration
+environment with optional e2e dependencies and services available.
 
 Focused commands accept either a dotted module or a repository-relative Python path:
 
@@ -43,6 +46,9 @@ di-effect repo governance external-run \
 | Core contracts | [`core/README.md`](core/README.md)                   | `dependency_injection/`, `results/`, `effects/`, `advanced/`                                                                                  |
 | Pipeline DSL   | [`pipeline_dsl/README.md`](pipeline_dsl/README.md)   | `pipeline_hello_world.py`, `pipeline.py`, `pipeline_steps.py`, `spec_plan_runner.py`                                                          |
 | Data platform  | [`data_platform/README.md`](data_platform/README.md) | `ingestion/`, `cdc_pit/`, `fusion/`, `quant/`, `governance/`, `observability/`, `orchestration/`, `streaming/`, `feature_store/`, `hot_path/` |
+
+The Python workflow inventory is owned by [`example_catalog.py`][ref-1]. [`index.md`](index.md) is
+the human lookup projection over that catalog.
 
 ---
 
@@ -96,3 +102,5 @@ not current support.
 Examples may create local outputs through repo-owned commands. Those outputs must be routed to root
 `var/` buckets such as `var/artifacts/`, `var/data/`, `var/reports/`, or `var/tmp/`.
 [`examples/`](./) must not contain tracked runtime state.
+
+[ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py

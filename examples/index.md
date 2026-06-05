@@ -3,6 +3,7 @@
 Use this index to resolve an example subject to its canonical public entrypoint. The directory
 contract is the first boundary: choose a top-level subject, then a leaf, then a public module.
 Private `_...` paths are implementation support for those modules, not separate example families.
+The executable workflow inventory is owned by [`example_catalog.py`][ref-1].
 
 ## Top-Level Subjects
 
@@ -168,3 +169,5 @@ separate example families.
 | Need                    | File                                                                       | Module                                     |
 | ----------------------- | -------------------------------------------------------------------------- | ------------------------------------------ |
 | Hot-path reconcile spec | [`data_platform/hot_path/pipeline.py`](data_platform/hot_path/pipeline.py) | `examples.data_platform.hot_path.pipeline` |
+
+[ref-1]: ../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py

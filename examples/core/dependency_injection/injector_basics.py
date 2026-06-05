@@ -87,9 +87,12 @@ def main() -> int:
     output.section('Example 1: Basic Dependency Injection')
     output.blank()
 
-    # Step 1: Create injector and register services (fluent API)
-    output.section('Step 1: Create injector and register services (fluent API)', char='-')
-    injector = Injector().register(_Database).register(_UserRepository).register(_UserService)
+    # Step 1: Create injector and register services
+    output.section('Step 1: Create injector and register services', char='-')
+    injector = Injector()
+    injector.register(_Database)
+    injector.register(_UserRepository)
+    injector.register(_UserService)
     output.info('[OK] Created injector with 3 services registered')
     output.blank()
 

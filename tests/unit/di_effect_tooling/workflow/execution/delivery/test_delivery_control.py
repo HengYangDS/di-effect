@@ -10,6 +10,10 @@ import pytest
 
 import di_effect_tooling.workflow.execution.delivery.control as module
 from di_effect_tooling.repo.env.paths import INTEGRATION_ENV_LOCAL_REL
+from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_E2E_EXAMPLE_PATH
+from di_effect_tooling.workflow.execution.example_catalog import (
+    DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS,
+)
 from tests._json import load_json_document_file
 from tests._json import load_json_mapping_file
 from tests._namespace import TestNamespace
@@ -227,6 +231,13 @@ def test_run_golden_path_finalizes_failure_when_execution_raises(
     assert messages == ['ERROR: broken']
     assert finalize_calls[0]['exit_code'] == 1
     assert finalize_calls[0]['extra']['run_id'] == 'auto-run'
+
+
+def test_example_paths_use_catalog_and_append_e2e(tmp_path: Path) -> None:
+    paths = module._example_paths(tmp_path, include_e2e=True)  # noqa: SLF001
+
+    assert paths[:-1] == [tmp_path / item for item in DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS]
+    assert paths[-1] == tmp_path / DATA_PLATFORM_E2E_EXAMPLE_PATH
 
 
 def test_run_a_share_fundamental_pit_loads_examples_module_dynamically(

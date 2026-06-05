@@ -6,14 +6,14 @@
 
 from typing import Any
 
-from di_effect_data.io.dataframe import create_pandas_frame
-from di_effect_data.io.dataframe import read_csv
-from di_effect_data.io.dataframe import read_feather
-from di_effect_data.io.dataframe import read_parquet
-from di_effect_data.io.dataframe import write_csv
-from di_effect_data.io.dataframe import write_feather
-from di_effect_data.io.dataframe import write_parquet
-from di_effect_data.io.frames import create_polars_frame
+from di_effect_data.io.tabular.formats.csv.frame import read_csv
+from di_effect_data.io.tabular.formats.csv.frame import write_csv
+from di_effect_data.io.tabular.formats.feather import read_feather
+from di_effect_data.io.tabular.formats.feather import write_feather
+from di_effect_data.io.tabular.formats.parquet import read_parquet
+from di_effect_data.io.tabular.formats.parquet import write_parquet
+from di_effect_data.io.tabular.frames.pandas import create_pandas_frame
+from di_effect_data.io.tabular.frames.polars import create_polars_frame
 from examples.data_platform.ingestion._dataframe_io.constants import CSV_INPUT
 from examples.data_platform.ingestion._dataframe_io.constants import CSV_OUTPUT
 from examples.data_platform.ingestion._dataframe_io.constants import FEATHER_COMPRESSION

@@ -1,0 +1,85 @@
+# Examples Current-State Plan
+
+This document records the follow-up plan for the `examples/` subject. It keeps planning close to the
+example owner surface without turning planning posture into another directory hierarchy.
+
+## Authority
+
+| Concern                  | Owner                                                                                                             |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Judgment and boundary    | [`../system/tao.md`](../system/tao.md)                                                                            |
+| Public entrypoint lookup | [`index.md`](index.md)                                                                                            |
+| Workflow inventory       | [`example_catalog.py`](../packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py) |
+| Contributor rules        | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                                              |
+| Support commands         | [`reference.md`](reference.md)                                                                                    |
+
+`examples/` has one physical owner surface. The catalog separates public modules, runnable
+data-platform examples, default sweep examples, and e2e examples so docs and commands do not carry
+competing hand-written inventories.
+
+---
+
+## Closed In This Pass
+
+| Issue                                           | Resolution                                                                                                    |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Default sweep used stale fluent `Injector` API. | DI examples now register services through the current explicit `Injector.register(...)` API.                  |
+| Workflow selections were duplicated.            | Default and data-platform workflows now consume the shared workflow catalog.                                  |
+| Index coverage was hand-picked.                 | The index smoke test now requires every cataloged public Python entrypoint to exist and appear in `index.md`. |
+| Runnable and non-runner examples were mixed.    | `hot_path/pipeline.py` remains a public spec source, not a narrative runner; it is excluded from sweeps.      |
+
+---
+
+## Follow-Up Plan
+
+### Phase 1: Keep The Catalog Authoritative
+
+- Treat `example_catalog.py` as the executable inventory owner for Python examples.
+- Add every new public Python example to `PUBLIC_EXAMPLE_PATHS`.
+- Add only fast narrative examples to `DEFAULT_EXAMPLE_PATHS`.
+- Add runnable data-platform examples to `DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS`.
+- Keep e2e examples behind explicit opt-in flags.
+
+### Phase 2: Normalize Public Example Shape
+
+- Standardize public module docstrings around responsibility, usage, and support boundary.
+- Replace old architecture posture wording with subject and proof wording.
+- Keep private `_...` implementation modules out of public navigation tables.
+- Ensure every public runner returns a deterministic payload or exit code that tests can assert.
+
+### Phase 3: Tighten Data-Platform Semantics
+
+- Review each data-platform leaf for one durable subject, one narrative README, and one proof path.
+- Promote repeated helper behavior into `examples/data_platform/_runtime/` only when multiple leaves
+  need the same implementation detail.
+- Decide whether `hot_path/pipeline.py` needs a dedicated narrative runner or should remain only a
+  projection-backed spec source.
+- Keep provider execution, provider persistence, mutation, rollback, target engines, target
+  schedulers, metadata portals, lineage systems, and model registries outside current support claims
+  until a tracked adapter proof promotes them.
+
+### Phase 4: Close Notebook And Evidence Gaps
+
+- Keep notebooks as interactive references, not workflow proof gates.
+- Add notebook smoke or metadata checks only after the Python public-entrypoint catalog is stable.
+- Route all generated artifacts to repository root `var/` buckets.
+- Record durable proof through `di-effect ...` commands and closeout evidence, not by checking
+  runtime output into `examples/`.
+
+---
+
+## Proof Closure
+
+Use these commands as the current closeout surface for examples work:
+
+```bash
+di-effect repo workflow examples
+di-effect repo workflow data-platform examples
+di-effect repo workflow data-platform golden-path
+di-effect repo openspec official validate --all
+di-effect repo openspec check live-spec-diff
+di-effect repo openspec check change-completeness
+```
+
+`di-effect repo workflow data-platform examples --include-e2e` is an opt-in integration proof. It
+requires the optional e2e dependency set and local services declared by the quant daily pipeline.

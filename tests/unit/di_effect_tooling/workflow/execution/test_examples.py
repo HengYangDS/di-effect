@@ -12,6 +12,7 @@ import di_effect_tooling.workflow.execution.examples as module
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_required_command_plane_tool_command,
 )
+from di_effect_tooling.workflow.execution.example_catalog import DEFAULT_EXAMPLE_PATHS
 from tests._factories import default_args
 from tests._namespace import TestNamespace
 from tests._tooling_evidence_support import capture_evidence_session
@@ -108,14 +109,7 @@ def test_run_examples_finalizes_failure_when_example_is_missing(
 def test_example_steps_keep_example_files_path_based_and_wrapper_module_canonical(
     tmp_path: Path,
 ) -> None:
-    for relative_path in (
-        'examples/core/dependency_injection/injector_basics.py',
-        'examples/core/dependency_injection/injector_async.py',
-        'examples/data_platform/orchestration/web_flask.py',
-        'examples/pipeline_dsl/pipeline_hello_world.py',
-        'examples/data_platform/ingestion/connectors/dataframe.py',
-        'examples/data_platform/ingestion/connectors/rdbms.py',
-    ):
+    for relative_path in DEFAULT_EXAMPLE_PATHS:
         path = tmp_path / relative_path
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('print("ok")\n', encoding='utf-8')

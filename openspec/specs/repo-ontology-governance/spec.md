@@ -421,6 +421,18 @@ without introducing second owner layers, generated runtime state, or path-shaped
 - AND public example code names and test stories MUST follow the same semantic subject boundaries
   rather than retaining obsolete posture or lifecycle labels
 
+#### Scenario: examples workflow inventory owns executable proof selection
+
+- GIVEN a maintainer changes public Python examples or example workflow sweep selection
+- WHEN `di-effect repo workflow examples` or `di-effect repo workflow data-platform examples`
+  selects entrypoints to execute
+- THEN the workflow selection MUST come from one package-owned examples catalog
+- AND `examples/index.md` MUST remain the human lookup projection over cataloged public Python
+  entrypoints
+- AND the index projection MUST include every cataloged public Python entrypoint
+- AND default sweep entries, runnable data-platform entries, non-runner spec-source entries, and
+  opt-in e2e entries MUST remain distinguishable in that catalog
+
 [config-module-dependency-contracts]: ../../../.config/tooling/repo/module_dependency_contracts.toml
 [implementation-mcp-server-runbook]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/runbook.py
 [implementation-mcp-server-spec-native]: ../../../packages/di-effect-tooling/src/di_effect_tooling/mcp/servers/spec_native.py

@@ -31,21 +31,9 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 )
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.workflow.execution.example_catalog import DEFAULT_EXAMPLE_PATHS
 from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
 from di_effect_tooling.workflow.execution.support.steps import run_labeled_steps_serial
-
-# ============================================================================
-# Types and Constants
-# ============================================================================
-
-_DEFAULT_EXAMPLES = (
-    'examples/core/dependency_injection/injector_basics.py',
-    'examples/core/dependency_injection/injector_async.py',
-    'examples/data_platform/orchestration/web_flask.py',
-    'examples/pipeline_dsl/pipeline_hello_world.py',
-    'examples/data_platform/ingestion/connectors/dataframe.py',
-    'examples/data_platform/ingestion/connectors/rdbms.py',
-)
 
 # ============================================================================
 # CLI
@@ -150,7 +138,7 @@ def run_examples(args: object, *, root: Path | None = None) -> int:
 
 def _example_steps(root: Path, *, selected_examples: Sequence[str] = ()) -> list:
     example_paths = tuple(_selected_example_paths(root, selected_examples)) or tuple(
-        root / item for item in _DEFAULT_EXAMPLES
+        root / item for item in DEFAULT_EXAMPLE_PATHS
     )
     steps = []
     for path in example_paths:

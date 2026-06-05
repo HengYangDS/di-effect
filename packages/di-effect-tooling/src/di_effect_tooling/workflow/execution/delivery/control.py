@@ -1,8 +1,8 @@
 """Data-platform delivery workflow control.
 
-Responsibility: Run data-platform examples and golden-path delivery workflows from one command owner.
-Usage: Run through ``di-effect repo workflow data-platform``.
-Boundary: Workflow orchestration and evidence lifecycle only; examples own domain behavior.
+Responsibility: Run data-platform examples and golden-path delivery workflows from one command
+owner. Usage: Run through ``di-effect repo workflow data-platform``. Boundary: Workflow
+orchestration and evidence lifecycle only; examples own domain behavior.
 """
 
 # ============================================================================
@@ -42,6 +42,10 @@ from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_pythonpath
 from di_effect_tooling.repo.runtime.paths.pythonpath import apply_sys_path
 from di_effect_tooling.repo.runtime.paths.root import repo_root
+from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_E2E_EXAMPLE_PATH
+from di_effect_tooling.workflow.execution.example_catalog import (
+    DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS,
+)
 from di_effect_tooling.workflow.execution.support.evidence import make_evidence_execute
 from di_effect_tooling.workflow.execution.support.identifiers import normalize_execution_id
 from di_effect_tooling.workflow.execution.support.steps import run_labeled_command
@@ -50,30 +54,6 @@ from di_effect_tooling.workflow.execution.support.steps import run_labeled_comma
 # Types and Constants
 # ============================================================================
 
-_DATA_PLATFORM_EXAMPLES = (
-    'examples/data_platform/ingestion/storage/hybrid.py',
-    'examples/data_platform/ingestion/storage/object_store.py',
-    'examples/data_platform/ingestion/connectors/redis.py',
-    'examples/data_platform/ingestion/connectors/rdbms.py',
-    'examples/data_platform/ingestion/storage/memmap.py',
-    'examples/data_platform/ingestion/connectors/dolphindb.py',
-    'examples/data_platform/quant/fundamental_pit.py',
-    'examples/data_platform/quant/minute_bars.py',
-    'examples/data_platform/quant/tick_snapshot.py',
-    'examples/data_platform/cdc_pit/cdc_to_pit.py',
-    'examples/data_platform/cdc_pit/binlog_realtime.py',
-    'examples/data_platform/fusion/multi_sink.py',
-    'examples/data_platform/fusion/multi_source_fusion.py',
-    'examples/data_platform/fusion/multi_source_pit.py',
-    'examples/data_platform/governance/datahub_integration.py',
-    'examples/data_platform/governance/quality_lineage.py',
-    'examples/data_platform/observability/pipeline_monitoring.py',
-    'examples/data_platform/governance/catalog_access.py',
-    'examples/data_platform/streaming/micro_batch.py',
-    'examples/data_platform/governance/compliance.py',
-    'examples/data_platform/feature_store/reference_pipeline.py',
-)
-_E2E_EXAMPLE = 'examples/data_platform/quant/daily_factor_pipeline.py'
 _DOLPHINDB_WAIT_RETRIES = 30
 _DOLPHINDB_WAIT_SLEEP_SECONDS = 2.0
 
@@ -285,9 +265,9 @@ def _emit_examples_verbose(
 
 
 def _example_paths(root: Path, include_e2e: bool) -> list[Path]:
-    paths = [root / item for item in _DATA_PLATFORM_EXAMPLES]
+    paths = [root / item for item in DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS]
     if include_e2e:
-        paths.append(root / _E2E_EXAMPLE)
+        paths.append(root / DATA_PLATFORM_E2E_EXAMPLE_PATH)
     return paths
 
 
