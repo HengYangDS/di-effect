@@ -734,7 +734,7 @@
       "path": "adr/templates/adr-template.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 14792,
+      "size_bytes": 14807,
       "knowledge_class": "procedural",
       "authority": "derived",
       "render": "sphinx",

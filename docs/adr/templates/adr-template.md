@@ -139,8 +139,8 @@ budgets apply; do not duplicate target values here.
 ## Constraints
 
 - **Compatibility**: \[Python version range; runtime and portability lanes are defined in
-  [Python portability authority](../../../.config/tooling/repo/python_portability_authority.toml);
-  CI matrices and [`tox.ini`](../../../tox.ini) are projections\]
+  [Python portability authority][ref-3]; CI matrices and [`tox.ini`](../../../tox.ini) are
+  projections\]
 - **Backports**: \[Allowed/not allowed, e.g., `typing_extensions`\]
 - **Project Standard**: \[e.g., direct `attrs.frozen` imports with package-local dependency; see
   [Guidelines: Context + Rationale (Docs Mirror)][ref-1]\]
@@ -458,3 +458,4 @@ decision artifacts with `di-effect docs check quality decision-artifacts --updat
 
 [ref-1]: ../../../rules/guidelines/decision/context-rationale.md#attrs-reduce-boilerplate
 [ref-2]: ../../guides/reference/decision-record-operating-model.md
+[ref-3]: ../../../.config/tooling/repo/python_portability_authority.toml
