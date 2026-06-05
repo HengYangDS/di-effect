@@ -33,7 +33,7 @@ def build_ci_emulator_command(**kwargs: object) -> list[str]:
 
 def build_runtime_tox_command() -> list[str]:
     """Build the runtime tox matrix command."""
-    return ['tox', '-q']
+    return build_required_command_plane_tool_command('test.tox-matrix')
 
 
 def build_learning_tune_command(**kwargs: object) -> list[str]:

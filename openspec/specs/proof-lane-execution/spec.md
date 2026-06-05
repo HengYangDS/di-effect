@@ -2916,6 +2916,13 @@ avoid unrelated startup work and artificial policy-stage serialization.
 - THEN Ruff and mypy MUST run through `di-effect repo check quality` wrappers
 - AND direct tool entrypoints MUST NOT become a second lint authority for tox
 
+#### Scenario: rollout runtime tox matrix uses the command plane
+
+- GIVEN autonomy full-rollout command projection includes the runtime tox matrix lane
+- WHEN it builds the executable command row for that lane
+- THEN the row MUST use the registered `di-effect test tox-matrix` command-plane surface
+- AND rollout automation MUST NOT call bare `tox` as a second matrix entrypoint
+
 #### Scenario: quality wrapper baselines remove retired broad ignores
 
 - GIVEN repository-owned mypy quality wrappers evaluate the active Python 3.12+ codebase

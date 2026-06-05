@@ -116,6 +116,10 @@ def _standard_stage_row(
 # ============================================================================
 
 
+def test_runtime_tox_command_uses_command_plane_projection() -> None:
+    assert module.build_runtime_tox_command() == ['di-effect', 'test', 'tox-matrix']
+
+
 def test_stage_commands_smoke_selects_smoke_rows(monkeypatch: pytest.MonkeyPatch) -> None:
     _patch_command_builders(monkeypatch)
 
