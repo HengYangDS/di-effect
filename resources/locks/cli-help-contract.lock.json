@@ -1261,6 +1261,8 @@
         "--mypy-full",
         "--no-mermaid-cache",
         "--profile",
+        "--ty-changed-only",
+        "--ty-full",
         "--verbose-output",
         "--working-tree-scope"
       ],

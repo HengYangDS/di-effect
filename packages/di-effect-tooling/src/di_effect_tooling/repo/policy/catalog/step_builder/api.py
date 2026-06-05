@@ -182,7 +182,7 @@ def _append_python_quality_steps(
         steps,
         root=request.root,
         changed_files=request.changed_files,
-        ty_changed_only=True,
+        ty_changed_only=request.ty_changed_only,
     )
 
 

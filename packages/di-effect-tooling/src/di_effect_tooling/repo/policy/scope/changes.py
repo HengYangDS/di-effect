@@ -270,6 +270,7 @@ def _resolve_changed(root: Path, args: RuntimeNamespace) -> tuple:
         args.changed_only
         or args.docs_changed_only
         or args.mypy_changed_only
+        or args.ty_changed_only
         or args.cli_changed_only
     ):
         scope_source = _resolve_requested_scope_source(args)

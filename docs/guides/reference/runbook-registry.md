@@ -493,6 +493,7 @@ Use these focused runbooks for exact commands by workflow.
 - `DI_EFFECT_POLICY_CHANGED_ONLY`: set `0` to force full policy gates in CI templates.
 - `DI_EFFECT_POLICY_DOCS_CHANGED_ONLY`: limit markdown/doc checks to changed markdown files.
 - `DI_EFFECT_POLICY_MYPY_CHANGED_ONLY`: limit mypy to changed package Python files.
+- `DI_EFFECT_POLICY_TY_CHANGED_ONLY`: limit ty to changed package Python files.
 - `DI_EFFECT_POLICY_CLI_CHANGED_ONLY`: limit CLI smoke/completions checks to changed CLI targets.
 - `DI_EFFECT_MODULE_LAYOUT_FULL`: set `1` to force full module layout scans for direct `RUN-95`
   invocation or other non-`RUN-01 --mode full` workflows.

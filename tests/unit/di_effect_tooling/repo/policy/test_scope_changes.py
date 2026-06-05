@@ -78,6 +78,7 @@ def test_handle_changed_only_reports_selected_scope_semantics(tmp_path: Path) ->
         working_tree_scope=False,
         docs_changed_only=False,
         mypy_changed_only=False,
+        ty_changed_only=False,
         cli_changed_only=False,
     )
 
@@ -100,6 +101,38 @@ def test_handle_changed_only_reports_selected_scope_semantics(tmp_path: Path) ->
         'changed_files=1',
         'changed_scope_summary: source=diff semantics=diff origin/main..HEAD.',
     ]
+
+
+def test_ty_changed_only_resolves_changed_scope(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        changes,
+        'resolve_changed_scope_paths',
+        lambda _root, **_kwargs: ['packages/demo/src/demo.py'],
+    )
+    monkeypatch.setattr(
+        changes.policy_change_flags,
+        '_resolve_cli_change_flags',
+        lambda _root, _changed_files: {},
+    )
+    args = TestNamespace(
+        changed_only=False,
+        docs_changed_only=False,
+        mypy_changed_only=False,
+        ty_changed_only=True,
+        cli_changed_only=False,
+        working_tree_scope=True,
+        governance_facts_manifest=None,
+        base=None,
+        head=None,
+    )
+
+    changed_files, change_flags = changes._resolve_changed(tmp_path, args)  # noqa: SLF001
+
+    assert changed_files == ['packages/demo/src/demo.py']
+    assert change_flags['python'] is True
 
 
 def test_changed_scope_semantics_labels_working_tree_scope() -> None:

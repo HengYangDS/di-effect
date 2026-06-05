@@ -51,7 +51,7 @@ Use these lane names throughout the runbook:
 - Fast strict local convergence lane:
 
   ```bash
-  SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 di-effect ci pipeline --mode fast --check-hosted-templates --hosted-templates-require-present
+  SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_TY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 di-effect ci pipeline --mode fast --check-hosted-templates --hosted-templates-require-present
   ```
 
 - Full strict local gate:

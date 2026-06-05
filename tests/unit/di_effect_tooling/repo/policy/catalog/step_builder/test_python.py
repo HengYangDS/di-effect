@@ -162,6 +162,30 @@ def test_python_policy_steps_skip_docstring_gates_when_collectors_have_no_target
     assert ty_steps[0]['step_id'] == 'python.ty'
 
 
+def test_append_ty_step_can_run_full_scope_without_changed_targets(tmp_path: Path) -> None:
+    steps = []
+
+    module._append_ty_step(  # noqa: SLF001
+        steps,
+        root=tmp_path,
+        changed_files=None,
+        ty_changed_only=False,
+    )
+
+    assert steps == [
+        {
+            'label': 'Check ty',
+            'command': build_command_plane_tool_command(
+                'repo.check.quality.ty',
+                python_executable=sys.executable,
+            ),
+            'requires': ['python', 'pyproject'],
+            'modes': [],
+            'step_id': 'python.ty',
+        }
+    ]
+
+
 def test_docstring_scope_collectors_split_signature_and_coverage_targets(tmp_path: Path) -> None:
     tool_path = tmp_path / 'tools' / 'demo.py'
     package_path = tmp_path / 'packages' / 'demo' / 'src' / 'demo.py'

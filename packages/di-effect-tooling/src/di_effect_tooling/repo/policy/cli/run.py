@@ -74,6 +74,11 @@ _CHANGED_SCOPE_DEFAULTS = (
         _FAST_LOCAL_FULL_POLICY_MODES,
     ),
     (
+        'ty_changed_only',
+        policy_constants.POLICY_TY_CHANGED_ENV,
+        _FAST_LOCAL_FULL_POLICY_MODES,
+    ),
+    (
         'cli_changed_only',
         policy_constants.POLICY_CLI_CHANGED_ENV,
         _FAST_LOCAL_POLICY_MODES,
@@ -105,7 +110,13 @@ _DEFAULTS = RuntimeNamespace(
     },
     **{
         field: optional_profile_bool(_PROFILE_DEFAULTS[field], field=f'defaults.{field}')
-        for field in ('docs_changed_only', 'mypy_changed_only', 'cli_changed_only', 'mermaid_cache')
+        for field in (
+            'docs_changed_only',
+            'mypy_changed_only',
+            'ty_changed_only',
+            'cli_changed_only',
+            'mermaid_cache',
+        )
     },
     mermaid_jobs=optional_profile_int(
         _PROFILE_DEFAULTS['mermaid_jobs'], field='defaults.mermaid_jobs'
@@ -203,6 +214,11 @@ def run(
         '--mypy-changed-only/--mypy-full',
         help='Limit mypy to changed package Python files.',
     ),
+    ty_changed_only: bool | None = typer.Option(
+        _DEFAULTS.ty_changed_only,
+        '--ty-changed-only/--ty-full',
+        help='Limit ty to changed package Python files.',
+    ),
     cli_changed_only: bool | None = typer.Option(
         _DEFAULTS.cli_changed_only,
         '--cli-changed-only/--cli-full',
@@ -297,7 +313,13 @@ def _apply_execution_defaults(args: RuntimeNamespace) -> None:
 def _requires_change_scope_resolution(args: RuntimeNamespace) -> bool:
     return any(
         bool(getattr(args, attr))
-        for attr in ('changed_only', 'docs_changed_only', 'mypy_changed_only', 'cli_changed_only')
+        for attr in (
+            'changed_only',
+            'docs_changed_only',
+            'mypy_changed_only',
+            'ty_changed_only',
+            'cli_changed_only',
+        )
     )
 
 
@@ -419,6 +441,7 @@ def _build_policy_steps(
             feature_flags.active_scope_retired_terms_enabled,
             feature_flags.planning_archive_candidate_queue_dry_run_enabled,
             feature_flags.non_semantic_naming_enabled,
+            args.ty_changed_only,
         )
         steps.extend(
             policy_profiles.build_policy_profile_steps(
@@ -643,6 +666,8 @@ def _policy_evidence_metadata(
         'head': args.head,
         'working_tree_scope': bool(args.working_tree_scope),
         'docs_changed_only': args.docs_changed_only,
+        'mypy_changed_only': args.mypy_changed_only,
+        'ty_changed_only': args.ty_changed_only,
         'cli_changed_only': args.cli_changed_only,
         'work_tracking_lock_strict_readiness': feature_flags.work_tracking_lock_strict_readiness,
         'active_scope_retired_terms_enabled': feature_flags.active_scope_retired_terms_enabled,

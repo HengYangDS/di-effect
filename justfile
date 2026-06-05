@@ -124,7 +124,7 @@ ci-strict:
 
 ci-strict-fastlocal:
     just docker-gate-up gate-ci
-    just docker-gate-exec gate-ci args="env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 di-effect ci pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"
+    just docker-gate-exec gate-ci args="env SKIP=spectral,vale,doc-checks-fast DI_EFFECT_DIFF_BASE=HEAD~1 DI_EFFECT_POLICY_DOCS_CHANGED_ONLY=1 DI_EFFECT_POLICY_MYPY_CHANGED_ONLY=1 DI_EFFECT_POLICY_TY_CHANGED_ONLY=1 DI_EFFECT_POLICY_CLI_CHANGED_ONLY=1 di-effect ci pipeline --mode fast --check-hosted-templates --hosted-templates-require-present"
 
 ci-autofix:
     just docker-gate-up gate-ci

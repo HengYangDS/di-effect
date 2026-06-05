@@ -45,6 +45,7 @@ _PROFILE_DEFAULT_BOOL_FIELDS = (
 _PROFILE_DEFAULT_TRISTATE_FIELDS = (
     'docs_changed_only',
     'mypy_changed_only',
+    'ty_changed_only',
     'cli_changed_only',
     'mermaid_cache',
 )

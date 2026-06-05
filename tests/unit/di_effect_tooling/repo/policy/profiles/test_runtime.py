@@ -24,6 +24,7 @@ def _profiles() -> dict:
             'changed_only': True,
             'docs_changed_only': 'true',
             'mypy_changed_only': 'true',
+            'ty_changed_only': 'true',
             'cli_changed_only': 'true',
             'mermaid_cache': 'true',
             'env_sets': ['policy-cache-enabled'],
@@ -34,6 +35,7 @@ def _profiles() -> dict:
             'policy_mode': 'full',
             'docs_changed_only': 'false',
             'mypy_changed_only': 'false',
+            'ty_changed_only': 'false',
             'cli_changed_only': 'false',
             'mermaid_cache': 'true',
             'env_sets': ['policy-cache-enabled'],
@@ -61,6 +63,7 @@ def _profiles() -> dict:
             'policy_mode': 'full',
             'docs_changed_only': 'false',
             'mypy_changed_only': 'false',
+            'ty_changed_only': 'false',
             'cli_changed_only': 'false',
             'mermaid_cache': 'false',
             'force_no_cache': True,
@@ -111,6 +114,7 @@ def _args() -> RuntimeNamespace:
         working_tree_scope=False,
         docs_changed_only=None,
         mypy_changed_only=None,
+        ty_changed_only=None,
         cli_changed_only=None,
         mermaid_cache=None,
         mermaid_jobs=None,
@@ -131,6 +135,7 @@ def test_apply_policy_profile_defaults_uses_normalized_profile_name() -> None:
     assert args.policy_mode == 'full'
     assert args.docs_changed_only is False
     assert args.mypy_changed_only is False
+    assert args.ty_changed_only is False
     assert args.cli_changed_only is False
     assert args.mermaid_cache is True
 
@@ -148,6 +153,7 @@ def test_apply_policy_profile_defaults_preserves_explicit_mode_for_cached_fast_p
     assert args.changed_only is True
     assert args.docs_changed_only is True
     assert args.mypy_changed_only is True
+    assert args.ty_changed_only is True
     assert args.cli_changed_only is True
     assert args.mermaid_cache is True
 

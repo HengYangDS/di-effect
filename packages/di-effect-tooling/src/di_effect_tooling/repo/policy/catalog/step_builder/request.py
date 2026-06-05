@@ -42,6 +42,7 @@ _POLICY_STEP_REQUEST_FIELDS = (
     'active_scope_retired_terms_enabled',
     'planning_archive_candidate_queue_dry_run_enabled',
     'non_semantic_naming_enabled',
+    'ty_changed_only',
     'env_get',
     'env_get_bool_fn',
 )
@@ -71,6 +72,7 @@ class _PolicyStepBuildRequest:
     active_scope_retired_terms_enabled: bool = False
     planning_archive_candidate_queue_dry_run_enabled: bool = False
     non_semantic_naming_enabled: bool = False
+    ty_changed_only: bool = True
     env_get: Callable[[str, str | None], str | None] | None = None
     env_get_bool_fn: Callable[[str, bool], bool] | None = None
 
@@ -134,6 +136,7 @@ def _build_policy_step_request(payload: Mapping[str, object]) -> _PolicyStepBuil
             'non_semantic_naming_enabled',
             default=False,
         ),
+        ty_changed_only=_defaulted_bool(payload, 'ty_changed_only', default=True),
         env_get=_optional_env_get(payload, 'env_get'),
         env_get_bool_fn=_optional_env_get_bool(payload, 'env_get_bool_fn'),
     )

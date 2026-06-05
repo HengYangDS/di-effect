@@ -2910,6 +2910,14 @@ cached full profile that preserves full-scope semantics.
 - THEN each full policy invocation MUST include `--profile full-cached`
 - AND generated workflow files MUST match the tracked templates
 
+#### Scenario: full cached policy keeps Python type checkers full-scope
+
+- GIVEN the `full-cached` policy profile is resolved
+- WHEN `di-effect policy run --profile full-cached --list --json` materializes Python quality steps
+- THEN `Check mypy` and `Check ty` MUST run from full-scope commands without changed-file target
+  arguments
+- AND those type-checker gates MUST remain selected even when changed files are not resolved
+
 ### Requirement: Policy Profile Environment Sets Are Single-Sourced
 
 Policy profiles MUST compose reusable named environment sets before applying profile-local
@@ -3073,7 +3081,15 @@ a duplicate CI-local shell-maintained governance gate after that profile complet
 - GIVEN the `fast-cached` policy profile is resolved
 - WHEN profile defaults and process environment overrides are materialized
 - THEN the profile MUST inherit `policy-cache-enabled`
-- AND docs, mypy, CLI, and Mermaid policy defaults MUST remain changed-scope compatible
+- AND docs, mypy, ty, CLI, and Mermaid policy defaults MUST remain changed-scope compatible
+
+#### Scenario: cached fast profile keeps ty changed-scope targeted
+
+- GIVEN the `fast-cached` policy profile is resolved with a diff or working-tree changed scope
+- WHEN Python quality steps are materialized
+- THEN `Check ty` MUST target changed package Python files instead of running a full-scope ty
+  command
+- AND the ty step MUST be omitted when the changed scope contains no package Python targets
 
 #### Scenario: hosted policy uses profile authority for governance gates
 
