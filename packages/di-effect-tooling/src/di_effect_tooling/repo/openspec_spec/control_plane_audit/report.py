@@ -33,7 +33,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 5
+CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 6
 
 _MUTABLE_TRUTH = 'mutable_truth'
 _DERIVED_PROJECTION = 'derived_projection'
@@ -78,6 +78,7 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
     integrity = build_control_plane_audit_integrity(
         rows,
         boundary_class_ids=boundary_class_ids,
+        residual_summary=residual_summary,
     )
     boundary_classes: list[dict[str, object]] = []
     class_counts: dict[str, int] = {}
@@ -398,6 +399,7 @@ def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
         'coverage_status_known',
         'audit_mutation_disallowed',
         'residual_disposition_known',
+        'residual_summary_matches_rows',
     ):
         lines.append(
             '| {} | {} |'.format(

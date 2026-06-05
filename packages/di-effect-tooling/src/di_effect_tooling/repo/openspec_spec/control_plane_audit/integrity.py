@@ -14,6 +14,7 @@ from collections.abc import Sequence
 
 from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_STATUSES
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
 
 # ============================================================================
 # Public API
@@ -24,6 +25,7 @@ def build_control_plane_audit_integrity(
     rows: Sequence[Mapping[str, object]],
     *,
     boundary_class_ids: Sequence[str],
+    residual_summary: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     """Build read-only integrity diagnostics for audit inventory rows."""
     known_boundary_classes = frozenset(str(item).strip() for item in boundary_class_ids)
@@ -72,6 +74,10 @@ def build_control_plane_audit_integrity(
         if _is_residual_signal(row)
         and str(row.get('resolution_channel', '')).strip() not in residual.RESOLUTION_CHANNELS
     ]
+    residual_summary_mismatches = _residual_summary_mismatches(
+        rows,
+        residual_summary=residual_summary,
+    )
     checks = {
         'row_ids_unique': not duplicate_row_ids and not rows_without_id,
         'boundary_classes_known': not unknown_boundary_classes and not rows_without_boundary_class,
@@ -80,6 +86,7 @@ def build_control_plane_audit_integrity(
         'audit_mutation_disallowed': not rows_without_mutation_policy,
         'residual_disposition_known': not rows_with_unknown_residual_disposition
         and not rows_with_unknown_resolution_channel,
+        'residual_summary_matches_rows': not residual_summary_mismatches,
     }
     issue_count = (
         len(duplicate_row_ids)
@@ -91,6 +98,7 @@ def build_control_plane_audit_integrity(
         + len(rows_without_mutation_policy)
         + len(rows_with_unknown_residual_disposition)
         + len(rows_with_unknown_resolution_channel)
+        + len(residual_summary_mismatches)
     )
     return {
         'status': 'passed' if issue_count == 0 else 'review',
@@ -105,6 +113,7 @@ def build_control_plane_audit_integrity(
         'rows_without_mutation_policy': rows_without_mutation_policy,
         'rows_with_unknown_residual_disposition': rows_with_unknown_residual_disposition,
         'rows_with_unknown_resolution_channel': rows_with_unknown_resolution_channel,
+        'residual_summary_mismatches': residual_summary_mismatches,
     }
 
 
@@ -132,6 +141,21 @@ def _is_residual_signal(row: Mapping[str, object]) -> bool:
     return (
         str(row.get('review_classification', '')).strip() == residual.RESIDUAL_REVIEW_CLASSIFICATION
     )
+
+
+def _residual_summary_mismatches(
+    rows: Sequence[Mapping[str, object]],
+    *,
+    residual_summary: Mapping[str, object] | None,
+) -> list[str]:
+    if residual_summary is None:
+        return []
+    expected = build_residual_summary(rows)
+    return [
+        key
+        for key in ('row_count', 'dispositions', 'resolution_channels')
+        if residual_summary.get(key) != expected.get(key)
+    ]
 
 
 def _duplicate_tokens(tokens: Sequence[str]) -> list[str]:

@@ -590,6 +590,14 @@ changes.
 - AND it MUST NOT mutate residual rows, OpenSpec truth surfaces, generated projections, or
   validation gate definitions
 
+#### Scenario: audit integrity verifies residual summary consistency
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its integrity object
+- THEN integrity MUST verify that the residual summary matches row-level residual disposition data
+- AND mismatched residual summary fields MUST be reported as review evidence
+- AND the audit command MUST remain read-only and non-blocking
+
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 
 Repository OpenSpec routing-signal summary JSON MUST distinguish active invalid facet metadata from
