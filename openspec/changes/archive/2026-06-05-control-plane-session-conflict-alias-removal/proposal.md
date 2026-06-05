@@ -6,12 +6,12 @@
 
 The single-writer runtime now treats active writer leases as the blocking authority and keeps
 process/session discovery as diagnostics only. The runtime still exposed
-`describe_shared_checkout_session_conflict`, a compatibility wrapper for older session-guard
-callers that forwarded to `describe_shared_checkout_writer_conflict`.
+`describe_shared_checkout_session_conflict`, a compatibility wrapper for older session-guard callers
+that forwarded to `describe_shared_checkout_writer_conflict`.
 
 Keeping that wrapper leaves a retired authority shape in active source: callers can still ask for a
-"session conflict" even though process presence no longer owns checkout mutation. The active
-surface should expose the canonical writer-conflict entrypoint only, with residue-boundary coverage
+"session conflict" even though process presence no longer owns checkout mutation. The active surface
+should expose the canonical writer-conflict entrypoint only, with residue-boundary coverage
 preventing the retired alias from returning.
 
 ---

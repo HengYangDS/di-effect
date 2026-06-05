@@ -4,8 +4,8 @@
 
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
 surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired typing-backport
-guidance, retired typing-backport executable lane markers, or retired control-plane
-session-conflict alias markers as active authority.
+guidance, retired typing-backport executable lane markers, or retired control-plane session-conflict
+alias markers as active authority.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 

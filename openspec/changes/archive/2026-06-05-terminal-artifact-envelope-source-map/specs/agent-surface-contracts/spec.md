@@ -19,13 +19,12 @@ are used as handoff, proof, or framework-admission context.
   note
 - AND the envelope MUST include a source map that links source refs to derived refs
 - AND the envelope MUST NOT embed large logs, generated provider payloads, row samples, array
-  chunks,
-  or hidden provider session state as semantic context
+  chunks, or hidden provider session state as semantic context
 
 #### Scenario: terminal artifact envelope remains provider-neutral
 
-- GIVEN a subsequent implementation slice lowers an envelope into Pants, Dagger, Rust, Arrow, Parquet,
-  Zarr, Icechunk, SeaTunnel, DolphinDB, or another target-design provider
+- GIVEN a subsequent implementation slice lowers an envelope into Pants, Dagger, Rust, Arrow,
+  Parquet, Zarr, Icechunk, SeaTunnel, DolphinDB, or another target-design provider
 - WHEN the provider payload is generated
 - THEN the provider payload MUST remain recoverable from repo-owned source refs, source-map refs,
   contracts, proof refs, evidence refs, and Chronicle refs
