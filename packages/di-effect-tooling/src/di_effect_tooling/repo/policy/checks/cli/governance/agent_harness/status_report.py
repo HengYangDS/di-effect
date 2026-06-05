@@ -39,6 +39,11 @@ from di_effect_tooling.runtime.shape import string_sequence
 # ============================================================================
 
 PUBLIC_COMMAND = build_command_plane_tool_text('repo.check.governance.agent-harness-status')
+_AUTHORITY_FIELD_ORDER = (
+    'source_text',
+    'normative_authority_ref',
+    'analysis_dossier',
+)
 _EXPLICIT_OPTIONS = {
     'json_output': ('--json',),
 }
@@ -169,6 +174,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
             ),
         )
     ]
+    _append_authority_section(sections, report)
     surface_families = tuple(mapping_sequence(report.get('surface_families')))
     if surface_families:
         sections.append(
@@ -195,6 +201,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
         sections.append(
             section_payload('Coverage findings', bullets=_coverage_finding_lines(coverage_findings))
         )
+    _append_maintenance_posture_section(sections, report)
     external_mechanism_coverage = tuple(mapping_sequence(report.get('external_mechanism_coverage')))
     if external_mechanism_coverage:
         sections.append(
@@ -228,6 +235,32 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
     return tuple(sections)
 
 
+def _append_authority_section(sections: list[dict[str, object]], report: dict[str, object]) -> None:
+    authority = mapping_or_empty(report.get('authority'))
+    if authority:
+        sections.append(section_payload('Authority refs', bullets=_authority_lines(authority)))
+
+
+def _append_maintenance_posture_section(
+    sections: list[dict[str, object]],
+    report: dict[str, object],
+) -> None:
+    maintenance_questions = tuple(mapping_sequence(report.get('maintenance_questions')))
+    if maintenance_questions:
+        sections.append(
+            section_payload(
+                'Maintenance posture',
+                bullets=_maintenance_question_lines(maintenance_questions),
+            )
+        )
+
+
+def _authority_lines(authority: dict[str, object]) -> tuple[str, ...]:
+    ordered_keys = [key for key in _AUTHORITY_FIELD_ORDER if _field_text(authority, key)]
+    ordered_keys.extend(sorted(key for key in authority if key not in _AUTHORITY_FIELD_ORDER))
+    return tuple(f'{key}: {_field_text(authority, key)}' for key in ordered_keys)
+
+
 def _surface_boundary_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
     lines: list[str] = []
     for item in rows:
@@ -240,6 +273,30 @@ def _surface_boundary_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, .
         lines.append(
             f'{surface_id} [{tao_layer}/{axis}]: {role} | gap={gap} | must not own: {must_not_own}'
         )
+    return tuple(lines)
+
+
+def _maintenance_question_lines(rows: tuple[dict[str, object], ...]) -> tuple[str, ...]:
+    lines: list[str] = []
+    for item in rows:
+        parts = [
+            f'{_field_text(item, "id")} [{_field_text(item, "status")}/'
+            f'{_field_text(item, "owner_surface")}]: {_field_text(item, "question")} -> '
+            f'{_field_text(item, "decision_surface")}',
+            f'opened={_field_text(item, "opened_date")}',
+            f'cadence={_field_text(item, "review_cadence")}',
+            f'rationale={_field_text(item, "rationale")}',
+        ]
+        decision_date = _field_text(item, 'decision_date')
+        if decision_date:
+            parts.append(f'decision_date={decision_date}')
+        revisit_trigger = _field_text(item, 'revisit_trigger')
+        if revisit_trigger:
+            parts.append(f'revisit={revisit_trigger}')
+        proof_refs = string_sequence(item.get('proof_refs'))
+        if proof_refs:
+            parts.append(f'proof refs: {_join_values(proof_refs)}')
+        lines.append(' | '.join(parts))
     return tuple(lines)
 
 

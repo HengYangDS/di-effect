@@ -2511,6 +2511,17 @@ emitted payload shape.
   negative authority boundary
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
+#### Scenario: human status report renders authority and maintenance posture
+
+- GIVEN the read-only harness status report contains authority refs and maintenance question rows
+- WHEN `di-effect repo check governance agent-harness-status` renders the human-readable report
+- THEN the human-readable report MUST include authority refs from the report payload
+- AND it MUST include maintenance question status, owner surface, decision surface, and rationale
+  rows
+- AND decided or deferred maintenance question rows MUST expose their optional decision date,
+  revisit trigger, and proof refs when present
+- AND the rendering MUST remain derived from the report payload without changing JSON schema version
+
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
 Agent-facing harness maintenance posture MUST keep unresolved design questions, deferred design

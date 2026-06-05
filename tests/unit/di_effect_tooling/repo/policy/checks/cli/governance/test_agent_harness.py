@@ -334,6 +334,143 @@ def test_agent_harness_status_cli_renders_surface_boundary_rows(
     ) in output
 
 
+def test_agent_harness_status_cli_renders_authority_refs(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 4,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {
+                'source_text': 'system/tao.md',
+                'normative_authority_ref': 'openspec/specs/agent-surface-contracts/spec.md',
+                'analysis_dossier': 'docs/studies/dossiers/agent-harness-surface-map.md',
+            },
+            'summary': {
+                'surface_family_count': 0,
+                'maintenance_question_count': 0,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 0,
+                'deferred_maintenance_question_count': 0,
+                'review_trigger_count': 0,
+                'feedback_loop_count': 0,
+                'external_mechanism_facet_count': 0,
+                'residue_counts': {'closed': 1},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'external_mechanism_coverage': (),
+            'maintenance_questions': (),
+            'review_triggers': (),
+            'feedback_loops': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert 'Authority refs' in output
+    assert 'source_text: system/tao.md' in output
+    assert 'normative_authority_ref: openspec/specs/agent-surface-contracts/spec.md' in output
+    assert 'analysis_dossier: docs/studies/dossiers/agent-harness-surface-map.md' in output
+
+
+def test_agent_harness_status_cli_renders_maintenance_posture_rows(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 4,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'closed',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 0,
+                'maintenance_question_count': 2,
+                'unresolved_maintenance_question_count': 0,
+                'decided_maintenance_question_count': 1,
+                'deferred_maintenance_question_count': 1,
+                'review_trigger_count': 0,
+                'feedback_loop_count': 0,
+                'external_mechanism_facet_count': 0,
+                'residue_counts': {'closed': 1},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'external_mechanism_coverage': (),
+            'maintenance_questions': (
+                {
+                    'id': 'strong-claim-chronicle-evidence',
+                    'question': 'How should strong completion claims be proven?',
+                    'status': 'decided',
+                    'owner_surface': 'completion-claims',
+                    'opened_date': '2026-06-05',
+                    'review_cadence': 'on-trigger',
+                    'decision_surface': 'OpenSpec',
+                    'rationale': 'Chronicle evidence is required.',
+                    'decision_date': '2026-06-05',
+                    'proof_refs': (
+                        'system/tao.md',
+                        'openspec/specs/agent-surface-contracts/spec.md',
+                    ),
+                },
+                {
+                    'id': 'generated-map-source',
+                    'question': 'Should the map gain a generated source?',
+                    'status': 'deferred',
+                    'owner_surface': 'machine-manifests',
+                    'opened_date': '2026-06-05',
+                    'review_cadence': 'on-trigger',
+                    'decision_surface': 'OpenSpec',
+                    'rationale': 'One source remains sufficient.',
+                    'revisit_trigger': 'Revisit when a second governed source exists.',
+                    'proof_refs': ('docs/_meta/agent_harness_surface_map.json',),
+                },
+            ),
+            'review_triggers': (),
+            'feedback_loops': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert 'Maintenance posture' in output
+    assert (
+        'strong-claim-chronicle-evidence [decided/completion-claims]: '
+        'How should strong completion claims be proven? -> OpenSpec | opened=2026-06-05 | '
+        'cadence=on-trigger | rationale=Chronicle evidence is required. | '
+        'decision_date=2026-06-05 | proof refs: system/tao.md, '
+        'openspec/specs/agent-surface-contracts/spec.md'
+    ) in output
+    assert (
+        'generated-map-source [deferred/machine-manifests]: '
+        'Should the map gain a generated source? -> OpenSpec | opened=2026-06-05 | '
+        'cadence=on-trigger | rationale=One source remains sufficient. | '
+        'revisit=Revisit when a second governed source exists. | '
+        'proof refs: docs/_meta/agent_harness_surface_map.json'
+    ) in output
+
+
 def test_agent_harness_status_cli_renders_context_proof_rows(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
