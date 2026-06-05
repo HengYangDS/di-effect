@@ -2395,6 +2395,13 @@ state, hide open residue, or let incomplete valid-map fixtures exercise the inva
 - THEN each external reference row in the fixture MUST declare an ISO `YYYY-MM-DD` observation date
 - AND the report status MUST remain `open_residue` instead of `invalid`
 
+#### Scenario: status CLI tests ignore report label padding
+
+- GIVEN the agent harness status command renders a human-facing invalid report
+- WHEN a test verifies the rendered status field
+- THEN the assertion MUST verify the `Status` field and `invalid` value
+- AND it MUST NOT bind the exact amount of structured report label padding
+
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
 Agent-facing harness maintenance posture MUST keep unresolved design questions and review triggers

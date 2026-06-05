@@ -5,6 +5,7 @@
 # ============================================================================
 
 import json
+import re
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -100,5 +101,5 @@ def test_agent_harness_status_cli_fails_invalid_report(
     output = capsys.readouterr().out
     assert exit_code == 1
     assert 'Agent Harness Status' in output
-    assert 'Status            : invalid' in output
+    assert re.search(r'^  Status\s+: invalid$', output, flags=re.MULTILINE)
     assert 'missing map' in output
