@@ -15,22 +15,19 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from typing import cast
-from urllib.parse import unquote
 
-from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.artifact_refs import (
+    collect_map_or_artifact_ref_issue,
+)
 
 # ============================================================================
 # Types and Constants
 # ============================================================================
 
 _ISO_DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
-_HEADING_RE = re.compile(r'^(?P<level>#{1,6})\s+(?P<title>.+?)\s*#*\s*$', re.MULTILINE)
-_INLINE_LINK_RE = re.compile(r'\[([^\]]+)\]\([^)]+\)')
-_CODE_SPAN_RE = re.compile(r'`([^`]*)`')
 _REQUIRED_EXTERNAL_REFERENCE_IDS = frozenset(
     {'openspec-upstream', 'github-spec-kit', 'superpowers', 'mcp'}
 )
-_MARKDOWN_SUFFIXES = frozenset({'.md', '.markdown'})
 _VALID_EXTERNAL_MECHANISM_FACETS = frozenset(
     {
         'adapter-membrane',
@@ -176,7 +173,7 @@ def _collect_external_reference_mechanism_issues(
     if not repo_projection_refs:
         issues.append(f'{prefix}.repo_projection_refs must be non-empty')
     for raw_ref in repo_projection_refs:
-        _collect_map_or_artifact_ref_issue(
+        collect_map_or_artifact_ref_issue(
             root,
             payload,
             raw_ref,
@@ -199,52 +196,6 @@ def _collect_external_reference_decision_issue(
         issues.append(
             f'{prefix}.repo_decision must keep the reference evidentiary or non-authoritative'
         )
-
-
-def _collect_map_or_artifact_ref_issue(
-    root: Path,
-    payload: Mapping[str, object],
-    raw_ref: str,
-    prefix: str,
-    field: str,
-    issues: list[str],
-) -> None:
-    if not raw_ref:
-        issues.append(f'{prefix}.{field} contains an empty ref')
-        return
-    if raw_ref.startswith(('http://', 'https://')):
-        issues.append(
-            f'{prefix}.{field} must reference map fields or repository artifacts: {raw_ref}'
-        )
-        return
-    ref_path, anchor = _split_anchor(raw_ref)
-    if '/' in ref_path:
-        target_path = root / ref_path
-        if not target_path.exists():
-            issues.append(f'{prefix}.{field} missing repository artifact: {raw_ref}')
-        elif anchor:
-            _collect_markdown_anchor_issue(target_path, anchor, raw_ref, prefix, field, issues)
-        return
-    top_level_field = ref_path.split('.', maxsplit=1)[0]
-    if top_level_field not in payload:
-        issues.append(f'{prefix}.{field} references unknown map field: {raw_ref}')
-
-
-def _collect_markdown_anchor_issue(
-    target_path: Path,
-    anchor: str,
-    raw_ref: str,
-    prefix: str,
-    field: str,
-    issues: list[str],
-) -> None:
-    if target_path.suffix.lower() not in _MARKDOWN_SUFFIXES:
-        issues.append(f'{prefix}.{field} anchor target must be Markdown: {raw_ref}')
-        return
-    anchors = _markdown_anchors(read_text(target_path, encoding='utf-8'))
-    normalized_anchor = _normalize_anchor(anchor)
-    if normalized_anchor not in anchors:
-        issues.append(f'{prefix}.{field} anchor #{normalized_anchor} does not exist: {raw_ref}')
 
 
 def _collect_required_id_issues(
@@ -288,36 +239,6 @@ def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
     if not isinstance(value, list):
         return ()
     return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
-
-
-def _split_anchor(value: str) -> tuple[str, str]:
-    if '#' not in value:
-        return value, ''
-    ref_path, anchor = value.split('#', maxsplit=1)
-    return ref_path, anchor
-
-
-def _markdown_anchors(text: str) -> frozenset[str]:
-    counts: dict[str, int] = {}
-    anchors: list[str] = []
-    for match in _HEADING_RE.finditer(text):
-        slug = _slug(match.group('title'))
-        count = counts.get(slug, 0)
-        counts[slug] = count + 1
-        anchors.append(slug if count == 0 else f'{slug}-{count}')
-    return frozenset(anchors)
-
-
-def _normalize_anchor(anchor: str) -> str:
-    return _slug(unquote(anchor).strip().lstrip('#'))
-
-
-def _slug(value: str) -> str:
-    text = _INLINE_LINK_RE.sub(r'\1', value)
-    text = _CODE_SPAN_RE.sub(r'\1', text)
-    text = text.lower()
-    text = re.sub(r'[^\w\s-]', '', text)
-    return re.sub(r'\s+', '-', text.strip())
 
 
 def _string(value: object) -> str:

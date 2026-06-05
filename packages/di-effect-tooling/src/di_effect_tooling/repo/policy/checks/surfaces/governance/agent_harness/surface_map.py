@@ -18,6 +18,9 @@ from typing import cast
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.artifact_refs import (
+    collect_repo_artifact_ref_issue,
+)
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.dossier_consistency import (
     collect_dossier_residue_drift_issues,
 )
@@ -376,6 +379,7 @@ def _collect_residue_status_issues(
             root,
             item,
             issues,
+            payload=payload,
             surface_ids=surface_ids,
             finding_ids=finding_ids,
             represented_finding_ids=represented_finding_ids,
@@ -393,6 +397,7 @@ def _collect_one_residue_status_issue(
     item: Mapping[str, object],
     issues: list[str],
     *,
+    payload: Mapping[str, object],
     surface_ids: frozenset[str],
     finding_ids: frozenset[str],
     represented_finding_ids: set[str],
@@ -414,7 +419,7 @@ def _collect_one_residue_status_issue(
         finding_ids=finding_ids,
         represented_finding_ids=represented_finding_ids,
     )
-    _collect_residue_state_issues(root, item, status, prefix, issues)
+    _collect_residue_state_issues(root, payload, item, status, prefix, issues)
 
 
 def _collect_residue_source_finding_issues(
@@ -435,6 +440,7 @@ def _collect_residue_source_finding_issues(
 
 def _collect_residue_state_issues(
     root: Path,
+    payload: Mapping[str, object],
     item: Mapping[str, object],
     status: str,
     prefix: str,
@@ -445,7 +451,7 @@ def _collect_residue_state_issues(
         if not proof_refs:
             issues.append(f'{prefix}.proof_refs must be non-empty for {status} residue')
         for raw_ref in proof_refs:
-            _collect_residue_proof_ref_issue(root, raw_ref, prefix, issues)
+            _collect_residue_proof_ref_issue(root, payload, raw_ref, prefix, issues)
     if status == 'open' and not _string(item.get('next_action')):
         issues.append(f'{prefix}.next_action must be non-empty for open residue')
     if status == 'rejected' and not _string(item.get('rationale')):
@@ -454,6 +460,7 @@ def _collect_residue_state_issues(
 
 def _collect_residue_proof_ref_issue(
     root: Path,
+    payload: Mapping[str, object],
     raw_ref: str,
     prefix: str,
     issues: list[str],
@@ -468,12 +475,7 @@ def _collect_residue_proof_ref_issue(
     if ref_path.startswith('var/'):
         issues.append(f'{prefix}.proof_refs must not use runtime var paths for closed residue')
         return
-    if '*' in ref_path:
-        if not tuple(root.glob(ref_path)):
-            issues.append(f'{prefix}.proof_refs glob has no matches: {raw_ref}')
-        return
-    if not (root / ref_path).exists():
-        issues.append(f'{prefix}.proof_refs missing path: {raw_ref}')
+    collect_repo_artifact_ref_issue(root, payload, raw_ref, prefix, 'proof_refs', issues)
 
 
 def _collect_exact_id_set_issues(

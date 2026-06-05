@@ -16,6 +16,13 @@ from datetime import date
 from pathlib import Path
 from typing import cast
 
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.artifact_refs import (
+    collect_map_or_artifact_ref_issue,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.artifact_refs import (
+    collect_repo_artifact_ref_issue,
+)
+
 # ============================================================================
 # Types and Constants
 # ============================================================================
@@ -253,6 +260,7 @@ def collect_maintenance_question_issues(
         if status == 'decided':
             _collect_decided_maintenance_question_issues(
                 root,
+                payload,
                 item,
                 issues,
                 prefix=prefix,
@@ -260,7 +268,9 @@ def collect_maintenance_question_issues(
                 last_updated=last_updated,
             )
         if status == 'deferred':
-            _collect_deferred_maintenance_question_issues(root, item, issues, prefix=prefix)
+            _collect_deferred_maintenance_question_issues(
+                root, payload, item, issues, prefix=prefix
+            )
 
 
 def collect_review_trigger_issues(
@@ -339,7 +349,7 @@ def collect_feedback_loop_issues(
             issues.append(f'{prefix}.proof_refs must be a non-empty list')
             continue
         for raw_ref in proof_refs:
-            _collect_repo_artifact_ref_issue(root, raw_ref, prefix, 'proof_refs', issues)
+            collect_repo_artifact_ref_issue(root, payload, raw_ref, prefix, 'proof_refs', issues)
 
 
 # ============================================================================
@@ -354,51 +364,12 @@ def _collect_covered_by_ref_issue(
     prefix: str,
     issues: list[str],
 ) -> None:
-    if not raw_ref:
-        issues.append(f'{prefix}.covered_by contains an empty ref')
-        return
-    if raw_ref.startswith(('http://', 'https://')):
-        issues.append(
-            f'{prefix}.covered_by must reference map fields or repository artifacts: {raw_ref}'
-        )
-        return
-    ref_path = raw_ref.split('#', maxsplit=1)[0]
-    if '/' in ref_path:
-        if not (root / ref_path).exists():
-            issues.append(f'{prefix}.covered_by missing repository artifact: {raw_ref}')
-        return
-    top_level_field = ref_path.split('.', maxsplit=1)[0]
-    if top_level_field not in payload:
-        issues.append(f'{prefix}.covered_by references unknown map field: {raw_ref}')
-
-
-def _collect_repo_artifact_ref_issue(
-    root: Path,
-    raw_ref: str,
-    prefix: str,
-    field: str,
-    issues: list[str],
-) -> None:
-    if not raw_ref:
-        issues.append(f'{prefix}.{field} contains an empty ref')
-        return
-    if raw_ref.startswith(('http://', 'https://')):
-        issues.append(f'{prefix}.{field} must reference repository artifacts: {raw_ref}')
-        return
-    ref_path = raw_ref.split('#', maxsplit=1)[0]
-    if not ref_path:
-        issues.append(f'{prefix}.{field} contains an empty path')
-        return
-    if '*' in ref_path:
-        if not tuple(root.glob(ref_path)):
-            issues.append(f'{prefix}.{field} glob has no matches: {raw_ref}')
-        return
-    if not (root / ref_path).exists():
-        issues.append(f'{prefix}.{field} missing repository artifact: {raw_ref}')
+    collect_map_or_artifact_ref_issue(root, payload, raw_ref, prefix, 'covered_by', issues)
 
 
 def _collect_decided_maintenance_question_issues(
     root: Path,
+    payload: Mapping[str, object],
     item: Mapping[str, object],
     issues: list[str],
     *,
@@ -421,11 +392,12 @@ def _collect_decided_maintenance_question_issues(
         issues.append(f'{prefix}.proof_refs must be non-empty for decided maintenance questions')
         return
     for raw_ref in proof_refs:
-        _collect_repo_artifact_ref_issue(root, raw_ref, prefix, 'proof_refs', issues)
+        collect_repo_artifact_ref_issue(root, payload, raw_ref, prefix, 'proof_refs', issues)
 
 
 def _collect_deferred_maintenance_question_issues(
     root: Path,
+    payload: Mapping[str, object],
     item: Mapping[str, object],
     issues: list[str],
     *,
@@ -440,7 +412,7 @@ def _collect_deferred_maintenance_question_issues(
         issues.append(f'{prefix}.proof_refs must be non-empty for deferred maintenance questions')
         return
     for raw_ref in proof_refs:
-        _collect_repo_artifact_ref_issue(root, raw_ref, prefix, 'proof_refs', issues)
+        collect_repo_artifact_ref_issue(root, payload, raw_ref, prefix, 'proof_refs', issues)
 
 
 def _collect_required_id_issues(

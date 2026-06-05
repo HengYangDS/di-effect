@@ -425,7 +425,7 @@
       "proof_refs": [
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/status_report.py",
         "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness_status_report.py",
-        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-status-reports-stay-derived"
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-status-reports-stay-derived"
       ]
     },
     {
@@ -441,7 +441,7 @@
       "proof_refs": [
         "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
         "tests/unit/di_effect_cli/test_control_plane_task_convergence.py",
-        "openspec/specs/control-plane-coordination/spec.md#publication-completion-becomes-ready-only-with-public-ref-ci-and-chronicle-proof"
+        "openspec/specs/control-plane-coordination/spec.md#scenario-publication-completion-becomes-ready-only-with-public-ref-ci-and-chronicle-proof"
       ]
     },
     {
@@ -457,7 +457,7 @@
       "proof_refs": [
         "docs/_meta/agent_harness_surface_map.json",
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/row_content.py",
-        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-maintenance-posture-stays-machine-readable"
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-maintenance-posture-stays-machine-readable"
       ]
     }
   ],
@@ -488,7 +488,7 @@
       "proof_refs": [
         "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py",
         "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness_status_report.py",
-        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-feedback-loops-stay-test-first"
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-feedback-loops-stay-test-first"
       ]
     }
   ],
@@ -532,7 +532,7 @@
       "proof_refs": [
         "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
         "tests/unit/di_effect_cli/test_control_plane_task_convergence.py",
-        "openspec/specs/control-plane-coordination/spec.md#task-convergence-distinguishes-local-completion-from-publication"
+        "openspec/specs/control-plane-coordination/spec.md#scenario-task-convergence-distinguishes-local-completion-from-publication-completion"
       ]
     },
     {
@@ -546,7 +546,7 @@
       "proof_refs": [
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py",
         "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py",
-        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-have-a-read-only-doctor"
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-surface-maps-have-a-read-only-doctor"
       ]
     },
     {
@@ -558,7 +558,7 @@
       "proof_refs": [
         "docs/_meta/agent_harness_surface_map.json#residue_status",
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py",
-        "openspec/specs/agent-surface-contracts/spec.md#doctor-validates-claim-bound-residue-status"
+        "openspec/specs/agent-surface-contracts/spec.md#scenario-doctor-validates-claim-bound-residue-status"
       ]
     },
     {
@@ -570,7 +570,7 @@
       "proof_refs": [
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/status_report.py",
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/agent_harness/status_report.py",
-        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-status-reports-stay-derived"
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-status-reports-stay-derived"
       ]
     },
     {
@@ -582,7 +582,7 @@
       "proof_refs": [
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py",
         "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py",
-        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-have-a-read-only-doctor"
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-surface-maps-have-a-read-only-doctor"
       ]
     },
     {
@@ -597,7 +597,7 @@
         "docs/_meta/agent_harness_surface_map.json#feedback_loops",
         "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/row_content.py",
         "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py",
-        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-feedback-loops-stay-test-first"
+        "openspec/specs/agent-surface-contracts/spec.md#requirement-agent-harness-feedback-loops-stay-test-first"
       ]
     }
   ]
