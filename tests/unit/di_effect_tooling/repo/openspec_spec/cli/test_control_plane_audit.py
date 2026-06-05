@@ -85,10 +85,12 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     boundary_classes = {
         str(boundary_class['id']): boundary_class for boundary_class in _classes(payload)
     }
-    assert payload['schema_version'] == 1
+    assert payload['schema_version'] == 2
     assert payload['generated_at'] == '2026-06-06T00:00:00Z'
     assert payload['summary']['boundary_class_count'] == 4
     assert payload['summary']['row_count'] == len(rows)
+    assert payload['summary']['gap_count'] == 0
+    assert payload['summary']['review_count'] == 4
     assert set(boundary_classes) == {
         'mutable_truth',
         'derived_projection',
@@ -96,6 +98,7 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
         'residual_review_signal',
     }
     assert all(row['audit_mutation_allowed'] is False for row in rows)
+    assert all(row.get('coverage_status') in {'covered', 'review'} for row in rows)
     assert all(row.get('path') or row.get('command') for row in rows)
     assert any(row['id'] == 'sdd-control-plane-audit-report' for row in rows)
     assert any(
@@ -115,7 +118,24 @@ def test_control_plane_audit_markdown_renders_boundary_sections(tmp_path: Path) 
     assert '## Derived Projection' in rendered
     assert '## Validation Gate' in rendered
     assert '## Residual Review Signal' in rendered
+    assert '| Covered rows |' in rendered
+    assert '| Gap rows | 0 |' in rendered
     assert 'di-effect repo openspec control-plane-audit' in rendered
+
+
+def test_control_plane_audit_payload_reports_required_surface_gaps(tmp_path: Path) -> None:
+    _write_minimal_openspec_control_plane(tmp_path)
+    (tmp_path / '.config' / 'tooling' / 'repo' / 'openspec_dynamic_facets.toml').unlink()
+
+    payload = build_control_plane_audit_payload(tmp_path, generated_at='2026-06-06T00:00:00Z')
+
+    rows_by_id = {str(row['id']): row for row in _rows(payload)}
+    facet_policy = rows_by_id['dynamic-facet-policy']
+    assert facet_policy['coverage_status'] == 'gap'
+    assert facet_policy['observed_count'] == 0
+    assert facet_policy['required_count'] == 1
+    assert payload['summary']['gap_count'] == 1
+    assert payload['summary']['review_count'] == 4
 
 
 def test_control_plane_audit_main_reexecs_with_output_overrides_and_runtime_options(
@@ -194,9 +214,13 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     rendered = (tmp_path / Path(args.output_markdown)).read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 1
+    assert payload['schema_version'] == 2
     assert payload['summary']['boundary_class_count'] == 4
     assert payload['summary']['mutable_truth'] == 5
+    assert payload['summary']['gap_count'] == 0
+    assert payload['summary']['review_count'] == 4
     assert all(row['audit_mutation_allowed'] is False for row in _rows(payload))
+    assert all(row.get('coverage_status') in {'covered', 'review'} for row in _rows(payload))
     assert 'OpenSpec SDD Control Plane Audit' in rendered
+    assert '| Review rows | 4 |' in rendered
     assert 'di-effect repo openspec check change-completeness' in rendered

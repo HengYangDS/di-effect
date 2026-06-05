@@ -512,6 +512,23 @@ changes.
 - AND it MUST NOT fail solely because review evidence exists
 - AND existing validation commands MUST remain the enforcement surfaces for their own checks
 
+#### Scenario: audit payload classifies row coverage status
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its JSON payload
+- THEN each row MUST include a coverage status that distinguishes covered rows, gap rows, and review
+  evidence rows
+- AND each boundary-class summary MUST count its rows by coverage status
+- AND the top-level summary MUST count covered, gap, and review rows across the whole payload
+
+#### Scenario: audit status does not create a blocking gate
+
+- GIVEN the audit payload contains one or more gap or review rows
+- WHEN the control-plane audit command completes
+- THEN the command MUST still complete as a read-only report
+- AND mutation or enforcement MUST remain owned by explicit OpenSpec changes and existing
+  validation gates rather than by the audit status projection
+
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 
 Repository OpenSpec routing-signal summary JSON MUST distinguish active invalid facet metadata from
