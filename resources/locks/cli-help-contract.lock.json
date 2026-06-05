@@ -2397,7 +2397,6 @@
       "command": "di-effect repo check governance root-sections",
       "help_exit_code": 0,
       "options": [
-        "--check",
         "--fix"
       ],
       "short_options": [],
@@ -2411,7 +2410,6 @@
         "--atlas-out",
         "--base",
         "--changed-only",
-        "--check",
         "--config",
         "--config-section",
         "--dry-run",
