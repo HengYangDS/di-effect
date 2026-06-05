@@ -753,6 +753,14 @@ _ACTIVE_DOCOS_REGISTRY_LEGACY_KEY_RE = re.compile(
     r"\blegacy_key\s+in\s+\(['\"]docs['\"],\s*['\"]entries['\"]\)|"
     r'\bBackward compat:\s*\[\[entries\]\]\s+key still works\b'
 )
+_ACTIVE_DECISION_LEDGER_LEGACY_IMPACT_RE = re.compile(
+    r'\bLEGACY_LEDGER_CELLS\b|'
+    r'\b_LEGACY_LEDGER_COLUMN_COUNT\b|'
+    r'\b_ledger_impact_migration_only\b|'
+    r'\bimpact_added_without_core_change\b|'
+    r'\beither legacy or canonical ledger cells\b|'
+    r'\bschema-only migration that adds missing ledger Impact cells\b'
+)
 _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired control-plane session alias marker', _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE),
     ('retired config extension alias marker', _ACTIVE_TML_CONFIG_ALIAS_RE),
@@ -768,6 +776,10 @@ _ACTIVE_ALIAS_RESIDUE_PATTERNS: tuple[tuple[str, Pattern[str]], ...] = (
     ('retired CDC field alias failure shell marker', _ACTIVE_CDC_FIELD_ALIAS_FAILURE_SHELL_RE),
     ('retired Python AST literal fallback marker', _ACTIVE_LEGACY_AST_LITERAL_FALLBACK_RE),
     ('retired DocOS registry legacy key marker', _ACTIVE_DOCOS_REGISTRY_LEGACY_KEY_RE),
+    (
+        'retired decision-ledger legacy impact migration marker',
+        _ACTIVE_DECISION_LEDGER_LEGACY_IMPACT_RE,
+    ),
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

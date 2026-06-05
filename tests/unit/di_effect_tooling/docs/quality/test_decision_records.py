@@ -175,6 +175,34 @@ def test_decision_change_ledger_rejects_generic_evidence() -> None:
     ]
 
 
+def test_decision_change_ledger_rejects_five_cell_rows() -> None:
+    findings = module.decision_change_ledger_findings(
+        'docs/dec/accepted/dec-001-demo.md',
+        '\n'.join(
+            [
+                '## Decision Change Ledger',
+                '',
+                '| Version | Date       | Change Class | Authority Delta | Impact | Evidence |',
+                '| ------- | ---------- | ------------ | --------------- | ------ | -------- |',
+                (
+                    '| 1.0     | 2026-05-12 | Accepted     | Initial ruling  | '
+                    '[Context](#context) + [Decision](#decision) |'
+                ),
+            ]
+        ),
+        {
+            'Decision Change Date': '2026-05-12',
+            'Decision Version': '1.0',
+            'Status': 'Accepted',
+        },
+    )
+
+    assert findings == [
+        'docs/dec/accepted/dec-001-demo.md: malformed Decision Change Ledger row',
+        'docs/dec/accepted/dec-001-demo.md: Decision Change Ledger must contain at least one version row',
+    ]
+
+
 def test_decision_change_ledger_rejects_underspecific_evidence() -> None:
     findings = module.decision_change_ledger_findings(
         'docs/dec/accepted/dec-001-demo.md',

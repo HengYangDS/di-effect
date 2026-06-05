@@ -609,6 +609,27 @@ def test_collect_issues_flags_retired_docos_registry_legacy_keys() -> None:
     ]
 
 
+def test_collect_issues_flags_retired_decision_ledger_legacy_impact_migration() -> None:
+    legacy_cells = 'LEGACY_' + 'LEDGER_CELLS'
+    migration_helper = 'impact_added_without_' + 'core_change'
+    migration_text = 'schema-only migration that adds missing ledger ' + 'Impact cells'
+    line_map = {
+        'packages/demo.py': [
+            (4, f'{legacy_cells} = 5'),
+            (5, f'def {migration_helper}(): ...'),
+            (6, migration_text),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/demo.py:4 contains retired decision-ledger legacy impact migration marker',
+        'packages/demo.py:5 contains retired decision-ledger legacy impact migration marker',
+        'packages/demo.py:6 contains retired decision-ledger legacy impact migration marker',
+    ]
+
+
 def test_collect_issues_flags_responsible_agent_aliases_in_sync_domains() -> None:
     alias_flag = '--' + 'owner'
     alias_key = ''.join(('ow', 'ner'))

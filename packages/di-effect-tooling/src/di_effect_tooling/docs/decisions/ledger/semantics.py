@@ -134,24 +134,6 @@ def impact_quality_findings(label: str, impact: str) -> list[str]:
     return []
 
 
-def impact_added_without_core_change(
-    old_rows: Sequence[object], new_rows: Sequence[object]
-) -> bool:
-    """Return whether a diff only adds missing impact text to existing ledger rows."""
-    if len(old_rows) != len(new_rows):
-        return False
-    for old, new in zip(old_rows, new_rows, strict=False):
-        if _ledger_core_tuple(old) != _ledger_core_tuple(new):
-            return False
-        old_impact = str(getattr(old, 'impact', '') or '').strip()
-        new_impact = str(getattr(new, 'impact', '') or '').strip()
-        if old_impact and old_impact != new_impact:
-            return False
-        if not new_impact:
-            return False
-    return True
-
-
 def class_counts(rows: Sequence[object]) -> dict[str, int]:
     """Return ledger event counts by change class."""
     counts: dict[str, int] = {}
@@ -170,14 +152,3 @@ def _parse_version(value: str) -> tuple[int, int]:
     """Parse a ``major.minor`` semantic decision version."""
     major, minor = value.split('.', 1)
     return int(major), int(minor)
-
-
-def _ledger_core_tuple(row: object) -> tuple[str, str, str, str, str]:
-    """Return the non-impact ledger identity tuple for guard comparisons."""
-    return (
-        str(getattr(row, 'version', '') or ''),
-        str(getattr(row, 'date', '') or ''),
-        str(getattr(row, 'change_class', '') or ''),
-        str(getattr(row, 'authority_delta', '') or ''),
-        str(getattr(row, 'evidence', '') or ''),
-    )

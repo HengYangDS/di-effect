@@ -42,8 +42,6 @@ DATE_RE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 VERSION_RE = re.compile(r'^\d+\.\d+$')
 LEDGER_HEADING = '## Decision Change Ledger'
 LEDGER_TABLE_HEADER_ROWS = 2
-MIN_LEDGER_CELLS = 2
-LEGACY_LEDGER_CELLS = 5
 CANONICAL_LEDGER_CELLS = 6
 SLUG_TOKEN_RE = re.compile(r'[a-z0-9]+')
 
@@ -451,30 +449,20 @@ def _ledger_rows(text: str) -> list[LedgerRow]:
         if not line.startswith('|'):
             continue
         cells = _table_cells(line)
-        if len(cells) >= MIN_LEDGER_CELLS and VERSION_RE.match(cells[0]):
+        if len(cells) >= CANONICAL_LEDGER_CELLS and VERSION_RE.match(cells[0]):
             rows.append(_ledger_row_from_cells(cells))
     return rows
 
 
 def _ledger_row_from_cells(cells: Sequence[str]) -> LedgerRow:
-    """Return a typed ledger row from either legacy or canonical ledger cells."""
-    if len(cells) >= CANONICAL_LEDGER_CELLS:
-        return LedgerRow(
-            version=cells[0],
-            date=cells[1],
-            change_class=cells[2],
-            authority_delta=cells[3],
-            impact=cells[4],
-            evidence=cells[5],
-        )
-    padded = _pad_cells(list(cells), LEGACY_LEDGER_CELLS)
+    """Return a typed ledger row from canonical ledger cells."""
     return LedgerRow(
-        version=padded[0],
-        date=padded[1],
-        change_class=padded[2],
-        authority_delta=padded[3],
-        impact='',
-        evidence=padded[4],
+        version=cells[0],
+        date=cells[1],
+        change_class=cells[2],
+        authority_delta=cells[3],
+        impact=cells[4],
+        evidence=cells[5],
     )
 
 

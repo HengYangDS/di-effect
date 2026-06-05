@@ -12,6 +12,14 @@ import di_effect_tooling.docs.quality.decisions.decision_version_guard.runtime a
 # Private Helpers
 # ============================================================================
 
+_INITIAL_IMPACT = 'Establishes initial decision authority for the declared scope.'
+_INITIAL_EVIDENCE = '[Problem Statement](#problem-statement) + [Decision](#decision)'
+_INITIAL_LEDGER_ROW = (
+    f'| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | '
+    f'{_INITIAL_IMPACT} | {_INITIAL_EVIDENCE} |'
+)
+_CLARIFIED_IMPACT = 'Narrows interpretation without expanding decision authority.'
+
 
 def _record(version: str, changed: str, reviewed: str, ledger_rows: str) -> str:
     return '\n'.join(
@@ -72,7 +80,7 @@ def test_decision_version_guard_accepts_command_shaped_update() -> None:
         '1.0',
         '2026-05-12',
         '2026-05-13',
-        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+        _INITIAL_LEDGER_ROW,
     )
     new = _record(
         '1.1',
@@ -80,8 +88,12 @@ def test_decision_version_guard_accepts_command_shaped_update() -> None:
         '2026-05-14',
         '\n'.join(
             [
-                '| 1.1 | 2026-05-14 | Clarified | Clarify demo boundary | [Decision](#decision) + [Problem Statement](#problem-statement) |',
-                '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+                (
+                    f'| 1.1 | 2026-05-14 | Clarified | Clarify demo boundary | '
+                    f'{_CLARIFIED_IMPACT} | '
+                    '[Decision](#decision) + [Problem Statement](#problem-statement) |'
+                ),
+                _INITIAL_LEDGER_ROW,
             ]
         ),
     )
@@ -94,7 +106,7 @@ def test_decision_version_guard_rejects_history_rewrite() -> None:
         '1.0',
         '2026-05-12',
         '2026-05-13',
-        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+        _INITIAL_LEDGER_ROW,
     )
     new = old.replace('Initial demo ruling', 'Edited old ruling')
 
@@ -111,7 +123,7 @@ def test_decision_version_guard_allows_review_only_refresh() -> None:
         '1.0',
         '2026-05-12',
         '2026-05-13',
-        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+        _INITIAL_LEDGER_ROW,
     )
     new = old.replace('record_reviewed: 2026-05-13', 'record_reviewed: 2026-05-14').replace(
         '- **Record Review Date**: 2026-05-13',
@@ -121,21 +133,29 @@ def test_decision_version_guard_allows_review_only_refresh() -> None:
     assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
 
 
-def test_decision_version_guard_allows_impact_column_migration() -> None:
+def test_decision_version_guard_rejects_impact_rewrite_without_semantic_update() -> None:
     old = _record(
         '1.0',
         '2026-05-12',
         '2026-05-13',
-        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+        _INITIAL_LEDGER_ROW,
     )
     new = _record(
         '1.0',
         '2026-05-12',
         '2026-05-13',
-        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | Establishes initial decision authority for the declared scope. | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+        (
+            f'| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | '
+            f'{_CLARIFIED_IMPACT} | {_INITIAL_EVIDENCE} |'
+        ),
     )
 
-    assert module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new) == []
+    findings = module.diff_findings_for_text('docs/adr/accepted/adr-001-demo.md', old, new)
+
+    assert findings == [
+        'docs/adr/accepted/adr-001-demo.md: Decision Version diff must advance from 1.0 to a greater version',
+        'docs/adr/accepted/adr-001-demo.md: Decision Change Ledger edits must prepend exactly one new row and preserve history',
+    ]
 
 
 def test_decision_version_guard_allows_evidence_reference_migration() -> None:
@@ -160,7 +180,7 @@ def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
         '1.0',
         '2026-05-12',
         '2026-05-13',
-        '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+        _INITIAL_LEDGER_ROW,
     )
     new = _record(
         '2.0',
@@ -168,8 +188,12 @@ def test_decision_version_guard_rejects_invalid_semantic_bump() -> None:
         '2026-05-14',
         '\n'.join(
             [
-                '| 2.0 | 2026-05-14 | Clarified | Clarify demo boundary | Narrows interpretation without expanding decision authority. | [Decision](#decision) + [Problem Statement](#problem-statement) |',
-                '| 1.0 | 2026-05-12 | Accepted | Initial demo ruling | [Problem Statement](#problem-statement) + [Decision](#decision) |',
+                (
+                    '| 2.0 | 2026-05-14 | Clarified | Clarify demo boundary | '
+                    'Narrows interpretation without expanding decision authority. | '
+                    '[Decision](#decision) + [Problem Statement](#problem-statement) |'
+                ),
+                _INITIAL_LEDGER_ROW,
             ]
         ),
     )

@@ -896,8 +896,6 @@ explicitly operates on derived artifacts.
 - AND semantic version changes MUST advance body and frontmatter clocks together
 - AND semantic version changes MUST prepend exactly one newest ledger row while preserving older
   ledger rows
-- AND a schema-only migration that adds missing ledger Impact cells without changing version, date,
-  change class, authority delta, or evidence MAY pass without a semantic version bump
 - AND the default base resolution MUST inspect worktree diffs first, then the latest commit, before
   falling back to `HEAD`
 - AND arbitrary ledger rewrites, version regressions, and split body/frontmatter clocks MUST fail

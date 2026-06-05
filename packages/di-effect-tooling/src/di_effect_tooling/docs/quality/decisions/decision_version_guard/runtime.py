@@ -18,7 +18,6 @@ from pathlib import Path
 from attrs import frozen
 
 from di_effect_stdlib.io.text import read_text
-from di_effect_tooling.docs.decisions.ledger.semantics import impact_added_without_core_change
 from di_effect_tooling.docs.decisions.ledger.semantics import initial_ledger_findings
 from di_effect_tooling.docs.decisions.ledger.semantics import semantic_version_findings
 from di_effect_tooling.docs.quality.scan_runtime import emit_findings
@@ -45,7 +44,6 @@ _SEMANTIC_FIELDS = ('Decision Version', 'Decision Change Date')
 _REVIEW_FIELD = 'Record Review Date'
 _FRONTMATTER_FIELDS = ('decision_version', 'decision_changed', 'record_reviewed')
 _LEDGER_COLUMN_COUNT = 6
-_LEGACY_LEDGER_COLUMN_COUNT = 5
 _AUTO_BASE_REF = 'AUTO'
 
 # ============================================================================
@@ -169,8 +167,6 @@ def _diff_findings(rel: str, old_text: str, new_text: str) -> list[str]:
     if not old_text:
         return _new_record_findings(rel, new)
     if not _semantic_changed(old, new):
-        return []
-    if _ledger_impact_migration_only(old, new):
         return []
     if _ledger_evidence_migration_only(old, new):
         return []
@@ -315,24 +311,10 @@ def _ledger_rows(text: str) -> list[_LedgerRow]:
         if not _LEDGER_ROW_RE.match(line):
             continue
         cells = [cell.strip() for cell in line.strip().strip('|').split('|')]
-        if len(cells) < _LEGACY_LEDGER_COLUMN_COUNT or cells[0].lower() == 'version':
+        if len(cells) < _LEDGER_COLUMN_COUNT or cells[0].lower() == 'version':
             continue
         rows.append(_ledger_row_from_cells(cells))
     return rows
-
-
-def _ledger_impact_migration_only(old: _Snapshot, new: _Snapshot) -> bool:
-    semantic_same = all(
-        old.fields.get(field, '') == new.fields.get(field, '') for field in _SEMANTIC_FIELDS
-    )
-    review_same = old.fields.get(_REVIEW_FIELD, '') == new.fields.get(_REVIEW_FIELD, '')
-    frontmatter_same = old.frontmatter == new.frontmatter
-    return (
-        semantic_same
-        and review_same
-        and frontmatter_same
-        and impact_added_without_core_change(old.rows, new.rows)
-    )
 
 
 def _ledger_evidence_migration_only(old: _Snapshot, new: _Snapshot) -> bool:
@@ -359,23 +341,13 @@ def _ledger_row_without_evidence(row: _LedgerRow) -> tuple[str, str, str, str, s
 
 
 def _ledger_row_from_cells(cells: Sequence[str]) -> _LedgerRow:
-    if len(cells) >= _LEDGER_COLUMN_COUNT:
-        return _LedgerRow(
-            version=cells[0],
-            date=cells[1],
-            change_class=cells[2],
-            authority_delta=cells[3],
-            impact=cells[4],
-            evidence=cells[5],
-        )
-    padded = [*cells, *[''] * (_LEDGER_COLUMN_COUNT - len(cells))]
     return _LedgerRow(
-        version=padded[0],
-        date=padded[1],
-        change_class=padded[2],
-        authority_delta=padded[3],
-        impact='',
-        evidence=padded[4],
+        version=cells[0],
+        date=cells[1],
+        change_class=cells[2],
+        authority_delta=cells[3],
+        impact=cells[4],
+        evidence=cells[5],
     )
 
 

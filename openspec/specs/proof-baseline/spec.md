@@ -828,8 +828,8 @@ including policy environment-key constants and env fallback metadata fields, as 
 and it MUST reject retired CI GitLab skip alias markers and retired section-governance default-check
 no-op markers, retired workflow runtime no-op provider markers, and retired hook-local env fallback
 markers, retired global registry failure-shell markers, and retired CDC field-alias failure-shell
-markers, retired Python AST literal fallback markers, and retired DocOS registry legacy-key markers
-in active source.
+markers, retired Python AST literal fallback markers, retired DocOS registry legacy-key markers,
+and retired decision-ledger legacy Impact migration markers in active source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -900,6 +900,14 @@ in active source.
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND DocOS registry readers MUST consume the canonical `documents` key directly
+
+#### Scenario: active source cannot preserve retired decision-ledger Impact migration paths
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired
+  decision-ledger five-cell parsing or Impact-column migration markers
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND decision-ledger readers and guards MUST consume canonical six-cell rows directly
 
 #### Scenario: active source cannot preserve retired MCP auth fallback environment keys
 
