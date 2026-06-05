@@ -824,9 +824,9 @@ surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired ty
 guidance, retired typing-backport executable lane markers, retired control-plane session-conflict
 alias markers, retired config-extension alias markers, retired JSON config-section compatibility
 markers, retired bootstrap config no-op markers, or retired MCP auth-token fallback markers,
-including policy environment-key constants, as
-active authority, and it MUST reject retired CI GitLab skip alias markers and retired
-section-governance default-check no-op markers in active source.
+including policy environment-key constants, as active authority, and it MUST reject retired CI
+GitLab skip alias markers and retired section-governance default-check no-op markers in active
+source.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
