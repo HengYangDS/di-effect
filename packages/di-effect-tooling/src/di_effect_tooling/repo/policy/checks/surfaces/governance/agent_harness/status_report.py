@@ -172,7 +172,7 @@ def _review_trigger_projection(row: Mapping[str, object]) -> dict[str, object]:
 
 
 def _residue_projection(row: Mapping[str, object]) -> dict[str, object]:
-    projected = {
+    projected: dict[str, object] = {
         'id': _string(row.get('id')),
         'status': _string(row.get('status')),
         'owner_surface': _string(row.get('owner_surface')),
