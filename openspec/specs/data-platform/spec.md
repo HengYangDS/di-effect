@@ -9,9 +9,7 @@ engines, provider execution, metadata portals, schedulers, and P312-only backend
 or deferred until separately proven.
 
 ---
-
 ## Requirements
-
 ### Requirement: REQ-PIT-001
 
 The platform MUST support point-in-time recovery.
@@ -576,3 +574,13 @@ production semantics.
   adapter contract promotes one
 - AND repo-owned quality IR, registries, and contracts MUST remain the semantic owner for data
   quality meaning
+
+#### Scenario: terminal data frameworks remain target-design until promoted
+
+- GIVEN terminal architecture records mention SeaTunnel, DolphinDB, Arrow, Parquet, Zarr, or Rust
+  hot-path roles
+- WHEN active docs or architecture projections describe support status for those roles
+- THEN the role MUST remain `target-design` unless tracked promotion evidence refs exist
+- AND active docs MUST NOT describe those roles as current support without a target-design,
+  unsupported, deferred, or not-current qualifier
+- AND data-platform target topology remains the owner for SeaTunnel and DolphinDB target details
