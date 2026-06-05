@@ -82,6 +82,8 @@ coverage policy without changing direct capability ownership semantics.
 - THEN it MUST describe active facet coverage as mandatory
 - AND it MUST point contributors to the tracked dynamic facet coverage policy instead of defining a
   proposal-specific policy
+- AND regression coverage MUST derive required axis tokens and accepted authority coverage tokens
+  from that tracked policy rather than duplicating them as test-local constants
 
 #### Scenario: schema and project config instructions present active facet coverage
 
@@ -90,6 +92,8 @@ coverage policy without changing direct capability ownership semantics.
 - WHEN those instructions mention dynamic facets
 - THEN they MUST describe active facet coverage as mandatory proposal metadata
 - AND they MUST reference the tracked dynamic facet coverage policy
+- AND they MUST list each required coverage axis and each accepted authority coverage axis from that
+  policy so contributors see the full set of valid coverage choices
 
 ### Requirement: Capability Registry And Taxonomy Projection Stay Consistent
 

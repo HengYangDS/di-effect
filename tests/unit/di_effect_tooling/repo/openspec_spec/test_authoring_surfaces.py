@@ -6,6 +6,9 @@
 
 from pathlib import Path
 
+from di_effect_tooling.repo.openspec_spec.sources.dynamic_facets.loading import (
+    load_dynamic_facet_coverage_policy,
+)
 from tests._factories import repository_root
 
 # ============================================================================
@@ -30,22 +33,28 @@ def _tracked_text(path: Path) -> str:
     return (repository_root() / path).read_text(encoding='utf-8')
 
 
+def _coverage_policy_tokens() -> tuple[str, ...]:
+    policy = load_dynamic_facet_coverage_policy()
+    axes = [*policy.required_axes]
+    for axis_group in policy.authority_axis_groups:
+        axes.extend(axis_group)
+    return tuple(f'facet:{axis}' for axis in dict.fromkeys(axes))
+
+
 # ============================================================================
 # Tests
 # ============================================================================
 
 
 def test_openspec_authoring_surfaces_project_dynamic_facet_coverage_policy() -> None:
+    policy_tokens = _coverage_policy_tokens()
+
     for path in AUTHORING_SURFACES:
         text = _tracked_text(path)
 
         assert 'openspec_dynamic_facets.toml' in text, path.as_posix()
-        assert 'facet:lifecycle' in text, path.as_posix()
-        assert 'facet:surface' in text, path.as_posix()
-        assert any(
-            facet in text
-            for facet in ('facet:authority', 'facet:support_status', 'facet:backend_boundary')
-        ), path.as_posix()
+        for token in policy_tokens:
+            assert token in text, path.as_posix()
 
 
 def test_openspec_authoring_surfaces_do_not_present_active_facets_as_optional() -> None:

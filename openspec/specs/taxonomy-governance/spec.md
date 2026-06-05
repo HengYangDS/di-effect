@@ -527,6 +527,8 @@ tracked dynamic facet coverage policy rather than as a separate SDD routing regi
 - WHEN it describes required dynamic facet coverage
 - THEN it MUST project the tracked dynamic facet coverage policy
 - AND it MUST NOT define a second proposal-specific facet registry
+- AND regression coverage MUST verify the surface from the tracked policy rather than from
+  hard-coded duplicate axis constants
 
 #### Scenario: schema and configuration surfaces stay projections
 
