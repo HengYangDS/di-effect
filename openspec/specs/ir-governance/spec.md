@@ -8,7 +8,9 @@ implementations can be checked against the same semantic contract without moving
 provider runtimes.
 
 ---
+
 ## Requirements
+
 ### Requirement: REQ-IR-002
 
 The system MUST support Rust-backed IR hashing.
@@ -174,9 +176,9 @@ forbidden coupling obligations.
 
 ### Requirement: Terminal Implementation Style Pilots Are Machine-Readable
 
-The terminal architecture MUST expose first-subject DI-Effect implementation style pilot records
-for at least one system rail subject and one capability rail subject before broad style migration
-work begins. Each record MUST preserve the full BP-034 implementation flow from declaration through
+The terminal architecture MUST expose first-subject DI-Effect implementation style pilot records for
+at least one system rail subject and one capability rail subject before broad style migration work
+begins. Each record MUST preserve the full BP-034 implementation flow from declaration through
 Chronicle fact and MUST distinguish pure core, provider-handler, generated projection, forbidden
 coupling, deletion-test, migration-status, and support-claim facts.
 
