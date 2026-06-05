@@ -53,7 +53,7 @@ def _write_authority_files(root: Path) -> None:
 
 def _valid_payload() -> dict[str, object]:
     return {
-        'schema_version': 1,
+        'schema_version': 2,
         'last_updated': '2026-06-04',
         'authority': {
             'source_text': 'system/tao.md',
@@ -101,6 +101,31 @@ def _valid_payload() -> dict[str, object]:
             _id_row('next-chronicle-claim-binding'),
             _id_row('next-harness-doctor'),
         ],
+        'residue_status': [
+            _residue(
+                'wide-harness-coverage-principle',
+                status='accepted',
+                source_finding_ids=['coverage-wide-harness'],
+            ),
+            _residue(
+                'agent-harness-surface-map',
+                status='closed',
+                source_finding_ids=['gap-no-single-harness-map'],
+            ),
+            _residue(
+                'chronicle-bound-completion-claims',
+                status='closed',
+                source_finding_ids=['next-chronicle-claim-binding'],
+            ),
+            _residue(
+                'agent-harness-doctor',
+                status='closed',
+                source_finding_ids=['next-harness-doctor'],
+            ),
+            _residue('agent-harness-residue-status', status='closed', source_finding_ids=[]),
+            _residue('generated-harness-status-report', status='open', source_finding_ids=[]),
+            _residue('external-vocabulary-drift-guard', status='open', source_finding_ids=[]),
+        ],
     }
 
 
@@ -132,6 +157,28 @@ def _external_reference(reference_id: str, decision: str) -> dict[str, object]:
 
 def _id_row(row_id: str) -> dict[str, object]:
     return {'id': row_id, 'finding': row_id}
+
+
+def _residue(
+    row_id: str,
+    *,
+    status: str,
+    source_finding_ids: list[str],
+) -> dict[str, object]:
+    row = {
+        'id': row_id,
+        'status': status,
+        'owner_surface': 'machine-manifests',
+        'source_finding_ids': source_finding_ids,
+        'summary': row_id,
+    }
+    if status in {'accepted', 'closed'}:
+        row['proof_refs'] = ['system/tao.md']
+    if status == 'open':
+        row['next_action'] = f'Continue {row_id}.'
+    if status == 'rejected':
+        row['rationale'] = f'Reject {row_id}.'
+    return row
 
 
 def _test_row(row_id: str) -> dict[str, object]:
@@ -217,4 +264,92 @@ def test_collect_agent_harness_surface_map_issues_flags_unbounded_external_refer
         'docs/_meta/agent_harness_surface_map.json: '
         'external_reference_models[openspec-upstream].repo_decision must keep the reference '
         'evidentiary or non-authoritative'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_missing_residue_status(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    payload['residue_status'] = [
+        item for item in payload['residue_status'] if item['id'] != 'agent-harness-residue-status'
+    ]
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: residue_status missing ids: '
+        "['agent-harness-residue-status']"
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_closed_residue_without_proof(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    residue = dict(payload['residue_status'][1])
+    residue['proof_refs'] = []
+    payload['residue_status'][1] = residue
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'residue_status[agent-harness-surface-map].proof_refs must be non-empty '
+        'for closed residue'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_open_residue_without_next_action(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    residue = dict(payload['residue_status'][5])
+    residue.pop('next_action')
+    payload['residue_status'][5] = residue
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'residue_status[generated-harness-status-report].next_action must be non-empty '
+        'for open residue'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_unknown_residue_owner(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    residue = dict(payload['residue_status'][0])
+    residue['owner_surface'] = 'unknown-surface'
+    payload['residue_status'][0] = residue
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: '
+        'residue_status[wide-harness-coverage-principle].owner_surface must reference '
+        'a declared surface family'
+    ) in issues
+
+
+def test_collect_agent_harness_surface_map_issues_flags_unrepresented_coverage_finding(
+    tmp_path: Path,
+) -> None:
+    payload = _valid_payload()
+    residue = dict(payload['residue_status'][0])
+    residue['source_finding_ids'] = []
+    payload['residue_status'][0] = residue
+    _write_valid_repo(tmp_path, payload)
+
+    issues = module.collect_agent_harness_surface_map_issues(tmp_path)
+
+    assert (
+        'docs/_meta/agent_harness_surface_map.json: residue_status does not represent '
+        "coverage_findings ids: ['coverage-wide-harness']"
     ) in issues

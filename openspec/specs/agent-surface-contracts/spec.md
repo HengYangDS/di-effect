@@ -2254,8 +2254,18 @@ the machine-readable harness map without creating a new harness authority.
 - WHEN `di-effect repo check governance agent-harness` runs
 - THEN it MUST validate the map schema version, Tao chain, required surface family ids, legal Tao
   layers, legal authority axes, bounded external reference ids, conversation constraints,
-  completeness tests, and coverage findings
+  completeness tests, coverage findings, and residue status rows
 - AND it MUST report missing or duplicate required ids before closeout
+
+#### Scenario: doctor validates claim-bound residue status
+
+- GIVEN the harness map declares coverage findings and residue status rows
+- WHEN the agent harness check validates residue status
+- THEN every coverage finding id MUST be represented by at least one residue status row
+- AND each residue row MUST name an owner surface already declared by `surface_families`
+- AND each closed residue row MUST include existing bounded proof refs
+- AND each open residue row MUST include a next action
+- AND each rejected residue row MUST include a rationale
 
 #### Scenario: doctor validates canonical path boundaries
 

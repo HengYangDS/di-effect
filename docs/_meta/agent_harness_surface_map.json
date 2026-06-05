@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "last_updated": "2026-06-05",
   "authority": {
     "source_text": "system/tao.md",
@@ -223,7 +223,7 @@
       "name": "Typed completion claims",
       "tao_layer": "evolve",
       "axis": "projection",
-      "role": "Bounded read-model claims over closeout, public refs, and retained CI evidence.",
+      "role": "Bounded read-model claims over closeout, Chronicle, public refs, and retained CI evidence.",
       "canonical_paths": [
         "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
         "openspec/specs/control-plane-coordination/spec.md"
@@ -233,7 +233,7 @@
         "remote provider API calls",
         "new task authority"
       ],
-      "gap": "This is a valid narrow harness projection, but it does not cover the whole harness surface."
+      "gap": "This remains a valid narrow harness projection; Chronicle binding makes it stricter without making it the whole harness surface."
     }
   ],
   "external_reference_models": [
@@ -338,7 +338,7 @@
     {
       "id": "repo-change-bounded",
       "question": "Does this change implement every future harness hardening opportunity?",
-      "expected_answer": "No. It closes the inventory and normative coverage gap; the harness doctor and Chronicle-bound completion claims are separate hardening slices."
+      "expected_answer": "No. It closes named residues only; remaining open work must stay explicit in residue_status."
     }
   ],
   "coverage_findings": [
@@ -361,6 +361,92 @@
       "id": "next-harness-doctor",
       "finding": "The CLI doctor validates that required harness surfaces exist, stay bounded, and do not promote neighboring authority.",
       "status": "closed-by-agent-harness-doctor"
+    }
+  ],
+  "residue_status": [
+    {
+      "id": "wide-harness-coverage-principle",
+      "status": "accepted",
+      "owner_surface": "machine-manifests",
+      "source_finding_ids": [
+        "coverage-wide-harness"
+      ],
+      "summary": "Harness coverage requires normative, runtime, proof, projection, and archive surfaces across the Tao chain.",
+      "proof_refs": [
+        "docs/_meta/agent_harness_surface_map.json#surface_families",
+        "docs/studies/dossiers/agent-harness-surface-map.md#surface-map",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-stay-bounded-to-tao-layers"
+      ]
+    },
+    {
+      "id": "agent-harness-surface-map",
+      "status": "closed",
+      "owner_surface": "machine-manifests",
+      "source_finding_ids": [
+        "gap-no-single-harness-map"
+      ],
+      "summary": "A machine-readable Tao-layer map now classifies the repository agent harness surfaces.",
+      "proof_refs": [
+        "docs/_meta/agent_harness_surface_map.json",
+        "docs/studies/dossiers/agent-harness-surface-map.md",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-stay-bounded-to-tao-layers"
+      ]
+    },
+    {
+      "id": "chronicle-bound-completion-claims",
+      "status": "closed",
+      "owner_surface": "completion-claims",
+      "source_finding_ids": [
+        "next-chronicle-claim-binding"
+      ],
+      "summary": "Completion claim readiness is bound to matching Chronicle task evidence instead of closeout prose alone.",
+      "proof_refs": [
+        "packages/di-effect-cli/src/di_effect_cli/control_plane/state/analysis/task/completion_claims.py",
+        "tests/unit/di_effect_cli/test_control_plane_task_convergence.py",
+        "openspec/specs/control-plane-coordination/spec.md#task-convergence-distinguishes-local-completion-from-publication"
+      ]
+    },
+    {
+      "id": "agent-harness-doctor",
+      "status": "closed",
+      "owner_surface": "machine-manifests",
+      "source_finding_ids": [
+        "next-harness-doctor"
+      ],
+      "summary": "The read-only governance doctor validates the harness map structure, path boundaries, and external-reference posture.",
+      "proof_refs": [
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py",
+        "tests/unit/di_effect_tooling/repo/policy/checks/surfaces/governance/test_agent_harness.py",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-surface-maps-have-a-read-only-doctor"
+      ]
+    },
+    {
+      "id": "agent-harness-residue-status",
+      "status": "closed",
+      "owner_surface": "machine-manifests",
+      "source_finding_ids": [],
+      "summary": "The map exposes claim-bound residue state so closed and open harness work cannot silently drift.",
+      "proof_refs": [
+        "docs/_meta/agent_harness_surface_map.json#residue_status",
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/surface_map.py",
+        "openspec/specs/agent-surface-contracts/spec.md#doctor-validates-claim-bound-residue-status"
+      ]
+    },
+    {
+      "id": "generated-harness-status-report",
+      "status": "open",
+      "owner_surface": "machine-manifests",
+      "source_finding_ids": [],
+      "summary": "A single generated report could render harness status from the map, active directive, agent manifest, OpenSpec, skills, MCP, control plane, and proof lanes.",
+      "next_action": "Add a read-only generated harness status projection after the residue schema proves stable."
+    },
+    {
+      "id": "external-vocabulary-drift-guard",
+      "status": "open",
+      "owner_surface": "agent-entrypoints",
+      "source_finding_ids": [],
+      "summary": "External workflow terms can still drift into authority text unless future checks prove they are framed as evidence.",
+      "next_action": "Add a scoped prose or policy check for external harness vocabulary in authority surfaces when the vocabulary list is stable."
     }
   ]
 }
