@@ -353,12 +353,12 @@ retention.
 
 ## Alternatives
 
-| Option          | Assessment                                                                  | Conclusion                               |
-| --------------- | --------------------------------------------------------------------------- | ---------------------------------------- |
-| dataclasses     | Fewer built-in validators/converters and weaker frozen/slots ergonomics     | Not adopted                              |
-| Pure pyrsistent | Clear abstraction but slower on hot paths                                   | Use only off the hot path                |
-| Pure immutables | Fast but low-level API                                                      | Not suitable for complex object modeling |
-| Custom stores   | Controllable but high maintenance cost                                      | Not recommended                          |
+| Option          | Assessment                                                              | Conclusion                               |
+| --------------- | ----------------------------------------------------------------------- | ---------------------------------------- |
+| dataclasses     | Fewer built-in validators/converters and weaker frozen/slots ergonomics | Not adopted                              |
+| Pure pyrsistent | Clear abstraction but slower on hot paths                               | Use only off the hot path                |
+| Pure immutables | Fast but low-level API                                                  | Not suitable for complex object modeling |
+| Custom stores   | Controllable but high maintenance cost                                  | Not recommended                          |
 
 ---
 

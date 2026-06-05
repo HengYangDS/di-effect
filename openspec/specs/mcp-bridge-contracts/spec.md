@@ -8,7 +8,9 @@ Thin CLI-backed MCP bridge behavior and the proof contract that verifies the bri
 OpenSpec surface.
 
 ---
+
 ## Requirements
+
 ### Requirement: MCP Bridge Contract
 
 MCP tool servers MUST act as thin CLI bridges, delegating to external tools without reimplementing

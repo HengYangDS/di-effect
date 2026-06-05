@@ -8,7 +8,9 @@ Official OpenSpec CLI, schema, and template surfaces remain the semantic source 
 repo-local lifecycle extensions stay additive.
 
 ---
+
 ## Requirements
+
 ### Requirement: Official OpenSpec Surfaces Remain Primary
 
 Repository OpenSpec automation MUST treat the official OpenSpec CLI as the semantic source of truth,

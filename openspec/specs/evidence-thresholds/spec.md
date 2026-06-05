@@ -7,7 +7,9 @@
 Evidence visibility, retained drill artifacts, and completeness thresholds.
 
 ---
+
 ## Requirements
+
 ### Requirement: Script Test Coverage Visibility
 
 The repository MUST detect and report CI-used scripts under
@@ -68,11 +70,6 @@ retained machine-readable and human-readable artifacts beneath the canonical Ope
 - AND the retained report MUST reference the reused schema, template, routing, MCP invocation,
   bridge-status, probe, and runtime evidence artifacts that support its verdict
 
-[implementation-command-checks]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
-[implementation-command-checks-new]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
-[implementation-command-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
-[proof-command-tests]: ../../../tests/unit/di_effect_tooling/repo/commands/
-
 ### Requirement: Evidence Threshold Adoption Requires Retained Verdict Context
 
 Repository evidence-threshold governance MUST retain enough verdict context for maintainers to
@@ -94,3 +91,8 @@ terminal output.
 - THEN the referenced evidence path MUST remain available through the committed workspace or
   preservation record
 - AND threshold interpretation MUST NOT depend only on unretained terminal output
+
+[implementation-command-checks]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
+[implementation-command-checks-new]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/checks/
+[implementation-command-run]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/commands/maintenance/
+[proof-command-tests]: ../../../tests/unit/di_effect_tooling/repo/commands/

@@ -228,7 +228,7 @@
       "path": "adr/accepted/adr-001-immutability.md",
       "zone": "ADR",
       "exists": true,
-      "size_bytes": 21337,
+      "size_bytes": 21313,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",
