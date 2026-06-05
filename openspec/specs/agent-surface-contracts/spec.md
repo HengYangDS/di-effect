@@ -2374,6 +2374,14 @@ state, hide open residue, or let incomplete valid-map fixtures exercise the inva
 - THEN the fixture MUST include `docs/studies/README.md`
 - AND the report status MUST remain `open_residue` instead of `invalid`
 
+#### Scenario: status report fixtures include external reference observation dates
+
+- GIVEN a status report test fixture writes a harness surface map with open residue
+- AND harness map validation requires external reference rows to declare an `observed_date`
+- WHEN the fixture builds a status report projection
+- THEN each external reference row in the fixture MUST declare an ISO `YYYY-MM-DD` observation date
+- AND the report status MUST remain `open_residue` instead of `invalid`
+
 [guide-guidelines-entrypoint]: ../../../rules/guidelines.md
 [guide-guidelines-index]: ../../../rules/guidelines/README.md
 [guide-guidelines-reference-index]: ../../../rules/guidelines/reference/README.md

@@ -150,6 +150,7 @@ def _external_reference(reference_id: str, decision: str) -> dict[str, object]:
         'id': reference_id,
         'name': reference_id,
         'reference_url': f'https://example.com/{reference_id}',
+        'observed_date': '2026-06-05',
         'observed_pattern': 'pattern',
         'repo_decision': decision,
     }
