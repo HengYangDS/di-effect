@@ -6,9 +6,9 @@
 
 The active portability-import proof already rejects `typing_extensions` imports, but its runtime
 model still carried the old typing-backport dependency lane: scan results returned
-`uses_typing_extensions`, runtime collected package directories for a missing
-`typing-extensions` dependency check, reports could render missing dependency sections, and cache
-fingerprints still tracked package `pyproject.toml` files for that retired dependency decision.
+`uses_typing_extensions`, runtime collected package directories for a missing `typing-extensions`
+dependency check, reports could render missing dependency sections, and cache fingerprints still
+tracked package `pyproject.toml` files for that retired dependency decision.
 
 That keeps the historical allow-lane alive as executable structure even though the current Python
 3.12 policy is fail-closed. The gate should treat retired typing backports as direct import
