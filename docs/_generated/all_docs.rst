@@ -203,7 +203,39 @@ All Docs
    ../planning/archive/eco-002-ssot-alignment-checklist
    ../planning/archive/eco-003-closed-loop-checklist
    ../planning/archive/eco-004-architecture-map-and-progress-ledger
+   ../planning/archive/eco-005-ecosystem-plan-appendix
+   ../planning/archive/ecosystem-plan/core-architecture-overview
+   ../planning/archive/ecosystem-plan/core-dependency-policy
+   ../planning/archive/ecosystem-plan/core-scope-di-effect-core
+   ../planning/archive/ecosystem-plan/design-ssot-alignment
+   ../planning/archive/ecosystem-plan/eco-010-observability-package-detail
+   ../planning/archive/ecosystem-plan/eco-011-testing-package-detail
+   ../planning/archive/ecosystem-plan/eco-012-functional-and-data-package-detail
+   ../planning/archive/ecosystem-plan/eco-013-monorepo-layout
+   ../planning/archive/ecosystem-plan/eco-014-versioning-and-release
+   ../planning/archive/ecosystem-plan/eco-015-migration-guidance
+   ../planning/archive/ecosystem-plan/eco-016-risk-register
+   ../planning/archive/ecosystem-plan/eco-017-expert-committee-review-summary
+   ../planning/archive/ecosystem-plan/eco-018-multi-agent-coordination-roadmap
+   ../planning/archive/ecosystem-plan/eco-019-open-decisions
+   ../planning/archive/ecosystem-plan/eco-020-next-actions
+   ../planning/archive/ecosystem-plan/eco-021-execution-roadmap-stages-0-5
+   ../planning/archive/ecosystem-plan/executive-summary
+   ../planning/archive/ecosystem-plan/extension-panorama-full-ecosystem
+   ../planning/archive/ecosystem-plan/goals
+   ../planning/archive/ecosystem-plan/non-goals
+   ../planning/archive/ecosystem-plan/stdlib-scope-di-effect-stdlib
    ../planning/archive/ir-001-execution-plan
+   ../planning/archive/ir-execution-plan/cross-agent-coordination
+   ../planning/archive/ir-execution-plan/data-platform-scenario-mapping
+   ../planning/archive/ir-execution-plan/effort-risk-decisions-and-references
+   ../planning/archive/ir-execution-plan/executive-summary-and-goals
+   ../planning/archive/ir-execution-plan/stage-0-1-implementation-tasks-and-footprint
+   ../planning/archive/ir-execution-plan/stage-2-6-detailed-plan
+   ../planning/archive/ir-execution-plan/stage-2-6-execution-breakdown
+   ../planning/archive/ir-execution-plan/stage-plan-month-1
+   ../planning/archive/next-steps-roadmap
+   ../planning/archive/next-steps-roadmap-appendix
    ../planning/cutover/README
    ../planning/cutover/co-002-cross-dialog-continuity-protocol
    ../planning/cutover/co-003-execution-checkpoint-log-template
@@ -213,39 +245,7 @@ All Docs
    ../planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint
    ../planning/ecosystem/archive/enterprise-agentic-master-execution-plan
    ../planning/ecosystem/archive/information-architecture-canonicalization-plan
-   ../planning/ecosystem/eco-005-ecosystem-plan-appendix
    ../planning/ecosystem/eco-006-modern-tooling-replacement-matrix
-   ../planning/ecosystem/ecosystem-plan/core-architecture-overview
-   ../planning/ecosystem/ecosystem-plan/core-dependency-policy
-   ../planning/ecosystem/ecosystem-plan/core-scope-di-effect-core
-   ../planning/ecosystem/ecosystem-plan/design-ssot-alignment
-   ../planning/ecosystem/ecosystem-plan/eco-010-observability-package-detail
-   ../planning/ecosystem/ecosystem-plan/eco-011-testing-package-detail
-   ../planning/ecosystem/ecosystem-plan/eco-012-functional-and-data-package-detail
-   ../planning/ecosystem/ecosystem-plan/eco-013-monorepo-layout
-   ../planning/ecosystem/ecosystem-plan/eco-014-versioning-and-release
-   ../planning/ecosystem/ecosystem-plan/eco-015-migration-guidance
-   ../planning/ecosystem/ecosystem-plan/eco-016-risk-register
-   ../planning/ecosystem/ecosystem-plan/eco-017-expert-committee-review-summary
-   ../planning/ecosystem/ecosystem-plan/eco-018-multi-agent-coordination-roadmap
-   ../planning/ecosystem/ecosystem-plan/eco-019-open-decisions
-   ../planning/ecosystem/ecosystem-plan/eco-020-next-actions
-   ../planning/ecosystem/ecosystem-plan/eco-021-execution-roadmap-stages-0-5
-   ../planning/ecosystem/ecosystem-plan/executive-summary
-   ../planning/ecosystem/ecosystem-plan/extension-panorama-full-ecosystem
-   ../planning/ecosystem/ecosystem-plan/goals
-   ../planning/ecosystem/ecosystem-plan/non-goals
-   ../planning/ecosystem/ecosystem-plan/stdlib-scope-di-effect-stdlib
-   ../planning/ir/ir-execution-plan/cross-agent-coordination
-   ../planning/ir/ir-execution-plan/data-platform-scenario-mapping
-   ../planning/ir/ir-execution-plan/effort-risk-decisions-and-references
-   ../planning/ir/ir-execution-plan/executive-summary-and-goals
-   ../planning/ir/ir-execution-plan/stage-0-1-implementation-tasks-and-footprint
-   ../planning/ir/ir-execution-plan/stage-2-6-detailed-plan
-   ../planning/ir/ir-execution-plan/stage-2-6-execution-breakdown
-   ../planning/ir/ir-execution-plan/stage-plan-month-1
-   ../planning/next-steps-roadmap
-   ../planning/next-steps-roadmap-appendix
    ../portal/README
    ../studies/README
    ../studies/archive/README

@@ -1,27 +1,52 @@
 ---
 Status: stable
-Date: 2026-04-14
+Date: 2026-06-06
 ---
 
 # Planning Directory
 
-- **Last Updated**: 2026-03-19
-- **Status**: Active
-- **Scope**: SSOT planning docs (ecosystem + alignment + closure + stage-based execution)
+- **Last Updated**: 2026-06-06
+- **Status**: Active index; archived records are evidence only
+- **Scope**: Current planning boundaries, live procedural planning surfaces, and historical plan
+  records
 - **Reference map**: This document
 
-## Migration Notice (2026-03-17)
+## Authority Rule
 
-Planning docs in this directory include both:
+This directory is not a live roadmap queue. It routes three kinds of material:
 
-1. Historical control-plane planning baselines.
-1. Current local-first decoupling target design.
+1. Current procedural planning surfaces that are still used for recoverable execution.
+1. Current boundary decisions that have not moved to a narrower operations, ADR, DEC, or OpenSpec
+   surface.
+1. Historical planning records retained for evidence and traceability.
 
-Active governance note:
+Use these surfaces before planning files for current truth:
 
-1. Historical runtime-brand terms are blocked in active control-plane surfaces by executable gates.
-1. Mentions of older runtime brands in this planning tree are historical context only and must not
-   be interpreted as current control-plane truth.
+1. [OpenSpec change workflow](../../openspec/changes/README.md) and
+   [OpenSpec specs](../../openspec/specs/README.md) for live behavior changes.
+1. [ADR Index](../adr/adr-index.md) for durable architecture decisions.
+1. [DEC Index](../dec/dec-index.md) for tooling and process decisions.
+1. [Release Operations](../operations/release/README.md) and [CHANGELOG](../../CHANGELOG.md) for
+   release status.
+1. Package source and package README files for implemented module behavior.
+
+When a statement in this planning directory conflicts with those surfaces, treat the planning entry
+as historical unless the entry is listed under [Current Planning Surfaces](#current-planning-surfaces).
+
+## Current Planning Surfaces
+
+- [Cross-Dialog Continuity Protocol][ref-5]: Session-boundary recovery contract for human plus
+  multi-agent execution.
+- [Execution Checkpoint Log Template][ref-6]: Standardized checkpoint payload template for
+  recoverable execution.
+- [Operational Closeout Pilot Checklist And Dry-Run][ref-22]: Transitional closeout checklist; its
+  override section names the current implementation authorities.
+- [Design-Prep Terminal Absorption][ref-23]: Current accounting boundary for the retired
+  design-prep quarry.
+- [Modern Tooling Replacement Matrix][ref-24]: Current pixi-backed host-env boundary and optional
+  projection judgment.
+
+## Blueprint Authority
 
 For control-plane default, tool-capability boundary, and residue-removal authority, use:
 
@@ -30,18 +55,10 @@ For control-plane default, tool-capability boundary, and residue-removal authori
 1. [Local-First Pluggable Architecture][ref-2]
 1. [Implementation Program And Residue Erasure][ref-3]
 1. [Tool Capability Contract][ref-4]
+1. [Planning Boundary][ref-25]
 
-When a statement in this planning directory conflicts with the blueprint set above, treat this
-planning entry as historical and resolve in favor of the blueprint.
-
----
-
-## Documents
-
-- [Cross-Dialog Continuity Protocol][ref-5]: Session-boundary recovery contract for human plus
-  multi-agent execution.
-- [Execution Checkpoint Log Template][ref-6]: Standardized checkpoint payload template for
-  recoverable execution.
+Historical runtime-brand terms in archived planning records are migration context only. They must
+not be interpreted as current control-plane truth.
 
 ---
 
@@ -75,6 +92,12 @@ planning entry as historical and resolve in favor of the blueprint.
 - [Archive: Cutover Stage Orchestration Protocol][ref-20]: Historical semantic stage runner
   contract.
 - [Archive: OpenSpec Inventory and Cutover Matrix][ref-21]: Historical inventory baseline.
+- [Archive: Ecosystem Plan Appendix](archive/eco-005-ecosystem-plan-appendix.md): Historical
+  completion and stage appendix for the archived ecosystem plan.
+- [Archive: Documentation System Next Steps Roadmap](archive/next-steps-roadmap.md): Historical
+  documentation roadmap snapshot; not current work direction.
+- [Archive: Next Steps Roadmap Appendix](archive/next-steps-roadmap-appendix.md): Historical
+  documentation roadmap appendix.
 
 ---
 
@@ -98,6 +121,10 @@ planning entry as historical and resolve in favor of the blueprint.
 [ref-2]: ../operations/blueprint/bp-002-local-first-pluggable-architecture.md
 [ref-20]: archive/co-009-cutover-stage-orchestration-protocol.md
 [ref-21]: archive/co-010-openspec-inventory-and-cutover-matrix.md
+[ref-22]: cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md
+[ref-23]: design-prep/terminal-absorption.md
+[ref-24]: ecosystem/eco-006-modern-tooling-replacement-matrix.md
+[ref-25]: ../architecture/planning-boundary.md
 [ref-3]: ../operations/blueprint/bp-004-implementation-program-and-residue-erasure.md
 [ref-4]: ../operations/blueprint/bp-006-tool-capability-contract-openspec.md
 [ref-5]: cutover/co-002-cross-dialog-continuity-protocol.md

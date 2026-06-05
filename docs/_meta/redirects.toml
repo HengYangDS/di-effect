@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-27"
+updated = "2026-06-06"
 compatibility_window_releases = 1
 
 [[redirects]]
@@ -161,9 +161,41 @@ reason = "semantic naming wave 1 planning rename"
 
 [[redirects]]
 from = "planning/ecosystem/ecosystem-plan/alignment-with-final-design-ssot.md"
-to = "planning/ecosystem/ecosystem-plan/design-ssot-alignment.md"
+to = "planning/archive/ecosystem-plan/design-ssot-alignment.md"
 remove_after_release = "vNext"
 reason = "semantic naming wave 1 planning rename"
+
+[[redirects]]
+from = "planning/ecosystem/eco-005-ecosystem-plan-appendix.md"
+to = "planning/archive/eco-005-ecosystem-plan-appendix.md"
+remove_after_release = "vNext"
+reason = "historical planning appendix moved into archive"
+
+[[redirects]]
+from = "planning/ecosystem/ecosystem-plan/"
+to = "planning/archive/ecosystem-plan/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "archived ecosystem plan split moved out of active planning path"
+
+[[redirects]]
+from = "planning/ir/ir-execution-plan/"
+to = "planning/archive/ir-execution-plan/"
+match = "prefix"
+remove_after_release = "vNext"
+reason = "archived IR execution plan split moved out of active planning path"
+
+[[redirects]]
+from = "planning/next-steps-roadmap.md"
+to = "planning/archive/next-steps-roadmap.md"
+remove_after_release = "vNext"
+reason = "historical documentation roadmap moved into archive"
+
+[[redirects]]
+from = "planning/next-steps-roadmap-appendix.md"
+to = "planning/archive/next-steps-roadmap-appendix.md"
+remove_after_release = "vNext"
+reason = "historical documentation roadmap appendix moved into archive"
 
 [[redirects]]
 from = "operations/blueprint/bp-016-p8-final-acceptance-and-baseline-freeze.md"
