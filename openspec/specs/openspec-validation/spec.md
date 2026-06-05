@@ -7,7 +7,9 @@
 Repo-local OpenSpec validation, delta parsing, taxonomy overview sync, and routing evidence rules.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo OpenSpec Validation Tracks Direct Capability Semantics
 
 Repository OpenSpec validation gates MUST enforce the official proposal-to-spec capability contract

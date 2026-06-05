@@ -7,7 +7,9 @@
 Tracked governance for MCP configuration composition, target adaptation, and export selection.
 
 ---
+
 ## Requirements
+
 ### Requirement: MCP Configuration Surfaces Have Single Responsibility
 
 The repository MUST define MCP configuration truth in responsibility-specific tracked surfaces so

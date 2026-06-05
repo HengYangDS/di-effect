@@ -7,7 +7,9 @@
 Runtime readiness, Docker-first assumptions, and doctor or probe controls.
 
 ---
+
 ## Requirements
+
 ### Requirement: Docker-First Runtime
 
 All agent tools and services MUST be runnable via Docker Compose without requiring local
@@ -1505,9 +1507,9 @@ so checkout bootstrap tools are available before repository-owned checks run.
 
 ### Requirement: Dependency And Tooling Versions Track Supported Latest Stable
 
-Runtime readiness surfaces MUST keep Python 3.12+ dependency declarations, development tooling,
-CI bootstrap tools, and Docker Compose runtime image tags aligned with the latest stable versions
-that are compatible with repository policy and upstream resolver or registry constraints.
+Runtime readiness surfaces MUST keep Python 3.12+ dependency declarations, development tooling, CI
+bootstrap tools, and Docker Compose runtime image tags aligned with the latest stable versions that
+are compatible with repository policy and upstream resolver or registry constraints.
 
 #### Scenario: latest stable dependency surfaces are generated consistently
 
