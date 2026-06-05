@@ -482,8 +482,8 @@ changes.
   workspace residue
 - WHEN the audit completes
 - THEN the evidence MUST remain read-only
-- AND any mutation to live specs, capability profiles, dynamic facet policy, active changes,
-  archive history, or generated projections MUST occur through a separate explicit OpenSpec change
+- AND any mutation to live specs, capability profiles, dynamic facet policy, active changes, archive
+  history, or generated projections MUST occur through a separate explicit OpenSpec change
 
 #### Scenario: audit evidence distinguishes gaps from owner decisions
 
