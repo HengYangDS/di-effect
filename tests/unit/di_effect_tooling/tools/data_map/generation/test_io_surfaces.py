@@ -6,12 +6,14 @@
 
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
 import di_effect_tooling.tools.data_map.generation.health_overrides as health_overrides
 import di_effect_tooling.tools.data_map.generation.snapshot as snapshot
 import di_effect_tooling.tools.data_map.service.app as data_map_app
+from di_effect_core.runtime.clock.frozen import FrozenClock
 from tests._json import load_json_mapping_file
 from tests._json import write_json_mapping_file
 
@@ -24,7 +26,7 @@ def test_app_load_snapshot_uses_mapping_helper(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     snapshot_path = tmp_path / 'data_map.json'
-    payload = {
+    payload: dict[str, object] = {
         'snapshot_time': '2026-04-12T00:00:00Z',
         'datasets': [{'id': 'ds://market/minute_rt'}],
         'lineage': [],
@@ -64,7 +66,7 @@ def test_app_registers_data_map_route_when_fastapi_available(
         data_map_app, '_import_fastapi', lambda: SimpleNamespace(FastAPI=_FakeFastAPI)
     )
 
-    app = data_map_app._build_app()  # noqa: SLF001
+    app = cast(_FakeFastAPI, data_map_app._build_app())  # noqa: SLF001
 
     assert app.title == 'di-effect data map'
     assert routes == [('/data-map', data_map_app._load_snapshot)]  # noqa: SLF001
@@ -83,8 +85,10 @@ def test_generate_health_overrides_main_writes_json_mapping(
     assert health_overrides.main() == 0
 
     payload = load_json_mapping_file(tmp_path / 'var/tools/data_map/health_overrides.json')
-    assert payload['ds://alpha']['health_score'] == 77
-    assert payload['ds://beta']['health_score'] == 77
+    alpha = cast(dict[str, object], payload['ds://alpha'])
+    beta = cast(dict[str, object], payload['ds://beta'])
+    assert alpha['health_score'] == 77
+    assert beta['health_score'] == 77
 
 
 def test_generate_snapshot_load_health_overrides_uses_json_mapping(
@@ -115,10 +119,10 @@ def test_generate_snapshot_main_writes_json_document(
     monkeypatch.delenv('DI_EFFECT_DATA_MAP_HEALTH_PATH', raising=False)
     monkeypatch.setenv('DI_EFFECT_DATA_MAP_OUT_DIR', str(output_dir))
 
-    assert snapshot.main() == 0
+    assert snapshot.main(clock=FrozenClock(wall_time=1_700_000_000.5, monotonic_time=7.0)) == 0
 
     payload = load_json_mapping_file(output_dir / 'data_map.json')
-    assert payload['snapshot_time']
+    assert payload['snapshot_time'] == '2023-11-14T22:13:20.500000+00:00'
     assert isinstance(payload['datasets'], list)
     assert isinstance(payload['lineage'], list)
 

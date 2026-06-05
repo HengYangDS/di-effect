@@ -14,8 +14,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from typing import cast
 
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
 from di_effect_stdlib.config.env import get_env
-from di_effect_stdlib.runtime.time import utc_now
 
 # isort: split
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
@@ -122,12 +123,13 @@ def _build_spec() -> 'PipelineSpec':
 # ============================================================================
 
 
-def main() -> int:
+def main(*, clock: Clock | None = None) -> int:
     """Materialize the demo data-map snapshot."""
     from di_effect_data.artifacts.snapshots.data_map import build_data_map_snapshot
 
     spec = _build_spec()
-    snapshot = build_data_map_snapshot((spec,), snapshot_time=utc_now())
+    active_clock = system_clock() if clock is None else clock
+    snapshot = build_data_map_snapshot((spec,), snapshot_time=active_clock.utc_now().isoformat())
     health_overrides = _load_health_overrides()
     if health_overrides:
         _apply_health_overrides(snapshot, health_overrides)
