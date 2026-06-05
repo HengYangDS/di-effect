@@ -20,8 +20,8 @@
 
 ## Implementation
 
-- [x] 1.1 Upgrade Python package, optional dependency, and dev-tooling requirements for Python
-      3.12+ support.
+- [x] 1.1 Upgrade Python package, optional dependency, and dev-tooling requirements for Python 3.12+
+  support.
 - [x] 1.2 Regenerate dev, optional, package requirement, and lock projections.
 - [x] 1.3 Upgrade pre-commit, CI, Dockerfile, compose, npm, and MCP catalog tool versions.
 - [x] 1.4 Regenerate MCP pkgdata/example projections and npm lock surfaces.
@@ -32,7 +32,7 @@
 
 - [x] 2.1 Run targeted dependency, MCP, markdown, provider, CI, and tooling tests.
 - [x] 2.2 Run generated-file checks, compose config checks, old-version scans, registry metadata
-      checks, and fast pre-commit validation.
+  checks, and fast pre-commit validation.
 
 ---
 

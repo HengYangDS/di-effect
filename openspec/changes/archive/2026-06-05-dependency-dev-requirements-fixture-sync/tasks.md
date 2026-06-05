@@ -21,7 +21,7 @@
 ## Implementation
 
 - [x] 1.1 Align the dev-requirements fixture with current generated dev requirements and lock
-      contents.
+  contents.
 
 ---
 

@@ -25,8 +25,8 @@ therefore retained routing vocabulary, not unused registry residue.
 
 ## Decisions
 
-- Repair high-history recommendation gaps by editing only the affected `capability.toml` files.
-  This keeps the profile SSOT local to each capability.
+- Repair high-history recommendation gaps by editing only the affected `capability.toml` files. This
+  keeps the profile SSOT local to each capability.
 - Extend facet-pressure derivation with profile-axis usage. Registry-retention candidates are
   emitted only for axes with no proposal usage and no live profile usage.
 - Keep proposal history immutable. The repair acknowledges repeated evidence without rewriting the

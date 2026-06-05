@@ -6,9 +6,9 @@
 
 ### Requirement: Dependency And Tooling Versions Track Supported Latest Stable
 
-Runtime readiness surfaces MUST keep Python 3.12+ dependency declarations, development tooling,
-CI bootstrap tools, and Docker Compose runtime image tags aligned with the latest stable versions
-that are compatible with repository policy and upstream resolver or registry constraints.
+Runtime readiness surfaces MUST keep Python 3.12+ dependency declarations, development tooling, CI
+bootstrap tools, and Docker Compose runtime image tags aligned with the latest stable versions that
+are compatible with repository policy and upstream resolver or registry constraints.
 
 #### Scenario: latest stable dependency surfaces are generated consistently
 

@@ -5,10 +5,9 @@
 ## Why
 
 The repository runtime floor is Python 3.12, but dependency and toolchain surfaces had drifted
-across
-package metadata, generated requirements, pre-commit hooks, Docker Compose stacks, MCP catalog
-packages, and CI bootstrap images. That drift makes local readiness and hosted validation depend on
-older tool behavior even when Python 3.12+ supports newer stable releases.
+across package metadata, generated requirements, pre-commit hooks, Docker Compose stacks, MCP
+catalog packages, and CI bootstrap images. That drift makes local readiness and hosted validation
+depend on older tool behavior even when Python 3.12+ supports newer stable releases.
 
 This change brings supported dependency and tooling surfaces forward together while preserving
 explicit compatibility pins where upstream constraints still prevent a safe latest-stable bump.
@@ -43,9 +42,9 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `runtime-readiness`: subject=python312-dependency-tooling-readiness; reuse=extend;
-  change=runtime and tooling dependency surfaces track latest stable versions unless a validated
-  compatibility constraint requires an explicit exception
+- `runtime-readiness`: subject=python312-dependency-tooling-readiness; reuse=extend; change=runtime
+  and tooling dependency surfaces track latest stable versions unless a validated compatibility
+  constraint requires an explicit exception
 - `mcp-configuration-governance`: subject=mcp-catalog-package-version-projections; reuse=extend;
   change=tracked MCP catalog package pins and generated pkgdata/example projections track latest
   registry-compatible package versions; facet:surface=mcp

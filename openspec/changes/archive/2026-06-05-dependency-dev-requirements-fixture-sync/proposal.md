@@ -35,9 +35,9 @@ No new capabilities.
 
 ### Modified Capabilities
 
-- `runtime-readiness`: subject=development-requirements-fixture-sync; reuse=extend;
-  change=require dev-requirements fixtures to track generated requirements and lock projections
-  after Python 3.12+ tooling refreshes while preserving version-marker boundaries;
+- `runtime-readiness`: subject=development-requirements-fixture-sync; reuse=extend; change=require
+  dev-requirements fixtures to track generated requirements and lock projections after Python 3.12+
+  tooling refreshes while preserving version-marker boundaries;
   facet:execution=python312-dev-requirements
 
 ---

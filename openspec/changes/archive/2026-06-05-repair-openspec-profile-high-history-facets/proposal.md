@@ -63,8 +63,18 @@ None.
 
 - Affected code/tests:
 
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py`
-  - `packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/facet_pressure.py`
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/build.py
+    ```
+
+  - Path:
+
+    ```text
+    packages/di-effect-tooling/src/di_effect_tooling/repo/openspec_change/routing/snapshot/facet_pressure.py
+    ```
+
   - focused routing snapshot/profile-repair tests
 
 - Interfaces, migrations, or operational risks:
