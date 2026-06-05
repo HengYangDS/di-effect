@@ -7,9 +7,9 @@ residue-boundary so that alias shape cannot return.
 
 ## Problem
 
-The optional Pydantic focused tests still imported
-`di_effect_core.optional.frameworks.pydantic` as `compat`. The helpers are canonical active
-callables, so the alias only preserved historical compatibility framing in an active test surface.
+The optional Pydantic focused tests still imported `di_effect_core.optional.frameworks.pydantic` as
+`compat`. The helpers are canonical active callables, so the alias only preserved historical
+compatibility framing in an active test surface.
 
 ## Scope
 
