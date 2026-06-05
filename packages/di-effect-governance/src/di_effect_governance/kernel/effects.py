@@ -14,8 +14,10 @@ and projection publishing.
 
 from collections.abc import Callable
 from collections.abc import Iterable
+from collections.abc import Mapping
 from typing import cast
 
+from attrs import field
 from attrs import frozen
 
 from di_effect_contracts.repo.governance.kernel.errors import GovernanceError
@@ -29,8 +31,14 @@ from di_effect_contracts.repo.transitions.contract.fields import TRANSITION_REUS
 from di_effect_contracts.repo.transitions.contract.normalization import (
     normalize_transition_contract_tokens,
 )
+from di_effect_core.events.bus.noop import NoopEventBus
+from di_effect_core.events.bus.protocol import EventBus
+from di_effect_core.events.envelope import EventEnvelope
+from di_effect_core.events.envelope import build_event
 from di_effect_core.result.base import Result
 from di_effect_core.result.predicates import is_result_instance
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
 from di_effect_core.runtime.effect import Effect
 
 # ============================================================================
@@ -43,6 +51,8 @@ _SUBJECT_UNRESOLVED_CODE = 'governance.subject_unresolved'
 _REUSE_UNDECLARED_CODE = 'governance.reuse_decision_missing'
 _REUSE_UNSUPPORTED_CODE = 'governance.reuse_decision_unsupported'
 _PLAN_INVALID_CODE = 'governance.plan_invalid'
+_EVENT_PUBLISH_FAILED_CODE = 'governance.event_publish_failed'
+_EVENT_PUBLISH_INVALID_CODE = 'governance.event_publish_invalid'
 
 # ============================================================================
 # Public API
@@ -57,6 +67,8 @@ class GovernanceEffectEnv:
     reuse_decider: object | None = None
     proof_selector: object | None = None
     plan_validator: object | None = None
+    event_bus: EventBus = field(factory=NoopEventBus)
+    clock: Clock = field(factory=system_clock)
 
 
 def resolve_subjects(
@@ -186,14 +198,62 @@ def plan_governance_transition(
 ) -> Effect[GovernanceEffectEnv, GovernanceError, GovernancePlan]:
     """Compose subject resolution, reuse decision, proof selection, planning, and validation."""
     return resolve_subjects(intent).flat_map(
-        lambda subjects: decide_reuse(intent, subjects).flat_map(
-            lambda reuse: select_proofs(intent, subjects, reuse).flat_map(
-                lambda proof_ids: build_transition_plan(
-                    intent,
-                    subjects,
-                    reuse,
-                    proof_ids,
-                ).flat_map(validate_plan)
+        lambda subjects: _publish_transition_event(
+            intent,
+            'governance.subjects.resolved',
+            stage='resolve',
+            payload=_subjects_event_payload(subjects),
+            value=subjects,
+        ).flat_map(
+            lambda resolved_subjects: (
+                decide_reuse(intent, resolved_subjects)
+                .flat_map(
+                    lambda reuse: _publish_transition_event(
+                        intent,
+                        'governance.reuse.decided',
+                        stage='decide',
+                        payload=_reuse_event_payload(resolved_subjects, reuse),
+                        value=reuse,
+                    ).flat_map(
+                        lambda decided_reuse: select_proofs(
+                            intent,
+                            resolved_subjects,
+                            decided_reuse,
+                        ).flat_map(
+                            lambda proof_ids: _publish_transition_event(
+                                intent,
+                                'governance.proofs.selected',
+                                stage='prove',
+                                payload=_proofs_event_payload(resolved_subjects, proof_ids),
+                                value=proof_ids,
+                            ).flat_map(
+                                lambda selected_proofs: build_transition_plan(
+                                    intent,
+                                    resolved_subjects,
+                                    decided_reuse,
+                                    selected_proofs,
+                                ).flat_map(
+                                    lambda plan: _publish_transition_event(
+                                        intent,
+                                        'governance.plan.built',
+                                        stage='plan',
+                                        payload=_plan_event_payload(plan),
+                                        value=plan,
+                                    ).flat_map(validate_plan)
+                                )
+                            )
+                        )
+                    )
+                )
+                .flat_map(
+                    lambda plan: _publish_transition_event(
+                        intent,
+                        'governance.plan.validated',
+                        stage='verify',
+                        payload=_plan_event_payload(plan),
+                        value=plan,
+                    )
+                )
             )
         )
     )
@@ -250,6 +310,145 @@ def _resolve_runtime_method(
     if callable(capability):
         return capability
     return None
+
+
+def _publish_transition_event[T](
+    intent: GovernanceIntent,
+    event_name: str,
+    *,
+    stage: str,
+    payload: Mapping[str, object],
+    value: T,
+) -> Effect[GovernanceEffectEnv, GovernanceError, T]:
+    def _run(env: GovernanceEffectEnv) -> Result[GovernanceError, T]:
+        event_result = _build_transition_event(env, intent, event_name, stage, payload)
+        if event_result.is_failure():
+            return event_result.map(lambda _event: value)
+        event = event_result.unwrap()
+        try:
+            published = env.event_bus.publish(event)
+        except Exception as exc:  # noqa: BLE001
+            return Result.failure(
+                _event_publish_error(
+                    exc,
+                    stage=stage,
+                    event_name=event_name,
+                    subject_ids=intent.subject_ids,
+                )
+            )
+        if not is_result_instance(published):
+            return Result.failure(
+                build_governance_error(
+                    _EVENT_PUBLISH_INVALID_CODE,
+                    'event_bus.publish() must return Result',
+                    stage=stage,
+                    subject_ids=intent.subject_ids,
+                    details={
+                        'event_name': event_name,
+                        'return_type': type(published).__name__,
+                    },
+                )
+            )
+        return published.map(lambda _event: value).map_error(
+            lambda error: _event_publish_error(
+                error,
+                stage=stage,
+                event_name=event_name,
+                subject_ids=intent.subject_ids,
+            )
+        )
+
+    return Effect(_run)
+
+
+def _build_transition_event(
+    env: GovernanceEffectEnv,
+    intent: GovernanceIntent,
+    event_name: str,
+    stage: str,
+    payload: Mapping[str, object],
+) -> Result[GovernanceError, EventEnvelope]:
+    try:
+        timestamp = env.clock.timestamp()
+        return Result.success(
+            build_event(
+                event_name,
+                payload=payload,
+                context={
+                    'governance.intent_id': intent.intent_id,
+                    'governance.stage': intent.stage,
+                    'governance.event_stage': stage,
+                },
+                tags=('governance', stage),
+                timestamp=timestamp,
+            )
+        )
+    except Exception as exc:  # noqa: BLE001
+        return Result.failure(
+            _event_publish_error(
+                exc,
+                stage=stage,
+                event_name=event_name,
+                subject_ids=intent.subject_ids,
+                capability='clock.timestamp',
+            )
+        )
+
+
+def _event_publish_error(
+    error: object,
+    *,
+    stage: str,
+    event_name: str,
+    subject_ids: object,
+    capability: str = 'event_bus.publish',
+) -> GovernanceError:
+    return build_governance_error(
+        _EVENT_PUBLISH_FAILED_CODE,
+        str(error or 'event publication failed'),
+        stage=stage,
+        subject_ids=subject_ids,
+        details={
+            'capability': capability,
+            'event_name': event_name,
+            'exception_type': type(error).__name__,
+        },
+    )
+
+
+def _subjects_event_payload(subjects: Iterable[GovernanceSubject]) -> dict[str, object]:
+    subject_rows = tuple(subjects)
+    return {
+        'subject_ids': tuple(subject.subject_id for subject in subject_rows),
+        'subject_count': len(subject_rows),
+    }
+
+
+def _reuse_event_payload(
+    subjects: Iterable[GovernanceSubject],
+    reuse_decision: str,
+) -> dict[str, object]:
+    payload = _subjects_event_payload(subjects)
+    payload['reuse_decision'] = reuse_decision
+    return payload
+
+
+def _proofs_event_payload(
+    subjects: Iterable[GovernanceSubject],
+    proof_set_ids: Iterable[str],
+) -> dict[str, object]:
+    payload = _subjects_event_payload(subjects)
+    payload['proof_set_ids'] = tuple(proof_set_ids)
+    return payload
+
+
+def _plan_event_payload(plan: GovernancePlan) -> dict[str, object]:
+    return {
+        'subject_ids': tuple(subject.subject_id for subject in plan.subjects),
+        'proof_set_ids': plan.proof_set_ids,
+        'reuse_decision': plan.transition_contract.get('reuse_decision', ''),
+        'transition_stage': plan.transition_contract.get('stage', ''),
+    }
 
 
 def _subjects_result(

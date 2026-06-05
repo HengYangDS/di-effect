@@ -9,7 +9,6 @@ Boundary: No logging or transport backends.
 # Imports
 # ============================================================================
 
-import time
 from collections.abc import Mapping
 from collections.abc import Sequence
 
@@ -19,6 +18,7 @@ from attrs import frozen
 from di_effect_core.events.constants import EVENT_SCHEMA_VERSION
 from di_effect_core.events.constants import SEVERITY_INFO
 from di_effect_core.events.context import event_context_map
+from di_effect_core.runtime.clock.system import system_clock
 
 # ============================================================================
 # Public API
@@ -64,7 +64,7 @@ def build_event(
     merged_context = event_context_map(context)
     return EventEnvelope(
         name=name,
-        timestamp=time.time() if timestamp is None else float(timestamp),
+        timestamp=system_clock().timestamp() if timestamp is None else float(timestamp),
         schema_version=EVENT_SCHEMA_VERSION if schema_version is None else int(schema_version),
         severity=severity,
         payload=dict(payload or {}),
