@@ -1,0 +1,183 @@
+"""Agent harness status report projection.
+
+Responsibility: build a read-only status projection from the agent harness surface map.
+Usage: import from CLI surfaces and focused tests that need bounded harness status.
+Boundary: read-only map projection only; no repository mutation, scoring, or runtime state writes.
+"""
+
+# ============================================================================
+# Imports
+# ============================================================================
+
+from collections import Counter
+from collections.abc import Mapping
+from pathlib import Path
+from typing import cast
+
+from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surface_map import (
+    MAP_REL_PATH,
+)
+from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surface_map import (
+    collect_agent_harness_surface_map_issues,
+)
+
+# ============================================================================
+# Types and Constants
+# ============================================================================
+
+REPORT_SCHEMA_VERSION = 1
+REPORT_STATUS_INVALID = 'invalid'
+REPORT_STATUS_CLOSED = 'closed'
+REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
+
+# ============================================================================
+# Public API
+# ============================================================================
+
+
+def build_agent_harness_status_report(root: Path) -> dict[str, object]:
+    """Return one read-only harness status report for ``root``."""
+    validation_issues = tuple(collect_agent_harness_surface_map_issues(root))
+    payload = _load_map_payload(root)
+    if payload is None:
+        return _invalid_report(validation_issues)
+
+    surface_families = _mapping_list(payload.get('surface_families'))
+    residue_rows = _mapping_list(payload.get('residue_status'))
+    open_residue = tuple(row for row in residue_rows if _string(row.get('status')) == 'open')
+    status = _report_status(validation_issues=validation_issues, open_residue=open_residue)
+    authority = _mapping(payload.get('authority'))
+    return {
+        'schema_version': REPORT_SCHEMA_VERSION,
+        'source_map_ref': MAP_REL_PATH.as_posix(),
+        'status': status,
+        'authority': dict(authority),
+        'summary': _summary(
+            payload,
+            surface_families=surface_families,
+            residue_rows=residue_rows,
+            validation_issues=validation_issues,
+        ),
+        'surface_families': tuple(_surface_projection(row) for row in surface_families),
+        'residue_status': tuple(_residue_projection(row) for row in residue_rows),
+        'open_residue': tuple(_residue_projection(row) for row in open_residue),
+        'validation_issues': validation_issues,
+    }
+
+
+# ============================================================================
+# Private Helpers
+# ============================================================================
+
+
+def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
+    return {
+        'schema_version': REPORT_SCHEMA_VERSION,
+        'source_map_ref': MAP_REL_PATH.as_posix(),
+        'status': REPORT_STATUS_INVALID,
+        'authority': {},
+        'summary': {
+            'surface_family_count': 0,
+            'external_reference_count': 0,
+            'coverage_finding_count': 0,
+            'residue_counts': {},
+            'open_residue_count': 0,
+            'validation_issue_count': len(validation_issues),
+        },
+        'surface_families': (),
+        'residue_status': (),
+        'open_residue': (),
+        'validation_issues': validation_issues,
+    }
+
+
+def _load_map_payload(root: Path) -> Mapping[str, object] | None:
+    map_path = root / MAP_REL_PATH
+    if not map_path.is_file():
+        return None
+    try:
+        return load_json_mapping(map_path, encoding='utf-8')
+    except (OSError, ValueError):
+        return None
+
+
+def _report_status(
+    *,
+    validation_issues: tuple[str, ...],
+    open_residue: tuple[Mapping[str, object], ...],
+) -> str:
+    if validation_issues:
+        return REPORT_STATUS_INVALID
+    if open_residue:
+        return REPORT_STATUS_OPEN_RESIDUE
+    return REPORT_STATUS_CLOSED
+
+
+def _summary(
+    payload: Mapping[str, object],
+    *,
+    surface_families: tuple[Mapping[str, object], ...],
+    residue_rows: tuple[Mapping[str, object], ...],
+    validation_issues: tuple[str, ...],
+) -> dict[str, object]:
+    residue_counts = Counter(_string(row.get('status')) for row in residue_rows)
+    return {
+        'surface_family_count': len(surface_families),
+        'external_reference_count': len(_mapping_list(payload.get('external_reference_models'))),
+        'coverage_finding_count': len(_mapping_list(payload.get('coverage_findings'))),
+        'residue_counts': dict(sorted(residue_counts.items())),
+        'open_residue_count': int(residue_counts.get('open', 0)),
+        'validation_issue_count': len(validation_issues),
+    }
+
+
+def _surface_projection(row: Mapping[str, object]) -> dict[str, object]:
+    return {
+        'id': _string(row.get('id')),
+        'tao_layer': _string(row.get('tao_layer')),
+        'axis': _string(row.get('axis')),
+        'canonical_paths': _string_tuple(row.get('canonical_paths')),
+    }
+
+
+def _residue_projection(row: Mapping[str, object]) -> dict[str, object]:
+    projected = {
+        'id': _string(row.get('id')),
+        'status': _string(row.get('status')),
+        'owner_surface': _string(row.get('owner_surface')),
+        'source_finding_ids': _string_tuple(row.get('source_finding_ids')),
+        'summary': _string(row.get('summary')),
+    }
+    proof_refs = _string_tuple(row.get('proof_refs'))
+    if proof_refs:
+        projected['proof_refs'] = proof_refs
+    next_action = _string(row.get('next_action'))
+    if next_action:
+        projected['next_action'] = next_action
+    rationale = _string(row.get('rationale'))
+    if rationale:
+        projected['rationale'] = rationale
+    return projected
+
+
+def _mapping(value: object) -> Mapping[str, object]:
+    if isinstance(value, Mapping):
+        return cast(Mapping[str, object], value)
+    return {}
+
+
+def _mapping_list(value: object) -> tuple[Mapping[str, object], ...]:
+    if not isinstance(value, list):
+        return ()
+    return tuple(cast(Mapping[str, object], item) for item in value if isinstance(item, Mapping))
+
+
+def _string(value: object) -> str:
+    return str(value or '').strip() if isinstance(value, str) else ''
+
+
+def _string_tuple(value: object) -> tuple[str, ...]:
+    if not isinstance(value, list):
+        return ()
+    return tuple(_string(item) for item in value if _string(item))

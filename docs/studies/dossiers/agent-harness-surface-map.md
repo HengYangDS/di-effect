@@ -155,13 +155,13 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 
 ## Gaps
 
-| Gap                                                        | Impact | Closure candidate                                                                                     |
-| ---------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
-| No harness map before this change                          | high   | Closed by `docs/_meta/agent_harness_surface_map.json`.                                                |
-| Completion claims need Chronicle-bound proof               | medium | Closed by control-plane completion claims that require matching Chronicle task evidence.              |
-| Harness doctor was structural, not status-bound            | medium | Closed by `residue_status` rows and governance validation of proof refs and next actions.             |
-| External workflow vocabulary can drift into authority text | medium | Keep external tools in research evidence or explicit OpenSpec rationale, not agent entrypoint truth.  |
-| Spec, skill, MCP, and control-plane maps are separate      | medium | Future generated projection can render a single human/JSON harness status report from canonical maps. |
+| Gap                                                        | Impact | Closure candidate                                                                                    |
+| ---------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| No harness map before this change                          | high   | Closed by `docs/_meta/agent_harness_surface_map.json`.                                               |
+| Completion claims need Chronicle-bound proof               | medium | Closed by control-plane completion claims that require matching Chronicle task evidence.             |
+| Harness doctor was structural, not status-bound            | medium | Closed by `residue_status` rows and governance validation of proof refs and next actions.            |
+| External workflow vocabulary can drift into authority text | medium | Keep external tools in research evidence or explicit OpenSpec rationale, not agent entrypoint truth. |
+| Spec, skill, MCP, and control-plane maps are separate      | medium | Closed by the read-only generated harness status report over the map and residue ledger.             |
 
 ## Residue Status
 
@@ -172,7 +172,7 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | Agent harness doctor              | closed   | machine-manifests | Bound to governance checker implementation, tests, and spec.             |
 | Chronicle-bound completion claims | closed   | completion-claims | Bound to completion-claim implementation, tests, and control-plane spec. |
 | Agent harness residue status      | closed   | machine-manifests | Bound to schema-v2 map, governance checker, tests, and spec.             |
-| Generated harness status report   | open     | machine-manifests | Requires a future read-only projection over current canonical maps.      |
+| Generated harness status report   | closed   | machine-manifests | Bound to the status report builder, CLI command, tests, and spec.        |
 | External vocabulary drift guard   | open     | agent-entrypoints | Requires a future scoped policy once the vocabulary list stabilizes.     |
 
 ## Risks
@@ -192,13 +192,12 @@ the Tao chain. The useful destructive direction is therefore not "add a harness 
 | Machine map should be consumable  | `docs/_meta/agent_harness_surface_map.json`      | JSON parse validation and docs/OpenSpec references.           |
 | Residue status should be checked  | repository governance check                      | Closed by schema-v2 residue validation and focused tests.     |
 | Chronicle-bound completion claims | control-plane completion-claim read model        | Closed by control-plane tests with retained Chronicle events. |
-| Generated harness status report   | machine-manifest projection                      | Future generated projection and closeout proof.               |
+| Generated harness status report   | machine-manifest projection                      | Closed by read-only human and JSON report command proof.      |
 
 ## Open Questions
 
-1. Should a derived harness status report live under `di-effect repo check`,
-   `di-effect control-plane`, or `docs/_meta` generation while the doctor remains read-only
-   validation?
+1. Should the generated harness status report eventually become a tracked DocOS artifact, or remain
+   an on-demand read-only command projection?
 1. Should future stronger claims beyond publication completion require direct Chronicle events, or
    allow retained proof evidence that carries explicit Chronicle refs?
 1. Should the machine map become generated from multiple SSOT files after the first stable schema

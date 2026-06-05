@@ -1,10 +1,14 @@
-"""Tests for the agent harness governance CLI declaration."""
+"""Tests for the agent harness governance CLI declarations."""
 
 # ============================================================================
 # Imports
 # ============================================================================
 
-import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.surface_map as module
+import json
+from types import SimpleNamespace
+
+import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.status_report as status_module
+import di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.surface_map as surface_module
 from di_effect_tooling.cli.reporting.checks.root_issue_check import RootIssueCheck
 from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surface_map import (
     CHECK_HINT,
@@ -22,7 +26,75 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 
 
 def test_agent_harness_cli_declares_root_issue_check_contract() -> None:
-    assert isinstance(module.main, RootIssueCheck)
-    assert module.main.title == CHECK_TITLE
-    assert module.main.hint == CHECK_HINT
-    assert module.main.collect_issues is collect_agent_harness_surface_map_issues
+    assert isinstance(surface_module.main, RootIssueCheck)
+    assert surface_module.main.title == CHECK_TITLE
+    assert surface_module.main.hint == CHECK_HINT
+    assert surface_module.main.collect_issues is collect_agent_harness_surface_map_issues
+
+
+def test_agent_harness_status_cli_emits_json_report(
+    capsys,
+    monkeypatch,
+    tmp_path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 1,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'open_residue',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 1,
+                'residue_counts': {'open': 1},
+                'validation_issue_count': 0,
+            },
+            'surface_families': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': (),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=True))
+
+    payload = json.loads(capsys.readouterr().out)
+    assert exit_code == 0
+    assert payload['status'] == 'open_residue'
+    assert payload['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
+
+
+def test_agent_harness_status_cli_fails_invalid_report(
+    capsys,
+    monkeypatch,
+    tmp_path,
+) -> None:
+    monkeypatch.setattr(status_module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(
+        status_module,
+        'build_agent_harness_status_report',
+        lambda _root: {
+            'schema_version': 1,
+            'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'status': 'invalid',
+            'authority': {},
+            'summary': {
+                'surface_family_count': 0,
+                'residue_counts': {},
+                'validation_issue_count': 1,
+            },
+            'surface_families': (),
+            'residue_status': (),
+            'open_residue': (),
+            'validation_issues': ('missing map',),
+        },
+    )
+
+    exit_code = status_module.run(SimpleNamespace(json_output=False))
+
+    output = capsys.readouterr().out
+    assert exit_code == 1
+    assert 'Agent harness status: invalid' in output
+    assert 'missing map' in output

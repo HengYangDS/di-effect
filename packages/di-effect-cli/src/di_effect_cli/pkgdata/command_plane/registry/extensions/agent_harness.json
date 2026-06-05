@@ -16,6 +16,18 @@
       "module": "di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.surface_map",
       "help": "Validate the machine-readable agent harness surface map.",
       "example": "di-effect repo check governance agent-harness"
+    },
+    {
+      "path": [
+        "repo",
+        "check",
+        "governance",
+        "agent-harness-status"
+      ],
+      "kind": "cyclopts_app",
+      "module": "di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.status_report",
+      "help": "Render the read-only agent harness status report.",
+      "example": "di-effect repo check governance agent-harness-status --json"
     }
   ]
 }

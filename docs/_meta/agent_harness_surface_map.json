@@ -434,11 +434,15 @@
     },
     {
       "id": "generated-harness-status-report",
-      "status": "open",
+      "status": "closed",
       "owner_surface": "machine-manifests",
       "source_finding_ids": [],
-      "summary": "A single generated report could render harness status from the map, active directive, agent manifest, OpenSpec, skills, MCP, control plane, and proof lanes.",
-      "next_action": "Add a read-only generated harness status projection after the residue schema proves stable."
+      "summary": "A read-only generated report renders harness status from the map, residue ledger, and repository path facts.",
+      "proof_refs": [
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/surfaces/governance/agent_harness/status_report.py",
+        "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/agent_harness/status_report.py",
+        "openspec/specs/agent-surface-contracts/spec.md#agent-harness-status-reports-stay-derived"
+      ]
     },
     {
       "id": "external-vocabulary-drift-guard",

@@ -302,6 +302,18 @@ def test_governance_exception_budget_is_registered_as_cyclopts_pilot() -> None:
     assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
 
 
+def test_governance_agent_harness_status_is_registered_as_cyclopts_pilot() -> None:
+    spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.agent-harness-status')
+
+    assert spec is not None
+    assert spec.path == ('repo', 'check', 'governance', 'agent-harness-status')
+    assert (
+        spec.module
+        == 'di_effect_tooling.repo.policy.checks.cli.governance.agent_harness.status_report'
+    )
+    assert spec.kind == COMMAND_PLANE_KIND_CYCLOPTS_APP
+
+
 def test_governance_principle_coverage_is_registered_as_cyclopts_pilot() -> None:
     spec = resolve_command_plane_command_spec_for_tool('repo.check.governance.principle-coverage')
 

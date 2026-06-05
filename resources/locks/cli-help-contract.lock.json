@@ -2145,6 +2145,22 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo check governance agent-harness-status",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--help",
+        "--json",
+        "--log-json"
+      ],
+      "short_options": [
+        "-h"
+      ],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/policy/checks/cli/governance/agent_harness/status_report.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo check governance ai-signature-residue",
       "help_exit_code": 0,
       "options": [
