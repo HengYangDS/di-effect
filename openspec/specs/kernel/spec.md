@@ -236,6 +236,16 @@ checked-out repository tree.
   reimplementing the logic locally
 - AND host-env status formatting MUST come from the same canonical owner
 
+#### Scenario: bootstrap kernels reject shared config no-op controls
+
+- GIVEN the internal bootstrap-safe host-env and requirements control kernels sit behind the public
+  `di-effect env` command plane
+- WHEN an operator calls those internal kernels directly with `--config`, `--config-section`, or
+  `--log-json`
+- THEN argparse MUST reject the unsupported option instead of accepting it as a compatibility no-op
+- AND command-plane config controls MUST remain owned by the public Cyclopts command surfaces that
+  actually apply shared config and logging behavior
+
 #### Scenario: lightweight interpreter ensure does not replay full dependency sync
 
 - GIVEN an operator runs `di-effect env python --ensure`

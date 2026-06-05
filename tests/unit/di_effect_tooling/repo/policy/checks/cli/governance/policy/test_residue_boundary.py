@@ -260,6 +260,32 @@ def test_collect_issues_flags_active_json_config_section_compatibility() -> None
     ]
 
 
+def test_collect_issues_flags_active_bootstrap_config_noop_markers() -> None:
+    line_map = {
+        'packages/di-effect-tooling/src/example.py': [
+            (
+                61,
+                ''.join(
+                    (
+                        "help='Compatibility no-",
+                        'op retained for stable invocation ',
+                        "surfaces.'",
+                    )
+                ),
+            ),
+        ],
+        'tests/unit/example_test.py': [
+            (14, "assert '--config' not in help_text"),
+        ],
+    }
+
+    issues = check_residue_boundary._collect_issues(line_map)  # noqa: SLF001
+
+    assert issues == [
+        'packages/di-effect-tooling/src/example.py:61 contains retired bootstrap config no-op marker',
+    ]
+
+
 def test_filter_scan_paths_includes_ci_and_adr_template_guidance() -> None:
     paths = check_residue_boundary._filter_scan_paths(  # noqa: SLF001
         [

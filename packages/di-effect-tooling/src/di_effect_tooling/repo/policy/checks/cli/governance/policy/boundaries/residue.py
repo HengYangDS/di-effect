@@ -418,6 +418,8 @@ def _active_alias_residue_issue(path: str, line_no: int, text: str) -> str:
         return f'{path}:{line_no} contains retired config extension alias marker'
     if _ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE.search(text):
         return f'{path}:{line_no} contains retired JSON config section marker'
+    if _ACTIVE_BOOTSTRAP_CONFIG_NOOP_RE.search(text):
+        return f'{path}:{line_no} contains retired bootstrap config no-op marker'
     return ''
 
 
@@ -682,6 +684,10 @@ _ACTIVE_CONTROL_PLANE_SESSION_ALIAS_RE = re.compile(
 _ACTIVE_TML_CONFIG_ALIAS_RE = re.compile(r"['\"]\.tml['\"]")
 _ACTIVE_JSON_CONFIG_SECTION_COMPAT_RE = re.compile(
     r'\bConfig section or JSON key path\b|\bJSON key path(?: only for compatibility)?\b'
+)
+_ACTIVE_BOOTSTRAP_CONFIG_NOOP_RE = re.compile(
+    r'\bCompatibility no-op retained\b|\bstable invocation surfaces\b',
+    re.I,
 )
 _MARKERS: tuple[tuple[str, Pattern[str]], ...] = (
     ('residue-boundary marker', re.compile(r'\bcompat(?:ibility)?\s+shim(?:s)?\b', re.I)),

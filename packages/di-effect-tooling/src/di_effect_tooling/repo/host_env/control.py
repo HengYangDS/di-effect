@@ -31,7 +31,6 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # ============================================================================
 
 _DESCRIPTION = 'Manage the canonical host development environment.'
-_COMPAT_OPTION_HELP = 'Compatibility no-op retained for stable invocation surfaces.'
 
 # ============================================================================
 # Definition Support
@@ -110,9 +109,6 @@ def run_python_command(args: object) -> int:
 def _add_common_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument('--repo-root', default='', help='Repository root override.')
     parser.add_argument('--manager', default='', help='Explicit host env manager override.')
-    parser.add_argument('--config', dest='config_path', default='', help=_COMPAT_OPTION_HELP)
-    parser.add_argument('--config-section', default='', help=_COMPAT_OPTION_HELP)
-    parser.add_argument('--log-json', action='store_true', help=_COMPAT_OPTION_HELP)
 
 
 def _resolve_cli_root(raw_value: str) -> Path:

@@ -27,7 +27,6 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # ============================================================================
 
 _DESCRIPTION = 'Resolve and install repo requirements groups.'
-_COMPAT_OPTION_HELP = 'Compatibility no-op retained for stable invocation surfaces.'
 
 # ============================================================================
 # Definition Support
@@ -84,9 +83,6 @@ def build_parser(
         action='store_true',
         help='Print the commands that would run without executing them.',
     )
-    parser.add_argument('--config', dest='config_path', default='', help=_COMPAT_OPTION_HELP)
-    parser.add_argument('--config-section', default='', help=_COMPAT_OPTION_HELP)
-    parser.add_argument('--log-json', action='store_true', help=_COMPAT_OPTION_HELP)
     return parser
 
 

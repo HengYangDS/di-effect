@@ -822,8 +822,8 @@ the owner metadata rather than hard-coded upgraded values.
 The residue-boundary proof MUST scan active repository guidance and fail closed when current
 surfaces present retired Python 3.6, py36, Pydantic 1 support claims, retired typing-backport
 guidance, retired typing-backport executable lane markers, retired control-plane session-conflict
-alias markers, retired config-extension alias markers, or retired JSON config-section compatibility
-markers as active authority.
+alias markers, retired config-extension alias markers, retired JSON config-section compatibility
+markers, or retired bootstrap config no-op markers as active authority.
 
 #### Scenario: active docs cannot preserve retired runtime guidance
 
@@ -892,6 +892,14 @@ markers as active authority.
 
 - GIVEN active package, tool, CI, githook, or active document surfaces introduce retired JSON
   config-section compatibility markers
+- WHEN `di-effect repo check governance residue-boundary --full-scope` runs
+- THEN the proof MUST fail with the concrete path and line
+- AND negative tests MAY keep those markers only as forbidden-surface evidence
+
+#### Scenario: active source cannot preserve retired bootstrap config no-ops
+
+- GIVEN active package, tool, CI, githook, or active document surfaces introduce retired bootstrap
+  config no-op markers
 - WHEN `di-effect repo check governance residue-boundary --full-scope` runs
 - THEN the proof MUST fail with the concrete path and line
 - AND negative tests MAY keep those markers only as forbidden-surface evidence
