@@ -14,7 +14,7 @@
 
 - [x] Replace active ADR typing-backport guidance with stdlib typing portability guidance.
 - [x] Extend residue-boundary scope and regression coverage for ADR templates and retired
-      typing-backport guidance.
+  typing-backport guidance.
 
 ---
 
