@@ -13,8 +13,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import cast
 
+import di_effect_tooling.repo.openspec_spec.control_plane_audit.residual as residual
 from di_effect_tooling.repo.artifact_defaults import OPENSPEC_ARTIFACTS
-from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
     build_control_plane_audit_integrity,
 )

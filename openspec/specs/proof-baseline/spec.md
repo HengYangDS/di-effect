@@ -1338,6 +1338,18 @@ but are not direct policy-file-backed registry entries.
 - AND maintainers MUST register the helper through the canonical surface registry rather than hiding
   it behind a forwarding wrapper or deleting the closure proof.
 
+### Requirement: Remote Changed-Scope Import Style Uses Full Module Namespace Imports
+
+Remote changed-scope policy proof MUST reject package submodule projection imports and require full
+module namespace imports for module bindings.
+
+#### Scenario: remote pushed delta rejects package submodule projection imports
+
+- GIVEN a pushed branch delta touches Python modules or tests
+- WHEN remote changed-scope policy runs the import-style proof
+- THEN submodule namespace bindings MUST use `import package.submodule as local_name`
+- AND `from package import submodule` forms MUST fail with the concrete file and line.
+
 [config-format-selection]: ../../../.config/tooling/repo/format_selection.toml
 [contract-artifact-defaults-absolute]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py
 [contract-artifact-defaults-python]: ../../../packages/di-effect-tooling/src/di_effect_tooling/repo/artifact_defaults.py

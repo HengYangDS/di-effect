@@ -4,11 +4,11 @@
 
 ## Why
 
-The SDD control-plane audit already derives top-level summary counts, boundary-class summary
-counts, and residual summary counts from the same row inventory. Residual summary consistency is
-verified, but the other summary surfaces can still drift if future report assembly code changes one
-projection path without updating the others. That leaves multiple derived count surfaces without a
-single verification point.
+The SDD control-plane audit already derives top-level summary counts, boundary-class summary counts,
+and residual summary counts from the same row inventory. Residual summary consistency is verified,
+but the other summary surfaces can still drift if future report assembly code changes one projection
+path without updating the others. That leaves multiple derived count surfaces without a single
+verification point.
 
 ## What Changes
 
@@ -41,9 +41,14 @@ None.
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected artifacts:
+
   - `var/artifacts/openspec/control_plane_audit.json`
   - `var/artifacts/openspec/control_plane_audit.md`
+
 - Affected tests:
+
   - focused control-plane audit payload and integrity tests

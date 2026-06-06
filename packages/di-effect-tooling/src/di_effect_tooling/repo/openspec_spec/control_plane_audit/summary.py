@@ -12,7 +12,7 @@ Boundary: derived summaries only; audit row construction and integrity checks st
 from collections.abc import Mapping
 from collections.abc import Sequence
 
-from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
+import di_effect_tooling.repo.openspec_spec.control_plane_audit.residual as residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_COVERED
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_GAP
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
@@ -157,8 +157,8 @@ def _sorted_count_items(raw: Mapping[str, object]) -> tuple[tuple[str, int], ...
 
 
 def _mapping(raw: object) -> Mapping[str, object]:
-    if isinstance(raw, dict):
-        return raw
+    if isinstance(raw, Mapping):
+        return {str(key): value for key, value in raw.items()}
     return {}
 
 

@@ -12,7 +12,7 @@ Boundary: row-shape diagnostics only; report assembly and Markdown rendering sta
 from collections.abc import Mapping
 from collections.abc import Sequence
 
-from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
+import di_effect_tooling.repo.openspec_spec.control_plane_audit.residual as residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_STATUSES
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_COMMAND
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_PATH

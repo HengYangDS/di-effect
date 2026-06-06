@@ -12,8 +12,8 @@ from typing import cast
 import pytest
 
 import di_effect_tooling.repo.openspec_spec.cli.control_plane_audit as control_plane_audit_module
+import di_effect_tooling.repo.openspec_spec.control_plane_audit.residual as residual
 from di_effect_core.runtime.clock.frozen import FrozenClock
-from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
     build_control_plane_audit_integrity,
 )
