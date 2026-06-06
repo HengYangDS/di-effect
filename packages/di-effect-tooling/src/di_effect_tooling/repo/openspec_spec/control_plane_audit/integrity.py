@@ -14,11 +14,15 @@ from collections.abc import Sequence
 
 from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_STATUSES
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_COMMAND
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_PATH
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KINDS
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     build_audit_summary_base,
 )
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_trace_summary
 
 # ============================================================================
 # Public API
@@ -30,6 +34,7 @@ def build_control_plane_audit_integrity(
     *,
     boundary_class_ids: Sequence[str],
     residual_summary: Mapping[str, object] | None = None,
+    trace_summary: Mapping[str, object] | None = None,
     top_level_summary: Mapping[str, object] | None = None,
     boundary_class_summaries: Mapping[str, Mapping[str, object]] | None = None,
 ) -> dict[str, object]:
@@ -58,6 +63,14 @@ def build_control_plane_audit_integrity(
         for index, row in enumerate(rows, start=1)
         if not str(row.get('path', '')).strip() and not str(row.get('command', '')).strip()
     ]
+    rows_without_known_trace_kind = [
+        _row_ref(row, index)
+        for index, row in enumerate(rows, start=1)
+        if _trace_kind(row) not in TRACE_KINDS
+    ]
+    rows_with_trace_kind_mismatch = [
+        _row_ref(row, index) for index, row in enumerate(rows, start=1) if _trace_kind_mismatch(row)
+    ]
     rows_without_status = [
         _row_ref(row, index)
         for index, row in enumerate(rows, start=1)
@@ -84,6 +97,10 @@ def build_control_plane_audit_integrity(
         rows,
         residual_summary=residual_summary,
     )
+    trace_summary_mismatches = _trace_summary_mismatches(
+        rows,
+        trace_summary=trace_summary,
+    )
     summary_surface_mismatches = _summary_surface_mismatches(
         rows,
         boundary_class_ids=boundary_class_ids,
@@ -95,6 +112,9 @@ def build_control_plane_audit_integrity(
         'row_ids_unique': not duplicate_row_ids and not rows_without_id,
         'boundary_classes_known': not unknown_boundary_classes and not rows_without_boundary_class,
         'rows_traceable': not rows_without_trace,
+        'trace_summary_matches_rows': not rows_without_known_trace_kind
+        and not rows_with_trace_kind_mismatch
+        and not trace_summary_mismatches,
         'coverage_status_known': not rows_without_status,
         'audit_mutation_disallowed': not rows_without_mutation_policy,
         'residual_disposition_known': not rows_with_unknown_residual_disposition
@@ -108,11 +128,14 @@ def build_control_plane_audit_integrity(
         + len(unknown_boundary_classes)
         + len(rows_without_boundary_class)
         + len(rows_without_trace)
+        + len(rows_without_known_trace_kind)
+        + len(rows_with_trace_kind_mismatch)
         + len(rows_without_status)
         + len(rows_without_mutation_policy)
         + len(rows_with_unknown_residual_disposition)
         + len(rows_with_unknown_resolution_channel)
         + len(residual_summary_mismatches)
+        + len(trace_summary_mismatches)
         + len(summary_surface_mismatches)
     )
     return {
@@ -124,11 +147,14 @@ def build_control_plane_audit_integrity(
         'unknown_boundary_classes': unknown_boundary_classes,
         'rows_without_boundary_class': rows_without_boundary_class,
         'rows_without_trace': rows_without_trace,
+        'rows_without_known_trace_kind': rows_without_known_trace_kind,
+        'rows_with_trace_kind_mismatch': rows_with_trace_kind_mismatch,
         'rows_without_status': rows_without_status,
         'rows_without_mutation_policy': rows_without_mutation_policy,
         'rows_with_unknown_residual_disposition': rows_with_unknown_residual_disposition,
         'rows_with_unknown_resolution_channel': rows_with_unknown_resolution_channel,
         'residual_summary_mismatches': residual_summary_mismatches,
+        'trace_summary_mismatches': trace_summary_mismatches,
         'summary_surface_mismatches': summary_surface_mismatches,
     }
 
@@ -159,6 +185,19 @@ def _is_residual_signal(row: Mapping[str, object]) -> bool:
     )
 
 
+def _trace_kind(row: Mapping[str, object]) -> str:
+    return str(row.get('trace_kind', '')).strip()
+
+
+def _trace_kind_mismatch(row: Mapping[str, object]) -> bool:
+    trace_kind = _trace_kind(row)
+    if trace_kind == TRACE_KIND_PATH:
+        return not str(row.get('path', '')).strip()
+    if trace_kind == TRACE_KIND_COMMAND:
+        return not str(row.get('command', '')).strip()
+    return False
+
+
 def _residual_summary_mismatches(
     rows: Sequence[Mapping[str, object]],
     *,
@@ -171,6 +210,19 @@ def _residual_summary_mismatches(
         key
         for key in ('row_count', 'dispositions', 'resolution_channels')
         if residual_summary.get(key) != expected.get(key)
+    ]
+
+
+def _trace_summary_mismatches(
+    rows: Sequence[Mapping[str, object]],
+    *,
+    trace_summary: Mapping[str, object] | None,
+) -> list[str]:
+    if trace_summary is None:
+        return []
+    expected = build_trace_summary(rows)
+    return [
+        key for key in ('row_count', 'trace_kinds') if trace_summary.get(key) != expected.get(key)
     ]
 
 

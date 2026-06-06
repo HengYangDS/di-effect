@@ -18,6 +18,14 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVE
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
 
 # ============================================================================
+# Types and Constants
+# ============================================================================
+
+TRACE_KIND_COMMAND = 'command'
+TRACE_KIND_PATH = 'path'
+TRACE_KINDS = frozenset((TRACE_KIND_COMMAND, TRACE_KIND_PATH))
+
+# ============================================================================
 # Public API
 # ============================================================================
 
@@ -65,6 +73,33 @@ def build_residual_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, ob
     }
 
 
+def build_trace_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
+    """Build derived trace-kind distribution counts from audit rows."""
+    trace_kinds = _value_counts_for_values(rows, 'trace_kind', TRACE_KINDS)
+    return {
+        'row_count': sum(trace_kinds.values()),
+        'trace_kinds': trace_kinds,
+    }
+
+
+def render_trace_summary_markdown(trace_summary: Mapping[str, object]) -> list[str]:
+    """Render trace-kind summary distribution tables."""
+    lines = [
+        '## Trace Summary',
+        '',
+        '| Metric | Count |',
+        '| --- | ---: |',
+        f'| Traced rows | {_summary_int(trace_summary, "row_count")} |',
+        '',
+        '| Trace kind | Count |',
+        '| --- | ---: |',
+    ]
+    for key, value in _sorted_count_items(_mapping(trace_summary.get('trace_kinds'))):
+        lines.append(f'| {_escape_table(key)} | {value} |')
+    lines.append('')
+    return lines
+
+
 def render_residual_summary_markdown(residual_summary: Mapping[str, object]) -> list[str]:
     """Render residual summary distribution tables."""
     lines = [
@@ -100,6 +135,19 @@ def _value_counts(rows: Sequence[Mapping[str, object]], key: str) -> dict[str, i
     for row in rows:
         value = str(row.get(key, '')).strip()
         if value:
+            counts[value] = counts.get(value, 0) + 1
+    return dict(sorted(counts.items()))
+
+
+def _value_counts_for_values(
+    rows: Sequence[Mapping[str, object]],
+    key: str,
+    accepted_values: frozenset[str],
+) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for row in rows:
+        value = str(row.get(key, '')).strip()
+        if value in accepted_values:
             counts[value] = counts.get(value, 0) + 1
     return dict(sorted(counts.items()))
 

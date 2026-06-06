@@ -503,6 +503,13 @@ changes.
 - AND each row MUST include either a repo-relative path or a public command identity
 - AND every row MUST mark direct mutation as disallowed from the audit surface
 
+#### Scenario: audit payload summarizes trace evidence kinds
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its JSON payload
+- THEN the payload MUST include a trace summary object
+- AND the trace summary MUST count rows by trace kind
+
 #### Scenario: audit command stays in help and type proof surfaces
 
 - GIVEN `di-effect repo openspec control-plane-audit` is published as a repository CLI command
@@ -606,6 +613,14 @@ changes.
   evidence
 - AND mismatched summary fields MUST be reported as review evidence
 - AND the audit command MUST remain read-only and non-blocking
+
+#### Scenario: audit integrity verifies trace summary consistency
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its integrity object
+- THEN integrity MUST verify that row trace kinds match row trace fields
+- AND integrity MUST verify that the trace summary matches row-level trace evidence
+- AND mismatched trace fields MUST be reported as review evidence
 
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 

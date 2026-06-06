@@ -21,13 +21,19 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_COVERED
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_GAP
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_COMMAND
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import TRACE_KIND_PATH
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     build_audit_summary_base,
 )
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_trace_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     render_residual_summary_markdown,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    render_trace_summary_markdown,
 )
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -37,7 +43,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 7
+CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 8
 
 _MUTABLE_TRUTH = 'mutable_truth'
 _DERIVED_PROJECTION = 'derived_projection'
@@ -78,6 +84,7 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
     """Build the read-only SDD control-plane audit payload."""
     rows = _audit_rows(root)
     residual_summary = build_residual_summary(rows)
+    trace_summary = build_trace_summary(rows)
     boundary_class_ids = tuple(boundary_class['id'] for boundary_class in _BOUNDARY_CLASSES)
     boundary_classes: list[dict[str, object]] = []
     boundary_class_summaries: dict[str, dict[str, int]] = {}
@@ -102,6 +109,7 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
         rows,
         boundary_class_ids=boundary_class_ids,
         residual_summary=residual_summary,
+        trace_summary=trace_summary,
         top_level_summary=summary_base,
         boundary_class_summaries=boundary_class_summaries,
     )
@@ -115,6 +123,7 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
         'generated_at': generated_at,
         'summary': summary,
         'integrity': integrity,
+        'trace_summary': trace_summary,
         'residual_summary': residual_summary,
         'boundary_classes': boundary_classes,
         'rows': list(rows),
@@ -126,6 +135,7 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
     lines = ['# OpenSpec SDD Control Plane Audit', '']
     summary = _mapping(payload.get('summary'))
     integrity = _mapping(payload.get('integrity'))
+    trace_summary = _mapping(payload.get('trace_summary'))
     residual_summary = _mapping(payload.get('residual_summary'))
     lines.extend(
         [
@@ -142,6 +152,7 @@ def render_control_plane_audit_markdown(payload: Mapping[str, object]) -> str:
         ]
     )
     lines.extend(_render_integrity_markdown(integrity))
+    lines.extend(render_trace_summary_markdown(trace_summary))
     lines.extend(render_residual_summary_markdown(residual_summary))
     for boundary_class in _boundary_classes(payload):
         title = str(boundary_class.get('title', boundary_class.get('id', 'Boundary Class')))
@@ -404,6 +415,7 @@ def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
         'row_ids_unique',
         'boundary_classes_known',
         'rows_traceable',
+        'trace_summary_matches_rows',
         'coverage_status_known',
         'audit_mutation_disallowed',
         'residual_disposition_known',
@@ -445,7 +457,7 @@ def _path_row(
     row.update(
         {
             'path': path,
-            'trace_kind': 'path',
+            'trace_kind': TRACE_KIND_PATH,
             'observed_count': observed_count,
             'required_count': required_count,
             'coverage_status': coverage_status,
@@ -480,7 +492,7 @@ def _projection_row(
     row.update(
         {
             'command': command,
-            'trace_kind': 'command',
+            'trace_kind': TRACE_KIND_COMMAND,
             'related_paths': related_paths,
             'coverage_status': COVERAGE_COVERED,
             'review_classification': 'projection',
@@ -503,7 +515,7 @@ def _command_row(
     row.update(
         {
             'command': command,
-            'trace_kind': 'command',
+            'trace_kind': TRACE_KIND_COMMAND,
             'coverage_status': COVERAGE_COVERED,
             'review_classification': 'gate',
             'status_reason': 'validation gate command identity is registered',
@@ -533,7 +545,7 @@ def _residual_row(
     row.update(
         {
             'command': evidence_command,
-            'trace_kind': 'command',
+            'trace_kind': TRACE_KIND_COMMAND,
             'related_paths': [related_path],
             'coverage_status': COVERAGE_REVIEW,
             'review_classification': residual.RESIDUAL_REVIEW_CLASSIFICATION,
