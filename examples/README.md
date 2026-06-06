@@ -133,5 +133,6 @@ di-effect repo governance external-run \
 
 - [`index.md`](index.md): concise example lookup by subject and public entrypoint.
 - [`reference.md`](reference.md): command, pattern, and support-boundary reference.
-- [`follow-up-plan.md`](follow-up-plan.md): catalog authority, closed issues, and follow-up plan.
+- [`catalog-governance.md`](catalog-governance.md): catalog authority, closed issues, and follow-up
+  plan.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): rules for adding or moving examples.

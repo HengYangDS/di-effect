@@ -57,7 +57,7 @@ None.
   - `examples/pipeline_dsl/pipeline_steps.py`
   - `packages/di-effect-tooling/src/di_effect_tooling/workflow/execution/example_catalog.py`
   - `tests/integration/examples/test_examples_index.py`
-  - `examples/current-state.md`
+  - `examples/catalog-governance.md`
   - `examples/reference.md`
 
 - Interfaces, migrations, or operational risks:

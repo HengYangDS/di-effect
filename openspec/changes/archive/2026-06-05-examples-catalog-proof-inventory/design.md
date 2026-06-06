@@ -70,7 +70,7 @@ code.
 
 - Move workflow controls to catalog constants.
 - Fix stale example imports/API usage exposed by the expanded proof.
-- Keep future follow-up work in `examples/follow-up-plan.md` until it becomes implementation.
+- Keep future follow-up work in `examples/catalog-governance.md` until it becomes implementation.
 
 ---
 
