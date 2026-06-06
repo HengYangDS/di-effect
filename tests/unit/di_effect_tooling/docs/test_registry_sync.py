@@ -169,7 +169,10 @@ def test_render_registry_toml_supports_optional_relation_arrays() -> None:
                 'portal': True,
                 'subject': 'docos',
                 'canonical_for': ['docos'],
-                'derived_from': ['operations/blueprint/bp-003-docos-design.md'],
+                'derived_from': [
+                    'operations/blueprint/bp-003-docos-design.md',
+                    'guides/reference/documentation-operating-model.md',
+                ],
                 'supersedes': [],
                 'notes': '',
             }
@@ -179,7 +182,12 @@ def test_render_registry_toml_supports_optional_relation_arrays() -> None:
 
     assert 'subject = "docos"' in content
     assert 'canonical_for = ["docos"]' in content
-    assert 'derived_from = ["operations/blueprint/bp-003-docos-design.md"]' in content
+    assert (
+        'derived_from = [\n'
+        '  "operations/blueprint/bp-003-docos-design.md",\n'
+        '  "guides/reference/documentation-operating-model.md",\n'
+        ']' in content
+    )
     assert 'supersedes =' not in content
 
 

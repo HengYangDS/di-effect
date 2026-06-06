@@ -1673,6 +1673,15 @@ than independent authority.
 - THEN list relation fields MUST be rendered as TOML arrays
 - AND absent or empty optional relation fields MUST NOT be emitted as empty string fields
 
+#### Scenario: registry rendering remains formatter-stable
+
+- GIVEN a synchronized registry document row contains a relation list whose one-line TOML assignment
+  exceeds the tracked TOML column width
+- WHEN the registry TOML renderer emits `docs/_meta/registry.toml`
+- THEN the relation list MUST be rendered as a multiline TOML array compatible with the tracked TOML
+  formatter
+- AND `di-effect docs sync registry --check` MUST agree with the formatted tracked registry output
+
 #### Scenario: generated artifacts project registry relation metadata
 
 - GIVEN a registry document row includes subject-authority relation fields

@@ -21,6 +21,7 @@ from di_effect_tooling.runtime.shape import string_sequence
 # ============================================================================
 
 _META_KEYS = ('version', 'status', 'owner', 'updated', 'source')
+_TOML_COLUMN_WIDTH = 100
 
 # ============================================================================
 # Public API
@@ -266,7 +267,7 @@ def _extend_meta_toml(lines: list[str], meta: object) -> None:
     lines.append('[meta]')
     for key in _META_KEYS:
         if key in meta_mapping:
-            lines.append(f'{key} = {_toml_value(meta_mapping[key])}')
+            _extend_toml_assignment(lines, key, meta_mapping[key])
     lines.append('')
 
 
@@ -276,9 +277,9 @@ def _extend_domain_toml(lines: list[str], domain: object) -> None:
         return
     lines.append('[[domains]]')
     for key in ('code', 'name'):
-        lines.append('{} = {}'.format(key, _toml_value(domain_mapping.get(key, ''))))
+        _extend_toml_assignment(lines, key, domain_mapping.get(key, ''))
     prefixes = string_sequence(domain_mapping.get('prefixes'))
-    lines.append('prefixes = [{}]'.format(', '.join(_toml_value(str(item)) for item in prefixes)))
+    _extend_toml_assignment(lines, 'prefixes', prefixes)
     lines.append('')
 
 
@@ -292,8 +293,18 @@ def _extend_document_toml(lines: list[str], document: object) -> None:
             document_mapping.get(key)
         ):
             continue
-        lines.append('{} = {}'.format(key, _toml_value(document_mapping.get(key, ''))))
+        _extend_toml_assignment(lines, key, document_mapping.get(key, ''))
     lines.append('')
+
+
+def _extend_toml_assignment(lines: list[str], key: str, value: object) -> None:
+    rendered = _toml_value(value)
+    if _should_expand_toml_array(key, rendered, value):
+        lines.append(f'{key} = [')
+        lines.extend(f'  {_toml_value(item)},' for item in _toml_sequence(value))
+        lines.append(']')
+        return
+    lines.append(f'{key} = {rendered}')
 
 
 def _toml_value(value: object) -> str:
@@ -304,6 +315,16 @@ def _toml_value(value: object) -> str:
     if isinstance(value, Sequence) and not isinstance(value, str):
         return '[{}]'.format(', '.join(_toml_value(item) for item in value))
     return dump_json_document(str(value), indent=None, ensure_ascii=True)
+
+
+def _should_expand_toml_array(key: str, rendered: str, value: object) -> bool:
+    return bool(_toml_sequence(value) and len(f'{key} = {rendered}') > _TOML_COLUMN_WIDTH)
+
+
+def _toml_sequence(value: object) -> tuple[object, ...]:
+    if isinstance(value, Sequence) and not isinstance(value, str):
+        return tuple(value)
+    return ()
 
 
 def _has_toml_value(value: object) -> bool:
