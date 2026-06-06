@@ -4407,6 +4407,117 @@
       "version_flag": false
     },
     {
+      "command": "di-effect repo task-branch experiment-absorb-winner",
+      "help_exit_code": 0,
+      "options": [
+        "--archive-root",
+        "--config",
+        "--config-section",
+        "--delete",
+        "--expected-primary-branch",
+        "--experiment-slug",
+        "--help",
+        "--log-json",
+        "--path",
+        "--promote-master"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/absorb_winner.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch experiment-audit",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--experiment-slug",
+        "--help",
+        "--log-json",
+        "--max-candidates",
+        "--output-json-path",
+        "--strict",
+        "--winner-candidate"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/audit.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch experiment-compare",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--experiment-slug",
+        "--help",
+        "--log-json",
+        "--max-candidates",
+        "--max-evidence-refs-per-cand",
+        "--output-json-path",
+        "--winner-candidate"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/comparison.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch experiment-create-candidate",
+      "help_exit_code": 0,
+      "options": [
+        "--base-ref",
+        "--config",
+        "--config-section",
+        "--expected-primary-branch",
+        "--experiment-slug",
+        "--help",
+        "--log-json",
+        "--path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/create_candidate.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch experiment-dispose-candidate",
+      "help_exit_code": 0,
+      "options": [
+        "--archive-ref",
+        "--archive-root",
+        "--config",
+        "--config-section",
+        "--delete",
+        "--disposition",
+        "--evidence-ref",
+        "--expected-primary-branch",
+        "--experiment-slug",
+        "--help",
+        "--log-json",
+        "--reason",
+        "--retire-worktree"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/dispose_candidate.py",
+      "version_flag": false
+    },
+    {
+      "command": "di-effect repo task-branch experiment-status",
+      "help_exit_code": 0,
+      "options": [
+        "--config",
+        "--config-section",
+        "--experiment-slug",
+        "--help",
+        "--log-json",
+        "--max-candidates",
+        "--max-evidence-refs-per-cand",
+        "--output-json-path"
+      ],
+      "short_options": [],
+      "source": "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/cli/experiment/status.py",
+      "version_flag": false
+    },
+    {
       "command": "di-effect repo task-branch export-submit",
       "help_exit_code": 0,
       "options": [

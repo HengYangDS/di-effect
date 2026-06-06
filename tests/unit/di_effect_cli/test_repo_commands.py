@@ -195,6 +195,48 @@ def test_workspace_mcp_smoke_public_command_preserves_ensure_venv(
             ),
         ),
         (
+            ['repo', 'task-branch', 'experiment-create-candidate', '--help'],
+            (
+                'Create one experiment candidate task worktree.',
+                'CANDIDATE',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'experiment-status', '--help'],
+            (
+                'Build a read-only experiment-lane status report.',
+                '--experiment-slug',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'experiment-compare', '--help'],
+            (
+                'Build a read-only experiment-lane comparison matrix.',
+                '--winner-candidate',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'experiment-audit', '--help'],
+            (
+                'Audit one experiment lane for closeout readiness.',
+                '--strict',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'experiment-absorb-winner', '--help'],
+            (
+                'Absorb one selected experiment candidate.',
+                'WINNER_CANDIDATE',
+            ),
+        ),
+        (
+            ['repo', 'task-branch', 'experiment-dispose-candidate', '--help'],
+            (
+                'Dispose one non-winning experiment candidate.',
+                '--evidence-ref',
+            ),
+        ),
+        (
             ['repo', 'task-worktree', 'create', '--help'],
             (
                 'Create one task worktree.',

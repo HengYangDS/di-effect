@@ -327,6 +327,7 @@ owned_paths = [
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/integration/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/design_prep_ledger.py",
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/experiment/",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/materialization.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/preservation.py",
   "packages/di-effect-tooling/src/di_effect_tooling/repo/task_branch/replay_probe.py",
@@ -335,8 +336,24 @@ owned_paths = [
 allowed_dependency_ids = [
   "mod:di-effect-tooling.git",
   "mod:di-effect-tooling.process",
+  "mod:di-effect-tooling.repo.artifact_defaults",
   "mod:di-effect-tooling.repo.naming",
   "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_worktree",
+]
+
+[[module_scope]]
+module_scope_id = "mod:di-effect-tooling.repo.task_experiment"
+module_scope = "di-effect-tooling.repo.task_experiment"
+assembly_id = "pkg:di-effect-tooling"
+assembly = "di-effect-tooling"
+owned_paths = [
+  "packages/di-effect-tooling/src/di_effect_tooling/repo/task_experiment/",
+]
+allowed_dependency_ids = [
+  "mod:di-effect-tooling.repo.infrastructure",
+  "mod:di-effect-tooling.repo.task_branch",
+  "mod:di-effect-tooling.repo.task_closeout",
   "mod:di-effect-tooling.repo.task_worktree",
 ]
 
@@ -355,6 +372,7 @@ allowed_dependency_ids = [
   "mod:di-effect-tooling.repo.infrastructure",
   "mod:di-effect-tooling.repo.policy",
   "mod:di-effect-tooling.repo.task_branch",
+  "mod:di-effect-tooling.repo.task_experiment",
 ]
 
 [[module_scope]]

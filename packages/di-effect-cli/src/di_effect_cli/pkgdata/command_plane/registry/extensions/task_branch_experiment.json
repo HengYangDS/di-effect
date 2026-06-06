@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "authority": "packages/di-effect-cli/src/di_effect_cli/pkgdata/command_plane/registry/extensions/task_branch_experiment.json",
+  "commands": [
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-create-candidate"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.create_candidate",
+      "help": "Create or reuse one experiment candidate task worktree.",
+      "example": "di-effect repo task-branch experiment-create-candidate option-a --experiment-slug kernel-map-probe"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-status"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.status",
+      "help": "Build a read-only status report for one experiment lane.",
+      "example": "di-effect repo task-branch experiment-status --experiment-slug kernel-map-probe"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-compare"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.comparison",
+      "help": "Build a retained-evidence comparison matrix for one experiment lane.",
+      "example": "di-effect repo task-branch experiment-compare --experiment-slug kernel-map-probe --winner-candidate option-a"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-audit"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.audit",
+      "help": "Audit experiment-lane closure readiness.",
+      "example": "di-effect repo task-branch experiment-audit --experiment-slug kernel-map-probe --winner-candidate option-a --strict"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-absorb-winner"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.absorb_winner",
+      "help": "Absorb one selected experiment candidate through task closeout.",
+      "example": "di-effect repo task-branch experiment-absorb-winner option-a --experiment-slug kernel-map-probe"
+    },
+    {
+      "path": [
+        "repo",
+        "task-branch",
+        "experiment-dispose-candidate"
+      ],
+      "module": "di_effect_tooling.repo.task_branch.cli.experiment.dispose_candidate",
+      "help": "Record one non-winning experiment candidate disposition.",
+      "example": "di-effect repo task-branch experiment-dispose-candidate option-b --experiment-slug kernel-map-probe --disposition superseded --reason \"winner covers the invariant\" --evidence-ref var/artifacts/experiments/kernel-map-probe/comparison.json"
+    }
+  ]
+}
