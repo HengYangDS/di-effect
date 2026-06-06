@@ -2,7 +2,7 @@
 #    uv pip compile --python 3.12 --universal --no-strip-markers .config/requirements/requirements-optional-pydantic-orchestration.txt -o .config/requirements/requirements-optional-pydantic-orchestration.lock
 a2wsgi==1.10.10
     # via apache-airflow-core
-aiosmtplib==5.1.0
+aiosmtplib==5.1.1
     # via apache-airflow-providers-smtp
 aiosqlite==0.21.0
     # via
@@ -68,7 +68,7 @@ apache-airflow-task-sdk==1.2.2
     #   apache-airflow-core
 apache-dolphinscheduler==4.1.0
     # via -r .config/requirements/requirements-optional-pydantic-orchestration.txt
-apprise==1.10.0
+apprise==1.11.0
     # via prefect
 argcomplete==3.6.3
     # via apache-airflow-core
@@ -94,9 +94,9 @@ babel==2.18.0
     # via apache-airflow-task-sdk
 beartype==0.22.9
     # via py-key-value-aio
-boto3==1.43.17
+boto3==1.43.24
     # via apache-dolphinscheduler
-botocore==1.43.17
+botocore==1.43.24
     # via
     #   boto3
     #   s3transfer
@@ -149,7 +149,7 @@ coolname==5.0.0
     # via prefect
 crcmod==1.7
     # via oss2
-cron-descriptor==2.0.8
+cron-descriptor==2.1.0
     # via apache-airflow-core
 croniter==6.2.2
     # via apache-airflow-core
@@ -193,7 +193,7 @@ fastapi==0.136.3
     #   prefect
 fastapi-cli==0.0.24
     # via fastapi
-filelock==3.29.0
+filelock==3.29.1
     # via dagster
 fsspec==2026.4.0
     # via
@@ -220,13 +220,13 @@ griffelib==2.0.2
     # via
     #   griffe
     #   griffecli
-grpcio==1.80.0
+grpcio==1.81.0
     # via
     #   -r .config/requirements/requirements-optional-pydantic-orchestration.txt
     #   dagster
     #   grpcio-health-checking
     #   opentelemetry-exporter-otlp-proto-grpc
-grpcio-health-checking==1.80.0
+grpcio-health-checking==1.81.0
     # via
     #   -r .config/requirements/requirements-optional-pydantic-orchestration.txt
     #   dagster
@@ -258,7 +258,7 @@ humanize==4.15.0
     #   prefect
 hyperframe==6.1.0
     # via h2
-idna==3.17
+idna==3.18
     # via
     #   anyio
     #   email-validator
@@ -406,7 +406,7 @@ pluggy==1.6.0
     #   apache-airflow-core
     #   apache-airflow-task-sdk
     #   prefect
-prefect==3.7.3
+prefect==3.7.4
     # via -r .config/requirements/requirements-optional-pydantic-orchestration.txt
 prometheus-client==0.25.0
     # via
@@ -454,7 +454,7 @@ pydantic-settings==2.14.1
     # via
     #   fastapi
     #   prefect
-pydocket==0.21.0
+pydocket==0.21.1
     # via prefect
 pygments==2.20.0
     # via
@@ -489,7 +489,7 @@ python-gitlab==8.4.0
     # via apache-dolphinscheduler
 python-json-logger==4.1.0
     # via pydocket
-python-multipart==0.0.29
+python-multipart==0.0.32
     # via fastapi
 python-slugify==8.0.4
     # via
@@ -500,7 +500,7 @@ pytz==2026.2
     #   dagster
     #   dateparser
     #   prefect
-pywin32==311 ; sys_platform == 'win32'
+pywin32==312 ; sys_platform == 'win32'
     # via
     #   dagster
     #   docker
@@ -558,7 +558,7 @@ rich-argparse==1.8.0
     # via apache-airflow-core
 rich-rst==2.0.1
     # via cyclopts
-rich-toolkit==0.19.10
+rich-toolkit==0.20.1
     # via fastapi-cli
 rpds-py==2026.5.1
     # via
@@ -600,7 +600,7 @@ sqlalchemy==2.0.50
     #   prefect
 sqlparse==0.5.5
     # via apache-airflow-providers-common-sql
-starlette==1.2.0
+starlette==1.2.1
     # via
     #   apache-airflow-core
     #   cadwyn
@@ -608,7 +608,7 @@ starlette==1.2.0
     #   prefect
 stmdency==0.0.5
     # via apache-dolphinscheduler
-structlog==25.5.0
+structlog==26.1.0
     # via
     #   apache-airflow-core
     #   apache-airflow-task-sdk
@@ -637,9 +637,9 @@ tomlkit==0.15.0
     # via dagster-shared
 toposort==1.10
     # via dagster
-tqdm==4.67.3
+tqdm==4.68.1
     # via dagster
-typer==0.26.3
+typer==0.26.7
     # via
     #   fastapi-cli
     #   pydocket
@@ -709,7 +709,7 @@ urllib3==2.7.0
     #   requests
 uuid6==2025.0.1
     # via apache-airflow-core
-uvicorn==0.48.0
+uvicorn==0.49.0
     # via
     #   apache-airflow-core
     #   fastapi

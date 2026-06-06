@@ -2,7 +2,7 @@
 #    uv pip compile --python 3.12 --universal --no-strip-markers .config/requirements/requirements-dev.txt -o .config/requirements/requirements-dev.lock
 accessible-pygments==0.0.5 ; python_full_version < '3.15'
     # via furo
-alabaster==0.7.16 ; python_full_version < '3.15'
+alabaster==1.0.0 ; python_full_version < '3.15'
     # via sphinx
 allure-pytest==2.16.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
@@ -80,7 +80,7 @@ colorama==0.4.6 ; python_full_version < '3.15' or sys_platform == 'win32'
     #   typer
 coverage==7.14.1
     # via pytest-cov
-cyclonedx-python-lib==11.7.0 ; python_full_version < '3.15'
+cyclonedx-python-lib==11.8.0 ; python_full_version < '3.15'
     # via pip-audit
 cyclopts==4.16.1
     # via -r .config/requirements/requirements-dev.txt
@@ -92,7 +92,7 @@ deptry==0.25.1 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 dill==0.4.1 ; python_full_version < '3.15'
     # via pylint
-distlib==0.4.0 ; python_full_version < '3.15'
+distlib==0.4.1 ; python_full_version < '3.15'
     # via virtualenv
 docformatter==1.7.8 ; python_full_version < '3.14'
     # via -r .config/requirements/requirements-dev.txt
@@ -104,7 +104,7 @@ docstring-parser==0.18.0
     #   cyclopts
 docstring-parser-fork==0.0.14 ; python_full_version < '3.15'
     # via pydoclint
-docutils==0.20.1 ; python_full_version < '3.15'
+docutils==0.22.4 ; python_full_version < '3.15'
     # via
     #   myst-parser
     #   sphinx
@@ -116,7 +116,7 @@ faker==40.21.0
     # via -r .config/requirements/requirements-dev.txt
 fastapi==0.136.3
     # via -r .config/requirements/requirements-dev.txt
-filelock==3.29.0 ; python_full_version < '3.15'
+filelock==3.29.1 ; python_full_version < '3.15'
     # via
     #   cachecontrol
     #   python-discovery
@@ -132,11 +132,11 @@ grimp==3.14 ; python_full_version < '3.15'
     #   import-linter
 h11==0.16.0
     # via uvicorn
-hypothesis==6.155.1 ; python_full_version < '3.15'
+hypothesis==6.155.2 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 identify==2.6.19 ; python_full_version < '3.15'
     # via pre-commit
-idna==3.17
+idna==3.18
     # via
     #   anyio
     #   requests
@@ -226,7 +226,7 @@ pathspec==1.1.1 ; python_full_version < '3.15'
     # via
     #   black
     #   mypy
-pip==26.1.1 ; python_full_version < '3.15'
+pip==26.1.2 ; python_full_version < '3.15'
     # via pip-api
 pip-api==0.0.34 ; python_full_version < '3.15'
     # via pip-audit
@@ -356,7 +356,7 @@ rust-just==1.51.0 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 shellingham==1.5.4
     # via typer
-snowballstemmer==3.1.0 ; python_full_version < '3.15'
+snowballstemmer==3.1.1 ; python_full_version < '3.15'
     # via sphinx
 sortedcontainers==2.4.0 ; python_full_version < '3.15'
     # via
@@ -364,7 +364,7 @@ sortedcontainers==2.4.0 ; python_full_version < '3.15'
     #   hypothesis
 soupsieve==2.8.4 ; python_full_version < '3.15'
     # via beautifulsoup4
-sphinx==9.0.4 ; python_full_version < '3.15'
+sphinx==9.1.0 ; python_full_version < '3.15'
     # via
     #   furo
     #   myst-parser
@@ -394,7 +394,7 @@ sphinxcontrib-serializinghtml==2.0.0 ; python_full_version < '3.15'
     # via sphinx
 sqlalchemy==2.0.50
     # via -r .config/requirements/requirements-dev.txt
-starlette==1.2.0
+starlette==1.2.1
     # via fastapi
 stdlib-list==0.12.0 ; python_full_version < '3.15'
     # via pydeps
@@ -413,9 +413,9 @@ tomlkit==0.15.0 ; python_full_version < '3.15'
     # via pylint
 tox==4.55.1 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
-tqdm==4.67.3 ; python_full_version < '3.15'
+tqdm==4.68.1 ; python_full_version < '3.15'
     # via docstr-coverage
-ty==0.0.43 ; python_full_version < '3.15'
+ty==0.0.44 ; python_full_version < '3.15'
     # via -r .config/requirements/requirements-dev.txt
 typer==0.26.7
     # via -r .config/requirements/requirements-dev.txt
@@ -445,9 +445,9 @@ urllib3==2.7.0 ; python_full_version < '3.15'
     # via requests
 uvicorn==0.49.0
     # via -r .config/requirements/requirements-dev.txt
-virtualenv==21.4.1 ; python_full_version < '3.15'
+virtualenv==21.4.2 ; python_full_version < '3.15'
     # via
     #   pre-commit
     #   tox
-wcwidth==0.7.0 ; python_full_version < '3.15'
+wcwidth==0.8.0 ; python_full_version < '3.15'
     # via mdformat-gfm

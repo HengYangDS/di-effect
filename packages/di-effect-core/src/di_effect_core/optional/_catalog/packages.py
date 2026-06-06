@@ -1,8 +1,11 @@
 """Optional package descriptor records.
 
-Responsibility: own normalized third-party package records for the optional catalog.
-Usage: imported by the public catalog interface when resolving package facts.
-Boundary: static descriptor construction only; no optional package imports.
+Responsibility:
+    Own normalized third-party package records for the optional catalog.
+Usage:
+    Imported by the public catalog interface when resolving package facts.
+Boundary:
+    Static descriptor construction only; no optional package imports.
 """
 
 # ============================================================================
@@ -84,7 +87,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             'bidict',
             '0.23.1',
         ),
-        _package(ids.ECOSYSTEM_PACKAGE_BOTO3, 'boto3', '1.43.22'),
+        _package(ids.ECOSYSTEM_PACKAGE_BOTO3, 'boto3', '1.43.24'),
         _package(
             ids.ECOSYSTEM_PACKAGE_CRONITER,
             'croniter',
@@ -262,7 +265,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
             min_python='3.7',
         ),
         _package(ids.ECOSYSTEM_PACKAGE_POLARS, 'polars', '1.41.2'),
-        _package(ids.ECOSYSTEM_PACKAGE_PREFECT, 'prefect', '3.7.3'),
+        _package(ids.ECOSYSTEM_PACKAGE_PREFECT, 'prefect', '3.7.4'),
         _package(
             ids.ECOSYSTEM_PACKAGE_PROMETHEUS_CLIENT,
             'prometheus_client',
@@ -350,7 +353,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_STRUCTLOG,
             'structlog',
-            '25.5.0',
+            '26.1.0',
         ),
         _package(ids.ECOSYSTEM_PACKAGE_TEMPORALIO, 'temporalio', '1.28.0'),
         _package(
@@ -366,7 +369,7 @@ _PACKAGES: Mapping[str, OptionalDependencyDescriptor] = {
         _package(
             ids.ECOSYSTEM_PACKAGE_TQDM,
             'tqdm',
-            '4.67.3',
+            '4.68.1',
         ),
         _package(
             ids.ECOSYSTEM_PACKAGE_WRAPT,

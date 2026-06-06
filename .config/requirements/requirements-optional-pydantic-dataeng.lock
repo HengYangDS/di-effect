@@ -5,7 +5,7 @@ agate==1.9.1
     #   dbt-adapters
     #   dbt-common
     #   dbt-core
-altair==6.1.0
+altair==6.2.1
     # via great-expectations
 annotated-doc==0.0.4
     # via fastapi
@@ -101,7 +101,7 @@ distributed==2023.7.1
     #   dask-sql
 fastapi==0.136.3
     # via dask-sql
-filelock==3.29.0
+filelock==3.29.1
     # via ray
 fsspec==2026.4.0
     # via
@@ -111,11 +111,11 @@ googleapis-common-protos==1.75.0
     # via opentelemetry-exporter-otlp-proto-http
 great-expectations==1.18.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
-grpcio==1.80.0
+grpcio==1.81.0
     # via
     #   -r .config/requirements/requirements-optional-pydantic-dataeng.txt
     #   grpcio-health-checking
-grpcio-health-checking==1.80.0
+grpcio-health-checking==1.81.0
     # via -r .config/requirements/requirements-optional-pydantic-dataeng.txt
 h11==0.16.0
     # via
@@ -127,7 +127,7 @@ httpx==0.28.1
     # via
     #   -r .config/requirements/requirements-optional-pydantic-dataeng.txt
     #   dask-sql
-idna==3.17
+idna==3.18
     # via
     #   anyio
     #   httpx
@@ -189,7 +189,7 @@ msgpack==1.1.2
     #   distributed
     #   mashumaro
     #   ray
-narwhals==2.21.2
+narwhals==2.22.1
     # via altair
 networkx==3.6.1
     # via dbt-core
@@ -350,7 +350,7 @@ sqlparse==0.5.5
     # via
     #   dbt-core
     #   soda-core
-starlette==1.2.0
+starlette==1.2.1
     # via fastapi
 tabulate==0.10.0
     # via dask-sql
@@ -365,7 +365,7 @@ toolz==1.1.0
     #   partd
 tornado==6.5.6
     # via distributed
-tqdm==4.67.3
+tqdm==4.68.1
     # via great-expectations
 typeguard==4.5.2
     # via inflect
@@ -409,9 +409,9 @@ urllib3==2.7.0
     # via
     #   distributed
     #   requests
-uvicorn==0.48.0
+uvicorn==0.49.0
     # via dask-sql
-wcwidth==0.7.0
+wcwidth==0.8.0
     # via prompt-toolkit
 wrapt==2.2.1
     # via deprecated

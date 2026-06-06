@@ -41,7 +41,7 @@ dependencies = [
 # Capability Extras
 # ---------------------------------------------------------------------------
 logging = [
-  "structlog>=25.5.0",
+  "structlog>=26.1.0",
 ]
 
 metrics = [

@@ -56,7 +56,7 @@ dolphinscheduler = [
 ]
 
 prefect = [
-  "prefect>=3.7.3",
+  "prefect>=3.7.4",
 ]
 
 kafka = [

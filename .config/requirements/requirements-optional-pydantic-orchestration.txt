@@ -18,6 +18,6 @@ apache-dolphinscheduler>=4.1.0
 dagster>=1.13.8
 kafka-python>=2.3.2
 pika>=1.4.1
-prefect>=3.7.3
+prefect>=3.7.4
 rx>=3.2.0
 temporalio>=1.28.0

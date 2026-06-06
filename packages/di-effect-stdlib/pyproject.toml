@@ -87,7 +87,7 @@ datetime = [
 ]
 
 logging = [
-  "structlog>=25.5.0",
+  "structlog>=26.1.0",
   "rich>=15.0.0",
 ]
 

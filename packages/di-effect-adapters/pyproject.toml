@@ -57,7 +57,7 @@ kafka = [
 ]
 
 boto3 = [
-  "boto3>=1.43.22",
+  "boto3>=1.43.24",
 ]
 
 dolphindb = [

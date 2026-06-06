@@ -53,11 +53,11 @@ base = [
   "pytest-benchmark>=5.2.3",
   "pytest-asyncio>=1.4.0",
   "allure-pytest>=2.16.0",
-  "hypothesis>=6.155.1",
+  "hypothesis>=6.155.2",
   "docstr-coverage>=2.3.2",
   "tox>=4.55.1",
   "chardet>=7.4.3,<8",
-  "ty==0.0.43",
+  "ty==0.0.44",
   "rust-just==1.51.0",
   "build>=1.5.0",
   "mdformat==1.0.0",
@@ -210,7 +210,7 @@ LOG_LEVEL = "DEBUG"
 # ------------------------------------------------------------------------------
 # Coverage (lists below are auto-synced; do not edit by hand)
 # SSOT: packages/*/pyproject.toml project.name + src layout
-# Sync: di-effect repo tool-stack sync lists
+# Sync: tool-stack list synchronization workflow.
 # ------------------------------------------------------------------------------
 
 [tool.coverage.run]
@@ -260,7 +260,7 @@ directory = "var/reports/tests/htmlcov"
 # ------------------------------------------------------------------------------
 # Mypy (lists below are auto-synced; do not edit by hand)
 # SSOT: packages/*/pyproject.toml project.name + src layout
-# Sync: di-effect repo tool-stack sync lists
+# Sync: tool-stack list synchronization workflow.
 # ------------------------------------------------------------------------------
 
 [tool.mypy]
