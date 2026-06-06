@@ -20,7 +20,7 @@ from examples.core._injector_providers.runner import run_injector_providers_demo
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
     return run_injector_providers_demo()
 

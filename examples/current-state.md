@@ -34,6 +34,7 @@ competing hand-written inventories.
 | Public code retained stale runtime idioms.       | Factory, marker, computation, and pipeline DSL runners now use current DI and local-runner contracts.             |
 | Data-platform proof kinds were implicit.         | The catalog now splits payload runners, exit-code runners, opt-in e2e, and spec sources.                          |
 | Data-platform public `main()` shapes were broad. | Public entrypoints now declare `dict[str, object]` payloads or `int` exit-code contracts.                         |
+| Core and pipeline DSL proof kinds were implicit. | Public local smoke runners now classify as exit-code examples and declare `main() -> int`.                        |
 
 ---
 
@@ -46,6 +47,8 @@ competing hand-written inventories.
 - Add only fast narrative examples to `DEFAULT_EXAMPLE_PATHS`.
 - Add runnable data-platform examples to `DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS`.
 - Keep e2e examples behind explicit opt-in flags.
+- Keep `PUBLIC_PAYLOAD_EXAMPLE_PATHS`, `PUBLIC_EXIT_CODE_EXAMPLE_PATHS`, and
+  `PUBLIC_SPEC_SOURCE_PATHS` as the public proof-kind contract.
 
 ### Phase 2: Normalize Public Example Shape
 
@@ -53,6 +56,8 @@ competing hand-written inventories.
 - Replace old architecture posture wording with subject and proof wording.
 - Keep private `_...` implementation modules out of public navigation tables.
 - Ensure every new public runner returns a deterministic payload or exit code that tests can assert.
+- Use `dict[str, object]` for payload runners, `int` for exit-code runners, and no `main()` for
+  public spec-source modules.
 
 ### Phase 3: Tighten Data-Platform Semantics
 

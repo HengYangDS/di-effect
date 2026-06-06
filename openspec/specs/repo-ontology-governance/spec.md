@@ -440,12 +440,13 @@ without introducing second owner layers, generated runtime state, or path-shaped
 - AND the index projection MUST include every cataloged public Python entrypoint
 - AND default sweep entries, runnable data-platform entries, non-runner spec-source entries, and
   opt-in e2e entries MUST remain distinguishable in that catalog
-- AND data-platform public paths MUST be classified as payload runners, exit-code runners, opt-in
-  e2e runners, or spec sources
-- AND data-platform payload and e2e public `main()` entrypoints MUST declare
-  `dict[str, object]`
-- AND data-platform exit-code public `main()` entrypoints MUST declare `int`
-- AND data-platform spec-source paths MUST expose spec builder functions without defining `main()`
+- AND cataloged public Python paths MUST be classified as payload runners, exit-code runners, or
+  spec sources
+- AND data-platform public paths MUST remain classified as payload runners, exit-code runners,
+  opt-in e2e runners, or spec sources
+- AND payload public `main()` entrypoints MUST declare `dict[str, object]`
+- AND exit-code public `main()` entrypoints MUST declare `int`
+- AND public spec-source paths MUST expose spec builder functions without defining `main()`
 - AND every data-platform public path MUST resolve through one semantic leaf README
 
 #### Scenario: public examples use current subject and proof wording

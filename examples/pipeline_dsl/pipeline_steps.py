@@ -19,7 +19,7 @@ from examples.pipeline_dsl._pipeline_steps.runner import run_pipeline_steps_demo
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
     return run_pipeline_steps_demo()
 

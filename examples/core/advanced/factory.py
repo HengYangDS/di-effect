@@ -19,7 +19,7 @@ from examples.core._factory.runner import run_factory_demo
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
     return run_factory_demo()
 

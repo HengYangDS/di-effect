@@ -13,7 +13,7 @@ from examples.core._result_basics.operations import parse_int
 # ============================================================================
 
 
-def run_result_basics_demo() -> None:
+def run_result_basics_demo() -> int:
     """Demonstrate Result contract basics with comprehensive examples.
 
     This function shows the complete Result workflow:
@@ -114,6 +114,7 @@ def run_result_basics_demo() -> None:
     output.info('4. Composable with map/flat_map for pipelines')
     output.info('5. Safe handling with fold() and is_success() checks')
     output.section('End')
+    return 0
 
 
 # ============================================================================

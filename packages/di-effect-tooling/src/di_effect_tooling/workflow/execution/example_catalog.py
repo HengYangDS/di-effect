@@ -28,12 +28,16 @@ CORE_EXAMPLE_PATHS = (
     'examples/core/advanced/lazy_dependencies.py',
 )
 
+CORE_EXIT_CODE_EXAMPLE_PATHS = CORE_EXAMPLE_PATHS
+
 PIPELINE_DSL_EXAMPLE_PATHS = (
     'examples/pipeline_dsl/pipeline_hello_world.py',
     'examples/pipeline_dsl/pipeline.py',
     'examples/pipeline_dsl/pipeline_steps.py',
     'examples/pipeline_dsl/spec_plan_runner.py',
 )
+
+PIPELINE_DSL_EXIT_CODE_EXAMPLE_PATHS = PIPELINE_DSL_EXAMPLE_PATHS
 
 DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS = (
     'examples/data_platform/ingestion/connectors/database.py',
@@ -75,6 +79,19 @@ DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS = (
 DATA_PLATFORM_SPEC_SOURCE_PATHS = ('examples/data_platform/hot_path/pipeline.py',)
 
 DATA_PLATFORM_E2E_EXAMPLE_PATH = 'examples/data_platform/quant/daily_factor_pipeline.py'
+
+PUBLIC_PAYLOAD_EXAMPLE_PATHS = (
+    *DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS,
+    DATA_PLATFORM_E2E_EXAMPLE_PATH,
+)
+
+PUBLIC_EXIT_CODE_EXAMPLE_PATHS = (
+    *CORE_EXIT_CODE_EXAMPLE_PATHS,
+    *PIPELINE_DSL_EXIT_CODE_EXAMPLE_PATHS,
+    *DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS,
+)
+
+PUBLIC_SPEC_SOURCE_PATHS = DATA_PLATFORM_SPEC_SOURCE_PATHS
 
 DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS = (
     *DATA_PLATFORM_RUNNABLE_EXAMPLE_PATHS,

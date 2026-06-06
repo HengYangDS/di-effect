@@ -19,7 +19,7 @@ from examples.core._result_basics.runner import run_result_basics_demo
 # ============================================================================
 
 
-def main() -> object:
+def main() -> int:
     """Run the example."""
     return run_result_basics_demo()
 
@@ -29,4 +29,4 @@ def main() -> object:
 # ============================================================================
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

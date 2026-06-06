@@ -21,6 +21,9 @@ from di_effect_tooling.workflow.execution.example_catalog import (
 )
 from di_effect_tooling.workflow.execution.example_catalog import DATA_PLATFORM_SPEC_SOURCE_PATHS
 from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXAMPLE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_EXIT_CODE_EXAMPLE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_PAYLOAD_EXAMPLE_PATHS
+from di_effect_tooling.workflow.execution.example_catalog import PUBLIC_SPEC_SOURCE_PATHS
 from tests._factories import repository_root
 
 # ============================================================================
@@ -157,12 +160,27 @@ def test_data_platform_catalog_declares_disjoint_proof_kinds() -> None:
     assert set(DATA_PLATFORM_PUBLIC_EXAMPLE_PATHS) == payload | exit_code | e2e | spec_source
 
 
-def test_data_platform_public_entrypoint_contracts_match_proof_kind() -> None:
+def test_public_example_catalog_declares_disjoint_proof_kinds() -> None:
+    _assert_no_duplicates('payload examples', PUBLIC_PAYLOAD_EXAMPLE_PATHS)
+    _assert_no_duplicates('exit-code examples', PUBLIC_EXIT_CODE_EXAMPLE_PATHS)
+    _assert_no_duplicates('spec-source examples', PUBLIC_SPEC_SOURCE_PATHS)
+    _assert_no_duplicates('public examples', PUBLIC_EXAMPLE_PATHS)
+
+    payload = set(PUBLIC_PAYLOAD_EXAMPLE_PATHS)
+    exit_code = set(PUBLIC_EXIT_CODE_EXAMPLE_PATHS)
+    spec_source = set(PUBLIC_SPEC_SOURCE_PATHS)
+
+    assert len(payload | exit_code | spec_source) == (
+        len(payload) + len(exit_code) + len(spec_source)
+    )
+    assert set(PUBLIC_EXAMPLE_PATHS) == payload | exit_code | spec_source
+
+
+def test_public_entrypoint_contracts_match_proof_kind() -> None:
     root = repository_root()
 
-    expected_main_returns = dict.fromkeys(DATA_PLATFORM_PAYLOAD_EXAMPLE_PATHS, 'dict[str, object]')
-    expected_main_returns[DATA_PLATFORM_E2E_EXAMPLE_PATH] = 'dict[str, object]'
-    expected_main_returns.update(dict.fromkeys(DATA_PLATFORM_EXIT_CODE_EXAMPLE_PATHS, 'int'))
+    expected_main_returns = dict.fromkeys(PUBLIC_PAYLOAD_EXAMPLE_PATHS, 'dict[str, object]')
+    expected_main_returns.update(dict.fromkeys(PUBLIC_EXIT_CODE_EXAMPLE_PATHS, 'int'))
 
     offenders = {}
     for example_path, expected_return in expected_main_returns.items():
@@ -184,7 +202,7 @@ def test_data_platform_public_entrypoint_contracts_match_proof_kind() -> None:
                 'expected': expected_return,
             }
 
-    for example_path in DATA_PLATFORM_SPEC_SOURCE_PATHS:
+    for example_path in PUBLIC_SPEC_SOURCE_PATHS:
         module = ast.parse((root / example_path).read_text(encoding='utf-8'))
         main_functions = [
             node
