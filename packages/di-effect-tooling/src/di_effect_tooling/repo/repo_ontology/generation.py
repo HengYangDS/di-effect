@@ -11,7 +11,6 @@ Boundary: Read repo ontology inputs and write derived artifacts; no script boots
 
 from pathlib import Path
 
-from di_effect_stdlib.runtime.time import utc_now
 from di_effect_tooling.docs.runtime.mdformat import format_markdown
 from di_effect_tooling.docs.runtime.mdformat import resolve_mdformat_config_dir
 from di_effect_tooling.repo.repo_ontology.loading import load_repo_ontology_strict
@@ -44,11 +43,11 @@ _GENERATOR_ID = 'di_effect_tooling.repo.repo_ontology.generation'
 # ============================================================================
 
 
-def build_repo_ontology_payload(root: Path) -> dict[str, object]:
+def build_repo_ontology_payload(root: Path, *, generated_at_utc: str) -> dict[str, object]:
     """Build one compiled RepoOS payload."""
     ontology = load_repo_ontology_strict(root)
     payload = compile_repo_ontology_view(ontology)
-    payload['generated_at_utc'] = utc_now()
+    payload['generated_at_utc'] = generated_at_utc
     payload['generator'] = _GENERATOR_ID
     return payload
 

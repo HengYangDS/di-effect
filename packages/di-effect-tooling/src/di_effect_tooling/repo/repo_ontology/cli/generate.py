@@ -12,6 +12,9 @@ Boundary: CLI option binding and host-env delegation only; generation logic live
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
+from di_effect_stdlib.runtime.time import format_utc_timestamp
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -82,7 +85,7 @@ def run(
 # ============================================================================
 
 
-def _run(args: RuntimeNamespace) -> int:
+def _run(args: RuntimeNamespace, *, clock: Clock | None = None) -> int:
     root = repo_root()
     reexec_exit_code = maybe_reexec_module_in_host_env(
         _MODULE_NAME,
@@ -94,7 +97,11 @@ def _run(args: RuntimeNamespace) -> int:
         return reexec_exit_code
     output = namespace_path(args, 'output')
     output_md = namespace_path(args, 'output_md')
-    payload = build_repo_ontology_payload(root)
+    active_clock = system_clock() if clock is None else clock
+    payload = build_repo_ontology_payload(
+        root,
+        generated_at_utc=format_utc_timestamp(active_clock.utc_now()),
+    )
     markdown = build_repo_ontology_markdown(
         payload,
         root=root,

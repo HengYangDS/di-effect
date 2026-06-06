@@ -1735,6 +1735,15 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND inventory collection, rendering, fingerprint caching, and artifact comparison MUST remain
   projection helpers rather than owning CLI runtime time
 
+#### Scenario: repo ontology generation supplies generated time from the core clock boundary
+
+- GIVEN RepoOS ontology generation builds derived JSON and Markdown artifacts
+- WHEN it constructs the ontology payload
+- THEN it MUST obtain the generated timestamp from a core `Clock` boundary
+- AND it MUST pass that timestamp through the payload builder's explicit `generated_at_utc` input
+- AND ontology loading, view compilation, rendering, rules-root projection, and artifact comparison
+  MUST remain projection helpers rather than owning CLI runtime time
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for

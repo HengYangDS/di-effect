@@ -4,7 +4,9 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -16,6 +18,19 @@ from tests._json import write_json_mapping_file
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+_GENERATED_AT_UTC = '2026-06-06T00:00:00Z'
+
+
+def _build_payload(root: Path) -> dict[str, object]:
+    return generation_module.build_repo_ontology_payload(
+        root,
+        generated_at_utc=_GENERATED_AT_UTC,
+    )
+
+
+def _payload_summary(payload: Mapping[str, object]) -> Mapping[str, object]:
+    return cast(Mapping[str, object], payload['summary'])
 
 
 def _write_repo_meta_fixture(root: Path) -> None:
@@ -288,17 +303,19 @@ def _write_repo_meta_fixture(root: Path) -> None:
 def test_build_payload_counts_repo_ontology_sections(tmp_path: Path) -> None:
     _write_repo_meta_fixture(tmp_path)
 
-    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    payload = _build_payload(tmp_path)
+    summary = _payload_summary(payload)
 
-    assert payload['summary']['surface_count'] == 6
-    assert payload['summary']['projection_count'] == 1
-    assert payload['summary']['authority_count'] == 1
+    assert summary['surface_count'] == 6
+    assert summary['projection_count'] == 1
+    assert summary['authority_count'] == 1
+    assert payload['generated_at_utc'] == _GENERATED_AT_UTC
     assert payload['generator'] == 'di_effect_tooling.repo.repo_ontology.generation'
 
 
 def test_render_markdown_includes_projection_table(tmp_path: Path) -> None:
     _write_repo_meta_fixture(tmp_path)
-    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    payload = _build_payload(tmp_path)
 
     markdown = generation_module.build_repo_ontology_markdown(  # noqa: SLF001
         payload,
@@ -318,7 +335,7 @@ def test_render_markdown_includes_projection_table(tmp_path: Path) -> None:
 
 def test_check_artifacts_rejects_retired_generated_timestamp_line(tmp_path: Path) -> None:
     _write_repo_meta_fixture(tmp_path)
-    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    payload = _build_payload(tmp_path)
     markdown = generation_module.build_repo_ontology_markdown(  # noqa: SLF001
         payload,
         root=tmp_path,
@@ -350,7 +367,7 @@ def test_check_artifacts_rejects_retired_generated_timestamp_line(tmp_path: Path
 
 def test_check_artifacts_ignores_missing_default_runtime_json(tmp_path: Path) -> None:
     _write_repo_meta_fixture(tmp_path)
-    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    payload = _build_payload(tmp_path)
     markdown = generation_module.build_repo_ontology_markdown(  # noqa: SLF001
         payload,
         root=tmp_path,
@@ -384,7 +401,7 @@ def test_write_artifacts_refreshes_rules_root_surface_coverage_block(tmp_path: P
         '<!-- repoos:surface-coverage:end -->\n',
         encoding='utf-8',
     )
-    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    payload = _build_payload(tmp_path)
     markdown = generation_module.build_repo_ontology_markdown(  # noqa: SLF001
         payload,
         root=tmp_path,
@@ -408,7 +425,7 @@ def test_write_artifacts_refreshes_rules_root_surface_coverage_block(tmp_path: P
 def test_format_markdown_output_uses_repo_profile(monkeypatch: pytest.MonkeyPatch) -> None:
     root = Path('/repo')
     captured = {}
-    payload = {'summary': {'surface_count': 6}}
+    payload: dict[str, object] = {'summary': {'surface_count': 6}}
 
     def _resolve(path: Path) -> object:  # noqa: ANN202
         captured['resolve'] = path
@@ -447,7 +464,7 @@ def test_format_markdown_output_uses_repo_profile(monkeypatch: pytest.MonkeyPatc
 def test_build_markdown_preserves_rendered_output_when_mdformat_runtime_is_unavailable(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    payload = {'summary': {'surface_count': 6}}
+    payload: dict[str, object] = {'summary': {'surface_count': 6}}
 
     monkeypatch.setattr(generation_module, 'render_repo_ontology_summary', lambda _payload: 'raw\n')
     monkeypatch.setattr(
@@ -472,7 +489,7 @@ def test_build_markdown_preserves_rendered_output_when_mdformat_runtime_is_unava
 
 def test_write_repo_ontology_artifacts_creates_outputs(tmp_path: Path) -> None:
     _write_repo_meta_fixture(tmp_path)
-    payload = generation_module.build_repo_ontology_payload(tmp_path)  # noqa: SLF001
+    payload = _build_payload(tmp_path)
     markdown = generation_module.build_repo_ontology_markdown(  # noqa: SLF001
         payload,
         root=tmp_path,

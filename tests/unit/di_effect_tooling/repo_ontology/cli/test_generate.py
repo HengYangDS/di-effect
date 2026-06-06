@@ -4,12 +4,14 @@
 # Imports
 # ============================================================================
 
+from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
 
 import di_effect_tooling.repo.repo_ontology.cli.generate as module
-from tests._namespace import TestNamespace
+from di_effect_core.runtime.clock.frozen import FrozenClock
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from tests._tooling_reporting_support import capture_emit_lines
 
 # ============================================================================
@@ -27,7 +29,10 @@ def test_main_writes_artifacts_when_generation_succeeds(
     monkeypatch.setattr(
         module,
         'build_repo_ontology_payload',
-        lambda root: {'summary': {'surface_count': 6}},
+        lambda _root, *, generated_at_utc: {
+            'generated_at_utc': generated_at_utc,
+            'summary': {'surface_count': 6},
+        },
     )
     monkeypatch.setattr(
         module,
@@ -61,7 +66,10 @@ def test_main_check_mode_delegates_to_artifact_check(
     monkeypatch.setattr(
         module,
         'build_repo_ontology_payload',
-        lambda root: {'summary': {'surface_count': 6}},
+        lambda _root, *, generated_at_utc: {
+            'generated_at_utc': generated_at_utc,
+            'summary': {'surface_count': 6},
+        },
     )
     monkeypatch.setattr(
         module,
@@ -83,11 +91,49 @@ def test_main_check_mode_delegates_to_artifact_check(
     assert calls['root'] == tmp_path
 
 
+def test_run_supplies_generated_time_from_core_clock(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    captured: dict[str, object] = {}
+    args = RuntimeNamespace(
+        output=module.DEFAULT_OUTPUT_JSON,
+        output_md=module.DEFAULT_OUTPUT_MD,
+        check=False,
+    )
+
+    monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
+    monkeypatch.setattr(module, 'maybe_reexec_module_in_host_env', lambda *args, **kwargs: None)
+
+    def _fake_payload(root: Path, *, generated_at_utc: str) -> dict[str, object]:
+        captured['root'] = root
+        captured['generated_at_utc'] = generated_at_utc
+        return {'summary': {'surface_count': 6}}
+
+    monkeypatch.setattr(module, 'build_repo_ontology_payload', _fake_payload)
+    monkeypatch.setattr(
+        module,
+        'build_repo_ontology_markdown',
+        lambda payload, *, root, output_md: '# Repo Ontology Summary\n',
+    )
+    monkeypatch.setattr(module, 'write_repo_ontology_artifacts', lambda **_: None)
+
+    exit_code = module._run(  # noqa: SLF001
+        args,
+        clock=FrozenClock(wall_time=1_700_000_000.5, monotonic_time=7.0),
+    )
+
+    assert exit_code == 0
+    assert captured == {
+        'root': tmp_path,
+        'generated_at_utc': '2023-11-14T22:13:20Z',
+    }
+
+
 def test_run_reexecs_under_canonical_host_env(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     calls = {}
-    args = TestNamespace(
+    args = RuntimeNamespace(
         output=module.DEFAULT_OUTPUT_JSON,
         output_md=module.DEFAULT_OUTPUT_MD,
         check=True,
@@ -98,7 +144,13 @@ def test_run_reexecs_under_canonical_host_env(
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
 
-    def _fake_reexec(module_name: object, argv: object, *, root: object, reexec_env: object) -> int:  # noqa: ANN001
+    def _fake_reexec(
+        module_name: object,
+        argv: Sequence[str],
+        *,
+        root: object,
+        reexec_env: object,
+    ) -> int:
         calls['module_name'] = module_name
         calls['argv'] = tuple(argv)
         calls['root'] = root
