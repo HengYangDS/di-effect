@@ -7,7 +7,9 @@
 Tracked governance for repo-wide asset identity, canonical plane mapping, and ontology ownership.
 
 ---
+
 ## Requirements
+
 ### Requirement: Repo Asset Identity Is Typed And Path-Independent
 
 The repository MUST assign canonical identity through typed asset IDs and declared asset kinds

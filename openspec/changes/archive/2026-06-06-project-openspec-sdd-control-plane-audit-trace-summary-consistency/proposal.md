@@ -40,9 +40,14 @@ None.
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected artifacts:
+
   - `var/artifacts/openspec/control_plane_audit.json`
   - `var/artifacts/openspec/control_plane_audit.md`
+
 - Affected tests:
+
   - focused control-plane audit payload, Markdown, and integrity tests

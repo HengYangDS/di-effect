@@ -40,8 +40,8 @@ None.
 ### Modified Capabilities
 
 - `repo-ontology-governance`: subject=examples-public-entrypoint-contracts; reuse=extend;
-  change=cataloged public examples distinguish payload runners, exit-code runners, and spec
-  sources across all top-level example subjects, and public `main()` annotations must match that
+  change=cataloged public examples distinguish payload runners, exit-code runners, and spec sources
+  across all top-level example subjects, and public `main()` annotations must match that
   classification; facet:lifecycle=implementation,validation; facet:surface=docs,schema;
   facet:authority=repo-local; facet:support_status=current-lts; facet:consumer=agent,human
 
@@ -50,6 +50,7 @@ None.
 ## Impact
 
 - Affected code/tests:
+
   - `examples/core/advanced/factory.py`
   - `examples/core/dependency_injection/injector_providers.py`
   - `examples/core/results/result_basics.py`
@@ -60,5 +61,6 @@ None.
   - `examples/reference.md`
 
 - Interfaces, migrations, or operational risks:
+
   - Public example modules keep their existing module names and command invocations.
   - The change tightens annotations and test expectations only; it does not add runtime backends.

@@ -24,8 +24,8 @@ It reports review evidence when:
 - a `command` trace row lacks `command`
 - the assembled trace summary differs from row-derived counts
 
-The existing `rows_traceable` check remains responsible for the broader invariant that each row
-has at least one trace identity.
+The existing `rows_traceable` check remains responsible for the broader invariant that each row has
+at least one trace identity.
 
 ## Review Semantics
 
