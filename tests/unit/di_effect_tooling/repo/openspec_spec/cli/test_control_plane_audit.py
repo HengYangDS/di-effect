@@ -23,6 +23,10 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.report import (
     render_control_plane_audit_markdown,
 )
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    build_audit_summary_base,
+)
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
 from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands import (
     build_command_plane_tool_text,
@@ -100,7 +104,7 @@ def test_control_plane_audit_payload_groups_traceable_read_only_rows(tmp_path: P
     boundary_classes = {
         str(boundary_class['id']): boundary_class for boundary_class in _classes(payload)
     }
-    assert payload['schema_version'] == 6
+    assert payload['schema_version'] == 7
     assert payload['generated_at'] == '2026-06-06T00:00:00Z'
     assert summary['boundary_class_count'] == 4
     assert summary['row_count'] == len(rows)
@@ -235,6 +239,7 @@ def test_control_plane_audit_integrity_reports_shape_issues() -> None:
         'audit_mutation_disallowed': False,
         'residual_disposition_known': False,
         'residual_summary_matches_rows': True,
+        'summary_surfaces_match_rows': True,
     }
     assert integrity['duplicate_row_ids'] == ['duplicate']
     assert integrity['rows_without_id'] == ['<missing-id>#3']
@@ -246,6 +251,7 @@ def test_control_plane_audit_integrity_reports_shape_issues() -> None:
     assert integrity['rows_with_unknown_residual_disposition'] == ['residual#4']
     assert integrity['rows_with_unknown_resolution_channel'] == ['residual#4']
     assert integrity['residual_summary_mismatches'] == []
+    assert integrity['summary_surface_mismatches'] == []
 
 
 def test_control_plane_audit_integrity_reports_residual_summary_mismatches() -> None:
@@ -273,10 +279,51 @@ def test_control_plane_audit_integrity_reports_residual_summary_mismatches() -> 
     assert integrity['status'] == 'review'
     assert integrity['issue_count'] == 3
     assert integrity['checks']['residual_summary_matches_rows'] is False
+    assert integrity['checks']['summary_surfaces_match_rows'] is True
     assert integrity['residual_summary_mismatches'] == [
         'row_count',
         'dispositions',
         'resolution_channels',
+    ]
+
+
+def test_control_plane_audit_integrity_reports_summary_surface_mismatches() -> None:
+    row = {
+        'id': 'covered',
+        'boundary_class': 'mutable_truth',
+        'command': 'di-effect repo openspec demo',
+        'coverage_status': 'covered',
+        'audit_mutation_allowed': False,
+    }
+    rows = (row,)
+    residual_summary = {
+        'row_count': 0,
+        'dispositions': {},
+        'resolution_channels': {},
+    }
+    top_level_summary = build_audit_summary_base(
+        rows,
+        boundary_class_ids=('mutable_truth',),
+        residual_summary=residual_summary,
+    )
+    top_level_summary['row_count'] = 2
+    boundary_summary = build_status_summary(rows)
+    boundary_summary['covered_count'] = 0
+
+    integrity = build_control_plane_audit_integrity(
+        rows,
+        boundary_class_ids=('mutable_truth',),
+        residual_summary=residual_summary,
+        top_level_summary=top_level_summary,
+        boundary_class_summaries={'mutable_truth': boundary_summary},
+    )
+
+    assert integrity['status'] == 'review'
+    assert integrity['issue_count'] == 2
+    assert integrity['checks']['summary_surfaces_match_rows'] is False
+    assert integrity['summary_surface_mismatches'] == [
+        'summary.row_count',
+        'boundary_classes.mutable_truth.covered_count',
     ]
 
 
@@ -367,7 +414,7 @@ def test_control_plane_audit_run_writes_json_and_markdown_reports(
     rendered = (tmp_path / Path(output_markdown)).read_text(encoding='utf-8')
 
     assert exit_code == 0
-    assert payload['schema_version'] == 6
+    assert payload['schema_version'] == 7
     assert payload['generated_at'] == '2023-11-14T22:13:20Z'
     assert summary['boundary_class_count'] == 4
     assert summary['mutable_truth'] == 5

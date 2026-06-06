@@ -598,6 +598,15 @@ changes.
 - AND mismatched residual summary fields MUST be reported as review evidence
 - AND the audit command MUST remain read-only and non-blocking
 
+#### Scenario: audit integrity verifies summary count surfaces
+
+- GIVEN an operator runs `di-effect repo openspec control-plane-audit`
+- WHEN the command builds its integrity object
+- THEN integrity MUST verify that top-level and boundary-class summary counts match row-level audit
+  evidence
+- AND mismatched summary fields MUST be reported as review evidence
+- AND the audit command MUST remain read-only and non-blocking
+
 ### Requirement: Routing Summary Separates Invalid Facet Lifecycle Counts
 
 Repository OpenSpec routing-signal summary JSON MUST distinguish active invalid facet metadata from

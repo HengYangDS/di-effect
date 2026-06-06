@@ -21,7 +21,11 @@ from di_effect_tooling.repo.openspec_spec.control_plane_audit.integrity import (
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_COVERED
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_GAP
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    build_audit_summary_base,
+)
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
     render_residual_summary_markdown,
 )
@@ -33,7 +37,7 @@ from di_effect_tooling.repo.runtime.command_plane_registry.execution.commands im
 # Types and Constants
 # ============================================================================
 
-CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 6
+CONTROL_PLANE_AUDIT_SCHEMA_VERSION = 7
 
 _MUTABLE_TRUTH = 'mutable_truth'
 _DERIVED_PROJECTION = 'derived_projection'
@@ -75,32 +79,36 @@ def build_control_plane_audit_payload(root: Path, *, generated_at: str) -> dict[
     rows = _audit_rows(root)
     residual_summary = build_residual_summary(rows)
     boundary_class_ids = tuple(boundary_class['id'] for boundary_class in _BOUNDARY_CLASSES)
-    integrity = build_control_plane_audit_integrity(
+    boundary_classes: list[dict[str, object]] = []
+    boundary_class_summaries: dict[str, dict[str, int]] = {}
+    for boundary_class in _BOUNDARY_CLASSES:
+        class_id = boundary_class['id']
+        class_rows = tuple(row for row in rows if row.get('boundary_class') == class_id)
+        class_summary = build_status_summary(class_rows)
+        boundary_class_summaries[class_id] = class_summary
+        boundary_classes.append(
+            {
+                **boundary_class,
+                'summary': class_summary,
+                'rows': list(class_rows),
+            }
+        )
+    summary_base = build_audit_summary_base(
         rows,
         boundary_class_ids=boundary_class_ids,
         residual_summary=residual_summary,
     )
-    boundary_classes: list[dict[str, object]] = []
-    class_counts: dict[str, int] = {}
-    for boundary_class in _BOUNDARY_CLASSES:
-        class_id = boundary_class['id']
-        class_rows = tuple(row for row in rows if row.get('boundary_class') == class_id)
-        class_counts[class_id] = len(class_rows)
-        boundary_classes.append(
-            {
-                **boundary_class,
-                'summary': _status_summary(class_rows),
-                'rows': list(class_rows),
-            }
-        )
+    integrity = build_control_plane_audit_integrity(
+        rows,
+        boundary_class_ids=boundary_class_ids,
+        residual_summary=residual_summary,
+        top_level_summary=summary_base,
+        boundary_class_summaries=boundary_class_summaries,
+    )
     summary = {
-        **_status_summary(rows),
-        'boundary_class_count': len(boundary_classes),
+        **summary_base,
         'integrity_status': integrity['status'],
         'integrity_issue_count': integrity['issue_count'],
-        'residual_disposition_count': len(_mapping(residual_summary.get('dispositions'))),
-        'resolution_channel_count': len(_mapping(residual_summary.get('resolution_channels'))),
-        **class_counts,
     }
     return {
         'schema_version': CONTROL_PLANE_AUDIT_SCHEMA_VERSION,
@@ -400,6 +408,7 @@ def _render_integrity_markdown(integrity: Mapping[str, object]) -> list[str]:
         'audit_mutation_disallowed',
         'residual_disposition_known',
         'residual_summary_matches_rows',
+        'summary_surfaces_match_rows',
     ):
         lines.append(
             '| {} | {} |'.format(
@@ -580,22 +589,6 @@ def _archive_change_count(root: Path) -> int:
     if not archive_root.is_dir():
         return 0
     return sum(1 for child in archive_root.iterdir() if child.is_dir())
-
-
-def _status_summary(rows: tuple[dict[str, object], ...]) -> dict[str, int]:
-    covered_count = _coverage_count(rows, COVERAGE_COVERED)
-    gap_count = _coverage_count(rows, COVERAGE_GAP)
-    review_count = _coverage_count(rows, COVERAGE_REVIEW)
-    return {
-        'row_count': len(rows),
-        'covered_count': covered_count,
-        'gap_count': gap_count,
-        'review_count': review_count,
-    }
-
-
-def _coverage_count(rows: tuple[dict[str, object], ...], status: str) -> int:
-    return sum(1 for row in rows if row.get('coverage_status') == status)
 
 
 def _boundary_classes(payload: Mapping[str, object]) -> tuple[Mapping[str, object], ...]:

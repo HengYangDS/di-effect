@@ -14,7 +14,11 @@ from collections.abc import Sequence
 
 from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_STATUSES
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import (
+    build_audit_summary_base,
+)
 from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_residual_summary
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.summary import build_status_summary
 
 # ============================================================================
 # Public API
@@ -26,6 +30,8 @@ def build_control_plane_audit_integrity(
     *,
     boundary_class_ids: Sequence[str],
     residual_summary: Mapping[str, object] | None = None,
+    top_level_summary: Mapping[str, object] | None = None,
+    boundary_class_summaries: Mapping[str, Mapping[str, object]] | None = None,
 ) -> dict[str, object]:
     """Build read-only integrity diagnostics for audit inventory rows."""
     known_boundary_classes = frozenset(str(item).strip() for item in boundary_class_ids)
@@ -78,6 +84,13 @@ def build_control_plane_audit_integrity(
         rows,
         residual_summary=residual_summary,
     )
+    summary_surface_mismatches = _summary_surface_mismatches(
+        rows,
+        boundary_class_ids=boundary_class_ids,
+        residual_summary=residual_summary,
+        top_level_summary=top_level_summary,
+        boundary_class_summaries=boundary_class_summaries,
+    )
     checks = {
         'row_ids_unique': not duplicate_row_ids and not rows_without_id,
         'boundary_classes_known': not unknown_boundary_classes and not rows_without_boundary_class,
@@ -87,6 +100,7 @@ def build_control_plane_audit_integrity(
         'residual_disposition_known': not rows_with_unknown_residual_disposition
         and not rows_with_unknown_resolution_channel,
         'residual_summary_matches_rows': not residual_summary_mismatches,
+        'summary_surfaces_match_rows': not summary_surface_mismatches,
     }
     issue_count = (
         len(duplicate_row_ids)
@@ -99,6 +113,7 @@ def build_control_plane_audit_integrity(
         + len(rows_with_unknown_residual_disposition)
         + len(rows_with_unknown_resolution_channel)
         + len(residual_summary_mismatches)
+        + len(summary_surface_mismatches)
     )
     return {
         'status': 'passed' if issue_count == 0 else 'review',
@@ -114,6 +129,7 @@ def build_control_plane_audit_integrity(
         'rows_with_unknown_residual_disposition': rows_with_unknown_residual_disposition,
         'rows_with_unknown_resolution_channel': rows_with_unknown_resolution_channel,
         'residual_summary_mismatches': residual_summary_mismatches,
+        'summary_surface_mismatches': summary_surface_mismatches,
     }
 
 
@@ -155,6 +171,54 @@ def _residual_summary_mismatches(
         key
         for key in ('row_count', 'dispositions', 'resolution_channels')
         if residual_summary.get(key) != expected.get(key)
+    ]
+
+
+def _summary_surface_mismatches(
+    rows: Sequence[Mapping[str, object]],
+    *,
+    boundary_class_ids: Sequence[str],
+    residual_summary: Mapping[str, object] | None,
+    top_level_summary: Mapping[str, object] | None,
+    boundary_class_summaries: Mapping[str, Mapping[str, object]] | None,
+) -> list[str]:
+    mismatches: list[str] = []
+    class_ids = tuple(str(class_id).strip() for class_id in boundary_class_ids)
+    if top_level_summary is not None:
+        expected_residual_summary = residual_summary or build_residual_summary(rows)
+        mismatches.extend(
+            _summary_mismatches(
+                'summary',
+                top_level_summary,
+                build_audit_summary_base(
+                    rows,
+                    boundary_class_ids=class_ids,
+                    residual_summary=expected_residual_summary,
+                ),
+            )
+        )
+    if boundary_class_summaries is not None:
+        for class_id in class_ids:
+            class_rows = tuple(row for row in rows if row.get('boundary_class') == class_id)
+            mismatches.extend(
+                _summary_mismatches(
+                    f'boundary_classes.{class_id}',
+                    boundary_class_summaries.get(class_id, {}),
+                    build_status_summary(class_rows),
+                )
+            )
+    return mismatches
+
+
+def _summary_mismatches(
+    prefix: str,
+    actual: Mapping[str, object],
+    expected: Mapping[str, int],
+) -> list[str]:
+    return [
+        f'{prefix}.{key}'
+        for key, expected_value in expected.items()
+        if actual.get(key) != expected_value
     ]
 
 

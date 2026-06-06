@@ -13,10 +13,42 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 
 from di_effect_tooling.repo.openspec_spec.control_plane_audit import residual
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_COVERED
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_GAP
+from di_effect_tooling.repo.openspec_spec.control_plane_audit.status import COVERAGE_REVIEW
 
 # ============================================================================
 # Public API
 # ============================================================================
+
+
+def build_status_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, int]:
+    """Build row coverage status counts for an audit row set."""
+    return {
+        'row_count': len(rows),
+        'covered_count': _coverage_count(rows, COVERAGE_COVERED),
+        'gap_count': _coverage_count(rows, COVERAGE_GAP),
+        'review_count': _coverage_count(rows, COVERAGE_REVIEW),
+    }
+
+
+def build_audit_summary_base(
+    rows: Sequence[Mapping[str, object]],
+    *,
+    boundary_class_ids: Sequence[str],
+    residual_summary: Mapping[str, object],
+) -> dict[str, int]:
+    """Build top-level row-derived audit summary counts without integrity status."""
+    class_ids = tuple(str(class_id).strip() for class_id in boundary_class_ids)
+    summary = {
+        **build_status_summary(rows),
+        'boundary_class_count': len(class_ids),
+        'residual_disposition_count': len(_mapping(residual_summary.get('dispositions'))),
+        'resolution_channel_count': len(_mapping(residual_summary.get('resolution_channels'))),
+    }
+    for class_id in class_ids:
+        summary[class_id] = sum(1 for row in rows if row.get('boundary_class') == class_id)
+    return summary
 
 
 def build_residual_summary(rows: Sequence[Mapping[str, object]]) -> dict[str, object]:
@@ -57,6 +89,10 @@ def render_residual_summary_markdown(residual_summary: Mapping[str, object]) -> 
 # ============================================================================
 # Private Helpers
 # ============================================================================
+
+
+def _coverage_count(rows: Sequence[Mapping[str, object]], status: str) -> int:
+    return sum(1 for row in rows if row.get('coverage_status') == status)
 
 
 def _value_counts(rows: Sequence[Mapping[str, object]], key: str) -> dict[str, int]:
