@@ -7,8 +7,7 @@ Date: 2026-04-14
 
 - **Status**: Archived
 - **Last Updated**: 2026-03-01
-- **Reference map**:
-  [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
 - **Review date**: 2026-01-25
 - **Format**: Architecture committee paper review Committee:
 - Core architect (DI/Effect)

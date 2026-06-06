@@ -31,18 +31,23 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=openspec-sdd-control-plane-audit-residual-summary;
-  reuse=extend; change=repo-local OpenSpec control-plane audit evidence publishes a read-only
-  residual disposition summary for machine and human handoff; facet:lifecycle=validation,runtime;
+- `openspec-validation`: subject=openspec-sdd-control-plane-audit-residual-summary; reuse=extend;
+  change=repo-local OpenSpec control-plane audit evidence publishes a read-only residual disposition
+  summary for machine and human handoff; facet:lifecycle=validation,runtime;
   facet:surface=cli,schema; facet:execution=host; facet:consumer=agent,human;
   facet:authority=repo-local
 
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected artifacts:
+
   - `var/artifacts/openspec/control_plane_audit.json`
   - `var/artifacts/openspec/control_plane_audit.md`
+
 - Affected tests:
+
   - focused control-plane audit payload and Markdown rendering tests

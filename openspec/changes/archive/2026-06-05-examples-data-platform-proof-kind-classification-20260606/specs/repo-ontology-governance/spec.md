@@ -22,8 +22,7 @@ without introducing second owner layers, generated runtime state, or path-shaped
   opt-in e2e entries MUST remain distinguishable in that catalog
 - AND data-platform public paths MUST be classified as payload runners, exit-code runners, opt-in
   e2e runners, or spec sources
-- AND data-platform payload and e2e public `main()` entrypoints MUST declare
-  `dict[str, object]`
+- AND data-platform payload and e2e public `main()` entrypoints MUST declare `dict[str, object]`
 - AND data-platform exit-code public `main()` entrypoints MUST declare `int`
 - AND data-platform spec-source paths MUST expose spec builder functions without defining `main()`
 - AND every data-platform public path MUST resolve through one semantic leaf README

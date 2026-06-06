@@ -7,10 +7,10 @@ Date: 2026-04-14
 
 - **Status**: Archived
 - **Last Updated**: 2026-04-14
-- **Reference map**:
-  [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
 
 1. Host-env residue collapse: `pixi` is now the selected repo authority for host-environment
    materialization. Remaining work is to eliminate residue that still assumes conda semantics or
    duplicates pixi-native capabilities. See
-   [Modern Tooling Replacement Matrix](../../ecosystem/eco-006-modern-tooling-replacement-matrix.md).
+   [Modern Tooling Replacement
+   Matrix](../../ecosystem/eco-006-modern-tooling-replacement-matrix.md).

@@ -30,18 +30,23 @@ None.
 
 ### Modified Capabilities
 
-- `openspec-validation`: subject=openspec-sdd-control-plane-audit-summary-consistency;
-  reuse=extend; change=repo-local OpenSpec control-plane audit integrity verifies that derived
-  residual summary counts match row-level residual disposition evidence; facet:lifecycle=validation,
-  runtime; facet:surface=cli,schema; facet:execution=host; facet:consumer=agent,human;
+- `openspec-validation`: subject=openspec-sdd-control-plane-audit-summary-consistency; reuse=extend;
+  change=repo-local OpenSpec control-plane audit integrity verifies that derived residual summary
+  counts match row-level residual disposition evidence; facet:lifecycle=validation, runtime;
+  facet:surface=cli,schema; facet:execution=host; facet:consumer=agent,human;
   facet:authority=repo-local
 
 ## Impact
 
 - Affected command:
+
   - `di-effect repo openspec control-plane-audit`
+
 - Affected artifacts:
+
   - `var/artifacts/openspec/control_plane_audit.json`
   - `var/artifacts/openspec/control_plane_audit.md`
+
 - Affected tests:
+
   - focused control-plane audit integrity tests

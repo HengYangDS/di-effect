@@ -2,9 +2,8 @@
 
 `hot_path/` owns the canonical event-driven and reconcile pipeline specs shared by orchestration
 projections. It is a current LTS example of the compile-before-projection boundary for hot-path
-plans, not a provider runtime activation surface.
-The public module is a spec source: it exposes `build_*_spec(...)` functions and does not define
-`main()`.
+plans, not a provider runtime activation surface. The public module is a spec source: it exposes
+`build_*_spec(...)` functions and does not define `main()`.
 
 ## Public Example
 

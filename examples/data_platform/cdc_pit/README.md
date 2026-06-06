@@ -1,7 +1,7 @@
 # CDC/PIT Examples
 
-`cdc_pit/` owns data-platform examples for Change Data Capture and point-in-time state.
-Public modules in this leaf are payload runners: `main()` returns `dict[str, object]`.
+`cdc_pit/` owns data-platform examples for Change Data Capture and point-in-time state. Public
+modules in this leaf are payload runners: `main()` returns `dict[str, object]`.
 
 ## Public Examples
 

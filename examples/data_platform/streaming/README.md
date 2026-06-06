@@ -1,7 +1,7 @@
 # Streaming Examples
 
-`streaming/` owns data-platform examples for event and micro-batch processing.
-The public module is a payload runner: `main()` returns `dict[str, object]`.
+`streaming/` owns data-platform examples for event and micro-batch processing. The public module is
+a payload runner: `main()` returns `dict[str, object]`.
 
 ## Public Example
 

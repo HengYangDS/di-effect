@@ -3286,166 +3286,6 @@ portal = false
 notes = "Archive path; historical surface only."
 
 [[documents]]
-doc_id = "DOC-PLAN-014"
-path = "planning/archive/ir-001-execution-plan.md"
-title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Archive path; historical surface only."
-
-[[documents]]
-doc_id = "DOC-PLAN-015"
-path = "planning/cutover/README.md"
-title = "Enterprise Cutover Planning"
-type = "index"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = "Enterprise cutover index"
-
-[[documents]]
-doc_id = "DOC-PLAN-016"
-path = "planning/cutover/co-002-cross-dialog-continuity-protocol.md"
-title = "Cross-Dialog Continuity Protocol"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "procedural"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = "Cross-dialog recovery contract"
-
-[[documents]]
-doc_id = "DOC-PLAN-017"
-path = "planning/cutover/co-003-execution-checkpoint-log-template.md"
-title = "Execution Checkpoint Log Template"
-type = "template"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "procedural"
-authority = "canonical"
-render = "sphinx"
-portal = false
-notes = "Checkpoint log template"
-
-[[documents]]
-doc_id = "DOC-PLAN-018"
-path = "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md"
-title = "Operational Closeout Pilot Checklist And Dry-Run"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "procedural"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = "Operational closeout pilot checklist and dry-run protocol"
-
-[[documents]]
-doc_id = "DOC-PLAN-056"
-path = "planning/design-prep/terminal-absorption.md"
-title = "Design-Prep Terminal Absorption"
-type = "plan"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-11-14"
-source_of_truth = true
-knowledge_class = "procedural"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
-
-[[documents]]
-doc_id = "DOC-PLAN-019"
-path = "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md"
-title = "Authority Lock GitLab Single-Master Plan"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Archive path; historical surface only."
-
-[[documents]]
-doc_id = "DOC-PLAN-020"
-path = "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md"
-title = "Enterprise Agentic Full Picture Blueprint"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Archive path; historical surface only."
-
-[[documents]]
-doc_id = "DOC-PLAN-021"
-path = "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md"
-title = "Enterprise Agentic Master Execution Plan"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Archive path; historical surface only."
-
-[[documents]]
-doc_id = "DOC-PLAN-022"
-path = "planning/ecosystem/archive/information-architecture-canonicalization-plan.md"
-title = "Information Architecture Canonicalization Plan"
-type = "spec"
-domain = "PLAN"
-status = "archived"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = false
-knowledge_class = "archival"
-authority = "historical"
-render = "sphinx"
-portal = false
-notes = "Archive path; historical surface only."
-
-[[documents]]
 doc_id = "DOC-PLAN-023"
 path = "planning/archive/eco-005-ecosystem-plan-appendix.md"
 title = "Ecosystem Plan Appendix"
@@ -3460,22 +3300,6 @@ authority = "historical"
 render = "sphinx"
 portal = false
 notes = "Historical appendix retained for archived ecosystem plan."
-
-[[documents]]
-doc_id = "DOC-PLAN-024"
-path = "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md"
-title = "Modern Tooling Replacement Matrix"
-type = "spec"
-domain = "PLAN"
-status = "active"
-owner = "architecture-committee"
-review_after = "2026-12-31"
-source_of_truth = true
-knowledge_class = "normative"
-authority = "canonical"
-render = "sphinx"
-portal = true
-notes = ""
 
 [[documents]]
 doc_id = "DOC-PLAN-025"
@@ -3814,6 +3638,22 @@ portal = false
 notes = "Historical planning split retained for archived ecosystem plan."
 
 [[documents]]
+doc_id = "DOC-PLAN-014"
+path = "planning/archive/ir-001-execution-plan.md"
+title = "IR Execution Plan (Pipeline + Query IR + Audit Envelope)"
+type = "spec"
+domain = "PLAN"
+status = "archived"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+knowledge_class = "archival"
+authority = "historical"
+render = "sphinx"
+portal = false
+notes = "Archive path; historical surface only."
+
+[[documents]]
 doc_id = "DOC-PLAN-046"
 path = "planning/archive/ir-execution-plan/cross-agent-coordination.md"
 title = "Cross-Agent Coordination"
@@ -3972,6 +3812,166 @@ authority = "historical"
 render = "sphinx"
 portal = false
 notes = "Historical documentation roadmap retained for planning traceability."
+
+[[documents]]
+doc_id = "DOC-PLAN-015"
+path = "planning/cutover/README.md"
+title = "Enterprise Cutover Planning"
+type = "index"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = "Enterprise cutover index"
+
+[[documents]]
+doc_id = "DOC-PLAN-016"
+path = "planning/cutover/co-002-cross-dialog-continuity-protocol.md"
+title = "Cross-Dialog Continuity Protocol"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "procedural"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = "Cross-dialog recovery contract"
+
+[[documents]]
+doc_id = "DOC-PLAN-017"
+path = "planning/cutover/co-003-execution-checkpoint-log-template.md"
+title = "Execution Checkpoint Log Template"
+type = "template"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "procedural"
+authority = "canonical"
+render = "sphinx"
+portal = false
+notes = "Checkpoint log template"
+
+[[documents]]
+doc_id = "DOC-PLAN-018"
+path = "planning/cutover/co-011-operational-closeout-pilot-checklist-and-dry-run.md"
+title = "Operational Closeout Pilot Checklist And Dry-Run"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "procedural"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = "Operational closeout pilot checklist and dry-run protocol"
+
+[[documents]]
+doc_id = "DOC-PLAN-056"
+path = "planning/design-prep/terminal-absorption.md"
+title = "Design-Prep Terminal Absorption"
+type = "plan"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-11-14"
+source_of_truth = true
+knowledge_class = "procedural"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
+
+[[documents]]
+doc_id = "DOC-PLAN-019"
+path = "planning/ecosystem/archive/authority-lock-gitlab-single-master-plan.md"
+title = "Authority Lock GitLab Single-Master Plan"
+type = "spec"
+domain = "PLAN"
+status = "archived"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+knowledge_class = "archival"
+authority = "historical"
+render = "sphinx"
+portal = false
+notes = "Archive path; historical surface only."
+
+[[documents]]
+doc_id = "DOC-PLAN-020"
+path = "planning/ecosystem/archive/enterprise-agentic-full-picture-blueprint.md"
+title = "Enterprise Agentic Full Picture Blueprint"
+type = "spec"
+domain = "PLAN"
+status = "archived"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+knowledge_class = "archival"
+authority = "historical"
+render = "sphinx"
+portal = false
+notes = "Archive path; historical surface only."
+
+[[documents]]
+doc_id = "DOC-PLAN-021"
+path = "planning/ecosystem/archive/enterprise-agentic-master-execution-plan.md"
+title = "Enterprise Agentic Master Execution Plan"
+type = "spec"
+domain = "PLAN"
+status = "archived"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+knowledge_class = "archival"
+authority = "historical"
+render = "sphinx"
+portal = false
+notes = "Archive path; historical surface only."
+
+[[documents]]
+doc_id = "DOC-PLAN-022"
+path = "planning/ecosystem/archive/information-architecture-canonicalization-plan.md"
+title = "Information Architecture Canonicalization Plan"
+type = "spec"
+domain = "PLAN"
+status = "archived"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = false
+knowledge_class = "archival"
+authority = "historical"
+render = "sphinx"
+portal = false
+notes = "Archive path; historical surface only."
+
+[[documents]]
+doc_id = "DOC-PLAN-024"
+path = "planning/ecosystem/eco-006-modern-tooling-replacement-matrix.md"
+title = "Modern Tooling Replacement Matrix"
+type = "spec"
+domain = "PLAN"
+status = "active"
+owner = "architecture-committee"
+review_after = "2026-12-31"
+source_of_truth = true
+knowledge_class = "normative"
+authority = "canonical"
+render = "sphinx"
+portal = true
+notes = ""
 
 [[documents]]
 doc_id = "DOC-PORTAL-001"

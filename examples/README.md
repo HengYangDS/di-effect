@@ -114,17 +114,17 @@ di-effect repo governance external-run \
 
 ### Data Platform
 
-| Leaf                                                           | Current role                                                                                 | Public proof kind                                |
-| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| [`data_platform/ingestion/`](data_platform/ingestion/)         | Connector and storage entrypoints feeding pipeline specs.                                    | Payload runners.                                 |
-| [`data_platform/cdc_pit/`](data_platform/cdc_pit/)             | CDC event normalization and point-in-time state.                                             | Payload runners.                                 |
-| [`data_platform/fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                 |
-| [`data_platform/quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and orchestration projection sources.             | Payload runners plus opt-in e2e runner.          |
-| [`data_platform/governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.   |
-| [`data_platform/observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and hot-path health snapshots.                          | Payload runners.                                 |
-| [`data_platform/orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary documentation.                           | Exit-code local smoke runners.                   |
-| [`data_platform/streaming/`](data_platform/streaming/)         | Micro-batch processing with PIT parity.                                                      | Payload runner.                                  |
-| [`data_platform/feature_store/`](data_platform/feature_store/) | Feature computation, quality, serving payloads, and lineage snapshots.                       | Payload runner.                                  |
+| Leaf                                                           | Current role                                                                                 | Public proof kind                                 |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [`data_platform/ingestion/`](data_platform/ingestion/)         | Connector and storage entrypoints feeding pipeline specs.                                    | Payload runners.                                  |
+| [`data_platform/cdc_pit/`](data_platform/cdc_pit/)             | CDC event normalization and point-in-time state.                                             | Payload runners.                                  |
+| [`data_platform/fusion/`](data_platform/fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                  |
+| [`data_platform/quant/`](data_platform/quant/)                 | Quant-like current LTS reference workflows and orchestration projection sources.             | Payload runners plus opt-in e2e runner.           |
+| [`data_platform/governance/`](data_platform/governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.    |
+| [`data_platform/observability/`](data_platform/observability/) | Monitoring, watermarks, checkpoints, and hot-path health snapshots.                          | Payload runners.                                  |
+| [`data_platform/orchestration/`](data_platform/orchestration/) | Service orchestration examples and compile-boundary documentation.                           | Exit-code local smoke runners.                    |
+| [`data_platform/streaming/`](data_platform/streaming/)         | Micro-batch processing with PIT parity.                                                      | Payload runner.                                   |
+| [`data_platform/feature_store/`](data_platform/feature_store/) | Feature computation, quality, serving payloads, and lineage snapshots.                       | Payload runner.                                   |
 | [`data_platform/hot_path/`](data_platform/hot_path/)           | Hot-path specs compiled before Airflow and Dagster projection bundles.                       | Spec-source only; projection helpers are private. |
 
 ---

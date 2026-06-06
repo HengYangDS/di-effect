@@ -31,7 +31,8 @@ Use these surfaces before planning files for current truth:
 1. Package source and package README files for implemented module behavior.
 
 When a statement in this planning directory conflicts with those surfaces, treat the planning entry
-as historical unless the entry is listed under [Current Planning Surfaces](#current-planning-surfaces).
+as historical unless the entry is listed under
+[Current Planning Surfaces](#current-planning-surfaces).
 
 ## Current Planning Surfaces
 
@@ -41,8 +42,8 @@ as historical unless the entry is listed under [Current Planning Surfaces](#curr
   recoverable execution.
 - [Operational Closeout Pilot Checklist And Dry-Run][ref-22]: Transitional closeout checklist; its
   override section names the current implementation authorities.
-- [Design-Prep Terminal Absorption][ref-23]: Current accounting boundary for the retired
-  design-prep quarry.
+- [Design-Prep Terminal Absorption][ref-23]: Current accounting boundary for the retired design-prep
+  quarry.
 - [Modern Tooling Replacement Matrix][ref-24]: Current pixi-backed host-env boundary and optional
   projection judgment.
 

@@ -1,7 +1,7 @@
 # Observability Examples
 
-`observability/` owns data-platform examples for monitoring and health snapshots.
-Public modules in this leaf are payload runners: `main()` returns `dict[str, object]`.
+`observability/` owns data-platform examples for monitoring and health snapshots. Public modules in
+this leaf are payload runners: `main()` returns `dict[str, object]`.
 
 ## Public Examples
 

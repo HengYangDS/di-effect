@@ -68,17 +68,17 @@ The catalog assigns every public data-platform path one proof kind:
 
 ## Leaves
 
-| Leaf                               | Current role                                                                                 | Default proof                                    |
-| ---------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| [`ingestion/`](ingestion/)         | Source connector and storage entrypoints feeding pipeline specs.                             | Payload runners.                                 |
-| [`cdc_pit/`](cdc_pit/)             | CDC event normalization, checkpoints, watermarks, and point-in-time state.                   | Payload runners.                                 |
-| [`fusion/`](fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                 |
-| [`quant/`](quant/)                 | Quant-like current LTS reference workflows, compiled orchestration, and projection bundles.  | Payload runners plus opt-in e2e runner.          |
-| [`governance/`](governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.   |
-| [`observability/`](observability/) | Monitoring, health snapshots, watermarks, and hot-path data-map checks.                      | Payload runners.                                 |
-| [`orchestration/`](orchestration/) | DI-backed service orchestration examples and compile-boundary guidance.                      | Exit-code local smoke runners.                   |
-| [`streaming/`](streaming/)         | Micro-batch processing with PIT parity and monitoring payloads.                              | Payload runner.                                  |
-| [`feature_store/`](feature_store/) | Feature computation, quality checks, serving payloads, and lineage snapshots.                | Payload runner.                                  |
+| Leaf                               | Current role                                                                                 | Default proof                                     |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| [`ingestion/`](ingestion/)         | Source connector and storage entrypoints feeding pipeline specs.                             | Payload runners.                                  |
+| [`cdc_pit/`](cdc_pit/)             | CDC event normalization, checkpoints, watermarks, and point-in-time state.                   | Payload runners.                                  |
+| [`fusion/`](fusion/)               | Multi-source PIT alignment and multi-sink fanout.                                            | Payload runners.                                  |
+| [`quant/`](quant/)                 | Quant-like current LTS reference workflows, compiled orchestration, and projection bundles.  | Payload runners plus opt-in e2e runner.           |
+| [`governance/`](governance/)       | Quality, lineage, compliance, catalog metadata, and external observe/advise profile fixture. | Payload runners plus external profile fixture.    |
+| [`observability/`](observability/) | Monitoring, health snapshots, watermarks, and hot-path data-map checks.                      | Payload runners.                                  |
+| [`orchestration/`](orchestration/) | DI-backed service orchestration examples and compile-boundary guidance.                      | Exit-code local smoke runners.                    |
+| [`streaming/`](streaming/)         | Micro-batch processing with PIT parity and monitoring payloads.                              | Payload runner.                                   |
+| [`feature_store/`](feature_store/) | Feature computation, quality checks, serving payloads, and lineage snapshots.                | Payload runner.                                   |
 | [`hot_path/`](hot_path/)           | Hot-path specs compiled before Airflow and Dagster projection bundles.                       | Spec-source only; projection helpers are private. |
 
 `_runtime/` contains shared data-platform helper code. It is private support for these leaves, not a

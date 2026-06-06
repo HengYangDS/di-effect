@@ -8,8 +8,7 @@ Date: 2026-06-06
 - **Status**: Archived
 - **Last Updated**: 2026-06-06
 - **Snapshot Date**: 2026-04-14
-- **Reference map**:
-  [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
+- **Reference map**: [Ecosystem Plan (Monorepo + Extensions)](../eco-001-ecosystem-plan.md)
 
 > **Section Goal**: Identify remaining delivery gaps after core completion.
 
@@ -17,7 +16,8 @@ Date: 2026-06-06
 
 The bullets below are historical backlog evidence from the archived ecosystem plan. Do not treat
 them as current release or implementation tasks. Current release status lives in
-[Release Operations](../../../operations/release/README.md) and [CHANGELOG](../../../../CHANGELOG.md).
+[Release Operations](../../../operations/release/README.md) and
+[CHANGELOG](../../../../CHANGELOG.md).
 
 - Track progress in [Architecture Map and Progress Ledger][ref-1] and keep it aligned with
   00_02/00_03.
