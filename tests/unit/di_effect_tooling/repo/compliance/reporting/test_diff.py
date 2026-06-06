@@ -10,10 +10,11 @@ import pytest
 from typer.testing import CliRunner
 
 import di_effect_tooling.repo.compliance.reporting.diff as module
+from di_effect_core.runtime.clock.frozen import FrozenClock
+from di_effect_tooling.repo.runtime.arguments.namespace import RuntimeNamespace
 from tests._factories import capture_run_local_prepared_command
 from tests._json import load_json_mapping_file
 from tests._json import write_json_document_file
-from tests._namespace import TestNamespace
 from tests._tooling_reporting_support import capture_emit_lines
 from tests._tooling_reporting_support import capture_message_sink
 
@@ -76,10 +77,9 @@ def test_run_fails_on_new_violations_even_when_report_writes(
 
     monkeypatch.setattr(module, 'repo_root', lambda: tmp_path)
     messages = capture_emit_lines(monkeypatch, module)
-    monkeypatch.setattr(module, 'utc_now', lambda: '2026-04-19T00:00:00Z')
 
     exit_code = module.run(
-        TestNamespace(
+        RuntimeNamespace(
             reference=reference,
             current=current,
             output=tmp_path / 'var' / 'reports' / 'compliance' / 'diff.json',
@@ -87,13 +87,14 @@ def test_run_fails_on_new_violations_even_when_report_writes(
             fail_on_new=True,
         ),
         root=tmp_path,
+        clock=FrozenClock(wall_time=1_700_000_000.5, monotonic_time=7.0),
     )
 
     payload = load_json_mapping_file(tmp_path / 'var' / 'reports' / 'compliance' / 'diff.json')
 
     assert exit_code == 1
     assert payload == {
-        'generated_at': '2026-04-19T00:00:00Z',
+        'generated_at': '2023-11-14T22:13:20Z',
         'reference': str(reference),
         'current': str(current),
         'added_json_allowlist_violations': ['docs/demo.json'],

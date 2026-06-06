@@ -16,13 +16,15 @@ from collections.abc import Callable
 from collections.abc import Sequence
 from pathlib import Path
 
+from di_effect_core.runtime.clock.protocol import Clock
+from di_effect_core.runtime.clock.system import system_clock
 from di_effect_core.typing.dynamic import DynamicValue
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.json.load import load_json_mapping
 from di_effect_stdlib.config.loaders.formats.json.parse import parse_json_mapping
 from di_effect_stdlib.io.paths import format_path
 from di_effect_stdlib.io.text import read_text
-from di_effect_stdlib.runtime.time import utc_now
+from di_effect_stdlib.runtime.time import format_utc_timestamp
 from di_effect_tooling.cli.reporting.output import emit_line
 from di_effect_tooling.cli.runtime_support.command import run_local_prepared_command
 from di_effect_tooling.cli.runtime_support.config import CONFIG_OPTION
@@ -91,13 +93,15 @@ def command(
 # ============================================================================
 
 
-def run(args: DynamicValue, *, root: Path | None = None) -> int:
+def run(args: DynamicValue, *, root: Path | None = None, clock: Clock | None = None) -> int:
     """Execute the package-owned compliance-diff workflow for one prepared argument object."""
     base_root = root or repo_root()
+    active_clock = system_clock() if clock is None else clock
     try:
         report = build_compliance_diff_report(
             current=Path(args.current),
             reference=Path(args.reference),
+            generated_at=format_utc_timestamp(active_clock.utc_now()),
         )
     except (FileNotFoundError, ValueError) as exc:
         emit_line(str(exc), file=sys.stderr)
@@ -114,7 +118,12 @@ def run(args: DynamicValue, *, root: Path | None = None) -> int:
     return exit_code
 
 
-def build_compliance_diff_report(current: Path, reference: Path) -> dict[str, object]:
+def build_compliance_diff_report(
+    current: Path,
+    reference: Path,
+    *,
+    generated_at: str,
+) -> dict[str, object]:
     """Build one compliance-diff report payload."""
     current_payload = _load_report(current)
     reference_payload = _load_report(reference)
@@ -133,7 +142,7 @@ def build_compliance_diff_report(current: Path, reference: Path) -> dict[str, ob
         {'path': path, 'extension': extension} for path, extension in sorted(added_extensions)
     ]
     return {
-        'generated_at': utc_now(),
+        'generated_at': generated_at,
         'reference': str(reference),
         'current': str(current),
         'added_json_allowlist_violations': added_allowlist,

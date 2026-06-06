@@ -1744,6 +1744,15 @@ provider telemetry, evidence judgment, or Chronicle authority.
 - AND ontology loading, view compilation, rendering, rules-root projection, and artifact comparison
   MUST remain projection helpers rather than owning CLI runtime time
 
+#### Scenario: compliance-diff report generation supplies generated time from the core clock boundary
+
+- GIVEN compliance-diff generation builds a derived JSON governance report
+- WHEN it constructs the diff report payload
+- THEN it MUST obtain the generated timestamp from a core `Clock` boundary
+- AND it MUST pass that timestamp through the report builder's explicit `generated_at` input
+- AND compliance report loading, diff calculation, check-mode timestamp preservation, and artifact
+  writing MUST remain projection helpers rather than owning command runtime time
+
 ### Requirement: Governance Runtime Records Use Injected Clock
 
 Governance runtime outcome construction MUST use the injected core `Clock` as the time source for
