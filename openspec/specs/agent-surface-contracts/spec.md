@@ -2425,7 +2425,7 @@ emitted payload shape.
 - THEN the command MUST emit one JSON document with source map ref, authority refs, summary, surface
   family projections, external reference projections, external mechanism coverage, residue status
   rows, open residue rows, and validation issues
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the JSON report status MUST be `open_residue` when the source map is valid and at least one
   residue row remains open
 
@@ -2513,7 +2513,7 @@ emitted payload shape.
   `coverage_findings` rows
 - AND the JSON report summary MUST include conversation constraint, completeness test, and coverage
   finding counts
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST include the context, completeness, and coverage rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2523,7 +2523,7 @@ emitted payload shape.
   boundaries
 - WHEN the read-only harness status report is built
 - THEN each JSON `surface_families` row MUST include `role`, `gap`, and `must_not_own`
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST include surface boundary rows with the surface role and
   negative authority boundary
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
@@ -2565,7 +2565,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains a `tao_chain`
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include the Tao chain from the source map
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST render the Tao chain
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2574,7 +2574,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains a thesis and `last_updated` date
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include the thesis and map update date from the source map
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST render the thesis and map update date
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2583,7 +2583,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains completeness-test and coverage-finding proof refs
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include those proof refs on completeness-test and coverage-finding rows
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST render those proof refs with the context rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2601,7 +2601,7 @@ emitted payload shape.
 - GIVEN the harness surface map contains conversation-constraint proof refs
 - WHEN the read-only harness status report is built
 - THEN the JSON report MUST include those proof refs on conversation-constraint rows
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST render those proof refs with the conversation rows
 - AND the rendering MUST remain derived from the report payload without mutating runtime state
 
@@ -2610,8 +2610,16 @@ emitted payload shape.
 - GIVEN the harness surface map includes valid review triggers
 - WHEN `di-effect repo check governance agent-harness-status --json` builds the report
 - THEN the JSON report MUST project review trigger feedback-loop refs
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST render review trigger feedback-loop refs
+
+#### Scenario: status report projects deferred maintenance-question trigger refs
+
+- GIVEN the harness surface map includes deferred maintenance questions
+- WHEN the read-only harness status report is built
+- THEN deferred maintenance question rows MUST project `review_trigger_refs`
+- AND the JSON report schema version MUST be `11`
+- AND the human-readable status report MUST render deferred review-trigger refs
 
 ### Requirement: Agent Harness Maintenance Posture Stays Machine-Readable
 
@@ -2690,6 +2698,8 @@ notes.
 - GIVEN a maintenance question is marked `deferred`
 - WHEN the agent harness map checker validates the map
 - THEN the deferred row MUST carry a non-empty `revisit_trigger`
+- AND the deferred row MUST carry non-empty `review_trigger_refs`
+- AND each deferred review-trigger ref MUST reference a declared `review_triggers` row
 - AND the deferred row MUST carry repository-local `proof_refs`
 - AND each deferred proof ref MUST reference a repository artifact
 - AND deferred rows MUST NOT require a decision date
@@ -2701,7 +2711,10 @@ notes.
 - WHEN the read-only harness status report is built
 - THEN the JSON summary MUST include `deferred_maintenance_question_count`
 - AND deferred maintenance question rows MUST project `revisit_trigger`
+- AND deferred maintenance question rows MUST project `review_trigger_refs`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST include the deferred question count
+- AND the human-readable status report MUST render deferred review-trigger refs
 
 #### Scenario: harness map carries routed review triggers
 
@@ -2729,7 +2742,7 @@ notes.
 - WHEN `di-effect repo check governance agent-harness-status --json` builds the report
 - THEN the JSON report MUST project review trigger owner surfaces, feedback-loop refs, and proof
   refs
-- AND the JSON report schema version MUST be `10`
+- AND the JSON report schema version MUST be `11`
 - AND the human-readable status report MUST render review trigger owner surfaces, feedback-loop
   refs, and proof refs
 - AND valid maintenance posture MUST NOT change a `closed` residue report into `open_residue`

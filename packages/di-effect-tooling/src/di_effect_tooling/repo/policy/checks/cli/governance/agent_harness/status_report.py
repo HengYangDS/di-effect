@@ -340,6 +340,9 @@ def _maintenance_question_lines(rows: tuple[dict[str, object], ...]) -> tuple[st
         revisit_trigger = _field_text(item, 'revisit_trigger')
         if revisit_trigger:
             parts.append(f'revisit={revisit_trigger}')
+        review_trigger_refs = string_sequence(item.get('review_trigger_refs'))
+        if review_trigger_refs:
+            parts.append(f'review triggers: {_join_values(review_trigger_refs)}')
         proof_refs = string_sequence(item.get('proof_refs'))
         if proof_refs:
             parts.append(f'proof refs: {_join_values(proof_refs)}')

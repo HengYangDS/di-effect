@@ -247,6 +247,7 @@ def _deferred_maintenance_question(row_id: str) -> dict[str, object]:
         {
             'status': 'deferred',
             'revisit_trigger': 'Revisit when the machine map gains a second governed source.',
+            'review_trigger_refs': ['new-harness-surface', 'harness-improvement-claim'],
             'proof_refs': [
                 'system/tao.md',
                 'openspec/specs/agent-surface-contracts/spec.md',
@@ -343,7 +344,7 @@ def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 10
+    assert report['schema_version'] == 11
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['map_last_updated'] == '2026-06-05'
@@ -480,7 +481,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 10
+    assert report['schema_version'] == 11
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {
@@ -583,6 +584,7 @@ def test_build_agent_harness_status_report_projects_deferred_maintenance_questio
         question['revisit_trigger']
         == 'Revisit when the machine map gains a second governed source.'
     )
+    assert question['review_trigger_refs'] == ('new-harness-surface', 'harness-improvement-claim')
     assert question['proof_refs'] == (
         'system/tao.md',
         'openspec/specs/agent-surface-contracts/spec.md',

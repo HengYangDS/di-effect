@@ -1515,7 +1515,7 @@
       "path": "guides/reference/runbook-registry.md",
       "zone": "GUIDE",
       "exists": true,
-      "size_bytes": 332164,
+      "size_bytes": 332749,
       "knowledge_class": "normative",
       "authority": "canonical",
       "render": "sphinx",

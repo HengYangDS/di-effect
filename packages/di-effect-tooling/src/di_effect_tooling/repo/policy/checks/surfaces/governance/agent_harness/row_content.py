@@ -233,6 +233,7 @@ def collect_maintenance_question_issues(
         actual_ids=ids,
     )
     surface_family_ids = _surface_family_ids(payload)
+    review_trigger_ids = _review_trigger_ids(payload)
     last_updated = _parse_iso_date(_string(payload.get('last_updated')))
     for item in rows:
         question_id = _string(item.get('id')) or '<missing-id>'
@@ -275,7 +276,12 @@ def collect_maintenance_question_issues(
             )
         if status == 'deferred':
             _collect_deferred_maintenance_question_issues(
-                root, payload, item, issues, prefix=prefix
+                root,
+                payload,
+                item,
+                issues,
+                prefix=prefix,
+                review_trigger_ids=review_trigger_ids,
             )
 
 
@@ -436,11 +442,22 @@ def _collect_deferred_maintenance_question_issues(
     issues: list[str],
     *,
     prefix: str,
+    review_trigger_ids: frozenset[str],
 ) -> None:
     if not _string(item.get('revisit_trigger')):
         issues.append(
             f'{prefix}.revisit_trigger must be non-empty for deferred maintenance questions'
         )
+    review_trigger_refs = _string_tuple(item.get('review_trigger_refs'))
+    if not review_trigger_refs:
+        issues.append(
+            f'{prefix}.review_trigger_refs must be non-empty for deferred maintenance questions'
+        )
+    for raw_ref in review_trigger_refs:
+        if raw_ref not in review_trigger_ids:
+            issues.append(
+                f'{prefix}.review_trigger_refs references unknown review trigger: {raw_ref}'
+            )
     proof_refs = _string_tuple(item.get('proof_refs'))
     if not proof_refs:
         issues.append(f'{prefix}.proof_refs must be non-empty for deferred maintenance questions')
@@ -501,6 +518,12 @@ def _surface_family_ids(payload: Mapping[str, object]) -> frozenset[str]:
 def _feedback_loop_ids(payload: Mapping[str, object]) -> frozenset[str]:
     return frozenset(
         _string(item.get('id')) for item in _mapping_list(payload.get('feedback_loops'))
+    )
+
+
+def _review_trigger_ids(payload: Mapping[str, object]) -> frozenset[str]:
+    return frozenset(
+        _string(item.get('id')) for item in _mapping_list(payload.get('review_triggers'))
     )
 
 

@@ -27,6 +27,10 @@ def _payload_with_deferred_question(root: Path) -> dict[str, object]:
             {'id': 'machine-manifests'},
             {'id': 'completion-claims'},
         ],
+        'review_triggers': [
+            {'id': 'new-harness-surface'},
+            {'id': 'harness-improvement-claim'},
+        ],
         'maintenance_questions': [
             _maintenance_question('status-report-artifact-posture'),
             _maintenance_question('strong-claim-chronicle-evidence'),
@@ -54,6 +58,7 @@ def _deferred_maintenance_question(row_id: str) -> dict[str, object]:
         {
             'status': 'deferred',
             'revisit_trigger': 'Revisit when the machine map gains a second governed source.',
+            'review_trigger_refs': ['new-harness-surface', 'harness-improvement-claim'],
             'proof_refs': ['docs/harness-deferred-proof.md'],
         }
     )
@@ -98,6 +103,16 @@ def test_collect_maintenance_question_issues_accepts_deferred_question(
             lambda question: question.__setitem__('proof_refs', ['docs/missing.md']),
             'maintenance_questions[generated-map-source].proof_refs missing repository artifact: '
             'docs/missing.md',
+        ),
+        (
+            lambda question: question.__setitem__('review_trigger_refs', []),
+            'maintenance_questions[generated-map-source].review_trigger_refs must be non-empty '
+            'for deferred maintenance questions',
+        ),
+        (
+            lambda question: question.__setitem__('review_trigger_refs', ['missing-trigger']),
+            'maintenance_questions[generated-map-source].review_trigger_refs references unknown '
+            'review trigger: missing-trigger',
         ),
     ],
 )

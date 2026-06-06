@@ -744,6 +744,7 @@ def test_agent_harness_status_cli_renders_maintenance_posture_rows(
                     'decision_surface': 'OpenSpec',
                     'rationale': 'One source remains sufficient.',
                     'revisit_trigger': 'Revisit when a second governed source exists.',
+                    'review_trigger_refs': ('new-harness-surface', 'harness-improvement-claim'),
                     'proof_refs': ('docs/_meta/agent_harness_surface_map.json',),
                 },
             ),
@@ -772,5 +773,6 @@ def test_agent_harness_status_cli_renders_maintenance_posture_rows(
         'Should the map gain a generated source? -> OpenSpec | opened=2026-06-05 | '
         'cadence=on-trigger | rationale=One source remains sufficient. | '
         'revisit=Revisit when a second governed source exists. | '
+        'review triggers: new-harness-surface, harness-improvement-claim | '
         'proof refs: docs/_meta/agent_harness_surface_map.json'
     ) in output
