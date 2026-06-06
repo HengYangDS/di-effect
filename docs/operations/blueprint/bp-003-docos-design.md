@@ -6,7 +6,7 @@ Date: 2026-04-14
 # DocOS Repo-Wide Landing Blueprint (Repo-Wide / Agent-Ready)
 
 - **Status**: Active
-- **Last Updated**: 2026-03-27
+- **Last Updated**: 2026-06-06
 
 ## Problem Statement
 
@@ -184,6 +184,34 @@ In this repository that means:
 - repo-specific rollout planning, execution, and reporting must converge into package code rather
   than accumulate as wrapper-only semantics.
 
+### Selected Design: Subject-Authority Graph
+
+The repository considered three landing designs:
+
+| Design                      | What it optimizes                                | Result                                                                                        |
+| --------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| Directory-first IA refactor | visual neatness and browser familiarity          | rejected because it makes path layout look like truth and conflicts with stable-path locality |
+| Lifecycle overlay           | explicit rough-to-mature workflow                | rejected because it adds a second lifecycle beside OpenSpec, work tracking, and archive rules |
+| Subject-authority graph     | one current authority chain per governed subject | selected because it preserves SSOT, MECE, locality, and DRY                                   |
+
+The selected design makes DocOS a knowledge-inscription system, not a new knowledge hierarchy. A
+document is current only when its Subject, Role, State, and Relation place it in the current
+authority chain. Portal pages, collections, generated indexes, and agent manifests are views over
+that chain; they never own truth.
+
+Rough knowledge already has legal homes:
+
+| Rough knowledge kind          | Existing home                                                 | Promotion path                                        |
+| ----------------------------- | ------------------------------------------------------------- | ----------------------------------------------------- |
+| change intent or design draft | [`openspec/changes/`](../../../openspec/changes/)             | accepted spec, ADR, DEC, guide, operation, or archive |
+| external research             | [`docs/studies/`](../../studies/)                             | decision, guide, operation, or archived dossier       |
+| implementation-local notes    | package, tool, skill, or example-local README                 | owner README, guide, reference, or removal            |
+| recoverable execution notes   | operations surfaces or narrow planning compatibility surfaces | operation, runbook, Chronicle evidence, or archive    |
+
+No new `workbench`, lifecycle registry, or physical top-level hierarchy is required. Evolution is a
+relation change: draft becomes active, active becomes superseded, generated views rebuild, and
+historical evidence stays searchable without acting as authority.
+
 ---
 
 ## User Model: Humans and Agents as Peers
@@ -313,23 +341,25 @@ Logical domains are for navigation and governance, not for one-to-one mapping to
 
 ### Knowledge Classes
 
-Beyond Diataxis, every asset also needs a knowledge-class label.
+Beyond Diataxis, every asset also needs the `knowledge_class` label from
+[`taxonomy.toml`](../../_meta/taxonomy.toml). This field answers the Role axis; it must not
+duplicate `authority`, `status`, or physical zone.
 
-| Knowledge Class | Meaning                                             | Typical Example                                                                                          |
-| --------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `canonical`     | project-level authority                             | `docs/**`, core architecture docs                                                                        |
-| `co_located`    | explanations that must live next to their consumers | [`rules/`](../../../rules/README.md), [`skills/`](../../../skills/README.md), package READMEs            |
-| `machine`       | machine-consumed specification or configuration     | skill `interface.yaml`, MCP config such as [`assembly.toml`](../../../.config/tooling/mcp/assembly.toml) |
-| `generated`     | auto-generated and not hand-edited                  | API docs, `catalog.json`                                                                                 |
-| `historical`    | archive, audit, historical material                 | OpenSpec archive, ADR archive                                                                            |
+| Knowledge Class | Meaning                                          | Typical Example                                                |
+| --------------- | ------------------------------------------------ | -------------------------------------------------------------- |
+| `normative`     | decides intent, boundaries, or allowed behavior  | Tao, OpenSpec specs, ADR, DEC, policy-like reference surfaces  |
+| `procedural`    | tells humans or agents how to act                | guides, runbooks, onboarding, operational checklists           |
+| `descriptive`   | explains shape, context, or implementation model | architecture explanations, dossiers, glossary-style references |
+| `archival`      | preserves history without current authority      | superseded planning, archived ADR/DEC, archived research       |
 
 ### Triple-Identity Model
 
 Every documentation asset must have three identities in DocOS:
 
 1. physical identity: its real path,
-1. logical identity: domain, doc type, and knowledge class, and
-1. governance identity: authority, lifecycle, owner, validation rule, and stable-path requirement.
+1. logical identity: Subject, doc type, and knowledge class, and
+1. governance identity: authority, State, Relation, owner, validation rule, and stable-path
+   requirement.
 
 All three identities are required if DocOS is to support distributed storage with unified logic.
 
@@ -351,12 +381,14 @@ path = "rules/agents/agents.md"
 zone = "rules"
 format = "md"
 logical_domain = "agentic"
+subject = "agent-runtime"
 doc_type = "reference"
-knowledge_class = "co_located"
+knowledge_class = "normative"
 audience = "agent"
-authority = "source_of_truth"
+authority = "canonical"
 status = "active"
 owner = "architecture-committee"
+canonical_for = ["agent-runtime"]
 portal = true
 stable_path = true
 render = true
@@ -384,7 +416,8 @@ Not every asset should carry inline frontmatter.
 
 ### Control Objects
 
-In addition to the existing registry, contracts, taxonomy, and redirects, DocOS needs:
+DocOS already has the required control objects. The target is to make them more precise, not to add
+a parallel lifecycle system:
 
 1. [`stable_paths.toml`](../../_meta/stable_paths.toml) for paths that agents, CI, and external
    references must not lose,
@@ -427,23 +460,28 @@ Rules:
 | `L4-machine`    | YAML/TOML/JSON machine docs                                       | registry or sidecar metadata, schema validation, declared consumers        | block merge              |
 | `L5-historical` | archive, superseded planning, historical docs                     | historical marker, provenance, controlled update rules                     | controlled updates only  |
 
-### Lifecycle
+### State and Relation
 
-```text
-draft -> active -> stale -> archived
-          |         |
-          |         └-> superseded
-          └-> deprecated
-```
+State is not a standalone lifecycle owner. It is the smallest answer to whether a document can guide
+current action.
 
 Definitions:
 
-1. `draft`: created but not yet part of the formal reference path.
-1. `active`: valid.
-1. `stale`: beyond `review_after` without update.
-1. `deprecated`: still readable but already replaced.
-1. `superseded`: replaced by a newer authority.
-1. `archived`: read-only historical material.
+1. `draft`: created or retained for review, but not current authority.
+1. `active`: usable for action inside its declared Subject and Role.
+1. `superseded`: replaced by a named current authority.
+1. `archived`: retained as historical evidence.
+1. `generated`: rebuildable projection that never owns truth.
+
+Relation fields explain how state was reached:
+
+1. `canonical_for`: the Subject for which the document is current authority.
+1. `derived_from`: the canonical input or generator source for a projection.
+1. `supersedes` / `superseded_by`: the replacement chain.
+1. `evidence_refs`: proof, Chronicle, report, or decision refs that justify currentness.
+
+`stale` is a validation finding, not a durable state. It is derived from ownership and review
+cadence.
 
 ### Archive Principle
 

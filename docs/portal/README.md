@@ -1,15 +1,18 @@
 ---
 Status: stable
-Date: 2026-05-14
+Date: 2026-06-06
 ---
 
 # di-effect Documentation Portal
 
-- **Last Updated**: 2026-05-14
+- **Last Updated**: 2026-06-06
 - **Status**: Active
 
 > **Start here.** This page is the single entry point for all project documentation, spanning every
 > zone in the repository, not just the docs tree.
+
+Portal pages are navigation views, not authority. Current truth remains in the subject authority
+chain: Tao, OpenSpec specs, ADR / DEC, owned guides or operations, proof, and Chronicle evidence.
 
 ---
 
@@ -26,6 +29,19 @@ Date: 2026-05-14
 
 ---
 
+## By Need
+
+| I need to …                         | Start with                                                                                                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| reconstruct repository intent       | [Docs Index](../README.md) · [Tao Source Text](../../system/tao.md)                                                                                    |
+| change behavior or acceptance truth | [Spec Workflow](../guides/reference/spec-workflow.md) · [OpenSpec Changes](../../openspec/changes/README.md)                                           |
+| resolve an architecture decision    | [ADR Index](../adr/adr-index.md) · [DEC Index](../dec/dec-index.md)                                                                                    |
+| operate or recover the system       | [CI Contract](../operations/ci-contract.md) · [Runbook Registry](../guides/reference/runbook-registry.md)                                              |
+| audit history or evidence           | [Planning Index](../planning/README.md) · [Research Index](../studies/README.md)                                                                       |
+| understand the documentation system | [Documentation Operating Model](../guides/reference/documentation-operating-model.md) · [DocOS Design](../operations/blueprint/bp-003-docos-design.md) |
+
+---
+
 ## By Zone (Catalog-Driven)
 
 The repository organises documents into **zones** — each zone is a top-level governance boundary
@@ -33,16 +49,16 @@ with its own contracts, ownership, and quality gates.
 
 ### Core Documentation (docs)
 
-| Sub-zone                  | Entry point                                                 | Description                                                  |
-| ------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------ |
-| **Architecture** (7 docs) | [Framework Overview](../architecture/framework-overview.md) | Derived package architecture, layers, type system, lifecycle |
-| **Guides** (70 docs)      | [Guides Index](../guides/README.md)                         | Data-platform, reference, usage guides                       |
-| **ADR**                   | [ADR Index](../adr/adr-index.md)                            | Architecture Decision Records                                |
-| **DEC**                   | [DEC Index](../dec/dec-index.md)                            | Tooling and process decisions                                |
-| **Operations** (32 docs)  | [CI Contract](../operations/ci-contract.md)                 | CI, deployment, blueprint, agentic workspace                 |
-| **Planning** (54 docs)    | [Planning Index](../planning/README.md)                     | Cutover, ecosystem, IR plans                                 |
-| **Research** (257 docs)   | [Research Index](../studies/README.md)                      | Platform studies, vendor evaluations                         |
-| **Onboarding** (6 docs)   | [Getting Started](../onboarding/getting-started.md)         | New-user paths and contribution guides                       |
+| Sub-zone         | Entry point                                                 | Description                                                     |
+| ---------------- | ----------------------------------------------------------- | --------------------------------------------------------------- |
+| **Architecture** | [Framework Overview](../architecture/framework-overview.md) | Derived architecture explanations and implementation references |
+| **Guides**       | [Guides Index](../guides/README.md)                         | Task-oriented usage, reference, and operating guidance          |
+| **ADR**          | [ADR Index](../adr/adr-index.md)                            | Architecture decision authority                                 |
+| **DEC**          | [DEC Index](../dec/dec-index.md)                            | Tooling and process decision authority                          |
+| **Operations**   | [CI Contract](../operations/ci-contract.md)                 | Run, recover, audit, and blueprint surfaces                     |
+| **Planning**     | [Planning Index](../planning/README.md)                     | Transitional procedural surfaces plus historical evidence       |
+| **Research**     | [Research Index](../studies/README.md)                      | Exploratory studies and candidate knowledge                     |
+| **Onboarding**   | [Getting Started](../onboarding/getting-started.md)         | Cold-start paths and contribution guides                        |
 
 ### Governance & Rules (rules)
 
@@ -76,7 +92,7 @@ Each package ships its own README. See:
 - [di-effect-tooling](../../packages/di-effect-tooling/README.md) — DocOS tooling, catalog, manifest
   generators
 - Individual package READMEs live under [`packages/`](../../packages/) as `<name>/README.md`; use
-  [Ecosystem Plan](../planning/archive/eco-001-ecosystem-plan.md) for the package map.
+  [Packages](../../packages/README.md) for placement and adjacency rules.
 
 ### Configuration (.config)
 
@@ -118,7 +134,7 @@ The DocOS control plane maintains machine-readable metadata for all documents:
 | **Catalog**        | [`docs/_meta/catalog.json`](../_meta/catalog.json)               | Generated: entry count, zone distribution, existence checks |
 | **Agent Manifest** | [`docs/_meta/agent_manifest.json`](../_meta/agent_manifest.json) | Stable paths + machine docs for agent consumption           |
 | **Contracts**      | [`docs/_meta/contracts.toml`](../_meta/contracts.toml)           | Quality contracts per zone                                  |
-| **Taxonomy**       | [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml)             | Document classification vocabulary                          |
+| **Taxonomy**       | [`docs/_meta/taxonomy.toml`](../_meta/taxonomy.toml)             | Subject / role / state / relation vocabulary                |
 | **Stable Paths**   | [`docs/_meta/stable_paths.toml`](../_meta/stable_paths.toml)     | Frozen entry points that must not move                      |
 | **Ownership**      | [`docs/_meta/ownership.toml`](../_meta/ownership.toml)           | Zone / collection / path-level ownership                    |
 | **Collections**    | [`docs/_meta/collections.toml`](../_meta/collections.toml)       | Cross-zone topic groupings                                  |

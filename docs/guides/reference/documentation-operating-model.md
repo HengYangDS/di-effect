@@ -1,7 +1,7 @@
 # Documentation Operating Model
 
 - **Status**: Active
-- **Last Updated**: 2026-04-18
+- **Last Updated**: 2026-06-06
 - **Reference map**: [Docs Index](../../README.md)
 - **Back**: [Docs Index](../../README.md)
 
@@ -108,6 +108,31 @@ The model is portable because the zone names can change per repository. What mat
 
 ---
 
+## Design Selection
+
+Three designs were considered for a durable documentation system.
+
+| Design                      | Shape                                                                                             | Judgment                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Directory-first IA refactor | move documents into a cleaner Diataxis-style tree                                                 | rejected: treats paths as identity, breaks locality and stable entrypoints                         |
+| Lifecycle overlay           | add a separate maturity workflow, workbench, and lifecycle files                                  | rejected: adds entities that duplicate OpenSpec, work tracking, and existing DocOS control objects |
+| Subject-authority graph     | reuse the existing control plane and make each document answer Subject, Role, State, and Relation | selected: preserves SSOT, MECE, locality, and DRY while supporting rough-to-canonical evolution    |
+
+The selected model does not add another documentation subsystem. It compresses the existing DocOS
+into one invariant:
+
+> Every governed document belongs to one Subject; each Subject has one current authority chain; all
+> other documents are derived, procedural, evidentiary, draft, or historical relations to that
+> chain.
+
+This lets rough knowledge exist without polluting current truth. Draft change intent belongs in
+OpenSpec changes, exploratory knowledge belongs in studies, local implementation knowledge belongs
+near the owning package/tool/skill, and recoverable execution knowledge belongs in operations or the
+narrow planning surfaces that still serve execution. Promotion happens by changing relation and
+authority, not by inventing a new storage area.
+
+---
+
 ## Logical Information Model
 
 Every documentation asset should have three identities.
@@ -116,21 +141,39 @@ Every documentation asset should have three identities.
 1. **Logical identity**: domain, document type, audience, and knowledge class.
 1. **Governance identity**: owner, lifecycle state, validation profile, and path stability.
 
+Those identities reduce to four MECE questions:
+
+| Axis       | Question                           | Existing control-plane expression                                                 |
+| ---------- | ---------------------------------- | --------------------------------------------------------------------------------- |
+| `Subject`  | What governed thing is this about? | `logical_domain`, owner, path-local subject, and future `subject`                 |
+| `Role`     | What job does this document do?    | `type`, `knowledge_class`, and `authority`                                        |
+| `State`    | Can this guide current action?     | `authority`, `portal`, archive placement, and explicit `status` when present      |
+| `Relation` | How does it connect to truth?      | `source_of_truth`, decision supersession, generated provenance, and evidence refs |
+
+`View` is deliberately not a first-principles axis. Role pages, collections, portal pages, generated
+toctrees, and agent manifests are derived views over the four axes above.
+
 Recommended portable fields:
 
-| Field             | Meaning                                                                          |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `doc_id`          | stable identifier for catalog and reports                                        |
-| `path`            | canonical repo-relative path                                                     |
-| `zone`            | physical zone                                                                    |
-| `logical_domain`  | subject grouping used by the portal                                              |
-| `doc_type`        | tutorial / how-to / reference / explanation / checklist / policy / spec / report |
-| `knowledge_class` | canonical / co_located / machine / generated / historical                        |
-| `audience`        | human / agent / both                                                             |
-| `authority`       | source_of_truth / derived / historical                                           |
-| `status`          | draft / active / deprecated / superseded / archived                              |
-| `owner`           | accountable maintainer                                                           |
-| `stable_path`     | whether rename/move requires compatibility handling                              |
+| Field             | Meaning                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `doc_id`          | stable identifier for catalog and reports                                                  |
+| `path`            | canonical repo-relative path; storage coordinate, not identity                             |
+| `zone`            | physical zone                                                                              |
+| `logical_domain`  | coarse subject grouping used by the portal                                                 |
+| `subject`         | governed subject when the repository needs a finer identity than `logical_domain`          |
+| `doc_type`        | tutorial / how-to / reference / explanation / checklist / policy / spec / report           |
+| `knowledge_class` | normative / procedural / descriptive / archival role                                       |
+| `audience`        | human / agent / both                                                                       |
+| `authority`       | canonical / derived / historical                                                           |
+| `status`          | draft / active / superseded / archived / generated when the state cannot be derived safely |
+| `owner`           | accountable maintainer                                                                     |
+| `stable_path`     | whether rename/move requires compatibility handling                                        |
+| `canonical_for`   | subject or surface for which this document is current authority                            |
+| `derived_from`    | authority surface or generator input for derived views                                     |
+| `supersedes`      | older document or decision replaced by this document                                       |
+| `superseded_by`   | current authority replacing this document                                                  |
+| `evidence_refs`   | proof, Chronicle, report, or decision refs that justify currentness                        |
 
 This information model is intentionally tool-agnostic and can be implemented in TOML, YAML, JSON, or
 a database-backed catalog if a larger platform is justified.

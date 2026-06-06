@@ -2,7 +2,7 @@
 version = 1
 status = "active"
 owner = "architecture-committee"
-updated = "2026-03-27"
+updated = "2026-06-06"
 
 # ── Docs-internal domains ────────────────────────────────────────────
 
@@ -145,4 +145,33 @@ allowed = [
   "descriptive",
   "procedural",
   "archival",
+]
+
+# ── First-principles DocOS axes ─────────────────────────────────────
+
+[semantic_axes]
+required = [
+  "subject",
+  "role",
+  "state",
+  "relation",
+]
+invariant = "one governed subject has one current authority chain"
+
+[document_states]
+allowed = [
+  "draft",
+  "active",
+  "superseded",
+  "archived",
+  "generated",
+]
+
+[relation_fields]
+allowed = [
+  "canonical_for",
+  "derived_from",
+  "supersedes",
+  "superseded_by",
+  "evidence_refs",
 ]
