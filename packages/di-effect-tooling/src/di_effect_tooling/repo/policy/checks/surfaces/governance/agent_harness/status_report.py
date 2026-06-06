@@ -26,7 +26,7 @@ from di_effect_tooling.repo.policy.checks.surfaces.governance.agent_harness.surf
 # Types and Constants
 # ============================================================================
 
-REPORT_SCHEMA_VERSION = 11
+REPORT_SCHEMA_VERSION = 12
 REPORT_STATUS_INVALID = 'invalid'
 REPORT_STATUS_CLOSED = 'closed'
 REPORT_STATUS_OPEN_RESIDUE = 'open_residue'
@@ -59,6 +59,7 @@ def build_agent_harness_status_report(root: Path) -> dict[str, object]:
     return {
         'schema_version': REPORT_SCHEMA_VERSION,
         'source_map_ref': MAP_REL_PATH.as_posix(),
+        'map_schema_version': _integer_or_none(payload.get('schema_version')),
         'status': status,
         'authority': dict(authority),
         'thesis': _string(payload.get('thesis')),
@@ -104,6 +105,7 @@ def _invalid_report(validation_issues: tuple[str, ...]) -> dict[str, object]:
     return {
         'schema_version': REPORT_SCHEMA_VERSION,
         'source_map_ref': MAP_REL_PATH.as_posix(),
+        'map_schema_version': None,
         'status': REPORT_STATUS_INVALID,
         'authority': {},
         'thesis': '',
@@ -371,3 +373,9 @@ def _string_tuple(value: object) -> tuple[str, ...]:
     if not isinstance(value, list):
         return ()
     return tuple(_string(item) for item in value if _string(item))
+
+
+def _integer_or_none(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    return value if isinstance(value, int) else None

@@ -118,6 +118,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
         lambda _root: {
             'schema_version': 9,
             'source_map_ref': 'docs/_meta/agent_harness_surface_map.json',
+            'map_schema_version': 3,
             'status': 'closed',
             'authority': {},
             'summary': {
@@ -153,6 +154,7 @@ def test_agent_harness_status_cli_renders_feedback_loop_count(
     assert re.search(r'^  Decided questions\s+: 1$', output, flags=re.MULTILINE)
     assert re.search(r'^  Deferred questions\s+: 0$', output, flags=re.MULTILINE)
     assert re.search(r'^  Feedback loops\s+: 1$', output, flags=re.MULTILINE)
+    assert re.search(r'^  Map schema version\s+: 3$', output, flags=re.MULTILINE)
 
 
 def test_agent_harness_status_cli_renders_external_mechanism_facet_count(

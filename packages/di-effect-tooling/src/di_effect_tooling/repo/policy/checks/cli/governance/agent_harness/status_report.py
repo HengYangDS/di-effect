@@ -142,6 +142,7 @@ def _human_report_sections(report: dict[str, object]) -> tuple[dict[str, object]
             rows=(
                 ('Status', report.get('status')),
                 ('Source map', report.get('source_map_ref')),
+                ('Map schema version', report.get('map_schema_version', '')),
                 ('Surfaces', summary.get('surface_family_count', 0)),
                 ('External references', summary.get('external_reference_count', 0)),
                 (

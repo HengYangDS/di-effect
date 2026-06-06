@@ -30,6 +30,8 @@ _SURFACE_IDS = (
     'machine-manifests',
     'completion-claims',
 )
+_EXPECTED_MAP_SCHEMA_VERSION = 3
+_EXPECTED_REPORT_SCHEMA_VERSION = 12
 
 # ============================================================================
 # Private Helpers
@@ -70,7 +72,7 @@ def _write_authority_files(root: Path) -> None:
 
 def _valid_payload() -> dict[str, object]:
     return {
-        'schema_version': 2,
+        'schema_version': _EXPECTED_MAP_SCHEMA_VERSION,
         'last_updated': '2026-06-05',
         'authority': {
             'source_text': 'system/tao.md',
@@ -339,12 +341,26 @@ def test_agent_harness_status_spec_schema_mentions_match_report_schema() -> None
     assert schema_mentions == {str(module.REPORT_SCHEMA_VERSION)}
 
 
+def test_agent_harness_map_spec_schema_mentions_match_map_schema() -> None:
+    repo_root = Path(__file__).resolve().parents[8]
+    spec_text = read_text(
+        repo_root / 'openspec' / 'specs' / 'agent-surface-contracts' / 'spec.md',
+        encoding='utf-8',
+    )
+    schema_mentions = set(
+        re.findall(r'agent harness map schema version MUST be `(?P<version>\d+)`', spec_text)
+    )
+
+    assert schema_mentions == {str(_EXPECTED_MAP_SCHEMA_VERSION)}
+
+
 def test_build_agent_harness_status_report_projects_open_residue(tmp_path: Path) -> None:
     _write_valid_repo(tmp_path)
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 11
+    assert report['schema_version'] == _EXPECTED_REPORT_SCHEMA_VERSION
+    assert report['map_schema_version'] == _EXPECTED_MAP_SCHEMA_VERSION
     assert report['status'] == module.REPORT_STATUS_OPEN_RESIDUE
     assert report['source_map_ref'] == 'docs/_meta/agent_harness_surface_map.json'
     assert report['map_last_updated'] == '2026-06-05'
@@ -481,7 +497,7 @@ def test_build_agent_harness_status_report_projects_external_mechanism_coverage(
 
     report = module.build_agent_harness_status_report(tmp_path)
 
-    assert report['schema_version'] == 11
+    assert report['schema_version'] == _EXPECTED_REPORT_SCHEMA_VERSION
     assert report['summary']['external_mechanism_facet_count'] == 5
     assert report['external_mechanism_coverage'] == (
         {

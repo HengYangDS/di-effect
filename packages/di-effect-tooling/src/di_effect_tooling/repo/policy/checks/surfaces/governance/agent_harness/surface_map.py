@@ -59,7 +59,7 @@ CHECK_HINT = (
     'runtime var/ paths may stay absent in a clean checkout.'
 )
 MAP_REL_PATH = Path('docs') / '_meta' / 'agent_harness_surface_map.json'
-_EXPECTED_SCHEMA_VERSION = 2
+MAP_SCHEMA_VERSION = 3
 _EXPECTED_TAO_CHAIN = (
     'tao',
     'subject',
@@ -156,10 +156,8 @@ def collect_agent_harness_surface_map_issues(root: Path) -> Sequence[str]:
 
 
 def _collect_top_level_issues(payload: Mapping[str, object], issues: list[str]) -> None:
-    if payload.get('schema_version') != _EXPECTED_SCHEMA_VERSION:
-        issues.append(
-            f'{MAP_REL_PATH.as_posix()}: schema_version must be {_EXPECTED_SCHEMA_VERSION}'
-        )
+    if payload.get('schema_version') != MAP_SCHEMA_VERSION:
+        issues.append(f'{MAP_REL_PATH.as_posix()}: schema_version must be {MAP_SCHEMA_VERSION}')
     collect_top_level_date_issues(payload, issues, map_rel_path=MAP_REL_PATH)
     if _string_tuple(payload.get('tao_chain')) != _EXPECTED_TAO_CHAIN:
         issues.append(f'{MAP_REL_PATH.as_posix()}: tao_chain must be {list(_EXPECTED_TAO_CHAIN)!r}')

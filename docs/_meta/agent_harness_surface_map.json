@@ -1,6 +1,6 @@
 {
-  "schema_version": 2,
-  "last_updated": "2026-06-05",
+  "schema_version": 3,
+  "last_updated": "2026-06-06",
   "authority": {
     "source_text": "system/tao.md",
     "normative_authority_ref": "openspec/specs/agent-surface-contracts/spec.md",

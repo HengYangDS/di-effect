@@ -95,7 +95,7 @@ def _write_authority_files(root: Path) -> None:
 
 def _valid_payload() -> dict[str, object]:
     return {
-        'schema_version': 2,
+        'schema_version': module.MAP_SCHEMA_VERSION,
         'last_updated': '2026-06-05',
         'authority': {
             'source_text': 'system/tao.md',
