@@ -97,7 +97,10 @@ _TRACKED_NON_POLICY_CHECK_CLI_MODULES = (
     ),
     *_prefixed_modules(
         'di_effect_tooling.repo.policy.checks.cli.governance.',
-        ('naming.semantic',),
+        (
+            'naming.semantic',
+            'policy.boundaries.retired_command_markers',
+        ),
     ),
     *_prefixed_modules(
         'di_effect_tooling.repo.policy.checks.cli.imports.',
