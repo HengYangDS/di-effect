@@ -5,7 +5,7 @@
 [meta]
 version = 1
 owner = "architecture-committee"
-updated = "2026-03-05"
+updated = "2026-06-06"
 
 [scan]
 # File suffixes scanned for literal path/key anti-patterns.
@@ -183,6 +183,11 @@ guidance = "declare --mcp-profile and --work-provider with agentic workflow prof
 label = "module-layout changed-only without no-cache"
 regex = "\\bdi-effect\\s+repo\\s+check\\s+layout\\s+module-layout\\b(?=[^\"\\n]*--changed-only\\b)(?![^\"\\n]*--no-cache\\b)"
 guidance = "use module-layout changed-only checks with --no-cache to avoid stale layout verdicts"
+
+[[command_plane.noncanonical_patterns]]
+label = "bare tox command entrypoint"
+regex = "\\b(?:python(?:3(?:\\.\\d+)?)?\\s+-m\\s+tox|tox)\\s+-"
+guidance = "use the registered di-effect test tox-matrix command-plane surface outside the package-owned tox-matrix runtime"
 
 # Key-pattern rules:
 # - label: issue label used in diagnostics

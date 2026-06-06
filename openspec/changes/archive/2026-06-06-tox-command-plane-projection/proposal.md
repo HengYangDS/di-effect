@@ -9,7 +9,8 @@ preserving a bare `tox` command row.
 
 The repository keeps `tox.ini` as a matrix projection, but the canonical executable surface for the
 Docker-backed Python matrix is `di-effect test tox-matrix`. The full autonomy rollout projection
-still built `tox -q` directly, which preserved a second executable path for the same matrix lane.
+still built a direct bare tox command, which preserved a second executable path for the same matrix
+lane.
 
 ## Scope
 

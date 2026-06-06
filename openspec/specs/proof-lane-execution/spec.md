@@ -2979,6 +2979,15 @@ avoid unrelated startup work and artificial policy-stage serialization.
 - THEN the row MUST use the registered `di-effect test tox-matrix` command-plane surface
 - AND rollout automation MUST NOT call bare `tox` as a second matrix entrypoint
 
+#### Scenario: command-literal policy rejects public bare tox commands
+
+- GIVEN active command guidance, root execution config, OpenSpec material, or skills mention the
+  runtime tox matrix lane
+- WHEN `di-effect repo check policy command-literals` runs
+- THEN it MUST reject bare `tox` command invocations as noncanonical command-plane entrypoints
+- AND the package-owned tox-matrix runtime MAY call tox internally inside its Docker cell
+  implementation
+
 #### Scenario: quality wrapper baselines remove retired broad ignores
 
 - GIVEN repository-owned mypy quality wrappers evaluate the active Python 3.12+ codebase

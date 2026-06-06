@@ -10,5 +10,5 @@
 - [x] 1. Normalize cataloged public example module docstrings.
 - [x] 2. Make remaining narrative public runners return explicit exit codes.
 - [x] 3. Extend public-shape integration tests to the full catalog.
-- [x] 4. Update examples current-state planning surface.
+- [x] 4. Update examples follow-up planning surface.
 - [x] 5. Validate examples workflows, focused tests, OpenSpec gates, and changed-scope pre-commit.

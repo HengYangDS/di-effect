@@ -7,8 +7,7 @@ was still only partially normalized. Some public examples declared responsibilit
 boundary, while most cataloged public entrypoints still carried bespoke prose.
 
 Several narrative examples also returned implicitly from `main()`. That works as a Python script,
-but it leaves public runner behavior less explicit than the examples current-state contract
-requires.
+but it leaves public runner behavior less explicit than the examples follow-up contract requires.
 
 ---
 
@@ -20,7 +19,7 @@ requires.
 - Make remaining narrative `main()` functions return explicit exit codes.
 - Add a public-runner test that every cataloged `main()` returns either deterministic payload data
   or an explicit exit code.
-- Update the examples current-state plan to record this Phase 2 closure.
+- Update the examples follow-up plan to record this Phase 2 closure.
 
 ---
 

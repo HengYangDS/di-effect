@@ -8,7 +8,7 @@ import re
 from re import Pattern
 
 # ============================================================================
-# Public API
+# Types and Constants
 # ============================================================================
 
 RETIRED_PYTHON_MODULE_COMMAND_RE: Pattern[str] = re.compile(

@@ -150,11 +150,11 @@ _POLICY_SURFACE_REGISTRY: dict[str, dict[str, tuple[str, ...]]] = {
     'cli_framework.toml': _surface_entry(
         checks=_tooling(
             'repo.policy.checks.cli.interface.framework',
-            'repo.policy.checks.cli.governance.policy.boundaries.retired_command_markers',
         ),
         modules=_tooling(
             'repo.policy.checks.surfaces.cli.framework',
             'repo.policy.checks.surfaces.cli._framework.policy',
+            'repo.policy.checks.surfaces.governance.policy.boundaries.retired_command_markers',
         ),
     ),
     'commit_message.toml': _surface_entry(

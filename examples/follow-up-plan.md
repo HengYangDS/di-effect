@@ -1,4 +1,4 @@
-# Examples Current-State Plan
+# Examples Follow-Up Plan
 
 This document records the follow-up plan for the `examples/` subject. It keeps planning close to the
 example owner surface without turning planning posture into another directory hierarchy.
@@ -84,7 +84,7 @@ competing hand-written inventories.
 
 ## Proof Closure
 
-Use these commands as the current closeout surface for examples work:
+Use these commands as the active closeout surface for examples work:
 
 ```bash
 di-effect repo workflow examples

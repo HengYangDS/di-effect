@@ -429,6 +429,29 @@ def test_collect_command_literal_check_result_rejects_module_layout_changed_only
     )
 
 
+def test_collect_command_literal_check_result_rejects_bare_tox_command_guidance(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / 'docs' / 'guides' / 'reference' / 'runbook-registry.md'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('Run `tox -q` for the matrix.\n', encoding='utf-8')
+
+    result = module.collect_command_literal_check_result(
+        tmp_path,
+        explicit_paths=None,
+        changed_only=False,
+        base=None,
+        head=None,
+    )
+
+    assert result.scope_paths == (path.resolve(),)
+    assert result.issues == (
+        'docs/guides/reference/runbook-registry.md:1 contains noncanonical command-plane '
+        "entrypoint 'bare tox command entrypoint': use the registered di-effect test "
+        'tox-matrix command-plane surface outside the package-owned tox-matrix runtime',
+    )
+
+
 def test_collect_command_literal_check_result_rejects_command_payload_text_literal(
     tmp_path: Path,
 ) -> None:

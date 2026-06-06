@@ -131,6 +131,7 @@ _GENERAL_LITERAL_TRIGGER_TOKENS = (
 )
 _NONCANONICAL_COMMAND_TRIGGER_TOKENS = (
     'python',
+    'tox',
     '<repo-module>',
     'gitlab-first',
     COMMAND_PLANE_ENTRYPOINT,

@@ -56,6 +56,7 @@ def test_defaults_are_loaded() -> None:
     assert 'hosted-first agentic workflow guidance' in noncanonical_labels
     assert 'agentic workflow profile without MCP profile' in noncanonical_labels
     assert 'module-layout changed-only without no-cache' in noncanonical_labels
+    assert 'bare tox command entrypoint' in noncanonical_labels
     assert (
         'packages/di-effect-tooling/src/di_effect_tooling/'
         in command_literals_policy.COMMAND_LITERALS_COMMAND_PLANE_DERIVED_TEXT_VALIDATED_PATHS

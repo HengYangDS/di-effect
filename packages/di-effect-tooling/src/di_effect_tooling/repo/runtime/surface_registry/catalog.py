@@ -97,10 +97,7 @@ _TRACKED_NON_POLICY_CHECK_CLI_MODULES = (
     ),
     *_prefixed_modules(
         'di_effect_tooling.repo.policy.checks.cli.governance.',
-        (
-            'naming.semantic',
-            'policy.boundaries.retired_command_markers',
-        ),
+        ('naming.semantic',),
     ),
     *_prefixed_modules(
         'di_effect_tooling.repo.policy.checks.cli.imports.',
@@ -138,10 +135,14 @@ _TRACKED_DOCS_CHECK_COMMAND_SURFACES = (
     'di_effect_tooling.docs.checks.commands.quality',
 )
 _TRACKED_DOCS_DECISION_COMMAND_SURFACES = ('di_effect_tooling.docs.decisions.command',)
+_TRACKED_GOVERNANCE_SURFACE_MODULES = (
+    'di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.retired_command_markers',
+)
 _EXPLICIT_TRACKED_CANONICAL_SURFACE_MODULES = (
     'di_effect_tooling.repo.autonomy.runtime.single_agent.__main__',
     *_TRACKED_DOCS_CHECK_COMMAND_SURFACES,
     *_TRACKED_DOCS_DECISION_COMMAND_SURFACES,
+    *_TRACKED_GOVERNANCE_SURFACE_MODULES,
     'di_effect_tooling.repo.host_env.control',
     *_TRACKED_POLICY_CHECK_CLI_MODULES,
     'di_effect_tooling.repo.requirements.control',

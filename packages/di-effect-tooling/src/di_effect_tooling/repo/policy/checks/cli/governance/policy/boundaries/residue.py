@@ -27,10 +27,10 @@ from di_effect_tooling.process.commands.execution.run import run_command as exec
 from di_effect_tooling.process.commands.results.access import command_exit_code
 from di_effect_tooling.repo.layout.githooks import GITHOOK_EXTENSIONLESS_ENTRYPOINT_STRINGS
 from di_effect_tooling.repo.paths.strings import normalize_slash_path
-from di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.retired_command_markers import (
+from di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.retired_command_markers import (
     RETIRED_ENV_BOOTSTRAP_COMMAND_RE,
 )
-from di_effect_tooling.repo.policy.checks.cli.governance.policy.boundaries.retired_command_markers import (
+from di_effect_tooling.repo.policy.checks.surfaces.governance.policy.boundaries.retired_command_markers import (
     RETIRED_PYTHON_MODULE_COMMAND_RE,
 )
 from di_effect_tooling.repo.runtime.arguments.namespace import require_runtime_namespace
