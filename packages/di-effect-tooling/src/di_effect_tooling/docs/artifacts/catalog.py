@@ -17,6 +17,7 @@ from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapp
 from di_effect_stdlib.config.loaders.formats.toml import load_toml_mapping
 from di_effect_tooling.docs.docos.control_plane import iter_registry_documents
 from di_effect_tooling.docs.docos.registry.documents import resolve_registry_document_path
+from di_effect_tooling.docs.docos.registry.models import REGISTRY_DOCUMENT_ARTIFACT_KEYS
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 
 # ============================================================================
@@ -57,8 +58,8 @@ def build_catalog_payload(
             'exists': exists,
             'size_bytes': full.stat().st_size if exists else 0,
         }
-        # Propagate extended registry fields when present.
-        for field in ('knowledge_class', 'authority', 'render', 'portal', 'type'):
+        # Propagate registry semantics without making catalog a second authority.
+        for field in REGISTRY_DOCUMENT_ARTIFACT_KEYS:
             if field in entry:
                 cat_entry[field] = entry[field]
         entries.append(cat_entry)

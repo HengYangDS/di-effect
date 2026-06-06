@@ -1891,6 +1891,9 @@ knowledge_class = "procedural"
 authority = "canonical"
 render = "sphinx"
 portal = true
+subject = "docos"
+canonical_for = ["docos-operating-model"]
+derived_from = ["operations/blueprint/bp-003-docos-design.md"]
 notes = ""
 
 [[documents]]
@@ -2435,6 +2438,8 @@ knowledge_class = "normative"
 authority = "canonical"
 render = "sphinx"
 portal = true
+subject = "docos"
+canonical_for = ["docos-design"]
 notes = ""
 
 [[documents]]
@@ -3987,6 +3992,11 @@ knowledge_class = "normative"
 authority = "canonical"
 render = "sphinx"
 portal = true
+subject = "docos"
+derived_from = [
+  "operations/blueprint/bp-003-docos-design.md",
+  "guides/reference/documentation-operating-model.md",
+]
 notes = ""
 
 [[documents]]

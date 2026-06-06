@@ -16,6 +16,7 @@ from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
 from di_effect_stdlib.config.loaders.formats.toml import load_optional_toml_mapping
 from di_effect_tooling.docs.docos.control_plane import iter_registry_documents
 from di_effect_tooling.docs.docos.registry.documents import resolve_registry_document_path
+from di_effect_tooling.docs.docos.registry.models import REGISTRY_DOCUMENT_ARTIFACT_KEYS
 from di_effect_tooling.repo.runtime.artifacts.writing.text import write_text_path
 
 # ============================================================================
@@ -164,7 +165,7 @@ def _build_machine_docs(
             'path': p,
             'zone': entry.get('zone', entry.get('domain', 'unknown')),
         }
-        for field in ('knowledge_class', 'authority', 'render', 'type'):
+        for field in REGISTRY_DOCUMENT_ARTIFACT_KEYS:
             if field in entry:
                 md_entry[field] = entry[field]
         machine_docs.append(md_entry)

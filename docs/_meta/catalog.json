@@ -1366,7 +1366,14 @@
       "authority": "canonical",
       "render": "sphinx",
       "portal": true,
-      "type": "guide"
+      "type": "guide",
+      "subject": "docos",
+      "canonical_for": [
+        "docos-operating-model"
+      ],
+      "derived_from": [
+        "operations/blueprint/bp-003-docos-design.md"
+      ]
     },
     {
       "path": "guides/reference/documentation-style-guide.md",
@@ -1740,7 +1747,11 @@
       "authority": "canonical",
       "render": "sphinx",
       "portal": true,
-      "type": "spec"
+      "type": "spec",
+      "subject": "docos",
+      "canonical_for": [
+        "docos-design"
+      ]
     },
     {
       "path": "operations/blueprint/bp-004-implementation-program-and-residue-erasure.md",
@@ -2807,7 +2818,12 @@
       "authority": "canonical",
       "render": "sphinx",
       "portal": true,
-      "type": "index"
+      "type": "index",
+      "subject": "docos",
+      "derived_from": [
+        "operations/blueprint/bp-003-docos-design.md",
+        "guides/reference/documentation-operating-model.md"
+      ]
     },
     {
       "path": "studies/README.md",

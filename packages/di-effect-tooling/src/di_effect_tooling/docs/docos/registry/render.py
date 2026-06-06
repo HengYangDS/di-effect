@@ -9,6 +9,8 @@ from collections.abc import Mapping
 from collections.abc import Sequence
 
 from di_effect_stdlib.config.loaders.formats.json.dump import dump_json_document
+from di_effect_tooling.docs.docos.registry.models import REGISTRY_DOCUMENT_RELATION_KEYS
+from di_effect_tooling.docs.docos.registry.models import REGISTRY_DOCUMENT_TOML_KEYS
 from di_effect_tooling.docs.docos.runtime.clock import utc_today_iso
 from di_effect_tooling.runtime.shape import mapping_or_empty
 from di_effect_tooling.runtime.shape import mapping_sequence
@@ -19,22 +21,6 @@ from di_effect_tooling.runtime.shape import string_sequence
 # ============================================================================
 
 _META_KEYS = ('version', 'status', 'owner', 'updated', 'source')
-_DOCUMENT_KEYS = (
-    'doc_id',
-    'path',
-    'title',
-    'type',
-    'domain',
-    'status',
-    'owner',
-    'review_after',
-    'source_of_truth',
-    'knowledge_class',
-    'authority',
-    'render',
-    'portal',
-    'notes',
-)
 
 # ============================================================================
 # Public API
@@ -301,7 +287,11 @@ def _extend_document_toml(lines: list[str], document: object) -> None:
     if not document_mapping:
         return
     lines.append('[[documents]]')
-    for key in _DOCUMENT_KEYS:
+    for key in REGISTRY_DOCUMENT_TOML_KEYS:
+        if key in REGISTRY_DOCUMENT_RELATION_KEYS and not _has_toml_value(
+            document_mapping.get(key)
+        ):
+            continue
         lines.append('{} = {}'.format(key, _toml_value(document_mapping.get(key, ''))))
     lines.append('')
 
@@ -311,4 +301,16 @@ def _toml_value(value: object) -> str:
         return 'true' if value else 'false'
     if isinstance(value, int):
         return str(value)
+    if isinstance(value, Sequence) and not isinstance(value, str):
+        return '[{}]'.format(', '.join(_toml_value(item) for item in value))
     return dump_json_document(str(value), indent=None, ensure_ascii=True)
+
+
+def _has_toml_value(value: object) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, str):
+        return bool(value.strip())
+    if isinstance(value, Sequence):
+        return bool(value)
+    return True

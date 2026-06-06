@@ -143,6 +143,10 @@ def test_catalog_propagates_extended_fields(tmp_path: Path) -> None:
                     'authority': 'canonical',
                     'render': 'sphinx',
                     'portal': True,
+                    'subject': 'docos',
+                    'canonical_for': ['docos'],
+                    'derived_from': ['operations/blueprint/bp-003-docos-design.md'],
+                    'evidence_refs': ['guides/reference/documentation-operating-model.md'],
                 }
             ],
         },
@@ -155,6 +159,10 @@ def test_catalog_propagates_extended_fields(tmp_path: Path) -> None:
     assert entry['render'] == 'sphinx'
     assert entry['portal'] is True
     assert entry['type'] == 'spec'
+    assert entry['subject'] == 'docos'
+    assert entry['canonical_for'] == ['docos']
+    assert entry['derived_from'] == ['operations/blueprint/bp-003-docos-design.md']
+    assert entry['evidence_refs'] == ['guides/reference/documentation-operating-model.md']
 
 
 def test_catalog_uses_repo_canonical_json_escaping(tmp_path: Path) -> None:

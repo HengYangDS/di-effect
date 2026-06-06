@@ -164,6 +164,9 @@ def test_manifest_machine_docs_extended_fields(tmp_path: Path) -> None:
                     'authority': 'canonical',
                     'render': 'skip',
                     'portal': False,
+                    'subject': 'skill-interface',
+                    'canonical_for': ['skill-interface-schema'],
+                    'derived_from': ['docs/operations/blueprint/bp-003-docos-design.md'],
                 }
             ],
         },
@@ -175,7 +178,11 @@ def test_manifest_machine_docs_extended_fields(tmp_path: Path) -> None:
     assert md['knowledge_class'] == 'reference'
     assert md['authority'] == 'canonical'
     assert md['render'] == 'skip'
+    assert md['portal'] is False
     assert md['type'] == 'machine-config'
+    assert md['subject'] == 'skill-interface'
+    assert md['canonical_for'] == ['skill-interface-schema']
+    assert md['derived_from'] == ['docs/operations/blueprint/bp-003-docos-design.md']
 
 
 def test_manifest_writes_lf_line_endings(tmp_path: Path) -> None:

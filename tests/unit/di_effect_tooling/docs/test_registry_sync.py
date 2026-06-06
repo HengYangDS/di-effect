@@ -150,6 +150,39 @@ def test_render_registry_toml_uses_canonical_ascii_string_escaping() -> None:
     assert 'Café' not in content
 
 
+def test_render_registry_toml_supports_optional_relation_arrays() -> None:
+    content = registry_render.render_registry_toml(
+        documents=[
+            {
+                'doc_id': 'DOC-GUIDE-001',
+                'path': 'guides/docos.md',
+                'title': 'DocOS',
+                'type': 'guide',
+                'domain': 'GUIDE',
+                'status': 'active',
+                'owner': 'architecture-committee',
+                'review_after': '',
+                'source_of_truth': True,
+                'knowledge_class': 'procedural',
+                'authority': 'canonical',
+                'render': 'sphinx',
+                'portal': True,
+                'subject': 'docos',
+                'canonical_for': ['docos'],
+                'derived_from': ['operations/blueprint/bp-003-docos-design.md'],
+                'supersedes': [],
+                'notes': '',
+            }
+        ],
+        domains=[{'code': 'GUIDE', 'name': 'Guides', 'prefixes': ['guides/']}],
+    )
+
+    assert 'subject = "docos"' in content
+    assert 'canonical_for = ["docos"]' in content
+    assert 'derived_from = ["operations/blueprint/bp-003-docos-design.md"]' in content
+    assert 'supersedes =' not in content
+
+
 def test_resolve_scope_state_tracks_scoped_existing_and_missing_docs(tmp_path: Path) -> None:
     docs_root = tmp_path / 'docs'
     guide = docs_root / 'guides' / 'guide.md'
@@ -369,6 +402,37 @@ def test_sync_documents_preserves_doc_id_through_redirected_path_rename(tmp_path
             'notes': '',
         }
     ]
+
+
+def test_sync_documents_preserves_optional_relation_metadata(tmp_path: Path) -> None:
+    docs_root = tmp_path / 'docs'
+    guide = docs_root / 'guides' / 'docos.md'
+    guide.parent.mkdir(parents=True, exist_ok=True)
+    guide.write_text('# DocOS Guide\n', encoding='utf-8')
+
+    documents = registry_documents.sync_documents(
+        existing={
+            'guides/docos.md': {
+                'doc_id': 'DOC-GUIDE-001',
+                'subject': 'docos',
+                'canonical_for': ['docos-operating-model'],
+                'derived_from': ['operations/blueprint/bp-003-docos-design.md'],
+                'supersedes': [],
+                'evidence_refs': ['guides/reference/documentation-operating-model.md'],
+            }
+        },
+        current_paths=[guide],
+        domains=[{'code': 'GUIDE', 'name': 'Guides', 'prefixes': ['guides/']}],
+        ssot_root=docs_root,
+        prune=True,
+    )
+
+    row = documents[0]
+    assert row['subject'] == 'docos'
+    assert row['canonical_for'] == ['docos-operating-model']
+    assert row['derived_from'] == ['operations/blueprint/bp-003-docos-design.md']
+    assert row['evidence_refs'] == ['guides/reference/documentation-operating-model.md']
+    assert 'supersedes' not in row
 
 
 def test_sync_documents_normalizes_declared_and_archive_statuses(tmp_path: Path) -> None:

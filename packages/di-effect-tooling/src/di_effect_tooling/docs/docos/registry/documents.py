@@ -20,6 +20,7 @@ from re import Match
 from di_effect_stdlib.io.text import read_lines
 from di_effect_stdlib.io.text import read_text
 from di_effect_tooling.docs.docos.control_plane import resolve_redirect_target
+from di_effect_tooling.docs.docos.registry.models import REGISTRY_DOCUMENT_RELATION_KEYS
 from di_effect_tooling.docs.docos.runtime.clock import utc_today
 from di_effect_tooling.repo.paths.strings import normalize_rel_path
 
@@ -266,7 +267,7 @@ def _build_document_row(
     owner = str(existing.get('owner') or domain.get('default_owner') or _DEFAULT_OWNER)
     review_after = str(existing.get('review_after') or _default_review_after())
     source_of_truth = _resolve_source_of_truth(existing, status, doc_type)
-    return {
+    row = {
         'doc_id': doc_id,
         'path': rel_path,
         'title': _resolve_title(path, rel_path),
@@ -282,6 +283,29 @@ def _build_document_row(
         'portal': _resolve_portal(existing, rel_path, status, doc_type, source_of_truth),
         'notes': str(existing.get('notes') or ''),
     }
+    row.update(_preserved_relation_metadata(existing))
+    return row
+
+
+def _preserved_relation_metadata(existing: Mapping[str, object]) -> dict[str, object]:
+    metadata: dict[str, object] = {}
+    for key in REGISTRY_DOCUMENT_RELATION_KEYS:
+        if key not in existing:
+            continue
+        value = existing[key]
+        if _has_relation_value(value):
+            metadata[key] = value
+    return metadata
+
+
+def _has_relation_value(value: object) -> bool:
+    if value is None:
+        return False
+    if isinstance(value, str):
+        return bool(value.strip())
+    if isinstance(value, Sequence):
+        return bool(value)
+    return True
 
 
 def _select_domain(path: str, domains: Sequence[Mapping[str, object]]) -> Mapping[str, object]:
