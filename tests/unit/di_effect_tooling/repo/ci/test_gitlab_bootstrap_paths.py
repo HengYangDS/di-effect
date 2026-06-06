@@ -757,6 +757,8 @@ def test_ci_python_dependency_installer_owns_retry_and_root_warning_filter() -> 
     assert 'export UV_DEFAULT_INDEX="${UV_DEFAULT_INDEX:-${python_index_url}}"' in content
     assert 'DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS' in content
     assert 'DI_EFFECT_CI_PIP_INSTALL_RETRY_DELAY_SECONDS' in content
+    assert 'uv_http_timeout="${DI_EFFECT_CI_UV_HTTP_TIMEOUT:-120}"' in content
+    assert 'export UV_HTTP_TIMEOUT="${UV_HTTP_TIMEOUT:-${uv_http_timeout}}"' in content
     assert 'di_effect_ci_retry()' in content
     assert 'python_bin="${DI_EFFECT_CI_INSTALL_PYTHON:-python}"' in content
     assert "grep -q -- '--root-user-action'" in content

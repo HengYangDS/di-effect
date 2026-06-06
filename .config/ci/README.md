@@ -164,9 +164,10 @@ first failing gate has already been classified and fixed.
 
    CI Python dependency installs must go through the repo-owned
    `.config/ci/scripts/install_python_dependencies.sh` bootstrap helper. The helper retries pip and
-   uv dependency installs within a bounded attempt budget, uses `--root-user-action=ignore` when
-   supported, and filters only the known legacy pip root-user warning line otherwise while
-   preserving pip stderr and exit status.
+   uv dependency installs within a bounded attempt budget, sets a bounded uv HTTP timeout that
+   hosted runners can override, uses `--root-user-action=ignore` when supported, and filters only
+   the known legacy pip root-user warning line otherwise while preserving pip stderr and exit
+   status.
 
 1. Run the GitLab local Python portability matrix when interpreter compatibility or hosted matrix
    drift is in scope:
@@ -423,8 +424,10 @@ instead of pushing a task branch.
   Python dependency bootstrap is centralized in
   [`.config/ci/scripts/install_python_dependencies.sh`](scripts/install_python_dependencies.sh); it
   derives pip and uv package-index configuration from one CI input and passes uv's default index
-  explicitly so a mirror-selected runner does not silently resolve against PyPI. Release-binary
-  tools such as actionlint, taplo, shfmt, and gitleaks install through
+  explicitly so a mirror-selected runner does not silently resolve against PyPI. It also exports a
+  bounded uv HTTP timeout so slow mirrored wheel downloads retry at the install-helper layer instead
+  of failing each uv request at the default short timeout. Release-binary tools such as actionlint,
+  taplo, shfmt, and gitleaks install through
   [`.config/ci/scripts/install_ci_binary_tool.sh`](scripts/install_ci_binary_tool.sh), which caches
   downloaded archives under `var/cache/ci-tools`, extracts into `var/tools/ci/tools`, and links
   executables into `var/tools/ci/bin`. Missing system packages are installed through

@@ -6,9 +6,11 @@ python_bin="${DI_EFFECT_CI_INSTALL_PYTHON:-python}"
 attempts="${DI_EFFECT_CI_PIP_INSTALL_ATTEMPTS:-4}"
 delay_seconds="${DI_EFFECT_CI_PIP_INSTALL_RETRY_DELAY_SECONDS:-5}"
 python_index_url="${DI_EFFECT_CI_PYTHON_INDEX_URL:-${PIP_INDEX_URL:-https://pypi.org/simple}}"
+uv_http_timeout="${DI_EFFECT_CI_UV_HTTP_TIMEOUT:-120}"
 
 export PIP_INDEX_URL="${PIP_INDEX_URL:-${python_index_url}}"
 export UV_DEFAULT_INDEX="${UV_DEFAULT_INDEX:-${python_index_url}}"
+export UV_HTTP_TIMEOUT="${UV_HTTP_TIMEOUT:-${uv_http_timeout}}"
 
 case "${attempts}" in
   '' | *[!0-9]*)
