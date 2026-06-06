@@ -1,6 +1,6 @@
 # document-lifecycle Delta
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: DocOS Registry Preserves Subject Authority Metadata
 

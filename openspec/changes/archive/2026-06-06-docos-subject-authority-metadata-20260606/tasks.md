@@ -2,8 +2,8 @@
 
 ## Status
 
-- State: active
-- Progress: 5/6 completed
+- State: archived
+- Progress: 6/6 completed
 - Last Updated: 2026-06-06
 
 ---
@@ -13,4 +13,4 @@
 - [x] 3. Render relation lists as TOML arrays and omit absent optional relation fields.
 - [x] 4. Project registry-owned relation fields into catalog and machine-doc manifest outputs.
 - [x] 5. Seed conservative relation metadata for the DocOS blueprint, operating model, and portal.
-- [ ] 6. Complete commit, archive, and task-branch closeout.
+- [x] 6. Complete commit, archive, and task-branch closeout.

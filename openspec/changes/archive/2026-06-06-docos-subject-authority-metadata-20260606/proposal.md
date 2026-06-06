@@ -7,7 +7,7 @@ registry synchronization and generated discovery artifacts.
 
 ---
 
-## Problem
+## Why
 
 The DocOS design now treats documentation as a subject-authority graph: one registry row owns the
 document identity and optional relation fields explain subject, canonical scope, derivation,
@@ -17,7 +17,7 @@ surface the graph for humans or agents.
 
 ---
 
-## Scope
+## What Changes
 
 - Preserve non-empty subject-authority relation fields during DocOS registry sync.
 - Render optional relation lists as TOML arrays while omitting absent or empty relation fields.
