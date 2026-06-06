@@ -1666,6 +1666,14 @@ than independent authority.
 - THEN the synchronized row MUST preserve those non-empty relation fields
 - AND absent or empty optional relation fields MAY be omitted from the synchronized row
 
+#### Scenario: registry sync merges relation metadata into document rows
+
+- GIVEN an existing registry row contains relation metadata and base document fields
+- WHEN DocOS registry synchronization builds the emitted document row from filesystem inventory
+- THEN preserved relation metadata MUST be merged into the same row as base fields such as `doc_id`,
+  `path`, `type`, `owner`, `review_after`, and `notes`
+- AND the merge MUST remain compatible with static validation of document row mappings
+
 #### Scenario: registry rendering keeps relation fields optional
 
 - GIVEN a synchronized registry document row contains optional relation list fields

@@ -267,7 +267,7 @@ def _build_document_row(
     owner = str(existing.get('owner') or domain.get('default_owner') or _DEFAULT_OWNER)
     review_after = str(existing.get('review_after') or _default_review_after())
     source_of_truth = _resolve_source_of_truth(existing, status, doc_type)
-    row = {
+    row: dict[str, object] = {
         'doc_id': doc_id,
         'path': rel_path,
         'title': _resolve_title(path, rel_path),
