@@ -151,3 +151,31 @@ state_patterns = [
   "tools/dagster/dagster_home/storage",
 ]
 cache_patterns = ["tools/**/__pycache__"]
+
+[docs.source_boundary]
+source_root = "docs"
+runtime_artifacts_root = "var/artifacts/docs"
+planning_archive_root = "docs/planning/archive"
+forbidden_source_roots = [
+  "docs/_build",
+  "docs/_static",
+  "docs/_templates",
+  "docs/api/_autosummary",
+]
+placeholder_names = [".gitkeep"]
+
+[docs.generated_views]
+root = "docs/_generated"
+reviewable_files = [
+  "docs/_generated/all_docs.rst",
+  "docs/_generated/decision-changelog.md",
+  "docs/_generated/decision-coverage-matrix.md",
+  "docs/_generated/decision-graph.md",
+  "docs/_generated/governance_mapping.md",
+  "docs/_generated/quality_tooling_inventory.md",
+  "docs/_generated/repo_ontology_summary.md",
+]
+
+[[docs.generated_views.runtime_helper_outputs]]
+residue_path = "docs/_generated/catalog_nav.rst"
+output_path = "var/artifacts/docs/catalog_nav.rst"

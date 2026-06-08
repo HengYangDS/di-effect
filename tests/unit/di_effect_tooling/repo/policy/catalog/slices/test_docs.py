@@ -111,6 +111,9 @@ def test_build_docs_and_reporting_steps_use_module_entrypoints() -> None:
         ),
         'Check doc anchors': build_docs_content_check_command('doc-anchors', target),
         'Check doc registry': build_docs_governance_check_command('registry-validation', target),
+        'Check docs structure boundaries': build_docs_governance_check_command(
+            'structure-boundaries'
+        ),
         'Check doc relation integrity': build_docs_governance_check_command('relation-integrity'),
         'Check ADR metadata': build_docs_quality_check_command('adr-metadata', adr_target),
         'Check ADR code links': build_docs_quality_check_command('adr-code-links'),
@@ -242,5 +245,8 @@ def test_build_docs_and_reporting_steps_pass_target_files() -> None:
     ]
     assert by_label['Check doc relation integrity']['command'] == (
         build_docs_governance_check_command('relation-integrity')
+    )
+    assert by_label['Check docs structure boundaries']['command'] == (
+        build_docs_governance_check_command('structure-boundaries')
     )
     assert by_label['Check Mermaid render']['command'] == mermaid_command

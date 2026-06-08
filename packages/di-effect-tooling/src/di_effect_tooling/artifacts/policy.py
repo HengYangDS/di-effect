@@ -27,6 +27,7 @@ _BUCKET_SCOPED_PATH_MIN_SEGMENTS = 2
 VAR_POLICY = cast('_VarPolicy', None)
 REPO_POLICY = cast('_RepoPolicy', None)
 TOOLS_POLICY = cast('_ToolsPolicy', None)
+DOCS_POLICY = cast('_DocsPolicy', None)
 
 # ============================================================================
 # Private Helpers
@@ -59,6 +60,18 @@ class _RepoPolicy:
 class _ToolsPolicy:
     state_patterns: tuple[str, ...]
     cache_patterns: tuple[str, ...]
+
+
+@frozen
+class _DocsPolicy:
+    source_root: str
+    runtime_artifacts_root: str
+    planning_archive_root: str
+    forbidden_source_roots: tuple[str, ...]
+    generated_views_root: str
+    generated_reviewable_files: tuple[str, ...]
+    placeholder_names: tuple[str, ...]
+    runtime_helper_output_by_residue: dict[str, str]
 
 
 def _as_string_tuple(raw: object) -> tuple[str, ...]:
@@ -265,6 +278,65 @@ def _build_tools_policy(payload: dict) -> _ToolsPolicy:
     )
 
 
+def _parse_runtime_helper_outputs(raw: object) -> dict[str, str]:
+    if not isinstance(raw, list):
+        raise TypeError(
+            f'Expected docs.generated_views.runtime_helper_outputs list, got {type(raw).__name__}'
+        )
+    mapping: dict[str, str] = {}
+    for index, item in enumerate(raw):
+        row = _require_dict_table(
+            item,
+            field=f'docs.generated_views.runtime_helper_outputs[{index}]',
+        )
+        residue_path = _require_nonempty_string(
+            row.get('residue_path'),
+            field=f'docs.generated_views.runtime_helper_outputs[{index}].residue_path',
+        )
+        output_path = _require_nonempty_string(
+            row.get('output_path'),
+            field=f'docs.generated_views.runtime_helper_outputs[{index}].output_path',
+        )
+        mapping[residue_path] = output_path
+    return mapping
+
+
+def _build_docs_policy(payload: dict) -> _DocsPolicy:
+    docs = _require_dict_table(payload.get('docs', {}), field='docs')
+    source_boundary = _require_dict_table(
+        docs.get('source_boundary', {}),
+        field='docs.source_boundary',
+    )
+    generated_views = _require_dict_table(
+        docs.get('generated_views', {}),
+        field='docs.generated_views',
+    )
+    return _DocsPolicy(
+        source_root=_require_nonempty_string(
+            source_boundary.get('source_root'),
+            field='docs.source_boundary.source_root',
+        ),
+        runtime_artifacts_root=_require_nonempty_string(
+            source_boundary.get('runtime_artifacts_root'),
+            field='docs.source_boundary.runtime_artifacts_root',
+        ),
+        planning_archive_root=_require_nonempty_string(
+            source_boundary.get('planning_archive_root'),
+            field='docs.source_boundary.planning_archive_root',
+        ),
+        forbidden_source_roots=_as_string_tuple(source_boundary.get('forbidden_source_roots', [])),
+        generated_views_root=_require_nonempty_string(
+            generated_views.get('root'),
+            field='docs.generated_views.root',
+        ),
+        generated_reviewable_files=_as_string_tuple(generated_views.get('reviewable_files', [])),
+        placeholder_names=_as_string_tuple(source_boundary.get('placeholder_names', [])),
+        runtime_helper_output_by_residue=_parse_runtime_helper_outputs(
+            generated_views.get('runtime_helper_outputs', [])
+        ),
+    )
+
+
 # ============================================================================
 # Module State
 # ============================================================================
@@ -276,3 +348,4 @@ _POLICY_PAYLOAD = load_toml_policy_strict(
 globals()['VAR_POLICY'] = _build_var_policy(_POLICY_PAYLOAD)
 globals()['REPO_POLICY'] = _build_repo_policy(_POLICY_PAYLOAD)
 globals()['TOOLS_POLICY'] = _build_tools_policy(_POLICY_PAYLOAD)
+globals()['DOCS_POLICY'] = _build_docs_policy(_POLICY_PAYLOAD)

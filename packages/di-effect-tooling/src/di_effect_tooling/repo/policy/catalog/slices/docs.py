@@ -115,6 +115,11 @@ def build_docs_and_reporting_steps(
             requires=['docs_ssot_md'],
         ),
         build_policy_step(
+            'Check docs structure boundaries',
+            build_docs_governance_check_command('structure-boundaries'),
+            requires=['docs'],
+        ),
+        build_policy_step(
             'Check doc relation integrity',
             build_docs_governance_check_command('relation-integrity'),
             requires=['docs'],

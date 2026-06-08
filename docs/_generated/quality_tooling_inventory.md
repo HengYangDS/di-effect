@@ -1,6 +1,6 @@
 # Quality Tooling Inventory
 
-- Policy steps: 208
+- Policy steps: 209
 - Policy tools: 153
 - Pre-commit hooks: 68
 - Pre-commit tools: 64
@@ -55,9 +55,9 @@
 
 | Mode      | Listed Steps | Will Run Steps |
 | --------- | -----------: | -------------: |
-| local     |          184 |            171 |
-| full      |          184 |            176 |
-| scheduled |          186 |            185 |
+| local     |          185 |            172 |
+| full      |          185 |            177 |
+| scheduled |          187 |            186 |
 
 ## Policy Steps
 
@@ -152,6 +152,7 @@
 | Check doc registry sync                      | `docs.sync.registry`                                        | `full,local,scheduled` | `docs`                                                | `di-effect docs sync registry --check`                                                                                                              |
 | Check doc relation integrity                 | `docs.check.governance`                                     | `full,local,scheduled` | `docs`                                                | `di-effect docs check governance relation-integrity`                                                                                                |
 | Check docs TOML helper usage                 | `docs.check.content`                                        | `full,local,scheduled` | `packages`                                            | `di-effect docs check content toml-helper-usage`                                                                                                    |
+| Check docs structure boundaries              | `docs.check.governance`                                     | `full,local,scheduled` | `docs`                                                | `di-effect docs check governance structure-boundaries`                                                                                              |
 | Check docs toctree                           | `docs.toctree`                                              | `full,local,scheduled` | `docs`                                                | `di-effect docs toctree --check`                                                                                                                    |
 | Check docstring coverage                     | `repo.check.quality.docstr-coverage`                        | `local`                | `python`                                              | `di-effect repo check quality docstr-coverage --docstr-config .config/lint/python/docstr-coverage-strict.yaml`                                      |
 | Check docstring coverage                     | `repo.check.quality.docstr-coverage`                        | `full,scheduled`       | `python`                                              | `di-effect repo check quality docstr-coverage --docstr-config .config/lint/python/docstr-coverage.yaml`                                             |

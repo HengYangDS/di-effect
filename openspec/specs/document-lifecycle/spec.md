@@ -1435,8 +1435,9 @@ drift, and spot-check evidence under the governed reports tree.
 
 ### Requirement: Catalog Navigation Helper Output Stays Outside Docs Source
 
-DocOS catalog navigation helper output MUST materialize outside `docs/` by default, and docs checks
-MUST reject stale local catalog-navigation residue under the tracked generated-view surface.
+DocOS catalog navigation helper output MUST materialize outside `docs/` by default. Docs
+source-boundary and generated-view rules MUST be owned by repository artifact policy, and docs
+checks MUST reject unregistered residue under the tracked generated-view surface.
 
 #### Scenario: default catalog nav output uses runtime artifacts
 
@@ -1451,6 +1452,16 @@ MUST reject stale local catalog-navigation residue under the tracked generated-v
 - WHEN docs structure-boundary checks run
 - THEN the residue MUST be reported as a docs source-tree boundary violation
 - AND the repair direction MUST point to `var/artifacts/docs/catalog_nav.rst`
+
+#### Scenario: generated-view allowlist is artifact-policy owned
+
+- GIVEN `.config/tooling/repo/artifacts.toml` declares docs source-boundary rules
+- AND it declares the reviewable generated-view files allowed under `docs/_generated`
+- WHEN docs structure-boundary checks evaluate `docs/_generated`
+- THEN every file under `docs/_generated` MUST either match a declared reviewable generated-view
+  path or be reported as docs source-tree boundary residue
+- AND runtime-helper residue MUST direct repair to the configured runtime output under
+  `var/artifacts/docs/`
 
 ### Requirement: Decision Conflict Tests Seed Decision Family Registry
 
@@ -1903,6 +1914,14 @@ or depend on registry subject-authority metadata.
 - THEN it MUST include relation integrity alongside registry validation
 - AND relation integrity MUST call the canonical
   `di-effect docs check governance relation-integrity` surface
+
+#### Scenario: docs policy includes source-boundary integrity
+
+- GIVEN repository policy builds documentation governance steps
+- WHEN the docs policy catalog is assembled
+- THEN it MUST include docs source-boundary integrity alongside relation integrity
+- AND source-boundary integrity MUST call the canonical
+  `di-effect docs check governance structure-boundaries` surface
 
 #### Scenario: registry edits trigger relation integrity before commit
 

@@ -49,6 +49,22 @@ def test_collect_structure_boundary_issues_reports_docs_artifact_residue(
     assert any(issue.startswith('docs/_generated/catalog.json:') for issue in issues)
 
 
+def test_collect_structure_boundary_issues_reports_unregistered_generated_views(
+    tmp_path: Path,
+) -> None:
+    generated = tmp_path / 'docs' / '_generated'
+    generated.mkdir(parents=True)
+    (generated / 'ad_hoc.md').write_text('# Ad hoc\n', encoding='utf-8')
+
+    issues = module.collect_structure_boundary_issues(tmp_path)
+
+    assert issues == [
+        'docs/_generated/ad_hoc.md: unregistered docs generated view; register reviewable '
+        'generated outputs in .config/tooling/repo/artifacts.toml or materialize runtime helper '
+        'output under var/artifacts/docs/.'
+    ]
+
+
 def test_collect_structure_boundary_issues_reports_empty_dirs_and_placeholders(
     tmp_path: Path,
 ) -> None:

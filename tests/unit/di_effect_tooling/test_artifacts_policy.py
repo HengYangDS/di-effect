@@ -60,13 +60,23 @@ def test_defaults_are_loaded() -> None:
     assert '.config/**/__pycache__' in artifacts_policy.REPO_POLICY.cache_patterns
     assert 'tools/airflow/logs' in artifacts_policy.TOOLS_POLICY.state_patterns
     assert artifacts_policy.TOOLS_POLICY.cache_patterns == ('tools/**/__pycache__',)
+    assert artifacts_policy.DOCS_POLICY.source_root == 'docs'
+    assert artifacts_policy.DOCS_POLICY.runtime_artifacts_root == 'var/artifacts/docs'
+    assert artifacts_policy.DOCS_POLICY.planning_archive_root == 'docs/planning/archive'
+    assert 'docs/_build' in artifacts_policy.DOCS_POLICY.forbidden_source_roots
+    assert 'docs/_generated/all_docs.rst' in artifacts_policy.DOCS_POLICY.generated_reviewable_files
+    assert artifacts_policy.DOCS_POLICY.generated_views_root == 'docs/_generated'
+    assert artifacts_policy.DOCS_POLICY.placeholder_names == ('.gitkeep',)
+    assert artifacts_policy.DOCS_POLICY.runtime_helper_output_by_residue == {
+        'docs/_generated/catalog_nav.rst': 'var/artifacts/docs/catalog_nav.rst'
+    }
 
 
 def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     policy_path = tmp_path / 'artifacts.toml'
     write_toml_mapping_text_file(
         policy_path,
-        '[var]\ncanonical_dirs = ["reports", "system"]\nartifact_subdirs = ["registry"]\n\n[var.top_level]\ngroup_order = ["artifact_classes", "runtime_subject_projections"]\n\n[var.top_level.artifact_classes]\nsummary = "Artifacts first."\nadmission = "Prefer report-style outputs here."\nentries = ["reports"]\n\n[var.top_level.runtime_subject_projections]\nsummary = "Subject runtime roots."\nadmission = "Keep only live subject state here."\nentries = ["system"]\n\n[var.reports]\nroot_files = ["summary.json"]\nsubdirs = ["quality"]\nsingleton_files = ["quality/summary.md"]\n\n[var.evidence]\nroot_files = ["latest.json"]\n\n[var.tools]\nsubdirs = ["mcp"]\n\n[repo]\ncache_patterns = ["packages/**/__pycache__"]\n\n[tools]\nstate_patterns = ["tools/x/state"]\ncache_patterns = ["tools/x/cache"]'
+        '[var]\ncanonical_dirs = ["reports", "system"]\nartifact_subdirs = ["registry"]\n\n[var.top_level]\ngroup_order = ["artifact_classes", "runtime_subject_projections"]\n\n[var.top_level.artifact_classes]\nsummary = "Artifacts first."\nadmission = "Prefer report-style outputs here."\nentries = ["reports"]\n\n[var.top_level.runtime_subject_projections]\nsummary = "Subject runtime roots."\nadmission = "Keep only live subject state here."\nentries = ["system"]\n\n[var.reports]\nroot_files = ["summary.json"]\nsubdirs = ["quality"]\nsingleton_files = ["quality/summary.md"]\n\n[var.evidence]\nroot_files = ["latest.json"]\n\n[var.tools]\nsubdirs = ["mcp"]\n\n[repo]\ncache_patterns = ["packages/**/__pycache__"]\n\n[tools]\nstate_patterns = ["tools/x/state"]\ncache_patterns = ["tools/x/cache"]\n\n[docs.source_boundary]\nsource_root = "docs-custom"\nruntime_artifacts_root = "var/artifacts/docs-custom"\nplanning_archive_root = "docs-custom/planning/archive"\nforbidden_source_roots = ["docs-custom/_build"]\nplaceholder_names = [".keep"]\n\n[docs.generated_views]\nroot = "docs-custom/_generated"\nreviewable_files = ["docs-custom/_generated/all_docs.rst"]\nruntime_helper_outputs = [{ residue_path = "docs-custom/_generated/catalog_nav.rst", output_path = "var/artifacts/docs-custom/catalog_nav.rst" }]'
         '\n',
     )
     monkeypatch.setenv('DI_EFFECT_ARTIFACT_POLICY_PATH', str(policy_path))
@@ -92,6 +102,18 @@ def test_policy_can_load_external_toml(monkeypatch: pytest.MonkeyPatch, tmp_path
         assert module.REPO_POLICY.cache_patterns == ('packages/**/__pycache__',)
         assert module.TOOLS_POLICY.state_patterns == ('tools/x/state',)
         assert module.TOOLS_POLICY.cache_patterns == ('tools/x/cache',)
+        assert module.DOCS_POLICY.source_root == 'docs-custom'
+        assert module.DOCS_POLICY.runtime_artifacts_root == 'var/artifacts/docs-custom'
+        assert module.DOCS_POLICY.planning_archive_root == 'docs-custom/planning/archive'
+        assert module.DOCS_POLICY.forbidden_source_roots == ('docs-custom/_build',)
+        assert module.DOCS_POLICY.generated_views_root == 'docs-custom/_generated'
+        assert module.DOCS_POLICY.generated_reviewable_files == (
+            'docs-custom/_generated/all_docs.rst',
+        )
+        assert module.DOCS_POLICY.placeholder_names == ('.keep',)
+        assert module.DOCS_POLICY.runtime_helper_output_by_residue == {
+            'docs-custom/_generated/catalog_nav.rst': 'var/artifacts/docs-custom/catalog_nav.rst'
+        }
     finally:
         monkeypatch.delenv('DI_EFFECT_ARTIFACT_POLICY_PATH', raising=False)
         importlib.reload(module)
